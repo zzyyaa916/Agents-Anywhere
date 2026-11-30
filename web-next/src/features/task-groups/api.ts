@@ -13,7 +13,7 @@ const path = (id: string) => `/task-groups/${encodeURIComponent(id)}`
 export const taskGroupsApi = {
   list: (token: string, projectId: string) => apiClient.get<{ groups: TaskGroup[] }>("/task-groups", { token, query: { projectId } }),
   get: (token: string, id: string) => apiClient.get<TaskGroup>(path(id), { token }),
-  create: (token: string, body: { operationId: string; projectId: string; content: string; attachments?: InlineAttachmentRef[]; candidates: CandidateTarget[] }) => apiClient.post<TaskGroup>("/task-groups", body, { token }),
+  create: (token: string, body: { operationId: string; conversationAcknowledged?: boolean; projectId: string; content: string; attachments?: InlineAttachmentRef[]; candidates: CandidateTarget[] }) => apiClient.post<TaskGroup>("/task-groups", body, { token }),
   start: (token: string, id: string, slot: number) => apiClient.post<TaskGroup>(`${path(id)}/candidates/${slot}/start`, {}, { token }),
   diff: (token: string, id: string, slot: number) => apiClient.get<CandidateDiff>(`${path(id)}/candidates/${slot}/diff`, { token }),
   select: (token: string, id: string, slot: number) => apiClient.post<TaskGroup>(`${path(id)}/select`, { slot }, { token }),

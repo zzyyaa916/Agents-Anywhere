@@ -29,5 +29,20 @@ struct V2ProjectAPI {
         try await transport.send(HTTPRequest<V2ConnectorSessionArchiveRequest, V2ConnectorSessionArchiveResponse>(method: .post,
             path: path(id) + "/sessions/archive-all", body: .init(archived: archived, scope: archived ? .active : .archived)))
     }
+    func gitStatus(_ id: String) async throws -> V2ProjectGitStatus {
+        try await transport.send(HTTPRequest<EmptyRequestBody, V2ProjectGitStatus>(method: .get, path: path(id) + "/git"))
+    }
+    func initializeGit(_ id: String) async throws -> V2ProjectGitStatus {
+        try await transport.send(HTTPRequest<EmptyRequestBody, V2ProjectGitStatus>(method: .post, path: path(id) + "/git/initialize"))
+    }
+    func gitSettings(_ id: String, enabled: Bool) async throws -> V2ProjectGitStatus {
+        try await transport.send(HTTPRequest<V2ProjectGitSettings, V2ProjectGitStatus>(method: .post, path: path(id) + "/git/settings", body: .init(enabled: enabled)))
+    }
+    func previewGit(_ id: String, purpose: String) async throws -> V2ProjectGitPreview {
+        try await transport.send(HTTPRequest<V2ProjectGitPreviewRequest, V2ProjectGitPreview>(method: .post, path: path(id) + "/git/preview", body: .init(purpose: purpose)))
+    }
+    func archiveGit(_ id: String, preview: V2ProjectGitPreview) async throws -> V2ProjectGitArchiveResult {
+        try await transport.send(HTTPRequest<V2ProjectGitArchiveRequest, V2ProjectGitArchiveResult>(method: .post, path: path(id) + "/git/archive", body: .init(purpose: preview.purpose, token: preview.token)))
+    }
     private func path(_ id: String) -> String { "/projects/" + id.v2URLPathComponentEncoded }
 }

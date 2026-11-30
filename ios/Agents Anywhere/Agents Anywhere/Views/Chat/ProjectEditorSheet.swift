@@ -29,6 +29,9 @@ struct ProjectEditorSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                if let project = draft.original {
+                    Section("项目 Git") { ProjectGitControls(repository: repository, projectID: project.id) }
+                }
                 Section(String(localized: "运行设备")) {
                     if draft.original != nil {
                         LabeledContent(String(localized: "设备"), value: device?.name ?? draft.connectorID)

@@ -100,6 +100,7 @@ internal data class HomeProjectActionMenu(
 
 @Composable
 internal fun HomeProjectList(
+    gitTools: @Composable (String) -> Unit = {},
     projects: List<AgentProject>,
     devices: List<AgentDevice>,
     agentRuntimes: List<String>,
@@ -172,6 +173,7 @@ internal fun HomeProjectList(
             if (pinnedExpanded) {
                 items(pinnedProjects, key = { "pinned-project-${it.id}" }) { project ->
                     HomeProjectTreeItem(
+                        gitTools = gitTools,
                         project = project,
                         agentLabel = agentLabel,
                         sessions = sessionsByProject[project.id].orEmpty(),
@@ -220,6 +222,7 @@ internal fun HomeProjectList(
             } else {
                 items(regularProjects, key = { "project-${it.id}" }) { project ->
                     HomeProjectTreeItem(
+                        gitTools = gitTools,
                         project = project,
                         agentLabel = agentLabel,
                         sessions = sessionsByProject[project.id].orEmpty(),
@@ -255,6 +258,7 @@ internal fun HomeProjectList(
 
 @Composable
 private fun HomeProjectTreeItem(
+    gitTools: @Composable (String) -> Unit,
     project: AgentProject,
     agentLabel: String?,
     sessions: List<AgentSession>,
@@ -269,6 +273,7 @@ private fun HomeProjectTreeItem(
     onOpenSession: (AgentSession) -> Unit,
 ) {
     HomeProjectRow(
+        gitTools = gitTools,
         project = project,
         agentLabel = agentLabel,
         expanded = expanded,
@@ -328,6 +333,7 @@ private fun HomeProjectTreeItem(
 
 @Composable
 private fun HomeProjectRow(
+    gitTools: @Composable (String) -> Unit,
     project: AgentProject,
     agentLabel: String?,
     expanded: Boolean,
@@ -342,7 +348,7 @@ private fun HomeProjectRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(if (agentLabel == null) 56.dp else 64.dp)
+            .height(if (agentLabel == null) 72.dp else 88.dp)
             .onGloballyPositioned { bounds = it.boundsInRoot() }
             .pointerInput(onClick, onMenu, bounds, expanded) {
                 detectTapGestures(
@@ -368,6 +374,7 @@ private fun HomeProjectRow(
         )
         Column(modifier = Modifier.weight(1f)) {
             HomeProjectTitle(project, Modifier.fillMaxWidth())
+            gitTools(project.id)
             if (agentLabel != null) Text(
                 text = agentLabel,
                 color = colors.faint,

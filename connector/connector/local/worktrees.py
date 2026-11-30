@@ -20,6 +20,9 @@ MAX_DIFF = 512_000
 
 
 def git(root: Path, *args: str, env: dict[str, str] | None = None) -> bytes:
+    context = {"GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_PREFIX", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES"}
+    environment = {key: value for key, value in os.environ.items() if key not in context}
+    environment.update(env or {})
     result = subprocess.run(
         [
             "git",
@@ -28,7 +31,7 @@ def git(root: Path, *args: str, env: dict[str, str] | None = None) -> bytes:
             *args,
         ],
         cwd=root,
-        env=env,
+        env=environment,
         capture_output=True,
         timeout=60,
         check=False,
@@ -44,25 +47,13 @@ def identifier(value: Any) -> str:
     return value
 
 
-def managed(root: str, group_id: str) -> tuple[Path, Path]:
-    requested = Path(root).expanduser()
-    try:
-        repo = requested.resolve(strict=True)
-    except FileNotFoundError:
-        raise ValueError("Select an existing workspace directory") from None
-    except OSError as exc:
-        raise ValueError(
-            f"Cannot access workspace at {requested}; check Connector identity and directory permissions"
-        ) from exc
-    if not repo.is_dir():
-        raise ValueError("Select a workspace directory")
-    identifier(group_id)
+def repository_root(repo: Path) -> Path | None:
     # Ordinary conversations never inspect or copy the selected directory's files.
     has_git = False
     for parent in (repo, *repo.parents):
         marker = parent / ".git"
         try:
-            if marker.is_symlink():
+            if marker.is_symlink() or marker.is_junction():
                 raise ValueError(
                     f"Invalid Git metadata at {marker}; symbolic links are not supported"
                 )
@@ -99,6 +90,31 @@ def managed(root: str, group_id: str) -> tuple[Path, Path]:
         has_git = True
         break
     if not has_git:
+        return None
+    try:
+        top = Path(git(repo, "rev-parse", "--show-toplevel").decode().strip()).resolve()
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        raise ValueError(
+            f"Cannot inspect Git workspace at {repo}; check Connector directory permissions: {exc}"
+        ) from exc
+    return top
+
+
+def managed(root: str, group_id: str) -> tuple[Path, Path]:
+    requested = Path(root).expanduser()
+    try:
+        repo = requested.resolve(strict=True)
+    except FileNotFoundError:
+        raise ValueError("Select an existing workspace directory") from None
+    except OSError as exc:
+        raise ValueError(
+            f"Cannot access workspace at {requested}; check Connector identity and directory permissions"
+        ) from exc
+    if not repo.is_dir():
+        raise ValueError("Select a workspace directory")
+    identifier(group_id)
+    top = repository_root(repo)
+    if top is None:
         base = connector_data_dir() / "conversations"
         root_id = hashlib.sha256(str(repo).encode()).hexdigest()
         directory = base / root_id / group_id
@@ -107,12 +123,6 @@ def managed(root: str, group_id: str) -> tuple[Path, Path]:
                 raise ValueError("Managed workspaces cannot contain symbolic links")
             path.mkdir(parents=True, exist_ok=True, mode=0o700)
         return repo, directory
-    try:
-        top = Path(git(repo, "rev-parse", "--show-toplevel").decode().strip()).resolve()
-    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
-        raise ValueError(
-            f"Cannot inspect Git workspace at {repo}; check Connector directory permissions: {exc}"
-        ) from exc
     if top != repo:
         raise ValueError("Select the Git repository root")
     try:
@@ -199,10 +209,16 @@ def workspace(repo: Path, directory: Path, slot: int, base: str) -> Path:
 
 
 def prepare(params: dict[str, Any]) -> dict[str, Any]:
-    repo, directory = managed(params["root"], params["groupId"])
     count = params["count"]
     if type(count) is not int or not 1 <= count <= 3:
         raise ValueError("Choose one to three AI agents")
+    identifier(params["groupId"])
+    from connector.local.project_git import dispatch
+
+    current = dispatch("ensure", {"root": params["root"], "sessionId": params["groupId"]})
+    if current["kind"] == "folder" and count > 1 and params.get("conversationAcknowledged") is not True:
+        raise ValueError("普通文件夹将退回会话模式（无文件隔离），请先确认")
+    repo, directory = managed(params["root"], params["groupId"])
     with locked(directory):
         if (directory / "manifest.json").exists():
             manifest = load(directory)
@@ -277,7 +293,7 @@ def snapshot(path: Path) -> str:
                 "Snapshot exceeds 64 MiB; exclude generated files before handoff"
             )
     with tempfile.TemporaryDirectory(prefix="aa-index-") as temporary:
-        env = {**os.environ, "GIT_INDEX_FILE": str(Path(temporary) / "index")}
+        env = {"GIT_INDEX_FILE": str(Path(temporary) / "index")}
         git(path, "read-tree", "HEAD", env=env)
         git(path, "add", "-A", "--", ".", env=env)
         tree = git(path, "write-tree", env=env).decode().strip()
@@ -384,6 +400,27 @@ def prepare_runtime_workspace(cwd: str | None, runtime: str) -> None:
     try:
         parts = path.relative_to(base / "conversations").parts
     except ValueError:
+        # Only AA-created Git worktrees receive permissions; existing repositories stay user-owned.
+        from connector.core.json_kv import JsonKeyValueStore
+        from connector.local.project_git import managed as managed_project
+
+        marker = path / ".git"
+        if marker.is_symlink() or not marker.is_file():
+            return
+        common = (path / git(path, "rev-parse", "--git-common-dir").decode().strip()).resolve()
+        if not managed_project(common.parent, JsonKeyValueStore.default()):
+            return
+        try:
+            git_parts = path.relative_to(common / "aa-fork-worktrees").parts
+        except ValueError:
+            return
+        if len(git_parts) != 2 or not ID.fullmatch(git_parts[0]) or git_parts[1] not in {"0", "1", "2"}:
+            raise ValueError("Invalid managed Git workspace")
+        for parent in (common / "aa-fork-worktrees", path.parent):
+            share_runtime_path(parent, "--x", runtime=runtime)
+        for entry in (path, *path.rglob("*")):
+            if not entry.is_symlink() and not entry.is_junction() and entry.stat().st_uid == os.getuid():
+                share_runtime_path(entry, "rwx" if entry.is_dir() else "rw-", runtime=runtime, inherit=entry.is_dir())
         return
     if (
         len(parts) != 3

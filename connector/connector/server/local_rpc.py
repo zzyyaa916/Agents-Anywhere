@@ -31,6 +31,12 @@ class LocalRpcHandler:
         "terminal.release",
         "terminal.snapshot",
         "terminal.relay.connect",
+        "project.git.status",
+        "project.git.initialize",
+        "project.git.settings",
+        "project.git.preview",
+        "project.git.archive",
+        "project.git.ensure",
         "worktree.prepare",
         "worktree.adopt",
         "worktree.diff",
@@ -53,6 +59,10 @@ class LocalRpcHandler:
         return method in self.METHODS
 
     async def dispatch(self, method: str, params: dict[str, Any]) -> Any:
+        if method.startswith("project.git."):
+            from connector.local.project_git import dispatch
+
+            return await asyncio.to_thread(dispatch, method.rsplit(".", 1)[1], params)
         if method.startswith("worktree."):
             from connector.local import worktrees
             operation = {"worktree.adopt": worktrees.adopt, "worktree.prepare": worktrees.prepare, "worktree.diff": worktrees.diff, "worktree.handoff": worktrees.handoff}[method]

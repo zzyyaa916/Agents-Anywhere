@@ -64,6 +64,7 @@ globalThis.testDashboard = {
 const source = registerSource()
 const hooks = registerHooks({ load(url, context, next) {
   const mocks = {
+    '/features/dashboard/project-git.ts': 'export const projectGitApi={status:async()=>({kind:"repository",managed:false,enabled:true,eligible:false,needsBaseline:false,root:"/chosen/project"})}',
     '/features/dashboard/api.ts': 'export const dashboardApi=globalThis.testDashboard',
     '/components/ui/sidebar.tsx': 'export const useSidebar=()=>({isMobile:true,state:"collapsed"})',
     '/hooks/use-element-width.ts': 'export const useElementWidth=()=>320',

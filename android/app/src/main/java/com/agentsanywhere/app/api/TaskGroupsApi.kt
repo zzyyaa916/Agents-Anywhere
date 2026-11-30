@@ -22,6 +22,7 @@ data class TaskGroup(val id: String, val projectId: String, val content: String,
 }
 
 class TaskGroupsApi(private val client: ApiClient) {
+    val projectGit = ProjectGitApi(client)
     fun list(server: String, token: String, projectId: String): List<TaskGroup> {
         val result = client.getJson(server, "/task-groups?projectId=${projectId.urlEncode()}", token).getJSONArray("groups")
         return (0 until result.length()).map { TaskGroup.parse(result.getJSONObject(it)) }

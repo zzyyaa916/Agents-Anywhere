@@ -1,5 +1,6 @@
 "use client"
 
+import { ProjectGitControls, useProjectGitConsent } from "@/components/project-git"
 import { runtimeFailureOf, useRuntimeErrorText, type RuntimeFailure } from "@/lib/runtime-error-text"
 import { RuntimeWorkflowPanel } from "@/components/session/runtime-workflow-panel"
 import { useWorkspacePreparation } from "@/components/session/use-workspace-preparation"
@@ -135,6 +136,7 @@ type NewSessionTitleKey = (typeof NEW_SESSION_TITLE_KEYS)[number]
 type MobileNewSessionTitleKey = (typeof MOBILE_NEW_SESSION_TITLE_KEYS)[number]
 
 export function TaskComposer() {
+  const gitConsent = useProjectGitConsent()
   const toolSidebarStore = useSessionToolSidebarStore()
   const { session: authSession } = useAuth()
   const { isMobile, state: sidebarState } = useSidebar()
@@ -836,7 +838,9 @@ export function TaskComposer() {
       creatingRef.current = true; setCreating(true)
       try {
         const project = await resolveProject({ connectorId: selectedConnectorId, workspacePath: workspace.path })
-        const body = { projectId: project.id, content: prompt.trim() || t("attachmentOnlyPrompt"), attachments: await inlineAttachmentsFromFiles(attachments), candidates: selectedAgents.map(id => agentTargets[id]!) }
+        const conversationAcknowledged = await gitConsent.prepare(authSession.accessToken, project.id, true)
+        if (conversationAcknowledged === null) return
+        const body = { conversationAcknowledged, projectId: project.id, content: prompt.trim() || t("attachmentOnlyPrompt"), attachments: await inlineAttachmentsFromFiles(attachments), candidates: selectedAgents.map(id => agentTargets[id]!) }
         const signature = JSON.stringify(body)
         if (groupCreation.current.signature !== signature) groupCreation.current = { signature, id: createClientId("group").replaceAll("_", "-") }
         const group = await taskGroupsApi.create(authSession.accessToken, { ...body, operationId: groupCreation.current.id })
@@ -881,6 +885,9 @@ export function TaskComposer() {
     let project
     try {
       project = await resolveProject({ connectorId: selectedConnector.id, workspacePath: workspace.path })
+      if (await gitConsent.prepare(authSession.accessToken, project.id, false) === null) {
+        creatingRef.current = false; setCreating(false); return
+      }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("createFailed"))
       creatingRef.current = false
@@ -1302,6 +1309,7 @@ export function TaskComposer() {
           ) : null}
         </div>
 
+        {gitConsent.dialog}
         <div className="mt-3">
           <WorkspacePicker
             connectorId={selectedConnectorId}
@@ -1311,6 +1319,8 @@ export function TaskComposer() {
             disabled={creating}
             onCreateProject={() => setProjectEditor({ mode: "create" })}
           />
+          {workspace?.projectId && <ProjectGitControls projectId={workspace.projectId} />}
+          <p className="text-xs text-muted-foreground">非 Git 文件夹使用多个 AI 时将退回会话模式（无文件隔离）；发送前会核对并请你确认。</p>
         </div>
       </div>
 

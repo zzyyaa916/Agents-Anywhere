@@ -167,6 +167,28 @@ final class V2DashboardRepository {
         sessions.removeAll { $0.connectorId == id }; changed()
     }
 
+    func gitStatus(_ id: String) async throws -> V2ProjectGitStatus {
+        try requireValid()
+        let result = try await service.projectAPI.gitStatus(id)
+        try requireValid(); return result
+    }
+    func initializeGit(_ id: String) async throws -> V2ProjectGitStatus {
+        try requireWritable()
+        return try await service.projectAPI.initializeGit(id)
+    }
+    func gitSettings(_ id: String, enabled: Bool) async throws -> V2ProjectGitStatus {
+        try requireWritable()
+        return try await service.projectAPI.gitSettings(id, enabled: enabled)
+    }
+    func previewGit(_ id: String, purpose: String) async throws -> V2ProjectGitPreview {
+        try requireWritable()
+        return try await service.projectAPI.previewGit(id, purpose: purpose)
+    }
+    func archiveGit(_ id: String, preview: V2ProjectGitPreview) async throws {
+        try requireWritable()
+        _ = try await service.projectAPI.archiveGit(id, preview: preview)
+    }
+
     func createProject(name: String, connectorID: String, path: String) async throws -> V2Project {
         try requireWritable()
         guard connectors.contains(where: { $0.id == connectorID && $0.status == .online }) else { throw URLError(.notConnectedToInternet) }

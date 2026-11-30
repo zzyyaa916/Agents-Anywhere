@@ -29,6 +29,10 @@ async def dispatch_session_create(
     parsed = SessionCreateParams.parse(params)
     from connector.local.worktrees import prepare_runtime_workspace
 
+    if parsed.cwd:
+        from connector.local.project_git import dispatch
+
+        await asyncio.to_thread(dispatch, "ensure", {"root": parsed.cwd, "sessionId": parsed.session_id})
     await asyncio.to_thread(prepare_runtime_workspace, parsed.cwd, runtime.identity.runtime)
     if params.get("goalIntent") is not None:
         if runtime.goals is None:

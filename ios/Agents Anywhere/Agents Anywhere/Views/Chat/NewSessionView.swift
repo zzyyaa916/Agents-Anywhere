@@ -51,6 +51,7 @@ struct NewSessionView: View, Equatable {
                 VStack(alignment: .leading, spacing: 0) {
                     // Follows the composer's glass edge in both states, a few
                     // points inside it and slightly apart, to sit balanced.
+                    if let project = model.project { ProjectGitControls(repository: repository, projectID: project.id).padding(.horizontal) }
                     workspaceButton
                         .padding(.horizontal, model.draft.isExpanded
                             ? ChatControlMetrics.expandedHorizontalInset : ChatControlMetrics.collapsedHorizontalInset)

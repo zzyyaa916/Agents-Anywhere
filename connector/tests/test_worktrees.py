@@ -6,6 +6,12 @@ import pytest
 from connector.local import worktrees as wt
 
 
+@pytest.fixture(autouse=True)
+def explicit_conversation_mode(monkeypatch, tmp_path):
+    monkeypatch.setenv("AA_PROJECT_AUTO_GIT", "0")
+    monkeypatch.setenv("AGENT_CONNECTOR_DATA_DIR", str(tmp_path.parent / (tmp_path.name + "-state")))
+
+
 @pytest.fixture
 def repo(tmp_path):
     wt.git(tmp_path, "init")
@@ -18,7 +24,7 @@ def repo(tmp_path):
 
 
 def params(repo, group="a" * 40, count=3):
-    return {"root": str(repo), "groupId": group, "count": count}
+    return {"root": str(repo), "groupId": group, "count": count, "conversationAcknowledged": True}
 
 
 @pytest.mark.parametrize("count", [1, 2, 3])
@@ -180,8 +186,10 @@ def test_native_runtime_workspace_access_precedes_model_dispatch(monkeypatch, ru
     import asyncio
     from types import SimpleNamespace
 
+    from connector.local import project_git
     from connector.runtime_protocol import RuntimeOperationResult
     from connector.server.runtime_turn_rpc import dispatch_session_create
+    monkeypatch.setattr(project_git, "dispatch", lambda *args: {})
     calls = []
     monkeypatch.setattr(wt, "prepare_runtime_workspace", lambda cwd, kind: calls.append(("access", cwd, kind)))
     async def create(*args, **kwargs):
