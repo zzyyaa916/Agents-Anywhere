@@ -2,6 +2,34 @@
 
 2026-12-01；`feat/review/loop`；基线 `6753cfda`；不合并、不升版、不发布。
 
+## 784e7dc4 后增量复审：A/B/C
+
+两分支各追加提交；本轮未合并、未升版、未发布。检查点配套增补基于 d244ef5f。原始交验结果保留在后文，用作增量对账。
+
+- A：`services/review/loop.py:178` 真实用户/原生时间线插话同时重置 segmentRounds/exchanges，解除 rounds/exchanges 熔断；数据库原子往返领取也重置两者。去掉 round>10 检查，测试在第 11 轮完成后插话继续第 12 轮；三端分别显示归零的连续完整轮数与本周期历史序号。默认一个争议问题；只有 DSH→非作者 Codex/Claude 的升级有效，移除等级字段及三端模型标识输入（iOS 同步改源码、未编译）。已完成的旧周期由 supersededBy 保护，工作者不重启旧周期或覆盖新周期状态。
+- B：六个内部入口依赖检查包括 begin_review、preflight_for_round；创建/查询/回退显式传 loop_id。每轮在 review.prepare/任何 AI 调用前先预检本轮上下文、空闲、文件数/大小、点数/容量、前轮基线及冲突操作 ID。容量失败测试检查 AI 调用为 0、review.prepare 不发生。Connector 实际 RuntimeRpcHandler 注册新方法并使用会话锁；preflight 也核查原生状态 idle。
+- C：开启时先由 review.check_source 拒绝账号私有目录及非公共 Git，再冻结开启树；首轮比较开启树，后续轮比较前轮检查点树。Connector 把基线对象从连接器私有检查点归档 fetch 到本轮 bare 副本，审核方只读该副本，源归档和作者目录不加 ACL；safe.directory 调用方式保留。已提交文件与未跟踪文件均进入 diff，第二轮不重复带入上轮已归档改动。
+
+### 本轮验证对账
+
+| 范围 | 784e7dc4 | 本轮 |
+| --- | --- | --- |
+| Server 同组受影响范围 | 94 通过 | 100 通过、1 组合专用用例跳过 |
+| Connector 全套 | 1769 通过、3 跳过 | 1771 通过、3 跳过 |
+| 真检查点＋实际 Runtime RPC 组合 | 2 通过 | 44 通过、0 跳过；含检查点原回归及整个审核用例组 |
+| Web | 568 通过、1 既有失败 | 569 通过、同 1 既有失败 |
+| Desktop renderer | 574 通过、1 既有失败 | 575 通过、同 1 既有失败 |
+| Android | 200 通过 | 编译成功、200 通过 |
+| DSH check | 247 通过、2 既有失败 | 类型/构建通过；串行复跑 247 通过、同 2 既有失败 |
+
+Web/桌面类型和协议检查通过，各端审核 DOM 定向 4/4；最后计数文案调整后再次类型检查与 DOM 定向均通过，安卓再次编译及 200 单测通过。报告缺证据退回、同家拒绝、只读及 ACL 回收、用量关联、通用回送幂等、争议不阻塞、未知付费结果不重放、PASS 不合并均复跑。非 root 的真实 UID 降权用例仍跳过，不替代用户已确认的 ARM 硬闸门。Server 的真实容量用例在独立分支跳过，在 44 项组合中实跑。
+
+组合过程：仅在 `/tmp/aa-review-integration` 叠加两工作树 backend 文件；保留检查点 worktrees.snapshot 签名并加原有只读分享硬拦截，挂载两个 router；没有 merge/cherry-pick。`AA_REVIEW_REAL_CHECKPOINTS=1 pytest tests/test_review_loop.py tests/test_checkpoints.py -q`；RPC 经过真实 RuntimeRpcHandler.supports/dispatch 和会话锁，只替换运行时及网络端点。包含同会话两个独立 loop 各两轮、相同轮次/原操作 ID 跨 loop 隔离、按轮回退、超过第 10 轮及真实容量 fail-fast。
+
+预检保证开工时满足检查点规则；审核期间用户/原生 CLI 新增超限文件仍由存档校验拒绝，不降低限制。旧版本没有 loopId 的 review 点保留在列表，不猜测所属闭环；旧闭环没有开启树时拒绝冒用当前 HEAD，可停止后新开。两条分支须配套集成。
+
+自测目录按用户指定清理 `/var/tmp/aa-review-997`、`/var/tmp/aa-review-source-5vt6a255`；本轮测试结束后再次清理重建的空 staging 根。iOS/Xcode、真实 Windows、真机、真实付费 AI 仍未验。本轮不重跑未改动的 Desktop main；前轮结果 167/1 skip。DSH 两分支并行检查时各额外出现 1 个 local-ownership CLI 等待 ready 断言失败；各自串行定向 2/2，再串行全套回到 247/2 基准，未改生产代码或测试超时；该瞬态失败根因未证实。
+
 ## 开工硬闸门
 
 用户确认 Claude Code 已在 ARM 完成 aa-fork 属主＋只读 ACL 交接实证：ai-codex、ai-dsh 均可读 diff，写入/删除/commit 全拒，不能进入作者目录，撤销后不可读。按此确认继续实施。当前 ai-codex 仍不能调用受保护 broker；以下桩测试不冒充再次完成真实账号实证。原失败记录原文附后。
@@ -12,7 +40,7 @@
 - Connector 创建独立 bare 公共元数据副本（无 hardlink/alternates）和本轮 detached worktree；只向审核 UID 授予这两者只读 ACL，作者目录不授权。清理本轮目录及最后一个公共父目录穿越授权。原工作区索引、HEAD 不变。通用 rwx share 对审核目录有硬拦截。
 - safe.directory 采用“审核会话调用方式”：连接器递送完整 `git -c safe.directory=<审核路径>` 命令，不要求运行时自行摸索、不改全局 Git 配置。
 - 强制有超时的受影响测试命令，并从原生工具时间线核验命令/退出码/输出；文件行证据由快照校验。无证据整份退回。三态回应、共识与争议、通用意见回送共用服务入口。PASS 仅通知作者，不启动作者新一轮，更无合并调用。
-- 默认 3 轮、连续自动往返 10 次；保守只允许将总预算下调至 1–10。真实用户消息/补充清零。熔断只能升级模型或用户答一个汇总问题后继续。升级需用户明确指定更高 modelRank 且不同 model，不自猜供应商模型强弱。检查点既有轮次号上限 10，因此一个来源会话累计最多 10 个审核轮次；需更多轮时新会话，不修改第 3 项接口。
+- 默认连续完整 3 轮、自动往返 10 次（配置最大 10）；用户真实插话同时清零两项预算，并解除对应熔断。round 只是单次 loop 的历史序号，新启用从 1 起，不设 10 轮或其他终身计数。默认汇总为一个问题请用户拍板；仅 DSH 可换成可用的非作者 Codex/Claude 家族。同家换模型不算升级，不再有 modelRank。
 - 各轮记录作者/审核会话、loopId、轮次及投递身份；未知付费投递不自动重发。Server 迁移 v2_60；无历史闭环数据，不做虚构回填。审中/清理中删除受保护，避免遗留授权。
 - 本分支独立基于 6753，未包含第 3 项：缺少既定 CheckpointService 时在付费前返回 dependency_unavailable。临时组合目录只叠加已交付 d244ef5f 做真实接口验证，不合并两分支。
 

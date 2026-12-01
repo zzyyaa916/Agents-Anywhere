@@ -8,7 +8,6 @@ struct ReviewLoopControls: View {
  @State private var exchanges = 10
  @State private var timeout = 120
  @State private var decision = ""
- @State private var stronger = ""
  @State private var message = ""
  @State private var busy = false
  @State private var operations: [String:String] = [:]
@@ -26,7 +25,7 @@ struct ReviewLoopControls: View {
    VStack(alignment:.leading) {
     Text("跨 AI 审核会实际测试并产生用量；PASS 永不自动合并。")
     Picker("审核方",selection:$selected){Text("自动选择其他 AI").tag("");ForEach(array(data["reviewers"]),id:\.self){item in Text(item["label"]?.stringValue ?? "").tag(item["runtimeId"]?.stringValue ?? "")}}
-    if loop == nil {
+    if loop == nil || loop?["outcome"]?.stringValue == "pass" {
      TextField("受影响测试命令（输出用临时目录）",text:$command)
      Stepper("测试超时 \(timeout) 秒",value:$timeout,in:1...600)
      Stepper("审核轮数 \(rounds)",value:$rounds,in:1...10)
@@ -37,15 +36,16 @@ struct ReviewLoopControls: View {
       return try await model.review(action:"enable",body:body)
      }}.disabled(busy || command.isEmpty)
     } else if let loop {
-     Text("轮次 \(loop["round"]?.displayString ?? "") · 连续往返 \(loop["exchanges"]?.displayString ?? "")")
+     Text("连续完整轮数 \(loop["segmentRounds"]?.displayString ?? "0") · 连续往返 \(loop["exchanges"]?.displayString ?? "") · 本周期轮次序号 \(loop["round"]?.displayString ?? "")")
      Text(loop["error"]?.stringValue ?? "")
      if loop["enabled"] == .bool(true) {Button("停止自动审核"){control("stop")}.disabled(busy)}
      else if loop["outcome"]?.stringValue != "pass" {
       Text(loop["question"]?.stringValue ?? "")
       TextField("争议裁决",text:$decision)
       Button("提交裁决并继续"){control("decide")}.disabled(busy || decision.isEmpty)
-      TextField("更强审核模型标识",text:$stronger)
-      Button("换更强模型继续"){control("upgrade")}.disabled(busy || stronger.isEmpty)
+      if loop["reviewer"]?["runtime"]?.stringValue == "dsh" {
+       Button("换更强一家继续"){control("upgrade")}.disabled(busy)
+      }
       Button("明确继续审核"){control("resume")}.disabled(busy)
      }
      ForEach(array(loop["history"]),id:\.self){round in
@@ -67,7 +67,7 @@ struct ReviewLoopControls: View {
  private func control(_ action:String){run(action){op in
   var body:[String:JSONValue] = ["operationId":.string(op),"action":.string(action)]
   if action == "decide" {body["decision"] = .string(decision)}
-  if action == "upgrade",let loop {let item=array(data["reviewers"]).first(where:{$0["runtimeId"]?.stringValue == selected}) ?? loop["reviewer"] ?? .null;body["reviewer"]=target(item,model:stronger);body["modelRank"] = .number(Double((loop["modelRank"]?.intValue ?? 1)+1))}
+  if action == "upgrade" {let choices=array(data["reviewers"]).filter{$0["runtime"]?.stringValue != "dsh"};if let item=choices.first(where:{$0["runtimeId"]?.stringValue == selected}) ?? choices.first {body["reviewer"]=target(item)}}
   return try await model.review(action:"control",body:body)
  }}
 }

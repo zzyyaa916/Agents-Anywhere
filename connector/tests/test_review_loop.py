@@ -1,8 +1,10 @@
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -22,11 +24,19 @@ def setup(monkeypatch):
     (source / "file.txt").write_text("base\n")
     wt.git(source, "add", ".")
     wt.git(source, "commit", "-m", "base")
+    original = wt.git(source, "rev-parse", "HEAD").decode().strip()
+    monkeypatch.setitem(
+        sys.modules,
+        "connector.local.checkpoints",
+        SimpleNamespace(review_baseline=lambda params: (source / ".git", original)),
+    )
     (source / "file.txt").write_text("changed\n")
     monkeypatch.setattr(review, "account", lambda runtime: "65534")
     params = {
         "loopId": os.urandom(20).hex(),
         "round": 1,
+        "reviewRound": 1,
+        "sessionId": "source",
         "root": str(source),
         "reviewer": "claude",
     }
@@ -174,3 +184,34 @@ def test_normal_workspace_share_cannot_escalate_review_acl(setup, monkeypatch):
     wt.prepare_runtime_workspace(result["path"], "claude")
     with pytest.raises(ValueError, match="not_ready"):
         wt.prepare_runtime_workspace(result["path"], "codex")
+
+
+def test_diff_includes_committed_and_uncommitted_changes_against_frozen_tree(setup):
+    root, params = setup
+    wt.git(root, "add", "file.txt")
+    wt.git(root, "commit", "-m", "author committed changes")
+    (root / "untracked.txt").write_text("uncommitted addition\n")
+    before = wt.git(root, "rev-parse", "HEAD")
+    result = review.dispatch("prepare", params)
+    assert "-base" in result["diff"] and "+changed" in result["diff"]
+    assert (
+        "untracked.txt" in result["diff"] and "+uncommitted addition" in result["diff"]
+    )
+    assert wt.git(root, "rev-parse", "HEAD") == before
+
+
+def test_opening_source_validation_refuses_runtime_account_before_snapshot(
+    setup, monkeypatch
+):
+    import pwd
+    from types import SimpleNamespace
+
+    root, params = setup
+    monkeypatch.setattr(
+        pwd, "getpwnam", lambda name: SimpleNamespace(pw_dir=str(root.parent))
+    )
+    before = (root / ".git/index").read_bytes()
+    with pytest.raises(ValueError, match="runtime_account"):
+        review.dispatch("check_source", params)
+    assert (root / ".git/index").read_bytes() == before
+    assert not review.directory(params).exists()

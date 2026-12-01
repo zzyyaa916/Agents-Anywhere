@@ -49,7 +49,6 @@ class Control(Strict):
     action: Literal["stop", "resume", "upgrade", "decide"]
     reviewer: CandidateTarget | None = None
     decision: str = Field(default="", max_length=8000)
-    modelRank: int | None = Field(default=None, ge=1, le=100)
 
 
 class Issue(Strict):

@@ -31,7 +31,10 @@ class LocalRpcHandler:
         "terminal.release",
         "terminal.snapshot",
         "terminal.relay.connect",
-        "review.prepare", "review.verify", "review.cleanup",
+        "review.prepare",
+        "review.verify",
+        "review.cleanup",
+        "review.check_source",
         "worktree.prepare",
         "worktree.adopt",
         "worktree.diff",
@@ -54,12 +57,26 @@ class LocalRpcHandler:
         return method in self.METHODS
 
     async def dispatch(self, method: str, params: dict[str, Any]) -> Any:
-        if method in {"review.prepare", "review.verify", "review.cleanup"}:
+        if method in {
+            "review.prepare",
+            "review.verify",
+            "review.cleanup",
+            "review.check_source",
+        }:
             from connector.local import review_loop
-            return await asyncio.to_thread(review_loop.dispatch, method.split(".")[1], params)
+
+            return await asyncio.to_thread(
+                review_loop.dispatch, method.split(".")[1], params
+            )
         if method.startswith("worktree."):
             from connector.local import worktrees
-            operation = {"worktree.adopt": worktrees.adopt, "worktree.prepare": worktrees.prepare, "worktree.diff": worktrees.diff, "worktree.handoff": worktrees.handoff}[method]
+
+            operation = {
+                "worktree.adopt": worktrees.adopt,
+                "worktree.prepare": worktrees.prepare,
+                "worktree.diff": worktrees.diff,
+                "worktree.handoff": worktrees.handoff,
+            }[method]
             return await asyncio.to_thread(operation, params)
         if method == "fs.prepareDownload":
             return await self.local_ops.prepare_download(params)

@@ -40,6 +40,8 @@ class ReviewLoopService:
         if not all(
             callable(getattr(self.checkpoints, name, None))
             for name in [
+                "begin_review",
+                "preflight_for_round",
                 "create_for_round",
                 "list_for_round",
                 "get_for_round",
@@ -106,6 +108,13 @@ class ReviewLoopService:
             if previous["config"] != payload.model_dump(mode="json"):
                 raise ValueError("operationId already used")
             return previous
+        current = await self.store.session_review_loop(session_id, user_id=user_id)
+        if current and (
+            current["enabled"]
+            or current.get("current", {}).get("path")
+            or current.get("current", {}).get("preparing")
+        ):
+            raise ValueError("session already has an enabled or cleaning review loop")
         self.checkpoint_service()  # Fail before starting or charging any AI.
         target = await self.reviewer(author, payload.reviewer)
         cursor = max(
@@ -130,13 +139,16 @@ class ReviewLoopService:
             "exchanges": 0,
             "observedEpoch": 0,
             "userEpoch": 0,
-            "modelRank": 1,
             "current": {},
             "history": [],
             "usageLinks": [],
             "feedbackOperations": {},
             "createdAt": datetime.now(UTC).isoformat(),
         }
+        await self.rpc_call(state, "check_source", root=author.cwd)
+        await self.checkpoint_service().begin_review(
+            session_id, identifier, user_id=user_id
+        )
         return await self.store.create_review_loop(state)
 
     async def get(self, session_id, *, user_id):
@@ -181,11 +193,13 @@ class ReviewLoopService:
             state["userCursor"] = max(item.updatedSeq for item in page)
         if native_user:
             state["exchanges"] = 0
+            state["segmentRounds"] = 0
         if latest.get("userEpoch", 0) != state.get("observedEpoch", 0):
             state["observedEpoch"] = latest["userEpoch"]
             state["exchanges"] = 0
+            state["segmentRounds"] = 0
         if (
-            state.get("pauseReason") == "exchanges"
+            state.get("pauseReason") in {"exchanges", "rounds"}
             and state["exchanges"] == 0
             and await self.clean(state)
         ):
@@ -206,7 +220,7 @@ class ReviewLoopService:
             item for round in state["history"] for item in round.get("disputes", [])
         ]
         state["question"] = (
-            "请决定下一步：升级为更强审核模型继续，或裁决这些争议后继续？"
+            "请对这些争议作一个裁决，是否按共识继续？"
             + json.dumps(
                 {"disputes": disputes, "pendingIssues": pending}, ensure_ascii=False
             )[:6000]
@@ -451,6 +465,7 @@ class ReviewLoopService:
             f"review-{state['id']}-{state['round']}",
             state["round"],
             user_id=state["userId"],
+            loop_id=state["id"],
             name=f"审核第 {state['round']} 轮",
         )
         history["checkpointId"] = point["id"]
@@ -618,6 +633,8 @@ class ReviewLoopService:
             return
         try:
             state = await self.store.get_review_loop(identifier, user_id=user_id)
+            if state.get("supersededBy"):
+                return
             await self.observe_user(state)
             await self.store.save_review_loop(state)
             if state.get("current", {}).get("delivery") == "dispatching":
@@ -631,15 +648,19 @@ class ReviewLoopService:
             if stage == "pending":
                 if not await self.idle(author.id, user_id):
                     return
-                if (
-                    state["segmentRounds"] >= state["config"]["maxRounds"]
-                    or state["round"] > 10
-                ):
+                if state["segmentRounds"] >= state["config"]["maxRounds"]:
                     self.fuse(state, "rounds")
                 elif state["exchanges"] >= state["config"]["maxExchanges"]:
                     self.fuse(state, "exchanges")
                 else:
                     await self.reviewer(author, CandidateTarget(**state["reviewer"]))
+                    await self.checkpoint_service().preflight_for_round(
+                        author.id,
+                        f"review-{state['id']}-{state['round']}",
+                        state["round"],
+                        loop_id=state["id"],
+                        user_id=user_id,
+                    )
                     state["reviewAttempt"] = state.get("reviewAttempt", 0) + 1
                     state["current"] = {"preparing": True}
                     await self.store.save_review_loop(state)
@@ -648,6 +669,8 @@ class ReviewLoopService:
                         "prepare",
                         root=author.cwd,
                         reviewer=state["reviewer"]["runtime"],
+                        sessionId=author.id,
+                        reviewRound=state["round"],
                     )
                     sid = (
                         "sess_tg_"
@@ -792,7 +815,7 @@ class ReviewLoopService:
                     "exchanges",
                 }:
                     raise ValueError(
-                        "choose a stronger reviewer or answer the dispute question"
+                        "answer the dispute question (DSH may choose a stronger reviewer)"
                     )
                 if not await self.clean(state):
                     raise ValueError("reviewer must finish before resuming")
@@ -800,25 +823,16 @@ class ReviewLoopService:
                     target = await self.reviewer(
                         await self.author(session_id, user_id), payload.reviewer
                     )
-                    previous = state["reviewer"].get("selections", {}).get("model")
-                    if (
-                        not payload.modelRank
-                        or payload.modelRank <= state["modelRank"]
-                        or target.selections.get("model") == previous
-                    ):
+                    if state["reviewer"]["runtime"] != "dsh" or target.runtime not in {
+                        "codex",
+                        "claude",
+                    }:
                         raise ValueError(
-                            "choose a different, explicitly stronger model"
+                            "only a DSH reviewer can upgrade to a different stronger AI family"
                         )
-                    state.update(
-                        reviewer=target.model_dump(), modelRank=payload.modelRank
-                    )
+                    state["reviewer"] = target.model_dump()
                 if payload.action == "decide" and not payload.decision.strip():
                     raise ValueError("answer the consolidated dispute question")
-                # Keep the established checkpoints' global 1..10 round namespace.
-                if state["round"] > 10:
-                    raise ValueError(
-                        "10 review rounds exhausted; start a new author session"
-                    )
                 state.update(
                     enabled=True,
                     state="pending_review",

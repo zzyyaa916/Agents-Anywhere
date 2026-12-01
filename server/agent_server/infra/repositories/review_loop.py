@@ -38,8 +38,20 @@ class ReviewLoopRepositoryMixin:
                     if previous["config"] != state["config"]:
                         raise ValueError("operationId already used")
                     return previous
-                if previous["enabled"]:
-                    raise ValueError("session already has an enabled review loop")
+                if (
+                    previous["enabled"]
+                    or previous.get("current", {}).get("path")
+                    or previous.get("current", {}).get("preparing")
+                ):
+                    raise ValueError(
+                        "session already has an enabled or cleaning review loop"
+                    )
+                previous["supersededBy"] = state["id"]
+                await conn.execute(
+                    update(review_loops)
+                    .where(review_loops.c.id == identifier)
+                    .values(payload=json.dumps(previous))
+                )
             await conn.execute(
                 insert(review_loops).values(
                     id=state["id"],
@@ -118,6 +130,20 @@ class ReviewLoopRepositoryMixin:
 
     async def save_review_loop(self, state):
         async with self._engine.begin() as conn:
+            await conn.execute(
+                select(sessions.c.id)
+                .where(sessions.c.id == state["authorSessionId"])
+                .with_for_update()
+            )
+            current = (
+                await conn.execute(
+                    select(review_loops.c.payload).where(
+                        review_loops.c.id == state["id"]
+                    )
+                )
+            ).scalar_one()
+            if json.loads(current).get("supersededBy"):
+                raise ValueError("review loop superseded by a new enable cycle")
             await conn.execute(
                 update(sessions)
                 .where(sessions.c.id == state["authorSessionId"])
@@ -237,6 +263,7 @@ class ReviewLoopRepositoryMixin:
             ).scalar_one()
             if state.get("observedEpoch", 0) != epoch:
                 state["exchanges"] = 0
+                state["segmentRounds"] = 0
                 state["observedEpoch"] = epoch
             if state["exchanges"] >= state["config"]["maxExchanges"]:
                 return False

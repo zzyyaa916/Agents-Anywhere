@@ -30,7 +30,7 @@ def directory(params):
     ):
         raise ValueError("invalid_review_identity")
     round = params["round"]
-    if type(round) is not int or not 1 <= round <= 10000:
+    if type(round) is not int or round < 1:
         raise ValueError("invalid_review_round")
     target = base() / f"{identifier}-{round}"
     if target.is_symlink():
@@ -107,6 +107,9 @@ def dispatch(action, params):
     home = base()
     with wt.locked(home):
         target = directory(params)
+        if action == "check_source":
+            check_root(params["root"])
+            return {"valid": True}
         if action == "cleanup":
             if not target.exists():
                 return {"cleaned": True}
@@ -151,6 +154,11 @@ def dispatch(action, params):
                 },
             )
             # Keep the receipt on failure so cleanup can revoke partial grants.
+            from connector.local.checkpoints import review_baseline
+
+            if params.get("reviewRound") != params["round"]:
+                raise ValueError("review_baseline_round_mismatch")
+            archive, original = review_baseline(params)
             snapshot = wt.snapshot(root)
             # Copy all history, but grant no ACL on the source repository.
             git(
@@ -178,6 +186,13 @@ def dispatch(action, params):
                 str(target / "worktree"),
                 snapshot,
             )
+            git(
+                target,
+                "--git-dir=" + str(target / "repo.git"),
+                "fetch",
+                str(archive),
+                original,
+            )
             workspace = target / "worktree"
             if any(
                 row.startswith(b"160000 ")
@@ -187,7 +202,6 @@ def dispatch(action, params):
             for entry in workspace.rglob("*"):
                 if entry.is_symlink() or entry.is_junction():
                     raise ValueError("review_snapshot_links_refused")
-            original = git(root, "rev-parse", "HEAD").decode().strip()
             diff = git(
                 workspace,
                 "diff",

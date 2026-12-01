@@ -3,6 +3,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
@@ -27,17 +28,46 @@ def polling(monkeypatch):
 
 class Points:
     def __init__(self, root):
-        self.root, self.points = root, {}
+        self.root, self.points, self.baselines = root, {}, {}
+
+    async def begin_review(self, session_id, loop_id, *, user_id):
+        from connector.local import worktrees as wt
+
+        self.baselines.setdefault(loop_id, wt.snapshot(self.root))
+
+    async def preflight_for_round(
+        self, session_id, operation_id, round, *, loop_id, user_id
+    ):
+        self.baseline({"loopId": loop_id, "reviewRound": round})
+        return {"ready": True}
+
+    def baseline(self, params):
+        from connector.local import worktrees as wt
+
+        loop, round = params["loopId"], params["reviewRound"]
+        common = Path(
+            wt.git(self.root, "rev-parse", "--git-common-dir").decode().strip()
+        )
+        if not common.is_absolute():
+            common = (self.root / common).resolve()
+        return common, self.baselines[loop] if round == 1 else self.points[
+            (loop, round - 1)
+        ]["commit"]
 
     async def create_for_round(
-        self, session_id, operation_id, round, *, user_id, name=None
+        self, session_id, operation_id, round, *, loop_id, user_id, name=None
     ):
+        from connector.local import worktrees as wt
+
+        key = (loop_id, round)
         self.points.setdefault(
-            round,
+            key,
             {
-                "id": f"cp-{round}",
+                "id": f"cp-{loop_id}-{round}",
                 "source": "review",
                 "reviewRound": round,
+                "loopId": loop_id,
+                "commit": wt.snapshot(self.root),
                 "files": {
                     str(p.relative_to(self.root)): p.read_bytes()
                     for p in self.root.rglob("*")
@@ -45,20 +75,24 @@ class Points:
                 },
             },
         )
-        return self.points[round]
+        return self.points[key]
 
-    async def list_for_round(self, session_id, round=None, *, user_id):
+    async def list_for_round(self, session_id, round=None, *, loop_id, user_id):
         return [
-            point for key, point in self.points.items() if round is None or key == round
+            p
+            for (loop, n), p in self.points.items()
+            if loop == loop_id and (round is None or n == round)
         ]
 
-    async def get_for_round(self, session_id, round, *, user_id):
-        return self.points[round]
+    async def get_for_round(self, session_id, round, *, loop_id, user_id):
+        return self.points[(loop_id, round)]
 
-    async def restore_for_round(self, session_id, round, operation_id, *, user_id):
-        for name, data in self.points[round]["files"].items():
+    async def restore_for_round(
+        self, session_id, round, operation_id, *, loop_id, user_id
+    ):
+        for name, data in self.points[(loop_id, round)]["files"].items():
             (self.root / name).write_bytes(data)
-        return self.points[round]
+        return self.points[(loop_id, round)]
 
 
 class AI:
@@ -214,6 +248,12 @@ def setup(task_setup, monkeypatch):
 
         monkeypatch.setenv("AGENT_CONNECTOR_DATA_DIR", str(public / "connector-data"))
         s.points = CheckpointService(s.store, s.rpc, s.ai)
+    if isinstance(s.points, Points):
+        monkeypatch.setitem(
+            sys.modules,
+            "connector.local.checkpoints",
+            SimpleNamespace(review_baseline=s.points.baseline),
+        )
     s.rpc_calls = []
     from connector.local import review_loop
 
@@ -222,11 +262,19 @@ def setup(task_setup, monkeypatch):
     async def request(connector, method, params, **kwargs):
         s.rpc_calls.append((method, params))
         if method.startswith("checkpoint."):
-            from connector.local import checkpoints
+            from unittest.mock import AsyncMock
 
-            return await asyncio.to_thread(
-                checkpoints.dispatch, method.split(".", 1)[1], params
+            from connector.server.runtime_rpc import RuntimeRpcHandler
+
+            session = await s.store.get_session(params["sessionId"])
+            handler = object.__new__(RuntimeRpcHandler)
+            handler._resolve_agent_runtime = lambda _: SimpleNamespace(
+                get_session_state=AsyncMock(
+                    return_value=SimpleNamespace(status=session.status)
+                )
             )
+            assert handler.supports(method)
+            return await handler.dispatch(method, params)
         if method.startswith("review."):
             return await asyncio.to_thread(
                 review_loop.dispatch, method.split(".")[1], params
@@ -298,11 +346,15 @@ def test_full_cycle_changes_then_pass_checkpoints_usage_and_never_merge(setup):
     assert row["history"][0]["consensus"] and row["history"][1]["consensus"]
     assert [
         point["reviewRound"]
-        for point in asyncio.run(s.points.list_for_round(s.sid, user_id=s.user_id))
+        for point in asyncio.run(
+            s.points.list_for_round(s.sid, loop_id=row["id"], user_id=s.user_id)
+        )
     ] == [1, 2]
     (s.root / "file.txt").write_text("after")
     asyncio.run(
-        s.points.restore_for_round(s.sid, 1, "test-rollback", user_id=s.user_id)
+        s.points.restore_for_round(
+            s.sid, 1, "test-rollback", loop_id=row["id"], user_id=s.user_id
+        )
     )
     assert (s.root / "file.txt").read_text() == "base\n"
     assert len(row["usageLinks"]) == 3 and all(
@@ -340,7 +392,9 @@ def test_round_limit_disputes_and_consensus_not_blocked(setup):
     assert (
         row["history"][0]["disputes"]
         and row["history"][0]["summary"]
-        and 1 in s.points.points
+        and asyncio.run(
+            s.points.get_for_round(s.sid, 1, loop_id=row["id"], user_id=s.user_id)
+        )
     )
 
 
@@ -450,7 +504,6 @@ def test_control_cannot_bypass_fuse_or_select_same_family(setup):
                         "runtimeId": "codex",
                         "selections": {"model": "strong"},
                     },
-                    modelRank=2,
                 ),
                 user_id=s.user_id,
             )
@@ -588,3 +641,205 @@ def test_pass_is_notice_only_and_does_not_restart_author(setup):
 def test_review_requires_executable_test_command(command):
     with pytest.raises(ValueError, match="nonempty test command"):
         ReviewTestCommand(command=command, timeoutSeconds=10)
+
+
+def test_round_fuse_user_message_clears_both_budgets_and_resumes(setup):
+    s = setup
+    s.ai.always_changes = True
+    row = step(s, enabled(s, maxRounds=1), 3)
+    assert row["pauseReason"] == "rounds" and row["segmentRounds"] == 1
+    asyncio.run(s.store.note_review_user(s.sid))
+    row = step(s, row)
+    assert row["enabled"] and row["state"] == "reviewing"
+    assert row["segmentRounds"] == 0 and row["exchanges"] == 1
+
+
+def test_preflight_failure_never_starts_or_charges_reviewer(setup, monkeypatch):
+    from unittest.mock import AsyncMock
+
+    s = setup
+    row = enabled(s)
+    monkeypatch.setattr(
+        s.points,
+        "preflight_for_round",
+        AsyncMock(side_effect=ValueError("archive capacity exhausted")),
+    )
+    row = step(s, row)
+    assert row["pauseReason"] == "error" and "capacity" in row["error"]
+    assert s.ai.calls == []
+    assert not any(method == "review.prepare" for method, _ in s.rpc_calls)
+
+
+def test_two_loops_on_same_session_each_finish_two_rounds(setup):
+    s = setup
+    first = step(s, enabled(s), 5)
+    assert first["outcome"] == "pass" and len(first["history"]) == 2
+    s.ai.review_count = 0
+    second = asyncio.run(
+        s.loop.enable(
+            s.sid,
+            Enable(
+                operationId="second-loop-001",
+                tests=[ReviewTestCommand(command="printf reviewed", timeoutSeconds=5)],
+            ),
+            user_id=s.user_id,
+        )
+    )
+    calls = len(s.ai.calls)
+    asyncio.run(s.store.note_review_user(s.sid))
+    step(s, first)
+    assert len(s.ai.calls) == calls
+    assert (
+        asyncio.run(s.store.session_review_loop(s.sid, user_id=s.user_id))["id"]
+        == second["id"]
+    )
+    second = step(s, second, 5)
+    assert second["outcome"] == "pass" and len(second["history"]) == 2, second.get(
+        "error"
+    )
+    for state in [first, second]:
+        points = asyncio.run(
+            s.points.list_for_round(s.sid, loop_id=state["id"], user_id=s.user_id)
+        )
+        assert [p["reviewRound"] for p in points] == [1, 2]
+        assert all(p["loopId"] == state["id"] for p in points)
+    assert first["history"][0]["checkpointId"] != second["history"][0]["checkpointId"]
+
+
+def test_user_can_continue_past_round_ten_without_lifetime_fuse(setup):
+    s = setup
+    s.ai.always_changes = True
+    row = enabled(s, maxRounds=1)
+    for n in range(1, 12):
+        if n > 1:
+            asyncio.run(s.store.note_review_user(s.sid))
+        row = step(s, row, 3)
+        assert len(row["history"]) == n and row["pauseReason"] == "rounds", row.get(
+            "error"
+        )
+    asyncio.run(s.store.note_review_user(s.sid))
+    row = step(s, row)
+    assert row["round"] == 12 and row["enabled"] and row["segmentRounds"] == 0
+
+
+def test_upgrade_only_changes_dsh_to_stronger_other_family_and_rejects_rank(setup):
+    from agent_server.core.review_loop import Control
+
+    s = setup
+    s.ai.always_changes = True
+    row = step(
+        s, enabled(s, maxRounds=1, reviewer={"runtime": "dsh", "runtimeId": "dsh"}), 3
+    )
+    with pytest.raises(ValueError):
+        Control(operationId="rank-forged-001", action="upgrade", modelRank=2)
+    with pytest.raises(ValueError, match="different stronger AI family"):
+        asyncio.run(
+            s.loop.control(
+                s.sid,
+                Control(
+                    operationId="same-family-001",
+                    action="upgrade",
+                    reviewer={
+                        "runtime": "dsh",
+                        "runtimeId": "dsh",
+                        "selections": {"model": "other"},
+                    },
+                ),
+                user_id=s.user_id,
+            )
+        )
+    row = asyncio.run(
+        s.loop.control(
+            s.sid,
+            Control(
+                operationId="stronger-family-001",
+                action="upgrade",
+                reviewer={"runtime": "claude", "runtimeId": "claude"},
+            ),
+            user_id=s.user_id,
+        )
+    )
+    assert row["enabled"] and row["reviewer"]["runtime"] == "claude"
+    asyncio.run(
+        s.loop.control(
+            s.sid,
+            Control(operationId="stop-upgraded-001", action="stop"),
+            user_id=s.user_id,
+        )
+    )
+    with pytest.raises(ValueError, match="only a DSH"):
+        asyncio.run(
+            s.loop.control(
+                s.sid,
+                Control(
+                    operationId="same-claude-model",
+                    action="upgrade",
+                    reviewer={
+                        "runtime": "claude",
+                        "runtimeId": "claude",
+                        "selections": {"model": "other"},
+                    },
+                ),
+                user_id=s.user_id,
+            )
+        )
+
+
+def test_each_round_diff_uses_opening_then_previous_checkpoint_tree(setup):
+    from connector.local import worktrees as wt
+
+    s = setup
+    row = enabled(s)
+    (s.root / "committed.txt").write_text("committed first round\n")
+    wt.git(s.root, "add", "committed.txt")
+    wt.git(
+        s.root,
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@localhost",
+        "commit",
+        "-m",
+        "committed author change",
+    )
+    (s.root / "untracked.txt").write_text("uncommitted first round\n")
+    row = step(s, row)
+    diff = row["current"]["diff"]
+    assert "committed.txt" in diff and "untracked.txt" in diff
+    row = step(s, row, 2)
+    assert len(row["history"]) == 1
+    (s.root / "next.txt").write_text("second round\n")
+    wt.git(s.root, "add", "next.txt")
+    wt.git(
+        s.root,
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@localhost",
+        "commit",
+        "-m",
+        "second committed change",
+    )
+    row = step(s, row)
+    assert "next.txt" in row["current"]["diff"]
+    assert (
+        "committed.txt" not in row["current"]["diff"]
+        and "untracked.txt" not in row["current"]["diff"]
+    )
+
+
+@pytest.mark.skipif(
+    os.environ.get("AA_REVIEW_REAL_CHECKPOINTS") != "1",
+    reason="requires temporary composition with real checkpoints",
+)
+def test_real_checkpoint_capacity_fail_fast_before_any_paid_call(setup, monkeypatch):
+    from connector.local import checkpoints
+
+    s = setup
+    row = enabled(s)
+    monkeypatch.setattr(checkpoints, "MAX_POINTS", 0)
+    row = step(s, row)
+    assert "50" in row["error"] and row["pauseReason"] == "error"
+    assert s.ai.calls == [] and not any(
+        method == "review.prepare" for method, _ in s.rpc_calls
+    )
