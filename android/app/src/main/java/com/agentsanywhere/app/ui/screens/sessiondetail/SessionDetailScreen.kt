@@ -1957,6 +1957,9 @@ fun SessionDetailScreen(
                         val planDocs = remember(planning) { planning?.planDocuments().orEmpty() }
                         val latestPlanRevisions = remember(planDocs) { com.agentsanywhere.app.feature.sessiondetail.latestPlanRevisions(planDocs) }
                         val hidePlanEcho = remember(planning, planDocs) { { message: TimelineMessage -> com.agentsanywhere.app.feature.sessiondetail.isPlanEcho(planning, planDocs, message) } }
+                        val checkpointPanel: @Composable () -> Unit = {
+                            forkController?.checkpoints?.let { checkpoints -> state.session?.let { session -> androidx.compose.runtime.key(session.id, checkpoints.scopeKey) { CheckpointControls(session, !turnInProgress && session.status == SessionStatus.Idle, checkpoints) } } }
+                        }
                         PlanReaderDialog(planReader, darkMode)
                         when {
                             sessionId == null && !isPreparedSession -> EmptyDetailMessage(stringResource(R.string.session_open_from_list))
@@ -1967,9 +1970,9 @@ fun SessionDetailScreen(
                                 EmptyDetailMessage(state.timeline.errorMessage.orEmpty())
                             }
                             state.messages.isEmpty() && (state.planning == null || (state.planning?.effectiveMode != "plan" && state.planning?.draft == null && state.planning?.proposal == null && state.planning?.documents.isNullOrEmpty())) && openInteractions.isEmpty() && !hasOpenNotifications ->
-                                SessionWelcomeMessage()
+                                Column { checkpointPanel(); SessionWelcomeMessage() }
                             else -> MessageList(
-                                planningContent = { SessionPlanningPanel(state.planning, darkMode)
+                                planningContent = { checkpointPanel(); SessionPlanningPanel(state.planning, darkMode)
                             goalState?.lastOutcome?.takeIf{it.status=="complete"}?.let{outcome->androidx.compose.material3.Text(stringResource(R.string.goal_achieved,(outcome.seconds?:0).toString()),style=androidx.compose.material3.MaterialTheme.typography.labelSmall)} },
                                 planDocuments = planDocs,
                                 planEntry = { document ->

@@ -7,6 +7,7 @@ import json
 import os
 import re
 import shutil
+import stat as file_stat
 import sys
 from pathlib import Path
 from uuid import uuid4
@@ -14,6 +15,13 @@ from uuid import uuid4
 from connector.core.fork_profile import fork_enabled, share_runtime_path, system_home
 from connector.core.json_kv import JsonKeyValueStore
 from connector.paths import connector_data_dir
+
+
+def _checkpoint_readonly_retry(function, path, error):
+    if not isinstance(error, PermissionError) or Path(path).is_symlink():
+        raise error
+    os.chmod(path, file_stat.S_IRUSR | file_stat.S_IWUSR | file_stat.S_IXUSR)
+    function(path)
 
 
 class HistoryCleanup:
@@ -107,6 +115,7 @@ class HistoryCleanup:
                 directories.append(p)
             for session in request["sessions"]:
                 directories.append(self._path(str(self.data_dir / "attachments" / session["sessionId"])))
+                directories.append(self._path(str(self.data_dir / "checkpoints" / session["sessionId"])))
                 if session.get("projectPath"):
                     root = Path(session["projectPath"]).resolve()
                     private = root / ".agents-anywhere" / "sessions" / session["sessionId"]
@@ -233,7 +242,10 @@ class HistoryCleanup:
                     stat = p.stat()
                     if item["identity"] != [stat.st_dev, stat.st_ino]:
                         raise ValueError("cleanup_directory_replaced")
-                    await asyncio.to_thread(shutil.rmtree, p)
+                    if p.parent == self.data_dir.resolve() / "checkpoints":
+                        await asyncio.to_thread(shutil.rmtree, p, onexc=_checkpoint_readonly_retry)
+                    else:
+                        await asyncio.to_thread(shutil.rmtree, p)
             state.update(done=True, directories=[], nativeDone=[])
             self.kv.set(key, state)
             return {"complete": True}

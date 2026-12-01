@@ -20,6 +20,7 @@ from connector.runtime_protocol.switch_fence import (
     SWITCH_FENCE_FEATURE,
 )
 from connector.runtime_protocol.workflows import RuntimeWorkflowRequest
+from connector.server import checkpoint_rpc
 from connector.server.history_cleanup import HistoryCleanup
 from connector.server.runtime_rpc_params import (
     RuntimeCatalogParams,
@@ -151,9 +152,18 @@ class RuntimeRpcHandler:
             state.flush()
 
     def supports(self, method: str) -> bool:
-        return method in self.METHODS or method in WORKFLOW_RPC
+        return method in self.METHODS or method in checkpoint_rpc.METHODS or method in WORKFLOW_RPC
 
     async def dispatch(self, method: str, params: dict[str, Any]) -> Any:
+        if method in checkpoint_rpc.METHODS or method in {"session.create", "session.send_message", "session.steer", "session.command.execute", "session.planning.execute", "session.goal.execute"}:
+            async with checkpoint_rpc.session_operation(params.get("sessionId", "")):
+                if method in checkpoint_rpc.METHODS:
+                    runtime = self._resolve_agent_runtime(params) if method in {"checkpoint.create", "checkpoint.restore", "checkpoint.fork", "checkpoint.delete"} else None
+                    return await checkpoint_rpc.dispatch(runtime, method, params)
+                return await self._dispatch(method, params)
+        return await self._dispatch(method, params)
+
+    async def _dispatch(self, method: str, params: dict[str, Any]) -> Any:
         if method.startswith("project.directory."):
             return await self.history_cleanup.project_directory(method.rsplit(".", 1)[1], params)
         if method in {"history.cleanup.release", "history.cleanup.cancel"}:

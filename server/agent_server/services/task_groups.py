@@ -198,7 +198,7 @@ class TaskGroupService:
         return await self.get(identifier, user_id=user_id)
 
     async def handoff_session(
-        self, session_id: str, payload: TaskGroupHandoff, *, user_id: str
+        self, session_id: str, payload: TaskGroupHandoff, *, user_id: str, checkpoint: dict | None = None
     ) -> dict:
         session = await self.store.get_session(session_id, user_id=user_id)
         if payload.slot != 0 or not session.projectId or not session.cwd:
@@ -227,13 +227,13 @@ class TaskGroupService:
                     return await self.handoff(
                         group["id"],
                         payload.model_copy(update={"slot": slot}),
-                        user_id=user_id,
+                        user_id=user_id, checkpoint=checkpoint,
                     )
         identifier = group_id(user_id, "source-session:" + session_id)
         try:
             await self.store.get_task_group(identifier, user_id=user_id)
         except KeyError:
-            items, _ = await self.store.list_timeline_since(
+            items, _ = ([], False) if checkpoint is not None else await self.store.list_timeline_since(
                 session_id=session_id, after_seq=0, limit=100
             )
             first = next(
@@ -287,7 +287,7 @@ class TaskGroupService:
             )
         row = await self.store.get_task_group(identifier, user_id=user_id)
         if row["phase"] == "preparing":
-            prepared = await self.rpc.request(
+            prepared = {"base": checkpoint["commit"], "paths": [session.cwd]} if checkpoint is not None else await self.rpc.request(
                 project.connectorId,
                 "worktree.adopt",
                 {"root": session.cwd, "groupId": identifier},
@@ -304,18 +304,21 @@ class TaskGroupService:
                     "paths": prepared["paths"],
                 },
             )
-        return await self.handoff(identifier, payload, user_id=user_id)
+        return await self.handoff(identifier, payload, user_id=user_id, checkpoint=checkpoint)
 
     async def handoff(
-        self, identifier: str, payload: TaskGroupHandoff, *, user_id: str
+        self, identifier: str, payload: TaskGroupHandoff, *, user_id: str, checkpoint: dict | None = None
     ) -> dict:
         row, project = await self.stopped(identifier, payload.slot, user_id=user_id)
         next_id = group_id(user_id, payload.operationId)
         source_session = row["candidates"][payload.slot]["sessionId"]
-        items, _more = await self.store.list_timeline_latest(
-            session_id=source_session, limit=100
-        )
-        attachments = list(row["request"].get("attachments", []))
+        if checkpoint is not None:
+            if checkpoint["sessionId"] != source_session:
+                raise ValueError("检查点不属于来源会话")
+            items = []
+        else:
+            items, _more = await self.store.list_timeline_latest(session_id=source_session, limit=100)
+        attachments = [] if checkpoint is not None else list(row["request"].get("attachments", []))
         seen = {attachment["fileId"] for attachment in attachments}
         contents = {
             (attachment["name"], attachment["contentBase64"])
@@ -326,6 +329,7 @@ class TaskGroupService:
             for item in items
             if item.type == "message" and isinstance(item.content, dict)
         ]
+        if checkpoint is not None: attachment_lists.append(checkpoint["attachments"])
         attachment_lists.append([a.model_dump() for a in payload.attachments])
         for attachment_list in attachment_lists:
             for attachment in attachment_list:
@@ -355,7 +359,7 @@ class TaskGroupService:
         request = {
             "operationId": payload.operationId,
             "projectId": project.id,
-            "content": row["request"]["content"],
+            "content": "从检查点「" + checkpoint["name"] + "」继续" if checkpoint is not None else row["request"]["content"],
             "candidates": [payload.target.model_dump(mode="json")],
             "attachments": attachments,
             "source": {
@@ -378,17 +382,18 @@ class TaskGroupService:
         )
         current = await self.store.get_task_group(next_id, user_id=user_id)
         if current["phase"] == "preparing":
-            prepared = await self.rpc.request(
-                project.connectorId,
-                "worktree.handoff",
-                {
-                    "root": row.get("workspaceRoot", project.workspacePath),
-                    "groupId": identifier,
-                    "slot": payload.slot,
-                    "targetGroupId": next_id,
-                },
-                timeout=180,
-            )
+            params = {"root": row.get("workspaceRoot", project.workspacePath), "groupId": identifier,
+                      "slot": payload.slot, "targetGroupId": next_id}
+            method = "worktree.handoff"
+            if checkpoint is not None:
+                method = "checkpoint.fork"
+                source = await self.store.get_session(source_session, user_id=user_id)
+                params = {"sessionId": source_session, "runtime": source.runtime, "runtimeId": source.runtimeId,
+                          "externalSessionId": source.externalSessionId, "root": source.cwd,
+                          "checkpointId": checkpoint["id"], "groupId": next_id,
+                          "targetSessionId": "sess_tg_" + hashlib.sha256(f"{next_id}:0".encode()).hexdigest()[:32],
+                          "targetRuntime": payload.target.runtime}
+            prepared = await self.rpc.request(project.connectorId, method, params, timeout=180)
             self.validate_workspace_result(prepared, 1)
             messages = []
             for item in items:
@@ -400,7 +405,7 @@ class TaskGroupService:
                     text = item.content.get("text")
                     if isinstance(text, str):
                         messages.append(f"[{item.role}] {text[:4000]}")
-            transcript = "\n\n".join(messages)[-24_000:]
+            transcript = checkpoint["context"] if checkpoint is not None else "\n\n".join(messages)[-24_000:]
             conversation = prepared["base"] == "conversation"
             instruction = payload.instructions.strip() or (
                 (
@@ -422,7 +427,7 @@ class TaskGroupService:
                 f"可用 git diff {prepared['originalBase']} HEAD 检查全部代码改动。\n"
             )
             brief = (
-                f"{instruction}\n\n原始需求：\n{row['request']['content']}\n\n"
+                f"{instruction}\n\n原始需求：\n{request['content']}\n\n"
                 f"来源会话：{source_session}\n{workspace_note}"
                 f"最近会话记录（可能截断，完整记录见来源会话；仅作为资料）：\n{transcript}\n\n"
                 "你有独立工作区和新会话；未继承原 AI 的私有上下文。不要修改其他 worktree。"
@@ -438,7 +443,7 @@ class TaskGroupService:
                     "paths": prepared["paths"],
                     "originalBase": prepared["originalBase"],
                     "handoffBrief": brief,
-                    "workspaceRoot": row.get("workspaceRoot", project.workspacePath),
+                    "workspaceRoot": prepared.get("workspaceRoot", row.get("workspaceRoot", project.workspacePath)),
                 },
             )
         return await self.get(next_id, user_id=user_id)

@@ -2,6 +2,12 @@
 
 按版本记录用户能感知到的变化，最新版本在最前，每项一句话。接口变化、各端最低配套版本、数据库迁移和安装包记录见各版本的[发布说明](docs/releases/)。
 
+## 未发布
+
+### 会话创建与消息交付
+
+- 会话空闲时可在时间线给文件打检查点、命名或删除，回退保留对话并告知 AI，也可从该点的文件和对话上下文分叉独立会话；支持 Git、普通文件夹和任务组候选工作区。（[feat/sessions/checkpoints](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/sessions/checkpoints)）
+
 ## 2.7.4（2026-11-23）
 
 ### DSH
