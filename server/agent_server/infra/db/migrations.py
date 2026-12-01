@@ -603,6 +603,18 @@ def _classify_sync(connection) -> UnversionedDatabase:
                 if revision != "v2_58" or "claude_usage_probe" not in tables or "claude_windows_json" not in _column_names(inspector, "account_usage_snapshots"):
                     return UnversionedDatabase("unknown")
                 revision = "v2_59"
+            review_columns = {
+                "review_loops": {"id", "user_id", "session_id", "payload", "revision", "user_epoch", "lease_until"},
+                "review_feedback": {"id", "session_id", "digest", "status"},
+            }
+            has_review_state = "review_state" in session_columns
+            if set(review_columns) & tables or has_review_state:
+                if revision != "v2_59" or not has_review_state or not all(
+                    required.issubset(_column_names(inspector, table))
+                    for table, required in review_columns.items()
+                ):
+                    return UnversionedDatabase("unknown")
+                revision = "v2_60"
             return UnversionedDatabase("v2", revision)
         if "approvals" in tables:
             if {"presence_instance_id", "presence_connection_id"}.issubset(

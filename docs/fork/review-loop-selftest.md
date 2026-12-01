@@ -2,6 +2,31 @@
 
 2026-12-01；`feat/review/loop`；基线 `6753cfda`；不合并、不升版、不发布。
 
+## b6f37f75 后修复：未标版本 v2_60 识别
+
+验收方指出且本轮已复现：`test_unversioned_v2_database_is_stamped_without_rebuilding` 在修复前失败，完整的当前结构误识别为 v2_59，stamp 后重跑 v2_60，出现 `DuplicateColumnError: column "review_state" already exists`。这是审核分支新增缺陷，不是 6753 基准问题；6753 同用例通过为验收方给定结论，本轮未重跑该基准。
+
+修法落点 `server/agent_server/infra/db/migrations.py:606`：沿用识别链的逐档验证风格，只有前档为 v2_59，sessions.review_state 存在，review_loops/review_feedback 及必要列完整时才识别 v2_60。存在部分审核结构却不完整时返回 unknown，拒绝猜测版本或重复执行 DDL。不修改已发布迁移文件、不创建新迁移、不调整版本。
+
+测试对账：
+
+- 修复前在 b6f37f75 复现验收用例：1 失败、119 未选；错误与验收一致。
+- 修复后**完整运行整个 `tests/test_database_migrations.py`，无 -k、无 -x、无跳过：126 通过、0 失败，耗时 72.68 秒**。原文件 120 项，本轮增加 6 项：历史分类参数补 v2_59/v2_60 两项，以及缺 review_loops、缺 review_feedback、缺 review_state、缺必要 payload 列四项。现有当前结构直接 stamp、数据保留、空库、逐档升级、历史未标结构及升降级用例全部执行。
+- 变更文件 ruff 无新增诊断（1 项既有诊断）；git diff --check 通过。
+
+实际命令（cwd `/tmp/aa-review-loop/server`，Linux ARM64 / Python 3.12 / 临时 PostgreSQL 18）：
+
+```sh
+PGCLIENTENCODING=UTF8 \
+AGENT_SERVER_TEST_DB_URL=postgresql+asyncpg://ai-codex@127.0.0.1:56379/aa_foundation_services_test \
+PYTHONPATH=/tmp/aa-review-loop/server:/tmp/aa-review-loop/connector \
+/tmp/agents-anywhere-git-foundation/server/.venv/bin/python -m pytest tests/test_database_migrations.py -q
+```
+
+**教训入账**：上轮只选测了空库升级与 59→60 两项，漏跑整个迁移文件，因此漏掉未标版本的服务启动路径；这是我的验证遗漏，两项通过不能代表迁移文件通过。后续新增 schema/迁移或修改版本识别时，同步检查识别链，并在交验前运行整个迁移测试文件；定向测试仅用于定位与迭代。本次也以整文件实跑结果交验。
+
+本轮仅改 Server 识别及测试、CHANGELOG 和本记录，客户端/Connector 未改、不重复构建。未做真实部署；iOS、真实 Windows、真机与真实付费 AI 的既有未验项不变。不合并、不升版、不发布，停手交 Claude Code 复审。
+
 ## 784e7dc4 后增量复审：A/B/C
 
 两分支各追加提交；本轮未合并、未升版、未发布。检查点配套增补基于 d244ef5f。原始交验结果保留在后文，用作增量对账。
