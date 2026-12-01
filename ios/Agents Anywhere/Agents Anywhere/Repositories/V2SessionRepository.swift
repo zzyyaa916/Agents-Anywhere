@@ -25,17 +25,21 @@ final class V2SessionRepository {
     private var suspended = false
     private(set) var network = V2NetworkStatus()
 
+    private let reviewAPI: V2ReviewAPI?
+
     init(
         scope: V2ClientScope,
         detail: V2SessionDetailService,
         interactions: V2RuntimeInteractionService,
         policy: V2SessionCachePolicy = V2SessionCachePolicy(),
         planningAPI: V2PlanningAPI? = nil,
+        reviewAPI: V2ReviewAPI? = nil,
         goalAPI: V2GoalAPI? = nil,
         localStore: V2LocalStore? = nil,
         now: @escaping () -> Date = Date.init,
         sleep: @escaping (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     ) {
+        self.reviewAPI = reviewAPI
         self.goalAPI = goalAPI
         self.planningAPI = planningAPI
         self.scope = scope
@@ -45,6 +49,18 @@ final class V2SessionRepository {
         self.localStore = localStore
         self.now = now
         self.sleep = sleep
+    }
+
+    func review(_ session: String, action: String?, body: [String:JSONValue] = [:], checkpoint: String? = nil) async throws -> JSONValue {
+        try requireNetwork()
+        guard let reviewAPI else { throw HTTPError.invalidResponse }
+        let entry = entry(for: session)
+        let result: JSONValue
+        if let checkpoint { result = try await reviewAPI.restore(session, checkpoint: checkpoint, operation: body["operationId"]?.stringValue ?? "") }
+        else if let action { result = try await reviewAPI.execute(session, action: action, body: body) }
+        else { result = try await reviewAPI.get(session) }
+        try requireCurrent(entry)
+        return result
     }
 
     func refreshGoal(sessionId: V2SessionID) async {

@@ -124,6 +124,11 @@ final class V2SessionModel: Identifiable {
     var canSend: Bool { isValid && runtime.allows("session.send_message") && !notices.notices.contains { $0.blocks(id) } }
     var hasLocalWork: Bool { !draft.isEmpty || !composer.attachments.isEmpty || !draftAttachmentIDs.isEmpty || !pendingMessages.isEmpty || notices.hasDraft }
 
+    func review(action: String? = nil, body: [String:JSONValue] = [:], checkpoint: String? = nil) async throws -> JSONValue {
+        guard let repository, isValid else { throw URLError(.cancelled) }
+        return try await repository.review(id, action: action, body: body, checkpoint: checkpoint)
+    }
+
     func connect() async {
         guard let repository, isValid else { return }
         for await _ in repository.observe(sessionId: id) {

@@ -70,7 +70,14 @@ class HistoryDeletionRepositoryMixin:
                 if project
                 else select(db.sessions.c.id).where(db.sessions.c.id == object_id)
             )
-            return row.connector_id, list((await conn.execute(query)).scalars())
+            ids = list((await conn.execute(query)).scalars())
+            reviews = (await conn.execute(select(db.review_loops.c.payload).where(db.review_loops.c.user_id==user_id))).scalars().all()
+            for payload in reviews:
+                review = json.loads(payload)
+                current = review.get('current',{})
+                if (review['authorSessionId'] in ids or current.get('reviewerSessionId') in ids) and (review['enabled'] or current.get('path') or current.get('preparing')):
+                    raise HistoryDeletionConflict(ids,'review_loop_active')
+            return row.connector_id, ids
 
     async def delete_history(
         self,

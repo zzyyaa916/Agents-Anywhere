@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from agent_server.core.review_states import ReviewState
+
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -841,6 +843,7 @@ class SessionCreateAndStartRequest(BaseModel):
 
 
 class SessionView(BaseModel):
+    reviewState: ReviewState | None = None
     quotaLimit: dict[str, Any] | None = None
     id: str
     connectorId: str

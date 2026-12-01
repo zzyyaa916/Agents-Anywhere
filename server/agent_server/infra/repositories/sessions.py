@@ -2051,6 +2051,7 @@ class SessionRepositoryMixin:
         aa_archived = bool(row["archived"])
         source_availability = _normalized_source_availability(row["source_state"])
         return SessionView(
+            reviewState=row.get("review_state"),
             id=session_id,
             connectorId=row["connector_id"],
             projectId=row["project_id"],

@@ -1953,6 +1953,9 @@ fun SessionDetailScreen(
                             .fillMaxWidth()
                             .background(colors.canvas),
                     ) {
+                        val reviewPanel: @Composable () -> Unit = {
+                            forkController?.reviews?.let { controller -> state.session?.let { session -> androidx.compose.runtime.key(session.id, controller.scopeKey) { ReviewLoopControls(session.id, controller) } } }
+                        }
                         val planning = state.planning
                         val planDocs = remember(planning) { planning?.planDocuments().orEmpty() }
                         val latestPlanRevisions = remember(planDocs) { com.agentsanywhere.app.feature.sessiondetail.latestPlanRevisions(planDocs) }
@@ -1967,9 +1970,9 @@ fun SessionDetailScreen(
                                 EmptyDetailMessage(state.timeline.errorMessage.orEmpty())
                             }
                             state.messages.isEmpty() && (state.planning == null || (state.planning?.effectiveMode != "plan" && state.planning?.draft == null && state.planning?.proposal == null && state.planning?.documents.isNullOrEmpty())) && openInteractions.isEmpty() && !hasOpenNotifications ->
-                                SessionWelcomeMessage()
+                                Column { reviewPanel(); SessionWelcomeMessage() }
                             else -> MessageList(
-                                planningContent = { SessionPlanningPanel(state.planning, darkMode)
+                                planningContent = { reviewPanel(); SessionPlanningPanel(state.planning, darkMode)
                             goalState?.lastOutcome?.takeIf{it.status=="complete"}?.let{outcome->androidx.compose.material3.Text(stringResource(R.string.goal_achieved,(outcome.seconds?:0).toString()),style=androidx.compose.material3.MaterialTheme.typography.labelSmall)} },
                                 planDocuments = planDocs,
                                 planEntry = { document ->

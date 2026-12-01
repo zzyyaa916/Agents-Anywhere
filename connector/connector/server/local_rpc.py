@@ -31,6 +31,7 @@ class LocalRpcHandler:
         "terminal.release",
         "terminal.snapshot",
         "terminal.relay.connect",
+        "review.prepare", "review.verify", "review.cleanup",
         "worktree.prepare",
         "worktree.adopt",
         "worktree.diff",
@@ -53,6 +54,9 @@ class LocalRpcHandler:
         return method in self.METHODS
 
     async def dispatch(self, method: str, params: dict[str, Any]) -> Any:
+        if method in {"review.prepare", "review.verify", "review.cleanup"}:
+            from connector.local import review_loop
+            return await asyncio.to_thread(review_loop.dispatch, method.split(".")[1], params)
         if method.startswith("worktree."):
             from connector.local import worktrees
             operation = {"worktree.adopt": worktrees.adopt, "worktree.prepare": worktrees.prepare, "worktree.diff": worktrees.diff, "worktree.handoff": worktrees.handoff}[method]

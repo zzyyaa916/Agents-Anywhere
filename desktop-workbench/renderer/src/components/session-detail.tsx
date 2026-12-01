@@ -1,5 +1,7 @@
 "use client"
 
+import { ReviewLoopControls } from "@/components/review-loop-controls"
+
 import { useAuth } from "@/components/auth/auth-context"
 import { useRuntimeErrorText } from "@/lib/runtime-error-text"
 import { SessionQuotaNotice } from "@/components/session-quota"
@@ -1733,6 +1735,7 @@ export function SessionDetail({
               "mx-auto flex w-full min-w-0 max-w-[calc(48rem+2rem)] flex-col gap-3 overflow-hidden px-4 pb-8 pt-20",
             )}
           >
+            <ReviewLoopControls token={token} sessionId={sessionId} />
             {loadingOlder ? (
               <div className="flex justify-center py-2 text-muted-foreground">
                 <Loader2 className="size-4 animate-spin" />

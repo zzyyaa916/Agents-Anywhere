@@ -15,6 +15,7 @@ nonisolated struct V2SessionMeta: Codable, Identifiable, Hashable {
     let id: V2SessionID
     let connectorId: V2ConnectorID
     var projectId: String? = nil
+    var reviewState: String? = nil
     let runtime: V2RuntimeID
     var runtimeId: V2RuntimeID? = nil
     var runtimeType: String? = nil

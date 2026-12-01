@@ -3,6 +3,7 @@ import { apiClient } from "@/lib/api"
 
 export type CandidateTarget = { runtime: string; runtimeId: string; selections: Record<string, string | null> }
 export type TaskGroup = {
+  reviewState?: string | null;
   id: string; projectId: string; createdAt: string; phase: "preparing" | "ready"; selected: number | null
   base?: string; paths?: string[]; handoffBrief?: string
   request: { content: string; attachments?: InlineAttachmentRef[]; candidates: CandidateTarget[]; source?: { groupId: string; slot: number; mode: string } }

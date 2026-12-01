@@ -27,6 +27,7 @@ class HistoryDeletionConflict(ValueError):
             "code": code,
             "message": "会话正在运行，请先停止"
             if code == "session_running"
+            else "自动审核仍在运行或清理中，请先停止审核并等待工作区回收" if code == "review_loop_active"
             else "此原生会话仍被其他会话引用，不能单独删除" if code == "shared_native_history"
             else "会话数量已变化，请重新确认",
             "sessionIds": session_ids,

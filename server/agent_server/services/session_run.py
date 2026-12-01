@@ -120,6 +120,7 @@ class SessionRunService:
         prepare_model_channel: Callable[..., Awaitable[str]] | None = None,
         admit_runtime: Callable[..., AbstractAsyncContextManager[None]] | None = None,
         quota_finished: Callable[[SessionView], Awaitable[None]] | None = None,
+        review_user: Callable[[str], Awaitable[None]] | None = None,
     ) -> None:
         self._store = store
         self._manager = manager
@@ -128,6 +129,7 @@ class SessionRunService:
         self._prepare_model_channel = prepare_model_channel
         self._admit_runtime = admit_runtime
         self._quota_finished = quota_finished
+        self._review_user = review_user
 
     async def finish_quota(self, session_id: str, *, stopped=False, resumed=False, expected=None):
         quota, changed = await self._store.finish_session_quota(session_id, stopped=stopped, resumed=resumed, expected=expected)
@@ -636,12 +638,15 @@ class SessionRunService:
         payload: MessageCreateRequest,
         *,
         user_id: str,
+        automation: bool = False,
     ) -> RpcResponsePayload:
         try:
             session = await self._store.get_session(session_id, user_id=user_id)
         except KeyError:
             raise SessionRunNotFoundError("session not found") from None
 
+        if not automation and self._review_user is not None:
+            await self._review_user(session_id)
         if session.archived:
             raise SessionRunConflictError(_session_source_error_detail(session))
         if not session.takeover:
@@ -915,6 +920,8 @@ class SessionRunService:
             session = await self._store.get_session(session_id, user_id=user_id)
         except KeyError:
             raise SessionRunNotFoundError("session not found") from None
+        if self._review_user is not None:
+            await self._review_user(session_id)
         if session.archived:
             raise SessionRunConflictError(_session_source_error_detail(session))
         if not session.takeover:

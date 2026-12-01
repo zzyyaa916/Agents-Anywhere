@@ -365,6 +365,7 @@ private struct ChatTimelineContent: View, Equatable {
         // Keep actual row geometry available as Markdown grows and tool groups
         // change height. Hidden tool details own their deferred work separately.
         VStack(alignment: .leading, spacing: 20) {
+            ReviewLoopControls(model: model.session).id(model.session.scope)
             if model.session.hasOlderItems || keepsOlderPrompt {
                 Group {
                     if isLoadingOlder {

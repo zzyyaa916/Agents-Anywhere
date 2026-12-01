@@ -1,0 +1,176 @@
+import os
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+import pytest
+
+from connector.local import review_loop as review
+from connector.local import worktrees as wt
+
+
+@pytest.fixture
+def setup(monkeypatch):
+    source = Path(tempfile.mkdtemp(prefix="aa-review-public-", dir="/var/tmp"))
+    for args in [
+        ("init",),
+        ("config", "user.name", "Test"),
+        ("config", "user.email", "test@localhost"),
+    ]:
+        wt.git(source, *args)
+    (source / "file.txt").write_text("base\n")
+    wt.git(source, "add", ".")
+    wt.git(source, "commit", "-m", "base")
+    (source / "file.txt").write_text("changed\n")
+    monkeypatch.setattr(review, "account", lambda runtime: "65534")
+    params = {
+        "loopId": os.urandom(20).hex(),
+        "round": 1,
+        "root": str(source),
+        "reviewer": "claude",
+    }
+    yield source, params
+    review.dispatch("cleanup", params)
+    shutil.rmtree(source)
+
+
+def test_courier_snapshot_safe_directory_acl_and_cleanup_leave_author_untouched(setup):
+    source, params = setup
+    index = (source / ".git/index").read_bytes()
+    head = wt.git(source, "rev-parse", "HEAD")
+    prior = subprocess.run(
+        ["getfacl", "-cp", str(source), str(source / ".git")],
+        capture_output=True,
+        check=True,
+    ).stdout
+    result = review.dispatch("prepare", params)
+    root = Path(result["path"])
+    assert (root / "file.txt").read_text() == "changed\n" and "changed" in result[
+        "diff"
+    ]
+    assert f"safe.directory={root}" in result["gitCommand"]
+    assert review.dispatch("prepare", params) == result
+    assert (source / ".git/index").read_bytes() == index and wt.git(
+        source, "rev-parse", "HEAD"
+    ) == head
+    assert (
+        subprocess.run(
+            ["getfacl", "-cp", str(source), str(source / ".git")],
+            capture_output=True,
+            check=True,
+        ).stdout
+        == prior
+    )
+    for path in [
+        root,
+        root / "file.txt",
+        root.parent / "repo.git/objects",
+        root.parent / "repo.git/HEAD",
+    ]:
+        text = subprocess.run(
+            ["getfacl", "-cnp", str(path)], capture_output=True, text=True, check=True
+        ).stdout
+        assert "user:65534:r-x" in text if path.is_dir() else "user:65534:r--" in text
+    review.dispatch(
+        "verify",
+        {**params, "issues": [{"file": "file.txt", "line": 1, "evidence": "changed"}]},
+    )
+    with pytest.raises(ValueError, match="evidence"):
+        review.dispatch(
+            "verify",
+            {
+                **params,
+                "issues": [{"file": "file.txt", "line": 1, "evidence": "invented"}],
+            },
+        )
+    review.dispatch("cleanup", params)
+    assert not root.exists()
+    acl = subprocess.run(
+        ["getfacl", "-cnp", str(review.base())],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    assert "user:65534:" not in acl
+
+
+@pytest.mark.skipif(
+    os.getuid() != 0,
+    reason="real UID drop requires root test container; ARM fixed-account gate was separately verified by Claude Code",
+)
+def test_real_reader_can_read_but_not_write_delete_commit_or_chmod(setup):
+    _source, params = setup
+    result = review.dispatch("prepare", params)
+    root = Path(result["path"])
+
+    def reader():
+        os.setgroups([])
+        os.setgid(65534)
+        os.setuid(65534)
+
+    def run(code):
+        return subprocess.run(
+            ["/usr/bin/python3", "-c", code, str(root)],
+            preexec_fn=reader,
+            capture_output=True,
+            check=False,
+        )
+
+    assert (
+        run(
+            'import sys,pathlib;print((pathlib.Path(sys.argv[1])/"file.txt").read_text())'
+        ).returncode
+        == 0
+    )
+    for code in [
+        '(p/"new").write_text("x")',
+        '(p/"file.txt").write_text("x")',
+        '(p/"file.txt").unlink()',
+        "p.chmod(0o777)",
+    ]:
+        assert (
+            run("import sys,pathlib;p=pathlib.Path(sys.argv[1]);" + code).returncode
+            != 0
+        )
+    commit = subprocess.run(
+        [
+            "git",
+            "-c",
+            f"safe.directory={root}",
+            "-C",
+            str(root),
+            "-c",
+            "user.name=Reader",
+            "-c",
+            "user.email=r@localhost",
+            "commit",
+            "--allow-empty",
+            "-m",
+            "forbidden",
+        ],
+        preexec_fn=reader,
+        capture_output=True,
+        check=False,
+    )
+    assert commit.returncode != 0
+    review.dispatch("cleanup", params)
+    assert (
+        run(
+            'import sys,pathlib;print((pathlib.Path(sys.argv[1])/"file.txt").read_text())'
+        ).returncode
+        != 0
+    )
+
+
+def test_normal_workspace_share_cannot_escalate_review_acl(setup, monkeypatch):
+    _, params = setup
+    result = review.dispatch("prepare", params)
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("must not grant writable ACL")
+
+    monkeypatch.setattr("connector.core.fork_profile.share_runtime_path", forbidden)
+    wt.prepare_runtime_workspace(result["path"], "claude")
+    with pytest.raises(ValueError, match="not_ready"):
+        wt.prepare_runtime_workspace(result["path"], "codex")

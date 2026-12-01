@@ -1,0 +1,33 @@
+# 自动审核闭环 1.0（未发布）
+
+ARM 权限硬闸门：用户确认 Claude Code 已在 ARM 以 aa-fork 属主、只读 ACL 实证通过，ai-codex/ai-dsh 均能读 diff，写/删/commit 拒绝，不能进作者目录，撤销后不可读。此前 ai-codex 无 broker 权限的记录保留，不能当作本轮复验。
+
+## 归属、状态与调度
+
+Server 是状态定义唯一来源：`pending_review` 待审、`reviewing` 审中、`needs_changes` 待改、`decision_required` 熔断待拍板。会话/任务通过 reviewState 投影同一状态；完成仍为 pending_review，outcome=pass 且 enabled=false，不自动合并。用户从会话或任务候选开启，实际绑定作者原会话。作者/审核方按 runtime 家族比较（codex/claude/dsh），同家拒绝；默认从同设备非作者、可用运行时选取。用户可指定实例与 selections。
+
+`POST /sessions/{id}/review-loop` `{operationId,reviewer?,maxRounds?:3(1..10),maxExchanges?:10(1..10),tests:[{command,timeoutSeconds:1..600}]}`。测试凭据既可传原生工具 itemId，也可传完整 command，由 Server 从可信工具时间线匹配实际执行条目，审核 AI 不必猜测 AA 条目 ID。测试由用户在开启时确定为受影响范围，至少一个；Reviewer 必须通过原生工具执行 `timeout -k 5s <n>s sh -c <quoted command>`。缺少真实工具时间线凭据的报告拒收，不信任 AI 自报“已测”。
+
+`GET /sessions/{id}/review-loop` 返回当前 loop（或 null）、rounds/history、共识/争议、usageLinks、error、状态、计数。`POST .../control` `{operationId,action:stop|resume|decide|upgrade,reviewer?,decision?}`。upgrade 必须换为不同 model selection，仍不得同家；配置明确模型级别较原模型更高，否则拒绝。decide 将争议汇总的一个问题交用户答复再续跑；到顶不自动增加轮数，用户明确继续才开启下一段预算，轮次历史编号不重置。
+
+自动往返每发一次 AI 消息计 1；完整轮默认 3、最大 10；连续自动消息默认 10（保守实现只允许下调），用户任意真实插话（含附件消息/补充）重置计数。平台自动消息不算用户插话。达到任一上限暂停，提供升级模型或一个争议决策问题。未知付费投递结果不自动重发，状态进入 decision_required。
+
+## 报告、回应与通用回送
+
+审核方最后输出独立 JSON 围栏 `aa-review`：`{verdict:pass|changes,score:{correctness:0..4,safety:0..4,tests:0..4,maintainability:0..4},tests:[{command或itemId}],issues:[{id,file,line:>=1,evidence,reproduce,summary}]}`。每个问题均需相对文件、行号、非空证据与复现步骤；缺证据整份拒收，原始问题不进入已采纳报告；安全拒绝绝对路径、..、链接。Server 使用 Connector 快照校验对应文件/行及证据确实存在。PASS 必须无问题、测试均成功且总分>=13，各项>=3。失败测试仍可产出 changes 报告。
+
+审核方 idle 后解析报告，清理审核工作区/元数据/ACL，只保留报告和可信测试凭据。作者原会话收到报告并逐条以 JSON 围栏 `aa-response`：`{responses:[{id,decision:accept|reject|partial,evidence}],summary}`；拒绝/部分接受须证据。共识清单包含接受/部分接受项，争议独立列出，不阻断下一轮。复审通过也产出共识列表。
+
+`POST /sessions/{id}/review-feedback` `{operationId,source:ai|ci|inline,content,loopId?}` 为通用意见回送入口，发送至作者原会话，未来行内评论/CI 共用，不单建通道。自动引擎使用相同服务方法，并以稳定 clientMessageId 防重复；source 仅标注意见来源，不能上传可信审核报告。
+
+## 快递员、权限及测试证据
+
+Connector 从公共 Git common dir复制全历史（不使用共享硬链接/alternates）到本轮托管 bare 仓库，再 fetch 当前临时索引快照、创建 detached worktree。作者 index/HEAD 不改。审核方获得本轮 worktree 和本轮公共 Git 元数据只读 ACL，接受可读取原仓库全历史；不会得到作者主工作文件或其他项目 ACL。目录及元数据均为连接器属主，审核方不是属主。非 POSIX ACL 或非隔离固定账号环境明确拒绝，不回退提示词“只读”。每轮目录回收即撤销授权；失败也进入可重试清理状态，不先开启下一轮。
+
+safe.directory 选“审核调用方式”：连接器递送 diff 时给审核方明确的 `git -c safe.directory=<worktree> ...` 命令，不改审核账号全局 Git 配置。审核会话创建路径必须跳过通用 rwx workspace share，保持 ACL。只读路径所有链接/子模块拒绝。临时审核会话只用于取得原生工具与最终报告，清理后不保留其原生工作目录；服务端保留报告与开销关联。
+
+每轮结束调用第 3 项 `CheckpointService.create_for_round`，查询/回退直接用其 list_for_round/get_for_round/restore_for_round。6753cfda 无该模块，本分支只依赖该既定接口；未集成第 3 项时开启返回 dependency_unavailable，付费启动之前失败。组合测试不合并/不修改检查点分支。
+
+每个自动投递记录 loopId/round/role/authorSessionId/reviewerSessionId/clientMessageId，用量关联可供成本统计按会话追溯；本项不新增成本 UI。服务端持久化状态和领取，进程重启对未知投递不重复付费。迁移 v2_60，部署统一 MINOR 时与第 3 项一起集成，本分支不升版。
+
+审核仍在运行或清理时禁止删除其来源/审核会话或项目，先停止并回收目录，避免外键删除后遗留 ACL。报告上限 16000 字符；测试输出保存前 8000 字符、完整输出哈希及截断标记。

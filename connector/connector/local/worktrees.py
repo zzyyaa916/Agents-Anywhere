@@ -28,7 +28,7 @@ def git(root: Path, *args: str, env: dict[str, str] | None = None) -> bytes:
             *args,
         ],
         cwd=root,
-        env=env,
+        env={**{key:value for key,value in os.environ.items() if not key.startswith("GIT_")}, **{key:value for key,value in (env or {}).items() if not key.startswith("GIT_CONFIG_")}},
         capture_output=True,
         timeout=60,
         check=False,
@@ -277,7 +277,7 @@ def snapshot(path: Path) -> str:
                 "Snapshot exceeds 64 MiB; exclude generated files before handoff"
             )
     with tempfile.TemporaryDirectory(prefix="aa-index-") as temporary:
-        env = {**os.environ, "GIT_INDEX_FILE": str(Path(temporary) / "index")}
+        env = {"GIT_INDEX_FILE": str(Path(temporary) / "index")}
         git(path, "read-tree", "HEAD", env=env)
         git(path, "add", "-A", "--", ".", env=env)
         tree = git(path, "write-tree", env=env).decode().strip()
@@ -370,6 +370,9 @@ def handoff(params: dict[str, Any]) -> dict[str, Any]:
 
 def prepare_runtime_workspace(cwd: str | None, runtime: str) -> None:
     """Share only a managed conversation; other project permissions stay user-owned."""
+    from connector.local.review_loop import require_reader_workspace
+    if cwd and require_reader_workspace(cwd, runtime):
+        return
     from connector.core.fork_profile import fork_enabled, share_runtime_path
 
     if (
