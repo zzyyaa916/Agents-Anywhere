@@ -156,6 +156,7 @@ class CodexTurnLifecycleHandler:
             metadata={
                 "source": "codex.turn/failed",
                 "notice_id": notice.notice_id,
+                **({'quota_episode':notice.metadata['quotaEpisode']} if notice.metadata.get('quotaEpisode') else {}),
                 **({"turn_id": turn_id} if turn_id else {}),
             },
         )

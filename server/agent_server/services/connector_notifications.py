@@ -680,7 +680,7 @@ class SessionStateNotificationHandler:
         quota_item = None
         if (runtime_state["status"] == "error" and runtime in {"codex", "claude"}
                 and runtime_state["metadata"].get("quotaLimited") is True):
-            quota = await self._store.record_session_quota(session.model_copy(update={"externalSessionId": external_session_id or session.externalSessionId}))
+            quota = await self._store.record_session_quota(session.model_copy(update={"externalSessionId": external_session_id or session.externalSessionId}), notice_id=runtime_state["metadata"].get("notice_id"), episode=runtime_state["metadata"].get("quota_episode"))
             runtime_state["status"] = "limited"
             runtime_state["metadata"]["quotaLimit"] = quota
             marker_id = "quota_limit_" + hashlib.sha256((session_id + quota["interruptedAt"]).encode()).hexdigest()[:24]

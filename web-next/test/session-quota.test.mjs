@@ -21,7 +21,7 @@ const hook = registerHooks({ load(url, context, next) {
 const { SessionQuotaNotice } = await import('../src/components/session-quota.tsx')
 hook.deregister(); source.deregister()
 
-test('unknown quota deadline can be checked on the same session and ready state invites manual continuation', async () => {
+test('unknown quota deadline can be checked on the same session and ready state dismisses the wait without requiring manual continuation', async () => {
   const container = document.createElement('div'); document.body.append(container)
   const root = createRoot(container)
   let recoveries = 0
@@ -31,9 +31,9 @@ test('unknown quota deadline can be checked on the same session and ready state 
   quota = { state:'ready', resetsAt:'2030-01-01T00:00:00Z' }
   await act(async () => container.querySelector('button').click())
   assert.deepEqual(calls.at(-1), ['POST','/sessions/original/quota/recheck'])
-  assert.match(container.textContent, /可以在原会话继续/)
+  assert.equal(container.textContent, "")
   assert.equal(recoveries, 1)
-  assert.equal(container.querySelector('button').textContent, '结束等待')
+  assert.equal(container.querySelector('button'), null)
   assert.ok(calls.every(([,path])=>!path.includes('messages') && !path.includes('create')))
   await act(async () => root.unmount()); container.remove()
 })
@@ -87,18 +87,50 @@ test('deadline polling refreshes send capabilities once when waiting becomes rea
 })
 
 
-test('ready quota keeps the escape action when the original runtime identity is unavailable', async () => {
-  calls.length = 0
-  quota = { state: 'ready', resetsAt: null }
+test('ready without native identity hides the wait without creating another session', async () => {
+  quota={state:'ready',resetsAt:null};calls.length=0
+  const container=document.createElement('div');document.body.append(container);const root=createRoot(container);let recovered=0
+  await act(async()=>root.render(h(SessionQuotaNotice,{token:'test',sessionId:'missing-native-id',onReady:()=>recovered++})))
+  assert.equal(container.textContent,'');assert.equal(recovered,1)
+  assert.ok(calls.every(([method])=>method==='GET'))
+  await act(async()=>root.unmount());container.remove()
+})
+
+
+test('automatic polls preserve future/unknown/invalid limits and dismiss only Server ready', async (t) => {
+  t.mock.timers.enable({ apis: ['setInterval'] })
   const container = document.createElement('div'); document.body.append(container)
   const root = createRoot(container)
+  let allowed = false
   let recoveries = 0
-  await act(async () => root.render(h(SessionQuotaNotice, { token: 'test', sessionId: 'missing-native-id', onReady: () => recoveries++ })))
-  const stop = container.querySelector('button')
-  assert.equal(stop.textContent, '结束等待')
-  await act(async () => stop.click())
-  assert.equal(container.textContent, '')
-  assert.equal(recoveries, 2)
-  assert.ok(calls.some(([method, path]) => method === 'POST' && path === '/sessions/missing-native-id/runtime/interrupt'))
+  quota = { state: 'limited', resetsAt: '2099-01-01T00:00:00Z' }
+  await act(async () => root.render(h(SessionQuotaNotice, {token:'test',sessionId:'automatic',onReady:()=>{ recoveries++; allowed=true }})))
+  for (const reset of [null, 'bad', '2000-01-01T00:00:00Z']) {
+    quota = {state:'limited',resetsAt:reset}
+    await act(async () => t.mock.timers.tick(15_000))
+    assert.match(container.textContent, /因限额中断/)
+    assert.equal(allowed,false)
+  }
+  quota = {state:'ready',resetsAt:'2000-01-01T00:00:00Z'}
+  await act(async () => t.mock.timers.tick(15_000))
+  assert.equal(container.textContent,'')
+  assert.equal(allowed,true)
+  assert.equal(recoveries,1)
   await act(async () => root.unmount()); container.remove()
+})
+
+test('failed automatic snapshot refresh is retried on the next poll', async (t) => {
+  t.mock.timers.enable({ apis: ['setInterval'] })
+  const container=document.createElement('div');document.body.append(container)
+  const root=createRoot(container);let attempts=0
+  quota={state:'ready',resetsAt:null}
+  await act(async()=>root.render(h(SessionQuotaNotice,{token:'test',sessionId:'retry',onReady:async()=>++attempts>1})))
+  assert.equal(attempts,1)
+  quota={...quota}
+  await act(async()=>t.mock.timers.tick(15_000))
+  assert.equal(attempts,2)
+  quota={...quota}
+  await act(async()=>t.mock.timers.tick(15_000))
+  assert.equal(attempts,2)
+  await act(async()=>root.unmount());container.remove()
 })

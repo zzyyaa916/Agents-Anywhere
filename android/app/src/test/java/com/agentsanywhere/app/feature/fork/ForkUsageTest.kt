@@ -13,12 +13,11 @@ class ForkUsageTest {
         assertEquals("parse_error", cache.refresh.errorCode)
     }
 
-    @Test fun quotaWaitResumesOnlyAfterKnownDeadline() {
-        val now = Instant.parse("2026-11-10T00:00:00Z")
-        assertTrue(QuotaWait("limited", null).waiting(now))
-        assertTrue(QuotaWait("limited", "2026-11-10T01:00:00Z").waiting(now))
-        assertFalse(QuotaWait("limited", "2026-11-09T23:59:59Z").waiting(now))
-        assertFalse(QuotaWait("stopped", null).waiting(now))
+    @Test fun quotaWaitUsesAuthoritativeServerStateInsteadOfDeviceClock() {
+        assertTrue(QuotaWait("limited", null).waiting())
+        assertTrue(QuotaWait("limited", "2026-11-10T01:00:00Z").waiting())
+        assertTrue(QuotaWait("limited", "2026-11-09T23:59:59Z").waiting())
+        assertFalse(QuotaWait("stopped", null).waiting())
     }
     @Test fun rejectsInvalidPercentagesAndKeepsExpiredValuesMarkedExpired() {
         val cache = UsageCache.parse(JSONObject("""{"snapshots":[{"runtime":"claude_code","accountLabel":"abc","stale":false,"windows":[{"kind":"five_hour","remainingPercent":101,"resetsAt":"2026-11-09T00:00:00Z"},{"kind":"seven_day","remainingPercent":12,"resetsAt":"2026-11-09T00:00:00Z"}]}]}"""))

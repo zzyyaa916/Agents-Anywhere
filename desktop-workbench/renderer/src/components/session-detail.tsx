@@ -363,7 +363,7 @@ export function SessionDetail({
     markOptimisticMessageFailed,
     replaceHome,
   } = useWorkspace()
-  const quotaRecoveryRef = React.useRef<(() => void) | null>(null)
+  const quotaRecoveryRef = React.useRef<(() => Promise<boolean>) | null>(null)
   const recoverQuota = React.useCallback(() => quotaRecoveryRef.current?.(), [])
   const initialOptimisticState = getOptimisticSessionState(sessionId)
   const [state, setState] = React.useState<SessionRemoteState | null>(() =>
@@ -924,7 +924,7 @@ export function SessionDetail({
       })
       if (items.length > 0) clearResolvedOptimisticMessagesRef.current(sessionId, items)
     })
-    const refetch = (reason: string) => {
+    const refetch = (reason: string, failed?: () => void) => {
       if (refetchPromise) return refetchPromise
       refetchPromise = loadInitialSessionState(token, sessionId, { reason })
         .then((next) => {
@@ -943,7 +943,7 @@ export function SessionDetail({
           }))
           onSessionUpdatedRef.current?.(next.session)
         })
-        .catch(() => undefined)
+        .catch(() => { failed?.() })
         .finally(() => {
           refetchPromise = null
         })
@@ -1172,7 +1172,12 @@ export function SessionDetail({
       }
     }
 
-    quotaRecoveryRef.current = () => { void recoverEvents(eventSequenceCursor.current(sessionId), "quota.ready") }
+    quotaRecoveryRef.current = async () => {
+      if (refetchPromise) await refetchPromise
+      let succeeded = true
+      await refetch("quota.ready", () => { succeeded = false })
+      return succeeded && !cancelled
+    }
     void connect()
 
     loadInitialSessionState(token, sessionId, {

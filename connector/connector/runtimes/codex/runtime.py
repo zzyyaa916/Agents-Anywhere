@@ -831,6 +831,23 @@ class CodexRuntime(AgentRuntime):
         if self.goals is not None:
             await self.goals.forget(target["sessionId"])
 
+    async def recover_quota_notices(self, session_id: str, external_session_id: str | None = None, notice_id: str | None = None, episode: str | None = None) -> tuple[SessionNotice, ...]:
+        from connector.quota_errors import is_usage_limit
+        closed = []
+        for notice in self._notices.current_for_session(session_id):
+            if notice.interaction_type != 'execution_error' or not is_usage_limit('codex',notice.context.get('error') or {'message':notice.message}):
+                continue
+            if notice_id is not None and notice.notice_id != notice_id:
+                continue
+            # None only matches pre-upgrade errors, never a fresh quota episode.
+            if notice.metadata.get('quotaEpisode') != episode:
+                continue
+            resolved = self._notices.transition(notice.notice_id,status='closed',blocking=None,response_required=False,actions=(),metadata={'close_reason':'quota_recovered'})
+            if resolved is not None:
+                closed.append(resolved)
+                await self.host.notice_upsert(resolved)
+        return tuple(closed)
+
     async def get_session_notices(
         self,
         session_id: str,

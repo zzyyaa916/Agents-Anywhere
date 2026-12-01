@@ -3,8 +3,10 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from typing import Any
+from uuid import uuid4
 
 from connector.logging import logger
+from connector.quota_errors import is_usage_limit
 from connector.runtime_protocol import (
     RuntimeSessionStateCache,
     RuntimeTimelineItem,
@@ -303,7 +305,7 @@ class CodexNoticeHandler:
                 "error": error,
                 **({"turnId": turn_id} if turn_id else {}),
             },
-            metadata={"source": "codex.turn/failed"},
+            metadata={"source": "codex.turn/failed", **({"quotaEpisode":uuid4().hex} if is_usage_limit("codex",error) else {})},
         )
 
     async def publish_execution_error_notice(self, notice: SessionNotice) -> None:

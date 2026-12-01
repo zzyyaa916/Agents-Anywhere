@@ -163,4 +163,16 @@ async def read_session_notices(
         parsed.session_id,
         parsed.external_session_id,
     )
-    return {"notices": [session_notice_payload(notice) for notice in notices]}
+    directive = params.get('quotaRecovery')
+    if isinstance(directive,dict) and directive.get('state') in {'ready','stopped','resumed'}:
+        notice_id,episode = directive.get('noticeId'),directive.get('episode')
+        if any(value is not None and (not isinstance(value,str) or not 1 <= len(value) <= 240) for value in (notice_id,episode)):
+            raise ValueError('invalid quota recovery identity')
+        closed = await runtime.recover_quota_notices(parsed.session_id,parsed.external_session_id,notice_id=notice_id,episode=episode)
+        merged = {notice.notice_id:notice for notice in notices}
+        merged.update({notice.notice_id:notice for notice in closed})
+        notices = tuple(merged.values())
+    result = {"notices": [session_notice_payload(notice) for notice in notices]}
+    if isinstance(directive,dict) and directive.get('state') in {'ready','stopped','resumed'}:
+        result['quotaRecoveryApplied'] = True
+    return result

@@ -1822,6 +1822,7 @@ async def request_session_runtime_catalog(
 async def read_session_notices_from_connector(
     manager: ConnectorRpcManager,
     session: SessionView,
+    *, require_recovery: bool = False,
 ) -> list[NoticeIn]:
     params: dict[str, Any] = {
         "sessionId": session.id,
@@ -1830,6 +1831,10 @@ async def read_session_notices_from_connector(
     }
     if session.externalSessionId:
         params["externalSessionId"] = session.externalSessionId
+    from agent_server.core.session_quota import quota_recovery_directive
+    recovery = quota_recovery_directive(session.quotaLimit)
+    if recovery is not None:
+        params['quotaRecovery'] = recovery
     try:
         result = await manager.request(
             session.connectorId,
@@ -1852,6 +1857,8 @@ async def read_session_notices_from_connector(
             status_code=502,
             detail={"code": exc.code, "message": exc.message or exc.code},
         ) from exc
+    if require_recovery and recovery is not None and (not isinstance(result,dict) or result.get('quotaRecoveryApplied') is not True):
+        raise HTTPException(409,detail={'code':'quota_recovery_connector_upgrade_required','message':'连接器尚未确认限额交互恢复，自动重试中'})
     raw_notices = result.get("notices") if isinstance(result, dict) else None
     if not isinstance(raw_notices, list):
         raise HTTPException(

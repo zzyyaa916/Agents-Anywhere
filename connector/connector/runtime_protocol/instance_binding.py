@@ -824,6 +824,10 @@ class RuntimeInstance(AgentRuntime):
             None if state is None else session_state_for_instance(state, self.instance)
         )
 
+    async def recover_quota_notices(self, session_id: str, external_session_id: str | None = None, notice_id: str | None = None, episode: str | None = None) -> tuple[SessionNotice, ...]:
+        closed = await self.native_runtime.recover_quota_notices(session_id,external_session_id,notice_id=notice_id,episode=episode)
+        return tuple(session_notice_for_instance(notice,self.instance) for notice in closed)
+
     async def get_session_notices(
         self,
         session_id: str,
