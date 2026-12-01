@@ -244,3 +244,317 @@ def test_plain_folder_end_to_end_create_restore_fork_delete(setup, tmp_path):
     assert (Path(result.json()["paths"][0]) / "raw").read_bytes() == b"plain\x00\xff"
     assert s.client.delete(url, headers=s.headers).status_code == 200
     assert not (root / ".git").exists()
+
+
+def ordinary_source(s, root):
+    source = asyncio.run(s.store.get_session(s.sid, user_id=s.user_id))
+    project = asyncio.run(
+        s.store.create_project(
+            user_id=s.user_id,
+            connector_id=source.connectorId,
+            name="source",
+            workspace_path=str(root),
+            manually_created=True,
+        )
+    )
+    session = asyncio.run(
+        s.store.create_session(
+            connector_id=source.connectorId,
+            project_id=project.id,
+            user_id=s.user_id,
+            runtime="codex",
+            runtime_id="codex",
+            external_session_id="ordinary-source",
+            title="ordinary source",
+            cwd=str(root),
+            takeover=True,
+        )
+    )
+    s.sid, s.workspace = session.id, root
+    from connector.local import worktrees
+
+    async def request(connector, method, params, **kwargs):
+        s.rpc.calls.append(method)
+        if method.startswith("checkpoint."):
+            return await asyncio.to_thread(
+                checkpoints.dispatch, method.removeprefix("checkpoint."), params
+            )
+        return await asyncio.to_thread(getattr(worktrees, method.split(".")[1]), params)
+
+    s.rpc.request = request
+    return session
+
+
+@pytest.mark.parametrize("git", [True, False])
+def test_ordinary_session_checkpoint_fork_then_normal_handoff_is_usable(
+    setup, tmp_path, git
+):
+    from connector.local import worktrees
+
+    from agent_server.services.task_groups import group_id
+
+    s = setup
+    root = s.repo if git else tmp_path / "plain-source"
+    root.mkdir(exist_ok=True)
+    (root / "file.txt").write_text("source snapshot")
+    ordinary_source(s, root)
+    cp = point(s)
+    forked = s.client.post(
+        f"/api/v2/sessions/{s.sid}/checkpoints/{cp['id']}/fork",
+        headers=s.headers,
+        json={
+            "operationId": "regression-fork-001",
+            "target": {"runtime": "claude", "runtimeId": "claude"},
+        },
+    )
+    assert forked.status_code == 200, forked.text
+    assert (
+        Path(forked.json()["paths"][0]) / "file.txt"
+    ).read_text() == "source snapshot"
+    source_group = group_id(s.user_id, "source-session:" + s.sid)
+    _, directory = worktrees.managed(str(root), source_group)
+    assert (directory / "manifest.json").exists(), (
+        "source DB record must have a real device manifest"
+    )
+    (root / "file.txt").write_text("after fork")
+    body = {
+        "operationId": "normal-after-fork-001",
+        "slot": 0,
+        "mode": "continue",
+        "target": {"runtime": "claude", "runtimeId": "claude"},
+    }
+    normal = s.client.post(
+        f"/api/v2/task-groups/from-session/{s.sid}/handoffs",
+        headers=s.headers,
+        json=body,
+    )
+    assert normal.status_code == 200, normal.text
+    row = normal.json()
+    assert Path(row["paths"][0]).is_dir()
+    if git:
+        assert (Path(row["paths"][0]) / "file.txt").read_text() == "after fork"
+        assert worktrees.git(Path(row["paths"][0]), "rev-parse", "HEAD")
+    else:
+        assert row["base"] == "conversation" and row["handoffBrief"]
+    started = s.client.post(
+        f"/api/v2/task-groups/{row['id']}/candidates/0/start", headers=s.headers
+    )
+    assert (
+        started.status_code == 200
+        and started.json()["candidates"][0]["phase"] == "sent"
+    )
+
+
+@pytest.mark.parametrize(
+    "forged",
+    [
+        {"reviewRound": 2},
+        {"source": "review", "reviewRound": 2},
+        {"source": {"untrusted": "review"}, "reviewRound": "forged"},
+    ],
+)
+def test_client_cannot_impersonate_review_source_or_round(setup, forged):
+    s = setup
+    result = s.client.post(
+        f"/api/v2/sessions/{s.sid}/checkpoints",
+        headers=s.headers,
+        json={
+            "operationId": "forged-review-001",
+            **forged,
+        },
+    )
+    assert result.status_code == 200, result.text
+    assert result.json()["source"] == "manual" and result.json()["reviewRound"] is None
+    assert asyncio.run(s.checkpoints.list_for_round(s.sid, user_id=s.user_id)) == []
+
+
+def test_review_round_create_query_and_middle_restore_are_internal_and_idempotent(
+    setup,
+):
+    s = setup
+    points = []
+    for round in range(1, 4):
+        (s.workspace / "file.txt").write_text(f"round {round}")
+        cp = asyncio.run(
+            s.checkpoints.create_for_round(
+                s.sid, f"review-cycle-{round:03}", round, user_id=s.user_id
+            )
+        )
+        assert cp["source"] == "review" and cp["reviewRound"] == round
+        points.append(cp)
+    (s.workspace / "file.txt").write_text("after review")
+    retry = asyncio.run(
+        s.checkpoints.create_for_round(s.sid, "review-cycle-002", 2, user_id=s.user_id)
+    )
+    assert retry == points[1]
+    assert len(asyncio.run(s.checkpoints.list_for_round(s.sid, user_id=s.user_id))) == 3
+    assert (
+        asyncio.run(s.checkpoints.get_for_round(s.sid, 2, user_id=s.user_id))
+        == points[1]
+    )
+    assert asyncio.run(s.checkpoints.list_for_round(s.sid, 2, user_id=s.user_id)) == [
+        points[1]
+    ]
+    restored = asyncio.run(
+        s.checkpoints.restore_for_round(
+            s.sid, 2, "review-restore-002", user_id=s.user_id
+        )
+    )
+    assert (
+        restored["status"] == "complete"
+        and (s.workspace / "file.txt").read_text() == "round 2"
+    )
+    (s.workspace / "file.txt").write_text("new work")
+    asyncio.run(
+        s.checkpoints.restore_for_round(
+            s.sid, 2, "review-restore-002", user_id=s.user_id
+        )
+    )
+    assert (s.workspace / "file.txt").read_text() == "new work"
+    s.runs.send_message.assert_awaited_once()
+    assert len(asyncio.run(s.checkpoints.list_for_round(s.sid, user_id=s.user_id))) == 3
+    for suffix in ["create_for_round", "get_for_round", "restore_for_round"]:
+        response = s.client.post(
+            f"/api/v2/sessions/{s.sid}/checkpoints/{suffix}",
+            headers=s.headers,
+            json={"reviewRound": 2},
+        )
+        assert response.status_code in {404, 405}
+
+
+@pytest.mark.parametrize("git", [True, False])
+def test_legacy_source_record_without_manifest_self_heals_on_normal_handoff(
+    setup, tmp_path, git
+):
+    from connector.local import worktrees
+
+    from agent_server.services.task_groups import group_id
+
+    s = setup
+    root = s.repo if git else tmp_path / "legacy-plain"
+    root.mkdir(exist_ok=True)
+    ordinary_source(s, root)
+    cp = point(s)
+    frozen = asyncio.run(
+        s.checkpoints.request(
+            asyncio.run(s.store.get_session(s.sid, user_id=s.user_id)),
+            "get",
+            checkpointId=cp["id"],
+        )
+    )
+    identifier = group_id(s.user_id, "source-session:" + s.sid)
+    asyncio.run(
+        s.store.put_task_group(
+            identifier,
+            user_id=s.user_id,
+            request={
+                "operationId": "source-session:" + s.sid,
+                "projectId": frozen.get("projectId")
+                or asyncio.run(s.store.get_session(s.sid, user_id=s.user_id)).projectId,
+                "content": "legacy source",
+                "attachments": [],
+                "candidates": [
+                    {"runtime": "codex", "runtimeId": "codex", "selections": {}}
+                ],
+            },
+            state={
+                "phase": "ready",
+                "selected": None,
+                "workspaceRoot": str(root),
+                "base": frozen["commit"],
+                "paths": [str(root)],
+                "candidates": [{"phase": "sent", "sessionId": s.sid}],
+            },
+        )
+    )
+    response = s.client.post(
+        f"/api/v2/task-groups/from-session/{s.sid}/handoffs",
+        headers=s.headers,
+        json={
+            "operationId": "legacy-forward-001",
+            "slot": 0,
+            "mode": "continue",
+            "target": {"runtime": "claude", "runtimeId": "claude"},
+        },
+    )
+    assert response.status_code == 200, response.text
+    _, directory = worktrees.managed(str(root), identifier)
+    assert (directory / "manifest.json").exists()
+    row = asyncio.run(s.store.get_task_group(identifier, user_id=s.user_id))
+    assert row["base"] == worktrees.load(directory)["base"]
+    assert Path(response.json()["paths"][0]).is_dir()
+
+
+def test_candidate_checkpoint_fork_keeps_original_group_handoff_usable(setup):
+    s = setup
+    groups_before = asyncio.run(
+        s.store.list_task_groups(
+            asyncio.run(s.store.get_session(s.sid, user_id=s.user_id)).projectId,
+            user_id=s.user_id,
+        )
+    )
+    original = next(
+        group for group in groups_before if group["candidates"][0]["sessionId"] == s.sid
+    )
+    cp = point(s)
+    forked = s.client.post(
+        f"/api/v2/sessions/{s.sid}/checkpoints/{cp['id']}/fork",
+        headers=s.headers,
+        json={
+            "operationId": "candidate-fork-001",
+            "target": {"runtime": "claude", "runtimeId": "claude"},
+        },
+    )
+    assert forked.status_code == 200, forked.text
+    handed = s.client.post(
+        f"/api/v2/task-groups/{original['id']}/handoffs",
+        headers=s.headers,
+        json={
+            "operationId": "candidate-handoff-001",
+            "slot": 0,
+            "mode": "continue",
+            "target": {"runtime": "claude", "runtimeId": "claude"},
+        },
+    )
+    assert handed.status_code == 200, handed.text
+    assert (Path(handed.json()["paths"][0]) / "file.txt").read_text() == "base\n"
+    current = asyncio.run(s.store.get_task_group(original["id"], user_id=s.user_id))
+    assert current["paths"] == original["paths"] and current["base"] == original["base"]
+
+
+def test_round_restore_preserves_ignored_file_and_rejects_wrong_scope(setup):
+    s = setup
+    cp = asyncio.run(
+        s.checkpoints.create_for_round(
+            s.sid, "review-protected-001", 1, user_id=s.user_id
+        )
+    )
+    (s.workspace / ".gitignore").write_text("file.txt\n")
+    # The original Git repository still tracks file.txt, so remove it from the
+    # index to model user data that became ignored after the checkpoint.
+    from connector.local import worktrees
+
+    worktrees.git(s.workspace, "rm", "--cached", "file.txt")
+    (s.workspace / "file.txt").write_text("ignored user data")
+    with pytest.raises(ValueError, match="忽略文件冲突"):
+        asyncio.run(
+            s.checkpoints.restore_for_round(
+                s.sid, 1, "review-protected-restore", user_id=s.user_id
+            )
+        )
+    assert (s.workspace / "file.txt").read_text() == "ignored user data"
+    s.runs.send_message.assert_not_awaited()
+    with pytest.raises(ValueError, match="不存在"):
+        asyncio.run(s.checkpoints.get_for_round(s.sid, 2, user_id=s.user_id))
+    with pytest.raises(KeyError):
+        asyncio.run(s.checkpoints.get_for_round(s.sid, 1, user_id="other"))
+    with pytest.raises(ValueError, match="已有检查点"):
+        asyncio.run(
+            s.checkpoints.create_for_round(
+                s.sid, "review-different-operation", 1, user_id=s.user_id
+            )
+        )
+    for invalid in [0, 11, True, "2"]:
+        with pytest.raises(ValueError):
+            asyncio.run(s.checkpoints.get_for_round(s.sid, invalid, user_id=s.user_id))
+    assert asyncio.run(s.checkpoints.get_for_round(s.sid, 1, user_id=s.user_id)) == cp

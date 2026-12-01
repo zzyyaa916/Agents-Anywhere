@@ -70,11 +70,16 @@ def identity(path):
 
 
 def load(path):
-    return (
+    state = (
         wt.load(path)
         if (path / "manifest.json").exists()
         else {"points": {}, "operations": {}}
     )
+    for point in state["points"].values():
+        point.setdefault("source", "manual")
+        if point["source"] == "manual":
+            point["reviewRound"] = None
+    return state
 
 
 def command(path, *args, env=None):
@@ -188,6 +193,7 @@ def public(point):
             "createdAt",
             "position",
             "reviewRound",
+            "source",
             "bytes",
         )
     }
@@ -199,6 +205,8 @@ def operation_key(params, kind):
         r"[A-Za-z0-9-]{8,80}", operation
     ):
         raise ValueError("invalid_checkpoint_operation")
+    if kind == "point" and params.get("source") == "review":
+        operation = f"review:{params['reviewRound']}:{operation}"
     return kind + "-" + hashlib.sha256(operation.encode()).hexdigest()[:40]
 
 
@@ -241,11 +249,22 @@ def dispatch(action, params):
                 "limits": LIMITS,
             }
         if action == "create":
+            source = params.get("source", "manual")
+            round = params.get("reviewRound") if source == "review" else None
+            if source not in {"manual", "review"} or (
+                source == "review" and (type(round) is not int or not 1 <= round <= 10)
+            ):
+                raise ValueError("invalid_checkpoint_source_or_round")
             key = operation_key(params, "point")
             if key in state["points"]:
                 return public(state["points"][key])
             if key in state["operations"]:
                 raise ValueError("此打点操作已删除，请使用新的操作标识")
+            if source == "review" and any(
+                point["source"] == "review" and point["reviewRound"] == round
+                for point in state["points"].values()
+            ):
+                raise ValueError("此审核轮次已有检查点，请重试原操作或先显式删除")
             if len(state["points"]) >= MAX_POINTS:
                 raise ValueError("每会话最多 50 个检查点，请先删除旧检查点")
             root = root_path(params["root"])
@@ -262,7 +281,8 @@ def dispatch(action, params):
                 "name": name.strip(),
                 "createdAt": datetime.now(UTC).isoformat(),
                 "position": params.get("position"),
-                "reviewRound": params.get("reviewRound"),
+                "source": source,
+                "reviewRound": round,
                 "bytes": size,
                 "root": str(root),
                 "identity": identity(root),

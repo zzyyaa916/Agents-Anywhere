@@ -287,7 +287,7 @@ class TaskGroupService:
             )
         row = await self.store.get_task_group(identifier, user_id=user_id)
         if row["phase"] == "preparing":
-            prepared = {"base": checkpoint["commit"], "paths": [session.cwd]} if checkpoint is not None else await self.rpc.request(
+            prepared = await self.rpc.request(
                 project.connectorId,
                 "worktree.adopt",
                 {"root": session.cwd, "groupId": identifier},
@@ -310,8 +310,20 @@ class TaskGroupService:
         self, identifier: str, payload: TaskGroupHandoff, *, user_id: str, checkpoint: dict | None = None
     ) -> dict:
         row, project = await self.stopped(identifier, payload.slot, user_id=user_id)
-        next_id = group_id(user_id, payload.operationId)
         source_session = row["candidates"][payload.slot]["sessionId"]
+        if identifier == group_id(user_id, "source-session:" + source_session):
+            # Repair source records created before checkpoint forks adopted the workspace.
+            prepared = await self.rpc.request(
+                project.connectorId, "worktree.adopt",
+                {"root": row["workspaceRoot"], "groupId": identifier}, timeout=180,
+            )
+            self.validate_workspace_result(prepared, 1)
+            await self.store.change_task_group(
+                identifier, user_id=user_id, expected="ready",
+                patch={"base": prepared["base"], "paths": prepared["paths"]},
+            )
+            row = {**row, "base": prepared["base"], "paths": prepared["paths"]}
+        next_id = group_id(user_id, payload.operationId)
         if checkpoint is not None:
             if checkpoint["sessionId"] != source_session:
                 raise ValueError("检查点不属于来源会话")

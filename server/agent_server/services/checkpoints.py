@@ -2,14 +2,21 @@ from __future__ import annotations
 
 import hashlib
 import json
-from typing import Any, Protocol
+from typing import Annotated, Any, Protocol
 
-from agent_server.core.checkpoints import CheckpointCreate, CheckpointFork
+from pydantic import Field, TypeAdapter
+
+from agent_server.core.checkpoints import (
+    CheckpointCreate,
+    CheckpointFork,
+    CheckpointOperation,
+)
 from agent_server.core.models import MessageCreateRequest, TimelineItemIn
 from agent_server.core.task_groups import TaskGroupHandoff
 from agent_server.services.task_groups import TaskGroupService
 
 MAX_CONTEXT = 256 * 1024
+REVIEW_ROUND = TypeAdapter(Annotated[int, Field(strict=True, ge=1, le=10)])
 
 
 class Repository(Protocol):
@@ -137,12 +144,19 @@ class CheckpointService:
         return await self.request(session, "list")
 
     async def create(self, session_id, payload: CheckpointCreate, *, user_id):
+        return await self._create(
+            session_id, payload, user_id=user_id, source="manual", review_round=None
+        )
+
+    async def _create(self, session_id, payload, *, user_id, source, review_round):
         session = await self.session(session_id, user_id, idle=True)
         context, position, attachments = await self.context(session_id)
         result = await self.request(
             session,
             "create",
             **payload.model_dump(),
+            source=source,
+            reviewRound=review_round,
             context=context,
             position=position,
             attachments=attachments,
@@ -159,10 +173,40 @@ class CheckpointService:
     async def create_for_round(
         self, session_id, operation_id, round, *, user_id, name=None
     ):
-        return await self.create(
+        return await self._create(
             session_id,
-            CheckpointCreate(operationId=operation_id, name=name, reviewRound=round),
+            CheckpointCreate(operationId=operation_id, name=name),
             user_id=user_id,
+            source="review",
+            review_round=REVIEW_ROUND.validate_python(round),
+        )
+
+    async def list_for_round(self, session_id, round=None, *, user_id):
+        if round is not None:
+            round = REVIEW_ROUND.validate_python(round)
+        points = (await self.list(session_id, user_id=user_id))["checkpoints"]
+        return sorted(
+            [
+                point
+                for point in points
+                if point.get("source") == "review"
+                and (round is None or point.get("reviewRound") == round)
+            ],
+            key=lambda point: (point["reviewRound"], point["createdAt"], point["id"]),
+        )
+
+    async def get_for_round(self, session_id, round, *, user_id):
+        round = REVIEW_ROUND.validate_python(round)
+        points = await self.list_for_round(session_id, round, user_id=user_id)
+        if len(points) != 1:
+            raise ValueError("审核轮次检查点不存在或不唯一")
+        return points[0]
+
+    async def restore_for_round(self, session_id, round, operation_id, *, user_id):
+        operation = CheckpointOperation(operationId=operation_id)
+        point = await self.get_for_round(session_id, round, user_id=user_id)
+        return await self.restore(
+            session_id, point["id"], operation.operationId, user_id=user_id
         )
 
     async def rename(self, session_id, checkpoint_id, name, *, user_id):

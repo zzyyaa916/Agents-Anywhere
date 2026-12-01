@@ -8,7 +8,7 @@
 
 - Connector `local/checkpoints.py`：每会话私有 Git objects/refs 和 JSON 清单，复用 `worktrees.snapshot` 临时索引；不会修改项目索引或 HEAD，普通文件夹不建立 `.git`。独立归档禁用文本/编码/过滤器转换，保留原始文件字节。Git 已跟踪但被 ignore 匹配的文件仍存档。
 - `server/checkpoint_rpc.py`、`runtime_rpc.py`：Server 和 Runtime 双重拒绝非 idle，文件动作与会话启动/发送/补充/命令/计划/目标操作共用会话锁；取消请求不会提前放开仍在运行的文件恢复线程。
-- Server `services/checkpoints.py`：冻结文本上下文、附件引用、时间线条目 ID/序号；检查点可命名、改名、删除。服务入口 `create_for_round(..., round=1..10)` 留给审核闭环，本项不运行审核。
+- Server `services/checkpoints.py`：冻结文本上下文、附件引用、时间线条目 ID/序号；检查点可命名、改名、删除。服务入口 `create_for_round` / `list_for_round` / `get_for_round` / `restore_for_round` 留给审核闭环，可信来源与 1–10 轮次仅由 Server 写入，本项不运行审核。
 - 回退先保存当前文件备份；校验目录身份、链接和忽略文件碰撞后，用私有索引恢复。失败尝试恢复备份，保留中断状态并拒绝盲目重放。成功后追加有时间、目标的系统标记；原对话不删除、不截断。
 - 提示使用既有会话消息通道发送 `[AA 系统提示]`，明确文件恢复、对话未回退，只要求知悉；会启动一轮 AI，消耗现有会话额度，不是原生 system role 注入。连接器领取一次投递；超时/异常返回 partial，重试不重复覆盖文件或再次付费投递。
 - 分叉使用既有 handoff continue/start 的会话领取和投递，冻结的检查点上下文不混入之后消息；文件复制到目标会话自己的 Git 归档。删除源点、源会话不影响目标及它的后续 handoff。
@@ -49,3 +49,41 @@ Web/Desktop 的同一既有失败是 `file-preview-lifecycle`：`keyboard resize
 - 未连接付费 Codex/Claude/DSH 运行时验证提示与分叉，服务测试使用可控 Runtime/RPC；跨系统账号 ACL 调用沿用现有 helper，未实测账号属主交接。
 - 分支与前两项有重叠：`connector/local/worktrees.py`、`connector/server/runtime_rpc.py`、`connector/server/history_cleanup.py`、`server/services/task_groups.py`、各端 session-detail 入口和 `CHANGELOG.md`；最后统一合并时需核对，不提前合并。
 - 全部九项通过后仍需四端构建和核心链路整包回归，本次不替代该关卡。
+
+
+## 打回修复复审（原分支追加，2026-12-01）
+
+基准为本分支首次交验提交 `d8f3e92c`，仍独立基于 `6753cfda`。不合并、不升版、不发布。
+
+### 必修 1：采用口径②，记录与设备清单一致
+
+`TaskGroupService.handoff_session` 创建来源组时恢复调用真实 `worktree.adopt`，不再把检查点私有提交伪装为来源组基线。`handoff` 对普通来源会话的合成组幂等再次 adopt，同步 base/paths，因此旧版已有 ready 组但设备无清单也能自愈。真实任务组候选的组不进入这段修复，继续使用原 worktree。
+
+实证测试使用 FastAPI/TestClient + 真实临时 PostgreSQL + 真实 Git/目录 RPC，只有 AI 启动用可控替身：Git 与普通文件夹各执行“普通会话→打点→检查点分叉→普通交接→启动交接会话”，分叉与后续交接均 200，文件/产物可用，来源有真实设备清单；另测两种目录下旧 ready 组缺清单的自愈、原候选分叉后普通交接及路径/基线不变。
+
+### 必修 2：完整内部轮次接口
+
+- 公共创建模型忽略客户端 `source` / `reviewRound`；Server 强制 manual、轮次为空，不能伪造 review。没有新增公开审核轮次路由。
+- `create_for_round(session_id, operation_id, round, user_id=..., name=None)` 强制 review，严格整数 1–10；Connector 在文件锁内以来源/轮次/操作 ID 隔离手动点并幂等创建。同轮次换操作 ID 拒绝，必须先显式删除，避免查询/回退目标歧义。
+- `list_for_round(session_id, round=None, user_id=...)` 返回 review 历史（按轮次排序）或指定轮次；`get_for_round` 定位该会话唯一 review 点。未知来源的旧归档按 manual 读取，旧 reviewRound 不成为审核凭据。
+- `restore_for_round(session_id, round, operation_id, user_id=...)` 复用现有 restore；测试中从第三轮之后回退到第二轮，重试不二次覆盖后续编辑且 AI 提示只发一次。三种伪造输入分别覆盖仅传 reviewRound、同时传 source/reviewRound、畸形来源值，均忽略后创建 manual 点；补测忽略文件碰撞保护、缺失轮次、其他用户、非法轮次、重复打点和来源命名空间隔离。
+
+修复前新场景执行 **4 失败**：两种目录均缺少设备清单，伪造审核来源未被按 manual 接收，审核轮次契约缺失。修复后结果如下。
+
+| 范围 | 本次修复 | 首次交验 d8f3e92c / 6753cfda |
+| --- | --- | --- |
+| Connector 全量 pytest | 1787 通过、2 跳过；既有同一警告 | 1785 / 1767 通过，均 2 跳过 |
+| Server 受影响范围 | 73 通过；扩充伪造输入后检查点 16 项再次全通过（总新增 10 项） | 65 / 59 通过 |
+| Web/Desktop 检查点定向 | 各 6 通过，协议检查通过 | 各 6 通过 |
+| DSH check | 247 通过、同 2 既有失败；构建与类型检查通过 | 均 247 通过、同 2 既有失败 |
+| lint | 无新增诊断：Connector 124、Server 490，均为历史项 | Connector 124 / 124 历史诊断；Server 490 / 509 历史诊断 |
+
+本次未改客户端源码；Android 200 项和桌面 main 167 项是首次交验记录，未在本次修复重跑。iOS、真实 Windows、真机、付费真实 AI 运行时、跨账号属主交接依旧未验。Web/Desktop 全量各 1 个预览宽度失败及 DSH 的 2 个设备发布断言仍为既有问题；未宣称 bug 清零。等待 Claude Code 复审、Muse 裁决。
+
+修法与证据落点：
+
+- 来源组正常 adopt：`server/agent_server/services/task_groups.py:292`；旧 ready 组清单自愈：同文件 `:317`。
+- 客户端伪造字段丢弃：`server/agent_server/core/checkpoints.py:13`；可信来源指定与内部轮次入口：`server/agent_server/services/checkpoints.py:146`、`:173`、`:184`、`:198`、`:205`。
+- 设备元数据兼容与命名空间/同轮唯一性：`connector/connector/local/checkpoints.py:72`、`:208`、`:252`。
+- Git/普通目录后续交接、旧组自愈、候选原路径证据：`server/tests/test_checkpoints.py:289`、`:426`、`:488`。
+- 伪造来源、轮次打点幂等/查询/中间回退、忽略保护证据：同测试文件 `:356`、`:371`、`:525`；归档命名空间和旧数据兼容：`connector/tests/test_checkpoints.py:396`、`:433`。

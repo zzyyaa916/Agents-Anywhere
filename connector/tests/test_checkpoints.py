@@ -391,3 +391,67 @@ def test_failed_checkout_rolls_back_current_bytes_and_refuses_blind_retry(
         call(
             setup, "restore", checkpointId=point["id"], operationId="failed-restore-001"
         )
+
+
+def test_review_round_namespace_and_retry_do_not_duplicate_manual_point(setup):
+    manual = create(setup, "shared-operation-001")
+    review = call(
+        setup,
+        "create",
+        operationId="shared-operation-001",
+        source="review",
+        reviewRound=2,
+    )
+    assert manual["source"] == "manual" and manual["reviewRound"] is None
+    assert (
+        review["source"] == "review"
+        and review["reviewRound"] == 2
+        and review["id"] != manual["id"]
+    )
+    (setup / "one.txt").write_text("later")
+    assert (
+        call(
+            setup,
+            "create",
+            operationId="shared-operation-001",
+            source="review",
+            reviewRound=2,
+        )
+        == review
+    )
+    assert len(call(setup, "list")["checkpoints"]) == 2
+    with pytest.raises(ValueError, match="已有检查点"):
+        call(
+            setup,
+            "create",
+            operationId="different-operation-001",
+            source="review",
+            reviewRound=2,
+        )
+
+
+def test_legacy_untrusted_round_is_manual_and_invalid_internal_source_is_rejected(
+    setup,
+):
+    point = create(setup)
+    archive = cp.directory("sess_original")
+    state = wt.load(archive)
+    state["points"][point["id"]].pop("source")
+    state["points"][point["id"]]["reviewRound"] = 2
+    wt.save(archive / "manifest.json", state)
+    listed = call(setup, "list")["checkpoints"][0]
+    assert listed["source"] == "manual" and listed["reviewRound"] is None
+    for source, round in [
+        ("forged", 1),
+        ("review", 0),
+        ("review", True),
+        ("review", "2"),
+    ]:
+        with pytest.raises(ValueError, match="invalid_checkpoint_source_or_round"):
+            call(
+                setup,
+                "create",
+                operationId="invalid-source-001",
+                source=source,
+                reviewRound=round,
+            )

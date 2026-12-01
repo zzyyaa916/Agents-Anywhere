@@ -7,11 +7,24 @@
 所有入口按 sessionId 校验账号、设备、项目与实际 cwd；客户端不能传路径或时间线位置。
 
 - `GET /sessions/{id}/checkpoints` → `{checkpoints:[Checkpoint], limits}`，按 createdAt、id 正序。离线明确报错，不假装空列表。
-- `POST /sessions/{id}/checkpoints` `{operationId,name?,reviewRound?}` → Checkpoint；name 1–120 字，默认按时间命名；reviewRound 为可选 1–10，仅预留给审核闭环调用，不执行审核。服务层 `CheckpointService.create_for_round(session_id, operation_id, round, user_id=...)` 共用创建入口。
+- `POST /sessions/{id}/checkpoints` `{operationId,name?}` → Checkpoint；name 1–120 字，默认按时间命名。来源由 Server 固定为 `manual`、reviewRound 固定为空；客户端传 source/reviewRound 一律忽略，不能冒充审核。
 - `PATCH /sessions/{id}/checkpoints/{checkpointId}` `{name}` → Checkpoint；`DELETE` 同路径删除单个点。
 - `POST .../{checkpointId}/restore` `{operationId}` → `{operationId, checkpointId, restoredAt, status, notificationStatus, message}`。明确确认后恢复文件；同 operationId 只恢复一次。回退动作留痕，时间线追加稳定 ID 的系统标记「已回退到检查点 X」。随后通过既有会话消息通道发送带 AA 系统提示前缀的文件回退说明（会启动一轮 AI，仅要求知悉、等待用户指令），不是改写原生 system role，也不删除/截断对话。提示投递单独领取一次；不确定时不自动重发付费轮次，返回 partial / unknown 等待核查，不假称已全部成功。
 - `POST .../{checkpointId}/fork` `{operationId,target:{runtime,runtimeId,selections}}` → TaskGroup；复用 handoff continue 的独立任务组、工作区、会话领取/start 机制，创建并启动一个新会话。文本上下文及附件引用冻结于检查点，不包含之后的消息，不继承厂商私有线程。上下文限 256 KiB，超限在打点前明确拒绝，不静默截断。
-- Checkpoint `{id,sessionId,name,createdAt,position:{itemId,orderSeq,updatedSeq}|null,reviewRound?,bytes}`；Git 提交内部 ID/路径不由客户端提供。创建/回退/分叉要求源会话 idle，运行/待审批等拒绝并提示等待本轮结束。命名、删除不改对话；删除需要空闲，避免 Git GC 与原生 Git 写入并发。
+- Checkpoint `{id,sessionId,name,createdAt,position:{itemId,orderSeq,updatedSeq}|null,source:manual|review,reviewRound:number|null,bytes}`；Git 提交内部 ID/路径不由客户端提供。创建/回退/分叉要求源会话 idle，运行/待审批等拒绝并提示等待本轮结束。命名、删除不改对话；删除需要空闲，避免 Git GC 与原生 Git 写入并发。
+
+## 仅供 Server 内部的审核轮次入口
+
+不增加 HTTP 路由，不能通过客户端创建、按轮查询或按轮回退冒充审核。统一校验 user_id 的会话/项目权限，轮次为严格整数 1–10。
+
+- `CheckpointService.create_for_round(session_id, operation_id, round, user_id=..., name=None)`：Server 指定 source=review，与手动打点操作 ID 隔离；同会话、同轮次、同 operation_id 重试返回同一点，文件变化也不重拍。每会话每轮保留一个 review 点；换 operation_id 重建同轮明确拒绝，须先显式删除原点。
+- `list_for_round(session_id, round=None, user_id=...)`：仅返回 source=review 的检查点，省略轮次时返回按轮次排序的历史；传轮次仅返回该轮。
+- `get_for_round(session_id, round, user_id=...)`：返回该会话的唯一 review 轮次点；缺失明确拒绝，不退回 manual 或其他轮次。
+- `restore_for_round(session_id, round, operation_id, user_id=...)`：定位后调用同一个 restore，复用空闲检查、忽略文件保护、操作幂等、一次 AI 提示及时间线留痕。operation_id 在该会话内标识一次回退，不得复用于其他目标。
+
+旧归档未保存可信来源时按 manual 读取，旧 reviewRound 不作为审核凭据；不把旧客户端提交的轮次认作审核历史。
+
+检查点分叉采用口径②：普通来源会话需要来源组记录时，必须先经设备 worktree.adopt 建立真实清单；已有来源组被后续交接复用时再次幂等 adopt，修复旧版本缺少清单的记录。真实任务组候选沿用自身已有清单。
 
 ## 快照与恢复
 
