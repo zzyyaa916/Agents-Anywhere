@@ -34,7 +34,8 @@ export function useProjectGitConsent() {
       return false
     } catch (failure) {
       console.warn("Git preparation unavailable; continuing in ordinary mode", failure instanceof Error ? failure.name : "unknown")
-      return multiple
+      // Several AIs still need an explicit no-isolation confirmation when Git state is unknown.
+      return multiple ? (await show(token, projectId) ? true : null) : false
     }
   }
   const dialog = <Dialog open={draft !== null} onOpenChange={open => { if (!open && !busy) close(false) }}>

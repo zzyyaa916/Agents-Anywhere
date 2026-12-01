@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import stat
+import sys
 import tempfile
 from pathlib import Path
 
@@ -147,12 +148,52 @@ def root_path(value):
     return path
 
 
+POSIX_PROTECTED_PREFIXES = ("/opt", "/srv", "/root")
+WINDOWS_PROTECTED_PREFIXES = ("C:\\Windows",)
+ICLOUD_SYNCED_HOME_FOLDERS = ("Desktop", "Documents")
+
+
+def protected_prefixes(*, windows=None, platform=None, environ=None, home=None):
+    """Path prefixes that are never initialized by default; the project and its children are protected."""
+    windows = os.name == "nt" if windows is None else windows
+    platform = sys.platform if platform is None else platform
+    environ = os.environ if environ is None else environ
+    prefixes = []
+    if windows:
+        prefixes.extend(WINDOWS_PROTECTED_PREFIXES)
+        if environ.get("SystemRoot"):
+            prefixes.append(environ["SystemRoot"])
+    else:
+        prefixes.extend(POSIX_PROTECTED_PREFIXES)
+    if platform == "darwin":
+        home = Path.home() if home is None else Path(home)
+        cloud = home / "Library" / "Mobile Documents" / "com~apple~CloudDocs"
+        # iCloud "Desktop & Documents" keeps these folders inside iCloud Drive; they are sync roots.
+        for name in ICLOUD_SYNCED_HOME_FOLDERS:
+            if (cloud / name).exists():
+                prefixes.append(str(home / name))
+                prefixes.append(str(home.resolve() / name))
+    return prefixes
+
+
+def under_prefix(path_text, prefix, *, windows):
+    def normalize(value):
+        value = value.replace("\\", "/") if windows else value
+        value = value.rstrip("/") or "/"
+        return value.casefold() if windows else value
+
+    path_value, prefix_value = normalize(path_text), normalize(prefix)
+    return path_value == prefix_value or path_value.startswith(prefix_value.rstrip("/") + "/")
+
+
 def eligible(path):
+    windows = os.name == "nt"
     if (
         path == Path(path.anchor)
         or str(path) in {"/tmp", "/var", "/home", "/Users", "/Volumes"}
         or path == Path.home().resolve()
         or path.is_relative_to(connector_data_dir(create=False).resolve())
+        or any(under_prefix(str(path), prefix, windows=windows) for prefix in protected_prefixes())
     ):
         return False, "protected_directory"
     if os.name != "nt" and path.parts[1] in {
@@ -250,7 +291,15 @@ def status(path, kv):
             needs_baseline = True
         if not needs_baseline:
             records = git(path, "status", "--porcelain", "--untracked-files=all", "-z", env={"GIT_OPTIONAL_LOCKS": "0"}).split(b"\0")
-            needs_baseline = any(record and not sensitive(os.fsdecode(record[3:])) for record in records)
+            names, index = [], 0
+            while index < len(records):
+                record = records[index]
+                if record:
+                    names.append(os.fsdecode(record[3:]))
+                    if record[:1] in {b"R", b"C"}:
+                        index += 1  # skip the original path of a staged rename/copy
+                index += 1
+            needs_baseline = any(not sensitive(name) for name in names)
     return {
         "kind": "repository" if repo else "folder",
         "managed": own,
@@ -278,7 +327,8 @@ def initialize(path, kv):
     (path / ".git").mkdir(
         mode=0o700
     )  # Atomic reservation: never reinitialize another repository.
-    git(path, "init", "--template=")
+    # The initial preview hashes with SHA-1; a user default of SHA-256 must not change the tree.
+    git(path, "init", "--template=", "--object-format=sha1")
     ignore.write_bytes(previous + (b"\n" if previous else b"") + IGNORE.encode())
     from connector.core.fork_profile import fork_enabled, share_runtime_path
 
@@ -372,7 +422,8 @@ def plan(path, kv, purpose, *, expected_tree=None):
             "--object-format=" + object_format,
         )
         args = ("--git-dir=" + str(metadata), "--work-tree=" + str(path))
-        env = {"GIT_INDEX_FILE": str(directory / "index")}
+        # File names are data: never pathspec magic (":(glob)", ":!") or wildcards ("*", "[ab]").
+        env = {"GIT_INDEX_FILE": str(directory / "index"), "GIT_LITERAL_PATHSPECS": "1"}
         if not initial:
             env["GIT_ALTERNATE_OBJECT_DIRECTORIES"] = json.dumps(
                 str(path / ".git" / "objects"), ensure_ascii=False
@@ -574,10 +625,17 @@ def archive(path, kv, params):
         if current["token"] != original["token"]:
             raise ValueError("存档文件已变化，请重新预览并确认")
         writer = JsonKeyValueStore(kv.path)
-        if repository_root(path) is None:
-            initialize(path, writer)
-        (path / ".gitignore").write_bytes(current["ignore"])
-        plan(path, writer, params["purpose"], expected_tree=current["tree"])
+        ignore = path / ".gitignore"
+        previous_ignore = ignore.read_bytes() if ignore.is_file() else None
+        created = repository_root(path) is None
+        try:
+            if created:
+                initialize(path, writer)
+            ignore.write_bytes(current["ignore"])
+            plan(path, writer, params["purpose"], expected_tree=current["tree"])
+        except BaseException:
+            _rollback(path, writer, created, previous_ignore)
+            raise
         env = {
             "GIT_AUTHOR_NAME": "Agents Anywhere",
             "GIT_AUTHOR_EMAIL": "archive@localhost",
@@ -608,6 +666,32 @@ def archive(path, kv, params):
         }
         writer.set(key(path), state)
         return result
+
+
+def _rollback(path, kv, created, previous_ignore):
+    """Undo writes of a confirmed archive that failed before HEAD moved."""
+    try:
+        ignore = path / ".gitignore"
+        if not ignore.is_symlink():
+            if previous_ignore is None:
+                ignore.unlink(missing_ok=True)
+            else:
+                ignore.write_bytes(previous_ignore)
+        marker = path / ".git"
+        state = kv.get(key(path)) or {}
+        if (
+            created
+            and marker.is_dir()
+            and not marker.is_symlink()
+            and state.get("gitIdentity") == identity(marker)
+            and head(path) is None
+        ):
+            from connector.server.history_cleanup import remove_tree
+
+            remove_tree(marker)  # Only the metadata this call created; Windows read-only safe.
+            kv.delete(key(path))
+    except Exception as error:  # noqa: BLE001 - Report the original archive failure.
+        logger.warning("Git archive rollback incomplete ({})", type(error).__name__)
 
 
 def ordinary(root, *, enabled=False, reason=None):

@@ -104,13 +104,16 @@ def repository_root(repo: Path) -> Path | None:
 def managed(root: str, group_id: str, *, conversation: bool = False) -> tuple[Path, Path]:
     requested = Path(root).expanduser()
     identifier(group_id)
-    conversation_dir = connector_data_dir(create=False) / "conversations" / hashlib.sha256(str(requested.absolute()).encode()).hexdigest() / group_id
+    # Keep the pre-upgrade identity (canonical path) so retries reuse existing conversation data.
+    canonical = requested.resolve(strict=False)
+    conversation_dir = connector_data_dir(create=False) / "conversations" / hashlib.sha256(str(canonical).encode()).hexdigest() / group_id
     if conversation or (conversation_dir / "manifest.json").is_file():
+        connector_data_dir()  # Create the data directory with its private mode before any child.
         for item in (conversation_dir.parent.parent, conversation_dir.parent, conversation_dir):
             if item.is_symlink() or item.is_junction():
                 raise ValueError("Managed workspaces cannot contain symbolic links")
             item.mkdir(parents=True, exist_ok=True, mode=0o700)
-        return requested.absolute(), conversation_dir
+        return canonical, conversation_dir
     try:
         repo = requested.resolve(strict=True)
     except FileNotFoundError:
@@ -222,20 +225,22 @@ def prepare(params: dict[str, Any]) -> dict[str, Any]:
     if type(count) is not int or not 1 <= count <= 3:
         raise ValueError("Choose one to three AI agents")
     identifier(params["groupId"])
-    from connector.local.project_git import dispatch
-
-    current = dispatch("ensure", {"root": params["root"], "sessionId": params["groupId"]})
+    acknowledged = params.get("conversationAcknowledged") is True
+    # The Git switch only governs AA initialization/archives; existing repositories keep
+    # their isolated candidates, exactly as before this feature.
     try:
-        return _prepare(params, current["kind"] == "folder")
+        return _prepare(params, False, acknowledged)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
-        if "identity conflict" in str(error).lower():
+        # Only a user who accepted conversation mode (no isolation, no project files)
+        # may be downgraded; otherwise the actionable Git error is shown.
+        if not acknowledged or "identity conflict" in str(error).lower() or "退回会话模式" in str(error):
             raise
         from connector.logging import logger
-        logger.warning("Git candidate preparation failed; using conversation mode ({})", type(error).__name__)
-        return _prepare(params, True)
+        logger.warning("Git candidate preparation failed; using acknowledged conversation mode ({})", type(error).__name__)
+        return _prepare(params, True, acknowledged)
 
 
-def _prepare(params, conversation):
+def _prepare(params, conversation, acknowledged):
     count = params["count"]
     repo, directory = managed(params["root"], params["groupId"], conversation=conversation)
     with locked(directory):
@@ -247,6 +252,8 @@ def _prepare(params, conversation):
             conversation = (
                 directory.parent.parent == connector_data_dir() / "conversations"
             )
+            if conversation and count > 1 and not acknowledged:
+                raise ValueError("普通文件夹将退回会话模式（无文件隔离），请先确认")
             if not conversation and git(repo, "status", "--porcelain"):
                 raise ValueError(
                     "Commit or save repository changes before starting independent candidates"
@@ -421,28 +428,40 @@ def prepare_runtime_workspace(cwd: str | None, runtime: str, *, git_enabled: boo
     except ValueError:
         if not git_enabled:
             return
-        # Only AA-created Git worktrees receive permissions; existing repositories stay user-owned.
-        from connector.core.json_kv import JsonKeyValueStore
-        from connector.local.project_git import managed as managed_project
-
-        marker = path / ".git"
-        if marker.is_symlink() or not marker.is_file():
-            return
-        common = (path / git(path, "rev-parse", "--git-common-dir").decode().strip()).resolve()
-        if not managed_project(common.parent, JsonKeyValueStore.default()):
-            return
         try:
-            git_parts = path.relative_to(common / "aa-fork-worktrees").parts
-        except ValueError:
-            return
-        if len(git_parts) != 2 or not ID.fullmatch(git_parts[0]) or git_parts[1] not in {"0", "1", "2"}:
-            raise ValueError("Invalid managed Git workspace")
-        for parent in (common / "aa-fork-worktrees", path.parent):
-            share_runtime_path(parent, "--x", runtime=runtime)
-        for entry in (path, *path.rglob("*")):
-            if not entry.is_symlink() and not entry.is_junction() and entry.stat().st_uid == os.getuid():
-                share_runtime_path(entry, "rwx" if entry.is_dir() else "rw-", runtime=runtime, inherit=entry.is_dir())
+            _share_managed_git_workspace(path, runtime, share_runtime_path)
+        except Exception as error:  # noqa: BLE001 - Git must never block Native session creation.
+            from connector.logging import logger
+            logger.warning("Git workspace access skipped; native session continues ({})", type(error).__name__)
         return
+    _share_conversation(base, path, parts, runtime, share_runtime_path)
+
+
+def _share_managed_git_workspace(path, runtime, share_runtime_path):
+    # Only AA-created Git worktrees receive permissions; existing repositories stay user-owned.
+    from connector.core.json_kv import JsonKeyValueStore
+    from connector.local.project_git import managed as managed_project
+
+    marker = path / ".git"
+    if marker.is_symlink() or not marker.is_file():
+        return
+    common = (path / git(path, "rev-parse", "--git-common-dir").decode().strip()).resolve()
+    if not managed_project(common.parent, JsonKeyValueStore.default(read_only=True)):
+        return
+    try:
+        git_parts = path.relative_to(common / "aa-fork-worktrees").parts
+    except ValueError:
+        return
+    if len(git_parts) != 2 or not ID.fullmatch(git_parts[0]) or git_parts[1] not in {"0", "1", "2"}:
+        raise ValueError("Invalid managed Git workspace")
+    for parent in (common / "aa-fork-worktrees", path.parent):
+        share_runtime_path(parent, "--x", runtime=runtime)
+    for entry in (path, *path.rglob("*")):
+        if not entry.is_symlink() and not entry.is_junction() and entry.stat().st_uid == os.getuid():
+            share_runtime_path(entry, "rwx" if entry.is_dir() else "rw-", runtime=runtime, inherit=entry.is_dir())
+
+
+def _share_conversation(base, path, parts, runtime, share_runtime_path):
     if (
         len(parts) != 3
         or not re.fullmatch(r"[a-f0-9]{64}", parts[0])

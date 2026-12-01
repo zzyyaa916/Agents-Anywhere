@@ -119,7 +119,8 @@ def test_global_switch_and_baseline_gate(project):
 def test_plain_multi_agent_requires_fallback_confirmation(project):
     call(project, "settings", enabled=False)
     params = {"root": str(project), "groupId": "a" * 40, "count": 2}
-    assert wt.prepare(params)["base"] == "conversation"
+    with pytest.raises(ValueError, match="退回会话模式"):
+        wt.prepare(params)
     assert (
         wt.prepare({**params, "conversationAcknowledged": True})["base"]
         == "conversation"

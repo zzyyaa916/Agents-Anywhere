@@ -94,3 +94,12 @@ test('status and preview failures never prevent single-AI creation', async t => 
   }
   assert.equal(calls.filter(call => call.path.endsWith('/archive') || call.path.endsWith('/initialize')).length, 0)
 })
+
+test('unknown Git state still asks before several AIs share no isolation', async t => {
+  await render(t); requestFails = '/git'
+  await act(async () => { void consent.prepare('test-token', 'project-1', true).then(value => { outcome = value }) })
+  assert.equal(outcome, undefined)
+  assert.match(document.body.textContent, /无文件隔离/)
+  await click('确认继续')
+  assert.equal(outcome, true)
+})

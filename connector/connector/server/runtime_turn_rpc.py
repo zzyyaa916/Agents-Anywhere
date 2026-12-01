@@ -38,10 +38,8 @@ async def dispatch_session_create(
             workspace_state = await asyncio.to_thread(dispatch, "ensure", {"root": parsed.cwd, "sessionId": parsed.session_id})
         except Exception as error:  # noqa: BLE001 - Git must never block Native session creation.
             logger.warning("Git check unavailable; native session continues ({})", type(error).__name__)
-    try:
-        await asyncio.to_thread(prepare_runtime_workspace, parsed.cwd, runtime.identity.runtime, git_enabled=workspace_state.get("enabled", False) and workspace_state.get("kind") == "repository")
-    except Exception as error:  # noqa: BLE001 - Git must never block Native session creation.
-        logger.warning("Git workspace preparation skipped; native session continues ({})", type(error).__name__)
+    # Conversation access failures still block (as in 6753cfda); the Git-only branch degrades internally.
+    await asyncio.to_thread(prepare_runtime_workspace, parsed.cwd, runtime.identity.runtime, git_enabled=workspace_state.get("enabled", False) and workspace_state.get("kind") == "repository")
     if params.get("goalIntent") is not None:
         if runtime.goals is None:
             raise ValueError("goal_unavailable")
