@@ -119,9 +119,45 @@ def rollback_winner(repo, directory, attempt):
     wt.git(path, "read-tree", attempt["indexTree"])
 
 
+def blocked(directory, manifest, slot, operation, message):
+    result = {
+        "status": "blocked",
+        "operationId": operation,
+        "slot": slot,
+        "targetBranch": manifest.get("baseBranch"),
+        "conflicts": [],
+        "cleanupPending": False,
+        "cleanedSlots": [],
+        "message": message,
+    }
+    manifest["merge"] = result
+    wt.save(directory / "manifest.json", manifest)
+    return result
+
+
 def cleanup_losers(repo, directory, manifest):
     result = manifest["merge"]
     errors = []
+    try:
+        winner = result["slot"]
+        count = manifest["count"]
+        if type(winner) is not int or not 0 <= winner < count:
+            raise ValueError("胜出槽位无效，拒绝清理")
+        losers = manifest["mergeAttempt"].get("losers")
+        if not isinstance(losers, list):
+            raise ValueError("落选清单必须为列表，拒绝清理")  # noqa: TRY004 - Return a business refusal, never TypeError.
+        for item in losers:
+            if not isinstance(item, dict) or type(item.get("slot")) is not int:
+                raise ValueError("落选槽位必须为整数，拒绝清理")
+            slot = item["slot"]
+            if slot == winner:
+                raise ValueError("待删槽位等于胜出槽位，拒绝清理胜出者")
+            if not 0 <= slot < count:
+                raise ValueError("落选槽位超出范围，拒绝清理")
+    except ValueError as error:
+        result.update(cleanupPending=True, message="已合并；拒绝清理：" + str(error))
+        wt.save(directory / "manifest.json", manifest)
+        return dict(result)
     for item in manifest["mergeAttempt"]["losers"]:
         slot = item["slot"]
         if slot in manifest.get("cleanedSlots", []):
@@ -205,9 +241,19 @@ def merge_winner(params):
             return cleanup_losers(repo, directory, manifest)
         prior = manifest.get("mergeAttempt")
         if prior and prior["operationId"] == operation and prior["slot"] != slot:
-            raise ValueError("合并操作标识已用于另一个胜出者")
+            return blocked(
+                directory, manifest, slot, operation, "合并操作标识已用于另一个胜出者"
+            )
         if wt.current_branch(repo) != target:
-            raise ValueError("正本未检出基线分支，请手工切回 " + target)
+            if prior and prior.get("stage") == "merging":
+                raise ValueError("合并结果待核查，请先手工切回基线分支 " + target)
+            return blocked(
+                directory,
+                manifest,
+                slot,
+                operation,
+                "正本未检出基线分支，请手工切回 " + target,
+            )
         if prior and prior.get("stage") == "merging":
             head = wt.git(repo, "rev-parse", "HEAD").decode().strip()
             parents = wt.git(repo, "show", "-s", "--format=%P", "HEAD").decode().split()
@@ -229,30 +275,38 @@ def merge_winner(params):
             rollback_winner(repo, directory, prior)
         elif prior and prior.get("stage") == "snapshot":
             rollback_winner(repo, directory, prior)
-        path, branch = candidate(repo, directory, slot)
-        if in_progress(repo) or in_progress(path):
-            raise ValueError("已有未完成的 Git 操作，请手工完成或取消后重试")
-        before = wt.git(repo, "rev-parse", "HEAD").decode().strip()
-        wt.git(
-            repo,
-            "merge-base",
-            "--is-ancestor",
-            manifest.get("targetBase", manifest["base"]),
-            before,
-        )
-        losers = []
-        for loser in range(manifest["count"]):
-            if loser != slot:
-                other, other_branch = candidate(repo, directory, loser)
-                info = other.stat()
-                losers.append(
-                    {
-                        "slot": loser,
-                        "head": ref(repo, other_branch),
-                        "identity": [info.st_dev, info.st_ino],
-                    }
+        try:
+            path, branch = candidate(repo, directory, slot)
+            if in_progress(repo) or in_progress(path):
+                raise ValueError("已有未完成的 Git 操作，请手工完成或取消后重试")
+            before = wt.git(repo, "rev-parse", "HEAD").decode().strip()
+            try:
+                wt.git(
+                    repo,
+                    "merge-base",
+                    "--is-ancestor",
+                    manifest.get("targetBase", manifest["base"]),
+                    before,
                 )
-        original = ref(repo, branch)
+            except ValueError as error:
+                raise ValueError(
+                    "正本分支历史已改写或不包含记录的基线提交；请手工恢复后重试"
+                ) from error
+            losers = []
+            for loser in range(manifest["count"]):
+                if loser != slot:
+                    other, other_branch = candidate(repo, directory, loser)
+                    info = other.stat()
+                    losers.append(
+                        {
+                            "slot": loser,
+                            "head": ref(repo, other_branch),
+                            "identity": [info.st_dev, info.st_ino],
+                        }
+                    )
+            original = ref(repo, branch)
+        except ValueError as error:
+            return blocked(directory, manifest, slot, operation, str(error))
         attempt = {
             "operationId": operation,
             "root": str(repo),
@@ -266,12 +320,15 @@ def merge_winner(params):
             "losers": losers,
         }
         # Journal the snapshot before moving its branch, so retries can restore the original staging state.
-        if dirty(path):
-            attempt.update(
-                snapshot=True,
-                indexTree=wt.git(path, "write-tree").decode().strip(),
-                winnerHead=wt.snapshot(path),
-            )
+        try:
+            if dirty(path):
+                attempt.update(
+                    snapshot=True,
+                    indexTree=wt.git(path, "write-tree").decode().strip(),
+                    winnerHead=wt.snapshot(path),
+                )
+        except ValueError as error:
+            return blocked(directory, manifest, slot, operation, str(error))
         manifest["mergeAttempt"] = attempt
         wt.save(directory / "manifest.json", manifest)
         if attempt["snapshot"]:
@@ -292,13 +349,19 @@ def merge_winner(params):
             "cleanedSlots": [],
             "status": "blocked",
         }
-        collisions = ignored_collisions(repo, attempt["winnerHead"])
-        if (
-            dirty(repo)
-            or dirty(path)
-            or collisions
-            or wt.current_branch(repo) != target
-        ):
+        try:
+            collisions = ignored_collisions(repo, attempt["winnerHead"])
+            workspace_blocked = (
+                dirty(repo)
+                or dirty(path)
+                or collisions
+                or wt.current_branch(repo) != target
+            )
+        except ValueError as error:
+            rollback_winner(repo, directory, attempt)
+            attempt["stage"] = "stopped"
+            return blocked(directory, manifest, slot, operation, str(error))
+        if workspace_blocked:
             rollback_winner(repo, directory, attempt)
             result["message"] = (
                 "正本或胜出工作区不干净，请手工保存改动后重试；不会自动 stash"

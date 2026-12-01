@@ -6,7 +6,7 @@
 
 ### 会话创建与消息交付
 
-- Git 任务组选定胜出者后，可确认合并到准备时的基线分支并清理落选工作区；正本有改动、忽略文件可能被覆盖或发生冲突时停止并保留现场，重复操作不会重复合并，胜出工作区保留至会话删除。（[feat/task-groups/merge-winner](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/task-groups/merge-winner)）
+- Git 任务组选定胜出者后，可确认合并到准备时的基线分支并清理落选工作区；正本有改动、忽略文件可能被覆盖或发生冲突时停止并保留现场，明确失败会退出合并中并显示原因，修正后可改选重试；异常清理不会删除胜出方案，重复操作不会重复合并，胜出工作区保留至会话删除。（[feat/task-groups/merge-winner](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/task-groups/merge-winner)）
 
 ## 2.7.4（2026-11-23）
 

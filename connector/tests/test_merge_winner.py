@@ -143,8 +143,8 @@ def test_symlink_loser_is_never_deleted(repo, tmp_path):
     outside.mkdir()
     (outside / "keep").write_text("keep")
     loser.symlink_to(outside, target_is_directory=True)
-    with pytest.raises(ValueError, match="链接"):
-        merge(params)
+    result = merge(params)
+    assert result["status"] == "blocked" and "链接" in result["message"]
     assert (outside / "keep").read_text() == "keep"
 
 
@@ -212,8 +212,8 @@ def test_preexisting_merge_is_not_aborted(repo):
     params, prepared = group(repo)
     head = wt.git(repo, "rev-parse", "HEAD")
     (repo / ".git/MERGE_HEAD").write_bytes(head)
-    with pytest.raises(ValueError, match="未完成"):
-        merge(params)
+    result = merge(params)
+    assert result["status"] == "blocked" and "未完成" in result["message"]
     assert (repo / ".git/MERGE_HEAD").read_bytes() == head
     assert all(Path(path).exists() for path in prepared["paths"])
 
@@ -284,8 +284,8 @@ def test_changed_checkout_never_switches_or_merges_a_guessed_target(repo):
     params, _ = group(repo)
     wt.git(repo, "checkout", "-b", "another-branch")
     before = wt.git(repo, "rev-parse", "HEAD")
-    with pytest.raises(ValueError, match="手工切回"):
-        merge(params)
+    result = merge(params)
+    assert result["status"] == "blocked" and "手工切回" in result["message"]
     assert wt.current_branch(repo) == "another-branch"
     assert wt.git(repo, "rev-parse", "HEAD") == before
 
@@ -397,3 +397,131 @@ def test_loser_cleanup_can_resume_after_winner_session_was_deleted(repo, monkeyp
     assert not result["cleanupPending"]
     assert sorted(result["cleanedSlots"]) == [1, 2]
     assert not any(Path(path).exists() for path in prepared["paths"])
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "rewritten_history",
+        "winner_branch",
+        "original_git_operation",
+        "winner_git_operation",
+    ],
+)
+def test_clear_business_failure_is_persisted_as_blocked_and_retry_can_recover(
+    repo, case
+):
+    params, prepared = group(repo)
+    winner = Path(prepared["paths"][0])
+    branch = wt.current_branch(winner)
+    original = wt.git(repo, "rev-parse", "HEAD")
+    marker = None
+    if case == "rewritten_history":
+        wt.git(repo, "checkout", "--orphan", "rewritten")
+        wt.git(repo, "add", ".")
+        wt.git(repo, "commit", "-m", "unrelated root")
+        wt.git(repo, "branch", "-M", prepared["baseBranch"])
+    elif case == "winner_branch":
+        wt.git(winner, "checkout", "-b", "unexpected-winner")
+    else:
+        root = repo if case == "original_git_operation" else winner
+        marker = Path(
+            wt.git(root, "rev-parse", "--git-path", "MERGE_HEAD").decode().strip()
+        )
+        if not marker.is_absolute():
+            marker = root / marker
+        marker.write_bytes(original)
+    before = wt.git(repo, "rev-parse", "HEAD")
+    for _ in range(2):
+        result = merge(params)
+        assert result["status"] == "blocked" and result["message"]
+        _, directory = wt.managed(params["root"], params["groupId"])
+        assert wt.load(directory)["merge"] == result
+        assert wt.git(repo, "rev-parse", "HEAD") == before
+        assert all(Path(path).exists() for path in prepared["paths"])
+    if case == "rewritten_history":
+        wt.git(repo, "reset", "--hard", original.decode().strip())
+    elif case == "winner_branch":
+        wt.git(winner, "checkout", branch)
+    else:
+        assert marker.read_bytes() == original
+        marker.unlink()
+    assert merge(params)["status"] == "merged"
+
+
+@pytest.mark.parametrize("bad_slot", [0, "0", "1", None, True, 1.5, [], {}, -1, 3])
+def test_cleanup_rejects_winner_and_noninteger_slots_before_any_deletion(
+    repo, monkeypatch, bad_slot
+):
+    params, prepared = group(repo)
+    original_git = wt.git
+
+    def locked(root, *args, **kwargs):
+        if args[:2] == ("worktree", "remove"):
+            raise ValueError("temporary lock")
+        return original_git(root, *args, **kwargs)
+
+    monkeypatch.setattr(wt, "git", locked)
+    assert merge(params)["cleanupPending"]
+    monkeypatch.setattr(wt, "git", original_git)
+    winner = Path(prepared["paths"][0])
+    _, directory = wt.managed(params["root"], params["groupId"])
+    manifest = wt.load(directory)
+    info = winner.stat()
+    head = wt.git(winner, "rev-parse", "HEAD").decode().strip()
+    # All other proof is genuine, and the injected entry comes after valid losers.
+    manifest["mergeAttempt"]["losers"].append(
+        {"slot": bad_slot, "head": head, "identity": [info.st_dev, info.st_ino]}
+    )
+    wt.save(directory / "manifest.json", manifest)
+
+    def no_delete(root, *args, **kwargs):
+        assert args[:2] not in [("worktree", "remove"), ("update-ref", "-d")]
+        return original_git(root, *args, **kwargs)
+
+    monkeypatch.setattr(wt, "git", no_delete)
+    result = merge(params)
+    assert result["status"] == "merged" and result["cleanupPending"]
+    assert "拒绝清理" in result["message"]
+    if type(bad_slot) is int and bad_slot == 0:
+        assert "胜出" in result["message"]
+    assert all(Path(path).is_dir() for path in prepared["paths"])
+    assert wt.git(winner, "rev-parse", "HEAD").decode().strip() == head
+
+
+def test_snapshot_business_error_returns_blocked_before_moving_winner(
+    repo, monkeypatch
+):
+    params, prepared = group(repo)
+    winner = Path(prepared["paths"][0])
+    (winner / "file.txt").write_text("unsaved change")
+    before = wt.git(winner, "rev-parse", "HEAD")
+
+    def too_large(path):
+        raise ValueError("Snapshot exceeds 64 MiB")
+
+    monkeypatch.setattr(wt, "snapshot", too_large)
+    result = merge(params)
+    assert result["status"] == "blocked" and "64 MiB" in result["message"]
+    assert wt.git(winner, "rev-parse", "HEAD") == before
+    assert (winner / "file.txt").read_text() == "unsaved change"
+
+
+def test_check_failure_after_snapshot_rolls_back_then_returns_blocked(
+    repo, monkeypatch
+):
+    from connector.local import merge_winner
+
+    params, prepared = group(repo)
+    winner = Path(prepared["paths"][0])
+    (winner / "file.txt").write_text("unsaved change")
+    before = wt.git(winner, "rev-parse", "HEAD")
+
+    def failed_check(*args):
+        raise ValueError("Cannot inspect ignored paths")
+
+    monkeypatch.setattr(merge_winner, "ignored_collisions", failed_check)
+    result = merge(params)
+    assert result["status"] == "blocked" and "ignored paths" in result["message"]
+    assert wt.git(winner, "rev-parse", "HEAD") == before
+    assert (winner / "file.txt").read_text() == "unsaved change"

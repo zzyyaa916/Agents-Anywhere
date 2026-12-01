@@ -2,6 +2,26 @@
 
 分支 `feat/task-groups/merge-winner`；直接基于 `6753cfda91646bdd8c1792b492265f5f4fa69589`，没有基于或合入第 1 项分支。日期 2026-12-01。Codex 编码，待 Claude Code 验收、Muse 裁决；未合并、未升版、未发版。
 
+## 打回必修两项：追加修复
+
+本轮在原分支 `1948ac12` 后追加，不合并、不升版。只修连接器业务失败返回和落选清理硬防线，复用既有 Server 状态写回及各端 blocked/清理待重试展示，不改客户端、合并提交/验收点口径或落选未提交改动的确认文案。
+
+1. **采用 Connector 返回 blocked 的路线**：`connector/connector/local/merge_winner.py:122` 写持久化失败收据；正常前置检查中的未检出基线分支、未完成 Git 操作、候选分支身份不符、基线不可达/历史改写，以及 snapshot 计划失败，都返回 blocked，Server 沿用既有处理恢复 ready 并保存原因。快照后检查明确失败时先恢复胜出分支再返回。没有在 Server 把所有 RPC 错误一律当作业务失败；超时、回包丢失，以及此前合并/回滚结果仍无法证明的情况继续保持 merging 并要求原 operationId 恢复。
+2. **清理永不删胜出者**：`connector/connector/local/merge_winner.py:138` 在任何删除及已清理跳过判断之前校验整个清单。待删槽位等于胜出槽位直接拒绝；字符串、bool、float、null、列表/对象、越界槽位均明确拒绝，不抛 TypeError。拒绝时不删除任何候选；已发生的合并结果保持 merged，cleanupPending=true，message 写明拒绝原因，避免假称合并未发生。
+
+新增 Connector 16 项（现合并专项共 35 项）：4 类明确业务失败的重复 blocked/持久化/修正后恢复；10 种异常槽位（包含真实胜出槽位）；snapshot 计划失败及快照后检查失败恢复。注入胜出槽位时使用真实 HEAD 和 inode，插在有效落选条目之后，且断言任何 worktree remove / 分支删除都没有发生，全部候选及胜出 HEAD 保持完好。
+
+新增 Server 7 项真实 Git + PostgreSQL API 集成：历史改写、胜出分支被切换、正本分支被切换、正本/胜出方未完成 Git 操作，共 5 类；每类重复请求验证 HTTP 200 + blocked + ready + 失败原因落库，再验证改选可用、修正后重新合并成功。另 2 项验证注入真实胜出槽位及字符串槽位时收到清理拒绝、保持就绪且胜出完好。原“连接器已合并但回包丢失”的测试保留并通过，确认不确定结果不会误退出。
+
+| 本轮验证 | 结果（参照 1948ac12） |
+| --- | --- |
+| Connector 合并专项 | 35 通过（原 19 通过） |
+| Connector 全量 | 1802 通过、2 跳过（原 1786 通过、2 跳过），保留 1 条既有 Pydantic warning |
+| Server 受影响 8 个测试文件 | 114 通过、4 subtests 通过（原 107 通过、4 subtests 通过） |
+| Ruff | Connector 124、Server 509 条既有诊断，新增为零 |
+
+本轮没有改 Web/Desktop/Android/iOS，未重跑其构建或界面测试；下表属于首轮结果，不能当作本轮重验。iOS、真实 Windows、真机、跨账号 Runtime 的未验证限制，以及前端/DSH 的历史基准失败仍保留；不作 bug 清零结论。
+
 ## 开工只读核查
 
 6753 的 prepare 只存 base 提交及 count，不存分支。已先更新 contracts，再将 baseBranch 记录到 Connector manifest、prepare/adopt/handoff 返回值及 Server 的现有 JSON 状态。多轮交接保留原目标及内部 targetBase，不把交接快照猜成正本分支。旧组没有 baseBranch、detached HEAD、普通会话均不猜测目标，明确要求新建可合并的 Git 任务组。无需数据库 schema 迁移，不回填不可靠的旧分支名。
@@ -9,7 +29,7 @@
 ## 行为与落点
 
 - `connector/connector/local/worktrees.py:207`：prepare 记录基线分支；同文件 workspace 防止清理后被 diff/重试重新创建。主要合并逻辑独立于该重叠文件。
-- `connector/connector/local/merge_winner.py:180`：仓库锁与组锁；先复用 snapshot 固化脏胜出分支，再检查正本必须干净且检出原目标；禁止 stash、自动 checkout 和猜测。被忽略的正本文件若与胜出树碰撞也停止，忽略目录以目录为单位保守阻挡，不扫描整个依赖树。
+- `connector/connector/local/merge_winner.py:222`：仓库锁与组锁；先复用 snapshot 固化脏胜出分支，再检查正本必须干净且检出原目标；禁止 stash、自动 checkout 和猜测。被忽略的正本文件若与胜出树碰撞也停止，忽略目录以目录为单位保守阻挡，不扫描整个依赖树。
 - 同模块冲突采集完整文件路径，merge abort，恢复正本 HEAD 与胜出原分支/原暂存树，保留胜出原有未提交内容；已有 merge/rebase 等操作不擅自 abort。引导用户在胜出会话手工处理后重试。
 - 合并成功先写提交/分支/UTC 时间/operationId 收据，再逐个清理落选；校验托管目录、注册 worktree、分支、inode 和预期 HEAD；删除分支用 CAS，已删除不再删除。清理失败保留成功结果并可续清，不重复 merge。
 - `server/agent_server/services/task_groups.py:213`：仅接受已选胜出者，全部已投递候选必须停止，pending 候选可作为落选清理；unknown/运行/审批中的候选拒绝。合并中冻结 start/select/handoff；RPC 回包不确定时保留原 operationId，查询后重试。服务端核对 Connector 结果字段并持久化。
@@ -20,7 +40,7 @@
 
 契约：[merge-winner](../../contracts/task-groups/1.0/merge-winner.md)；接口说明：[task-groups](../api/task-groups.md)。
 
-## 测试与基准
+## 首轮测试与基准（1948ac12，本轮结果见上）
 
 ARM64 Linux；Python 3.12.16；Node 22.23.2；JDK 17 / Android API 36。Android 官方 AAPT2 经临时 QEMU 适配，仓库 Gradle 配置未改。Server/DSH 使用只绑定本机的一次性 PostgreSQL 测试库（两个不同库），未访问生产数据库。基准是独立、未修改生产源码的 6753 检出。
 
