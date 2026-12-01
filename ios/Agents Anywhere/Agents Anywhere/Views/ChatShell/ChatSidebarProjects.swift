@@ -13,6 +13,7 @@ struct ChatSidebarProjects: View {
     let onCopySession: (String) -> Void
     @State private var filter = V2DeviceSessionFilter.active
     @State private var createsProject = false
+    @State private var taskProject: V2Project?
     @State private var editing: V2Project?
     @State private var action: ProjectAction?
     @State private var busy: Set<String> = []
@@ -79,6 +80,9 @@ struct ChatSidebarProjects: View {
                 repository.sidebarPreferences.projectsExpanded = true
             }
         }
+        .sheet(item: $taskProject) { project in
+            TaskGroupMergeSheet(repository: repository, projectID: project.id, onOpen: onOpenSession)
+        }
         .sheet(item: $editing) { ProjectEditorSheet(repository: repository, project: $0) }
         .alert(action?.deletes == true ? String(localized: "删除项目？") : String(localized: "归档这个项目的会话？"), isPresented: Binding(
             get: { action != nil }, set: { if !$0 { action = nil } })) {
@@ -135,6 +139,8 @@ struct ChatSidebarProjects: View {
     private func projectMenu(_ project: V2Project, isBusy: Bool) -> some View {
         let deviceName = repository.connectors.first { $0.id == project.connectorId }?.name ?? String(localized: "设备不可用")
         Section(deviceName) {
+            Button("任务组 · 合并胜出方案") { taskProject = project }
+                .disabled(isBusy)
             Button(String(localized: "新建会话"), systemImage: "square.and.pencil") { onNewSession(project.id) }
             Button(String(localized: "编辑项目"), systemImage: "pencil") { editing = project }
                 .disabled(!repository.canWrite || isBusy)

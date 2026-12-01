@@ -5,7 +5,7 @@ import { JSDOM } from 'jsdom'
 import { registerSource } from './helpers/onboarding-source.mjs'
 
 const dom = new JSDOM('<html><body></body></html>', { url: 'https://test.example/' })
-for (const key of ['window', 'document', 'navigator', 'HTMLElement', 'Element', 'Node', 'Event']) Object.defineProperty(globalThis, key, { configurable: true, value: dom.window[key] })
+for (const key of ['window', 'document', 'navigator', 'HTMLElement', 'Element', 'Node', 'Event', 'NodeFilter', 'MutationObserver', 'CustomEvent', 'KeyboardEvent', 'getComputedStyle']) Object.defineProperty(globalThis, key, { configurable: true, value: dom.window[key] })
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 const { createElement: h, act } = await import('react')
 const { createRoot } = await import('react-dom/client')
@@ -669,4 +669,34 @@ for (const sourceRuntime of ['codex', 'claude', 'dsh']) test(`${sourceRuntime} s
     await clickText(container, '发送')
     assert.deepEqual(calls.filter(row => row[0] === 'single-handoff').map(row => row[2].target.runtimeId), targets)
   } finally { await act(async () => root.unmount()); container.remove() }
+})
+
+
+test('merge keeps winner chat and follow-up queue ready after removing discarded panes', async () => {
+  calls.length = 0; groups.clear(); window.localStorage.clear()
+  const row = await globalThis.testTaskGroups.create('', { content: 'Merge this task', candidates: ['codex','claude','dsh'].map(runtime=>({runtime,runtimeId:runtime,selections:{}})) })
+  groups.get(row.id).baseBranch = 'main'
+  for (let slot=0;slot<3;slot++) await globalThis.testTaskGroups.start('',row.id,slot)
+  const selected = await globalThis.testTaskGroups.select('',row.id,0)
+  const previous = globalThis.testTaskGroups.merge
+  globalThis.testTaskGroups.merge = async (_token,id,operation) => {
+    calls.push(['merge',id,operation]);const group=groups.get(id)
+    group.merge={status:'merged',targetBranch:'main',commit:'merged-commit',mergedAt:'2026-12-01',message:'已合并',conflicts:[],cleanupPending:false,cleanedSlots:[1,2]}
+    group.candidates.forEach((candidate,slot)=>{if(slot!==0) candidate.phase='discarded'})
+    return structuredClone(group)
+  }
+  const host=document.createElement('div');document.body.append(host);const root=createRoot(host)
+  try {
+    await act(async()=>root.render(h(TaskGroupConversation,{initialGroup:selected,onBack:()=>{}})))
+    await clickText(host,'合并胜出方案')
+    await clickText(document.body,'确认合并并清理落选')
+    assert.equal(calls.filter(call=>call[0]==='merge').length,1)
+    assert.equal(host.querySelectorAll('[data-chat]').length,1)
+    assert.match(host.textContent,/merged-commit/)
+    await input(host.querySelector('[aria-label^="broadcastLabel"]'),'Continue on winner')
+    const send=[...host.querySelectorAll('button')].find(button=>button.textContent==='broadcastSend')
+    assert.equal(send.disabled,false)
+    await act(async()=>send.click())
+    assert.deepEqual(calls.filter(call=>call[0]==='queued').map(call=>call[1]),['session-a-0'])
+  } finally { globalThis.testTaskGroups.merge=previous;await act(async()=>root.unmount());host.remove() }
 })

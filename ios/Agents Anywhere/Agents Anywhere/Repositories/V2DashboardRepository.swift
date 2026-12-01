@@ -167,6 +167,25 @@ final class V2DashboardRepository {
         sessions.removeAll { $0.connectorId == id }; changed()
     }
 
+    func taskGroups(_ project: String) async throws -> [V2TaskGroup] {
+        try requireValid()
+        let result = try await service.projectAPI.taskGroups(project)
+        try requireValid()
+        return result.groups
+    }
+    func selectTaskGroup(_ id: String, slot: Int) async throws -> V2TaskGroup {
+        try requireWritable()
+        let result = try await service.projectAPI.selectTaskGroup(id, slot: slot)
+        try requireValid()
+        return result
+    }
+    func mergeTaskGroup(_ id: String, operation: String) async throws -> V2TaskGroup {
+        try requireWritable()
+        let result = try await service.projectAPI.mergeTaskGroup(id, operation: operation)
+        try requireValid()
+        return result
+    }
+
     func createProject(name: String, connectorID: String, path: String) async throws -> V2Project {
         try requireWritable()
         guard connectors.contains(where: { $0.id == connectorID && $0.status == .online }) else { throw URLError(.notConnectedToInternet) }

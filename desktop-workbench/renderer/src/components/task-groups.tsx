@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useTranslations } from "next-intl"
+import { TaskGroupMerge } from "@/components/task-group-merge"
 import { TaskGroupForwardDialog } from "@/components/task-group-forward-dialog"
 import { conversationServer, conversationScope, readConversationState, writeConversationState } from "@/features/task-groups/conversation-storage"
 import { useConversationBroadcast } from "@/features/task-groups/use-conversation-broadcast"
@@ -40,6 +41,7 @@ export function TaskGroupConversation({ initialGroup, starting = false, onBack }
   const [forward, setForward] = React.useState<{ group: TaskGroup; slot: number; conclusion: string } | null>(null)
   const [instructions, setInstructions] = React.useState("")
   const forwardOperations = React.useRef(new Map<string, string>())
+  const mergeOperations = React.useRef(new Map<string, string>())
   const available = runtimes.filter(r => r.connectorId === project?.connectorId && r.status === "running")
   React.useEffect(() => {
     let cancelled = false
@@ -118,10 +120,11 @@ export function TaskGroupConversation({ initialGroup, starting = false, onBack }
   const broadcastSessionIds = current.candidates.flatMap(row => row.phase === "sent" && row.sessionId ? [row.sessionId] : [])
   const broadcastState = useConversationBroadcast(`${viewScope}:broadcast`, broadcastSessionIds)
   const { draft: broadcast, setDraft: setBroadcast, sending, registerQueue } = broadcastState
-  const broadcastReady = broadcastState.ready && broadcastSessionIds.length === current.candidates.length
+  const activeCount = current.candidates.filter(candidate => candidate.phase !== "discarded").length
+  const broadcastReady = broadcastState.ready && broadcastSessionIds.length === activeCount
   const sendBroadcast = broadcastState.send
 
-  const panes = current ? [current, ...forwarded].flatMap(group => group.candidates.map((candidate, slot) => ({ group, candidate, slot, key: `${group.id}:${slot}` }))) : []
+  const panes = current ? [current, ...forwarded].flatMap(group => group.candidates.flatMap((candidate, slot) => candidate.phase === "discarded" ? [] : [{ group, candidate, slot, key: `${group.id}:${slot}` }])) : []
   const hasChat = panes.some(pane => pane.candidate.sessionId)
   const visible = panes.filter(pane => paneModes[pane.key] !== "closed")
   const paneTitle = (pane: typeof panes[number]) => {
@@ -145,6 +148,18 @@ export function TaskGroupConversation({ initialGroup, starting = false, onBack }
         updateGroup(await taskGroupsApi.get(token, id)); await refreshData()
         if (results.some(result => result.status === "rejected")) throw new Error(t("checkBeforeRetry"))
       })}>{t("start")}</Button>}
+      {[current, ...forwarded].map(group => <TaskGroupMerge key={group.id} group={group} pending={pending}
+        onOpenWinner={() => { if (group.selected !== null) setPaneModes(rows => ({ ...rows, [`${group.id}:${group.selected}`]: "open" })) }}
+        onMerge={() => void run(async () => {
+          const turn = generation.current
+          const operation = group.phase === "merging" && group.mergeOperationId ? group.mergeOperationId : mergeOperations.current.get(group.id) ?? crypto.randomUUID()
+          mergeOperations.current.set(group.id, operation)
+          const updated = await taskGroupsApi.merge(token, group.id, operation)
+          if (turn !== generation.current) return
+          updateGroup(updated)
+          if (updated.merge?.status !== "merged") mergeOperations.current.delete(group.id)
+          await refreshData()
+        })} />)}
       {!hasChat && <p className="text-sm text-muted-foreground">{t("readyToStart", { n: current.candidates.length })}</p>}
       {hasChat && <>
         <p className="text-xs text-muted-foreground">{t("windowHint")}</p>
@@ -174,7 +189,7 @@ export function TaskGroupConversation({ initialGroup, starting = false, onBack }
             onSelect={() => void run(async () => updateGroup(await taskGroupsApi.select(token, pane.group.id, pane.slot)))} />)}
         </div></div>
         <div className="space-y-2 rounded-xl border bg-card p-3">
-          <Label className="grid gap-2">{t("broadcastLabel", { n: current.candidates.length })}<Textarea aria-label={t("broadcastLabel", { n: current.candidates.length })}
+          <Label className="grid gap-2">{t("broadcastLabel", { n: activeCount })}<Textarea aria-label={t("broadcastLabel", { n: activeCount })}
             value={broadcast} disabled={sending} onChange={e => setBroadcast(e.target.value)} placeholder={t("broadcastPlaceholder")} maxLength={32000}
             onKeyDown={e => { if (!e.nativeEvent.isComposing && e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void sendBroadcast() } }} /></Label>
           {!broadcastReady && <p className="text-xs text-muted-foreground">{t("broadcastWait")}</p>}

@@ -2,6 +2,12 @@
 
 按版本记录用户能感知到的变化，最新版本在最前，每项一句话。接口变化、各端最低配套版本、数据库迁移和安装包记录见各版本的[发布说明](docs/releases/)。
 
+## 未发布
+
+### 会话创建与消息交付
+
+- Git 任务组选定胜出者后，可确认合并到准备时的基线分支并清理落选工作区；正本有改动、忽略文件可能被覆盖或发生冲突时停止并保留现场，重复操作不会重复合并，胜出工作区保留至会话删除。（[feat/task-groups/merge-winner](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/task-groups/merge-winner)）
+
 ## 2.7.4（2026-11-23）
 
 ### DSH

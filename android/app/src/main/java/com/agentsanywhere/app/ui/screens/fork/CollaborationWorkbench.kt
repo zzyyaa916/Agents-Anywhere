@@ -41,7 +41,7 @@ fun CollaborationWorkbench(
     suspend fun refresh() { if (rootId == null) { groups = emptyList(); return }; controller.restore(project.id, rootId).onSuccess { groups = it }.onFailure { error = it.message } }
     LaunchedEffect(project.id, rootId, retry) { refresh() }
     val visibleIds = remember(groups, rootId) { taskGroupChain(groups, rootId) }
-    val panes = visibleIds.mapNotNull { id -> groups.firstOrNull { it.id == id } }.flatMap { group -> group.candidates.map { group to it } }
+    val panes = visibleIds.mapNotNull { id -> groups.firstOrNull { it.id == id } }.flatMap { group -> group.candidates.filter { it.phase != "discarded" }.map { group to it } }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Surface(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
             Column(Modifier.fillMaxSize()) {
@@ -54,6 +54,9 @@ fun CollaborationWorkbench(
                 if (rootId == null) Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("请返回联立会话，重新选择现有会话组建视图。")
                 } else {
+                    visibleIds.mapNotNull { id -> groups.firstOrNull { it.id == id } }.forEach { group ->
+                        TaskGroupMergeControls(group, controller, ::update)
+                    }
                     Row { Text("横向滑动查看各 AI", modifier = Modifier.padding(top = 12.dp)) }
                     BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                         val paneWidth = if (maxWidth > 800.dp) maxWidth / 2 else maxWidth
@@ -64,6 +67,11 @@ fun CollaborationWorkbench(
                                     Row {
                                         Checkbox(checked = session != null && session !in excluded, enabled = session != null, onCheckedChange = { checked -> session?.let { excluded = if (checked) excluded - it else excluded + it } })
                                         Text(candidate.runtimeType.runtimeTypeLabel(), modifier = Modifier.weight(1f).padding(top = 12.dp))
+                                    }
+                                    if (group.merge?.status != "merged" && group.phase == "ready" && candidate.phase == "sent" && candidate.status in listOf("idle", "error", "limited")) {
+                                        TextButton(enabled = !busy, onClick = {
+                                            busy = true; scope.launch { try { controller.select(group.id, candidate.slot).onSuccess(::update).onFailure { error = it.message } } finally { busy = false } }
+                                        }) { Text(if (group.selected == candidate.slot) "已选为胜出者" else "选为胜出者") }
                                     }
                                     if (session == null) {
                                         Text(candidate.error ?: "等待启动：${candidate.phase}")

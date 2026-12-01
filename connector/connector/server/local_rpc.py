@@ -35,6 +35,7 @@ class LocalRpcHandler:
         "worktree.adopt",
         "worktree.diff",
         "worktree.handoff",
+        "worktree.merge",
     }
 
     def __init__(
@@ -55,7 +56,7 @@ class LocalRpcHandler:
     async def dispatch(self, method: str, params: dict[str, Any]) -> Any:
         if method.startswith("worktree."):
             from connector.local import worktrees
-            operation = {"worktree.adopt": worktrees.adopt, "worktree.prepare": worktrees.prepare, "worktree.diff": worktrees.diff, "worktree.handoff": worktrees.handoff}[method]
+            operation = {"worktree.adopt": worktrees.adopt, "worktree.prepare": worktrees.prepare, "worktree.diff": worktrees.diff, "worktree.handoff": worktrees.handoff, "worktree.merge": worktrees.merge}[method]
             return await asyncio.to_thread(operation, params)
         if method == "fs.prepareDownload":
             return await self.local_ops.prepare_download(params)

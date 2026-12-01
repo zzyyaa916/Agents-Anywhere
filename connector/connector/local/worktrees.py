@@ -20,6 +20,9 @@ MAX_DIFF = 512_000
 
 
 def git(root: Path, *args: str, env: dict[str, str] | None = None) -> bytes:
+    context = {"GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_PREFIX", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES"}
+    environment = {key: value for key, value in os.environ.items() if key not in context and not key.startswith("GIT_CONFIG_")}
+    environment.update({key: value for key, value in (env or {}).items() if not key.startswith("GIT_CONFIG_")})
     result = subprocess.run(
         [
             "git",
@@ -28,7 +31,7 @@ def git(root: Path, *args: str, env: dict[str, str] | None = None) -> bytes:
             *args,
         ],
         cwd=root,
-        env=env,
+        env=environment,
         capture_output=True,
         timeout=60,
         check=False,
@@ -187,6 +190,9 @@ def workspace(repo: Path, directory: Path, slot: int, base: str) -> Path:
     if base == "conversation":
         path.mkdir(exist_ok=True, mode=0o700)
         return path
+    state = load(directory)
+    if slot in state.get("cleanedSlots", []) or (state.get("merge", {}).get("status") == "merged" and slot != state["merge"]["slot"]):
+        raise ValueError("落选或已删除会话的工作区已清理，不会重新创建")
     if not path.exists():
         git(repo, "worktree", "add", "-b", branch, str(path), base)
     actual = Path(git(path, "rev-parse", "--show-toplevel").decode().strip()).resolve()
@@ -223,12 +229,12 @@ def prepare(params: dict[str, Any]) -> dict[str, Any]:
                 .decode()
                 .strip()
             )
-            manifest = {"base": base, "count": count}
+            manifest = {"base": base, "count": count, "baseBranch": current_branch(repo) if not conversation else None}
             save(directory / "manifest.json", manifest)
         paths = [
             str(workspace(repo, directory, n, manifest["base"])) for n in range(count)
         ]
-        return {"base": manifest["base"], "paths": paths}
+        return {"base": manifest["base"], "paths": paths, "baseBranch": manifest.get("baseBranch")}
 
 
 def adopt(params: dict[str, Any]) -> dict[str, Any]:
@@ -244,9 +250,10 @@ def adopt(params: dict[str, Any]) -> dict[str, Any]:
                 "base": "conversation" if conversation else git(repo, "rev-parse", "HEAD^{commit}").decode().strip(),
                 "count": 1,
                 "existingPath": str(repo),
+                "baseBranch": current_branch(repo) if not conversation else None,
             }
             save(directory / "manifest.json", manifest)
-        return {"base": manifest["base"], "paths": [str(repo)]}
+        return {"base": manifest["base"], "paths": [str(repo)], "baseBranch": manifest.get("baseBranch")}
 
 
 def source(params: dict[str, Any]) -> tuple[Path, Path, dict[str, Any], Path]:
@@ -277,7 +284,7 @@ def snapshot(path: Path) -> str:
                 "Snapshot exceeds 64 MiB; exclude generated files before handoff"
             )
     with tempfile.TemporaryDirectory(prefix="aa-index-") as temporary:
-        env = {**os.environ, "GIT_INDEX_FILE": str(Path(temporary) / "index")}
+        env = {"GIT_INDEX_FILE": str(Path(temporary) / "index")}
         git(path, "read-tree", "HEAD", env=env)
         git(path, "add", "-A", "--", ".", env=env)
         tree = git(path, "write-tree", env=env).decode().strip()
@@ -358,6 +365,8 @@ def handoff(params: dict[str, Any]) -> dict[str, Any]:
                 "count": 1,
                 "source": [directory.name, params["slot"]],
                 "originalBase": manifest["base"],
+                "baseBranch": manifest.get("baseBranch"),
+                "targetBase": manifest.get("targetBase", manifest["base"]),
             }
             save(target / "manifest.json", value)
         destination = workspace(repo, target, 0, value["base"])
@@ -365,6 +374,7 @@ def handoff(params: dict[str, Any]) -> dict[str, Any]:
             "base": value["base"],
             "paths": [str(destination)],
             "originalBase": value["originalBase"],
+            "baseBranch": value.get("baseBranch"),
         }
 
 
@@ -397,3 +407,15 @@ def prepare_runtime_workspace(cwd: str | None, runtime: str) -> None:
     for parent in parents:
         share_runtime_path(base / parent, "--x", runtime=runtime)
     share_runtime_path(path, "rwx", runtime=runtime, inherit=True)
+
+
+def current_branch(repo: Path) -> str | None:
+    try:
+        return git(repo, "symbolic-ref", "--quiet", "--short", "HEAD").decode().strip()
+    except ValueError:
+        return None
+
+
+def merge(params: dict[str, Any]) -> dict[str, Any]:
+    from connector.local.merge_winner import merge_winner
+    return merge_winner(params)
