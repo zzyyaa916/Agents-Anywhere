@@ -2,6 +2,12 @@
 
 按版本记录用户能感知到的变化，最新版本在最前，每项一句话。接口变化、各端最低配套版本、数据库迁移和安装包记录见各版本的[发布说明](docs/releases/)。
 
+## 未发布
+
+### 会话创建与消息交付
+
+- Android 保留合法的首条消息序号 0，缺失序号记 -1，并允许历史翻页取回序号 0；空会话发送占位与回显按 clientMessageId 对位，避免首条用户消息重复或沉底。（官方 [#639](https://github.com/anywhere-labs/Agents-Anywhere/pull/639)，fork [fix/android/first-message-order-seq](https://github.com/zzyyaa916/Agents-Anywhere/tree/fix/android/first-message-order-seq)）
+
 ## 2.7.4（2026-11-23）
 
 ### DSH
