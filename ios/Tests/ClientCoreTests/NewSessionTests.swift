@@ -30,6 +30,34 @@ import Testing
         return [response.connector]
     }
 
+    @Test func gitConsentPrecedesCreationAndSkippingNeverArchives() async throws {
+        for confirmed in [false, true] {
+            let http = transport()
+            let original = http.respond
+            http.respond = { call in
+                if call.path.hasSuffix("/git/preview") {
+                    return Data("{\"purpose\":\"baseline\",\"token\":\"\(String(repeating: "a", count: 64))\",\"files\":[],\"excluded\":[\".env\"]}".utf8)
+                }
+                if call.path.hasSuffix("/git/archive") { return Data("{\"commit\":\"abc\",\"changed\":true}".utf8) }
+                if call.path.hasSuffix("/git") { return Data("{\"kind\":\"folder\",\"managed\":false,\"enabled\":true,\"eligible\":true,\"needsBaseline\":true,\"root\":\"/workspace\"}".utf8) }
+                return try await original!(call)
+            }
+            let model = make(http)
+            await model.refresh(connectors: try devices()); _ = model.selectProject("project")
+            var asked = false
+            let created = await model.create(text: "Start", confirmGit: { preview in
+                asked = true
+                #expect(preview.excluded == [".env"])
+                #expect(http.count("create-and-start") == 0)
+                #expect(http.count("/git/archive") == 0)
+                return confirmed
+            })
+            #expect(asked && created?.id == "session")
+            #expect(http.count("/git/archive") == (confirmed ? 1 : 0))
+            #expect(http.count("/git/initialize") == 0)
+        }
+    }
+
     @Test func cachedDashboardRestoresTheTargetBeforeLoadingThePage() throws {
         let suite = "aa-tests-\(UUID().uuidString)"; let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }

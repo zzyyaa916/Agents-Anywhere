@@ -361,7 +361,7 @@ final class NewSessionModel {
         persist()
     }
 
-    func create(text: String) async -> V2SessionMeta? {
+    func create(text: String, confirmGit: ((V2ProjectGitPreview) async -> Bool)? = nil) async -> V2SessionMeta? {
         let trimmed=text.trimmingCharacters(in:.whitespacesAndNewlines)
         let rawGoal=goalUsable && trimmed.range(of:"^/goal(?:\\s|$)",options:.regularExpression) != nil
         if rawGoal && String(trimmed.dropFirst(5)).trimmingCharacters(in:.whitespacesAndNewlines).isEmpty {goalCreation=true;planningCreation=false;draft.text="";saveDraft();return nil}
@@ -408,6 +408,17 @@ final class NewSessionModel {
             if isValid { self.error = error.localizedDescription }
             return nil
         }
+        if let confirmGit {
+            do {
+                let status = try await projectAPI.gitStatus(project.id)
+                if status.enabled && ((status.kind == .folder && status.eligible) || (status.managed && status.needsBaseline)) {
+                    let preview = try await projectAPI.previewGit(project.id, purpose: "baseline")
+                    if await confirmGit(preview) { _ = try await projectAPI.archiveGit(project.id, preview: preview) }
+                }
+            } catch is CancellationError { return nil }
+            catch { print("Git unavailable; continuing ordinary session: \(type(of: error))") }
+        }
+        guard isValid, !Task.isCancelled else { return nil }
         let submission = NewSessionSubmission(project: project, runtime: runtime, text: text, attachments: files)
         if !useGoal {draft.clear(); saveDraft()}
         var completed = false

@@ -19,10 +19,10 @@ ID = re.compile(r"[a-f0-9]{40}")
 MAX_DIFF = 512_000
 
 
-def git(root: Path, *args: str, env: dict[str, str] | None = None) -> bytes:
+def git(root: Path, *args: str, env: dict[str, str] | None = None, input: bytes | None = None) -> bytes:
     context = {"GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_PREFIX", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES"}
-    environment = {key: value for key, value in os.environ.items() if key not in context}
-    environment.update(env or {})
+    environment = {key: value for key, value in os.environ.items() if key not in context and not key.startswith("GIT_CONFIG_")}
+    environment.update({key: value for key, value in (env or {}).items() if not key.startswith("GIT_CONFIG_")})
     result = subprocess.run(
         [
             "git",
@@ -33,6 +33,7 @@ def git(root: Path, *args: str, env: dict[str, str] | None = None) -> bytes:
         cwd=root,
         env=environment,
         capture_output=True,
+        input=input,
         timeout=60,
         check=False,
     )
@@ -100,8 +101,16 @@ def repository_root(repo: Path) -> Path | None:
     return top
 
 
-def managed(root: str, group_id: str) -> tuple[Path, Path]:
+def managed(root: str, group_id: str, *, conversation: bool = False) -> tuple[Path, Path]:
     requested = Path(root).expanduser()
+    identifier(group_id)
+    conversation_dir = connector_data_dir(create=False) / "conversations" / hashlib.sha256(str(requested.absolute()).encode()).hexdigest() / group_id
+    if conversation or (conversation_dir / "manifest.json").is_file():
+        for item in (conversation_dir.parent.parent, conversation_dir.parent, conversation_dir):
+            if item.is_symlink() or item.is_junction():
+                raise ValueError("Managed workspaces cannot contain symbolic links")
+            item.mkdir(parents=True, exist_ok=True, mode=0o700)
+        return requested.absolute(), conversation_dir
     try:
         repo = requested.resolve(strict=True)
     except FileNotFoundError:
@@ -216,9 +225,19 @@ def prepare(params: dict[str, Any]) -> dict[str, Any]:
     from connector.local.project_git import dispatch
 
     current = dispatch("ensure", {"root": params["root"], "sessionId": params["groupId"]})
-    if current["kind"] == "folder" and count > 1 and params.get("conversationAcknowledged") is not True:
-        raise ValueError("普通文件夹将退回会话模式（无文件隔离），请先确认")
-    repo, directory = managed(params["root"], params["groupId"])
+    try:
+        return _prepare(params, current["kind"] == "folder")
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        if "identity conflict" in str(error).lower():
+            raise
+        from connector.logging import logger
+        logger.warning("Git candidate preparation failed; using conversation mode ({})", type(error).__name__)
+        return _prepare(params, True)
+
+
+def _prepare(params, conversation):
+    count = params["count"]
+    repo, directory = managed(params["root"], params["groupId"], conversation=conversation)
     with locked(directory):
         if (directory / "manifest.json").exists():
             manifest = load(directory)
@@ -384,7 +403,7 @@ def handoff(params: dict[str, Any]) -> dict[str, Any]:
         }
 
 
-def prepare_runtime_workspace(cwd: str | None, runtime: str) -> None:
+def prepare_runtime_workspace(cwd: str | None, runtime: str, *, git_enabled: bool = True) -> None:
     """Share only a managed conversation; other project permissions stay user-owned."""
     from connector.core.fork_profile import fork_enabled, share_runtime_path
 
@@ -395,11 +414,13 @@ def prepare_runtime_workspace(cwd: str | None, runtime: str) -> None:
         or os.environ.get("AA_FORK_RUNTIME_BROKER") != "1"
     ):
         return
-    base = connector_data_dir()
+    base = connector_data_dir(create=False)
     path = Path(cwd).absolute()
     try:
         parts = path.relative_to(base / "conversations").parts
     except ValueError:
+        if not git_enabled:
+            return
         # Only AA-created Git worktrees receive permissions; existing repositories stay user-owned.
         from connector.core.json_kv import JsonKeyValueStore
         from connector.local.project_git import managed as managed_project

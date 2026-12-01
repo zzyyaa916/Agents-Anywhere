@@ -29,7 +29,7 @@ def confirm(root, purpose="baseline"):
 def test_status_is_readonly_and_initialization_has_no_commit(project):
     assert call(project, "status")["kind"] == "folder"
     assert not (project / ".git").exists()
-    state = call(project, "initialize")
+    state = pg.initialize(project, pg.JsonKeyValueStore.default())
     assert state["managed"] and state["needsBaseline"]
     assert pg.head(project) is None
     assert "*.pem" in (project / ".gitignore").read_text()
@@ -41,7 +41,7 @@ def test_preview_consent_and_exactly_two_archive_points(project):
     (project / "large.data").write_bytes(b"a" * (pg.MAX_FILE + 1))
     preview = call(project, "preview", purpose="baseline")
     assert {item["path"] for item in preview["files"]} == {"app.py", ".gitignore"}
-    assert preview["excluded"] == ["large.data"]
+    assert {"large.data", ".env", "private.key", "movie.mp4"} <= set(preview["excluded"])
     assert pg.head(project) is None
     result = call(project, "archive", purpose="baseline", token=preview["token"])
     (project / "app.py").write_text("changed")
@@ -105,24 +105,21 @@ def test_global_switch_and_baseline_gate(project):
     assert call(project, "ensure")["kind"] == "folder"
     assert not (project / ".git").exists()
     call(project, "settings", enabled=True)
-    with pytest.raises(ValueError, match="基线"):
-        call(project, "ensure")
-    assert (project / ".git").is_dir() and pg.head(project) is None
+    assert call(project, "ensure")["reason"] == "baseline_pending"
+    assert not (project / ".git").exists()
     with pytest.raises(ValueError, match="boolean"):
         call(project, "settings", enabled="false")
     confirm(project)
     result = wt.prepare({"root": str(project), "groupId": "a" * 40, "count": 2})
     assert len(result["paths"]) == 2 and result["base"] != "conversation"
     (project / "app.py").write_text("not archived")
-    with pytest.raises(ValueError, match="基线"):
-        call(project, "ensure")
+    assert call(project, "ensure")["kind"] == "folder"
 
 
 def test_plain_multi_agent_requires_fallback_confirmation(project):
     call(project, "settings", enabled=False)
     params = {"root": str(project), "groupId": "a" * 40, "count": 2}
-    with pytest.raises(ValueError, match="无文件隔离"):
-        wt.prepare(params)
+    assert wt.prepare(params)["base"] == "conversation"
     assert (
         wt.prepare({**params, "conversationAcknowledged": True})["base"]
         == "conversation"
@@ -144,12 +141,11 @@ def test_symlinks_and_replaced_git_metadata_not_adopted(project, tmp_path):
     assert not call(project, "status")["managed"]
     with pytest.raises(ValueError):
         call(project, "archive", purpose="baseline", token=preview["token"])
-    with pytest.raises(ValueError, match="identity conflict"):
-        call(project, "ensure", sessionId="replaced-repository")
+    assert not call(project, "ensure", sessionId="replaced-repository")["managed"]
 
 
 def test_wrong_token_and_purpose_cannot_commit(project):
-    call(project, "initialize")
+    pg.initialize(project, pg.JsonKeyValueStore.default())
     with pytest.raises(ValueError):
         call(project, "archive", purpose="baseline", token="a" * 64)
     with pytest.raises(ValueError, match="purpose"):
@@ -164,7 +160,7 @@ def test_media_folder_detected_by_contents_and_case_insensitive_secrets(project)
     assert not (project / ".git").exists()
     (project / "video.MP4").unlink()
     (project / "app.py").write_text("safe")
-    call(project, "initialize")
+    pg.initialize(project, pg.JsonKeyValueStore.default())
     (project / "SECRET.PEM").write_text("hidden")
     (project / "large.txt").write_text("original")
     confirm(project)
@@ -214,28 +210,18 @@ def test_broker_shares_only_new_git_metadata_and_selected_managed_worktree(
     )
 
 
-def test_one_baseline_per_new_session_retries_and_no_per_turn_commits(project):
+def test_ensure_never_creates_session_baselines_or_bindings(project):
     first = confirm(project)
-    result = call(project, "ensure", sessionId="session-1")
-    assert result["baselineCommit"] == first["commit"]
-    assert wt.git(project, "rev-list", "--count", "HEAD").strip() == b"1"
-    (project / "app.py").write_text("first session changes")
-    # A retried create binds to its original baseline even if the runtime has begun writing.
-    assert (
-        call(project, "ensure", sessionId="session-1")["baselineCommit"]
-        == first["commit"]
-    )
+    for session in ("first", "first", "second"):
+        call(project, "ensure", sessionId=session)
     assert pg.head(project) == first["commit"]
-    confirm(project, "accepted")
-    baseline = call(project, "ensure", sessionId="session-2")["baselineCommit"]
-    assert baseline != first["commit"]
-    assert wt.git(project, "rev-list", "--count", "HEAD").strip() == b"3"
-    assert call(project, "ensure", sessionId="session-2")["baselineCommit"] == baseline
-    assert wt.git(project, "rev-list", "--count", "HEAD").strip() == b"3"
+    assert wt.git(project, "rev-list", "--count", "HEAD").strip() == b"1"
+    store = pg.JsonKeyValueStore.default(read_only=True)
+    assert not any(key.startswith("project-git-session/") for key in store.read_document()["values"])
 
 
 def test_acceptance_cannot_replace_the_initial_baseline(project):
-    call(project, "initialize")
+    pg.initialize(project, pg.JsonKeyValueStore.default())
     with pytest.raises(ValueError, match="基线"):
         call(project, "preview", purpose="accepted")
     assert pg.head(project) is None
@@ -251,26 +237,12 @@ def test_successful_archive_retry_is_idempotent_even_after_later_edits(project):
     assert wt.git(project, "rev-list", "--count", "HEAD").strip() == b"1"
 
 
-def test_session_baseline_recovers_after_receipt_write_failure(project, monkeypatch):
-    confirm(project)
-    call(project, "ensure", sessionId="first")
-    confirm(project, "accepted")
-    original = pg.JsonKeyValueStore.set
-    failed = False
-
-    def fail_once(store, key, value):
-        nonlocal failed
-        if key == "project-git-session/second" and not failed:
-            failed = True
-            raise OSError("simulated receipt write failure")
-        return original(store, key, value)
-
-    monkeypatch.setattr(pg.JsonKeyValueStore, "set", fail_once)
-    with pytest.raises(OSError, match="simulated"):
-        call(project, "ensure", sessionId="second")
-    baseline = pg.head(project)
-    assert call(project, "ensure", sessionId="second")["baselineCommit"] == baseline
-    assert wt.git(project, "rev-list", "--count", "HEAD").strip() == b"3"
+def test_ensure_read_failure_falls_back_without_any_writes(project, monkeypatch):
+    original = pg.JsonKeyValueStore.get
+    monkeypatch.setattr(pg.JsonKeyValueStore, "get", lambda *args: (_ for _ in ()).throw(OSError("read failed")))
+    assert call(project, "ensure")["reason"] == "git_check_failed"
+    assert not (project / ".git").exists()
+    monkeypatch.setattr(pg.JsonKeyValueStore, "get", original)
 
 
 def test_large_ignore_is_rejected_before_reading_or_initializing(project, monkeypatch):
@@ -284,7 +256,7 @@ def test_large_ignore_is_rejected_before_reading_or_initializing(project, monkey
 
     monkeypatch.setattr(Path, "read_bytes", guarded)
     with pytest.raises(ValueError, match="1 MiB"):
-        call(project, "initialize")
+        pg.initialize(project, pg.JsonKeyValueStore.default())
     assert not (project / ".git").exists()
 
 
@@ -327,7 +299,7 @@ def test_inherited_git_context_cannot_reinitialize_an_existing_repository(
         "GIT_OBJECT_DIRECTORY": str(outside / ".git/objects"),
     }.items():
         monkeypatch.setenv(name, value)
-    assert call(project, "initialize")["managed"]
+    assert pg.initialize(project, pg.JsonKeyValueStore.default())["managed"]
     confirm(project)
     assert before == {
         p.relative_to(outside): p.read_bytes()

@@ -24,7 +24,7 @@ struct ProjectGitControls: View {
                                     run { self.status = try await repository.gitSettings(projectID, enabled: !status.enabled) }
                                 }
                                 if status.kind == .folder {
-                                    Button("初始化为 Git 仓库") { run { self.status = try await repository.initializeGit(projectID) } }
+                                    Button("初始化为 Git 仓库") { run { preview = try await repository.previewGit(projectID, purpose: "baseline") } }
                                         .disabled(!status.enabled || !status.eligible)
                                 }
                                 if status.enabled && (status.managed || status.kind == .folder && status.eligible) {
@@ -66,6 +66,24 @@ struct ProjectGitControls: View {
             defer { busy = false }
             do { try await action(); await refresh() }
             catch { self.error = error.localizedDescription }
+        }
+    }
+}
+
+struct ProjectGitBaselineSheet: View {
+    let preview: V2ProjectGitPreview
+    let decide: (Bool) -> Void
+    var body: some View {
+        NavigationStack {
+            List {
+                Text("确认后才初始化并存档以下完整清单；跳过后继续普通会话。")
+                ForEach(Array(preview.files.enumerated()), id: \.offset) { _, file in
+                    Text("\(file.status) \(file.path) · \(file.bytes) B").font(.caption.monospaced())
+                }
+                if !preview.excluded.isEmpty { Text("排除（含敏感文件）：" + preview.excluded.joined(separator: "\n")) }
+                Button("确认清单并存档") { decide(true) }
+                Button("跳过并继续会话") { decide(false) }
+            }.navigationTitle("会话基线存档")
         }
     }
 }

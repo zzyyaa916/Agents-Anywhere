@@ -3,7 +3,7 @@ package com.agentsanywhere.app.api
 import org.json.JSONObject
 
 data class ProjectGitStatus(val kind: String, val managed: Boolean, val enabled: Boolean, val eligible: Boolean, val needsBaseline: Boolean) {
-    val label: String get() = if (kind == "repository") "Git 仓库" else "普通文件夹"
+    val label: String get() = (if (kind == "repository") "Git 仓库" else "普通文件夹") + (if (needsBaseline) " · 待确认基线" else "")
     companion object {
         fun parse(value: JSONObject): ProjectGitStatus {
             val kind = value.getString("kind")

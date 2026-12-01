@@ -14,6 +14,7 @@ from uuid import uuid4
 
 from connector.core.fork_profile import fork_enabled, share_runtime_path, system_home
 from connector.core.json_kv import JsonKeyValueStore
+from connector.logging import logger
 from connector.paths import connector_data_dir
 
 
@@ -201,11 +202,6 @@ class HistoryCleanup:
                     stat = path.stat()
                     state = {"path": str(path), "identity": [stat.st_dev, stat.st_ino], "receipt": uuid4().hex}
                     try:
-                        from connector.local.project_git import dispatch
-
-                        current = await asyncio.to_thread(dispatch, "status", {"root": str(path)}, kv=self.kv)
-                        if current["kind"] == "folder" and current["enabled"] and current["eligible"]:
-                            await asyncio.to_thread(dispatch, "initialize", {"root": str(path)}, kv=self.kv)
                         state["fingerprint"] = directory_fingerprint(path)
                         if fork_enabled() and os.environ.get("AA_FORK_RUNTIME_BROKER") == "1":
                             # Only the new project is shared; ancestors receive traversal, never read access.
@@ -217,10 +213,13 @@ class HistoryCleanup:
                                 share_runtime_path(path, "rwx", runtime=runtime, inherit=True)
                         self.kv.set(key, state)
                     except Exception:
-                        if state.get("fingerprint") == directory_fingerprint(path):
-                            remove_tree(path)
-                        elif not any(path.iterdir()):
-                            path.rmdir()
+                        try:
+                            if state.get("fingerprint") == directory_fingerprint(path):
+                                remove_tree(path)
+                            elif not any(path.iterdir()):
+                                path.rmdir()
+                        except Exception as cleanup_error:  # noqa: BLE001 - Preserve the original creation failure.
+                            logger.warning("Project rollback skipped ({})", type(cleanup_error).__name__)
                         raise
                 else:
                     stat = path.stat()

@@ -6,13 +6,13 @@ import fnmatch
 import hashlib
 import json
 import os
-import re
 import stat
 import tempfile
 from pathlib import Path
 
 from connector.core.json_kv import JsonKeyValueStore
 from connector.local.worktrees import git, locked, repository_root
+from connector.logging import logger
 from connector.paths import connector_data_dir
 
 MAX_FILE = 10 * 1024 * 1024
@@ -29,6 +29,21 @@ IGNORE = """# Agents Anywhere: source archives only
 *.jks
 id_rsa*
 id_ed25519*
+id_ecdsa*
+id_dsa*
+.git-credentials
+.pgpass
+.kube/
+.docker/config.json
+service-account*.json
+*.tfstate
+*.tfstate.*
+*.tfvars
+.htpasswd
+*.ppk
+*.ovpn
+.gnupg/
+*.env
 credentials*
 secrets*
 .npmrc
@@ -137,7 +152,7 @@ def eligible(path):
         path == Path(path.anchor)
         or str(path) in {"/tmp", "/var", "/home", "/Users", "/Volumes"}
         or path == Path.home().resolve()
-        or path.is_relative_to(connector_data_dir().resolve())
+        or path.is_relative_to(connector_data_dir(create=False).resolve())
     ):
         return False, "protected_directory"
     if os.name != "nt" and path.parts[1] in {
@@ -227,14 +242,15 @@ def status(path, kv):
     repo = repository_root(path)
     own = repo == path and managed(path, kv)
     allowed, reason = eligible(path) if repo is None else (False, "existing_repository")
-    needs_baseline = False
+    needs_baseline = repo is None and allowed and enabled(kv)
     if own:
         try:
             git(path, "rev-parse", "--verify", "HEAD")
         except ValueError:
             needs_baseline = True
         if not needs_baseline:
-            needs_baseline = bool(git(path, "status", "--porcelain"))
+            records = git(path, "status", "--porcelain", "--untracked-files=all", "-z", env={"GIT_OPTIONAL_LOCKS": "0"}).split(b"\0")
+            needs_baseline = any(record and not sensitive(os.fsdecode(record[3:])) for record in records)
     return {
         "kind": "repository" if repo else "folder",
         "managed": own,
@@ -281,80 +297,27 @@ def initialize(path, kv):
     return status(path, kv)
 
 
-def candidates(path):
-    entries = git(path, "ls-files", "-co", "--exclude-standard", "-z").split(b"\0")
-    names = sorted({os.fsdecode(name) for name in entries if name})
-    if len(names) > MAX_FILES:
-        raise ValueError(
-            "Archive exceeds 10000 files; choose a smaller source directory"
-        )
-    ignore = path / ".gitignore"
-    if (
-        ignore.is_symlink()
-        or not ignore.is_file()
-        or ignore.stat().st_size > 1024 * 1024
-    ):
-        raise ValueError("Invalid ignore file or size exceeds 1 MiB")
-    tracked_ignored = {
-        os.fsdecode(name)
-        for name in git(path, "ls-files", "-ci", "--exclude-standard", "-z").split(
-            b"\0"
-        )
-        if name and os.fsdecode(name) != ".gitignore"
-    }
-    total, excluded = 0, sorted(tracked_ignored)
+def excluded_path(name, exclusions):
+    return any(
+        name == item.rstrip("/") or name.startswith(item.rstrip("/") + "/")
+        for item in exclusions
+    )
+
+
+def sensitive(name):
+    parts = Path(name).as_posix().casefold().split("/")
     rules = [
         rule.rstrip("/")
         for rule in IGNORE.splitlines()
         if rule and not rule.startswith("#")
     ]
-    previous_ignore = ignore.read_text(encoding="utf-8")
-    for name in names:
-        if name in tracked_ignored:
-            continue
-        if any(
-            fnmatch.fnmatchcase(part.casefold(), rule)
-            for part in Path(name).parts
-            for rule in rules
-        ):
-            excluded.append(name)
-            continue
-        file = path / name
-        # Refuse symlink ancestors as well as symlink files.
-        if any(
-            p.is_symlink() or p.is_junction()
-            for p in (file, *(path / p for p in file.relative_to(path).parents))
-        ):
-            excluded.append(name)
-            continue
-        try:
-            info = file.lstat()
-        except FileNotFoundError:
-            continue
-        if (
-            stat.S_ISLNK(info.st_mode)
-            or not stat.S_ISREG(info.st_mode)
-            or info.st_size > MAX_FILE
-        ):
-            excluded.append(name)
-        else:
-            total += info.st_size
-    if total > MAX_TOTAL:
-        raise ValueError(
-            "Archive exceeds 64 MiB; exclude generated data before archiving"
-        )
-    if excluded:
-        # Only Connector-created repositories reach this function.
-        with (path / ".gitignore").open("a", encoding="utf-8") as stream:
-            for name in excluded:
-                # Ignore syntax uses escaping, never allow a filename to inject a rule.
-                escaped = "".join("\\" + c if c in "\\*?[]#! " else c for c in name)
-                if "\n" in name or "\r" in name:
-                    raise ValueError("Unsupported archive filename")
-                line = "/" + escaped
-                if line not in previous_ignore.splitlines():
-                    stream.write(line + "\n")
-    return excluded
+    return any(
+        fnmatch.fnmatchcase(part, rule) for part in parts for rule in rules
+    ) or any(
+        fnmatch.fnmatchcase("/".join(parts[index:]), rule)
+        for index in range(len(parts))
+        for rule in rules
+    )
 
 
 def head(path):
@@ -364,30 +327,152 @@ def head(path):
         return None
 
 
-def build_tree(path, excluded, *, expected_tree=None):
-    with tempfile.TemporaryDirectory(prefix="aa-archive-index-") as temp:
-        objects = Path(temp) / "objects"
-        objects.mkdir()
-        env = {
-            "GIT_INDEX_FILE": str(Path(temp) / "index"),
-            "GIT_OBJECT_DIRECTORY": str(objects),
-            "GIT_ALTERNATE_OBJECT_DIRECTORIES": json.dumps(
+def plan(path, kv, purpose, *, expected_tree=None):
+    """All planning writes are confined to a disposable private temporary directory."""
+    current = status(path, kv)
+    initial = current["kind"] == "folder"
+    if (
+        not current["enabled"]
+        or (initial and not current["eligible"])
+        or (not initial and not current["managed"])
+    ):
+        raise ValueError(
+            "只有安全普通目录及 AA 管理的仓库可存档；已有仓库请使用自己的 Git 流程"
+        )
+    base = None if initial else head(path)
+    if purpose == "accepted" and base is None:
+        raise ValueError("请先确认会话基线存档")
+    ignore = path / ".gitignore"
+    if (
+        ignore.is_symlink()
+        or ignore.is_junction()
+        or (
+            ignore.exists()
+            and (not ignore.is_file() or ignore.stat().st_size > 1024 * 1024)
+        )
+    ):
+        raise ValueError("Invalid ignore file or size exceeds 1 MiB")
+    ignore_content = ignore.read_bytes() if ignore.exists() else b""
+    if IGNORE.encode() not in ignore_content:
+        ignore_content += (b"\n" if ignore_content else b"") + IGNORE.encode()
+    with tempfile.TemporaryDirectory(prefix="aa-archive-preview-") as temp:
+        directory = Path(temp)
+        metadata = directory / "metadata"
+        metadata.mkdir()
+        object_format = (
+            "sha1"
+            if initial
+            else git(path, "rev-parse", "--show-object-format").decode().strip()
+        )
+        git(
+            metadata,
+            "init",
+            "--bare",
+            "--template=",
+            "--object-format=" + object_format,
+        )
+        args = ("--git-dir=" + str(metadata), "--work-tree=" + str(path))
+        env = {"GIT_INDEX_FILE": str(directory / "index")}
+        if not initial:
+            env["GIT_ALTERNATE_OBJECT_DIRECTORIES"] = json.dumps(
                 str(path / ".git" / "objects"), ensure_ascii=False
-            ),
-        }
+            )
 
-        base = head(path)
-        git(path, "read-tree", base if base else "--empty", env=env)
-        for name in excluded:
-            git(path, "update-index", "--force-remove", "--", name, env=env)
-        git(path, "add", "-A", "--", ".", env=env)
-        git(path, "add", "--force", "--", ".gitignore", env=env)
-        tree = git(path, "write-tree", env=env).decode().strip()
-        total, count = 0, 0
-        for entry in git(path, "ls-tree", "-rlz", tree, env=env).split(b"\0"):
+        def command(*values, input=None):
+            return git(path, *args, *values, env=env, input=input)
+
+        command("read-tree", base if base else "--empty")
+        defaults = directory / "exclusions"
+        defaults.write_text(IGNORE, encoding="utf-8")
+        flags = ("--exclude-standard", "--exclude-from=" + str(defaults), "-z")
+        names = sorted(
+            {
+                os.fsdecode(name)
+                for name in command("ls-files", "-co", *flags).split(b"\0")
+                if name
+            }
+        )
+        excluded = {
+            os.fsdecode(name)
+            for name in command("ls-files", "-oi", "--directory", *flags).split(b"\0")
+            if name
+        }
+        excluded.update(
+            os.fsdecode(name)
+            for name in command("ls-files", "-ci", *flags).split(b"\0")
+            if name and os.fsdecode(name) != ".gitignore"
+        )
+        if len(names) > MAX_FILES:
+            raise ValueError("Archive exceeds 10000 files")
+        selected, total = [], 0
+        extra_ignored = set()
+        for name in names:
+            if name == ".gitignore":
+                continue
+            file = path / name
+            if (
+                sensitive(name)
+                or excluded_path(name, excluded)
+                or any(
+                    part.is_symlink() or part.is_junction()
+                    for part in (
+                        file,
+                        *(path / parent for parent in file.relative_to(path).parents),
+                    )
+                )
+            ):
+                excluded.add(name)
+                continue
+            try:
+                info = file.lstat()
+            except FileNotFoundError:
+                continue
+            if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_FILE:
+                excluded.add(name)
+                extra_ignored.add(name)
+                continue
+            total += info.st_size
+            selected.append(name)
+        if total > MAX_TOTAL:
+            raise ValueError("Archive exceeds 64 MiB")
+        existing_lines = ignore_content.decode("utf-8").splitlines()
+        for name in sorted(extra_ignored):
+            if "\n" in name or "\r" in name:
+                raise ValueError("Unsupported archive filename")
+            escaped = "".join(
+                "\\" + char if char in "\\*?[]#! " else char for char in name
+            )
+            line = "/" + escaped
+            if line not in existing_lines:
+                ignore_content += (line + "\n").encode()
+        # Start empty and add only the approved paths. Nested negations cannot revive exclusions.
+        command("read-tree", "--empty")
+        for start in range(0, len(selected), 100):
+            command("add", "--force", "--", *selected[start : start + 100])
+        ignore_hash = (
+            command("hash-object", "-w", "--stdin", input=ignore_content)
+            .decode()
+            .strip()
+        )
+        command(
+            "update-index",
+            "--add",
+            "--cacheinfo",
+            "100644," + ignore_hash + ",.gitignore",
+        )
+        tree = command("write-tree").decode().strip()
+        entries = []
+        total = 0
+        for entry in command("ls-tree", "-rlz", tree).split(b"\0"):
             if not entry:
                 continue
-            mode, kind, _, size = entry.split(b"\t", 1)[0].split()
+            header, raw_name = entry.split(b"\t", 1)
+            mode, kind, _, size = header.split()
+            name = os.fsdecode(raw_name)
+            if excluded_path(name, excluded) or (
+                name != ".gitignore" and sensitive(name)
+            ):
+                raise ValueError("Excluded path in final archive tree: " + name)
             if (
                 kind != b"blob"
                 or mode not in {b"100644", b"100755"}
@@ -395,38 +480,56 @@ def build_tree(path, excluded, *, expected_tree=None):
             ):
                 raise ValueError("存档文件类型或大小已变化，请重新预览")
             total += int(size)
-            count += 1
-        if total > MAX_TOTAL or count > MAX_FILES:
-            raise ValueError(
-                "Archive exceeds 64 MiB or 10000 files; choose a smaller source directory"
-            )
-        raw = git(
-            path,
+            entries.append((name, int(size)))
+        # Assert every exclusion against the final tree, including excluded directory prefixes.
+        for name in excluded:
+            if any(excluded_path(file, [name]) for file, _ in entries):
+                raise ValueError("Excluded path in final archive tree: " + name)
+        if total > MAX_TOTAL or len(entries) > MAX_FILES:
+            raise ValueError("Archive exceeds 64 MiB or 10000 files")
+        raw = command(
             "diff",
             "--cached",
             "--name-status",
             "--no-renames",
             "-z",
             *([base] if base else []),
-            env=env,
         ).split(b"\0")
-        files = []
-        for index in range(0, len(raw) - 1, 2):
-            name = os.fsdecode(raw[index + 1])
-            file = path / name
-            files.append(
-                {
-                    "path": name,
-                    "status": raw[index].decode(),
-                    "bytes": file.stat().st_size if file.is_file() else 0,
-                }
-            )
+        changes = {
+            os.fsdecode(raw[index + 1]): raw[index].decode()
+            for index in range(0, len(raw) - 1, 2)
+        }
+        files = [
+            {"path": name, "status": changes.get(name, "="), "bytes": size}
+            for name, size in entries
+        ]
+        files += [
+            {"path": name, "status": "D", "bytes": 0}
+            for name, change in changes.items()
+            if change == "D"
+        ]
+        token = hashlib.sha256(
+            json.dumps(
+                [
+                    str(path),
+                    identity(path),
+                    None if initial else identity(path / ".git"),
+                    purpose,
+                    base,
+                    tree,
+                    sorted(excluded),
+                ]
+            ).encode()
+        ).hexdigest()
         if expected_tree is not None:
             if tree != expected_tree:
                 raise ValueError("存档文件已变化，请重新预览并确认")
-            # Previews keep blobs in temporary storage; only confirmed bytes enter the repository.
-            for object_file in objects.glob("*/*"):
-                target = path / ".git" / "objects" / object_file.relative_to(objects)
+            for object_file in (metadata / "objects").glob("*/*"):
+                target = (
+                    path
+                    / ".git/objects"
+                    / object_file.relative_to(metadata / "objects")
+                )
                 if target.parent.is_symlink() or target.is_symlink():
                     raise ValueError("Invalid Git object directory")
                 target.parent.mkdir(exist_ok=True)
@@ -435,31 +538,21 @@ def build_tree(path, excluded, *, expected_tree=None):
                         stream.write(object_file.read_bytes())
                 except FileExistsError:
                     pass
-        return base, tree, files
+        return {
+            "files": files,
+            "excluded": sorted(excluded),
+            "purpose": purpose,
+            "token": token,
+            "tree": tree,
+            "base": base,
+            "ignore": ignore_content,
+            "changed": bool(changes),
+        }
 
 
 def preview(path, kv, purpose):
-    current = status(path, kv)
-    if current["kind"] == "folder":
-        initialize(path, kv)
-    if not enabled(kv) or not managed(path, kv):
-        raise ValueError(
-            "只有 AA 新建且启用存档的仓库可自动存档；已有仓库请使用自己的 Git 流程"
-        )
-    if purpose == "accepted" and head(path) is None:
-        raise ValueError("请先确认会话基线存档")
-    excluded = candidates(path)
-    base, tree, files = build_tree(path, excluded)
-    token = hashlib.sha256(
-        json.dumps(
-            [str(path), identity(path / ".git"), purpose, base, tree, enabled(kv)]
-        ).encode()
-    ).hexdigest()
-    kv.set(
-        key(path) + "/preview",
-        {"token": token, "purpose": purpose, "head": base, "tree": tree},
-    )
-    return {"files": files, "excluded": excluded, "purpose": purpose, "token": token}
+    result = plan(path, kv, purpose)
+    return {key: result[key] for key in ("files", "excluded", "purpose", "token")}
 
 
 def archive(path, kv, params):
@@ -471,140 +564,120 @@ def archive(path, kv, params):
         and last["purpose"] == params["purpose"]
     ):
         return last["result"]
-    old = kv.get(key(path) + "/preview")
-    if (
-        not old
-        or old["purpose"] != params["purpose"]
-        or old["token"] != params.get("token")
-    ):
-        raise ValueError("请先展示存档清单并确认")
-    current = preview(path, kv, params["purpose"])
-    if current["token"] != old["token"]:
-        raise ValueError("存档文件已变化，请重新预览并确认")
-    build_tree(path, current["excluded"], expected_tree=old["tree"])
-    env = {
-        "GIT_AUTHOR_NAME": "Agents Anywhere",
-        "GIT_AUTHOR_EMAIL": "archive@localhost",
-        "GIT_COMMITTER_NAME": "Agents Anywhere",
-        "GIT_COMMITTER_EMAIL": "archive@localhost",
-    }
-    commit = (
-        git(
-            path,
-            "commit-tree",
-            old["tree"],
-            *(["-p", old["head"]] if old["head"] else []),
-            "-m",
-            "AA session " + params["purpose"],
-            env=env,
-        )
-        .decode()
-        .strip()
-    )
-    # Compare-and-swap protects against an external Git process moving HEAD.
-    git(path, "update-ref", "HEAD", commit, old["head"] or "0" * len(commit))
-    git(
-        path, "read-tree", commit
-    )  # Synchronize the index; never overwrite working files.
-    state = dict(kv.get(key(path)))
-    state["preparedBaseline"] = commit if params["purpose"] == "baseline" else None
-    state["lastArchive"] = {
-        "token": params["token"],
-        "purpose": params["purpose"],
-        "result": {"commit": commit, "changed": bool(current["files"])},
-    }
-    kv.set(key(path), state)
-    kv.delete(key(path) + "/preview")
-    return {"commit": commit, "changed": bool(current["files"])}
-
-
-def ensure(path, kv, session_id=None):
-    current = status(path, kv)
-    if current["kind"] == "folder" and current["enabled"] and current["eligible"]:
-        current = initialize(path, kv)
-    session_key = None
-    if session_id is not None:
-        if not isinstance(session_id, str) or not re.fullmatch(
-            r"[A-Za-z0-9_-]{1,160}", session_id
-        ):
-            raise ValueError("Invalid archive session identity")
-        session_key = "project-git-session/" + session_id
-        previous = kv.get(session_key)
-        if previous:
-            if (
-                not current["managed"]
-                or previous["root"] != str(path)
-                or previous["identity"] != identity(path)
-            ):
-                raise ValueError("Archive session identity conflict")
-            return {**current, "baselineCommit": previous["baselineCommit"]}
-    if current["managed"] and current["enabled"] and current["needsBaseline"]:
-        raise ValueError("会话开始前请预览并确认 Git 基线存档清单")
-    if current["managed"] and current["enabled"] and session_key:
-        state = dict(kv.get(key(path)))
-        baseline = head(path)
-        message = "AA session baseline " + session_id
-        subject = git(path, "log", "-1", "--format=%s").decode().strip()
-        if state.get("preparedBaseline") != baseline and subject != message:
-            # A clean new session gets its own baseline point, never a per-turn commit.
-            env = {
-                "GIT_AUTHOR_NAME": "Agents Anywhere",
-                "GIT_AUTHOR_EMAIL": "archive@localhost",
-                "GIT_COMMITTER_NAME": "Agents Anywhere",
-                "GIT_COMMITTER_EMAIL": "archive@localhost",
-            }
-            tree = git(path, "rev-parse", "HEAD^{tree}").decode().strip()
-            commit = (
-                git(
-                    path,
-                    "commit-tree",
-                    tree,
-                    "-p",
-                    baseline,
-                    "-m",
-                    message,
-                    env=env,
-                )
-                .decode()
-                .strip()
+    original = plan(path, kv, params["purpose"])
+    if original["token"] != params.get("token"):
+        raise ValueError("存档文件已变化或未确认，请重新预览并确认")
+    directory = connector_data_dir() / "project-git-locks" / key(path).split("/")[-1]
+    directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+    with locked(directory):
+        current = plan(path, kv, params["purpose"])
+        if current["token"] != original["token"]:
+            raise ValueError("存档文件已变化，请重新预览并确认")
+        writer = JsonKeyValueStore(kv.path)
+        if repository_root(path) is None:
+            initialize(path, writer)
+        (path / ".gitignore").write_bytes(current["ignore"])
+        plan(path, writer, params["purpose"], expected_tree=current["tree"])
+        env = {
+            "GIT_AUTHOR_NAME": "Agents Anywhere",
+            "GIT_AUTHOR_EMAIL": "archive@localhost",
+            "GIT_COMMITTER_NAME": "Agents Anywhere",
+            "GIT_COMMITTER_EMAIL": "archive@localhost",
+        }
+        commit = (
+            git(
+                path,
+                "commit-tree",
+                current["tree"],
+                *(["-p", current["base"]] if current["base"] else []),
+                "-m",
+                "AA session " + params["purpose"],
+                env=env,
             )
-            git(path, "update-ref", "HEAD", commit, baseline)
-            baseline = commit
-        kv.set(
-            session_key,
-            {"root": str(path), "identity": identity(path), "baselineCommit": baseline},
+            .decode()
+            .strip()
         )
-        state["preparedBaseline"] = None
-        kv.set(key(path), state)
-        return {**current, "baselineCommit": baseline}
-    return current
+        git(path, "update-ref", "HEAD", commit, current["base"] or "0" * len(commit))
+        git(path, "read-tree", commit)
+        result = {"commit": commit, "changed": current["changed"]}
+        state = dict(writer.get(key(path)))
+        state["lastArchive"] = {
+            "token": params["token"],
+            "purpose": params["purpose"],
+            "result": result,
+        }
+        writer.set(key(path), state)
+        return result
+
+
+def ordinary(root, *, enabled=False, reason=None):
+    return {
+        "kind": "folder",
+        "root": root,
+        "managed": False,
+        "enabled": enabled,
+        "eligible": False,
+        "needsBaseline": enabled,
+        "reason": reason,
+    }
+
+
+def readonly_store(kv=None):
+    return (
+        JsonKeyValueStore(kv.path, read_only=True)
+        if kv is not None
+        else JsonKeyValueStore.default(read_only=True)
+    )
+
+
+def ensure(root, kv=None, session_id=None):
+    # A disabled switch does not even inspect the project path or allocate a KV lock.
+    if os.environ.get("AA_PROJECT_AUTO_GIT", "1").lower() in {"0", "false", "off"}:
+        return ordinary(root)
+    try:
+        store = readonly_store(kv)
+        if not enabled(store):
+            return ordinary(root)
+        current = status(root_path(root), store)
+        if current["needsBaseline"]:
+            logger.info("Git baseline pending; session continues in ordinary mode")
+            return {**current, "kind": "folder", "reason": "baseline_pending"}
+        return current
+    except Exception as error:  # noqa: BLE001 - Git must never block Native session creation.
+        logger.warning(
+            "Git check failed; session continues in ordinary mode ({})",
+            type(error).__name__,
+        )
+        return ordinary(root, enabled=True, reason="git_check_failed")
 
 
 def dispatch(action, params, *, kv=None):
+    if action == "ensure":
+        return ensure(params.get("root"), kv, params.get("sessionId"))
+    store = readonly_store(kv)
     path = root_path(params["root"])
-    repository_root(path)  # Fail inaccessible metadata before creating local state.
-    kv = kv if kv is not None else JsonKeyValueStore.default()
-    directory = connector_data_dir() / "project-git-locks" / key(path).split("/")[-1]
-    for parent in (directory.parent, directory):
-        if parent.is_symlink():
-            raise ValueError("Invalid project Git lock")
-        parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    with locked(directory):
-        if action == "status":
-            return status(path, kv)
-        if action == "settings":
-            if type(params.get("enabled")) is not bool:
-                raise ValueError("enabled must be a boolean")
-            kv.set("project-git-enabled", {"enabled": params["enabled"]})
-            return status(path, kv)
-        if action == "initialize":
-            return initialize(path, kv)
-        if action == "ensure":
-            return ensure(path, kv, params.get("sessionId"))
-        if params.get("purpose") not in {"baseline", "accepted"}:
-            raise ValueError("Invalid archive purpose")
-        if action == "preview":
-            return preview(path, kv, params["purpose"])
-        if action == "archive":
-            return archive(path, kv, params)
-        raise ValueError("Unknown project Git action")
+    if action == "status":
+        return status(path, store)
+    if params.get("purpose") not in {"baseline", "accepted"} and action in {
+        "preview",
+        "archive",
+    }:
+        raise ValueError("Invalid archive purpose")
+    if action == "preview":
+        return preview(path, store, params["purpose"])
+    if action == "archive":
+        return archive(path, store, params)
+    if action == "settings":
+        if type(params.get("enabled")) is not bool:
+            raise ValueError("enabled must be a boolean")
+        writer = JsonKeyValueStore(store.path)
+        writer.set("project-git-enabled", {"enabled": params["enabled"]})
+        return status(path, writer)
+    if action == "initialize":
+        current = status(path, store)
+        if current["kind"] == "repository":
+            return current
+        if not current["eligible"]:
+            raise ValueError("受保护的目录不能初始化")
+        raise ValueError("请先预览并确认基线清单")
+    raise ValueError("Unknown project Git action")

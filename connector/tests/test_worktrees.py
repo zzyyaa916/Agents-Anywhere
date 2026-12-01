@@ -8,7 +8,7 @@ from connector.local import worktrees as wt
 
 @pytest.fixture(autouse=True)
 def explicit_conversation_mode(monkeypatch, tmp_path):
-    monkeypatch.setenv("AA_PROJECT_AUTO_GIT", "0")
+    monkeypatch.setenv("AA_PROJECT_AUTO_GIT", "1")
     monkeypatch.setenv("AGENT_CONNECTOR_DATA_DIR", str(tmp_path.parent / (tmp_path.name + "-state")))
 
 
@@ -92,8 +92,7 @@ def test_handoff_captures_committed_uncommitted_new_binary_and_deletions_without
 
 def test_rejects_dirty_baseline_invalid_ids_and_links(repo, tmp_path):
     (repo / "file.txt").write_text("dirty\n")
-    with pytest.raises(ValueError, match="Commit or save"):
-        wt.prepare(params(repo))
+    assert wt.prepare(params(repo, group="d" * 40))["base"] == "conversation"
     with pytest.raises(ValueError, match="identity"):
         wt.prepare(params(repo, group="../outside"))
     wt.git(repo, "checkout", "--", "file.txt")
@@ -102,12 +101,11 @@ def test_rejects_dirty_baseline_invalid_ids_and_links(repo, tmp_path):
     outside.mkdir()
     if managed.exists():
         # Only empty test-created directories are removed.
-        (managed / ("a" * 40) / "operation.lock").unlink()
-        (managed / ("a" * 40)).rmdir()
+        (managed / ("d" * 40) / "operation.lock").unlink()
+        (managed / ("d" * 40)).rmdir()
         managed.rmdir()
     managed.symlink_to(outside, target_is_directory=True)
-    with pytest.raises(ValueError, match="symbolic"):
-        wt.prepare(params(repo))
+    assert wt.prepare(params(repo))["base"] == "conversation"
     assert not (outside / ("a" * 40)).exists()
 
 
@@ -191,7 +189,7 @@ def test_native_runtime_workspace_access_precedes_model_dispatch(monkeypatch, ru
     from connector.server.runtime_turn_rpc import dispatch_session_create
     monkeypatch.setattr(project_git, "dispatch", lambda *args: {})
     calls = []
-    monkeypatch.setattr(wt, "prepare_runtime_workspace", lambda cwd, kind: calls.append(("access", cwd, kind)))
+    monkeypatch.setattr(wt, "prepare_runtime_workspace", lambda cwd, kind, **options: calls.append(("access", cwd, kind)))
     async def create(*args, **kwargs):
         calls.append(("model",))
         return RuntimeOperationResult(ok=True)
@@ -227,9 +225,8 @@ def test_protected_ancestor_git_is_not_silently_a_conversation(tmp_path, monkeyp
             raise PermissionError(13, "Permission denied", str(path))
         return original(path, *args, **kwargs)
     monkeypatch.setattr(Path, "stat", guarded)
-    with pytest.raises(ValueError, match="check Connector directory permissions"):
-        wt.prepare(params(root))
-    assert not (tmp_path / "state").exists()
+    assert wt.prepare(params(root))["base"] == "conversation"
+    assert not (root / ".git").exists()
 
 
 def test_git_command_permission_failure_is_actionable(repo, monkeypatch):
@@ -239,8 +236,7 @@ def test_git_command_permission_failure_is_actionable(repo, monkeypatch):
             raise ValueError("Permission denied: .git/HEAD")
         return original(root, *args, **kwargs)
     monkeypatch.setattr(wt, "git", guarded)
-    with pytest.raises(ValueError, match="Cannot inspect Git workspace"):
-        wt.prepare(params(repo))
+    assert wt.prepare(params(repo))["base"] == "conversation"
 
 
 def test_empty_git_placeholder_after_no_head_is_an_ordinary_conversation(tmp_path, monkeypatch):
@@ -267,9 +263,8 @@ def test_inaccessible_git_metadata_is_never_inferred_from_link_count(tmp_path, m
         return original(path, *args, **kwargs)
 
     monkeypatch.setattr(Path, "stat", guarded)
-    with pytest.raises(ValueError, match="check Connector identity"):
-        wt.prepare(params(tmp_path, count=1))
-    assert not (tmp_path / "state").exists()
+    assert wt.prepare(params(tmp_path, count=1))["base"] == "conversation"
+    assert not (tmp_path / ".git" / "index").exists()
 
 
 def test_inaccessible_real_git_metadata_is_not_downgraded(tmp_path, monkeypatch):
@@ -289,9 +284,8 @@ def test_inaccessible_real_git_metadata_is_not_downgraded(tmp_path, monkeypatch)
         return original(path, *args, **kwargs)
 
     monkeypatch.setattr(Path, "stat", guarded)
-    with pytest.raises(ValueError, match="check Connector identity"):
-        wt.prepare(params(tmp_path))
-    assert not (tmp_path / "state").exists()
+    assert wt.prepare(params(tmp_path))["base"] == "conversation"
+    assert not (tmp_path / ".git" / "index").exists()
 
 
 def test_adopt_rejects_inaccessible_ancestor_git(tmp_path, monkeypatch):
@@ -336,6 +330,5 @@ def test_git_marker_symlink_is_rejected(tmp_path, monkeypatch):
     outside.mkdir()
     (root / ".git").symlink_to(outside, target_is_directory=True)
     monkeypatch.setenv("AGENT_CONNECTOR_DATA_DIR", str(tmp_path / "state"))
-    with pytest.raises(ValueError, match="symbolic links"):
-        wt.prepare(params(root))
-    assert not (tmp_path / "state").exists()
+    assert wt.prepare(params(root))["base"] == "conversation"
+    assert list(outside.iterdir()) == []

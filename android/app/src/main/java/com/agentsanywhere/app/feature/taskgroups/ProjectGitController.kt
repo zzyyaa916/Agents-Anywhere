@@ -21,6 +21,16 @@ class ProjectGitController(private val api: ProjectGitApi, private val auth: Aut
         } catch (cancel: CancellationException) { throw cancel }
         catch (failure: Exception) { Result.failure(failure) }
     }
+    suspend fun prepareBaseline(project: String, confirm: suspend (ProjectGitPreview) -> Boolean) {
+        try {
+            val state = status(project).getOrThrow()
+            if (state.enabled && ((state.kind == "folder" && state.eligible) || (state.managed && state.needsBaseline))) {
+                val preview = preview(project, "baseline").getOrThrow()
+                if (confirm(preview)) archive(project, preview).getOrThrow()
+            }
+        } catch (cancel: CancellationException) { throw cancel }
+        catch (error: Exception) { System.err.println("Git unavailable; continuing session: ${error.javaClass.simpleName}") }
+    }
     suspend fun status(project: String) = request { s, t -> api.status(s, t, project) }
     suspend fun initialize(project: String) = request { s, t -> ProjectGitStatus.parse(api.action(s, t, project, "initialize", JSONObject())) }
     suspend fun settings(project: String, enabled: Boolean) = request { s, t -> ProjectGitStatus.parse(api.action(s, t, project, "settings", JSONObject().put("enabled", enabled))) }

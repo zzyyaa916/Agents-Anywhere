@@ -1,80 +1,54 @@
-# 项目 Git 基础：第一项交验记录
+# Git 基础打回修复自测（待 Claude Code 验收、Muse 裁决）
 
-基准为用户指定的 `6753cfda91646bdd8c1792b492265f5f4fa69589`（`chore(release): 2.7.4`），功能分支为 `feat/project/git-foundation`，源码提交为 `04586bd1c45fe6a334e7bceb33c9cbb7aafbf22b`。远端 `chore/release-2.7.3` 后续提交不在本次基准内。
+分支 `feat/project/git-foundation`，在 `87fe6ed4` 后追加；上游基准为 `6753cfda91646bdd8c1792b492265f5f4fa69589`。日期 2026-12-01。未合并、未升版、未发版。
 
-交付范围为九项中的第一项。Claude Code 验收、Muse diff 裁决、后续功能及最终统一 MINOR 升版按用户指定顺序进行。
+## A：Git 永不拦会话
 
-## 实现与保守口径
+- `connector/connector/local/project_git.py:633`：环境总开关关闭直接返回，不访问项目路径、Git 或 KV；持久开关只读获取，关闭后不检查项目。开启时任何检查异常记录类型并降级普通模式。
+- `connector/connector/server/runtime_turn_rpc.py:33`：ensure 与 Git 工作区准备分别兜底，始终继续 Native create；不吞掉 Native 自身的参数、目标、规划或创建错误。
+- `connector/tests/test_project_git_consent_regression.py`：正常待确认目录、不存在、符号链接、父级 `.git` 不可读，分别 × 开关开/关，共 8 组，与保留的 6753 创建函数对照调用参数和创建成功；另验证两种关开关途径零检查/零写入。
 
-- Web、Desktop、Android、iOS 项目旁显示真实设备检测的「Git 仓库 / 普通文件夹」；检测失败显示不可用，不推测为普通文件夹。
-- 普通安全目录在创建项目或首次会话准备时默认初始化。已有仓库（含父仓库、已有 worktree）只读检测；不初始化、改写 ignore、自动提交或授予新权限。
-- 设备总开关同时控制默认初始化和 AA 存档；`AA_PROJECT_AUTO_GIT=0` 可由管理员强制关闭。工作设备需安装 Git；不自动安装系统软件。
-- 首次基线必须展示完整文件清单并确认。Web/Desktop 在发送前弹出清单；Android/iOS 从项目旁 Git 入口预览确认，设备端拒绝未确认的基线。新会话绑定独立基线；创建重试复用原基线；逐轮消息不提交；验收点由用户显式操作。相同成功存档 token 的网络重试返回原结果。
-- 预览只使用临时 index/objects；确认时重新比较 HEAD 和 tree。源文件变化、仓库身份变化、文件类型/大小超限时拒绝提交。继承的 `GIT_DIR` 等上下文不能把操作重定向到其他仓库。
-- 默认排除凭据、环境文件、密钥、依赖/构建缓存、数据库、媒体和归档。固定阈值为单文件 10 MiB、总文件 64 MiB、10000 个文件。符号链接不存档。保护目录不提供强制绕过入口。
-- 同步目录按常见路径组件和祖先同步标记识别，大型媒体目录使用有界内容抽样。未知第三方同步盘无法保证自动识别，可关闭设备总开关；本项未引入完整磁盘扫描或额外配置面板。
-- 创建取消保留收据、目录身份及敏感/共享路径校验，并核对生成内容指纹；新增或修改用户文件后拒绝清理。未变化的 `.git` 和 `.gitignore` 可一起回收；项目删除处理 Windows Git 只读文件。broker 权限只涉及 AA 新建元数据及已验证归属的候选工作区。
-- 本项无需数据库迁移：设备开关、管理凭据、预览与基线绑定沿用 Connector 本地 JSON KV。KV 丢失后按既有仓库只读处理，不猜测或强制接管。
+## B：排除必须真排除
 
-契约见 [project-git/1.0](../../contracts/project-git/1.0/README.md) 和 [项目目录](../../contracts/project-directory/1.0/README.md)。
+- `connector/connector/local/project_git.py:307`：默认模式按路径组件及大小写不敏感匹配，补全本次要求的凭据/SSH/容器/Kubernetes/Terraform/VPN 等类型，`prod.env` 由 `*.env` 覆盖。
+- `connector/connector/local/project_git.py:330`：临时裸仓库独立构树，仅 force-add 已筛选路径；最终树逐项检查排除路径及目录前缀、类型和大小。界面 files 从同一最终树生成，已删除文件单列 D，不把排除路径加入树。
+- `test_nested_negations_cannot_resurrect_sensitive_paths_and_list_matches_tree`：根目录及子目录反选 `.env`、`*.pem`、所有文件，仍排除全部新敏感类型；预览显示的非 D 文件集合与实际 HEAD 完全相同。
 
-## 自测环境与结果
+## C：先确认后落盘
 
-自测日期：2026-11-30。
+- `connector/connector/local/project_git.py:553`、`:558`：预览在临时目录构树，不初始化项目、不写 ignore、不写 KV 或锁文件；确认 token 后才创建项目元数据、管理凭据和基线提交。旧 initialize 接口不能绕过清单确认。
+- `connector/connector/local/project_git.py:241`、`:633`：普通安全目录及有待存档变化的 AA 仓库显示待确认标记；ensure 不提交、不绑定会话，未确认降级放行。干净的已确认基线可复用，绝无逐轮提交。
+- `web-next/src/components/project-git.tsx:24`（Desktop 镜像同逻辑）：发送前预览，跳过或错误继续；项目标签保留仓库种类并追加待确认标记。排除文案明确包括敏感文件。
+- `android/app/src/main/java/com/agentsanywhere/app/feature/sessions/SessionsController.kt:183`、`ui/screens/fork/ProjectGitControls.kt:59`、`feature/taskgroups/ProjectGitController.kt:24`：项目解析后、单 AI 创建前使用同一 status → preview → archive；跳过与失败均可继续。
+- iOS `Models/Chat/NewSessionModel.swift:411` 与 `Views/Chat/NewSessionView.swift`：同一契约及确认 sheet；已补 NewSessionTests 的确认/跳过用例，未在本机编译运行。
 
-ARM64 Linux；Python 3.12.16；官方 Node 22.23.2（与仓库 CI 一致）；JDK 17；Android API 36。Android 使用临时 SDK，官方 AAPT2 经 QEMU 执行；没有更改项目 Gradle 配置。PostgreSQL 18 临时实例只绑定本机，服务测试和插件测试使用独立、名称含 `test` 的数据库。
+顺手修：创建回滚的次生指纹错误保留原始错误；所有 Git 调用清除继承及显式传入的 `GIT_CONFIG_*`；Android 检测中显示「检测 Git…」。各项均有相应回归（Android 加载文案以编译与源码检查验证，真机交互待验）。
 
-| 检查 | 结果 |
+## 环境及结果
+
+ARM64 Linux，Python 3.12.16，Node 22.23.2，JDK 17 / Android API 36；官方 AAPT2 使用临时 QEMU 适配，无仓库构建配置更改。Server 使用本机一次性 PostgreSQL 测试库。
+
+| 检查 | 本轮结果与对照 |
 | --- | --- |
-| Connector 全量 `pytest -q` | 1797 通过、2 跳过；1 条既有 Pydantic 序列化 warning |
-| Server 项目 Git、任务组、项目目录、架构边界 | 40 通过 |
-| Web / Desktop Git 与多 AI 界面交互 | 各 34 通过 |
-| Web 类型检查、契约生成一致性 | 通过 |
-| Desktop renderer 类型检查、契约生成一致性 | 通过 |
-| Desktop 主进程 `test:main` | 167 通过、1 跳过 |
-| Android Kotlin/Java 编译、全部 Debug 单元测试 | 通过；200 通过、0 失败 |
-| Web 全量 | 569 通过、1 失败；失败项与基准一致（基准 565 通过、1 失败） |
-| Desktop renderer 全量 | 575 通过、1 失败；失败项与基准一致（基准 571 通过、1 失败） |
-| DSH `check` | 类型检查、构建及构建检查通过；247 测试通过、2 失败；两项均在基准复现 |
-| Ruff 全量与基准对照 | Connector 基准 124、Server 基准 509 条诊断；无新增诊断，新源码文件检查通过 |
-| iOS XCTest/Swift Testing、Xcode 构建 | 本环境没有 Xcode，待 Mac 验收；已补 API 交互测试 |
+| Connector 全量 | 1813 通过、2 跳过；前轮交付 1797 通过、2 跳过，本轮增加 16 项，保留 1 条既有 Pydantic warning |
+| A 的 8 组创建对照 | 与 6753 创建入口调用一致，全部可创建；运行真实工作区准备 adapter，Native 本身使用 fake，不代表远程 AI 真执行 |
+| Server 相关专项 | 40 通过（Git、任务组、目录、架构边界） |
+| Android 编译及全部单测 | 203 通过、0 失败；前轮 Git 交付 200 通过，6753 原有 198 项；新增确认/跳过/错误放行三例 |
+| Web / Desktop Git UI | 各 6 项通过；前轮各 4 项，覆盖清单、取消、错误放行、敏感文案等 |
+| Web 全量 | 571 通过、1 失败；6753 对照 565 通过、同一项失败 |
+| Desktop renderer 全量 | 577 通过、1 失败；6753 对照 571 通过、同一项失败 |
+| Web / Desktop renderer 类型检查、协议生成一致性 | 均通过 |
+| Connector Ruff | 基准与本轮均 124 条历史诊断，新增为零（按文件/规则/消息对照） |
+| iOS | 新增确认/跳过测试，未编译运行；须 Mac 验收 |
 
-新增测试覆盖只读检测、已有仓库与父仓库不初始化、继承 Git 环境隔离、总开关、同步/媒体保护、敏感与大文件排除、临时预览、不一致/错误 token 拒绝、成功重试幂等、每会话基线、收据写失败重试、仓库替换、中文/路径分隔符目录、候选独立工作区权限范围、取消保留用户数据、Windows 只读重试分支、所有权和 API 参数边界、旧任务组请求重试兼容。
+Web/Desktop 的基准全量结果来自同环境前轮 6753 独立检出，本轮重跑当前分支全量，失败名称及断言与基准一致。Server 结果使用 `aa_foundation_services_test` 临时库；未访问生产数据库。新增逻辑专项命令：`uv run pytest -q tests/test_project_git_consent_regression.py tests/test_project_git.py tests/test_worktrees.py tests/test_history_cleanup.py`。
 
-## 既有失败与验收待办
+## 未决与保守口径
 
-用同一依赖与运行环境、未修改的 `6753cfda` 独立检出作对照：
+- iOS/Xcode 编译、Swift 测试未验；真实 Windows 删除只读对象未验（仅单测模拟）。真实 Android/Web/Desktop 人工 UI、远程 AI Native 执行未验。
+- `6753cfda` 的 Web/Desktop 文件预览测试 `a new preview collapses on the first click and preserves its tree and resized width` 各有同一宽度断言失败；保留供验收裁决，没有跳过或修改无关代码。
+- 前轮 DSH 两个 `local-device-handoff` 用例在基准也失败；本次不改 DSH，不把前轮结果宣称为本轮已重验。
+- 未执行九项整包回归；本次只交验这两件修复，不作 bug 清零结论。
+- 临时预览会创建可清理的私有临时 Git 元数据；「零写入」指项目目录及持久 Connector 状态零写入。无法识别任意第三方同步盘，仍可关闭设备开关。
 
-- Web、Desktop renderer 各有同一项文件预览测试失败：`a new preview collapses on the first click and preserves its tree and resized width`，断言为键盘调整后宽度没有增大。两个客户端的未修改基准全量测试均复现了同一项，新增四项 Git 交互测试均通过。位置为 `web-next/test/file-preview-lifecycle.test.mjs:267`（断言 321）和 `desktop-workbench/renderer/test/file-preview-lifecycle.test.mjs:299`（断言 353），可用 `node --test test/file-preview-lifecycle.test.mjs` 复现。
-- DSH 的两项 `local-device-handoff`（首次登录和删除本地设备后交接）在基准独立执行也失败，断言均为 `Python startup must publish the plugin Connector ID`，位置为 `dsh-bridge-next/tests/integration/local-device-handoff.test.ts:108`；可单独运行该测试文件复现。依赖下载超时通过准备测试环境排除；并行运行多组前端检查时另出现过 ownership 测试超时，因此插件检查独立重跑。
-- 全量 Ruff 的历史诊断已按文件、规则及消息与基准逐项比较，新增诊断为零。
-
-以上失败保留为验收待办，没有删除、跳过测试或改写无关生产代码来使结果全绿。Claude/Muse 需明确这些基准失败的处理结论；目前不能作出「整包已全绿 / bug 清零」结论。
-
-Mac/iOS 编译、真实 Windows 文件系统删除、真机界面与远程 Runtime 会话尚需对应环境验证。第 4 项的 ARM worktree 属主交接实证留在审核闭环开工前执行；本项仅测试权限调用范围，不能替代该实证。
-
-源码交验后停手，不合入发布分支、不打版本标签、不发布安装包。最终四端构建、核心链路冒烟和统一 MINOR 升版留到全单过审及 Muse 裁决后。
-
-## 复验命令
-
-在对应子项目目录运行，使用 Node 22.23.2；Server/DSH 的 `AGENT_SERVER_TEST_DB_URL` 必须指向一次性测试库。
-
-```sh
-# connector/
-uv run pytest -q
-# server/
-uv run pytest -q tests/test_project_git.py tests/test_task_groups.py tests/test_project_directories.py tests/test_architecture_boundaries.py
-# web-next/
-corepack yarn test
-corepack yarn typecheck
-corepack yarn protocol:check
-# desktop-workbench/
-corepack yarn test:main
-corepack yarn renderer:typecheck
-corepack yarn workspace agents-anywhere-desktop-renderer test
-corepack yarn workspace agents-anywhere-desktop-renderer protocol:check
-# android/（配好 JDK 和 SDK；ARM 的 AAPT2 适配仅在临时工具目录）
-./gradlew :app:compileDebugKotlin :app:testDebugUnitTest --no-daemon
-# dsh-bridge-next/
-corepack yarn check
-```
+复验：connector 内 `uv run pytest -q`；server 内指定测试库运行 `tests/test_project_git.py tests/test_task_groups.py tests/test_project_directories.py tests/test_architecture_boundaries.py`；Web / Desktop renderer 各 `yarn test`、`yarn typecheck`、`yarn protocol:check`；Android 内 `./gradlew :app:compileDebugKotlin :app:testDebugUnitTest --no-daemon`。Ruff 需在 connector 子目录运行，与基准逐项对照。最终微调状态检测（列出全部未跟踪文件，避免仅有敏感文件的目录误显示待确认）后，上述 Connector 专项 103 项及两端 Git UI 各 6 项再次通过；全量结果为该微调前的一轮。

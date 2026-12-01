@@ -8,7 +8,7 @@ nonisolated struct V2ProjectGitStatus: Decodable {
     let eligible: Bool
     let needsBaseline: Bool
     let root: String
-    var label: String { kind == .repository ? "Git 仓库" : "普通文件夹" }
+    var label: String { (kind == .repository ? "Git 仓库" : "普通文件夹") + (needsBaseline ? " · 待确认基线" : "") }
 }
 nonisolated struct V2ProjectGitPreview: Decodable {
     struct File: Decodable { let path: String; let status: String; let bytes: Int64 }

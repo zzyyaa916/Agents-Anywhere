@@ -16,9 +16,16 @@ struct NewSessionView: View, Equatable {
     @State private var showsWorkspace = false
     @State private var showsFiles = false
     @Environment(AppState.self) private var appState
+    @State private var gitPreview: V2ProjectGitPreview?
+    @State private var gitDecision: CheckedContinuation<Bool, Never>?
     @State private var confirmsRetry = false
     @AppStorage(ProjectSidebarPreferences.sessionListKey) private var showsSessionList = false
     @ScaledMetric(relativeTo: .body) private var bodyLineHeight: CGFloat = 22
+
+    private func finishGit(_ accepted: Bool) {
+        let decision = gitDecision; gitDecision = nil; gitPreview = nil
+        decision?.resume(returning: accepted)
+    }
 
     private var controls: ChatControlMetrics { .init(bodyLineHeight: bodyLineHeight) }
 
@@ -65,13 +72,19 @@ struct NewSessionView: View, Equatable {
                     canSelectModel: model.prepared?.capabilities.allows("catalog.model") == true,
                     canSelectPermission: model.prepared?.capabilities.allows("catalog.permission") == true,
                     isBusy: model.isCreating, isLoadingSettings: model.isPreparing,
-                    onSend: { text in if let session = await model.create(text: text) { onCreated(session) } },
+                    onSend: { text in if let session = await model.create(text: text, confirmGit: { preview in
+                        await withCheckedContinuation { decision in gitPreview = preview; gitDecision = decision }
+                    }) { onCreated(session) } },
                     onApplySettings: { model.saveSelections(); return true },
                     onDraftChange: { model.scheduleDraftSave() })
                 }
                 .frame(maxWidth: ChatControlMetrics.maximumContentWidth).frame(maxWidth: .infinity)
             }
         }
+        .sheet(isPresented: Binding(get: { gitPreview != nil }, set: { if !$0 { finishGit(false) } })) {
+            if let gitPreview { ProjectGitBaselineSheet(preview: gitPreview, decide: finishGit) }
+        }
+        .onDisappear { finishGit(false) }
         .task { if let session = await model.resumeWorkflow() { onCreated(session) } }
         .task(id: model.workspace) { if model.prepared == nil { await model.prepareTarget() } }
         .modifier(ChatPageToolbar(title: "", onMenu: onMenu))
