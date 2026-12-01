@@ -317,6 +317,7 @@ def test_file_directory_transitions_restore_exactly(setup):
 
 @pytest.mark.anyio
 async def test_session_cleanup_removes_only_its_archive(setup):
+    call(setup, "begin_review", loopId="cleanup-loop")
     from connector.core.json_kv import JsonKeyValueStore
     from connector.server.history_cleanup import HistoryCleanup
 
@@ -401,6 +402,7 @@ def test_review_round_namespace_and_retry_do_not_duplicate_manual_point(setup):
         operationId="shared-operation-001",
         source="review",
         reviewRound=2,
+        loopId="test-loop",
     )
     assert manual["source"] == "manual" and manual["reviewRound"] is None
     assert (
@@ -416,6 +418,7 @@ def test_review_round_namespace_and_retry_do_not_duplicate_manual_point(setup):
             operationId="shared-operation-001",
             source="review",
             reviewRound=2,
+            loopId="test-loop",
         )
         == review
     )
@@ -427,6 +430,7 @@ def test_review_round_namespace_and_retry_do_not_duplicate_manual_point(setup):
             operationId="different-operation-001",
             source="review",
             reviewRound=2,
+            loopId="test-loop",
         )
 
 
@@ -454,4 +458,116 @@ def test_legacy_untrusted_round_is_manual_and_invalid_internal_source_is_rejecte
                 operationId="invalid-source-001",
                 source=source,
                 reviewRound=round,
+                loopId="test-loop",
             )
+
+
+def test_loop_scope_isolates_same_round_and_operation_and_accepts_round_eleven(setup):
+    a = call(
+        setup,
+        "create",
+        source="review",
+        loopId="loop-a",
+        reviewRound=1,
+        operationId="same-operation-001",
+    )
+    b = call(
+        setup,
+        "create",
+        source="review",
+        loopId="loop-b",
+        reviewRound=1,
+        operationId="same-operation-001",
+    )
+    assert a["id"] != b["id"] and a["loopId"] == "loop-a" and b["loopId"] == "loop-b"
+    c = call(
+        setup,
+        "create",
+        source="review",
+        loopId="loop-a",
+        reviewRound=11,
+        operationId="round-eleven-001",
+    )
+    assert c["reviewRound"] == 11
+
+
+def test_review_preflight_checks_capacity_and_keeps_points_unchanged(
+    setup, monkeypatch
+):
+    call(setup, "begin_review", loopId="loop-a")
+    params = {"loopId":"loop-a", "reviewRound":1, "operationId":"review-preflight-001"}
+    assert call(setup, "preflight", **params)["ready"]
+    assert call(setup, "list")["checkpoints"] == []
+    monkeypatch.setattr(cp, "MAX_POINTS", 0)
+    with pytest.raises(ValueError, match="50"):
+        call(setup, "preflight", **params)
+    monkeypatch.setattr(cp, "MAX_POINTS", 50)
+    monkeypatch.setattr(cp, "MAX_ARCHIVE", 1)
+    with pytest.raises(ValueError, match="256"):
+        call(setup, "preflight", **params)
+    assert call(setup, "list")["checkpoints"] == []
+
+
+def test_review_baseline_is_opening_tree_then_previous_round_tree(setup):
+    call(setup, "begin_review", loopId="loop-a")
+    params = {
+        "sessionId": "sess_original",
+        "root": str(setup),
+        "loopId": "loop-a",
+        "reviewRound": 1,
+    }
+    repo, original = cp.review_baseline(params)
+    (setup / "one.txt").write_bytes(b"round-one")
+    p = call(
+        setup,
+        "create",
+        source="review",
+        loopId="loop-a",
+        reviewRound=1,
+        operationId="round-one-001",
+    )
+    _, previous = cp.review_baseline({**params, "reviewRound": 2})
+    assert original != previous
+    assert cp.command(repo.parent, "show", original + ":one.txt") == b"original\x00\xff"
+    assert cp.command(repo.parent, "show", previous + ":one.txt") == b"round-one"
+    call(setup, "delete", checkpointId=p["id"])
+    with pytest.raises(ValueError, match="基线"):
+        call(
+            setup,
+            "preflight",
+            loopId="loop-a",
+            reviewRound=2,
+            operationId="round-two-001",
+        )
+
+
+@pytest.mark.anyio
+async def test_new_internal_entries_route_through_runtime_dispatch_and_idle_guard(
+    setup,
+):
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from connector.server.runtime_rpc import RuntimeRpcHandler
+
+    handler = object.__new__(RuntimeRpcHandler)
+    runtime = SimpleNamespace(
+        get_session_state=AsyncMock(return_value=SimpleNamespace(status="running"))
+    )
+    handler._resolve_agent_runtime = lambda params: runtime
+    params = {
+        "sessionId": "sess_original",
+        "root": str(setup),
+        "loopId": "routed-loop",
+        "reviewRound": 1,
+        "operationId": "routed-review-001",
+    }
+    assert handler.supports("checkpoint.begin_review") and handler.supports(
+        "checkpoint.preflight"
+    )
+    assert (await handler.dispatch("checkpoint.begin_review", params))["ready"]
+    runtime.get_session_state.assert_not_awaited()
+    with pytest.raises(ValueError, match="空闲"):
+        await handler.dispatch("checkpoint.preflight", params)
+    runtime.get_session_state.return_value = SimpleNamespace(status="idle")
+    assert (await handler.dispatch("checkpoint.preflight", params))["ready"]

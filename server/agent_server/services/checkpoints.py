@@ -16,7 +16,7 @@ from agent_server.core.task_groups import TaskGroupHandoff
 from agent_server.services.task_groups import TaskGroupService
 
 MAX_CONTEXT = 256 * 1024
-REVIEW_ROUND = TypeAdapter(Annotated[int, Field(strict=True, ge=1, le=10)])
+REVIEW_ROUND = TypeAdapter(Annotated[int, Field(strict=True, ge=1)])
 
 
 class Repository(Protocol):
@@ -145,10 +145,17 @@ class CheckpointService:
 
     async def create(self, session_id, payload: CheckpointCreate, *, user_id):
         return await self._create(
-            session_id, payload, user_id=user_id, source="manual", review_round=None
+            session_id,
+            payload,
+            user_id=user_id,
+            source="manual",
+            review_round=None,
+            loop_id=None,
         )
 
-    async def _create(self, session_id, payload, *, user_id, source, review_round):
+    async def _create(
+        self, session_id, payload, *, user_id, source, review_round, loop_id
+    ):
         session = await self.session(session_id, user_id, idle=True)
         context, position, attachments = await self.context(session_id)
         result = await self.request(
@@ -157,6 +164,7 @@ class CheckpointService:
             **payload.model_dump(),
             source=source,
             reviewRound=review_round,
+            loopId=loop_id,
             context=context,
             position=position,
             attachments=attachments,
@@ -170,8 +178,36 @@ class CheckpointService:
         )
         return result
 
+    @staticmethod
+    def loop_id(value):
+        import re
+
+        if not isinstance(value, str) or not re.fullmatch(
+            r"[A-Za-z0-9_-]{1,160}", value
+        ):
+            raise ValueError("invalid review loop identity")
+        return value
+
+    async def begin_review(self, session_id, loop_id, *, user_id):
+        session = await self.session(session_id, user_id)
+        return await self.request(session, "begin_review", loopId=self.loop_id(loop_id))
+
+    async def preflight_for_round(
+        self, session_id, operation_id, round, *, loop_id, user_id
+    ):
+        session = await self.session(session_id, user_id, idle=True)
+        await self.context(session_id)
+        operation = CheckpointOperation(operationId=operation_id)
+        return await self.request(
+            session,
+            "preflight",
+            operationId=operation.operationId,
+            loopId=self.loop_id(loop_id),
+            reviewRound=REVIEW_ROUND.validate_python(round),
+        )
+
     async def create_for_round(
-        self, session_id, operation_id, round, *, user_id, name=None
+        self, session_id, operation_id, round, *, loop_id, user_id, name=None
     ):
         return await self._create(
             session_id,
@@ -179,9 +215,11 @@ class CheckpointService:
             user_id=user_id,
             source="review",
             review_round=REVIEW_ROUND.validate_python(round),
+            loop_id=self.loop_id(loop_id),
         )
 
-    async def list_for_round(self, session_id, round=None, *, user_id):
+    async def list_for_round(self, session_id, round=None, *, loop_id, user_id):
+        loop_id = self.loop_id(loop_id)
         if round is not None:
             round = REVIEW_ROUND.validate_python(round)
         points = (await self.list(session_id, user_id=user_id))["checkpoints"]
@@ -190,23 +228,34 @@ class CheckpointService:
                 point
                 for point in points
                 if point.get("source") == "review"
+                and point.get("loopId") == loop_id
                 and (round is None or point.get("reviewRound") == round)
             ],
             key=lambda point: (point["reviewRound"], point["createdAt"], point["id"]),
         )
 
-    async def get_for_round(self, session_id, round, *, user_id):
+    async def get_for_round(self, session_id, round, *, loop_id, user_id):
         round = REVIEW_ROUND.validate_python(round)
-        points = await self.list_for_round(session_id, round, user_id=user_id)
+        points = await self.list_for_round(
+            session_id, round, loop_id=loop_id, user_id=user_id
+        )
         if len(points) != 1:
             raise ValueError("审核轮次检查点不存在或不唯一")
         return points[0]
 
-    async def restore_for_round(self, session_id, round, operation_id, *, user_id):
+    async def restore_for_round(
+        self, session_id, round, operation_id, *, loop_id, user_id
+    ):
         operation = CheckpointOperation(operationId=operation_id)
-        point = await self.get_for_round(session_id, round, user_id=user_id)
+        point = await self.get_for_round(
+            session_id, round, loop_id=loop_id, user_id=user_id
+        )
         return await self.restore(
-            session_id, point["id"], operation.operationId, user_id=user_id
+            session_id,
+            point["id"],
+            "review-restore-"
+            + hashlib.sha256(f"{loop_id}:{operation.operationId}".encode()).hexdigest(),
+            user_id=user_id,
         )
 
     async def rename(self, session_id, checkpoint_id, name, *, user_id):

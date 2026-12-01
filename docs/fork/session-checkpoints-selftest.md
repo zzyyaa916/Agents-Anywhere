@@ -2,13 +2,38 @@
 
 分支 `feat/sessions/checkpoints`，独立基于 `6753cfda91646bdd8c1792b492265f5f4fa69589`。没有合入其他功能分支，没有合并、升版或发布。Codex 实现及自测；等待 Claude Code 验收、Muse 裁决。本记录不是整包回归或 bug 清零声明。
 
+## d244ef5f 后增量复审：闭环作用域与付费前预检
+
+本分支只增补检查点能力，不实现审核引擎，不合并其他分支，不升版/发版。先改 contracts，再改 Server/Connector。
+
+- 内部 create_for_round/list_for_round/get_for_round/restore_for_round 增加必填 loop_id；唯一性与打点幂等按（会话、loopId、轮次）隔离。回退 operationId 也按 loopId 派生内部幂等键，同闭环保留原“不二次覆盖、提示一次”保护。round 仅要求严格正整数，11 及以上不再被验证器拒绝。
+- 公共手动创建继续强制 manual、reviewRound/loopId=null，客户端伪造三字段一律丢弃。旧清单缺少 loopId 补 None，不把旧未定归属 review 点归进任何新闭环。
+- 新增 begin_review，在现有私有 Git 归档以隐藏 ref 固定开启树，不新增可见时间线检查点；开启可在作者运行时只读捕获，真正每轮预检要求空闲。新增 preflight_for_round 检查上下文、目标基线、操作冲突、数量/容量、文件/路径等；只做校验，不创建可见点。实际 create 保留全部检查，不假定预检后文件永远不变。
+- Connector checkpoint_rpc.METHODS 注册新入口，RuntimeRpcHandler 的会话锁和原生 idle 校验覆盖 preflight。服务与组合测试经过真实 RPC 路由，运行时为桩，不仅直调文件函数。
+- 基线与点共用原有 64 MiB/10000 文件、每会话 256 MiB/50 点、上下文 256 KiB 限制；隐藏基线计入归档实际字节，会话删除一并回收。MAX_POINTS 是可通过删旧点释放的容量，不是终身轮次数。
+
+| 范围 | d244ef5f | 本轮 |
+| --- | --- | --- |
+| Connector 全套 | 1787 通过、2 跳过 | 1791 通过、2 跳过 |
+| 检查点 Connector 定向 | 20 通过 | 24 通过 |
+| 检查点 Server | 16 通过 | 18 通过；实际 RPC 路径强化后再次 18 通过 |
+| 检查点＋交接/清理/架构 | 对应既有范围 | 73 通过 |
+| 审核分支真服务组合 | 无 loopId 隔离 | 44 通过、0 跳过 |
+| DSH check | 247 通过、2 既有失败 | 类型/构建通过；串行复跑 247 通过、同 2 既有失败 |
+
+组合覆盖同会话两 loop 各两轮、跨 loop 同操作/同轮的不同检查点、查询/回退隔离、用户插话后第 11/12 轮、真实容量用尽在 AI 调用前拒绝、已提交/未提交 diff 及前轮增量；本分支回归保留 Git/普通目录分叉后普通 handoff、候选不串扰、原存档/回退/忽略文件保护。Connector 删除归档用例新增隐藏开启基线，证明会话清理仍整体回收。
+
+同命令对 d244ef5f 的 server 源码归档重新跑 ruff 为 509 项，本轮仍 509，新增 0；历史记录 490 不作为本轮对账基准。Connector 仍 124 项历史诊断，新增 0。无 schema/迁移、无依赖变化。客户端本轮未改、不重建；前轮 Web/桌面预览宽度 1 项、DSH 设备交接 2 项基准失败不掩盖。
+
+iOS、真实 Windows、真机、真实付费 AI 未验；配套审核分支未最终统一集成；不宣称 bug 清零。旧 review 清单无法证明 loop 归属时不猜测回填，新内部接口仅查询明确 loopId 的点。两分支 DSH 同时检查曾额外各出现 1 项 CLI 等待 ready 失败；后续各串行定向 2/2、全套 247/2，未改测试超时；瞬态失败原因未证实。等待 Claude Code 增量复审与 Muse 裁决。
+
 ## 实现与复核入口
 
 先定义 [契约](../../contracts/session-checkpoints/1.0/README.md)，再实现 Connector、Server 与四端入口。无数据库 schema 变化，无迁移，无新增依赖。
 
 - Connector `local/checkpoints.py`：每会话私有 Git objects/refs 和 JSON 清单，复用 `worktrees.snapshot` 临时索引；不会修改项目索引或 HEAD，普通文件夹不建立 `.git`。独立归档禁用文本/编码/过滤器转换，保留原始文件字节。Git 已跟踪但被 ignore 匹配的文件仍存档。
 - `server/checkpoint_rpc.py`、`runtime_rpc.py`：Server 和 Runtime 双重拒绝非 idle，文件动作与会话启动/发送/补充/命令/计划/目标操作共用会话锁；取消请求不会提前放开仍在运行的文件恢复线程。
-- Server `services/checkpoints.py`：冻结文本上下文、附件引用、时间线条目 ID/序号；检查点可命名、改名、删除。服务入口 `create_for_round` / `list_for_round` / `get_for_round` / `restore_for_round` 留给审核闭环，可信来源与 1–10 轮次仅由 Server 写入，本项不运行审核。
+- Server `services/checkpoints.py`：冻结文本上下文、附件引用、时间线条目 ID/序号；检查点可命名、改名、删除。服务入口 `create_for_round` / `list_for_round` / `get_for_round` / `restore_for_round` 留给审核闭环，可信来源、loopId 与正整数轮次仅由 Server 写入，本项不运行审核。
 - 回退先保存当前文件备份；校验目录身份、链接和忽略文件碰撞后，用私有索引恢复。失败尝试恢复备份，保留中断状态并拒绝盲目重放。成功后追加有时间、目标的系统标记；原对话不删除、不截断。
 - 提示使用既有会话消息通道发送 `[AA 系统提示]`，明确文件恢复、对话未回退，只要求知悉；会启动一轮 AI，消耗现有会话额度，不是原生 system role 注入。连接器领取一次投递；超时/异常返回 partial，重试不重复覆盖文件或再次付费投递。
 - 分叉使用既有 handoff continue/start 的会话领取和投递，冻结的检查点上下文不混入之后消息；文件复制到目标会话自己的 Git 归档。删除源点、源会话不影响目标及它的后续 handoff。

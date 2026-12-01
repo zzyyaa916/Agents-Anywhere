@@ -77,6 +77,7 @@ def load(path):
     )
     for point in state["points"].values():
         point.setdefault("source", "manual")
+        point.setdefault("loopId", None)
         if point["source"] == "manual":
             point["reviewRound"] = None
     return state
@@ -193,6 +194,7 @@ def public(point):
             "createdAt",
             "position",
             "reviewRound",
+            "loopId",
             "source",
             "bytes",
         )
@@ -206,7 +208,7 @@ def operation_key(params, kind):
     ):
         raise ValueError("invalid_checkpoint_operation")
     if kind == "point" and params.get("source") == "review":
-        operation = f"review:{params['reviewRound']}:{operation}"
+        operation = f"review:{params['loopId']}:{params['reviewRound']}:{operation}"
     return kind + "-" + hashlib.sha256(operation.encode()).hexdigest()[:40]
 
 
@@ -236,6 +238,41 @@ def restore_files(path, root, current, target):
             raise
 
 
+def review_scope(params):
+    loop = identifier(params.get("loopId"))
+    round = params.get("reviewRound")
+    if type(round) is not int or round < 1:
+        raise ValueError("invalid_checkpoint_source_or_round")
+    return loop
+
+
+def baseline(path, state, params):
+    loop = review_scope(params)
+    root = root_path(params["root"])
+    if params["reviewRound"] == 1:
+        value = state.get("reviewBaselines", {}).get(loop)
+    else:
+        values = [
+            p
+            for p in state["points"].values()
+            if p.get("source") == "review"
+            and p.get("loopId") == loop
+            and p.get("reviewRound") == params["reviewRound"] - 1
+        ]
+        value = values[0] if len(values) == 1 else None
+    if not value:
+        raise ValueError("审核 diff 基线不存在或不唯一")
+    bound(root, value)
+    command(path, "cat-file", "-e", value["commit"] + "^{tree}")
+    return path / "repo.git", value["commit"]
+
+
+def review_baseline(params):
+    path = directory(params["sessionId"])
+    with wt.locked(path):
+        return baseline(path, load(path), params)
+
+
 def dispatch(action, params):
     path = directory(params["sessionId"])
     with wt.locked(path):
@@ -248,12 +285,60 @@ def dispatch(action, params):
                 ),
                 "limits": LIMITS,
             }
+        if action == "begin_review":
+            loop = identifier(params.get("loopId"))
+            root = root_path(params["root"])
+            previous = state.setdefault("reviewBaselines", {}).get(loop)
+            if previous:
+                bound(root, previous)
+                return {"ready": True}
+            init(path)
+            commit, _, _ = snapshot(root, path)
+            ref = "refs/review-baselines/" + hashlib.sha256(loop.encode()).hexdigest()
+            command(path, "update-ref", ref, commit)
+            state["reviewBaselines"][loop] = {
+                "root": str(root),
+                "identity": identity(root),
+                "commit": commit,
+            }
+            try:
+                wt.save(path / "manifest.json", state)
+                capacity(path)
+            except (ValueError, OSError):
+                state["reviewBaselines"].pop(loop)
+                command(path, "update-ref", "-d", ref)
+                wt.save(path / "manifest.json", state)
+                prune(path)
+                raise
+            return {"ready": True}
+        if action == "preflight":
+            review_scope(params)
+            baseline(path, state, params)
+            key = operation_key({**params, "source": "review"}, "point")
+            if key in state["operations"]:
+                raise ValueError("此打点操作已删除，请使用新的操作标识")
+            if key not in state["points"] and len(state["points"]) >= MAX_POINTS:
+                raise ValueError("每会话最多 50 个检查点，请先删除旧检查点")
+            if any(
+                p.get("loopId") == params["loopId"]
+                and p.get("reviewRound") == params["reviewRound"]
+                and p["id"] != key
+                for p in state["points"].values()
+            ):
+                raise ValueError("此审核轮次已有检查点，请重试原操作或先显式删除")
+            root = root_path(params["root"])
+            init(path)
+            try:
+                snapshot(root, path)
+                capacity(path)
+            finally:
+                prune(path)
+            return {"ready": True}
         if action == "create":
             source = params.get("source", "manual")
             round = params.get("reviewRound") if source == "review" else None
-            if source not in {"manual", "review"} or (
-                source == "review" and (type(round) is not int or not 1 <= round <= 10)
-            ):
+            loop = review_scope(params) if source == "review" else None
+            if source not in {"manual", "review"}:
                 raise ValueError("invalid_checkpoint_source_or_round")
             key = operation_key(params, "point")
             if key in state["points"]:
@@ -261,7 +346,9 @@ def dispatch(action, params):
             if key in state["operations"]:
                 raise ValueError("此打点操作已删除，请使用新的操作标识")
             if source == "review" and any(
-                point["source"] == "review" and point["reviewRound"] == round
+                point["source"] == "review"
+                and point.get("loopId") == loop
+                and point["reviewRound"] == round
                 for point in state["points"].values()
             ):
                 raise ValueError("此审核轮次已有检查点，请重试原操作或先显式删除")
@@ -283,6 +370,7 @@ def dispatch(action, params):
                 "position": params.get("position"),
                 "source": source,
                 "reviewRound": round,
+                "loopId": loop,
                 "bytes": size,
                 "root": str(root),
                 "identity": identity(root),

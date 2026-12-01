@@ -15,7 +15,7 @@ class CheckpointCreate(BaseModel):
             return {
                 key: item
                 for key, item in value.items()
-                if key not in {"source", "reviewRound"}
+                if key not in {"source", "reviewRound", "loopId"}
             }
         return value
 

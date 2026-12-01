@@ -158,7 +158,7 @@ class RuntimeRpcHandler:
         if method in checkpoint_rpc.METHODS or method in {"session.create", "session.send_message", "session.steer", "session.command.execute", "session.planning.execute", "session.goal.execute"}:
             async with checkpoint_rpc.session_operation(params.get("sessionId", "")):
                 if method in checkpoint_rpc.METHODS:
-                    runtime = self._resolve_agent_runtime(params) if method in {"checkpoint.create", "checkpoint.restore", "checkpoint.fork", "checkpoint.delete"} else None
+                    runtime = self._resolve_agent_runtime(params) if method in {"checkpoint.create", "checkpoint.restore", "checkpoint.fork", "checkpoint.delete", "checkpoint.preflight"} else None
                     return await checkpoint_rpc.dispatch(runtime, method, params)
                 return await self._dispatch(method, params)
         return await self._dispatch(method, params)

@@ -10,6 +10,8 @@ METHODS = {
     "checkpoint." + action
     for action in [
         "create",
+        "begin_review",
+        "preflight",
         "list",
         "get",
         "rename",
@@ -33,7 +35,7 @@ async def session_operation(session_id):
 
 async def dispatch(runtime, method, params):
     action = method.removeprefix("checkpoint.")
-    if action in {"create", "restore", "fork", "delete"}:
+    if action in {"create", "restore", "fork", "delete", "preflight"}:
         state = await runtime.get_session_state(
             params["sessionId"], params.get("externalSessionId")
         )

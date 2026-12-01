@@ -4,7 +4,6 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
-from connector.local import checkpoints
 from test_task_groups import api as api  # noqa: PLC0414 - re-export pytest fixture
 from test_task_groups import create
 from test_task_groups import setup as task_setup_fixture
@@ -25,9 +24,17 @@ def setup(task_setup, monkeypatch, tmp_path):
 
     async def request(connector, method, params, **kwargs):
         if method.startswith("checkpoint."):
-            return await asyncio.to_thread(
-                checkpoints.dispatch, method.removeprefix("checkpoint."), params
+            from connector.server.runtime_rpc import RuntimeRpcHandler
+
+            session = await s.store.get_session(params["sessionId"])
+            handler = object.__new__(RuntimeRpcHandler)
+            handler._resolve_agent_runtime = lambda _: SimpleNamespace(
+                get_session_state=AsyncMock(
+                    return_value=SimpleNamespace(status=session.status)
+                )
             )
+            assert handler.supports(method)
+            return await handler.dispatch(method, params)
         return await original(connector, method, params, **kwargs)
 
     s.rpc.request = request
@@ -98,7 +105,9 @@ def test_busy_session_refuses_checkpoint(setup):
 def test_round_entry_rename_delete_and_ownership(setup):
     s = setup
     cp = asyncio.run(
-        s.checkpoints.create_for_round(s.sid, "review-round-001", 1, user_id=s.user_id)
+        s.checkpoints.create_for_round(
+            s.sid, "review-round-001", 1, loop_id="test-loop", user_id=s.user_id
+        )
     )
     assert cp["reviewRound"] == 1
     url = f"/api/v2/sessions/{s.sid}/checkpoints/{cp['id']}"
@@ -276,9 +285,17 @@ def ordinary_source(s, root):
     async def request(connector, method, params, **kwargs):
         s.rpc.calls.append(method)
         if method.startswith("checkpoint."):
-            return await asyncio.to_thread(
-                checkpoints.dispatch, method.removeprefix("checkpoint."), params
+            from connector.server.runtime_rpc import RuntimeRpcHandler
+
+            session = await s.store.get_session(params["sessionId"])
+            handler = object.__new__(RuntimeRpcHandler)
+            handler._resolve_agent_runtime = lambda _: SimpleNamespace(
+                get_session_state=AsyncMock(
+                    return_value=SimpleNamespace(status=session.status)
+                )
             )
+            assert handler.supports(method)
+            return await handler.dispatch(method, params)
         return await asyncio.to_thread(getattr(worktrees, method.split(".")[1]), params)
 
     s.rpc.request = request
@@ -348,7 +365,7 @@ def test_ordinary_session_checkpoint_fork_then_normal_handoff_is_usable(
 @pytest.mark.parametrize(
     "forged",
     [
-        {"reviewRound": 2},
+        {"reviewRound": 2, "loopId": "forged-loop"},
         {"source": "review", "reviewRound": 2},
         {"source": {"untrusted": "review"}, "reviewRound": "forged"},
     ],
@@ -365,7 +382,13 @@ def test_client_cannot_impersonate_review_source_or_round(setup, forged):
     )
     assert result.status_code == 200, result.text
     assert result.json()["source"] == "manual" and result.json()["reviewRound"] is None
-    assert asyncio.run(s.checkpoints.list_for_round(s.sid, user_id=s.user_id)) == []
+    assert result.json()["loopId"] is None
+    assert (
+        asyncio.run(
+            s.checkpoints.list_for_round(s.sid, loop_id="test-loop", user_id=s.user_id)
+        )
+        == []
+    )
 
 
 def test_review_round_create_query_and_middle_restore_are_internal_and_idempotent(
@@ -377,27 +400,46 @@ def test_review_round_create_query_and_middle_restore_are_internal_and_idempoten
         (s.workspace / "file.txt").write_text(f"round {round}")
         cp = asyncio.run(
             s.checkpoints.create_for_round(
-                s.sid, f"review-cycle-{round:03}", round, user_id=s.user_id
+                s.sid,
+                f"review-cycle-{round:03}",
+                round,
+                loop_id="test-loop",
+                user_id=s.user_id,
             )
         )
         assert cp["source"] == "review" and cp["reviewRound"] == round
         points.append(cp)
     (s.workspace / "file.txt").write_text("after review")
     retry = asyncio.run(
-        s.checkpoints.create_for_round(s.sid, "review-cycle-002", 2, user_id=s.user_id)
+        s.checkpoints.create_for_round(
+            s.sid, "review-cycle-002", 2, loop_id="test-loop", user_id=s.user_id
+        )
     )
     assert retry == points[1]
-    assert len(asyncio.run(s.checkpoints.list_for_round(s.sid, user_id=s.user_id))) == 3
     assert (
-        asyncio.run(s.checkpoints.get_for_round(s.sid, 2, user_id=s.user_id))
+        len(
+            asyncio.run(
+                s.checkpoints.list_for_round(
+                    s.sid, loop_id="test-loop", user_id=s.user_id
+                )
+            )
+        )
+        == 3
+    )
+    assert (
+        asyncio.run(
+            s.checkpoints.get_for_round(
+                s.sid, 2, loop_id="test-loop", user_id=s.user_id
+            )
+        )
         == points[1]
     )
-    assert asyncio.run(s.checkpoints.list_for_round(s.sid, 2, user_id=s.user_id)) == [
-        points[1]
-    ]
+    assert asyncio.run(
+        s.checkpoints.list_for_round(s.sid, 2, loop_id="test-loop", user_id=s.user_id)
+    ) == [points[1]]
     restored = asyncio.run(
         s.checkpoints.restore_for_round(
-            s.sid, 2, "review-restore-002", user_id=s.user_id
+            s.sid, 2, "review-restore-002", loop_id="test-loop", user_id=s.user_id
         )
     )
     assert (
@@ -407,17 +449,26 @@ def test_review_round_create_query_and_middle_restore_are_internal_and_idempoten
     (s.workspace / "file.txt").write_text("new work")
     asyncio.run(
         s.checkpoints.restore_for_round(
-            s.sid, 2, "review-restore-002", user_id=s.user_id
+            s.sid, 2, "review-restore-002", loop_id="test-loop", user_id=s.user_id
         )
     )
     assert (s.workspace / "file.txt").read_text() == "new work"
     s.runs.send_message.assert_awaited_once()
-    assert len(asyncio.run(s.checkpoints.list_for_round(s.sid, user_id=s.user_id))) == 3
+    assert (
+        len(
+            asyncio.run(
+                s.checkpoints.list_for_round(
+                    s.sid, loop_id="test-loop", user_id=s.user_id
+                )
+            )
+        )
+        == 3
+    )
     for suffix in ["create_for_round", "get_for_round", "restore_for_round"]:
         response = s.client.post(
             f"/api/v2/sessions/{s.sid}/checkpoints/{suffix}",
             headers=s.headers,
-            json={"reviewRound": 2},
+            json={"reviewRound": 2, "loopId": "forged-loop"},
         )
         assert response.status_code in {404, 405}
 
@@ -526,7 +577,7 @@ def test_round_restore_preserves_ignored_file_and_rejects_wrong_scope(setup):
     s = setup
     cp = asyncio.run(
         s.checkpoints.create_for_round(
-            s.sid, "review-protected-001", 1, user_id=s.user_id
+            s.sid, "review-protected-001", 1, loop_id="test-loop", user_id=s.user_id
         )
     )
     (s.workspace / ".gitignore").write_text("file.txt\n")
@@ -539,22 +590,113 @@ def test_round_restore_preserves_ignored_file_and_rejects_wrong_scope(setup):
     with pytest.raises(ValueError, match="忽略文件冲突"):
         asyncio.run(
             s.checkpoints.restore_for_round(
-                s.sid, 1, "review-protected-restore", user_id=s.user_id
+                s.sid,
+                1,
+                "review-protected-restore",
+                loop_id="test-loop",
+                user_id=s.user_id,
             )
         )
     assert (s.workspace / "file.txt").read_text() == "ignored user data"
     s.runs.send_message.assert_not_awaited()
     with pytest.raises(ValueError, match="不存在"):
-        asyncio.run(s.checkpoints.get_for_round(s.sid, 2, user_id=s.user_id))
+        asyncio.run(
+            s.checkpoints.get_for_round(
+                s.sid, 2, loop_id="test-loop", user_id=s.user_id
+            )
+        )
     with pytest.raises(KeyError):
-        asyncio.run(s.checkpoints.get_for_round(s.sid, 1, user_id="other"))
+        asyncio.run(
+            s.checkpoints.get_for_round(s.sid, 1, loop_id="test-loop", user_id="other")
+        )
     with pytest.raises(ValueError, match="已有检查点"):
         asyncio.run(
             s.checkpoints.create_for_round(
-                s.sid, "review-different-operation", 1, user_id=s.user_id
+                s.sid,
+                "review-different-operation",
+                1,
+                loop_id="test-loop",
+                user_id=s.user_id,
             )
         )
-    for invalid in [0, 11, True, "2"]:
+    for invalid in [0, True, "2"]:
         with pytest.raises(ValueError):
-            asyncio.run(s.checkpoints.get_for_round(s.sid, invalid, user_id=s.user_id))
-    assert asyncio.run(s.checkpoints.get_for_round(s.sid, 1, user_id=s.user_id)) == cp
+            asyncio.run(
+                s.checkpoints.get_for_round(
+                    s.sid, invalid, loop_id="test-loop", user_id=s.user_id
+                )
+            )
+    assert (
+        asyncio.run(
+            s.checkpoints.get_for_round(
+                s.sid, 1, loop_id="test-loop", user_id=s.user_id
+            )
+        )
+        == cp
+    )
+
+
+def test_internal_loop_scope_query_restore_and_preflight(setup):
+    s = setup
+    points = {}
+    for loop in ["loop-a", "loop-b"]:
+        asyncio.run(s.checkpoints.begin_review(s.sid, loop, user_id=s.user_id))
+        for n in [1, 2]:
+            (s.workspace / "file.txt").write_text(f"{loop}-{n}")
+            assert asyncio.run(
+                s.checkpoints.preflight_for_round(
+                    s.sid, f"same-review-op-{n:03}", n, loop_id=loop, user_id=s.user_id
+                )
+            )["ready"]
+            points[loop, n] = asyncio.run(
+                s.checkpoints.create_for_round(
+                    s.sid, f"same-review-op-{n:03}", n, loop_id=loop, user_id=s.user_id
+                )
+            )
+        found = asyncio.run(
+            s.checkpoints.list_for_round(s.sid, loop_id=loop, user_id=s.user_id)
+        )
+        assert len(found) == 2 and all(p["loopId"] == loop for p in found)
+    assert len({p["id"] for p in points.values()}) == 4
+    for loop in ["loop-a", "loop-b"]:
+        asyncio.run(
+            s.checkpoints.restore_for_round(
+                s.sid, 1, "same-restore-001", loop_id=loop, user_id=s.user_id
+            )
+        )
+        assert (s.workspace / "file.txt").read_text() == f"{loop}-1"
+    for name in ["begin_review", "preflight_for_round"]:
+        assert s.client.post(
+            f"/api/v2/sessions/{s.sid}/checkpoints/{name}", headers=s.headers, json={}
+        ).status_code in {404, 405}
+
+
+def test_opening_baseline_can_freeze_before_author_finishes_but_preflight_waits(setup):
+    from sqlalchemy import update
+
+    from agent_server.infra.db import schema as db
+
+    s = setup
+
+    async def status(value):
+        async with s.store._engine.begin() as conn:
+            await conn.execute(
+                update(db.sessions)
+                .where(db.sessions.c.id == s.sid)
+                .values(status=value)
+            )
+
+    asyncio.run(status("running"))
+    asyncio.run(s.checkpoints.begin_review(s.sid, "busy-loop", user_id=s.user_id))
+    with pytest.raises(ValueError, match="空闲"):
+        asyncio.run(
+            s.checkpoints.preflight_for_round(
+                s.sid, "busy-review-001", 1, loop_id="busy-loop", user_id=s.user_id
+            )
+        )
+    asyncio.run(status("idle"))
+    assert asyncio.run(
+        s.checkpoints.preflight_for_round(
+            s.sid, "busy-review-001", 1, loop_id="busy-loop", user_id=s.user_id
+        )
+    )["ready"]
