@@ -31,10 +31,11 @@ class TestCommand(Strict):
 
 class Enable(Strict):
     operationId: str = Field(pattern=r"^[A-Za-z0-9-]{8,80}$")
+    authorization: Literal["button"] | None = None
     reviewer: CandidateTarget | None = None
     maxRounds: int = Field(default=3, ge=1, le=10)
     maxExchanges: int = Field(default=10, ge=1, le=10)
-    tests: list[TestCommand] = Field(min_length=1, max_length=20)
+    tests: list[TestCommand] = Field(max_length=20)
 
 
 class Feedback(Strict):
@@ -46,8 +47,9 @@ class Feedback(Strict):
 
 class Control(Strict):
     operationId: str = Field(pattern=r"^[A-Za-z0-9-]{8,80}$")
-    action: Literal["stop", "resume", "upgrade", "decide"]
+    action: Literal["stop", "resume", "upgrade", "decide", "replace", "confirm_tests"]
     reviewer: CandidateTarget | None = None
+    tests: list[TestCommand] = Field(default_factory=list, max_length=20)
     decision: str = Field(default="", max_length=8000)
 
 
@@ -131,3 +133,11 @@ def extract(text, tag, model):
     if len(blocks) != 1:
         raise ValueError(f"exactly one {tag} JSON block is required")
     return model.model_validate(json.loads(blocks[0]))
+
+
+def review_instruction(text):
+    for pattern, mode in ((r"(?:转发给|转给)", "forward_review"), ("给", "review")):
+        match = re.search(pattern + r"\s*([^，。；：:！？\n]{1,80}?)\s*审核", text)
+        if match:
+            return mode, match.group(1).strip()
+    return None

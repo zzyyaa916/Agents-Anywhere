@@ -34,3 +34,11 @@ test('only DSH offers a stronger other family and never sends modelRank',async t
  assert.equal('modelRank' in body,false)
  assert.deepEqual(body.reviewer.selections,{})
 })
+
+test('quota interruption requires an explicit replacement or pause',async t=>{
+ const host=await render(t,{state:'decision_required',stage:'reviewer',enabled:false,round:3,segmentRounds:1,exchanges:4,history:[],reviewer:{runtime:'dsh'},interruption:{role:'reviewer',kind:'quota'},question:'换哪个 AI 继续审？'})
+ assert.match(host.textContent,/换哪个 AI/)
+ assert.ok(!host.textContent.includes('明确继续本次审核'))
+ await click(host,'暂停本轮')
+ assert.equal(calls[0][3].action,'stop')
+})

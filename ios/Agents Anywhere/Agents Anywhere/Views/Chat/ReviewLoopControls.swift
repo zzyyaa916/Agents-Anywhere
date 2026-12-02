@@ -24,21 +24,28 @@ struct ReviewLoopControls: View {
   DisclosureGroup("自动审核 · \(loop?["outcome"]?.stringValue == "pass" ? "PASS（未合并）" : data["states"]?[loop?["state"]?.stringValue ?? ""]?.stringValue ?? "未开启")") {
    VStack(alignment:.leading) {
     Text("跨 AI 审核会实际测试并产生用量；PASS 永不自动合并。")
-    Picker("审核方",selection:$selected){Text("自动选择其他 AI").tag("");ForEach(array(data["reviewers"]),id:\.self){item in Text(item["label"]?.stringValue ?? "").tag(item["runtimeId"]?.stringValue ?? "")}}
-    if loop == nil || loop?["outcome"]?.stringValue == "pass" {
+    Picker("审核方",selection:$selected){Text("请选择审核 AI").tag("");ForEach(array(data["reviewers"]),id:\.self){item in Text(item["label"]?.stringValue ?? "").tag(item["runtimeId"]?.stringValue ?? "")}}
+    if loop == nil || loop?["outcome"]?.stringValue == "pass" || loop?["pauseReason"]?.stringValue == "interruption_cancelled" {
      TextField("受影响测试命令（输出用临时目录）",text:$command)
      Stepper("测试超时 \(timeout) 秒",value:$timeout,in:1...600)
      Stepper("审核轮数 \(rounds)",value:$rounds,in:1...10)
      Stepper("连续自动往返上限 \(exchanges)",value:$exchanges,in:1...10)
      Button("开启自动审核"){run("enable") { op in
-      var body: [String:JSONValue] = ["operationId":.string(op),"maxRounds":.number(Double(rounds)),"maxExchanges":.number(Double(exchanges)),"tests":.array([.object(["command":.string(command),"timeoutSeconds":.number(Double(timeout))])])]
+      var body: [String:JSONValue] = ["operationId":.string(op),"authorization":.string("button"),"maxRounds":.number(Double(rounds)),"maxExchanges":.number(Double(exchanges)),"tests":.array([.object(["command":.string(command),"timeoutSeconds":.number(Double(timeout))])])]
       if let item=array(data["reviewers"]).first(where:{$0["runtimeId"]?.stringValue == selected}) { body["reviewer"]=target(item) }
       return try await model.review(action:"enable",body:body)
-     }}.disabled(busy || command.isEmpty)
+     }}.disabled(busy || command.isEmpty || selected.isEmpty)
     } else if let loop {
      Text("连续完整轮数 \(loop["segmentRounds"]?.displayString ?? "0") · 连续往返 \(loop["exchanges"]?.displayString ?? "") · 本周期轮次序号 \(loop["round"]?.displayString ?? "")")
      Text(loop["error"]?.stringValue ?? "")
-     if loop["enabled"] == .bool(true) {Button("停止自动审核"){control("stop")}.disabled(busy)}
+     if loop["interruption"]?["role"]?.stringValue != nil {
+      Text(loop["question"]?.stringValue ?? "")
+      Button("从当前轮换人继续"){control("replace")}.disabled(busy || selected.isEmpty)
+      Button("暂停本轮"){control("stop")}.disabled(busy)
+     } else if loop["stage"]?.stringValue == "awaiting_tests" {
+      TextField("本轮测试命令",text:$command)
+      Button("确认测试并开始"){control("confirm_tests")}.disabled(busy || command.isEmpty)
+     } else if loop["enabled"] == .bool(true) {Button("停止自动审核"){control("stop")}.disabled(busy)}
      else if loop["outcome"]?.stringValue != "pass" {
       Text(loop["question"]?.stringValue ?? "")
       TextField("争议裁决",text:$decision)
@@ -67,6 +74,8 @@ struct ReviewLoopControls: View {
  private func control(_ action:String){run(action){op in
   var body:[String:JSONValue] = ["operationId":.string(op),"action":.string(action)]
   if action == "decide" {body["decision"] = .string(decision)}
+  if action == "replace", let item=array(data["reviewers"]).first(where:{$0["runtimeId"]?.stringValue == selected}) {body["reviewer"]=target(item)}
+  if action == "confirm_tests" {body["tests"] = .array([.object(["command":.string(command),"timeoutSeconds":.number(Double(timeout))])])}
   if action == "upgrade" {let choices=array(data["reviewers"]).filter{$0["runtime"]?.stringValue != "dsh"};if let item=choices.first(where:{$0["runtimeId"]?.stringValue == selected}) ?? choices.first {body["reviewer"]=target(item)}}
   return try await model.review(action:"control",body:body)
  }}

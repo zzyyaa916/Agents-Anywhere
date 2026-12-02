@@ -114,6 +114,68 @@ class ReviewLoopRepositoryMixin:
                 ).all()
             ]
 
+    async def interrupt_review_participant(self, session, kind):
+        # One row lock arbitrates an incoming interruption and the worker's next paid exchange.
+        from sqlalchemy import cast
+        from sqlalchemy.dialects.postgresql import JSONB
+
+        payload = cast(review_loops.c.payload, JSONB)
+        query = (
+            select(review_loops)
+            .where(
+                (review_loops.c.session_id == session.id)
+                | (payload["current"]["reviewerSessionId"].astext == session.id)
+                | (payload["current"]["repairSessionId"].astext == session.id)
+            )
+            .with_for_update()
+        )
+        async with self._engine.begin() as conn:
+            for row in (await conn.execute(query)).mappings():
+                state = json.loads(row["payload"])
+                current = state["current"]
+                role = state["stage"]
+                participant = (
+                    current.get("reviewerSessionId")
+                    if role == "reviewer"
+                    else current.get("repairSessionId", state["authorSessionId"])
+                    if role == "author"
+                    else None
+                )
+                if participant != session.id or state.get("supersededBy"):
+                    continue
+                if state.get("interruption"):
+                    return True
+                if not state["enabled"] or not state.get("authorization"):
+                    continue
+                interruption = {
+                    "role": role,
+                    "kind": kind,
+                    "sessionId": session.id,
+                    "round": state["round"],
+                    "key": current.get("clientMessageId"),
+                }
+                question = (
+                    "审核方中断，换哪个 AI 继续审，或暂停审核？"
+                    if role == "reviewer"
+                    else "修复方中断，换哪个 AI 继续修复，或停下来？"
+                )
+                state.update(
+                    interruption=interruption,
+                    enabled=False,
+                    state="decision_required",
+                    pauseReason=kind,
+                    question=question,
+                )
+                await conn.execute(
+                    update(review_loops)
+                    .where(review_loops.c.id == row["id"])
+                    .values(
+                        payload=json.dumps(state), revision=review_loops.c.revision + 1
+                    )
+                )
+                return True
+        return False
+
     async def claim_review_loop(self, identifier, *, user_id):
         now = time.time()
         async with self._engine.begin() as conn:
@@ -142,7 +204,25 @@ class ReviewLoopRepositoryMixin:
                     )
                 )
             ).scalar_one()
-            if json.loads(current).get("supersededBy"):
+            stored = json.loads(current)
+            if (
+                stored.get("interruption")
+                and not state.get("interruption")
+                and state.get("handledInterruption") != stored["interruption"]
+            ):
+                state.update(
+                    {
+                        key: stored[key]
+                        for key in (
+                            "interruption",
+                            "enabled",
+                            "state",
+                            "pauseReason",
+                            "question",
+                        )
+                    }
+                )
+            if stored.get("supersededBy"):
                 raise ValueError("review loop superseded by a new enable cycle")
             await conn.execute(
                 update(sessions)
@@ -253,14 +333,22 @@ class ReviewLoopRepositoryMixin:
         async with self._engine.begin() as conn:
             epoch = (
                 await conn.execute(
-                    select(review_loops.c.user_epoch)
+                    select(review_loops.c.user_epoch, review_loops.c.payload)
                     .where(
                         review_loops.c.id == state["id"],
                         review_loops.c.user_id == state["userId"],
                     )
                     .with_for_update()
                 )
-            ).scalar_one()
+            ).one()
+            epoch, stored = epoch
+            persisted = json.loads(stored)
+            if (
+                persisted.get("interruption")
+                or not persisted.get("authorization")
+                or not persisted["enabled"]
+            ):
+                raise ValueError("审核已暂停")
             if state.get("observedEpoch", 0) != epoch:
                 state["exchanges"] = 0
                 state["segmentRounds"] = 0

@@ -215,3 +215,17 @@ def test_opening_source_validation_refuses_runtime_account_before_snapshot(
         review.dispatch("check_source", params)
     assert (root / ".git/index").read_bytes() == before
     assert not review.directory(params).exists()
+
+
+def test_paused_snapshot_survives_reader_replacement_and_rejects_stale_repair(setup):
+    source, params = setup
+    first = review.dispatch("prepare", params)
+    frozen = review.dispatch("freeze", params)
+    review.dispatch("cleanup", params)
+    replacement = review.dispatch("prepare", {**params, "reviewer":"dsh", "resumeSnapshot": frozen["snapshot"]})
+    assert replacement["snapshot"] == first["snapshot"]
+    (source / "file.txt").write_text("user edit\n")
+    with pytest.raises(ValueError, match="原目录"):
+        review.dispatch("apply_repair", {**params, "patch": "--- a/file.txt\n+++ b/file.txt\n@@ -1 +1 @@\n-changed\n+fixed\n"})
+    assert (source / "file.txt").read_text() == "user edit\n"
+    review.dispatch("release_snapshot", params)

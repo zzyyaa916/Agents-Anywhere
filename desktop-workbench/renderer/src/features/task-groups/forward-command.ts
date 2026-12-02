@@ -1,6 +1,7 @@
 const defaultInstructions = "请审核当前任务结果，指出问题及后续建议。"
 
 export function parseForwardCommand(text: string, names: string[] = ["Claude Code", "Codex", "Claude", "DSH"]) {
+  if (/(?:转发给|转给|给)\s*[^，。；：:！？\n]{1,80}?审核/.test(text)) return null
   const prefix = /^转发给\s*/.exec(text.trim())
   if (!prefix) return null
   const rest = text.trim().slice(prefix[0].length)

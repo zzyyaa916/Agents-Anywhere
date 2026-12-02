@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from fastapi import Request
+
 import asyncio
 import os
 import time
@@ -1419,6 +1421,7 @@ def _unknown_command_result(command: str) -> SessionCommandResponse:
 @router.post("/{session_id}/runtime/messages", response_model=RpcResponsePayload)
 async def send_message(
     session_id: str,
+    request: Request,
     payload: MessageCreateRequest,
     user_id: str = Depends(current_user_id),
     run_service: SessionRunService = Depends(get_session_run_service),
@@ -1430,6 +1433,11 @@ async def send_message(
     ),
 ) -> RpcResponsePayload:
     try:
+        from agent_server.core.review_loop import review_instruction
+        if review_instruction(payload.content):
+            from agent_server.api.review_loop import invoke, service
+            loop = await invoke(service(request).user_message(session_id, payload, user_id=user_id))
+            return RpcResponsePayload(ok=True, result={"reviewLoopId": loop["id"]}, serverTime=utc_now())
         result = await run_service.send_message(session_id, payload, user_id=user_id)
         await _publish_session_protocol_update(
             db,
@@ -1488,6 +1496,7 @@ async def interrupt_session(
 @router.post("/{session_id}/runtime/steer", response_model=RpcResponsePayload)
 async def steer_session(
     session_id: str,
+    request: Request,
     payload: SessionSteerRequest,
     user_id: str = Depends(current_user_id),
     run_service: SessionRunService = Depends(get_session_run_service),
@@ -1499,6 +1508,11 @@ async def steer_session(
     ),
 ) -> RpcResponsePayload:
     try:
+        from agent_server.core.review_loop import review_instruction
+        if review_instruction(payload.content):
+            from agent_server.api.review_loop import invoke, service
+            loop = await invoke(service(request).user_message(session_id, payload, user_id=user_id))
+            return RpcResponsePayload(ok=True, result={"reviewLoopId": loop["id"]}, serverTime=utc_now())
         result = await run_service.steer_session(
             session_id,
             payload,
