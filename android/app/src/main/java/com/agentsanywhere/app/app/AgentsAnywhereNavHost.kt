@@ -107,6 +107,7 @@ internal fun AgentsAnywhereNavHost(
     navigate: (AppDestination) -> Unit,
     onRefreshSessions: () -> Unit,
     onLoadMoreSessions: (Boolean) -> Unit,
+    onBoardSession: (String) -> Unit,
     onOpenSession: (AgentSession) -> Unit,
     onOpenDevice: (AgentDevice) -> Unit,
     onHomeTabSelected: (HomeTab) -> Unit,
@@ -316,6 +317,7 @@ internal fun AgentsAnywhereNavHost(
                     mobileLoginQr = pendingMobileLoginQr,
                 )
                 AppDestination.Sessions -> HomeScreen(
+                    onBoardSession = onBoardSession,
                     onOpenJoint = { jointOpen = true },
                     forkController = forkController,
                     navigate = navigate,

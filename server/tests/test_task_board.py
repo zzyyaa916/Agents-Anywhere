@@ -1,0 +1,149 @@
+from types import SimpleNamespace as Row
+from typing import get_args
+
+from agent_server.core.models import SessionStatus
+from agent_server.services.task_board import REVIEW, task_board
+
+
+def session(id, status="idle", project="p", runtime="r"):
+    return Row(
+        id=id,
+        status=status,
+        archived=False,
+        title=id,
+        projectId=project,
+        runtime=runtime,
+        runtimeId=runtime,
+        lastActivityAt="2026-12-01",
+    )
+
+
+def group(phase):
+    return dict(
+        id=phase,
+        phase=phase,
+        createdAt="2026-11-01",
+        candidates=[{"sessionId": "idle"}],
+        projectId="p",
+        request={"content": phase, "candidates": [{"runtimeId": "r"}]},
+    )
+
+
+def columns(rows, groups=(), **filters):
+    board = task_board(rows, groups, [], **filters)
+    return {col["state"]: col for col in board["columns"]}
+
+
+def test_all_states_and_inventory_counts():
+    inventory = [session(status, status) for status in get_args(SessionStatus)]
+    archived = session("archived")
+    archived.archived = True
+    groups = [group("ready"), group("preparing")]
+    result = columns([*inventory, archived], groups)
+    for row in inventory:
+        assert [card["id"] for card in result[row.status]["cards"]] == [row.id]
+    assert sum(col["sessions"] for col in result.values()) == len(inventory)
+    for row in groups:
+        assert result[row["phase"]]["cards"][0]["sessionId"] == "idle"
+    assert sum(col["groups"] for col in result.values()) == len(groups)
+
+
+def test_review_transitions_and_empty_columns():
+    row = session("author")
+    task = group("ready")
+    for state in REVIEW:
+        row.reviewState = task["reviewState"] = state
+        result = columns([row], [task])
+        assert result[state]["sessions"] == result[state]["groups"] == 1
+        assert all(col["cards"] == [] for key, col in result.items() if key != state)
+
+
+def test_filters_apply_before_counting():
+    rows = [
+        session("a"),
+        session("b", runtime="other"),
+        session("c", project="elsewhere"),
+    ]
+    for filters, count in [
+        ({}, 3),
+        ({"project_id": "p"}, 2),
+        ({"runtime_id": "r"}, 2),
+        ({"project_id": "p", "runtime_id": "r"}, 1),
+    ]:
+        col = columns(rows, **filters)["idle"]
+        assert col["sessions"] == len(col["cards"]) == count
+
+
+def test_group_merge_states():
+    for state in ("merging", "merged", "conflict", "blocked"):
+        task = group("merging" if state == "merging" else "ready")
+        if state != "merging":
+            task["merge"] = {"status": state}
+        assert columns([], [task])[state]["groups"] == 1
+
+
+def test_http_counts_match_list_and_respect_archiving_and_runtime_projection():
+    from unittest.mock import AsyncMock
+
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from agent_server.api import sessions, task_groups
+    from agent_server.core.models import SessionView
+    from agent_server.deps import (
+        current_user_id,
+        get_store,
+        get_rpc,
+        get_timeline_write_buffer,
+        get_session_runtime_state_cache,
+    )
+
+    app = FastAPI()
+    app.include_router(sessions.router)
+    app.include_router(task_groups.router)
+    records = [
+        SessionView(
+            id=str(i),
+            connectorId="c",
+            projectId="p",
+            connectorStatus="online",
+            runtime="codex",
+            takeover=True,
+            updatedSeq=1,
+            archived=(i == 2),
+            status="idle",
+        )
+        for i in range(3)
+    ]
+    store = Row(
+        list_owned_session_ids=AsyncMock(return_value=[]),
+        list_session_inventory=AsyncMock(return_value=records),
+        board_task_groups=AsyncMock(return_value=[]),
+        list_projects=AsyncMock(return_value=[]),
+    )
+    app.dependency_overrides.update(
+        {
+            current_user_id: lambda: "user",
+            get_store: lambda: store,
+            task_groups.service: lambda: Row(store=store),
+            get_rpc: lambda: Row(online_statuses=AsyncMock(return_value={"c": True})),
+            get_timeline_write_buffer: lambda: Row(
+                dirty_session_ids=AsyncMock(return_value=[])
+            ),
+            get_session_runtime_state_cache: lambda: Row(
+                get_many=AsyncMock(
+                    return_value={"1": Row(externalSessionId=None, status="running")}
+                )
+            ),
+        }
+    )
+    with TestClient(app) as client:
+        inventory = client.get("/sessions/list").json()["sessions"]
+        columns = client.get("/task-groups/board").json()["columns"]
+        for col in columns:
+            expected = {
+                row["id"]
+                for row in inventory
+                if not row["archived"] and row["status"] == col["state"]
+            }
+            assert {card["id"] for card in col["cards"]} == expected
+            assert col["sessions"] == len(expected)

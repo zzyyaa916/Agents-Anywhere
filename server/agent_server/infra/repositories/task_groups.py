@@ -114,6 +114,12 @@ class TaskGroupRepositoryMixin:
             raise KeyError(identifier)
         return decode(row)
 
+    async def board_task_groups(self, *, user_id: str) -> list[dict]:
+        async with read_connection(self._engine) as conn:
+            rows = await conn.execute(select(task_groups).where(task_groups.c.user_id == user_id)
+                                      .order_by(task_groups.c.created_at.desc()))
+            return [decode(row) for row in rows.mappings()]
+
     async def list_task_groups(self, project_id: str, *, user_id: str) -> list[dict]:
         async with read_connection(self._engine) as conn:
             rows = (
@@ -164,6 +170,7 @@ class TaskGroupRepositoryMixin:
             if expected is not None and target["phase"] != expected:
                 return False
             target.update(patch)
+            state["lastActivityAt"] = utc_now()
             await conn.execute(
                 update(task_groups)
                 .where(task_groups.c.id == identifier)

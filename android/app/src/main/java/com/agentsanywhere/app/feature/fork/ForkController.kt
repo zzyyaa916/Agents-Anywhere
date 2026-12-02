@@ -17,6 +17,7 @@ class ForkController(private val api: ForkApi, private val auth: AuthSessionRead
             action(server, token)
         }
     }
+    suspend fun board(project: String?, runtime: String?) = request { s, t -> api.board(s, t, project, runtime) }
     val taskGroups = com.agentsanywhere.app.feature.taskgroups.TaskGroupsController(api.taskGroups, auth)
     suspend fun usage(refresh: Boolean = false) = request { s, t -> UsageCache.parse(api.usage(s, t, refresh)) }
     suspend fun deletionCount(id: String) = request { s, t -> api.deletionCount(s, t, id) }

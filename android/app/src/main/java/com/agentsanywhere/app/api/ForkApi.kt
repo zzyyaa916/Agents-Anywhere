@@ -3,6 +3,10 @@ package com.agentsanywhere.app.api
 import org.json.JSONObject
 
 class ForkApi(private val client: ApiClient) {
+    fun board(server: String, token: String, project: String?, runtime: String?): JSONObject {
+        val query = listOfNotNull(project?.let { "projectId="+it.urlEncode() }, runtime?.let { "runtimeId="+it.urlEncode() }).joinToString("&")
+        return client.getJson(server, "/task-groups/board?$query", token)
+    }
     val taskGroups = TaskGroupsApi(client)
     fun usage(server: String, token: String, refresh: Boolean): JSONObject =
         if (refresh) client.postJson(server, "/account-usage/refresh", JSONObject(), token, readTimeoutSeconds = 90)

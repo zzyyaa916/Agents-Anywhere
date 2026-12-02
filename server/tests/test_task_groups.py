@@ -416,3 +416,19 @@ def test_single_session_fanout_keeps_project_and_delivers_history_and_extra_atta
         assert 'Original task' in s.runs.calls[-1].content
     assert len(set(created_ids)) == 2 and len(s.runs.calls) == 2
     assert len(s.client.get('/projects', headers=s.headers).json()['projects']) == count
+
+
+def test_board_and_session_inventory_agree_after_candidate_start(setup):
+    s = setup
+    row = create(s)
+    asyncio.run(s.svc.start(row["id"], 0, user_id=s.user_id))
+    inventory = s.client.get("/sessions/list", headers=s.headers).json()["sessions"]
+    response = s.client.get("/api/v2/task-groups/board", headers=s.headers)
+    assert response.status_code == 200, response.text
+    columns = response.json()["columns"]
+    for column in columns:
+        expected = {session["id"] for session in inventory if not session["archived"] and session["status"] == column["state"]}
+        assert column["sessions"] == len(expected)
+        assert expected == {card["id"] for card in column["cards"] if card["kind"] == "sessions"}
+    group_card = next(card for column in columns for card in column["cards"] if card["kind"] == "groups")
+    assert group_card["sessionId"] in {session["id"] for session in inventory}
