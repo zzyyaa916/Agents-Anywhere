@@ -2,6 +2,8 @@
 
 分支 `feat/review/inline-comments`，直接基于 `6753cfda91646bdd8c1792b492265f5f4fa69589`。未合并任何功能分支，未升应用版本、未发版；施工自测不是 Claude Code 验收或 Muse 裁决。
 
+源码提交 `c3beaecc`；后续文档跟进提交仅补充提交链接，见本分支 git log。
+
 ## 实现与边界
 
 - 契约先写入 `contracts/inline-comments/1.0/`，共享 Unicode old/new 行 fixture；三端渲染 Connector 的 rows/anchor，不自行解析 patch 或计算指纹。

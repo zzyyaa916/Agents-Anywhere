@@ -6,15 +6,15 @@
 
 ### 升级须知
 
-- 行内评论须先集成审核闭环回送功能并升级数据库，单独安装时显示发送不可用；并行迁移编号需在统一集成时重排。（[feat/review/inline-comments](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/review/inline-comments)）
+- 行内评论须先集成审核闭环回送功能并升级数据库，单独安装时显示发送不可用；并行迁移编号需在统一集成时重排。（[c3beaecc](https://github.com/zzyyaa916/Agents-Anywhere/commit/c3beaecc)）
 
 ### Web 与 Desktop 界面
 
-- 普通会话和任务组候选可以在 diff 的增删行上写评论，单条或攒批发回原 AI 会话；评论保留原行、显示过期和回应状态，可从时间线追溯。（[feat/review/inline-comments](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/review/inline-comments)）
+- 普通会话和任务组候选可以在 diff 的增删行上写评论，单条或攒批发回原 AI 会话；评论保留原行、显示过期和回应状态，可从时间线追溯。（[c3beaecc](https://github.com/zzyyaa916/Agents-Anywhere/commit/c3beaecc)）
 
 ### Android
 
-- 会话新增「查看 diff / 行内评论」，与 Web、桌面共用行锚点和回送通道；无可评论差异时明确提示，发送重试不会重复投递。（[feat/review/inline-comments](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/review/inline-comments)）
+- 会话新增「查看 diff / 行内评论」，与 Web、桌面共用行锚点和回送通道；无可评论差异时明确提示，发送重试不会重复投递。（[c3beaecc](https://github.com/zzyyaa916/Agents-Anywhere/commit/c3beaecc)）
 
 ## 2.7.4（2026-11-23）
 
