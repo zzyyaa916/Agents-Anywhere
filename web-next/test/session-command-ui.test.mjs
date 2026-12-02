@@ -16,6 +16,8 @@ const { createRoot } = await import('react-dom/client')
 const { NextIntlClientProvider } = await import('next-intl')
 const { SessionComposer } = await import('../src/components/session/session-composer.tsx')
 const { dashboardApi } = await import('../src/features/dashboard/api.ts')
+const { autoResumeApi } = await import('../src/features/auto-resume/api.ts')
+autoResumeApi.queue=async()=>({queue:[]})
 const { toast } = await import('sonner')
 hook.deregister()
 // Successful command feedback is a transient toast; collect it instead of rendering a Toaster.

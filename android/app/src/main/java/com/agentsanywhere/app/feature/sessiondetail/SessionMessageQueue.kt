@@ -68,5 +68,24 @@ class SessionMessageQueue(private val preferences: SharedPreferences, private va
         if (!accepted || !saved) paused = true
         active.remove(key)
     }
+    fun syncKey(): String = JSONArray(messages.map { item -> JSONObject().put("id",item.id).put("content",item.text)
+        .put("attachments",JSONArray(item.attachments.map { JSONObject().put("fileId",it.fileId) })) }).toString()
+    fun syncBody(): JSONObject {
+        val metadataKey=key+":auto-resume"
+        val saved=runCatching { JSONObject(preferences.getString(metadataKey,"{}")?:"{}") }.getOrDefault(JSONObject())
+        val origin=saved.optString("origin").ifBlank { "queue-"+UUID.randomUUID() }
+        val payload=syncKey()
+        val revision=if(saved.optString("payload")==payload) saved.optLong("revision") else maxOf(System.currentTimeMillis(),saved.optLong("revision")+1)
+        val metadata=JSONObject().put("origin",origin).put("revision",revision).put("payload",payload)
+        check(preferences.edit().putString(metadataKey,metadata.toString()).commit()) { "队列同步状态保存失败" }
+        return JSONObject().put("origin",origin).put("revision",revision).put("items",JSONArray(payload))
+    }
+    fun removeConfirmed(ids:Set<String>):Boolean {
+        val next=messages.filterNot {it.id in ids}
+        if(next==messages)return false
+        if(!persist(next))return false
+        messages=next
+        return true
+    }
     companion object { private val active = mutableMapOf<String, String>() }
 }

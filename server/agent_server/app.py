@@ -16,13 +16,13 @@ from loguru import logger
 from redis.exceptions import RedisError
 
 from agent_server.api import (
+    account_usage,
     admin,
     admin_usage,
-    account_usage,
-    session_quota,
     agents,
     announcements,
     auth,
+    auto_resume,
     client_ws,
     connector_files,
     connector_ingress,
@@ -37,14 +37,15 @@ from agent_server.api import (
     pairing,
     projects,
     runtime_workflows,
-    task_groups,
     service,
     session_goals,
     session_planning,
+    session_quota,
     sessions,
     sessions_fs,
     sessions_terminal,
     shares,
+    task_groups,
     tokens_link,
 )
 from agent_server.core.api_namespace import API_V2_PREFIX
@@ -141,6 +142,7 @@ def create_app(
         account_usage_task: asyncio.Task[None] | None = None
         tokens_task: asyncio.Task[None] | None = None
         goal_task: asyncio.Task[None] | None = None
+        auto_resume_task = None
         try:
             logger.info(
                 "server concurrency pid={} workers={} event_workers={}",
@@ -173,11 +175,19 @@ def create_app(
             goal_task = asyncio.create_task(
                 run_goal_outbox(app.state.store, app.state.timeline_broker)
             )
+            if os.environ.get("AGENT_SERVER_AUTO_RESUME_POLLING", "1") != "0":
+                from types import SimpleNamespace
+
+                from agent_server.services.auto_resume.service import run_auto_resumes
+                auto_resume_task = asyncio.create_task(run_auto_resumes(lambda: auto_resume.service(SimpleNamespace(app=app))))
             # Generate the bootstrap token early so operators see it in logs.
             if await app.state.store.count_users() == 0:
                 await SetupTokenService(app.state.setup_token, app.state.redis).snapshot()
             yield
         finally:
+            if auto_resume_task is not None:
+                auto_resume_task.cancel()
+                await asyncio.gather(auto_resume_task, return_exceptions=True)
             if account_usage_task is not None:
                 account_usage_task.cancel()
                 await asyncio.gather(account_usage_task, return_exceptions=True)
@@ -436,6 +446,7 @@ def create_app(
     app.include_router(pairing.router, prefix=API_V2_PREFIX)
     app.include_router(account_usage.router, prefix=API_V2_PREFIX)
     app.include_router(session_quota.router, prefix=API_V2_PREFIX)
+    app.include_router(auto_resume.router, prefix=API_V2_PREFIX)
     app.include_router(projects.router, prefix=API_V2_PREFIX)
     app.include_router(sessions.router, prefix=API_V2_PREFIX)
     app.include_router(session_planning.router, prefix=API_V2_PREFIX)

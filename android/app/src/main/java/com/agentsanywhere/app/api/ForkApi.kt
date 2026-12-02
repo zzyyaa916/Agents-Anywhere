@@ -4,6 +4,11 @@ import org.json.JSONObject
 
 class ForkApi(private val client: ApiClient) {
     val taskGroups = TaskGroupsApi(client)
+    fun autoResume(server:String,token:String,id:String,enabled:Boolean?=null):JSONObject =
+        if(enabled==null) client.getJson(server,"/sessions/${id.urlEncode()}/auto-resume",token)
+        else client.patchJson(server,"/sessions/${id.urlEncode()}/auto-resume",JSONObject().put("enabled",enabled),token)
+    fun syncResumeQueue(server:String,token:String,id:String,body:JSONObject):JSONObject =
+        client.putJson(server,"/sessions/${id.urlEncode()}/auto-resume/queue",body,token)
     fun usage(server: String, token: String, refresh: Boolean): JSONObject =
         if (refresh) client.postJson(server, "/account-usage/refresh", JSONObject(), token, readTimeoutSeconds = 90)
         else client.getJson(server, "/account-usage", token)

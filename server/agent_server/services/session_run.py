@@ -636,6 +636,7 @@ class SessionRunService:
         payload: MessageCreateRequest,
         *,
         user_id: str,
+        automation: bool = False,
     ) -> RpcResponsePayload:
         try:
             session = await self._store.get_session(session_id, user_id=user_id)
@@ -646,10 +647,26 @@ class SessionRunService:
             raise SessionRunConflictError(_session_source_error_detail(session))
         if not session.takeover:
             raise SessionRunConflictError("session is read-only until takeover is enabled")
+        if not automation and hasattr(self._store, "cancel_auto_resume"):
+            await self._store.cancel_auto_resume(session_id)
         if not await self._manager.is_online(session.connectorId):
             raise SessionRunConflictError("connector is offline")
         async with self._admitted(session.connectorId, _session_runtime_id(session), user_id=user_id):
-            return await self._send_message_admitted(session, payload, user_id=user_id)
+            claimed = "unmanaged"
+            if not automation and hasattr(self._store, "claim_manual_resume_queue"):
+                try:
+                    claimed = await self._store.claim_manual_resume_queue(session_id, payload)
+                except ValueError as error:
+                    raise SessionRunConflictError(str(error)) from error
+                if claimed == "sent":
+                    return RpcResponsePayload(ok=True, result={"queueConsumed":True})
+            try:
+                result = await self._send_message_admitted(session, payload, user_id=user_id)
+            except Exception:
+                if claimed == "claimed": await self._store.finish_manual_resume_queue(session_id,payload.clientMessageId,"unknown")
+                raise
+            if claimed == "claimed": await self._store.finish_manual_resume_queue(session_id,payload.clientMessageId,"sent")
+            return result
 
     async def _send_message_admitted(
         self,
@@ -904,7 +921,32 @@ class SessionRunService:
             raise SessionRunUpstreamError(str(exc)) from exc
         return state, result if isinstance(result, dict) else None
 
-    async def steer_session(
+    async def steer_session(self, session_id, payload, *, user_id):
+        if not hasattr(self._store, "claim_manual_resume_queue"):
+            return await self._steer_session(session_id, payload, user_id=user_id)
+        try:
+            session = await self._store.get_session(session_id, user_id=user_id)
+        except KeyError:
+            raise SessionRunNotFoundError("session not found") from None
+        if session.archived or not session.takeover:
+            raise SessionRunConflictError("session is not writable")
+        await self._store.cancel_auto_resume(session_id)
+        message = MessageCreateRequest(content=payload.content, attachments=payload.attachments, clientMessageId=payload.clientMessageId)
+        try:
+            claimed = await self._store.claim_manual_resume_queue(session_id, message)
+        except ValueError as error:
+            raise SessionRunConflictError(str(error)) from error
+        if claimed == "sent":
+            return RpcResponsePayload(ok=True, result={"queueConsumed": True})
+        try:
+            result = await self._steer_session(session_id, payload, user_id=user_id)
+        except Exception:
+            if claimed == "claimed": await self._store.finish_manual_resume_queue(session_id,payload.clientMessageId,"unknown")
+            raise
+        if claimed == "claimed": await self._store.finish_manual_resume_queue(session_id,payload.clientMessageId,"sent" if result.ok else "unknown")
+        return result
+
+    async def _steer_session(
         self,
         session_id: str,
         payload: SessionSteerRequest,
@@ -1258,6 +1300,8 @@ class SessionRunService:
             raise SessionRunNotFoundError("session not found") from None
         if require_takeover and not session.takeover:
             raise SessionRunConflictError("session is read-only until takeover is enabled")
+        if require_takeover and hasattr(self._store, "cancel_auto_resume"):
+            await self._store.cancel_auto_resume(session_id, stopped=True)
         if session.quotaLimit and (
             session.quotaLimit.get("state") == "limited"
             or (session.quotaLimit.get("state") == "ready" and session.status in {"idle", "error", "limited"})

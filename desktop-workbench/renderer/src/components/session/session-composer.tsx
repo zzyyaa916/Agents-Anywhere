@@ -236,6 +236,7 @@ export function SessionComposer({
     !interrupting &&
     acceptsUserInput
   const messageQueue = useSessionMessageQueue({ scope: queueScope,
+    remote: !creatingSession && queueScope ? {token,sessionId:session.id} : undefined,
     canSend: allowQueueDelivery && pendingInteractionCount === 0 && !canQueue && canSend && session.takeover,
     autoSend: runtimeStatus === "idle",
     canSteer: canSteer && session.takeover && !sending && !interrupting && !commandPending,
@@ -696,7 +697,8 @@ export function SessionComposer({
       {goalMode && <Badge variant="outline">{tGoal("title")}<Button type="button" variant="ghost" size="icon-sm" aria-label={tGoal("clearMode")} onClick={()=>setGoalMode(false)}><X/></Button></Badge>}
       <DragOverlay isDragging={isDragging} />
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-2">
-        {messageQueue.error && <p role="alert" className="text-sm text-destructive">{tSession("queueStorageError")}</p>}
+        {messageQueue.syncing && messageQueue.items.length>0 && <p role="status" className="text-sm">本地队列正在同步，确认前不参与自动投递。</p>}
+        {messageQueue.error && <p role="alert" className="text-sm text-destructive">{messageQueue.error==="sync"?"队列未同步，自动投递暂停；等待同步恢复。":tSession("queueStorageError")}</p>}
         {messageQueue.items.length > 0 && <div aria-label={tSession("queuedMessages")} className="max-h-48 space-y-2 overflow-y-auto rounded-md border p-2">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>{tSession("queuedMessages")}</span>

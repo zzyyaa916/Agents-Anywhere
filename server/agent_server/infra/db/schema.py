@@ -433,6 +433,7 @@ sessions = Table(
     Column("title_source", Text),
     Column("cwd", Text),
     Column("quota_json", Text),
+    Column("auto_resume_json", Text),
     Column("status", Text, nullable=False),
     Column("takeover", Integer, nullable=False),
     Column("pinned", Integer, nullable=False, server_default="0"),
@@ -883,3 +884,26 @@ account_usage_snapshots = Table("account_usage_snapshots", metadata,
 
 claude_usage_probe = Table("claude_usage_probe", metadata,
     Column("key", Text, primary_key=True), Column("state_json", Text, nullable=False))
+
+
+session_auto_resumes = Table(
+    "session_auto_resumes", metadata,
+    Column("id", Text, primary_key=True),
+    Column("session_id", Text, ForeignKey("sessions.id", ondelete="CASCADE"), nullable=False),
+    Column("state", Text, nullable=False),
+    Column("payload", Text, nullable=False),
+    Column("next_check_at", Float, nullable=False),
+    Column("lease_until", Float, nullable=False, default=0),
+)
+Index("idx_auto_resume_due", session_auto_resumes.c.state, session_auto_resumes.c.next_check_at)
+
+session_resume_queue = Table(
+    "session_resume_queue", metadata,
+    Column("session_id", Text, ForeignKey("sessions.id", ondelete="CASCADE"), primary_key=True),
+    Column("id", Text, primary_key=True),
+    Column("origin", Text, nullable=False),
+    Column("position", BigInteger, Sequence("resume_queue_position"), nullable=False),
+    Column("state", Text, nullable=False),
+    Column("payload", Text, nullable=False),
+    Column("digest", Text, nullable=False),
+)

@@ -21,8 +21,8 @@ from sqlalchemy.pool import NullPool
 from agent_server.infra.db.engine import resolve_db_url
 
 BASELINE_V2_REVISION = "v2_0"
-CURRENT_SCHEMA_REVISION = "v2_59"
-CURRENT_SCHEMA_VERSION = "2.59"
+CURRENT_SCHEMA_REVISION = "v2_60"
+CURRENT_SCHEMA_VERSION = "2.60"
 POSTGRES_MIGRATION_LOCK_ID = 0x414147454E545332
 DEFAULT_MIGRATION_LOCK_TIMEOUT_SECONDS = 120.0
 
@@ -603,6 +603,16 @@ def _classify_sync(connection) -> UnversionedDatabase:
                 if revision != "v2_58" or "claude_usage_probe" not in tables or "claude_windows_json" not in _column_names(inspector, "account_usage_snapshots"):
                     return UnversionedDatabase("unknown")
                 revision = "v2_59"
+            resume_columns = {
+                "session_auto_resumes": {"id", "session_id", "state", "payload", "next_check_at", "lease_until"},
+                "session_resume_queue": {"session_id", "id", "origin", "position", "state", "payload", "digest"},
+            }
+            if set(resume_columns) & tables or "auto_resume_json" in session_columns:
+                if revision != "v2_59" or "auto_resume_json" not in session_columns or not all(
+                    required.issubset(_column_names(inspector, table)) for table, required in resume_columns.items()
+                ):
+                    return UnversionedDatabase("unknown")
+                revision = "v2_60"
             return UnversionedDatabase("v2", revision)
         if "approvals" in tables:
             if {"presence_instance_id", "presence_connection_id"}.issubset(

@@ -1,5 +1,6 @@
 package com.agentsanywhere.app.ui.screens.sessiondetail
 
+import androidx.compose.runtime.key
 import android.Manifest
 import android.content.ContentValues
 import android.content.Context
@@ -325,6 +326,9 @@ fun SessionDetailScreen(
     val queueStore = remember(sessionId, queueScope) { sessionId?.let { com.agentsanywhere.app.feature.sessiondetail.SessionMessageQueue(context.applicationContext, queueScope, it) } }
     var queueItems by remember(sessionId, queueScope) { mutableStateOf(queueStore?.messages.orEmpty()) }
     var queueVersion by remember(sessionId, queueScope) { mutableStateOf(0) }
+    var queueSynced by remember(sessionId,queueScope){mutableStateOf<String?>(null)}
+    var queueSyncError by remember(sessionId,queueScope){mutableStateOf(false)}
+    val queuePayloadKey=queueItems.let{queueStore?.syncKey()}
     val queuePaused = queueVersion.let { queueStore?.paused ?: true }
     var quotaWait by remember(sessionId, queueScope) { mutableStateOf<com.agentsanywhere.app.feature.fork.QuotaWait?>(null) }
     var usageCache by remember(sessionId, queueScope) { mutableStateOf<com.agentsanywhere.app.feature.fork.UsageCache?>(null) }
@@ -1622,12 +1626,30 @@ fun SessionDetailScreen(
             (review.status == "open" || (review.status == "approved" && current.executionStatus == "rejected" && current.executionRetryable)) &&
             review.planId == document.planId && review.planRevision == document.revision && review.contentHash == document.contentHash
     }
-    val canDeliverQueue = !forwarding && !isPreparedSession && appVisible && connectorOnline && takeoverEnabled && state.session?.archived != true && canUseSendMessage && blockingNotices.isEmpty() && planTarget == null && !state.sending && !state.interrupting && !planningBusy && !state.commandExecuting && quotaWait?.waiting() != true
+    LaunchedEffect(sessionId,appVisible,queueScope,queuePayloadKey){
+        val current=sessionId;val queue=queueStore
+        if(current!=null&&queue!=null&&forkController!=null&&appVisible){
+            queueSynced=null
+            val key=queue.syncKey()
+            val body=runCatching{queue.syncBody()}.getOrElse{queueSyncError=true;return@LaunchedEffect}
+            while(true){
+                forkController.syncResumeQueue(current,body).onSuccess { reply ->
+                    queueSynced=key;queueSyncError=false
+                    val rows=reply.optJSONArray("queue")
+                    val confirmed=(0 until (rows?.length()?:0)).mapNotNull { i -> rows!!.optJSONObject(i)?.takeIf{it.optString("state")=="sent"}?.optString("id") }.toSet()
+                    if(queue.removeConfirmed(confirmed)){queueItems=queue.messages;queueVersion++}
+                }.onFailure{queueSynced=null;queueSyncError=true}
+                delay(5000)
+            }
+        }
+    }
+    val canDeliverQueue = (forkController==null||queueSynced==queuePayloadKey) && !forwarding && !isPreparedSession && appVisible && connectorOnline && takeoverEnabled && state.session?.archived != true && canUseSendMessage && blockingNotices.isEmpty() && planTarget == null && !state.sending && !state.interrupting && !planningBusy && !state.commandExecuting && quotaWait?.waiting() != true
     val canSteerQueue = !forwarding && !isPreparedSession && appVisible && connectorOnline && takeoverEnabled && state.session?.archived != true && runtimeStatus == SessionRuntimeStatus.Running && state.capabilities.isUsable("session.steer", runtimeId, runtimeType) && blockingNotices.isEmpty() && planTarget == null && !state.sending
     fun deliverQueued(id: String, steer: Boolean) {
         val current = sessionId ?: return
         val queue = queueStore ?: return
         if (steer) { if (!canSteerQueue) return } else { if (!canDeliverQueue || runtimeStatus !in setOf(SessionRuntimeStatus.Idle, SessionRuntimeStatus.Error) || queue.messages.firstOrNull()?.id != id) return }
+        if(forkController!=null&&queueSynced!=queue.syncKey()){showError("队列尚未同步，暂不投递");return}
         val item = queue.begin(id) ?: return
         queueItems = queue.messages; queueVersion++
         scope.launch {
@@ -2077,6 +2099,10 @@ fun SessionDetailScreen(
                                     androidx.compose.material3.Surface(tonalElevation = 3.dp) {
                                         Text(stringResource(R.string.fork_low_usage, if (account.runtime == "codex") "Codex" else "Claude Code", account.label, window.remaining.toInt(), com.agentsanywhere.app.ui.screens.fork.localUsageTime(window.resetsAt)), Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), color = if (window.remaining == 0.0) androidx.compose.material3.MaterialTheme.colorScheme.error else androidx.compose.material3.MaterialTheme.colorScheme.onSurface)
                                     }
+                                }
+                                if (sessionId!=null&&forkController!=null) {
+                                    key(sessionId,forkController.scopeKey){AutoResumeControl(sessionId!!,forkController)}
+                                    if(queueSyncError || (queueItems.isNotEmpty()&&queueSynced!=queuePayloadKey))Text("本地队列未同步，确认前不参与自动投递。")
                                 }
                                 quotaWait?.takeIf { it.state in listOf("limited", "ready") }?.let { limit ->
                                     androidx.compose.material3.Surface(tonalElevation = 3.dp) {

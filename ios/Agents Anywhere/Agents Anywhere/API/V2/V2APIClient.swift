@@ -6,6 +6,7 @@ struct V2APIClient {
     let connectors: V2ConnectorAPI
     let projects: V2ProjectAPI
     let sessions: V2SessionAPI
+    let autoResume: V2AutoResumeAPI
     let goals: V2GoalAPI
     let planning: V2PlanningAPI
     let runtime: V2RuntimeAPI
@@ -32,6 +33,7 @@ struct V2APIClient {
         projects = V2ProjectAPI(transport: transport)
         sessions = V2SessionAPI(transport: transport)
         runtime = V2RuntimeAPI(transport: transport)
+        autoResume = V2AutoResumeAPI(transport: transport)
         goals = V2GoalAPI(transport: transport)
         planning = V2PlanningAPI(transport: transport)
         attachments = V2AttachmentAPI(transport: transport)

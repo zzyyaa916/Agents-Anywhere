@@ -1020,9 +1020,9 @@ def test_unversioned_runtime_schema_is_classified_by_actual_columns(tmp_path,
     )
 
 
-def test_current_schema_version_is_v2_59() -> None:
-    assert CURRENT_SCHEMA_REVISION == "v2_59"
-    assert CURRENT_SCHEMA_VERSION == "2.59"
+def test_current_schema_version_is_v2_60() -> None:
+    assert CURRENT_SCHEMA_REVISION == "v2_60"
+    assert CURRENT_SCHEMA_VERSION == "2.60"
 
 
 def test_v2_49_tracks_inventory_scans_without_rewriting_sessions(
@@ -2611,3 +2611,30 @@ def test_v2_59_keeps_legacy_usage_while_adding_server_receipts(fresh_database_ur
             assert connection.execute(text("SELECT count(*) FROM claude_usage_probe")).scalar_one() == 0
     finally:
         engine.dispose()
+
+
+def test_auto_resume_schema_roundtrip(fresh_database_url):
+    config=_alembic_config(fresh_database_url)
+    command.upgrade(config,"v2_59")
+    command.upgrade(config,"v2_60")
+    engine=create_engine(_sync_url(fresh_database_url))
+    try:
+        assert {"session_auto_resumes","session_resume_queue"}.issubset(inspect(engine).get_table_names())
+        assert "auto_resume_json" in {c["name"] for c in inspect(engine).get_columns("sessions")}
+        command.downgrade(config,"v2_59")
+        assert "session_auto_resumes" not in inspect(engine).get_table_names()
+        command.upgrade(config,"v2_60")
+    finally:engine.dispose()
+
+
+@pytest.mark.parametrize("remove",["DROP TABLE session_auto_resumes","DROP TABLE session_resume_queue","ALTER TABLE sessions DROP COLUMN auto_resume_json"])
+def test_partial_unversioned_auto_resume_refuses_stamp(fresh_database_url,remove):
+    upgrade_database(db_url=fresh_database_url)
+    engine=create_engine(_sync_url(fresh_database_url))
+    try:
+        with engine.begin() as conn:
+            conn.execute(text("DROP TABLE alembic_version"))
+            conn.execute(text(remove))
+        assert asyncio.run(classify_database(fresh_database_url))==UnversionedDatabase("unknown")
+        with pytest.raises(DatabaseMigrationError):upgrade_database(db_url=fresh_database_url)
+    finally:engine.dispose()
