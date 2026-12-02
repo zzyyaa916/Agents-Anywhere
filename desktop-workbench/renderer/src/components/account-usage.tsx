@@ -1,4 +1,5 @@
 "use client"
+import {UsagePages} from "./usage-pages"
 
 import * as React from "react"
 import { Gauge } from "lucide-react"
@@ -76,6 +77,7 @@ export function AccountUsagePanel() {
     <PopoverTrigger asChild><Button size="icon" variant="ghost" aria-label="查看账号用量" title="账号用量" className="size-9 shrink-0 rounded-full bg-muted text-muted-foreground"><Gauge className="size-6" aria-hidden="true" /></Button></PopoverTrigger>
     <PopoverContent side="top" align="start" aria-label="账号剩余用量" className="max-h-[min(70vh,32rem)] w-80 max-w-[calc(100vw-2rem)] gap-0 overflow-y-auto text-xs">
       <div className="mb-2 flex items-center justify-between"><span>账号用量</span><Button aria-label="刷新用量" size="sm" variant="ghost" disabled={pending || blocked} onClick={() => void refresh()}>{label}</Button></div>
+      <UsagePages>
       {data?.refresh?.errorCode === "auth_expired" && <p role="status">登录令牌已过期</p>}
       {data?.refresh?.errorCode === "parse_error" && <p role="status">用量数据解析失败</p>}
       {status === "offline" && <p role="status">探针节点离线</p>}
@@ -101,6 +103,7 @@ export function AccountUsagePanel() {
           </div>)}
         </div>
       })}
+      </UsagePages>
     </PopoverContent>
   </Popover>
 }

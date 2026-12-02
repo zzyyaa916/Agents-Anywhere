@@ -411,6 +411,16 @@ class AccountUsageRpc:
             return {"runtime": "claude_code", "errorCode": "unavailable"}
 
     async def dispatch(self, method, params):
+        if method == "accountUsage.balance":
+            entry = self.supervisor.entry_or_none(params.get("runtimeId"))
+            if entry is None or entry.runtime_type != "dsh" or entry.runtime is None:
+                return {"status": "unknown", "balances": [], "accountKey": None}
+            native = getattr(entry.runtime, "native_runtime", entry.runtime)
+            try:
+                await asyncio.wait_for(native._ensure_client(), 2)
+                return await native._client.request("getAccountBalance", {k: params[k] for k in ("externalSessionId", "sessionId") if k in params}, timeout=8)
+            except Exception:  # noqa: BLE001 - credentials and upstream errors stay local
+                return {"status": "unknown", "balances": [], "accountKey": None}
         runtime_id = params.get("runtimeId")
         entry = self.supervisor.entry_or_none(runtime_id)
         if entry is None or entry.runtime_type not in {"codex", "claude"}:

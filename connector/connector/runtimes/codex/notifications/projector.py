@@ -106,6 +106,15 @@ class CodexNotificationProjector:
     ) -> None:
         from connector.runtimes.codex.planning import observe_codex_plan
         await observe_codex_plan(self.host, session_id, thread_id, event)
+        if event.event_type == "thread/tokenUsage/updated":
+            from connector.runtime_protocol.token_usage import publish
+            usage = (event.params.get("tokenUsage") or {}).get("last")
+            unit = event.turn_id or self.active_turn_ids.get(session_id)
+            if isinstance(usage, dict) and unit:
+                await publish(self.host, session_id, "codex", unit, usage,
+                    client_message_id=self.timeline.client_for_turn(thread_id, unit),
+                    model=event.params.get("model", "unknown"), revision=sum(v for v in usage.values() if type(v) is int) + 1)
+            return
         source_availability = {
             "thread/archived": "archived",
             "thread/unarchived": "available",

@@ -2,6 +2,20 @@
 
 按版本记录用户能感知到的变化，最新版本在最前，每项一句话。接口变化、各端最低配套版本、数据库迁移和安装包记录见各版本的[发布说明](docs/releases/)。
 
+## 未发布
+
+### Web 与 Desktop 界面
+
+- 现有用量面板可横向滑动两页：保留剩余额度并显示 DeepSeek Harness 余额，第二页查看会话 token 消耗、按 AI/项目及审核分类的估算成本，支持时间范围与 CSV 导出；金额标为「按价目表估算」，未配置价格时如实显示未知。（[feat/usage/cost-stats](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/usage/cost-stats)）
+
+### Android
+
+- 用量面板同步支持两页滑动、DeepSeek Harness 余额与成本分类，并可保存 CSV 文件。
+
+### 升级须知
+
+- 成本金额需要在服务端配置价目表；历史没有可信 token 计数时不猜算费用。DeepSeek Harness 余额通过其原有账户/凭据服务查询，读取失败显示未知，不使用 Tokens 账户余额。
+
 ## 2.7.4（2026-11-23）
 
 ### DSH

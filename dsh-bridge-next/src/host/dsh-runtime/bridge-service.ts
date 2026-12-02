@@ -115,6 +115,9 @@ export class BridgeService {
     }
   }
 
+  @query({ description: 'Official DeepSeek balance through Host credentials.', request: payload, response: payload, inject: [callScope] })
+  async getAccountBalance(request: Payload, call: CallScope, context: RpcContext): Promise<Payload> { return this.forward('getAccountBalance', request, call, context) }
+
   @query({ description: 'Answer while the bridge is serving.', request: payload, response: payload, inject: [callScope] })
   async ping(request: Payload, call: CallScope, context: RpcContext): Promise<Payload> { return this.forward('ping', request, call, context) }
 

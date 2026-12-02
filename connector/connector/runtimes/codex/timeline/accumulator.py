@@ -503,6 +503,9 @@ class CodexTimelineAccumulator:
         )
         return projection
 
+    def client_for_turn(self, external_session_id: str, turn_id: str) -> str | None:
+        return self._pending_messages.client_for_turn(external_session_id, turn_id) if self._pending_messages else None
+
     def event_delta(self, event: CodexSdkEvent) -> str:
         return codex_timeline.sdk_event_delta_text(
             event

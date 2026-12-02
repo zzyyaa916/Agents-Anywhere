@@ -3,6 +3,8 @@ package com.agentsanywhere.app.api
 import org.json.JSONObject
 
 class ForkApi(private val client: ApiClient) {
+    fun costStats(server: String, token: String, range: String) = client.getJson(server, "/cost-stats?range=${range.urlEncode()}", token)
+    fun dshBalances(server: String, token: String) = client.getJson(server, "/dsh-balances", token)
     val taskGroups = TaskGroupsApi(client)
     fun usage(server: String, token: String, refresh: Boolean): JSONObject =
         if (refresh) client.postJson(server, "/account-usage/refresh", JSONObject(), token, readTimeoutSeconds = 90)

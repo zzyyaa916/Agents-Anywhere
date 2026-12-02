@@ -51,7 +51,11 @@ from agent_server.infra.repositories.session_quota import SessionQuotaRepository
 from agent_server.infra.repositories.task_groups import TaskGroupRepositoryMixin
 
 
+from agent_server.infra.repositories.cost_stats import CostStatsRepositoryMixin
+
+
 class Store(
+    CostStatsRepositoryMixin,
     TaskGroupRepositoryMixin,
     SessionQuotaRepositoryMixin,
     AccountUsageRepositoryMixin,

@@ -1020,9 +1020,9 @@ def test_unversioned_runtime_schema_is_classified_by_actual_columns(tmp_path,
     )
 
 
-def test_current_schema_version_is_v2_59() -> None:
-    assert CURRENT_SCHEMA_REVISION == "v2_59"
-    assert CURRENT_SCHEMA_VERSION == "2.59"
+def test_current_schema_version_is_v2_60() -> None:
+    assert CURRENT_SCHEMA_REVISION == "v2_60"
+    assert CURRENT_SCHEMA_VERSION == "2.60"
 
 
 def test_v2_49_tracks_inventory_scans_without_rewriting_sessions(
@@ -2611,3 +2611,35 @@ def test_v2_59_keeps_legacy_usage_while_adding_server_receipts(fresh_database_ur
             assert connection.execute(text("SELECT count(*) FROM claude_usage_probe")).scalar_one() == 0
     finally:
         engine.dispose()
+
+
+def test_cost_ledger_upgrade_downgrade_roundtrip(fresh_database_url):
+    url = fresh_database_url
+    upgrade_database(db_url=url, revision="v2_59")
+    upgrade_database(db_url=url)
+    engine = create_engine(_sync_url(url))
+    try:
+        assert {"token_usage", "token_usage_links"} <= set(inspect(engine).get_table_names())
+    finally:
+        engine.dispose()
+    command.downgrade(_alembic_config(url), "v2_59")
+    engine = create_engine(_sync_url(url))
+    try:
+        assert "token_usage" not in inspect(engine).get_table_names()
+    finally:
+        engine.dispose()
+    upgrade_database(db_url=url)
+
+
+@pytest.mark.parametrize("table", ["token_usage", "token_usage_links"])
+def test_partial_cost_schema_is_unknown(fresh_database_url, table):
+    url = fresh_database_url
+    upgrade_database(db_url=url)
+    engine = create_engine(_sync_url(url))
+    try:
+        with engine.begin() as connection:
+            connection.execute(text("DROP TABLE alembic_version"))
+            connection.execute(text("DROP TABLE " + table))
+    finally:
+        engine.dispose()
+    assert asyncio.run(classify_database(url)).kind == "unknown"

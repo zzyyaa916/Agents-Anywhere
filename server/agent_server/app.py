@@ -16,10 +16,9 @@ from loguru import logger
 from redis.exceptions import RedisError
 
 from agent_server.api import (
+    account_usage,
     admin,
     admin_usage,
-    account_usage,
-    session_quota,
     agents,
     announcements,
     auth,
@@ -30,6 +29,7 @@ from agent_server.api import (
     connector_shell,
     connector_terminal,
     connectors,
+    cost_stats,
     dashboard_stream,
     error_handlers,
     model_config,
@@ -37,14 +37,15 @@ from agent_server.api import (
     pairing,
     projects,
     runtime_workflows,
-    task_groups,
     service,
     session_goals,
     session_planning,
+    session_quota,
     sessions,
     sessions_fs,
     sessions_terminal,
     shares,
+    task_groups,
     tokens_link,
 )
 from agent_server.core.api_namespace import API_V2_PREFIX
@@ -334,6 +335,8 @@ def create_app(
     )
     from agent_server.services.account_usage import AccountUsageService
     app.state.account_usage_service = AccountUsageService(app.state.store, app.state.rpc)
+    from agent_server.services.dsh_balance import DshBalanceService
+    app.state.dsh_balance_service = DshBalanceService(app.state.store, app.state.rpc)
     app.state.usage_recorder = UsageRecorder(
         app.state.store,
         flush_interval_seconds=float(
@@ -435,6 +438,7 @@ def create_app(
     app.include_router(agents.router, prefix=API_V2_PREFIX)
     app.include_router(pairing.router, prefix=API_V2_PREFIX)
     app.include_router(account_usage.router, prefix=API_V2_PREFIX)
+    app.include_router(cost_stats.router, prefix=API_V2_PREFIX)
     app.include_router(session_quota.router, prefix=API_V2_PREFIX)
     app.include_router(projects.router, prefix=API_V2_PREFIX)
     app.include_router(sessions.router, prefix=API_V2_PREFIX)
