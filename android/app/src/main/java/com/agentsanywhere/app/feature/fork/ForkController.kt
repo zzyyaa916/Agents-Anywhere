@@ -17,6 +17,12 @@ class ForkController(private val api: ForkApi, private val auth: AuthSessionRead
             action(server, token)
         }
     }
+    suspend fun inlineView(id: String) = request { s, t -> api.inlineComments.view(s, t, id) }
+    suspend fun sendInline(id: String, batch: JSONObject) = request { s, t ->
+        val feedback = api.inlineComments.prepare(s, t, id, batch)
+        api.inlineComments.send(s, t, id, feedback)
+    }
+    suspend fun retryInline(id: String, feedback: JSONObject) = request { s, t -> api.inlineComments.send(s, t, id, feedback) }
     val taskGroups = com.agentsanywhere.app.feature.taskgroups.TaskGroupsController(api.taskGroups, auth)
     suspend fun usage(refresh: Boolean = false) = request { s, t -> UsageCache.parse(api.usage(s, t, refresh)) }
     suspend fun deletionCount(id: String) = request { s, t -> api.deletionCount(s, t, id) }

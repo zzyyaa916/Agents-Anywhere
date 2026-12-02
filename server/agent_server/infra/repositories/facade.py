@@ -51,7 +51,11 @@ from agent_server.infra.repositories.session_quota import SessionQuotaRepository
 from agent_server.infra.repositories.task_groups import TaskGroupRepositoryMixin
 
 
+from agent_server.infra.repositories.inline_comments import InlineCommentRepositoryMixin
+
+
 class Store(
+    InlineCommentRepositoryMixin,
     TaskGroupRepositoryMixin,
     SessionQuotaRepositoryMixin,
     AccountUsageRepositoryMixin,

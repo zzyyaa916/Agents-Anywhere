@@ -38,6 +38,7 @@ from agent_server.api import (
     projects,
     runtime_workflows,
     task_groups,
+    inline_comments,
     service,
     session_goals,
     session_planning,
@@ -428,6 +429,7 @@ def create_app(
     app.include_router(tokens_link.router, prefix=API_V2_PREFIX)
     app.include_router(runtime_workflows.router, prefix=API_V2_PREFIX)
     app.include_router(task_groups.router, prefix=API_V2_PREFIX)
+    app.include_router(inline_comments.router, prefix=API_V2_PREFIX)
     app.include_router(connector_shell.router, prefix=API_V2_PREFIX)
     app.include_router(connector_terminal.router, prefix=API_V2_PREFIX)
     app.include_router(client_ws.router, prefix=API_V2_PREFIX)

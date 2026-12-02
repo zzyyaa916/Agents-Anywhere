@@ -2034,6 +2034,9 @@ fun SessionDetailScreen(
                                 modifier = Modifier.onSizeChanged { composerHeightPx = it.height },
                             ) {
                                 if (planningCreation && isPreparedSession) Text(stringResource(R.string.planning_creation_intent), modifier = Modifier.padding(horizontal = 20.dp))
+                                if (sessionId != null && forkController != null && !isPreparedSession) {
+                                    com.agentsanywhere.app.ui.screens.fork.InlineDiffComments(sessionId, forkController)
+                                }
                                 BlockingRuntimeNoticeStack(
                                     notices = blockingNotices,
                                     respondingNoticeIds = state.respondingNoticeIds,

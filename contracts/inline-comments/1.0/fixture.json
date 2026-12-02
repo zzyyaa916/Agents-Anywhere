@@ -1,0 +1,71 @@
+{
+  "path": "src/你好.ts",
+  "base": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "patch": "diff --git a/src/你好.ts b/src/你好.ts\n--- a/src/你好.ts\n+++ b/src/你好.ts\n@@ -3,2 +3,2 @@\n keep\n-old value\n+新 value\n",
+  "lines": [
+    {
+      "path": "src/你好.ts",
+      "side": "old",
+      "line": 4,
+      "originalLine": "old value",
+      "fingerprint": "b3db62f6b1b324ef089550efae93dfe03e717533bcc1cf4769f575299f0bb7b3",
+      "base": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "path": "src/你好.ts",
+      "side": "new",
+      "line": 4,
+      "originalLine": "新 value",
+      "fingerprint": "82aa61cce5a30ec5ba2d656764fffff714184795d8008c2ea6a3eeeb5cee95c9",
+      "base": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "rows": [
+    {
+      "text": "diff --git a/src/你好.ts b/src/你好.ts",
+      "anchor": null
+    },
+    {
+      "text": "--- a/src/你好.ts",
+      "anchor": null
+    },
+    {
+      "text": "+++ b/src/你好.ts",
+      "anchor": null
+    },
+    {
+      "text": "@@ -3,2 +3,2 @@",
+      "anchor": null
+    },
+    {
+      "text": " keep",
+      "anchor": null
+    },
+    {
+      "text": "-old value",
+      "anchor": {
+        "path": "src/你好.ts",
+        "side": "old",
+        "line": 4,
+        "originalLine": "old value",
+        "fingerprint": "b3db62f6b1b324ef089550efae93dfe03e717533bcc1cf4769f575299f0bb7b3",
+        "base": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "text": "+新 value",
+      "anchor": {
+        "path": "src/你好.ts",
+        "side": "new",
+        "line": 4,
+        "originalLine": "新 value",
+        "fingerprint": "82aa61cce5a30ec5ba2d656764fffff714184795d8008c2ea6a3eeeb5cee95c9",
+        "base": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "text": "",
+      "anchor": null
+    }
+  ]
+}

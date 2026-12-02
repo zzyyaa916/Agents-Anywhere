@@ -2,6 +2,20 @@
 
 按版本记录用户能感知到的变化，最新版本在最前，每项一句话。接口变化、各端最低配套版本、数据库迁移和安装包记录见各版本的[发布说明](docs/releases/)。
 
+## 未发布
+
+### 升级须知
+
+- 行内评论须先集成审核闭环回送功能并升级数据库，单独安装时显示发送不可用；并行迁移编号需在统一集成时重排。（[feat/review/inline-comments](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/review/inline-comments)）
+
+### Web 与 Desktop 界面
+
+- 普通会话和任务组候选可以在 diff 的增删行上写评论，单条或攒批发回原 AI 会话；评论保留原行、显示过期和回应状态，可从时间线追溯。（[feat/review/inline-comments](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/review/inline-comments)）
+
+### Android
+
+- 会话新增「查看 diff / 行内评论」，与 Web、桌面共用行锚点和回送通道；无可评论差异时明确提示，发送重试不会重复投递。（[feat/review/inline-comments](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/review/inline-comments)）
+
 ## 2.7.4（2026-11-23）
 
 ### DSH
