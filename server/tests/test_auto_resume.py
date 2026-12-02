@@ -464,8 +464,8 @@ def test_dsh_account_quota_marked_but_balance_detector_unconnected(setup):
     s = setup
     prepare(s, "dsh")
     event = interrupt(s, quota=False, code="ACCOUNT_QUOTA")
-    assert event["state"] == "unsupported" and event["type"] == "balance"
-    advance(s, event)
+    assert event["state"] == "waiting" and event["type"] == "balance"
+    assert advance(s, event)["pending"]["state"] == "unsupported"
     assert not asyncio.run(s.svc.view(s.sid, user_id=s.user))["available"]
     s.usage.refresh.assert_not_awaited()
     s.rpc.request.assert_not_awaited()

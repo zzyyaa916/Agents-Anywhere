@@ -149,9 +149,7 @@ class AutoResumeRepositoryMixin:
             if previous:
                 return identifier
             state = "waiting" if config["enabled"] else "cancelled"
-            if kind == "balance":
-                state = "unsupported"
-            elif config["chainCount"] >= 3:
+            if config["chainCount"] >= 3:
                 state = "capped"
             cursor = await self.get_session_seq(session.id)
             payload = {
@@ -323,7 +321,9 @@ class AutoResumeRepositoryMixin:
                 json.loads(queued["payload"])
                 if queued
                 else {
-                    "content": "[AA 系统续跑] 额度已由服务端确认恢复，请继续本会话被限额打断的工作，先核对现状，勿重复已完成的操作。",
+                    "content": "[AA 系统续跑] 余额已由服务端确认恢复，请继续本会话被余额不足打断的工作，先核对现状，勿重复已完成的操作。"
+                    if payload["type"] == "balance"
+                    else "[AA 系统续跑] 额度已由服务端确认恢复，请继续本会话被限额打断的工作，先核对现状，勿重复已完成的操作。",
                     "attachments": [],
                     "clientMessageId": "auto-resume-" + identifier,
                 }

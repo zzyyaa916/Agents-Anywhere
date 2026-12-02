@@ -6,7 +6,7 @@
 
 ### 会话创建与消息交付
 
-- Codex、Claude Code 因限额中断的工作可在服务端确认恢复后自动继续，优先发送已同步的用户排队指令；每会话可关闭，连续续跑最多三次，用户插话或停止会取消等待。DSH 仅记录余额不足，余额恢复检测未接通。（[feat/runtime/auto-resume](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/runtime/auto-resume)）
+- Codex、Claude Code 因限额中断的工作可在服务端确认恢复后自动继续，优先发送已同步的用户排队指令；每会话可关闭，连续续跑最多三次，用户插话或停止会取消等待。配套成本统计的官方余额服务后，DSH 余额不足也可在确认恢复后继续；缺依赖时显示未接通。（[feat/runtime/auto-resume](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/runtime/auto-resume)）
 
 ### 升级须知
 

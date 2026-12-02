@@ -22,6 +22,8 @@ class AutoResumeService:
         available,
         publish=None,
         clock=time.time,
+        balance=None,
+        confirm_balance=None,
     ):
         self.store, self.rpc, self.runs, self.usage, self.confirm = (
             store,
@@ -31,14 +33,15 @@ class AutoResumeService:
             confirm,
         )
         self.available, self.publish, self.clock = available, publish, clock
+        self.balance, self.confirm_balance = balance, confirm_balance
 
     async def view(self, session_id, *, user_id):
         session = await self.store.get_session(session_id, user_id=user_id)
         data = await self.store.auto_resume_view(session_id)
         reason = None
-        if session.runtime == "dsh":
+        if session.runtime == "dsh" and self.balance is None:
             reason = "DSH 余额恢复未接通"
-        elif not self.available:
+        elif session.runtime != "dsh" and not self.available:
             reason = "服务端恢复确认尚未就绪，自动续跑不可用"
         elif session.archived or not session.takeover or not session.externalSessionId:
             reason = "会话尚不可续跑：需接管且保留原生会话标识"
@@ -55,7 +58,10 @@ class AutoResumeService:
             "unsupported": "DSH 余额不足已记录；余额恢复检测未接通，不会自动续跑。",
             "cancelled": "自动续跑已取消。",
         }
-        if state == "waiting" and not self.available:
+        if payload.get("type") == "balance":
+            labels["waiting"] = "工作因余额不足中断，等待官方余额恢复确认。"
+            labels["sending"] = "余额恢复后自动续跑"
+        if state == "waiting" and not self.available and payload["runtime"] != "dsh":
             labels["waiting"] = "已记录限额中断；恢复确认依赖未集成，自动续跑不可用。"
         content = {
             "kind": "notice",
@@ -221,6 +227,42 @@ class AutoResumeService:
                 await self.store.finish_auto_resume(
                     identifier, release=False, notified=True
                 )
+            if session.runtime == "dsh":
+                if self.balance is None or self.confirm_balance is None:
+                    await self.marker(event, "unsupported", payload)
+                    await self.store.finish_auto_resume(identifier, "unsupported")
+                    return
+                if not await self.rpc.is_online(
+                    session.connectorId
+                ) or await self.store.get_active_run(session.id):
+                    return
+                value = await self.balance.get(
+                    session.connectorId,
+                    session.runtimeId,
+                    user_id=user_id,
+                    force=True,
+                    session_id=session.id,
+                    external_session_id=session.externalSessionId,
+                )
+                if value.get("status") not in {
+                    "available",
+                    "insufficient",
+                } or not value.get("accountKey"):
+                    return
+                previous = payload.get("balanceAccountKey")
+                if previous and previous != value["accountKey"]:
+                    await self.store.cancel_auto_resume(session.id)
+                    return
+                if not previous:
+                    await self.store.finish_auto_resume(
+                        identifier, release=False, balanceAccountKey=value["accountKey"]
+                    )
+                if value["status"] != "available" or not await self.confirm_balance(
+                    session
+                ):
+                    return
+                await self.dispatch(event, session, user_id)
+                return
             if not self.available or session.runtime not in POLL_SECONDS:
                 return
             if not await self.rpc.is_online(session.connectorId):
@@ -247,26 +289,7 @@ class AutoResumeService:
                 return
             if not await self.confirm(session, quota):
                 return
-            # Ownership and a fresh user generation are checked under the session row lock.
-            selected = await self.store.authorize_auto_resume(identifier)
-            if selected is None:
-                return
-            await self.marker(event, "sending", selected)
-            try:
-                result = await self.runs.send_message(
-                    session.id,
-                    MessageCreateRequest(**selected["message"]),
-                    user_id=user_id,
-                    automation=True,
-                )
-                if not result.ok:
-                    raise RuntimeError("runtime did not confirm continuation")
-            except Exception:  # noqa: BLE001 - never replay an uncertain paid delivery
-                await self.marker(event, "unknown", selected)
-                await self.store.finish_auto_resume(identifier, "unknown")
-                return
-            await self.marker(event, "sent", selected)
-            await self.store.finish_auto_resume(identifier, "sent")
+            await self.dispatch(event, session, user_id)
         except KeyError:
             return  # Session deletion cascades its pending work.
         except Exception as error:  # noqa: BLE001 - persist optional recovery errors and keep bounded retries
@@ -275,6 +298,29 @@ class AutoResumeService:
             await self.store.release_auto_resume(
                 identifier, POLL_SECONDS.get(payload["runtime"], 300), self.clock()
             )
+
+    async def dispatch(self, event, session, user_id):
+        identifier = event["id"]
+        # Ownership and a fresh user generation are checked under the session row lock.
+        selected = await self.store.authorize_auto_resume(identifier)
+        if selected is None:
+            return
+        await self.marker(event, "sending", selected)
+        try:
+            result = await self.runs.send_message(
+                session.id,
+                MessageCreateRequest(**selected["message"]),
+                user_id=user_id,
+                automation=True,
+            )
+            if not result.ok:
+                raise RuntimeError("runtime did not confirm continuation")
+        except Exception:  # noqa: BLE001 - never replay an uncertain paid delivery
+            await self.marker(event, "unknown", selected)
+            await self.store.finish_auto_resume(identifier, "unknown")
+            return
+        await self.marker(event, "sent", selected)
+        await self.store.finish_auto_resume(identifier, "sent")
 
 
 async def run_auto_resumes(factory):

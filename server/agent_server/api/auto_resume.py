@@ -48,6 +48,27 @@ def service(conn: HTTPConnection):
             for n in notices
         )
 
+    async def confirm_balance(session):
+        current = await state.store.get_session(session.id)
+        if (
+            current.runtime != "dsh"
+            or current.externalSessionId != session.externalSessionId
+        ):
+            return False
+        status = await runs._read_runtime_status(current)
+        if status not in {"idle", "error", "limited"}:
+            return False
+        try:
+            notices = await read_session_notices_from_connector(state.rpc, current)
+        except HTTPException:
+            return False
+        return not any(
+            n.blocking is not None
+            and n.status
+            in {"open", "responding", "failed", "response_accepted", "resolving"}
+            for n in notices
+        )
+
     return AutoResumeService(
         state.store,
         state.rpc,
@@ -55,6 +76,8 @@ def service(conn: HTTPConnection):
         state.account_usage_service,
         confirm,
         available=available,
+        balance=getattr(state, "dsh_balance_service", None),
+        confirm_balance=confirm_balance,
         publish=state.timeline_broker.publish,
     )
 

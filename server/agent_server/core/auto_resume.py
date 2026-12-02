@@ -7,7 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 MAX_WAIT_SECONDS = 24 * 3600
-POLL_SECONDS = {"codex": 60, "claude": 300}
+POLL_SECONDS = {"codex": 60, "claude": 300, "dsh": 300}
 ACTIVE = {"waiting", "claimed"}
 
 

@@ -1,3 +1,41 @@
+# DSH 余额接线增量交验（未发布）
+
+本轮在 `feat/runtime/auto-resume` 的 `85bb6fbd` 上追加，不重做已交付限额部分；分支原基点仍是 `6753cfda`。先改契约，独立提交/推送，不合并、不升版。集成顺序先 `feat/usage/cost-stats`（`11d1b6f2`），再本增量；没有成本分支的 DshBalanceService 时保留“未接通”并停手，不伪装可用。
+
+## 实现
+
+- core/auto_resume 把 DSH 轮询设为 300 秒，仍受 24 小时总等待、每次 600 秒租约与原有全局幂等保护。Repository 新余额中断先 waiting，缺服务由 worker 转 unsupported；旧 unsupported 记录不擅自复活。
+- 服务复用 cost-stats 的 DshBalanceService.get(force=True)，携会话/native 标识；只有官方路由、当次正余额、账号身份一致、原生状态空闲/错误且无阻塞通知才继续。insufficient/unknown/超时保持等待，账号变更取消。两项共用余额接口，未接触 Tokens 账户。
+- 复用原 dispatch：已同步用户队首优先、原文/附件/clientMessageId 不变；无队列才用明确 AA 系统提示继续原会话。新增系统标记“余额恢复后自动续跑”；原 Codex/Claude 标记不变。用户插话、停止、关闭/归档/身份变化仍作废等待，连续最多三次，再撞余额不足留通知停手。
+- 派发前持久化 sending，未知网络窗口不重发；等待重启可恢复。新增 DSH 新 Store/engine 与并发扫描回归，避免只测内存实例。余额判断在派发原子领取前，用户取消仍有最后一层 generation 校验。
+- 仅改 Server/契约/测试/文档，客户端沿用 85 的 available/status 控制，不改变已验 UI。没有新增迁移。
+
+## 测试与 85bb6fbd 对照
+
+| 范围 | 85 对照 | 本增量 |
+| --- | --- | --- |
+| Server 原自动续跑＋既有范围 | 46 通过、1 跳过 | 54 通过、1 跳过，新增 8 个 DSH 桩场景；原 Codex/Claude 回归重跑 |
+| 组合：真实 cost-stats 服务＋DSH 新场景＋成本 | 未接通 | 14 全通过，无跳过 |
+| 客户端/Connector | 85 已交付结果见历史记录 | 本轮未改，未借用成本分支结果冒充此分支重跑 |
+
+Server 命令：`pytest -q tests/test_auto_resume.py tests/test_dsh_auto_resume.py tests/test_session_quota.py tests/test_account_usage.py tests/test_connector_pipeline.py tests/test_architecture_boundaries.py`，日志 `/tmp/aa-dsh-resume-final2.log`（54 passed, 1 skipped）。一例跳过是既有 c3 Codex 原生恢复确认组合用例，本轮不包含该未合并依赖；原限额功能不宣称独立可用。DSH fixture 明确复用关闭 worker 的 autouse 与 API fixture，避免后台任务影响桩计数。
+
+## 组合实证
+
+`/tmp/aa-cost-integration` 用临时后端源码叠起成本分支与本分支；没有合并源分支。成本迁移保留 60，临时把 auto-resume 旧迁移编号改为 61、父 60，同时组合两份 schema/识别链，实际空库迁移至 61。正式统一集成仍须统一编号，不能直接套两个 v2_60。
+
+`AA_COST_DSH_COMBO=1 pytest -q tests/test_dsh_auto_resume.py tests/test_cost_stats.py`，`/tmp/aa-cost-combo-final4.log`：**14 全通过**。
+
+原生 DSH 桩 interrupted → ACCOUNT_QUOTA 持久化余额中断 → 用量页 GET dsh-balances 经同一真实 DshBalanceService 显示 insufficient → 两次检查分别不足/未知，发送次数均 0 → 官方余额桩改 available（CNY 12.50）→ force 新查与无阻塞确认 → 原会话一次发送并将桩工作推进 finished → 再次检查不重发。带队列、无队列各验证；另有用户/停止/账号变化/阻塞、连续三次、24h、重建与并发路径。
+
+余额 RPC 与原生发送是桩，Server 余额验证、恢复服务、SQL 状态/去重、队列领取和时间线是真实实现；不冒充真实余额/付费 AI。对应成本分支完整记录见 cost-stats-selftest.md（在成本分支），含官方服务源码依据、客户端测试和迁移测试。
+
+## 未验
+
+iOS、真实 Windows、真机、真实 DSH 账户/API-key 余额与付费 AI 未验；不宣称 bug 清零。第三方 provider 或不兼容的老 Harness 服务按未知处理。产品合并、正式整包回归、升版/发布均未执行。以下是 85 原交付历史记录，其中 DSH“未接通”描述已被本节修订取代，仅作当时测试对账。
+
+---
+
 # 自动续跑自测记录（未发布）
 
 分支 `feat/runtime/auto-resume`，直接基于 `6753cfda`，未合并、未升版、未发布。Codex 实现，交 Claude Code 验收、Muse 裁决。
