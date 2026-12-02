@@ -125,6 +125,7 @@ import com.agentsanywhere.app.feature.sessiondetail.SESSION_NOTICE_RESPONSE_CAPA
 import com.agentsanywhere.app.feature.sessiondetail.SESSION_PERMISSION_CATALOG_CAPABILITY
 import com.agentsanywhere.app.feature.sessiondetail.SESSION_SEND_MESSAGE_CAPABILITY
 import com.agentsanywhere.app.feature.sessiondetail.selectionOptions
+import com.agentsanywhere.app.feature.sessiondetail.synchronizedModelId
 import com.agentsanywhere.app.feature.sessiondetail.modelSelectionOptions
 import com.agentsanywhere.app.feature.sessiondetail.sessionComposerEnabled
 import com.agentsanywhere.app.feature.sessiondetail.validatedSelection
@@ -2217,7 +2218,7 @@ fun SessionDetailScreen(
             runtimeLabel = state.session?.runtimeContextLabel.orEmpty(),
             modelOptions = modelOptions,
             permissionOptions = permissionOptions,
-            selectedModelId = modelSelection,
+            selectedModelId = synchronizedModelId(modelSelection, state.runtime.metadata["modelSelectionMismatch"] == true),
             selectedPermissionId = permissionSelection,
             pendingSelectionScopes = (state.runtime.metadata["pendingSelectionScopes"] as? List<*>)
                 ?.filterIsInstance<String>()

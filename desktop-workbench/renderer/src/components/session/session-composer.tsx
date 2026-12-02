@@ -1,5 +1,6 @@
 "use client"
 
+import { displayedModelLabel, currentCatalogId } from "./catalog-selection"
 import * as React from "react"
 import { useSessionMessageQueue } from "./use-session-message-queue"
 import { parsePlanningCommand } from "@/features/planning/commands"
@@ -258,8 +259,6 @@ export function SessionComposer({
   )
   const showInterrupt = !creatingSession && canUseInterrupt && activeSessionCanInterrupt
   const [selectedPermissionMode, setSelectedPermissionMode] = React.useState("")
-  const [selectedModel, setSelectedModel] = React.useState("")
-  const [selectedReasoning, setSelectedReasoning] = React.useState("")
   const permissionItems = permissionCatalog?.permissions.map((item) => ({
     id: item.id,
     label: permissionCatalogI18nText(tNew, permissionCatalog, item, "labelKey"),
@@ -293,21 +292,25 @@ export function SessionComposer({
       selectionId: reasoning.selectionId,
     })),
   })) ?? []
-  const selectedModelItem = modelItems.find((item) => item.id === selectedModel)
-  const effortItems = selectedModelItem?.reasoningItems ?? []
   const modelSelectionValue = modelIdsForSelectionId(modelCatalog, runtimeSelections.model ?? null, dsh)
   const permissionSelectionValue = permissionIdForSelectionId(permissionCatalog, runtimeSelections.permission ?? null, dsh)
   const permissionValue = permissionSelectionValue
   const modelValue = modelSelectionValue?.modelId ?? ""
   const effortValue = modelSelectionValue?.reasoningId ?? ""
+  const useDefaultModel = runtimeModelKnown && runtimeSelections.model === null
+  const selectedModel = dsh ? modelValue : currentCatalogId(modelItems, modelValue, creatingSession, useDefaultModel)
+  const selectedModelItem = modelItems.find((item) => item.id === selectedModel)
+  const effortItems = selectedModelItem?.reasoningItems ?? []
+  const selectedReasoning = dsh ? effortValue : currentCatalogId(effortItems, effortValue, creatingSession, useDefaultModel)
   const permissionLabel =
     permissionItems.find((item) => item.id === selectedPermissionMode)?.label ??
     (dsh && actualPermission
       ? catalogI18nText(tNew, { preset: actualPermission.id }, "labelKey", actualPermission.name)
       : null) ?? (!creatingSession && !runtimePermissionKnown ? tNew("permissionUnsynced") : tNew("runtimeDefault"))
-  const modelLabel = selectedModelItem?.label ?? (dsh && actualModel?.model
+  const modelMismatch = runtimeState?.metadata.modelSelectionMismatch === true
+  const modelLabel = displayedModelLabel(selectedModelItem?.label, dsh && actualModel?.model
     ? `${actualModel.model}（${actualModel.provider}）`
-    : !creatingSession && !runtimeModelKnown ? tNew("modelUnsynced") : tNew("runtimeDefault"))
+    : !creatingSession && !runtimeModelKnown ? tNew("modelUnsynced") : tNew("runtimeDefault"), tNew("modelUnsynced"), modelMismatch)
   const effortLabel = effortItems.find((item) => item.id === selectedReasoning)?.label ?? (dsh ? actualModel?.reasoningEffort : null) ?? tNew("reasoning")
   const hasSelectors = Boolean(permissionItems.length > 0 || modelItems.length > 0)
   const compactSelectors = hasSelectors && ((composerWidth > 0 && composerWidth < 560) || selectorRequest > 0)
@@ -331,35 +334,6 @@ export function SessionComposer({
     setSelectedPermissionMode(nextPermission)
   }, [creatingSession, dsh, permissionItems, permissionValue, runtimePermissionKnown, runtimeSelections.permission])
 
-  React.useEffect(() => {
-    if (dsh) { setSelectedModel(modelValue); return }
-    const hasRuntimeModel = modelItems.some((item) => item.id === modelValue && item.enabled)
-    const defaultModel = modelItems.find((item) => item.default && item.enabled)?.id ?? ""
-    const createModel = defaultModel || modelItems.find((item) => item.enabled)?.id || ""
-    const nextModel = hasRuntimeModel
-      ? modelValue
-      : creatingSession
-        ? createModel
-        : runtimeModelKnown && runtimeSelections.model === null
-        ? defaultModel
-        : ""
-    setSelectedModel(nextModel)
-  }, [creatingSession, dsh, modelItems, modelValue, runtimeModelKnown, runtimeSelections.model])
-
-  React.useEffect(() => {
-    if (dsh) { setSelectedReasoning(effortValue); return }
-    const hasRuntimeEffort = effortItems.some((item) => item.id === effortValue && item.enabled)
-    const defaultEffort = effortItems.find((item) => item.default && item.enabled)?.id ?? ""
-    const createEffort = defaultEffort || effortItems.find((item) => item.enabled)?.id || ""
-    const nextEffort = hasRuntimeEffort
-      ? effortValue
-      : creatingSession
-        ? createEffort
-        : runtimeModelKnown && runtimeSelections.model === null
-        ? defaultEffort
-        : ""
-    setSelectedReasoning(nextEffort)
-  }, [creatingSession, dsh, effortItems, effortValue, runtimeModelKnown, runtimeSelections.model])
   const selectedModelSelection = selectionIdForModelCatalog(modelCatalog, selectedModel, selectedReasoning) ?? (dsh ? runtimeSelections.model : null)
   const selectedPermissionSelection = selectionIdForPermissionCatalog(permissionCatalog, selectedPermissionMode) ?? (dsh && actualPermission?.id !== 'custom' ? runtimeSelections.permission : null)
   const choosePermission = (permissionId: string) => {
@@ -373,19 +347,10 @@ export function SessionComposer({
     })
   }
   const chooseModel = (modelId: string, reasoningId: string) => {
-    if (modelId === selectedModel && reasoningId === selectedReasoning) return
-    const previousModel = selectedModel
-    const previousReasoning = selectedReasoning
+    if (!modelMismatch && modelId === selectedModel && reasoningId === selectedReasoning) return
     const nextSelection = selectionIdForModelCatalog(modelCatalog, modelId, reasoningId)
     if (!nextSelection) return
-    setSelectedModel(modelId)
-    setSelectedReasoning(reasoningId)
-    void onSelectionChange({ model: nextSelection }).then((ok) => {
-      if (!ok && !dsh) {
-        setSelectedModel(previousModel)
-        setSelectedReasoning(previousReasoning)
-      }
-    })
+    void onSelectionChange({ model: nextSelection })
   }
   const placeholder = creatingSession
     ? tSession("creatingPlaceholder")
@@ -871,7 +836,7 @@ export function SessionComposer({
                   title={tNew("selectionSettings")}
                   description={tNew("selectionSettingsDescription")}
                   permissionLabel={tNew("permissionMode")}
-                  modelLabel={tNew("modelAndReasoning")}
+                  modelLabel={modelMismatch ? tNew("modelUnsynced") : tNew("modelAndReasoning")}
                   reasoningLabel={tNew("reasoning")}
                   permissionItems={permissionItems}
                   selectedPermission={selectedPermissionMode}
@@ -938,8 +903,8 @@ export function SessionComposer({
                         className="h-8 min-w-0 shrink gap-1.5 rounded-xl px-2.5 text-muted-foreground"
                         disabled={modelSelectorDisabled}
                       >
-                        {effortItems.length > 0 ? <span className="text-foreground">{effortLabel}</span> : null}
-                        {effortItems.length > 0 ? <span className="text-muted-foreground/50">·</span> : null}
+                        {!modelMismatch && effortItems.length > 0 ? <span className="text-foreground">{effortLabel}</span> : null}
+                        {!modelMismatch && effortItems.length > 0 ? <span className="text-muted-foreground/50">·</span> : null}
                         <span className="min-w-0 max-w-40 truncate text-foreground">{modelLabel}</span>
                         {modelPending ? <Badge variant="secondary">{tNew("nextTurn")}</Badge> : null}
                         <ChevronDown className="size-3.5 opacity-60" />

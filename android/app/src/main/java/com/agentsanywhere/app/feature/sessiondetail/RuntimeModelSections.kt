@@ -44,3 +44,6 @@ internal fun <T> List<T>.sectionByModelGroup(
  */
 internal fun RuntimeModelSection<*>.rowLabel(label: String, group: RemoteRuntimeModelGroup?): String =
     if (header != null) group?.itemDisplayName ?: label else label
+
+
+internal fun synchronizedModelId(selected: String?, mismatch: Boolean): String? = selected.takeUnless { mismatch }

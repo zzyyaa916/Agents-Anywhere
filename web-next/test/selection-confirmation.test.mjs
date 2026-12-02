@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { registerSource } from './helpers/onboarding-source.mjs'
 const source = registerSource()
-const { selectionConfirmation } = await import('../src/components/session/catalog-selection.ts')
+const { displayedModelLabel, selectionConfirmation } = await import('../src/components/session/catalog-selection.ts')
 source.deregister()
 
 const translate = key => ({ 'reasoningModes.low': '低', modelAndReasoning: '模型和思考强度', permissionMode: '权限模式' }[key] ?? key)
@@ -48,4 +48,10 @@ test('another session cannot confirm this request', () => {
 test('catalog aliases with the same model and effort compare semantically', () => {
   const aliases = {...models, models: [...models.models, {...models.models[0], reasoningItems: [{id:'low', displayName:'Low', metadata:{}, selectionId:'alias-low'}]}]}
   assert.deepEqual(confirmed({model: 'alias-low'}, {model: 'fable-low'}, {selection_effect: 'applied'}, aliases), {label:'Fable 5.2 · 低', pending:false})
+})
+
+test('selector label follows confirmed observations across refresh, reconnect, drift and resync', () => {
+  const observations = [false, false, false, true, true, false]
+  assert.deepEqual(observations.map(drift => displayedModelLabel('低 · Sol', '默认', '模型未同步', drift)),
+    ['低 · Sol', '低 · Sol', '低 · Sol', '模型未同步', '模型未同步', '低 · Sol'])
 })

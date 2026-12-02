@@ -265,14 +265,27 @@ class RuntimeInstanceHost(RuntimeHostClient):
         kwargs = {"on_progress": on_progress} if on_progress is not None else {}
         if self.selection_store is not None:
             notifications = [dict(notice) for notice in notifications]
-            for notice in notifications:
+            for index, notice in enumerate(notifications):
                 if notice.get("method") != "session.state.updated":
                     continue
                 params = notice.get("params")
                 if not isinstance(params, dict) or not isinstance(params.get("sessionId"), str):
                     continue
                 params = dict(params)
-                params["selections"] = await self.selection_store.observed(params["sessionId"], params.get("selections"))
+                owner = await self.selection_store.owner(params["sessionId"], params.get("externalSessionId"))
+                if owner in self.selection_store.deferred:
+                    # Preserve the remaining batch order after the native write returns.
+                    suffix = notifications[index:]
+                    self.selection_store.deferred[owner].append(
+                        lambda: self.publish_runtime_notifications(runtime, suffix, on_progress=on_progress)
+                    )
+                    notifications = notifications[:index]
+                    if not notifications:
+                        return
+                    break
+                params["selections"], params["metadata"] = await self.selection_store.observation(
+                    owner, params.get("selections"), params.get("metadata")
+                )
                 notice["params"] = params
         await self.base.publish_runtime_notifications(runtime, notifications, runtime_id=self.instance.runtime_id, **kwargs)
 
@@ -310,7 +323,13 @@ class RuntimeInstanceHost(RuntimeHostClient):
     ) -> None:
         self._validate_native_runtime(runtime)
         if self.selection_store is not None:
-            selections = await self.selection_store.observed(session_id, selections)
+            owner = await self.selection_store.owner(session_id, external_session_id)
+            if owner in self.selection_store.deferred:
+                self.selection_store.deferred[owner].append(lambda: self.session_state_update(
+                    session_id, runtime, status=status, selections=selections, external_session_id=external_session_id,
+                    status_reason=status_reason, error=error, metadata=metadata))
+                return
+            selections, metadata = await self.selection_store.observation(owner, selections, metadata)
         await self.base.session_state_update(
             session_id=session_id,
             runtime=self.instance.runtime_type,
@@ -809,20 +828,24 @@ class RuntimeInstance(AgentRuntime):
         session_id: str,
         external_session_id: str | None = None,
     ) -> SessionState | None:
-        state = await self.native_runtime.get_session_state(
-            session_id,
-            external_session_id,
-        )
-        if state is not None and self.selection_store is not None:
-            metadata = dict(state.metadata)
-            if await self.selection_store.model_is_confirmed(session_id):
-                saved = await self.selection_store.read(session_id)
-                if state.selections.get("model") != saved.get("model") or metadata.get("selection_effect") not in {"applied", "next_turn"}:
-                    metadata["selection_effect"] = "next_turn"
-            state = replace(state, selections=await self.selection_store.observed(session_id, state.selections), metadata=metadata)
-        return (
-            None if state is None else session_state_for_instance(state, self.instance)
-        )
+        store = self.selection_store
+        async with store.change(session_id) if store and session_id in store.deferred else nullcontext():
+            state = await self.native_runtime.get_session_state(
+                session_id,
+                external_session_id,
+            )
+            if state is not None and self.selection_store is not None:
+                metadata = dict(state.metadata)
+                if await self.selection_store.model_is_confirmed(session_id):
+                    await self.selection_store.bind_external(session_id, external_session_id)
+                    saved = await self.selection_store.read(session_id)
+                    if state.selections.get("model") != saved.get("model") or metadata.get("selection_effect") not in {"applied", "next_turn"}:
+                        metadata["selection_effect"] = "next_turn"
+                selections, metadata = await self.selection_store.observation(session_id, state.selections, metadata)
+                state = replace(state, selections=selections, metadata=metadata)
+            return (
+                None if state is None else session_state_for_instance(state, self.instance)
+            )
 
     async def get_session_notices(
         self,
@@ -883,6 +906,7 @@ class RuntimeInstance(AgentRuntime):
             )
             if result.ok and self.selection_store is not None:
                 await self.selection_store.remember(session_id, effective)
+                await self.selection_store.bind_external(session_id, (result.result or {}).get("externalSessionId"))
             return result
 
     async def start_turn(
@@ -954,7 +978,13 @@ class RuntimeInstance(AgentRuntime):
         external_session_id: str | None,
         selections: Mapping[str, str | None],
     ) -> RuntimeOperationResult:
-        async with (self.selection_store.change(session_id) if self.selection_store is not None else nullcontext()):
+        store = self.selection_store
+        async with (
+            store.change(session_id) if store else nullcontext(),
+            store.publishing_after_confirmation(session_id) if store and "model" in selections else nullcontext(),
+        ):
+            if store:
+                await store.bind_external(session_id, external_session_id)
             if self.selection_store is not None and "model" in selections:
                 await self.selection_store.require_reselection(session_id)
                 if error := await self._model_choice_error(selections):

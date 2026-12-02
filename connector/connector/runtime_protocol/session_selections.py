@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from contextlib import asynccontextmanager
 
 from connector.runtime_protocol.host import RuntimeHostClient
@@ -15,6 +15,31 @@ class SessionSelectionStore:
         self.lock = asyncio.Lock()
         self.changes: dict[str, asyncio.Lock] = {}
 
+        self.deferred: dict[str, list[Callable[[], Awaitable[None]]]] = {}
+
+    @asynccontextmanager
+    async def publishing_after_confirmation(self, session_id: str):
+        self.deferred[session_id] = []
+        try:
+            yield
+        finally:
+            notifications = self.deferred.pop(session_id)
+            for publish in notifications:
+                await publish()
+
+    async def bind_external(self, session_id: str, external_id: str | None):
+        if external_id:
+            key = f"{self.runtime}/selection-owner/{external_id}"
+            if await self.host.sync_state_read(key) != {"id": session_id}:
+                await self.host.sync_state_write(key, {"id": session_id})
+
+    async def owner(self, session_id: str, external_id: str | None) -> str:
+        if external_id:
+            record = await self.host.sync_state_read(f"{self.runtime}/selection-owner/{external_id}")
+            if record:
+                return record["id"]
+        return session_id
+
     @asynccontextmanager
     async def change(self, session_id: str):
         async with self.changes.setdefault(session_id, asyncio.Lock()):
@@ -24,6 +49,10 @@ class SessionSelectionStore:
         saved = await self.host.sync_state_read(f"{self.runtime}/session-selections/{session_id}")
         if saved is None:
             return {}
+        return self._selections(saved)
+
+    @staticmethod
+    def _selections(saved):
         selections = saved.get("selections")
         if not isinstance(selections, Mapping) or any(
             key not in {"model", "permission"} or (value is not None and not isinstance(value, str))
@@ -44,19 +73,27 @@ class SessionSelectionStore:
         _ = reported
         return await self.read(session_id)
 
-    async def observed(self, session_id: str, reported: Mapping[str, str | None] | None):
-        saved = await self.read(session_id)
-        if not saved and reported is None:
-            return None
-        merged = {**saved, **dict(reported or {})}
-        # Only confirmed user choices may be presented as this session's selected model.
-        if await self.model_is_confirmed(session_id):
-            merged["model"] = saved["model"]
-        else:
-            merged.pop("model", None)
-        if "permission" in saved and merged.get("permission") is None:
-            merged["permission"] = saved["permission"]
-        return merged
+    async def observation(self, session_id, reported, metadata):
+        metadata = dict(metadata or {})
+        key = f"{self.runtime}/session-selections/{session_id}"
+        async with self.lock:
+            record = await self.host.sync_state_read(key) or {}
+            saved = self._selections(record) if record else {}
+            merged = {**saved, **dict(reported or {})}
+            model = saved.get("model")
+            if model and not record.get("modelSelectionRequired"):
+                merged["model"] = model
+                mismatch = record.get("modelSelectionMismatch", False)
+                if isinstance((reported or {}).get("model"), str):
+                    mismatch = reported["model"] != model
+                if mismatch != record.get("modelSelectionMismatch", False):
+                    await self.host.sync_state_write(key, {**record, "modelSelectionMismatch": mismatch})
+                metadata["modelSelectionMismatch"] = mismatch
+            else:
+                merged.pop("model", None)
+            if "permission" in saved and merged.get("permission") is None:
+                merged["permission"] = saved["permission"]
+            return (merged if merged or reported is not None or saved else None), metadata
 
     async def model_is_confirmed(self, session_id: str) -> bool:
         saved = await self.read(session_id)
@@ -88,8 +125,9 @@ class SessionSelectionStore:
             required = blocked and "model" not in explicit
             if "model" in explicit:
                 required = False
-            if updated != saved or required != blocked:
+            if updated != saved or required != blocked or ("model" in explicit and (record or {}).get("modelSelectionMismatch")):
                 await self.host.sync_state_write(
                     f"{self.runtime}/session-selections/{session_id}",
-                    {"selections": updated, "modelSelectionRequired": required},
+                    {**(record or {}), "selections": updated, "modelSelectionRequired": required,
+                     **({"modelSelectionMismatch": False} if "model" in explicit else {})},
                 )
