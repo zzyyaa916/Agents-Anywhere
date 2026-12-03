@@ -16,6 +16,7 @@ class Repository(Protocol):
     async def list_inline_batches(self, session_id): ...
     async def put_inline_batch(self, session_id, request, batch): ...
     async def inline_receipt(self, session_id, batch): ...
+    async def mark_inline_responded(self, session_id, operation_id, response): ...
     async def upsert_timeline_item(self, **kwargs): ...
 
 
@@ -121,13 +122,18 @@ class InlineCommentService:
             ]
         output = []
         for batch in batches:
+            receipt, response = await self.store.inline_receipt(session_id, batch)
+            if response and not batch.get("terminalResponseItemId"):
+                batch = await self.store.mark_inline_responded(
+                    session_id, batch["operationId"], response
+                )
+                response = batch["terminalResponseItemId"]
             comments = batch["comments"]
-            if inspection_error is None:
+            if not response and inspection_error is None:
                 try:
                     comments = await self.validate(session, comments, cache)
                 except (RuntimeError, OSError, ValueError, TimeoutError):
                     comments = [{**comment, "expired": True} for comment in comments]
-            receipt, response = await self.store.inline_receipt(session_id, batch)
             status = "responded" if response else "pending"
             value = {
                 **batch,
@@ -138,7 +144,7 @@ class InlineCommentService:
             }
             output.append(value)
             if receipt == "sent":
-                text = render(comments) + (
+                text = render(comments, responded=bool(response)) + (
                     f"\n已回应：{response}" if response else "\n待处理"
                 )
                 content: dict[str, Any] = {

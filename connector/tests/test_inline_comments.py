@@ -86,3 +86,16 @@ def test_shared_contract_fixture():
     assert (
         anchors(fixture["path"], fixture["patch"], fixture["base"]) == fixture["lines"]
     )
+
+
+def test_chinese_path_is_literal_in_diff_headers_and_anchors(repo):
+    path = "中文目录/被评论.txt"
+    target = repo / path
+    target.parent.mkdir()
+    target.write_text("新的一行\n")
+    run(repo, "config", "core.quotePath", "true")
+    view = inspect({"root": str(repo)})
+    file = next(f for f in view["files"] if f["path"] == path)
+    assert path in file["patch"]
+    assert "\\344" not in file["patch"]
+    assert all(a["path"] == path for a in file["lines"])

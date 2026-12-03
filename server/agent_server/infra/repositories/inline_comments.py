@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 
-from sqlalchemy import cast, select, text
+from sqlalchemy import cast, select, text, update
 from sqlalchemy.dialects.postgresql import JSONB, insert
 
 from agent_server.core.inline_comments import feedback_digest, feedback_id
@@ -73,7 +73,32 @@ class InlineCommentRepositoryMixin:
             )
         return batch
 
+    async def mark_inline_responded(self, session_id, operation_id, response):
+        identifier = feedback_id(session_id, operation_id)
+        async with self._engine.begin() as conn:
+            raw = await conn.scalar(
+                select(inline_comment_batches.c.payload)
+                .where(
+                    inline_comment_batches.c.id == identifier,
+                    inline_comment_batches.c.session_id == session_id,
+                )
+                .with_for_update()
+            )
+            saved = json.loads(raw)
+            saved.setdefault("terminalResponseItemId", response)
+            saved["comments"] = [{**c, "expired": False} for c in saved["comments"]]
+            await conn.execute(
+                update(inline_comment_batches)
+                .where(
+                    inline_comment_batches.c.id == identifier,
+                )
+                .values(payload=json.dumps(saved))
+            )
+            return saved
+
     async def inline_receipt(self, session_id, batch):
+        if batch.get("terminalResponseItemId"):
+            return "sent", batch["terminalResponseItemId"]
         identifier = feedback_id(session_id, batch["operationId"])
         async with read_connection(self._engine) as conn:
             if not await conn.scalar(text("SELECT to_regclass('review_feedback')")):

@@ -30,6 +30,8 @@ def run(root, *args, index=None):
             "-c",
             "core.fsmonitor=false",
             "-c",
+            "core.quotePath=false",
+            "-c",
             "diff.external=",
             *args,
         ],

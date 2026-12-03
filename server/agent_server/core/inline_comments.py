@@ -65,12 +65,12 @@ def feedback_digest(content: str) -> str:
     ).hexdigest()
 
 
-def render(comments: list[dict]) -> str:
+def render(comments: list[dict], *, responded=False) -> str:
     return "行内修改意见（是否采纳请逐条回应；不要求自动合并）\n" + "\n\n".join(
         f"[{comment['id']}] {comment['anchor']['path']}:{comment['anchor']['line']} "
         f"({comment['anchor']['side']}, base={comment['anchor']['base']}, "
         f"sha256={comment['anchor']['fingerprint']}) "
-        f"{'已过期，请结合原文判断，不要套到当前行' if comment['expired'] else '待处理'}\n"
+        f"{'已回应' if responded else ('已过期，请结合原文判断，不要套到当前行' if comment['expired'] else '待处理')}\n"
         f"原行内容是 {comment['anchor']['originalLine']!r}\n意见：{comment['body']}"
         for comment in comments
     )

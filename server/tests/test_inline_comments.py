@@ -208,7 +208,20 @@ def test_receipt_and_response_use_authoritative_shared_record_and_stable_echo(se
     view = s.client.get(s.path, headers=s.headers).json()
     assert view["batches"][0]["status"] == "responded"
     assert view["batches"][0]["responseItemId"] == "reply"
-    s.client.get(s.path, headers=s.headers)
+    (s.root / "test.txt").write_text("changed after response\n")
+    after = s.client.get(s.path, headers=s.headers).json()["batches"][0]
+    assert after["status"] == "responded"
+    assert not after["comments"][0]["expired"]
+    assert (
+        asyncio.run(s.store.list_inline_batches(s.session))[0]["terminalResponseItemId"]
+        == "reply"
+    )
+    async def compact_reply():
+        async with s.store._engine.begin() as conn:
+            await conn.execute(text("DELETE FROM timeline_items WHERE session_id=:sid AND id='reply'"), {"sid":s.session})
+    asyncio.run(compact_reply())
+    terminal=s.client.get(s.path, headers=s.headers).json()["batches"][0]
+    assert terminal["status"]=="responded" and not terminal["comments"][0]["expired"]
     items, _ = asyncio.run(
         s.store.list_timeline_latest(session_id=s.session, limit=100)
     )
@@ -448,3 +461,27 @@ def test_default_api_adapter_detects_shared_delivery_route_without_fallback(setu
             ).status_code
             == 503
         )
+
+
+def test_chinese_path_comment_displays_original_header_and_anchor(setup):
+    s = setup
+    path = "中文目录/修改.txt"
+    file = s.root / path
+    file.parent.mkdir()
+    file.write_text("原文新增\n")
+    diff = inspect({"root": str(s.root)})
+    entry = next(f for f in diff["files"] if f["path"] == path)
+    assert path in entry["patch"]
+    body = {
+        "operationId": "chinese-comment-001",
+        "comments": [
+            {
+                "id": "chinese-line-001",
+                "anchor": entry["lines"][-1],
+                "body": "修改这一行",
+            }
+        ],
+    }
+    result = prepare(s, body)
+    assert result["batch"]["comments"][0]["anchor"]["path"] == path
+    assert path in result["feedback"]["content"]
