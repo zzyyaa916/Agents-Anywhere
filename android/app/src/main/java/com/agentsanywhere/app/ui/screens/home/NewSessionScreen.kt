@@ -1037,6 +1037,10 @@ fun NewSessionScreen(
                         },
                     )
                 }
+                if (selectedProject != null && taskGroups != null) {
+                    com.agentsanywhere.app.ui.screens.fork.ProjectGitControls(selectedProject.id, taskGroups.projectGit)
+                }
+                if (!projectOnly && !creatingProject && taskGroups != null) Text("非 Git 文件夹使用多个 AI 时将退回会话模式（无文件隔离）。", fontSize = 12.sp)
                 if (multiAgentComposer) {
                     TextButton(onClick = { runtimeTargetsRetry++ }) { Text(stringResource(R.string.fork_ai_reload)) }
                     selectedAgents.forEach { id -> multiConfigs[id]?.let { config ->

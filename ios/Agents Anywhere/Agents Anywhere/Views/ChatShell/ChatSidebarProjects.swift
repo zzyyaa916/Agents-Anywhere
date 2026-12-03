@@ -120,6 +120,7 @@ struct ChatSidebarProjects: View {
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(.rect)
             }
             .accessibilityHint(expanded.contains(project.id) ? String(localized: "收起项目") : String(localized: "展开项目"))
+            ProjectGitControls(repository: repository, projectID: project.id)
             Button { onNewSession(project.id) } label: {
                 AppSymbol("square.and.pencil", size: 18).frame(width: 44, height: 44).contentShape(.rect)
             }

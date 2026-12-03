@@ -7,13 +7,47 @@ import json
 import os
 import re
 import shutil
+import stat
 import sys
 from pathlib import Path
 from uuid import uuid4
 
 from connector.core.fork_profile import fork_enabled, share_runtime_path, system_home
 from connector.core.json_kv import JsonKeyValueStore
+from connector.logging import logger
 from connector.paths import connector_data_dir
+
+
+def remove_tree(path):
+    def retry_readonly(function, name, error):
+        if os.name != "nt" or not isinstance(error, PermissionError):
+            raise error
+        if Path(name).is_symlink() or Path(name).is_junction():
+            raise error
+        os.chmod(name, stat.S_IWRITE | stat.S_IREAD)
+        function(name)
+    shutil.rmtree(path, onexc=retry_readonly)
+
+
+def directory_fingerprint(path):
+    """Cancellation may remove generated Git metadata, never subsequently added user data."""
+    digest = hashlib.sha256()
+    entries = []
+    for item in path.rglob("*"):
+        entries.append(item)
+        if len(entries) > 1024:
+            raise OSError("project_directory_changed")
+    for item in sorted(entries):
+        if item.is_symlink() or item.is_junction():
+            raise OSError("project_directory_changed")
+        info = item.stat()
+        content = None
+        if item.is_file():
+            if info.st_size > 1024 * 1024:
+                raise OSError("project_directory_changed")
+            content = hashlib.sha256(item.read_bytes()).hexdigest()
+        digest.update(json.dumps([str(item.relative_to(path)), stat.S_IFMT(info.st_mode), content]).encode())
+    return digest.hexdigest()
 
 
 class HistoryCleanup:
@@ -168,6 +202,7 @@ class HistoryCleanup:
                     stat = path.stat()
                     state = {"path": str(path), "identity": [stat.st_dev, stat.st_ino], "receipt": uuid4().hex}
                     try:
+                        state["fingerprint"] = directory_fingerprint(path)
                         if fork_enabled() and os.environ.get("AA_FORK_RUNTIME_BROKER") == "1":
                             # Only the new project is shared; ancestors receive traversal, never read access.
                             for runtime in ("codex", "claude", "dsh"):
@@ -178,7 +213,13 @@ class HistoryCleanup:
                                 share_runtime_path(path, "rwx", runtime=runtime, inherit=True)
                         self.kv.set(key, state)
                     except Exception:
-                        path.rmdir()
+                        try:
+                            if state.get("fingerprint") == directory_fingerprint(path):
+                                remove_tree(path)
+                            elif not any(path.iterdir()):
+                                path.rmdir()
+                        except Exception as cleanup_error:  # noqa: BLE001 - Preserve the original creation failure.
+                            logger.warning("Project rollback skipped ({})", type(cleanup_error).__name__)
                         raise
                 else:
                     stat = path.stat()
@@ -195,7 +236,10 @@ class HistoryCleanup:
                 stat = path.stat()
                 if state["identity"] != [stat.st_dev, stat.st_ino]:
                     raise ValueError("project_directory_replaced")
-                path.rmdir()  # Cancellation cannot remove user files added after preparation.
+                expected = state.get("fingerprint", hashlib.sha256().hexdigest())
+                if directory_fingerprint(path) != expected:
+                    raise OSError("project_directory_changed")
+                await asyncio.to_thread(remove_tree, path)
             self.kv.delete(key)
             return {"released": True}
 
@@ -233,7 +277,7 @@ class HistoryCleanup:
                     stat = p.stat()
                     if item["identity"] != [stat.st_dev, stat.st_ino]:
                         raise ValueError("cleanup_directory_replaced")
-                    await asyncio.to_thread(shutil.rmtree, p)
+                    await asyncio.to_thread(remove_tree, p)
             state.update(done=True, directories=[], nativeDone=[])
             self.kv.set(key, state)
             return {"complete": True}

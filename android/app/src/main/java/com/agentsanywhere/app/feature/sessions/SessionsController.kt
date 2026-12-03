@@ -147,6 +147,7 @@ class SessionsController(
         draft: NewSessionCreateDraft,
         devices: List<AgentDevice>,
         projects: List<AgentProject> = emptyList(),
+        beforeCreate: (suspend (String) -> Unit)? = null,
     ): NewSessionCreateOutcome {
         val goal = Regex("^/goal(?:\\s|$)").containsMatchIn(draft.content.trimStart())
         val planning = if(goal)null else com.agentsanywhere.app.feature.sessiondetail.PlanningCommand.parse(draft.content)
@@ -178,6 +179,10 @@ class SessionsController(
             } catch (error: Exception) {
                 return@withContext NewSessionCreateOutcome.Failed(error)
             }
+            try {
+                beforeCreate?.invoke(resolved.projectId)
+            } catch (cancel: CancellationException) { throw cancel }
+            catch (error: Exception) { System.err.println("Git confirmation unavailable; continuing session: ${error.javaClass.simpleName}") }
             try {
                 val prepared = draft.preparedWorkspace
                 if (prepared != null) {

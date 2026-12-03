@@ -13,15 +13,16 @@ LEGACY_SQLITE_NAMES = {
 }
 
 
-def connector_data_dir() -> Path:
+def connector_data_dir(*, create: bool = True) -> Path:
     configured = os.environ.get(DATA_DIR_ENV)
     if configured:
         return Path(configured).expanduser().resolve(strict=False)
     home = Path.home()
     canonical = home / DATA_DIR_NAME
-    _merge_legacy_data_dir(home / LEGACY_DATA_DIR_NAME, canonical)
-    canonical.mkdir(parents=True, exist_ok=True)
-    canonical.chmod(0o700)
+    if create:
+        _merge_legacy_data_dir(home / LEGACY_DATA_DIR_NAME, canonical)
+        canonical.mkdir(parents=True, exist_ok=True)
+        canonical.chmod(0o700)
     return canonical
 
 

@@ -46,10 +46,13 @@ class TaskGroupService:
     async def create(self, payload: TaskGroupCreate, *, user_id: str) -> dict:
         project = await self.store.get_project(payload.projectId, user_id=user_id)
         identifier = group_id(user_id, payload.operationId)
+        request = payload.model_dump(mode="json")
+        if not payload.conversationAcknowledged:
+            request.pop("conversationAcknowledged")  # Keep pre-upgrade operation retries byte-compatible.
         row = await self.store.put_task_group(
             identifier,
             user_id=user_id,
-            request=payload.model_dump(mode="json"),
+            request=request,
             state={
                 "phase": "preparing",
                 "selected": None,
@@ -66,6 +69,7 @@ class TaskGroupService:
                     "root": project.workspacePath,
                     "groupId": identifier,
                     "count": len(payload.candidates),
+                    "conversationAcknowledged": payload.conversationAcknowledged,
                 },
                 timeout=180,
             )

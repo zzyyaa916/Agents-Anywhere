@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { ProjectGitControls } from "@/components/project-git"
 import { HistoryDeleteDialog } from "@/components/sidebar/history-delete-dialog"
 import {
   Archive,
@@ -154,6 +155,7 @@ export function ProjectSidebarItem({
               )}
             </SidebarMenuButton>
           </CollapsibleTrigger>
+          <ProjectGitControls projectId={project.id} />
 
           <TooltipProvider delayDuration={300}>
             <div

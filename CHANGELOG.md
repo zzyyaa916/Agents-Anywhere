@@ -2,6 +2,23 @@
 
 按版本记录用户能感知到的变化，最新版本在最前，每项一句话。接口变化、各端最低配套版本、数据库迁移和安装包记录见各版本的[发布说明](docs/releases/)。
 
+## 未发布
+
+### 升级须知
+
+- 项目 Git 功能需要配套更新 Server、Connector 和客户端，并在工作设备安装 Git；本单功能统一按下一次 MINOR 配套交付。（[04586bd1](https://github.com/zzyyaa916/Agents-Anywhere/commit/04586bd1)）
+
+### 会话创建与消息交付
+
+- 项目可查看 Git 状态、一键初始化安全普通目录，并在确认文件清单后存档：
+  - 安全普通目录默认提示 Git 存档，确认清单后才初始化；已有仓库保留自己的 Git 流程；同步盘、媒体和应用数据目录默认不开启，提供设备总开关。
+  - 会话基线和验收存档均须确认；预览与取消不改文件，未确认或 Git 出错仍能建普通会话，项目保留待确认标记，移动端单 AI 也可在发送前确认。
+  - 大文件及敏感类型从最终提交树强制排除，子目录反选不能恢复环境文件或密钥；清单与提交树逐项一致，每轮回复不自动提交。
+  - 使用多个 AI 前提示普通文件夹将退回会话模式（无文件隔离），发送时再次确认。
+  - 取消创建可回收未变化的 Git 初始化内容，新增用户文件仍受保护；项目删除兼容 Windows 的 Git 只读文件。
+
+  （[04586bd1](https://github.com/zzyyaa916/Agents-Anywhere/commit/04586bd1)、[feat/project/git-foundation](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/project/git-foundation)）
+
 ## 2.7.4（2026-11-23）
 
 ### DSH

@@ -983,8 +983,11 @@ class FakeSnapshotTerminalBackend(FakeTerminalBackend):
         return pty["reads"].pop(0)
 
 
-def test_connector_runtime_dispatches_request_and_forwards_notifications() -> None:
-    asyncio.run(_exercise_runtime())
+def test_connector_runtime_dispatches_request_and_forwards_notifications(tmp_path, monkeypatch) -> None:
+    from connector.local.worktrees import git
+    git(tmp_path, "init")
+    monkeypatch.setenv("AGENT_CONNECTOR_DATA_DIR", str(tmp_path / "state"))
+    asyncio.run(_exercise_runtime(str(tmp_path)))
 
 
 def test_connector_runtime_publishes_named_instance_status_scope() -> None:
@@ -2094,7 +2097,7 @@ def test_connector_auth_401_is_terminal(monkeypatch) -> None:
     asyncio.run(_exercise_auth_401_is_terminal(monkeypatch))
 
 
-async def _exercise_runtime() -> None:
+async def _exercise_runtime(cwd: str) -> None:
     runtime = FakeAgentRuntime()
     client = _client(runtime)
     ws = FakeWebSocket()
@@ -2125,7 +2128,7 @@ async def _exercise_runtime() -> None:
             "params": {
                 "runtime": "codex",
                 "sessionId": "sess_1",
-                "cwd": "/repo",
+                "cwd": cwd,
                 "content": "start",
                 "selections": {"model": "sel_model_test"},
                 "clientMessageId": "cm_1",
@@ -2139,7 +2142,7 @@ async def _exercise_runtime() -> None:
             "sessionId": "sess_1",
             "content": "start",
             "title": None,
-            "cwd": "/repo",
+            "cwd": cwd,
             "selections": {"model": "sel_model_test"},
             "attachments": (),
             "clientMessageId": "cm_1",

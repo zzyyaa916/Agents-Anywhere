@@ -209,6 +209,7 @@ fun HomeScreen(
                 .background(LocalAAColors.current.canvas),
         ) {
             HomeContent(
+                gitTools = { id -> forkController?.taskGroups?.projectGit?.let { com.agentsanywhere.app.ui.screens.fork.ProjectGitControls(id, it) } },
                 onOpenJoint = onOpenJoint,                navigate = navigate,
                 state = visibleState,
                 selectedTab = selectedTab,
@@ -476,6 +477,7 @@ fun HomeScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HomeContent(
+    gitTools: @Composable (String) -> Unit,
     onOpenJoint: () -> Unit,    navigate: (AppDestination) -> Unit,
     state: SessionsState,
     selectedTab: HomeTab,
@@ -543,6 +545,7 @@ private fun HomeContent(
         ) {
             if (sidebarViewMode == HomeSidebarViewMode.Project) {
                 HomeProjectModeList(
+                    gitTools = gitTools,
                     state = state,
                     projectSessionsById = projectSessionsById,
                     loadingProjectIds = loadingProjectIds,
@@ -590,6 +593,7 @@ private fun HomeContent(
 
 @Composable
 private fun HomeProjectModeList(
+    gitTools: @Composable (String) -> Unit,
     state: SessionsState,
     projectSessionsById: Map<String, List<AgentSession>>,
     loadingProjectIds: Set<String>,
@@ -637,6 +641,7 @@ private fun HomeProjectModeList(
                     .mapValues { (_, sessions) -> sessions.sortedWith(sessionListComparator()) }
             }
             HomeProjectList(
+                gitTools = gitTools,
                 projects = state.projects.filter { projectHasVisibleSessions(it, allSessions, projectSessionStatus, deviceAgentFilter) },
                 devices = state.devices,
                 agentRuntimes = remember(allSessions) {

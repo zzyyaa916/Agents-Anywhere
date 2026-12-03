@@ -263,3 +263,102 @@ async def test_wrapped_unsupported_runtime_keeps_project(fixture):
     with pytest.raises(ValueError, match="native_history_deletion_unsupported"):
         await worker.prepare(request(projectPath=str(project), sessions=[{"sessionId": "s", "externalSessionId": "native"}]))
     assert project.exists()
+
+
+@pytest.mark.anyio
+async def test_cancel_created_git_tree_preserves_all_original_safety_checks(fixture, monkeypatch):
+    worker, _, project = fixture
+    monkeypatch.setenv("AA_PROJECT_AUTO_GIT", "1")
+    monkeypatch.setenv("AGENT_CONNECTOR_DATA_DIR", str(worker.data_dir))
+    body = {"connectorId": worker.connector_id, "operationId": "e" * 64, "parentPath": str(project), "name": "git-project"}
+    prepared = await worker.project_directory("prepare", body)
+    path = Path(prepared["path"])
+    from connector.local.worktrees import git
+    from connector.server.history_cleanup import directory_fingerprint
+    # Replay a receipt made by the previous implementation, which initialized during prepare.
+    git(path, "init", "--template=")
+    (path / ".gitignore").write_text("generated")
+    key = "project-directory/" + body["operationId"]
+    state = worker.kv.get(key); state["fingerprint"] = directory_fingerprint(path); worker.kv.set(key, state)
+    assert (path / ".git/HEAD").is_file()
+    assert (path / ".gitignore").is_file()
+    with pytest.raises(ValueError, match="receipt"):
+        await worker.project_directory("cancel", {**body, "receipt": "wrong"})
+    (path / ".gitignore").write_text("user changes")
+    with pytest.raises(OSError, match="changed"):
+        await worker.project_directory("cancel", {**body, **prepared})
+    assert path.exists()
+
+
+@pytest.mark.anyio
+async def test_cancel_unchanged_git_tree_and_skip_parent_repository(fixture, monkeypatch):
+    from connector.local.worktrees import git
+    worker, _, project = fixture
+    monkeypatch.setenv("AA_PROJECT_AUTO_GIT", "1")
+    monkeypatch.setenv("AGENT_CONNECTOR_DATA_DIR", str(worker.data_dir))
+    body = {"connectorId": worker.connector_id, "operationId": "e" * 64, "parentPath": str(project), "name": "git-project"}
+    prepared = await worker.project_directory("prepare", body)
+    path = Path(prepared["path"])
+    assert not (path / ".git").exists()
+    await worker.project_directory("cancel", {**body, **prepared})
+    assert not path.exists()
+    git(project, "init")
+    prepared = await worker.project_directory("prepare", body)
+    assert not (Path(prepared["path"]) / ".git").exists()
+    await worker.project_directory("cancel", {**body, **prepared})
+    assert (project / ".git").exists()
+
+
+def test_windows_readonly_retry_is_limited_to_permission_errors(monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from connector.server import history_cleanup as cleanup
+    chmod, unlink = Mock(), Mock()
+    monkeypatch.setattr(cleanup, "os", SimpleNamespace(name="nt", chmod=chmod))
+    def removal(path, *, onexc):
+        onexc(unlink, "object", PermissionError("readonly"))
+        with pytest.raises(FileNotFoundError):
+            onexc(unlink, "missing", FileNotFoundError("missing"))
+    monkeypatch.setattr(cleanup.shutil, "rmtree", removal)
+    cleanup.remove_tree("project")
+    chmod.assert_called_once()
+    unlink.assert_called_once_with("object")
+
+
+@pytest.mark.anyio
+async def test_cancel_refuses_large_new_file_without_reading_it(fixture, monkeypatch):
+    worker, _, project = fixture
+    body = {"connectorId": worker.connector_id, "operationId": "e" * 64, "parentPath": str(project), "name": "new"}
+    prepared = await worker.project_directory("prepare", body)
+    large = Path(prepared["path"]) / "user-media"
+    large.write_bytes(b"x" * (1024 * 1024 + 1))
+    original = Path.read_bytes
+    def guarded(path):
+        assert path != large, "must not load user data while validating cancellation"
+        return original(path)
+    monkeypatch.setattr(Path, "read_bytes", guarded)
+    with pytest.raises(OSError, match="changed"):
+        await worker.project_directory("cancel", {**body, **prepared})
+    assert large.exists()
+
+
+@pytest.mark.anyio
+async def test_rollback_fingerprint_failure_does_not_replace_original_error(fixture, monkeypatch):
+    from connector.server import history_cleanup as module
+    worker, _, project = fixture
+    original = OSError("original receipt failure")
+    monkeypatch.setattr(worker.kv, "set", lambda *args: (_ for _ in ()).throw(original))
+    fingerprint = module.directory_fingerprint
+    calls = 0
+    def fail_on_rollback(path):
+        nonlocal calls
+        calls += 1
+        if calls > 1:
+            raise PermissionError("secondary fingerprint error")
+        return fingerprint(path)
+    monkeypatch.setattr(module, "directory_fingerprint", fail_on_rollback)
+    with pytest.raises(OSError, match="original receipt failure") as caught:
+        await worker.project_directory("prepare", {"connectorId": "conn", "operationId": "e" * 64, "parentPath": str(project), "name": "new"})
+    assert caught.value is original
+    assert (project / "new").is_dir()

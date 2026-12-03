@@ -286,6 +286,8 @@ def test_plain_questions_start_two_ais_and_forward_text_and_attachments(setup, m
     state.mkdir()
     monkeypatch.setenv("AGENT_CONNECTOR_DATA_DIR", str(state))
     s.rpc.repo = ordinary
+    monkeypatch.setenv("AA_PROJECT_AUTO_GIT", "0")
+    s.request["conversationAcknowledged"] = True
     s.request["content"] = "请解释月食是怎么发生的"
     s.request["candidates"] = [{"runtime": "codex", "runtimeId": "codex"}, {"runtime": "dsh", "runtimeId": "dsh"}]
     s.request["attachments"] = [{"fileId": "question", "name": "question.txt", "contentBase64": "aGVsbG8="}]
@@ -416,3 +418,13 @@ def test_single_session_fanout_keeps_project_and_delivers_history_and_extra_atta
         assert 'Original task' in s.runs.calls[-1].content
     assert len(set(created_ids)) == 2 and len(s.runs.calls) == 2
     assert len(s.client.get('/projects', headers=s.headers).json()['projects']) == count
+
+
+def test_default_git_acknowledgement_keeps_existing_operation_retries_compatible(setup):
+    s = setup
+    first = create(s)
+    assert "conversationAcknowledged" not in first["request"]
+    s.request["conversationAcknowledged"] = False
+    again = create(s)
+    assert again["id"] == first["id"]
+    assert s.rpc.calls.count("worktree.prepare") == 1

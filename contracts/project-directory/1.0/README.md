@@ -7,7 +7,7 @@ Server 在验证设备所有权和目录名后，以同一账号、设备、目�
 1. `project.directory.prepare`：`{connectorId, operationId, parentPath, name}` → `{path, receipt}`。设备严格验证目录安全性，只创建不存在的同名子目录，保存路径、设备号/inode 与随机收据。相同 operationId 可重试，但目录身份变化必须拒绝。
 2. Server 登记项目，workspacePath 使用设备返回的规范化路径。
 3. 成功后 `project.directory.release`：上述请求加 `receipt` → `{released:true}`，仅释放收据。
-4. 登记失败时 `project.directory.cancel`：相同载荷 → `{released:true}`，只回收身份和收据匹配的空目录，不能递归删除。回收失败保留目录与收据，绝不能覆盖实际业务失败。
+4. 登记失败时 `project.directory.cancel`：相同载荷 → `{released:true}`，回收身份和收据匹配且内容未变化的自动生成目录树（含默认初始化的 `.git`、`.gitignore`），新增或修改的用户内容仍拒绝清理。回收失败保留目录与收据，绝不能覆盖实际业务失败。
 
 这些调用只在 Server 验证所属账号后下发。RPC 与 JSON KV 不携带原生账号凭据。旧 Connector 未实现 RPC 时明确报错，不降级为“只写项目记录”。稳定父目录别名使用设备规范化路径；最终目录符号链接、敏感路径、主目录、Connector 工作目录及其上级仍不可作为清理对象。
 

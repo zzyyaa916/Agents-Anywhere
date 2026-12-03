@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
+from connector.logging import logger
 from connector.runtime_protocol import AgentRuntime
 from connector.server.runtime_rpc_params import (
     CommandExecuteParams,
@@ -29,7 +30,16 @@ async def dispatch_session_create(
     parsed = SessionCreateParams.parse(params)
     from connector.local.worktrees import prepare_runtime_workspace
 
-    await asyncio.to_thread(prepare_runtime_workspace, parsed.cwd, runtime.identity.runtime)
+    workspace_state = {"enabled": False}
+    if parsed.cwd:
+        from connector.local.project_git import dispatch
+
+        try:
+            workspace_state = await asyncio.to_thread(dispatch, "ensure", {"root": parsed.cwd, "sessionId": parsed.session_id})
+        except Exception as error:  # noqa: BLE001 - Git must never block Native session creation.
+            logger.warning("Git check unavailable; native session continues ({})", type(error).__name__)
+    # Conversation access failures still block (as in 6753cfda); the Git-only branch degrades internally.
+    await asyncio.to_thread(prepare_runtime_workspace, parsed.cwd, runtime.identity.runtime, git_enabled=workspace_state.get("enabled", False) and workspace_state.get("kind") == "repository")
     if params.get("goalIntent") is not None:
         if runtime.goals is None:
             raise ValueError("goal_unavailable")

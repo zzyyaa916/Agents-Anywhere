@@ -141,6 +141,7 @@ fun AgentsAnywhereApp(
         )
     }
     val forkController = remember(sessionStore, apiClient) { com.agentsanywhere.app.feature.fork.ForkController(com.agentsanywhere.app.api.ForkApi(apiClient), sessionStore) }
+    val gitConfirmation = com.agentsanywhere.app.ui.screens.fork.rememberProjectGitConfirmation(forkController.taskGroups.projectGit)
     val sessionsController = remember(context, sessionStore, apiClient) {
         SessionsController(
             sessionsApi = SessionsApi(apiClient),
@@ -839,6 +840,7 @@ fun AgentsAnywhereApp(
                     draft = draft,
                     devices = sessionsState.devices,
                     projects = sessionsState.projects,
+                    beforeCreate = gitConfirmation,
                 )
                 val refreshedState = when (outcome) {
                     is NewSessionCreateOutcome.Created -> outcome.refreshedState

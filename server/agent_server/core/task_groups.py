@@ -18,6 +18,7 @@ class TaskGroupCreate(BaseModel):
     projectId: str = Field(min_length=1)
     content: str = Field(min_length=1, max_length=32_000)
     attachments: list[InlineAttachmentRef] = Field(default_factory=list, max_length=10)
+    conversationAcknowledged: bool = False
     candidates: list[CandidateTarget] = Field(min_length=1, max_length=3)
 
     @model_validator(mode="after")

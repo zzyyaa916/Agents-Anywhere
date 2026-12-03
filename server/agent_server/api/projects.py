@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
+from agent_server.api.project_git import router as project_git_router
 from agent_server.core.history_deletion import (
     DeviceCleanupIncomplete,
     HistoryDeletionConflict,
@@ -318,3 +319,5 @@ async def abandon_project_device_cleanup(
         raise HTTPException(status_code=404, detail="pending cleanup not found") from None
     except (ConnectorOfflineError, ConnectorRpcError, TimeoutError, DeviceCleanupIncomplete):
         raise HTTPException(status_code=503, detail={"code": "device_cleanup_incomplete", "message": "设备未确认取消，请连接设备后重试；路径占用仍保留"}) from None
+
+router.include_router(project_git_router)

@@ -22,21 +22,23 @@ class JsonKeyValueStore:
     - writes use a temporary file and atomic replace
     """
 
-    def __init__(self, path: str | Path) -> None:
+    def __init__(self, path: str | Path, *, read_only: bool = False) -> None:
         self.path = Path(path).expanduser().resolve(strict=False)
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._read_only = read_only
+        if not read_only:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.RLock()
 
     @classmethod
-    def default_path(cls) -> Path:
+    def default_path(cls, *, read_only: bool = False) -> Path:
         configured = os.environ.get("AGENT_CONNECTOR_KV_FILE")
         if configured:
             return Path(configured).expanduser().resolve(strict=False)
-        return connector_data_dir() / "connector-kv.json"
+        return connector_data_dir(create=not read_only) / "connector-kv.json"
 
     @classmethod
-    def default(cls) -> JsonKeyValueStore:
-        return cls(cls.default_path())
+    def default(cls, *, read_only: bool = False) -> JsonKeyValueStore:
+        return cls(cls.default_path(read_only=read_only), read_only=read_only)
 
     @contextmanager
     def _file_lock(self, *, exclusive: bool) -> Iterator[None]:
@@ -45,39 +47,50 @@ class JsonKeyValueStore:
         try:
             if os.name == "nt":
                 import msvcrt
+
                 if os.fstat(fd).st_size == 0:
                     os.write(fd, b"0")
                 os.lseek(fd, 0, os.SEEK_SET)
                 msvcrt.locking(fd, msvcrt.LK_LOCK, 1)
             else:
                 import fcntl
+
                 fcntl.flock(fd, fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH)
             yield
         finally:
             if os.name == "nt":
                 import msvcrt
+
                 os.lseek(fd, 0, os.SEEK_SET)
                 msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
             else:
                 import fcntl
+
                 fcntl.flock(fd, fcntl.LOCK_UN)
             os.close(fd)
 
     def get(self, key: str) -> Mapping[str, Any] | None:
-        with self._lock, self._file_lock(exclusive=False):
-            document = self.read_document()
-            value = document["values"].get(key)
+        if self._read_only:
+            # Writers atomically replace the document; readers need no writable lock file.
+            value = self.read_document()["values"].get(key)
+        else:
+            with self._lock, self._file_lock(exclusive=False):
+                value = self.read_document()["values"].get(key)
         if not isinstance(value, Mapping):
             return None
         return dict(value)
 
     def set(self, key: str, value: Mapping[str, Any]) -> None:
+        if self._read_only:
+            raise RuntimeError("Read-only KV store")
         with self._lock, self._file_lock(exclusive=True):
             document = self.read_document()
             document["values"][key] = dict(value)
             self.write_document(document)
 
     def delete(self, key: str) -> None:
+        if self._read_only:
+            raise RuntimeError("Read-only KV store")
         with self._lock, self._file_lock(exclusive=True):
             document = self.read_document()
             if key not in document["values"]:
@@ -112,7 +125,9 @@ class JsonKeyValueStore:
                 delete=False,
             ) as temporary:
                 temporary_path = Path(temporary.name)
-                json.dump(document, temporary, ensure_ascii=False, indent=2, sort_keys=True)
+                json.dump(
+                    document, temporary, ensure_ascii=False, indent=2, sort_keys=True
+                )
                 temporary.write("\n")
                 temporary.flush()
                 os.fsync(temporary.fileno())
