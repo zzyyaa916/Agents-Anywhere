@@ -133,6 +133,11 @@ final class V2SessionModel: Identifiable {
         return try await repository.checkpoint(sessionId: id, id: point, action: action, body: body)
     }
 
+    func review(action: String? = nil, body: [String:JSONValue] = [:], checkpoint: String? = nil) async throws -> JSONValue {
+        guard let repository, isValid else { throw URLError(.cancelled) }
+        return try await repository.review(id, action: action, body: body, checkpoint: checkpoint)
+    }
+
     func connect() async {
         guard let repository, isValid else { return }
         for await _ in repository.observe(sessionId: id) {

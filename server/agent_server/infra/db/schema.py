@@ -407,6 +407,7 @@ session_source_change_seq = Sequence("session_source_change_seq", metadata=metad
 sessions = Table(
     "sessions",
     metadata,
+    Column("review_state", Text, nullable=True),
     Column("id", Text, primary_key=True),
     Column("connector_id", Text, ForeignKey("connectors.id"), nullable=False),
     Column(
@@ -883,3 +884,21 @@ account_usage_snapshots = Table("account_usage_snapshots", metadata,
 
 claude_usage_probe = Table("claude_usage_probe", metadata,
     Column("key", Text, primary_key=True), Column("state_json", Text, nullable=False))
+
+
+review_loops = Table("review_loops", metadata,
+    Column("id", Text, primary_key=True),
+    Column("user_id", Text, ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
+    Column("session_id", Text, ForeignKey("sessions.id", ondelete="CASCADE"), nullable=False),
+    Column("payload", Text, nullable=False),
+    Column("revision", Integer, nullable=False, server_default="0"),
+    Column("user_epoch", Integer, nullable=False, server_default="0"),
+    Column("lease_until", Float, nullable=False, server_default="0"),
+    Index("idx_review_loops_session", "session_id"),
+)
+
+review_feedback = Table("review_feedback",metadata,
+    Column("id",Text,primary_key=True),
+    Column("session_id",Text,ForeignKey("sessions.id",ondelete="CASCADE"),nullable=False),
+    Column("digest",Text,nullable=False),Column("status",Text,nullable=False),
+)

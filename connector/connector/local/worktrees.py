@@ -451,6 +451,9 @@ def handoff(params: dict[str, Any]) -> dict[str, Any]:
 
 def prepare_runtime_workspace(cwd: str | None, runtime: str, *, git_enabled: bool = True) -> None:
     """Share only a managed conversation; other project permissions stay user-owned."""
+    from connector.local.review_loop import require_reader_workspace
+    if cwd and require_reader_workspace(cwd, runtime):
+        return
     from connector.core.fork_profile import fork_enabled, share_runtime_path
 
     if (

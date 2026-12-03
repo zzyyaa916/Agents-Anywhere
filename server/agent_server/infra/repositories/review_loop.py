@@ -1,0 +1,276 @@
+from __future__ import annotations
+
+import json
+import time
+
+from sqlalchemy import delete, select, update
+from sqlalchemy.dialects.postgresql import insert
+
+from agent_server.infra.db.schema import (
+    review_loops,
+    sessions,
+    task_groups,
+    timeline_items,
+)
+
+
+class ReviewLoopRepositoryMixin:
+    async def create_review_loop(self, state):
+        async with self._engine.begin() as conn:
+            # One enabled loop per source session; serialize enable calls.
+            from agent_server.infra.db.schema import sessions
+
+            await conn.execute(
+                select(sessions.c.id)
+                .where(sessions.c.id == state["authorSessionId"])
+                .with_for_update()
+            )
+            rows = (
+                await conn.execute(
+                    select(review_loops.c.id, review_loops.c.payload).where(
+                        review_loops.c.session_id == state["authorSessionId"]
+                    )
+                )
+            ).all()
+            for identifier, payload in rows:
+                previous = json.loads(payload)
+                if identifier == state["id"]:
+                    if previous["config"] != state["config"]:
+                        raise ValueError("operationId already used")
+                    return previous
+                if (
+                    previous["enabled"]
+                    or previous.get("current", {}).get("path")
+                    or previous.get("current", {}).get("preparing")
+                ):
+                    raise ValueError(
+                        "session already has an enabled or cleaning review loop"
+                    )
+                previous["supersededBy"] = state["id"]
+                await conn.execute(
+                    update(review_loops)
+                    .where(review_loops.c.id == identifier)
+                    .values(payload=json.dumps(previous))
+                )
+            await conn.execute(
+                insert(review_loops).values(
+                    id=state["id"],
+                    user_id=state["userId"],
+                    session_id=state["authorSessionId"],
+                    payload=json.dumps(state),
+                    revision=0,
+                    lease_until=0,
+                )
+            )
+            await conn.execute(
+                update(sessions)
+                .where(sessions.c.id == state["authorSessionId"])
+                .values(review_state=state["state"])
+            )
+        return state
+
+    async def get_review_loop(self, identifier, *, user_id):
+        async with self._engine.connect() as conn:
+            payload = (
+                await conn.execute(
+                    select(review_loops.c.payload, review_loops.c.user_epoch).where(
+                        review_loops.c.id == identifier,
+                        review_loops.c.user_id == user_id,
+                    )
+                )
+            ).first()
+        if payload is None:
+            raise KeyError(identifier)
+        return {**json.loads(payload[0]), "userEpoch": payload[1]}
+
+    async def session_review_loop(self, session_id, *, user_id):
+        async with self._engine.connect() as conn:
+            rows = (
+                (
+                    await conn.execute(
+                        select(review_loops.c.payload).where(
+                            review_loops.c.session_id == session_id,
+                            review_loops.c.user_id == user_id,
+                        )
+                    )
+                )
+                .scalars()
+                .all()
+            )
+        return max(
+            (json.loads(row) for row in rows),
+            key=lambda row: row["createdAt"],
+            default=None,
+        )
+
+    async def review_loop_ids(self):
+        async with self._engine.connect() as conn:
+            return [
+                (row.id, row.user_id)
+                for row in (
+                    await conn.execute(
+                        select(review_loops.c.id, review_loops.c.user_id)
+                    )
+                ).all()
+            ]
+
+    async def claim_review_loop(self, identifier, *, user_id):
+        now = time.time()
+        async with self._engine.begin() as conn:
+            result = await conn.execute(
+                update(review_loops)
+                .where(
+                    review_loops.c.id == identifier,
+                    review_loops.c.user_id == user_id,
+                    review_loops.c.lease_until < now,
+                )
+                .values(lease_until=now + 900)
+            )
+        return bool(result.rowcount)
+
+    async def save_review_loop(self, state):
+        async with self._engine.begin() as conn:
+            await conn.execute(
+                select(sessions.c.id)
+                .where(sessions.c.id == state["authorSessionId"])
+                .with_for_update()
+            )
+            current = (
+                await conn.execute(
+                    select(review_loops.c.payload).where(
+                        review_loops.c.id == state["id"]
+                    )
+                )
+            ).scalar_one()
+            if json.loads(current).get("supersededBy"):
+                raise ValueError("review loop superseded by a new enable cycle")
+            await conn.execute(
+                update(sessions)
+                .where(sessions.c.id == state["authorSessionId"])
+                .values(review_state=state["state"])
+            )
+            groups = (
+                await conn.execute(
+                    select(task_groups.c.id, task_groups.c.state_json)
+                    .where(
+                        task_groups.c.user_id == state["userId"],
+                        task_groups.c.project_id == state["projectId"],
+                    )
+                    .with_for_update()
+                )
+            ).all()
+            for identifier, payload in groups:
+                group = json.loads(payload)
+                affected = [
+                    candidate
+                    for candidate in group.get("candidates", [])
+                    if candidate.get("sessionId") == state["authorSessionId"]
+                ]
+                if affected:
+                    group["reviewState"] = state["state"]
+                    for candidate in affected:
+                        candidate["reviewState"] = state["state"]
+                    await conn.execute(
+                        update(task_groups)
+                        .where(task_groups.c.id == identifier)
+                        .values(state_json=json.dumps(group))
+                    )
+            await conn.execute(
+                update(review_loops)
+                .where(
+                    review_loops.c.id == state["id"],
+                    review_loops.c.user_id == state["userId"],
+                )
+                .values(payload=json.dumps(state), revision=review_loops.c.revision + 1)
+            )
+
+    async def release_review_loop(self, identifier, *, user_id):
+        async with self._engine.begin() as conn:
+            await conn.execute(
+                update(review_loops)
+                .where(
+                    review_loops.c.id == identifier, review_loops.c.user_id == user_id
+                )
+                .values(lease_until=0)
+            )
+
+    async def note_review_user(self, session_id):
+        async with self._engine.begin() as conn:
+            await conn.execute(
+                update(review_loops)
+                .where(review_loops.c.session_id == session_id)
+                .values(user_epoch=review_loops.c.user_epoch + 1)
+            )
+
+    async def purge_review_timeline(self, session_id):
+        async with self._engine.begin() as conn:
+            await conn.execute(
+                delete(timeline_items).where(timeline_items.c.session_id == session_id)
+            )
+
+    async def claim_review_feedback(self, identifier, session_id, digest):
+        from agent_server.infra.db.schema import review_feedback
+
+        async with self._engine.begin() as conn:
+            result = await conn.execute(
+                insert(review_feedback)
+                .values(
+                    id=identifier,
+                    session_id=session_id,
+                    digest=digest,
+                    status="dispatching",
+                )
+                .on_conflict_do_nothing()
+            )
+            existing = (
+                (
+                    await conn.execute(
+                        select(review_feedback).where(
+                            review_feedback.c.id == identifier
+                        )
+                    )
+                )
+                .mappings()
+                .one()
+            )
+            if existing["digest"] != digest or existing["session_id"] != session_id:
+                raise ValueError(
+                    "feedback operationId already used for different content"
+                )
+        return bool(result.rowcount), existing["status"]
+
+    async def finish_review_feedback(self, identifier, status):
+        from agent_server.infra.db.schema import review_feedback
+
+        async with self._engine.begin() as conn:
+            await conn.execute(
+                update(review_feedback)
+                .where(review_feedback.c.id == identifier)
+                .values(status=status)
+            )
+
+    async def reserve_review_exchange(self, state):
+        async with self._engine.begin() as conn:
+            epoch = (
+                await conn.execute(
+                    select(review_loops.c.user_epoch)
+                    .where(
+                        review_loops.c.id == state["id"],
+                        review_loops.c.user_id == state["userId"],
+                    )
+                    .with_for_update()
+                )
+            ).scalar_one()
+            if state.get("observedEpoch", 0) != epoch:
+                state["exchanges"] = 0
+                state["segmentRounds"] = 0
+                state["observedEpoch"] = epoch
+            if state["exchanges"] >= state["config"]["maxExchanges"]:
+                return False
+            state["exchanges"] += 1
+            await conn.execute(
+                update(review_loops)
+                .where(review_loops.c.id == state["id"])
+                .values(payload=json.dumps(state), revision=review_loops.c.revision + 1)
+            )
+        return True

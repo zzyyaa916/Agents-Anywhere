@@ -26,6 +26,7 @@ internal fun RemoteSession.toAgentSession(devicesById: Map<String, AgentDevice>)
     )
 
     return AgentSession(
+        reviewState = reviewState,
         id = id,
         connectorId = connectorId,
         projectId = projectId,

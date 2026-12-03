@@ -122,6 +122,8 @@ def test_unversioned_v2_database_is_stamped_without_rebuilding(fresh_database_ur
     finally:
         engine.dispose()
 
+    assert asyncio.run(classify_database(url)) == UnversionedDatabase("v2", "v2_60")
+
     upgrade_database(db_url=url)
 
     engine = create_engine(_sync_url(url))
@@ -984,6 +986,8 @@ def test_v2_14_downgrade_rejects_instance_specific_data(tmp_path,
         "v2_29",
         "v2_30",
         "v2_31",
+        "v2_59",
+        "v2_60",
     ],
 )
 def test_unversioned_runtime_schema_is_classified_by_actual_columns(tmp_path,
@@ -1020,9 +1024,9 @@ def test_unversioned_runtime_schema_is_classified_by_actual_columns(tmp_path,
     )
 
 
-def test_current_schema_version_is_v2_59() -> None:
-    assert CURRENT_SCHEMA_REVISION == "v2_59"
-    assert CURRENT_SCHEMA_VERSION == "2.59"
+def test_current_schema_version_is_v2_60() -> None:
+    assert CURRENT_SCHEMA_REVISION == "v2_60"
+    assert CURRENT_SCHEMA_VERSION == "2.60"
 
 
 def test_v2_49_tracks_inventory_scans_without_rewriting_sessions(
@@ -2609,5 +2613,43 @@ def test_v2_59_keeps_legacy_usage_while_adding_server_receipts(fresh_database_ur
             row = connection.execute(text("SELECT snapshot_json,claude_windows_json FROM account_usage_snapshots WHERE user_id='usage_migration'")).one()
             assert row[0] == payload and row[1] is None
             assert connection.execute(text("SELECT count(*) FROM claude_usage_probe")).scalar_one() == 0
+    finally:
+        engine.dispose()
+
+
+def test_review_loop_migration_roundtrip(fresh_database_url):
+    config = _alembic_config(fresh_database_url)
+    command.upgrade(config, "v2_59")
+    command.upgrade(config, "v2_60")
+    engine = create_engine(_sync_url(fresh_database_url))
+    try:
+        assert {"review_loops", "review_feedback"}.issubset(inspect(engine).get_table_names())
+        assert "review_state" in {c["name"] for c in inspect(engine).get_columns("sessions")}
+        command.downgrade(config, "v2_59")
+        assert "review_loops" not in inspect(engine).get_table_names()
+        assert "review_state" not in {c["name"] for c in inspect(engine).get_columns("sessions")}
+        command.upgrade(config, "v2_60")
+    finally:
+        engine.dispose()
+
+
+@pytest.mark.parametrize("remove", [
+    "DROP TABLE review_loops",
+    "DROP TABLE review_feedback",
+    "ALTER TABLE sessions DROP COLUMN review_state",
+    "ALTER TABLE review_loops DROP COLUMN payload",
+])
+def test_partial_unversioned_review_schema_is_rejected(fresh_database_url, remove):
+    url = fresh_database_url
+    upgrade_database(db_url=url)
+    engine = create_engine(_sync_url(url))
+    try:
+        with engine.begin() as connection:
+            connection.execute(text("DROP TABLE alembic_version"))
+            connection.execute(text(remove))
+        assert asyncio.run(classify_database(url)) == UnversionedDatabase("unknown")
+        with pytest.raises(DatabaseMigrationError, match="does not match"):
+            upgrade_database(db_url=url)
+        assert "alembic_version" not in inspect(engine).get_table_names()
     finally:
         engine.dispose()

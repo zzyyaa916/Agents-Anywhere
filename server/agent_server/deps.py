@@ -139,6 +139,7 @@ def get_session_run_service(conn: HTTPConnection) -> SessionRunService:
         prepare_model_channel=prepare_channel,
         admit_runtime=admit,
         quota_finished=quota_finished,
+        review_user=conn.app.state.store.note_review_user,
     )
 
 

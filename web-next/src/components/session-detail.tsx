@@ -1,6 +1,8 @@
 "use client"
 import { SessionCheckpoints } from "@/components/session-checkpoints"
 
+import { ReviewLoopControls } from "@/components/review-loop-controls"
+
 import { useAuth } from "@/components/auth/auth-context"
 import { useRuntimeErrorText } from "@/lib/runtime-error-text"
 import { SessionQuotaNotice } from "@/components/session-quota"
@@ -1735,6 +1737,7 @@ export function SessionDetail({
             )}
           >
             {session && <SessionCheckpoints key={sessionId} token={token} sessionId={sessionId} idle={runtimeStatus === "idle"} target={session.runtimeId ? { runtime: session.runtime, runtimeId: session.runtimeId, selections: {} } : null} onFork={openSession} />}
+            <ReviewLoopControls token={token} sessionId={sessionId} />
             {loadingOlder ? (
               <div className="flex justify-center py-2 text-muted-foreground">
                 <Loader2 className="size-4 animate-spin" />

@@ -37,6 +37,10 @@ class LocalRpcHandler:
         "project.git.preview",
         "project.git.archive",
         "project.git.ensure",
+        "review.prepare",
+        "review.verify",
+        "review.cleanup",
+        "review.check_source",
         "worktree.prepare",
         "worktree.adopt",
         "worktree.diff",
@@ -63,9 +67,26 @@ class LocalRpcHandler:
             from connector.local.project_git import dispatch
 
             return await asyncio.to_thread(dispatch, method.rsplit(".", 1)[1], params)
+        if method in {
+            "review.prepare",
+            "review.verify",
+            "review.cleanup",
+            "review.check_source",
+        }:
+            from connector.local import review_loop
+
+            return await asyncio.to_thread(
+                review_loop.dispatch, method.split(".")[1], params
+            )
         if method.startswith("worktree."):
             from connector.local import worktrees
-            operation = {"worktree.adopt": worktrees.adopt, "worktree.prepare": worktrees.prepare, "worktree.diff": worktrees.diff, "worktree.handoff": worktrees.handoff}[method]
+
+            operation = {
+                "worktree.adopt": worktrees.adopt,
+                "worktree.prepare": worktrees.prepare,
+                "worktree.diff": worktrees.diff,
+                "worktree.handoff": worktrees.handoff,
+            }[method]
             return await asyncio.to_thread(operation, params)
         if method == "fs.prepareDownload":
             return await self.local_ops.prepare_download(params)

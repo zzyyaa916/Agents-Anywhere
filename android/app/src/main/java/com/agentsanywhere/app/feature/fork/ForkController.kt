@@ -18,6 +18,7 @@ class ForkController(private val api: ForkApi, private val auth: AuthSessionRead
         }
     }
     val checkpoints = com.agentsanywhere.app.feature.checkpoints.CheckpointsController(api.checkpoints, auth)
+    val reviews = com.agentsanywhere.app.feature.review.ReviewLoopController(api.reviews, auth)
     val taskGroups = com.agentsanywhere.app.feature.taskgroups.TaskGroupsController(api.taskGroups, auth)
     suspend fun usage(refresh: Boolean = false) = request { s, t -> UsageCache.parse(api.usage(s, t, refresh)) }
     suspend fun deletionCount(id: String) = request { s, t -> api.deletionCount(s, t, id) }

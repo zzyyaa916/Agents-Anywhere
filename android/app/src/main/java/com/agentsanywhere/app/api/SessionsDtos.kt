@@ -29,6 +29,7 @@ data class RemoteSession(
     val runtimeId: String = runtime,
     val runtimeType: String = runtime,
     val runtimeName: String = runtimeType,
+    val reviewState: String? = null,
 )
 
 data class RemoteSessionResponse(

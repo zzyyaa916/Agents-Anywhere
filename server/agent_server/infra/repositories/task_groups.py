@@ -34,6 +34,14 @@ class TaskGroupRepositoryMixin:
     ) -> str | None:
         if not session_id.startswith("sess_tg_") or not cwd:
             return None
+        from agent_server.infra.db.schema import review_loops, sessions
+        reviews = (await conn.execute(select(review_loops.c.payload, sessions.c.project_id)
+            .join(sessions, sessions.c.id == review_loops.c.session_id)
+            .where(sessions.c.connector_id == connector_id, review_loops.c.user_id == user_id))).all()
+        for payload, project in reviews:
+            current = json.loads(payload).get("current", {})
+            if current.get("reviewerSessionId") == session_id and current.get("path") == cwd:
+                return project
         query = (
             select(task_groups.c.project_id, task_groups.c.state_json)
             .join(projects, projects.c.id == task_groups.c.project_id)

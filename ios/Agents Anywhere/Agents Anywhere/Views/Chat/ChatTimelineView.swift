@@ -366,6 +366,7 @@ private struct ChatTimelineContent: View, Equatable {
         // change height. Hidden tool details own their deferred work separately.
         VStack(alignment: .leading, spacing: 20) {
             CheckpointControls(model: model.session, idle: !model.isRunning && model.session.metadata?.status == .idle).id(model.session.id)
+            ReviewLoopControls(model: model.session).id(model.session.scope)
             if model.session.hasOlderItems || keepsOlderPrompt {
                 Group {
                     if isLoadingOlder {

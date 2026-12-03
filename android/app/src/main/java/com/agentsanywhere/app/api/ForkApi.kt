@@ -3,6 +3,7 @@ package com.agentsanywhere.app.api
 import org.json.JSONObject
 
 class ForkApi(private val client: ApiClient) {
+    val reviews = ReviewLoopApi(client)
     val taskGroups = TaskGroupsApi(client)
     val checkpoints = CheckpointsApi(client)
     fun usage(server: String, token: String, refresh: Boolean): JSONObject =

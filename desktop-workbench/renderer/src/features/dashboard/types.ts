@@ -288,6 +288,7 @@ export type SessionStatusValue =
 export type RuntimeStatusValue = SessionStatusValue | "error" | "disconnected";
 
 export type SessionView = {
+  reviewState?: string | null;
   id: string;
   connectorId: string;
   projectId?: string | null;

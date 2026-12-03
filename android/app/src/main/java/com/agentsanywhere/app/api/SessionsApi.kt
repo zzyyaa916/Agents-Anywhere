@@ -681,6 +681,7 @@ class SessionsApi(
             ?: optNullableString("name")
             ?: runtimeId
         return RemoteSession(
+            reviewState = optString("reviewState").takeUnless { it.isBlank() || it == "null" },
             id = getString("id"),
             connectorId = getString("connectorId"),
             projectId = optNullableString("projectId"),
