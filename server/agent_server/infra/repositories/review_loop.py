@@ -301,7 +301,9 @@ class ReviewLoopRepositoryMixin:
                     status="dispatching",
                 )
                 .on_conflict_do_nothing()
+                .returning(review_feedback.c.id)
             )
+            inserted = result.scalar_one_or_none() is not None
             existing = (
                 (
                     await conn.execute(
@@ -317,7 +319,7 @@ class ReviewLoopRepositoryMixin:
                 raise ValueError(
                     "feedback operationId already used for different content"
                 )
-        return bool(result.rowcount), existing["status"]
+        return inserted, existing["status"]
 
     async def finish_review_feedback(self, identifier, status):
         from agent_server.infra.db.schema import review_feedback
