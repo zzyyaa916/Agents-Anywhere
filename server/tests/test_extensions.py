@@ -188,7 +188,10 @@ def test_request_only_pending_then_explicit_user_approval(setup, monkeypatch):
     assert tool(s, work, "request-after-revoke").status_code == 401
 
 
-def test_missing_authorization_dependency_keeps_request_pending(setup):
+def test_missing_authorization_dependency_keeps_request_pending(setup, monkeypatch):
+    from agent_server.api import review_loop
+
+    monkeypatch.delattr(review_loop, "service")
     s = setup
     work = credential(s)
     assert tool(s, work).status_code == 200
