@@ -168,6 +168,8 @@ class TaskGroupRepositoryMixin:
             if row is None:
                 raise KeyError(identifier)
             state = json.loads(row["state_json"])
+            if slot is None and "selected" in patch and state.get("merge", {}).get("status") == "merged":
+                return False  # A select begun before merge completion must not replace the retained winner.
             target = state if slot is None else state["candidates"][slot]
             if expected is not None and target["phase"] != expected:
                 return False

@@ -39,3 +39,8 @@ class TaskGroupHandoff(TaskGroupSelection):
     target: CandidateTarget
     attachments: list[AttachmentRef] = Field(default_factory=list, max_length=10)
     instructions: str = Field(default="", max_length=8000)
+
+
+class TaskGroupMerge(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    operationId: str = Field(pattern=r"^[a-zA-Z0-9-]{8,80}$")

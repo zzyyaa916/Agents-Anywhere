@@ -428,3 +428,205 @@ def test_default_git_acknowledgement_keeps_existing_operation_retries_compatible
     again = create(s)
     assert again["id"] == first["id"]
     assert s.rpc.calls.count("worktree.prepare") == 1
+
+
+def selected_group(s):
+    row = create(s)
+    asyncio.run(s.svc.start(row["id"], 0, user_id=s.user_id))
+    return asyncio.run(s.svc.select(row["id"], 0, user_id=s.user_id))
+
+
+def test_merge_api_persists_target_result_and_cleanup_without_repeating_rpc(setup):
+    from pathlib import Path
+    s = setup
+    row = selected_group(s)
+    assert row["baseBranch"] == worktrees.current_branch(s.repo)
+    (Path(row["paths"][0]) / "new.txt").write_text("winner")
+    url = f"/api/v2/task-groups/{row['id']}/merge"
+    response = s.client.post(url, headers=s.headers, json={"operationId": "merge-success-001"})
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["merge"]["status"] == "merged"
+    assert result["merge"]["targetBranch"] == row["baseBranch"]
+    assert result["merge"]["commit"] and result["merge"]["mergedAt"]
+    assert [c["phase"] for c in result["candidates"]] == ["sent", "discarded", "discarded"]
+    assert s.client.post(url, headers=s.headers, json={"operationId": "merge-again-001"}).json()["merge"] == result["merge"]
+    assert s.rpc.calls.count("worktree.merge") == 1
+    assert s.client.post(f"/api/v2/task-groups/{row['id']}/candidates/1/start", headers=s.headers).status_code == 200
+    assert len(s.runs.calls) == 1
+
+
+def test_merge_requires_selection_valid_operation_and_account_ownership(setup):
+    s = setup
+    row = create(s)
+    url = f"/api/v2/task-groups/{row['id']}/merge"
+    assert s.client.post(url, json={"operationId": "merge-op-001"}).status_code == 401
+    for payload in [{}, {"operationId": "x"}, {"operationId": "merge-op-001", "root": "/other"}]:
+        assert s.client.post(url, headers=s.headers, json=payload).status_code == 422
+    assert s.client.post(url, headers=s.headers, json={"operationId": "merge-op-001"}).status_code == 409
+    with pytest.raises(KeyError):
+        asyncio.run(s.svc.merge(row["id"], "merge-op-001", user_id="other"))
+    assert "worktree.merge" not in s.rpc.calls
+
+
+def test_merge_rejects_running_or_uncertain_loser_before_rpc(setup):
+    s = setup
+    row = selected_group(s)
+    row = asyncio.run(s.svc.start(row["id"], 1, user_id=s.user_id))
+    sid = row["candidates"][1]["sessionId"]
+    asyncio.run(s.store.start_active_run(session_id=sid, runtime="codex", status="running"))
+    with pytest.raises(ValueError, match="全部候选停止"):
+        asyncio.run(s.svc.merge(row["id"], "merge-op-001", user_id=s.user_id))
+    assert "worktree.merge" not in s.rpc.calls
+
+
+def test_lost_merge_response_freezes_selection_and_retries_only_same_operation(setup):
+    from pathlib import Path
+    s = setup
+    row = selected_group(s)
+    (Path(row["paths"][0]) / "new.txt").write_text("winner")
+    original = s.rpc.request
+    async def lost(*args, **kwargs):
+        await original(*args, **kwargs)
+        raise TimeoutError("lost response after merge")
+    s.rpc.request = lost
+    with pytest.raises(TimeoutError):
+        asyncio.run(s.svc.merge(row["id"], "merge-lost-001", user_id=s.user_id))
+    head = worktrees.git(s.repo, "rev-parse", "HEAD")
+    frozen = asyncio.run(s.svc.get(row["id"], user_id=s.user_id))
+    assert frozen["phase"] == "merging" and frozen["mergeOperationId"] == "merge-lost-001"
+    with pytest.raises(ValueError):
+        asyncio.run(s.svc.select(row["id"], 0, user_id=s.user_id))
+    with pytest.raises(ValueError):
+        asyncio.run(s.svc.merge(row["id"], "different-op-001", user_id=s.user_id))
+    s.rpc.request = original
+    result = asyncio.run(s.svc.merge(row["id"], "merge-lost-001", user_id=s.user_id))
+    assert result["merge"]["status"] == "merged"
+    assert worktrees.git(s.repo, "rev-parse", "HEAD") == head
+
+
+def test_merge_conflict_is_reported_as_state_with_paths_and_no_loser_cleanup(setup):
+    from pathlib import Path
+    s = setup
+    row = selected_group(s)
+    winner = Path(row["paths"][0])
+    (winner / "file.txt").write_text("winner conflict")
+    (s.repo / "file.txt").write_text("original conflict")
+    worktrees.git(s.repo, "add", "."); worktrees.git(s.repo, "commit", "-m", "original change")
+    before = worktrees.git(s.repo, "rev-parse", "HEAD")
+    result = asyncio.run(s.svc.merge(row["id"], "merge-conflict-001", user_id=s.user_id))
+    assert result["phase"] == "ready" and result["merge"]["status"] == "conflict"
+    assert result["merge"]["conflicts"] == ["file.txt"]
+    assert all(Path(path).exists() for path in row["paths"])
+    assert worktrees.git(s.repo, "rev-parse", "HEAD") == before
+
+
+def test_merge_conversation_and_legacy_group_are_rejected(setup):
+    s = setup
+    row = selected_group(s)
+    for patch, message in [({"base": "conversation"}, "普通会话"), ({"base": "git-head", "baseBranch": None}, "基线分支")]:
+        asyncio.run(s.store.change_task_group(row["id"], user_id=s.user_id, patch=patch))
+        with pytest.raises(ValueError, match=message):
+            asyncio.run(s.svc.merge(row["id"], "merge-op-001", user_id=s.user_id))
+    assert "worktree.merge" not in s.rpc.calls
+
+
+def test_select_started_before_merge_cannot_replace_winner_after_merge_returns_ready(setup):
+    s = setup
+    row = selected_group(s)
+    asyncio.run(s.svc.start(row["id"], 1, user_id=s.user_id))
+    original = s.store.change_task_group
+    async def late_select(identifier, **kwargs):
+        if kwargs.get("patch") == {"selected": 1}:
+            await s.svc.merge(identifier, "merge-race-001", user_id=s.user_id)
+        return await original(identifier, **kwargs)
+    s.store.change_task_group = late_select
+    with pytest.raises(ValueError, match="已合并"):
+        asyncio.run(s.svc.select(row["id"], 1, user_id=s.user_id))
+    current = asyncio.run(s.svc.get(row["id"], user_id=s.user_id))
+    assert current["selected"] == current["merge"]["slot"] == 0
+
+
+@pytest.mark.parametrize("case,reason", [
+    ("rewritten_history", "基线提交"),
+    ("winner_branch", "分支身份"),
+    ("original_branch", "未检出基线分支"),
+    ("original_git_operation", "未完成"),
+    ("winner_git_operation", "未完成"),
+])
+def test_definite_merge_error_exits_merging_persists_reason_and_allows_reselection(setup, case, reason):
+    from pathlib import Path
+    s = setup
+    row = selected_group(s)
+    asyncio.run(s.svc.start(row["id"], 1, user_id=s.user_id))
+    winner = Path(row["paths"][0])
+    winner_branch = worktrees.current_branch(winner)
+    base = worktrees.git(s.repo, "rev-parse", "HEAD")
+    marker = None
+    if case == "rewritten_history":
+        worktrees.git(s.repo, "checkout", "--orphan", "rewritten")
+        worktrees.git(s.repo, "add", ".")
+        worktrees.git(s.repo, "commit", "-m", "rewritten root")
+        worktrees.git(s.repo, "branch", "-M", row["baseBranch"])
+    elif case == "winner_branch":
+        worktrees.git(winner, "checkout", "-b", "unexpected-winner")
+    elif case == "original_branch":
+        worktrees.git(s.repo, "checkout", "-b", "unexpected-original")
+    else:
+        root = s.repo if case == "original_git_operation" else winner
+        marker = Path(worktrees.git(root, "rev-parse", "--git-path", "MERGE_HEAD").decode().strip())
+        if not marker.is_absolute(): marker = root / marker
+        marker.write_bytes(base)
+    url = f"/api/v2/task-groups/{row['id']}/merge"
+    for _ in range(2):
+        response = s.client.post(url, headers=s.headers, json={"operationId": "merge-business-001"})
+        assert response.status_code == 200, response.text
+        failed = response.json()
+        assert failed["phase"] == "ready" and failed["merge"]["status"] == "blocked"
+        assert reason in failed["merge"]["message"]
+        stored = asyncio.run(s.store.get_task_group(row["id"], user_id=s.user_id))
+        assert stored["phase"] == "ready" and stored["merge"] == failed["merge"]
+    selected = s.client.post(f"/api/v2/task-groups/{row['id']}/select", headers=s.headers, json={"slot": 1})
+    assert selected.status_code == 200 and selected.json()["selected"] == 1
+    if case == "rewritten_history":
+        worktrees.git(s.repo, "reset", "--hard", base.decode().strip())
+    elif case == "winner_branch":
+        worktrees.git(winner, "checkout", winner_branch)
+    elif case == "original_branch":
+        worktrees.git(s.repo, "checkout", row["baseBranch"])
+    else:
+        assert marker.read_bytes() == base
+        marker.unlink()
+    repaired = s.client.post(url, headers=s.headers, json={"operationId": "merge-business-fixed-001"})
+    assert repaired.status_code == 200, repaired.text
+    assert repaired.json()["phase"] == "ready"
+    assert repaired.json()["merge"]["status"] == "merged"
+    assert repaired.json()["merge"]["slot"] == 1
+
+
+@pytest.mark.parametrize("bad_slot", [0, "1"])
+def test_cleanup_bad_slot_is_a_reported_refusal_and_retains_winner(setup, monkeypatch, bad_slot):
+    from pathlib import Path
+    s = setup
+    row = selected_group(s)
+    original_git = worktrees.git
+    def locked(root, *args, **kwargs):
+        if args[:2] == ("worktree", "remove"):
+            raise ValueError("temporary file lock")
+        return original_git(root, *args, **kwargs)
+    monkeypatch.setattr(worktrees, "git", locked)
+    first = asyncio.run(s.svc.merge(row["id"], "merge-cleanup-001", user_id=s.user_id))
+    assert first["merge"]["cleanupPending"]
+    monkeypatch.setattr(worktrees, "git", original_git)
+    _, directory = worktrees.managed(str(s.repo), row["id"])
+    state = worktrees.load(directory)
+    winner = Path(row["paths"][0])
+    info = winner.stat()
+    state["mergeAttempt"]["losers"].append({"slot": bad_slot, "head": worktrees.git(winner, "rev-parse", "HEAD").decode().strip(), "identity": [info.st_dev, info.st_ino]})
+    worktrees.save(directory / "manifest.json", state)
+    response = s.client.post(f"/api/v2/task-groups/{row['id']}/merge", headers=s.headers, json={"operationId": "merge-cleanup-retry-001"})
+    assert response.status_code == 200, response.text
+    assert response.json()["phase"] == "ready"
+    assert response.json()["merge"]["cleanupPending"]
+    assert "拒绝清理" in response.json()["merge"]["message"]
+    assert all(Path(path).is_dir() for path in row["paths"])

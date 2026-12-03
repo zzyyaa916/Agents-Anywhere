@@ -34,7 +34,7 @@ export function TaskGroupChatPane({ group, slot, title, token, mode, pending, di
   if (!candidate) return null
   const connectorId = projects.find(project => project.id === group.projectId)?.connectorId
   const deviceOs = connectors.find(connector => connector.id === connectorId)?.deviceOs
-  const stopped = candidateStopped(candidate)
+  const stopped = group.phase === "ready" && candidateStopped(candidate)
   const minimized = mode === "minimized"
   return <article data-pane-key={`${group.id}:${slot}`} data-session-id={candidate.sessionId ?? ""} aria-label={title}
     className={`${mode === "closed" ? "hidden" : "flex"} min-w-0 flex-col overflow-hidden rounded-lg border bg-background ${minimized ? "" : "h-[60dvh] min-h-80"}`}>
@@ -60,7 +60,7 @@ export function TaskGroupChatPane({ group, slot, title, token, mode, pending, di
       <footer className="shrink-0 space-y-2 border-t p-2">
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" disabled={pending || !stopped} onClick={onInspect}>{t("inspect")}</Button>
-          <Button variant="outline" size="sm" disabled={pending || !stopped} onClick={onSelect}>{t("select")}</Button>
+          <Button variant="outline" size="sm" disabled={pending || !stopped || group.merge?.status === "merged"} onClick={onSelect}>{t("select")}</Button>
         </div>
         {diff && <details><summary className="cursor-pointer text-sm">{t("diff")}</summary><pre className="max-h-48 overflow-auto whitespace-pre-wrap text-xs">{diff.stat}{"\n"}{diff.diff || t("noChanges")}</pre>{candidate.sessionId && <InlineDiffComments key={candidate.sessionId} token={token} sessionId={candidate.sessionId} />}</details>}
       </footer>

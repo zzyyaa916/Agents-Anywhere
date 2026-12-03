@@ -4,11 +4,13 @@ import { apiClient } from "@/lib/api"
 export type CandidateTarget = { runtime: string; runtimeId: string; selections: Record<string, string | null> }
 export type TaskGroup = {
   reviewState?: string | null;
-  id: string; projectId: string; createdAt: string; phase: "preparing" | "ready"; selected: number | null
-  base?: string; paths?: string[]; handoffBrief?: string
+  id: string; projectId: string; createdAt: string; phase: "preparing" | "ready" | "merging"; selected: number | null
+  base?: string; baseBranch?: string | null; paths?: string[]; handoffBrief?: string
+  mergeOperationId?: string; merge?: MergeResult
   request: { content: string; attachments?: InlineAttachmentRef[]; candidates: CandidateTarget[]; source?: { groupId: string; slot: number; mode: string } }
-  candidates: { phase: "pending" | "dispatching" | "sent" | "unknown"; sessionId: string | null; status?: string; error?: string }[]
+  candidates: { phase: "pending" | "dispatching" | "sent" | "unknown" | "discarded"; sessionId: string | null; status?: string; error?: string }[]
 }
+export type MergeResult = { status: "merged" | "conflict" | "blocked"; targetBranch: string; commit?: string; mergedAt?: string; conflicts: string[]; message: string; cleanupPending: boolean; cleanedSlots: number[] }
 export type CandidateDiff = { base: string; head: string; stat: string; diff: string }
 const path = (id: string) => `/task-groups/${encodeURIComponent(id)}`
 export const taskGroupsApi = {
@@ -18,6 +20,7 @@ export const taskGroupsApi = {
   start: (token: string, id: string, slot: number) => apiClient.post<TaskGroup>(`${path(id)}/candidates/${slot}/start`, {}, { token }),
   diff: (token: string, id: string, slot: number) => apiClient.get<CandidateDiff>(`${path(id)}/candidates/${slot}/diff`, { token }),
   select: (token: string, id: string, slot: number) => apiClient.post<TaskGroup>(`${path(id)}/select`, { slot }, { token }),
+  merge: (token: string, id: string, operationId: string) => apiClient.post<TaskGroup>(`${path(id)}/merge`, { operationId }, { token, signal: AbortSignal.timeout(190000) }),
   handoff: (token: string, id: string, body: { operationId: string; slot: number; mode: "review" | "continue"; target: CandidateTarget; instructions?: string; attachments?: { fileId: string }[] }) => apiClient.post<TaskGroup>(`${path(id)}/handoffs`, body, { token }),
   handoffSession: (token: string, id: string, body: { operationId: string; slot: number; mode: "review" | "continue"; target: CandidateTarget; instructions?: string; attachments?: { fileId: string }[] }) => apiClient.post<TaskGroup>(`/task-groups/from-session/${encodeURIComponent(id)}/handoffs`, body, { token }),
 }

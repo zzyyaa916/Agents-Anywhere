@@ -10,6 +10,39 @@ import org.junit.Test
 
 class TaskGroupsApiTest {
     private val group = """{"id":"group-1","projectId":"project-1","phase":"ready","request":{"content":"原始任务","candidates":[{"runtime":"custom","runtimeId":"custom-1","selections":{}}],"source":{"groupId":"origin-1"}},"candidates":[{"phase":"unknown","sessionId":"session-1","error":"timeout"}]}"""
+    @Test fun mergeMetadataPreservesZeroSelectionAndExactConflictPaths() {
+        val raw = JSONObject(group).put("selected", 0).put("base", "abcdef").put("baseBranch", "main")
+            .put("merge", JSONObject().put("status", "conflict").put("targetBranch", "main").put("message", "已回滚")
+                .put("cleanupPending", false).put("conflicts", org.json.JSONArray().put("src/conflict.kt")))
+        val value = TaskGroup.parse(raw)
+        assertEquals(0, value.selected)
+        assertEquals("main", value.baseBranch)
+        assertEquals(listOf("src/conflict.kt"), value.merge?.conflicts)
+        assertNull(TaskGroup.parse(JSONObject(group)).selected)
+        val ordinary = TaskGroup.parse(JSONObject(group).put("base", "conversation"))
+        assertEquals("conversation", ordinary.base)
+        assertNull(ordinary.baseBranch)
+    }
+    @Test fun selectAndMergeUseAuthenticatedContractAndStableOperationWithoutPaths() {
+        MockWebServer().use { server ->
+            val api = TaskGroupsApi(ApiClient()); val url = server.url("/").toString()
+            server.enqueue(MockResponse().setBody(group))
+            api.select(url, "synthetic", "group-1", 0)
+            val select = server.takeRequest()
+            assertTrue(select.path!!.endsWith("/select"))
+            assertEquals(0, JSONObject(select.body.readUtf8()).getInt("slot"))
+            repeat(2) {
+                server.enqueue(MockResponse().setBody(group))
+                api.merge(url, "synthetic", "group-1", "stable-merge-001")
+                val merge = server.takeRequest()
+                assertEquals("Bearer synthetic", merge.getHeader("Authorization"))
+                assertTrue(merge.path!!.endsWith("/merge"))
+                val body = JSONObject(merge.body.readUtf8())
+                assertEquals("stable-merge-001", body.getString("operationId"))
+                assertEquals(1, body.length())
+            }
+        }
+    }
     @Test fun restoreKeepsUnknownSessionAndForwardOrigin() {
         val parsed = TaskGroup.parse(JSONObject(group))
         assertEquals("origin-1", parsed.sourceId)

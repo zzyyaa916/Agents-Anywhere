@@ -34,6 +34,8 @@ class TaskGroupsController(private val api: TaskGroupsApi, private val auth: Aut
         return Result.success(groups.values.toList())
     }
     suspend fun get(id: String) = request { s, t -> api.get(s, t, id) }
+    suspend fun select(id: String, slot: Int) = request { s, t -> api.select(s, t, id, slot) }
+    suspend fun merge(id: String, operation: String) = request { s, t -> api.merge(s, t, id, operation) }
     suspend fun start(id: String, slot: Int) = request { s, t -> api.start(s, t, id, slot) }
     suspend fun create(operation: String, project: String, text: String, configs: List<NewSessionRuntimeSelectionState>, attachments: List<NewSessionAttachmentPart>, conversationAcknowledged: Boolean = false) = request { s, t ->
         require(text.isNotBlank() && text.length <= 32000) { "任务文字须为 1–32000 字符" }

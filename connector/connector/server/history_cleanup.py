@@ -132,6 +132,7 @@ class HistoryCleanup:
                     raise ValueError("cleanup_operation_changed")
                 return {"prepared": True, "receipt": previous["receipt"]}
             directories = []
+            worktrees = []
             if request.get("projectPath"):
                 p = self._path(request["projectPath"])
                 for other in request.get("protectedPaths", []):
@@ -156,6 +157,13 @@ class HistoryCleanup:
                     shared = [Path(value).resolve() for value in request.get("protectedPaths", [])]
                     if not any(q == cwd or q.is_relative_to(cwd) or cwd.is_relative_to(q) for q in shared):
                         directories.append(self._path(str(cwd)))
+                from connector.local.merge_winner import winner_cleanup_plan
+                winner = await asyncio.to_thread(winner_cleanup_plan, session.get("cwd"), session["sessionId"])
+                if winner and not (request.get("projectPath") and Path(session["cwd"]).resolve().is_relative_to(Path(request["projectPath"]).resolve())):
+                    winner_path = Path(session["cwd"]).resolve()
+                    shared = [Path(value).resolve() for value in request.get("protectedPaths", [])]
+                    if not any(q == winner_path or q.is_relative_to(winner_path) or (winner_path.is_relative_to(q) and q != Path(winner["root"]).resolve()) for q in shared):
+                        worktrees.append(winner)
                 if session.get("externalSessionId"):
                     runtime = self.resolve_runtime(session)
                     prepare = getattr(runtime, "prepare_history_deletion", None)
@@ -176,7 +184,7 @@ class HistoryCleanup:
                 stat = p.stat() if exists else None
                 proof.append({"path": str(p), "identity": [stat.st_dev, stat.st_ino] if stat else None})
             receipt = uuid4().hex
-            self.kv.set(key, {"digest": digest, "receipt": receipt, "directories": proof, "done": False, "nativeDone": []})
+            self.kv.set(key, {"digest": digest, "receipt": receipt, "directories": proof, "worktrees": worktrees, "done": False, "nativeDone": []})
             return {"prepared": True, "receipt": receipt}
 
     async def project_directory(self, action, request):
@@ -261,6 +269,16 @@ class HistoryCleanup:
                     stat = p.stat()
                     if item["identity"] != [stat.st_dev, stat.st_ino]:
                         raise ValueError("cleanup_directory_replaced")
+            from connector.local import worktrees as wt
+            from connector.local.merge_winner import candidate
+            for proof in state.get("worktrees", []):
+                repo, directory = wt.managed(proof["root"], proof["groupId"])
+                if proof["slot"] not in wt.load(directory).get("cleanedSlots", []):
+                    path, _ = candidate(repo, directory, proof["slot"], missing=True)
+                    if path.exists():
+                        info = path.stat()
+                        if [info.st_dev, info.st_ino] != proof["identity"]:
+                            raise ValueError("cleanup_directory_replaced")
             for session in request["sessions"]:
                 sid = session["sessionId"]
                 if session.get("externalSessionId") and sid not in state["nativeDone"]:
@@ -279,7 +297,10 @@ class HistoryCleanup:
                     if item["identity"] != [stat.st_dev, stat.st_ino]:
                         raise ValueError("cleanup_directory_replaced")
                     await asyncio.to_thread(remove_tree, p)
-            state.update(done=True, directories=[], nativeDone=[])
+            from connector.local.merge_winner import cleanup_winner
+            for proof in state.get("worktrees", []):
+                await asyncio.to_thread(cleanup_winner, proof)
+            state.update(done=True, directories=[], worktrees=[], nativeDone=[])
             self.kv.set(key, state)
             return {"complete": True}
 

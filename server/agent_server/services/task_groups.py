@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 from typing import Any, Protocol
 
 from agent_server.core.models import InlineAttachmentRef, SessionCreateAndStartRequest
@@ -81,6 +82,7 @@ class TaskGroupService:
                 patch={
                     "phase": "ready",
                     "base": prepared["base"],
+                    "baseBranch": prepared.get("baseBranch"),
                     "paths": prepared["paths"],
                 },
             )
@@ -101,6 +103,9 @@ class TaskGroupService:
         row = await self.store.get_task_group(identifier, user_id=user_id)
         await self.store.get_project(row["projectId"], user_id=user_id)
         for candidate in row["candidates"]:
+            if candidate["phase"] == "discarded":
+                candidate["status"] = "discarded"
+                continue
             if candidate.get("sessionId"):
                 try:
                     session = await self.store.get_session(
@@ -169,6 +174,8 @@ class TaskGroupService:
         row = await self.get(identifier, user_id=user_id)
         if not 0 <= slot < len(row["candidates"]):
             raise ValueError("Invalid candidate")
+        if row["phase"] != "ready":
+            raise ValueError("任务组操作尚未完成，请先查询并重试同一操作")
         candidate = row["candidates"][slot]
         if candidate["phase"] != "sent" or candidate.get("status") not in {
             "idle",
@@ -195,10 +202,63 @@ class TaskGroupService:
         )
 
     async def select(self, identifier: str, slot: int, *, user_id: str) -> dict:
-        await self.stopped(identifier, slot, user_id=user_id)
-        await self.store.change_task_group(
-            identifier, user_id=user_id, patch={"selected": slot}
+        row, _ = await self.stopped(identifier, slot, user_id=user_id)
+        if row.get("merge", {}).get("status") == "merged":
+            if row["selected"] == slot:
+                return row
+            raise ValueError("任务组已合并，不能改选胜出者")
+        claimed = await self.store.change_task_group(
+            identifier, user_id=user_id, expected="ready", patch={"selected": slot}
         )
+        if not claimed:
+            raise ValueError("正在合并或已合并，不能改选胜出者")
+        return await self.get(identifier, user_id=user_id)
+
+    async def merge(self, identifier: str, operation_id: str, *, user_id: str) -> dict:
+        row = await self.get(identifier, user_id=user_id)
+        merged = row.get("merge", {}).get("status") == "merged"
+        if merged and not row["merge"].get("cleanupPending"):
+            return row
+        if row.get("base") == "conversation":
+            raise ValueError("普通会话没有 Git 分支，无法合并")
+        if not row.get("baseBranch"):
+            raise ValueError("未记录基线分支，请重新创建 Git 任务组")
+        if row.get("selected") is None:
+            raise ValueError("请先选定胜出者")
+        if row["phase"] == "merging":
+            if row.get("mergeOperationId") != operation_id:
+                raise ValueError("合并结果待确认，请查询后使用原 operationId 重试")
+        elif not merged:
+            # Never remove a workspace while its AI is active, dispatching or uncertain.
+            for candidate in row["candidates"]:
+                if candidate["phase"] == "pending":
+                    continue
+                if candidate["phase"] != "sent" or candidate.get("status") not in {"idle", "error", "limited"}:
+                    raise ValueError("请等待全部候选停止，并核查投递不确定的会话")
+            await self.stopped(identifier, row["selected"], user_id=user_id)
+            if not await self.store.change_task_group(identifier, user_id=user_id, expected="ready",
+                                                       patch={"phase": "merging", "mergeOperationId": operation_id}):
+                raise ValueError("任务组状态已变化，请先查询合并结果")
+        row = await self.get(identifier, user_id=user_id)
+        project = await self.store.get_project(row["projectId"], user_id=user_id)
+        result = await self.rpc.request(project.connectorId, "worktree.merge", {
+            "root": row.get("workspaceRoot", project.workspacePath), "groupId": identifier,
+            "slot": row["selected"], "operationId": operation_id,
+        }, timeout=180)
+        if not isinstance(result, dict) or result.get("status") not in {"merged", "conflict", "blocked"}:
+            raise ValueError("Invalid Connector merge response; query before retry")
+        cleaned = result.get("cleanedSlots")
+        if (result.get("slot") != row["selected"] or result.get("targetBranch") != row["baseBranch"]
+                or not isinstance(cleaned, list) or any(type(slot) is not int or slot == row["selected"] or not 0 <= slot < len(row["candidates"]) for slot in cleaned)
+                or not isinstance(result.get("conflicts"), list) or not all(isinstance(path, str) for path in result["conflicts"])
+                or not isinstance(result.get("message"), str) or type(result.get("cleanupPending")) is not bool
+                or (result["status"] == "merged" and (not isinstance(result.get("commit"), str) or not re.fullmatch(r"[a-f0-9]{40,64}", result["commit"]) or not isinstance(result.get("mergedAt"), str)))):
+            raise ValueError("Invalid Connector merge receipt; query before retry")
+        if result["status"] == "merged":
+            for slot in result["cleanedSlots"]:
+                if slot != row["selected"]:
+                    await self.store.change_task_group(identifier, user_id=user_id, slot=slot, patch={"phase": "discarded"})
+        await self.store.change_task_group(identifier, user_id=user_id, patch={"phase": "ready", "merge": result})
         return await self.get(identifier, user_id=user_id)
 
     async def handoff_session(
@@ -305,6 +365,7 @@ class TaskGroupService:
                 patch={
                     "phase": "ready",
                     "base": prepared["base"],
+                    "baseBranch": prepared.get("baseBranch"),
                     "paths": prepared["paths"],
                 },
             )
@@ -456,6 +517,7 @@ class TaskGroupService:
                 patch={
                     "phase": "ready",
                     "base": prepared["base"],
+                    "baseBranch": prepared.get("baseBranch"),
                     "paths": prepared["paths"],
                     "originalBase": prepared["originalBase"],
                     "handoffBrief": brief,

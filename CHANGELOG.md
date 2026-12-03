@@ -22,6 +22,8 @@
 
 - 会话空闲时可在时间线给文件打检查点、命名或删除，回退保留对话并告知 AI，也可从该点的文件和对话上下文分叉独立会话；支持 Git、普通文件夹和任务组候选工作区，分叉后仍可继续普通交接；审核轮次存档与回退仅由服务端发起，按闭环独立归档，并在审核付费前预检可否存档。（[feat/sessions/checkpoints](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/sessions/checkpoints)）
 
+- Git 任务组选定胜出者后，可确认合并到准备时的基线分支并清理落选工作区；正本有改动、忽略文件可能被覆盖或发生冲突时停止并保留现场，明确失败会退出合并中并显示原因，修正后可改选重试；异常清理不会删除胜出方案，重复操作不会重复合并，胜出工作区保留至会话删除。（[feat/task-groups/merge-winner](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/task-groups/merge-winner)）
+
 ### 自动审核
 
 - 支持跨 AI 自动审核、实跑测试与证据校验、三态回应及轮次存档；用户插话同时重置两项预算，多次开启独立归档，逐轮 diff 包含已提交改动；熔断默认请用户拍板，仅 DSH 可换更强一家，PASS 不自动合并；已有审核结构但未标版本的数据库可正确识别，避免启动时重复建列。

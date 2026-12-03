@@ -47,6 +47,7 @@ class LocalRpcHandler:
         "worktree.adopt",
         "worktree.diff",
         "worktree.handoff",
+        "worktree.merge",
     }
 
     def __init__(
@@ -93,6 +94,7 @@ class LocalRpcHandler:
                 "worktree.prepare": worktrees.prepare,
                 "worktree.diff": worktrees.diff,
                 "worktree.handoff": worktrees.handoff,
+                "worktree.merge": worktrees.merge,
             }[method]
             return await asyncio.to_thread(operation, params)
         if method == "fs.prepareDownload":

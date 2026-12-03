@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from agent_server.core.task_groups import (
     TaskGroupCreate,
     TaskGroupHandoff,
+    TaskGroupMerge,
     TaskGroupSelection,
 )
 from agent_server.deps import (
@@ -111,3 +112,8 @@ async def handoff(
 @router.post("/from-session/{session_id}/handoffs")
 async def handoff_session(session_id: str, payload: TaskGroupHandoff, service: Service, user_id: User):
     return await invoke(service.handoff_session(session_id, payload, user_id=user_id))
+
+
+@router.post("/{identifier}/merge")
+async def merge(identifier: str, payload: TaskGroupMerge, service: Service, user_id: User):
+    return await invoke(service.merge(identifier, payload.operationId, user_id=user_id))
