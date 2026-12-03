@@ -5,6 +5,12 @@ import hashlib
 import json
 
 import pytest
+from alembic import command
+from sqlalchemy import BigInteger, create_engine, inspect, text
+from sqlalchemy.dialects.postgresql import asyncpg as postgresql_asyncpg
+from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy.pool import NullPool
+
 from agent_server.infra.db.engine import build_engine, resolve_db_url
 from agent_server.infra.db.migrations import (
     CURRENT_SCHEMA_REVISION,
@@ -25,12 +31,7 @@ from agent_server.infra.db.schema import (
     sessions,
     timeline_items,
 )
-from alembic import command
 from migrations.versions import v2_24
-from sqlalchemy import BigInteger, create_engine, inspect, text
-from sqlalchemy.dialects.postgresql import asyncpg as postgresql_asyncpg
-from sqlalchemy.ext.asyncio import create_async_engine
-from sqlalchemy.pool import NullPool
 
 
 def _sync_url(url: str) -> str:
@@ -122,6 +123,9 @@ def test_unversioned_v2_database_is_stamped_without_rebuilding(fresh_database_ur
     finally:
         engine.dispose()
 
+    assert asyncio.run(classify_database(url)) == UnversionedDatabase(
+        "v2", "v2_60"
+    )
     upgrade_database(db_url=url)
 
     engine = create_engine(_sync_url(url))
@@ -2614,8 +2618,9 @@ def test_v2_59_keeps_legacy_usage_while_adding_server_receipts(fresh_database_ur
 
 
 def test_scheduled_migration_is_independent_of_future_metadata(fresh_database_url, monkeypatch):
+    from sqlalchemy import Column, MetaData, Table, Text
+
     from agent_server.infra.db import schema
-    from sqlalchemy import Table, MetaData, Column, Text
     url = fresh_database_url
     upgrade_database(db_url=url, revision="v2_59")
     monkeypatch.setattr(schema, "scheduled_jobs", Table("future_scheduled_jobs", MetaData(), Column("future_only",Text)))
@@ -2624,5 +2629,57 @@ def test_scheduled_migration_is_independent_of_future_metadata(fresh_database_ur
     try:
         assert {c["name"] for c in inspect(engine).get_columns("scheduled_jobs")} == {"id","user_id","payload","next_at","enabled","deleted"}
         assert "future_scheduled_jobs" not in inspect(engine).get_table_names()
+    finally:
+        engine.dispose()
+
+
+@pytest.mark.parametrize("source_revision", ["v2_59", "v2_60"])
+def test_unversioned_scheduled_schema_upgrades_without_rebuilding(
+    fresh_database_url, source_revision
+):
+    url = fresh_database_url
+    upgrade_database(db_url=url, revision=source_revision)
+    engine = create_engine(_sync_url(url))
+    try:
+        with engine.begin() as connection:
+            connection.execute(text("DROP TABLE alembic_version"))
+        assert asyncio.run(classify_database(url)) == UnversionedDatabase(
+            "v2", source_revision
+        )
+        upgrade_database(db_url=url)
+        with engine.connect() as connection:
+            assert connection.execute(
+                text("SELECT version_num FROM alembic_version")
+            ).scalar_one() == "v2_60"
+        assert {"scheduled_jobs", "scheduled_occurrences", "runtime_heartbeats",
+                "session_event_activity"} <= set(inspect(engine).get_table_names())
+    finally:
+        engine.dispose()
+
+
+@pytest.mark.parametrize("table,column", [
+    ("scheduled_jobs", "payload"),
+    ("scheduled_occurrences", "state"),
+    ("runtime_heartbeats", "received_at"),
+    ("session_event_activity", "received_at"),
+])
+@pytest.mark.parametrize("missing", ["table", "column"])
+def test_partial_unversioned_scheduled_schema_is_rejected(
+    fresh_database_url, table, column, missing
+):
+    url = fresh_database_url
+    upgrade_database(db_url=url)
+    engine = create_engine(_sync_url(url))
+    try:
+        with engine.begin() as connection:
+            connection.execute(text("DROP TABLE alembic_version"))
+            if missing == "table":
+                connection.execute(text(f"DROP TABLE {table} CASCADE"))
+            else:
+                connection.execute(text(f"ALTER TABLE {table} DROP COLUMN {column}"))
+        assert asyncio.run(classify_database(url)) == UnversionedDatabase("unknown")
+        with pytest.raises(DatabaseMigrationError, match="does not match"):
+            upgrade_database(db_url=url)
+        assert "alembic_version" not in inspect(engine).get_table_names()
     finally:
         engine.dispose()

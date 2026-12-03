@@ -1,3 +1,5 @@
+> 迁移未标版本识别由 [本轮整文件回归记录](scheduled-recognition-rework.md) 修复；本文上一轮带 -k 的输出仅覆盖子集，不能证明迁移整文件通过。
+
 # 定时任务四项及私有别名：增量复审
 
 分支 feat/runtime/scheduled-jobs，追加于 f26fa8d1。契约先行，修复：

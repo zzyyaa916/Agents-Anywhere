@@ -603,6 +603,23 @@ def _classify_sync(connection) -> UnversionedDatabase:
                 if revision != "v2_58" or "claude_usage_probe" not in tables or "claude_windows_json" not in _column_names(inspector, "account_usage_snapshots"):
                     return UnversionedDatabase("unknown")
                 revision = "v2_59"
+            scheduled_columns = {
+                "scheduled_jobs": {
+                    "id", "user_id", "payload", "next_at", "enabled", "deleted",
+                },
+                "scheduled_occurrences": {
+                    "id", "job_id", "scheduled_at", "payload", "state", "lease_until",
+                },
+                "runtime_heartbeats": {"connector_id", "runtime_id", "received_at"},
+                "session_event_activity": {"session_id", "received_at"},
+            }
+            if set(scheduled_columns) & tables:
+                if revision != "v2_59" or not all(
+                    required.issubset(_column_names(inspector, table))
+                    for table, required in scheduled_columns.items()
+                ):
+                    return UnversionedDatabase("unknown")
+                revision = "v2_60"
             return UnversionedDatabase("v2", revision)
         if "approvals" in tables:
             if {"presence_instance_id", "presence_connection_id"}.issubset(
