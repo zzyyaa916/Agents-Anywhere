@@ -15,6 +15,8 @@
 
 ### 会话创建与消息交付
 
+- Android 保留合法的首条消息序号 0，缺失序号记 -1，并允许历史翻页取回序号 0；空会话发送占位与回显按 clientMessageId 对位，避免首条用户消息重复或沉底。（官方 [#639](https://github.com/anywhere-labs/Agents-Anywhere/pull/639)，fork [fix/android/first-message-order-seq](https://github.com/zzyyaa916/Agents-Anywhere/tree/fix/android/first-message-order-seq)）
+
 - Codex、Claude Code 因限额中断的工作可在服务端确认恢复后自动继续，优先发送已同步的用户排队指令；每会话可关闭，连续续跑最多三次，用户插话或停止会取消等待。配套成本统计的官方余额服务后，DSH 余额不足也可在确认恢复后继续；缺依赖时显示未接通。（[feat/runtime/auto-resume](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/runtime/auto-resume)）
 
 - 按真实用量重置时间自动关闭 Codex 限额交互，修复安卓恢复后发送按钮仍灰的问题；Web、桌面与安卓自动隐藏已结束的限额提示，刷新失败自动重试，未知期限继续保守拦截。
