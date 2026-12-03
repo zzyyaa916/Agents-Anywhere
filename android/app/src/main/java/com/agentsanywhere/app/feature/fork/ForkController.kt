@@ -25,6 +25,7 @@ class ForkController(private val api: ForkApi, private val auth: AuthSessionRead
         api.inlineComments.send(s, t, id, feedback)
     }
     suspend fun retryInline(id: String, feedback: JSONObject) = request { s, t -> api.inlineComments.send(s, t, id, feedback) }
+    suspend fun board(project: String?, runtime: String?) = request { s, t -> api.board(s, t, project, runtime) }
     val taskGroups = com.agentsanywhere.app.feature.taskgroups.TaskGroupsController(api.taskGroups, auth)
     suspend fun autoResume(id:String,enabled:Boolean?=null)=request { s,t -> api.autoResume(s,t,id,enabled) }
     suspend fun syncResumeQueue(id:String,body:JSONObject)=request { s,t -> api.syncResumeQueue(s,t,id,body) }

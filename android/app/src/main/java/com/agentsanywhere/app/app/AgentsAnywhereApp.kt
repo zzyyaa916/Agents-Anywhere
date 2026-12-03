@@ -572,6 +572,11 @@ fun AgentsAnywhereApp(
             }
         },
         onLoadMoreSessions = ::loadMoreSessions,
+        onBoardSession = { id ->
+            preparedSessionDraft = null
+            selectedSessionId = id
+            destinationName = AppDestination.SessionDetail.name
+        },
         onOpenSession = { session ->
             preparedSessionDraft = null
             selectedSessionId = session.id

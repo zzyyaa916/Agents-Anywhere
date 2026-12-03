@@ -2,6 +2,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
+from agent_server.api.sessions import list_session_inventory
+from agent_server.services.task_board import task_board
 from agent_server.core.task_groups import (
     TaskGroupCreate,
     TaskGroupHandoff,
@@ -78,6 +80,14 @@ async def list_groups(
             service.store.list_task_groups(projectId, user_id=user_id)
         )
     }
+
+
+@router.get("/board")
+async def board(service: Service, user_id: User, inventory: Annotated[dict, Depends(list_session_inventory)],
+                projectId: str | None = None, runtimeId: str | None = None):
+    projects = await service.store.list_projects(user_id=user_id)
+    groups = await service.store.board_task_groups(user_id=user_id)
+    return task_board(inventory["sessions"], groups, projects, projectId, runtimeId)
 
 
 @router.get("/{identifier}")

@@ -7,6 +7,10 @@ class ForkApi(private val client: ApiClient) {
     val inlineComments = InlineCommentsApi(client)
     fun costStats(server: String, token: String, range: String) = client.getJson(server, "/cost-stats?range=${range.urlEncode()}", token)
     fun dshBalances(server: String, token: String) = client.getJson(server, "/dsh-balances", token)
+    fun board(server: String, token: String, project: String?, runtime: String?): JSONObject {
+        val query = listOfNotNull(project?.let { "projectId="+it.urlEncode() }, runtime?.let { "runtimeId="+it.urlEncode() }).joinToString("&")
+        return client.getJson(server, "/task-groups/board?$query", token)
+    }
     val taskGroups = TaskGroupsApi(client)
     val checkpoints = CheckpointsApi(client)
     fun autoResume(server:String,token:String,id:String,enabled:Boolean?=null):JSONObject =

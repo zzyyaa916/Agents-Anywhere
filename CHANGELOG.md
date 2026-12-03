@@ -52,6 +52,10 @@
 
 - 会话新增「查看 diff / 行内评论」，与 Web、桌面共用行锚点和回送通道；无可评论差异时明确提示，发送重试不会重复投递。（[c3beaecc](https://github.com/zzyyaa916/Agents-Anywhere/commit/c3beaecc)）
 
+### 会话
+
+- Web、桌面和安卓的任务看板支持按项目和运行时查看会话、任务组与审核进度。
+
 ## 2.7.4（2026-11-23）
 
 ### DSH

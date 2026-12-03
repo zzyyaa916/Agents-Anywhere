@@ -630,3 +630,19 @@ def test_cleanup_bad_slot_is_a_reported_refusal_and_retains_winner(setup, monkey
     assert response.json()["merge"]["cleanupPending"]
     assert "拒绝清理" in response.json()["merge"]["message"]
     assert all(Path(path).is_dir() for path in row["paths"])
+
+
+def test_board_and_session_inventory_agree_after_candidate_start(setup):
+    s = setup
+    row = create(s)
+    asyncio.run(s.svc.start(row["id"], 0, user_id=s.user_id))
+    inventory = s.client.get("/sessions/list", headers=s.headers).json()["sessions"]
+    response = s.client.get("/api/v2/task-groups/board", headers=s.headers)
+    assert response.status_code == 200, response.text
+    columns = response.json()["columns"]
+    for column in columns:
+        expected = {session["id"] for session in inventory if not session["archived"] and session["status"] == column["state"]}
+        assert column["sessions"] == len(expected)
+        assert expected == {card["id"] for card in column["cards"] if card["kind"] == "sessions"}
+    group_card = next(card for column in columns for card in column["cards"] if card["kind"] == "groups")
+    assert group_card["sessionId"] in {session["id"] for session in inventory}

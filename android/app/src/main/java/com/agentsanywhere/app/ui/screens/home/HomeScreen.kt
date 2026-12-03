@@ -91,6 +91,7 @@ enum class HomeTab { Active, Archived, Devices }
 
 @Composable
 fun HomeScreen(
+    onBoardSession: (String) -> Unit,
     forkController: com.agentsanywhere.app.feature.fork.ForkController? = null,
     onOpenJoint: () -> Unit = {},
     navigate: (AppDestination) -> Unit,
@@ -197,6 +198,11 @@ fun HomeScreen(
         }
     }
 
+    var board by remember { mutableStateOf(false) }
+    if (board && forkController != null) {
+        TaskBoard(forkController, { board = false }, onBoardSession)
+        return
+    }
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = Color.Transparent,
@@ -210,6 +216,7 @@ fun HomeScreen(
         ) {
             HomeContent(
                 gitTools = { id -> forkController?.taskGroups?.projectGit?.let { com.agentsanywhere.app.ui.screens.fork.ProjectGitControls(id, it) } },
+                onBoard = { board = true },
                 onOpenJoint = onOpenJoint,                navigate = navigate,
                 state = visibleState,
                 selectedTab = selectedTab,
@@ -478,6 +485,7 @@ fun HomeScreen(
 @Composable
 private fun HomeContent(
     gitTools: @Composable (String) -> Unit,
+    onBoard: () -> Unit,
     onOpenJoint: () -> Unit,    navigate: (AppDestination) -> Unit,
     state: SessionsState,
     selectedTab: HomeTab,
@@ -521,6 +529,7 @@ private fun HomeContent(
     ) {
         HomeHeader(onProfile = onProfile, onSearch = onSearch)
         androidx.compose.material3.TextButton(onClick = onOpenJoint) { Text(stringResource(R.string.fork_joint_entry)) }
+        androidx.compose.material3.TextButton(onClick = onBoard) { Text("任务看板") }
         QuickEntries(
             onDevicesClick = { navigate(AppDestination.Devices) },
             onTerminalClick = { navigate(AppDestination.Terminal) },
