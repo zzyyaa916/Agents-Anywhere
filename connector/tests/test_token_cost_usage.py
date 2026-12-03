@@ -279,10 +279,7 @@ def test_claude_model_usage_is_cumulative_across_turns_and_reconnect(tmp_path):
         runtime_kv=JsonKeyValueStore(tmp_path / "claude.json"),
     )
     asyncio.run(publish_claude(restarted, "s", "turn2", result(30)))
-    assert restarted.timeline_item_upsert.await_count == 1
-    resumed = restarted.timeline_item_upsert.call_args.args[0]
-    assert resumed.content["usage"]["inputTokens"] == 10
-    assert resumed.id not in {item.id for item in items}
+    assert restarted.timeline_item_upsert.await_count == 0
 
 
 @pytest.mark.parametrize("first_has_models", [True, False])
@@ -353,8 +350,17 @@ def test_claude_missing_or_zero_usage_never_blocks_maintenance_on_storage():
 
 
 @pytest.mark.parametrize("runtime", ["codex", "claude"])
-def test_cumulative_reset_rebases_and_keeps_increments_across_restart(
-    tmp_path, runtime
+@pytest.mark.parametrize(
+    "low,followup,expected",
+    [
+        (10500, [25000, 25000], [2200]),
+        (1050, [3100, 22800, 24000, 24000], [2050, 19700, 1200]),
+        (1050, [900, 1050, 3100, 22800, 24000], [2050, 19700, 1200]),
+        (10500, [22800, 25000], [2200]),
+    ],
+)
+def test_cumulative_reset_requires_confirmation_across_restart(
+    tmp_path, runtime, low, followup, expected
 ):
     from connector.core.json_kv import JsonKeyValueStore
 
@@ -390,10 +396,10 @@ def test_cumulative_reset_rebases_and_keeps_increments_across_restart(
             )
 
     async def go():
-        for count in (10500, 22800, 22800, -1, 1050, 1050):
+        for count in (10500, 22800, 22800, -1, low, low):
             await send(first_host, count)
         resumed = host()
-        for count in (3100, 22800, 24000, 24000):
+        for count in followup:
             await send(resumed, count)
         return resumed
 
@@ -401,14 +407,21 @@ def test_cumulative_reset_rebases_and_keeps_increments_across_restart(
     before = [c.args[0] for c in first_host.timeline_item_upsert.call_args_list]
     after = [c.args[0] for c in resumed.timeline_item_upsert.call_args_list]
     assert [i.content["usage"]["inputTokens"] for i in before] == [10500, 12300]
-    assert [i.content["usage"]["inputTokens"] for i in after] == [2050, 19700, 1200]
-    assert len({i.id for i in before + after}) == 5
+    assert [i.content["usage"]["inputTokens"] for i in after] == expected
+    assert len({i.id for i in before + after}) == len(before + after)
+    if expected[0] == 2050:
+        assert (
+            sum(i.content["usage"]["inputTokens"] for i in before) + expected[0]
+            == 24850
+        )
+    else:
+        assert sum(i.content["usage"]["inputTokens"] for i in before + after) == 25000
 
 
 @pytest.mark.parametrize(
     "field", ["inputTokens", "outputTokens", "cachedInputTokens", "cacheWriteTokens"]
 )
-def test_any_counter_rollback_resets_entire_snapshot(tmp_path, field):
+def test_any_counter_rollback_requires_growth_below_old_high_water(tmp_path, field):
     from connector.core.json_kv import JsonKeyValueStore
     from connector.runtime_protocol.token_usage import FIELDS, publish_cumulative
 
@@ -422,7 +435,7 @@ def test_any_counter_rollback_resets_entire_snapshot(tmp_path, field):
         "cachedInputTokens": 10,
         "cacheWriteTokens": 10,
     }
-    reset = {**first, "inputTokens": 110, field: first[field] - 1}
+    reset = {**first, field: first[field] - 5}
     increment = dict.fromkeys(FIELDS, 1)
     increment["inputTokens"] = 3
     growth = {k: v + increment[k] for k, v in reset.items()}
@@ -437,3 +450,42 @@ def test_any_counter_rollback_resets_entire_snapshot(tmp_path, field):
     items = [c.args[0] for c in host.timeline_item_upsert.call_args_list]
     assert len(items) == 2
     assert items[-1].content["usage"] == increment
+
+
+def test_confirmed_reset_receipt_loss_replays_same_billable_unit(tmp_path):
+    from connector.core.json_kv import JsonKeyValueStore
+    from connector.runtime_protocol.token_usage import publish_cumulative
+
+    def host():
+        return SimpleNamespace(
+            timeline_item_upsert=AsyncMock(),
+            runtime_kv=JsonKeyValueStore(tmp_path / "confirmed-receipt.json"),
+        )
+
+    async def send(target, count):
+        await publish_cumulative(
+            target,
+            "s",
+            "codex",
+            "native",
+            {
+                "inputTokens": count,
+                "outputTokens": 0,
+            },
+            model="sol",
+        )
+
+    original = host()
+    for count in (10500, 22800, 1050):
+        asyncio.run(send(original, count))
+    original.timeline_item_upsert.side_effect = TimeoutError("lost receipt")
+    with pytest.raises(TimeoutError):
+        asyncio.run(send(original, 3100))
+    pending = original.timeline_item_upsert.call_args.args[0]
+    assert pending.content["usage"]["inputTokens"] == 2050
+    resumed = host()
+    asyncio.run(send(resumed, 3100))
+    asyncio.run(send(resumed, 3200))
+    replay, growth = [c.args[0] for c in resumed.timeline_item_upsert.call_args_list]
+    assert (pending.id, pending.content_hash) == (replay.id, replay.content_hash)
+    assert growth.content["usage"]["inputTokens"] == 100

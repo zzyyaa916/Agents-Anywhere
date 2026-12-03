@@ -5,10 +5,11 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
-from agent_server.core.models import TimelineItemIn
-from agent_server.services.dsh_balance import DshBalanceService
 from test_connector_deletion import api as api_fixture
 from test_connector_deletion import create_device, create_project
+
+from agent_server.core.models import TimelineItemIn
+from agent_server.services.dsh_balance import DshBalanceService
 
 api = api_fixture
 
@@ -432,3 +433,112 @@ def test_successful_balance_payload_is_not_unknown_at_zero(total,expected):
     row=normalized({"status":"available","accountKey":"b"*64,"balances":[{"currency":"CNY","total":total}]})
     assert row["status"] == expected
     assert row["accountKey"] == "b"*64
+
+
+@pytest.mark.parametrize("runtime", ["codex", "claude"])
+@pytest.mark.parametrize(
+    "counts,expected",
+    [
+        ([10500, 22800, 10500, 25000], 25000),
+        ([10500, 22800, 1050, 3100], 24850),
+    ],
+)
+def test_confirmed_counter_reset_reconciles_actual_ledger(
+    api, tmp_path, runtime, counts, expected
+):
+    from connector.core.json_kv import JsonKeyValueStore
+    from connector.runtime_protocol import (
+        RuntimeSessionSourceStateCache,
+        RuntimeSessionStateCache,
+    )
+    from connector.runtime_protocol.token_usage import publish_claude
+    from connector.runtimes.codex.domain.notices import CodexNoticeRegistry
+    from connector.runtimes.codex.notifications.projector import (
+        CodexNotificationProjector,
+    )
+    from connector.runtimes.codex.sdk.events import CodexSdkEvent
+
+    client, headers = api
+    device = create_device(client, headers)
+    project = create_project(client, headers, device, "confirmed-reset")
+    store = client.app.state.store
+
+    async def go():
+        session = await store.create_session(
+            connector_id=device,
+            project_id=project,
+            runtime=runtime,
+            runtime_id=runtime,
+            external_session_id="native-reset",
+            title="reset",
+            cwd=None,
+            takeover=True,
+        )
+
+        async def ingest(item):
+            await store.record_token_usage(
+                session.id,
+                TimelineItemIn(
+                    id=item.id,
+                    sessionId=session.id,
+                    type=item.type,
+                    role=item.role,
+                    status=item.status,
+                    orderSeq=0,
+                    content=item.content,
+                    contentHash=item.content_hash,
+                    source=item.source,
+                    revision=item.revision,
+                ),
+            )
+
+        host = SimpleNamespace(
+            connector_id=device,
+            timeline_item_upsert=ingest,
+            runtime_kv=JsonKeyValueStore(tmp_path / "confirmed.json"),
+        )
+        projector = CodexNotificationProjector(
+            host,
+            RuntimeSessionStateCache("codex", host),
+            RuntimeSessionSourceStateCache("codex", host),
+            {},
+            SimpleNamespace(client_for_turn=lambda *args: "original-client"),
+            CodexNoticeRegistry(),
+            read_usage_model=AsyncMock(return_value="sol"),
+        )
+        for index, count in enumerate(counts):
+            snapshot = {"inputTokens": count, "outputTokens": 0}
+            if runtime == "codex":
+                await projector._project_event(
+                    session.id,
+                    "native-reset",
+                    CodexSdkEvent.from_parts(
+                        "thread/tokenUsage/updated",
+                        {
+                            "threadId": "native-reset",
+                            "turnId": "same-turn",
+                            "tokenUsage": {"total": snapshot, "last": snapshot},
+                        },
+                        {},
+                    ),
+                )
+            else:
+                await publish_claude(
+                    host,
+                    session.id,
+                    "same-turn",
+                    {
+                        "session_id": "native-reset",
+                        "model_usage": {"sonnet": snapshot},
+                    },
+                )
+            report = await store.cost_stats(
+                await store.get_session_user_id(session.id), "7d"
+            )
+            assert report["totals"]["tokens"] == [10500, 22800, 22800, expected][index]
+        assert report["totals"]["units"] == 3
+        print(
+            f"confirmed_reset_sql runtime={runtime} counts={counts} tokens={report['totals']['tokens']} units={report['totals']['units']}"
+        )
+
+    asyncio.run(go())

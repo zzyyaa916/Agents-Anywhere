@@ -1,5 +1,7 @@
 # 成本累计重置：增量复审
 
+> 本文为历史记录；单次回落立即重设基准会误判乱序，已由 [回退确认制修复](cost-reset-confirmation-rework.md) 取代。历史测试输出保留，不作当前语义证明。
+
 分支 feat/usage/cost-stats，接 b1e927dc。Codex 施工，交 Claude Code 增量复审、Muse 裁决；不合并、不升版、不发布，不据本地通过自行关单。
 
 ## 修复与证据

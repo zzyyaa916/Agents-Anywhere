@@ -123,11 +123,20 @@ async def publish_cumulative(
         await asyncio.to_thread(store.set, key, state)
     previous = state.get("total") or initial or dict.fromkeys(FIELDS, 0)
     delta = {k: total[k] - previous[k] for k in FIELDS}
-    # A native counter reset starts a new baseline, without billing the reset.
+    # One late snapshot must not rewind the billing baseline.
     if any(value < 0 for value in delta.values()):
-        state.update(total=total, generation=state.get("generation", 0) + 1)
+        candidate = state.get("reset_candidate")
+        if candidate is None:
+            state["reset_candidate"] = total
+            await asyncio.to_thread(store.set, key, state)
+            return
+        delta = {k: total[k] - candidate[k] for k in FIELDS}
+        if canonical(delta) is None or not any(delta.values()):
+            return
+        state.pop("reset_candidate")
+        state["generation"] = state.get("generation", 0) + 1
+    elif state.pop("reset_candidate", None) is not None:
         await asyncio.to_thread(store.set, key, state)
-        return
     if canonical(delta) is None or not any(delta.values()):
         return
     endpoint = hashlib.sha256(json.dumps(total, sort_keys=True).encode()).hexdigest()
