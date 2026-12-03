@@ -8,6 +8,12 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class RuntimeModelSectionsTest {
+    @org.junit.Test
+    fun stableModelThroughRefreshReconnectAndResync() {
+        val labels = listOf(false, false, false, true, true, false).map { synchronizedModelId("sol/low", it) }
+        org.junit.Assert.assertEquals(listOf("sol/low", "sol/low", "sol/low", null, null, "sol/low"), labels)
+    }
+
     private data class Item(val id: String, val group: RemoteRuntimeModelGroup?)
 
     private fun group(id: String, name: String = id.uppercase()) = RemoteRuntimeModelGroup(id, name)

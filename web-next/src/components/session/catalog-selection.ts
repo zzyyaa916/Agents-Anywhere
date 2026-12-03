@@ -275,3 +275,15 @@ export function selectionConfirmation(
   })
   return { label: labels.join(" · "), pending: effect === "next_turn" || entries.some(([scope]) => pendingScopes.includes(scope)) }
 }
+
+
+export function displayedModelLabel(selected: string | undefined, fallback: string, unsynced: string, mismatch: boolean) {
+  return mismatch ? unsynced : selected ?? fallback
+}
+
+export function currentCatalogId(items: { id: string; enabled: boolean; default?: boolean }[],
+  reported: string, creating: boolean | undefined, useDefault: boolean) {
+  if (items.some(item => item.enabled && item.id === reported)) return reported
+  if (!creating && !useDefault) return ""
+  return items.find(item => item.enabled && item.default)?.id ?? (creating ? items.find(item => item.enabled)?.id : undefined) ?? ""
+}

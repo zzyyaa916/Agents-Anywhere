@@ -393,3 +393,33 @@ def test_runtime_without_model_catalog_can_start_without_a_pin(tmp_path):
         assert sent.ok
         runtime.native_runtime.start_turn.assert_awaited_once()
     asyncio.run(check())
+
+
+def test_selection_projection_across_poll_reconnect_and_native_model_change(tmp_path):
+    async def check():
+        runtime, host, base = bound(tmp_path, 'codex')
+        choice = {'model': 'fable/low'}
+
+        async def apply(session_id, external_id, selections):
+            await host.session_state_update(session_id, 'codex', selections=selections, external_session_id=external_id)
+            return RuntimeOperationResult(ok=True, result={'selections': selections, 'applied': True})
+
+        runtime.native_runtime.update_session_selections.side_effect = apply
+        assert (await runtime.update_session_selections('s', 'n', choice)).ok
+        # A notification sent by the native implementation during the write may arrive after the receipt.
+        assert base.session_state_update.await_args.kwargs['selections'] == choice
+        for reconnect in (False, True):
+            if reconnect:
+                runtime, host, base = bound(tmp_path, 'codex')
+            state = await runtime.get_session_state('s', 'n')
+            assert state.selections == choice
+            assert not state.metadata.get('modelSelectionMismatch')
+        await host.session_state_update('derived', 'codex', selections={'model': 'second/high'}, external_session_id='n')
+        assert base.session_state_update.await_args.kwargs['selections'] == choice
+        assert base.session_state_update.await_args.kwargs['metadata']['modelSelectionMismatch']
+        assert (await runtime.get_session_state('s', 'n')).metadata['modelSelectionMismatch']
+        await host.session_state_update('s', 'codex', selections=choice, external_session_id='n')
+        assert not (await runtime.get_session_state('s', 'n')).metadata['modelSelectionMismatch']
+        await runtime.start_turn('s', 'n', 'again')
+        assert runtime.native_runtime.start_turn.await_args.kwargs['selections'] == choice
+    asyncio.run(check())

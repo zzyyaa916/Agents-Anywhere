@@ -292,7 +292,7 @@ function runtimeStateWithSelectionResult(
   selectionPatch: Record<string, string | null>,
   resultState: SessionRuntimeState | null | undefined,
 ): SessionRuntimeState {
-  const nextState = state ?? resultState
+  const nextState = resultState && (!state || resultState.updatedSeq >= state.updatedSeq) ? resultState : state
   return runtimeStateWithSelections(nextState, session, {
     ...selectionPatch,
     ...(resultState?.selections ?? {}),
@@ -551,6 +551,7 @@ export function SessionDetail({
   ): Promise<boolean> => {
     if (!session) return false
     const selectionPatch = selectionPatchFromComposerSelections(state?.state?.selections ?? {}, selections)
+    if (selections.model && state?.state?.metadata.modelSelectionMismatch === true) selectionPatch.model = selections.model
     if (Object.keys(selectionPatch).length === 0) return true
 
     const notifyConfirmation = (confirmed: SessionRuntimeState | null | undefined) => {
