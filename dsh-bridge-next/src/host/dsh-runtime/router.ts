@@ -1,3 +1,4 @@
+import {readBalance} from './balance.js'
 import { PROJECTION_VERSION } from './history.js'
 import { jsonBytes } from './json-size.js'
 import { randomUUID } from 'node:crypto'
@@ -119,6 +120,19 @@ export class RuntimeRouter {
   async request(method: string, params: Record<string, unknown>, signal: AbortSignal): Promise<unknown> {
     signal.throwIfAborted()
     switch (method) {
+      case 'getAccountBalance': {
+        const native=this.reader.native
+        if(!native)return {status:'unknown',accountKey:null,balances:[]}
+        let provider:string|undefined
+        if(params.externalSessionId) {
+          const id=await this.resolve(params,signal)
+          const state=await native.configuration.state(id)
+          provider=state.metadata.modelSelection?.provider
+          if(!['deepseek-account','deepseek-official'].includes(provider??''))return {status:'unknown',accountKey:null,balances:[]}
+        }
+        return readBalance(native.ctx as unknown as {get(name:string):unknown},undefined,provider)
+      }
+
       case 'getPlanning':
       case 'setPlanning': {
         const native = this.reader.native

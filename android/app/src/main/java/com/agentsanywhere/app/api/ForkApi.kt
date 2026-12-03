@@ -5,6 +5,8 @@ import org.json.JSONObject
 class ForkApi(private val client: ApiClient) {
     val reviews = ReviewLoopApi(client)
     val inlineComments = InlineCommentsApi(client)
+    fun costStats(server: String, token: String, range: String) = client.getJson(server, "/cost-stats?range=${range.urlEncode()}", token)
+    fun dshBalances(server: String, token: String) = client.getJson(server, "/dsh-balances", token)
     val taskGroups = TaskGroupsApi(client)
     val checkpoints = CheckpointsApi(client)
     fun autoResume(server:String,token:String,id:String,enabled:Boolean?=null):JSONObject =

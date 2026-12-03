@@ -512,6 +512,8 @@ class ClaudeTurnRunner:
                 if is_stream_event(message):
                     continue
                 if terminal_message is not None:
+                    from connector.runtime_protocol.token_usage import publish_claude
+                    await publish_claude(self.host, session.session_id, turn_id, message, client_message_id)
                     terminal = terminal_message
                     if not emitted_final_assistant_content:
                         text = message_text(message)

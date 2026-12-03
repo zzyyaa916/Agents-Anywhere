@@ -86,6 +86,12 @@ class PendingClientMessageRegistry:
             )
         )
 
+    def client_for_turn(self, external_session_id: str, turn_id: str) -> str | None:
+        self.load_external_session(external_session_id)
+        matches = {row.client_message_id for row in [*self._pending, *self._matched]
+                   if row.external_session_id == external_session_id and row.turn_id == turn_id}
+        return next(iter(matches)) if len(matches) == 1 else None
+
     def bind_turn(
         self,
         external_session_id: str,

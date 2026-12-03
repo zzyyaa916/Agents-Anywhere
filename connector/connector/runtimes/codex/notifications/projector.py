@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from weakref import WeakValueDictionary
 
@@ -35,6 +36,7 @@ class CodexNotificationProjector:
     active_turn_ids: dict[str, str]
     timeline: CodexTimelineAccumulator
     notices: CodexNoticeRegistry
+    read_usage_model: Callable[[str], Awaitable[str | None]] | None = None
     notice_handler: CodexNoticeHandler = field(init=False)
     turn_lifecycle: CodexTurnLifecycleHandler = field(init=False)
     timeline_activity: CodexTimelineActivityHandler = field(init=False)
@@ -105,7 +107,33 @@ class CodexNotificationProjector:
         self, session_id: str, thread_id: str, event: CodexSdkEvent
     ) -> None:
         from connector.runtimes.codex.planning import observe_codex_plan
+
         await observe_codex_plan(self.host, session_id, thread_id, event)
+        if event.event_type == "thread/tokenUsage/updated":
+            from connector.runtime_protocol.token_usage import (
+                codex_counts,
+                publish_cumulative,
+            )
+
+            native = event.params.get("tokenUsage") or {}
+            total = codex_counts(native.get("total"))
+            last = codex_counts(native.get("last"))
+            unit = event.turn_id or self.active_turn_ids.get(session_id)
+            if total is not None and last is not None and unit:
+                initial = {k: total[k] - last[k] for k in total}
+                if any(v < 0 for v in initial.values()):
+                    return
+                model = (
+                    await self.read_usage_model(thread_id)
+                    if self.read_usage_model else None
+                )
+                await publish_cumulative(
+                    self.host, session_id, "codex", thread_id, total,
+                    initial=initial,
+                    model=model or "unknown",
+                    client_message_id=self.timeline.client_for_turn(thread_id, unit),
+                )
+            return
         source_availability = {
             "thread/archived": "archived",
             "thread/unarchived": "available",

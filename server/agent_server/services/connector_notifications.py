@@ -906,6 +906,10 @@ class TimelineNotificationHandler:
         if await _session_disabled(self._store, session_id):
             return IngestEffect()
         items = [_timeline_item_for_session(item, session_id) for item in items]
+        if hasattr(self._store, "record_token_usage"):
+            for item in items:
+                await self._store.record_token_usage(session_id, item)
+        items = [item for item in items if not (isinstance(item.content, dict) and item.content.get("kind") == "token_usage" and item.source.itemType == "token_usage")]
         replace_snapshot = params.get("complete") is True
         try:
             if self._timeline_write_buffer is None:
@@ -996,6 +1000,10 @@ class TimelineNotificationHandler:
             return IngestEffect()
         session_id = resolution.sessionId
         item = _timeline_item_for_session(item, session_id)
+        if isinstance(item.content, dict) and item.content.get("kind") == "token_usage" and item.source.itemType == "token_usage":
+            if hasattr(self._store, "record_token_usage"):
+                await self._store.record_token_usage(session_id, item)
+            return IngestEffect(session_id=session_id)
         if self._timeline_write_buffer is None:
             result = await self._store.upsert_timeline_item(
                 session_id=session_id,

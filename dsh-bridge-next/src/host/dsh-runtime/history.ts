@@ -8,7 +8,7 @@ import { enrichToolResult, parentToolItem, resultContent, toolContent } from './
 import { json, record, wellFormedJson, type Data, type ItemStatus, type ItemType, type TimelineItem } from './types.js'
 
 // Bump when replay semantics change so old checkpoints rebuild their timeline.
-export const PROJECTION_VERSION = 3
+export const PROJECTION_VERSION = 4
 
 // Older persisted logs and fixtures can still carry the pre-rc.1 chunk vocabulary.
 type LegacyChunk = { type: 'assistant/chunk', seq: SessionEvent['seq'], time: number,
@@ -32,6 +32,7 @@ export function createProjection(externalId: string, platformId: string, fingerp
   // Hash durable inputs, including attachment receipts, independently of live/cold
   // SDK revision formats. Never use a fresh source revision after sending a cut.
   const historyHash = fingerprint ? createHash('sha256').update(JSON.stringify([externalId, platformId])) : undefined
+  let usageClientId:string|undefined
   let throughSeq = -1
   const changed = new Map<string, TimelineItem>()
   const removed = new Set<string>()
@@ -125,7 +126,7 @@ export function createProjection(externalId: string, platformId: string, fingerp
     if (items.delete(id)) { changed.delete(id); removed.add(id) }
   }
 
-  function apply(event: ProjectionEvent, receipt?: AttachmentReceipt, transient = false): void {
+  function apply(event: ProjectionEvent, receipt?: AttachmentReceipt, transient = false, inherited = false): void {
     if (!transient && Number(event.seq) <= throughSeq) return
     if (!transient && throughSeq >= 0 && Number(event.seq) !== throughSeq + 1) throw new Error('DSH event sequence gap')
     if (!transient) historyHash?.update(canonicalJson(json({ event, receipt: receipt ?? null }))).update('\n')
@@ -135,6 +136,7 @@ export function createProjection(externalId: string, platformId: string, fingerp
     const eventType: string = event.type
     const stepKey = `${String(data.turn)}:${String(data.step)}`
     if (event.type === 'turn/start') {
+      usageClientId=undefined
       turnStart = Number(event.seq)
       turnId = itemId(externalId, 'turn', String(turnStart))
       put('turn.start', String(turnStart), event, 'turn.start', 'done', 'system', { kind: 'turn_start', turn: event.data.turn })
@@ -159,6 +161,7 @@ export function createProjection(externalId: string, platformId: string, fingerp
       if (message.source.kind !== 'user') return
       const rpcId = record(message.source).rpcId
       const clientId = (typeof rpcId === 'string' ? clientMessageId(externalId, rpcId) : undefined) ?? clientMessageId(externalId, message.id)
+      usageClientId=clientId
       const role = 'user'
       if (receipt?.platformId === platformId && receipt.attachments.length) {
         const item = put('message', `${message.id}:0`, event, 'message', 'done', role, {
@@ -223,6 +226,12 @@ export function createProjection(externalId: string, platformId: string, fingerp
         if (item) item.source = { ...item.source, messageId: event.data.message.id,
           provider: event.data.message.source.provider, model: event.data.message.source.model }
       })
+      const usage=event.data.usage
+      if(usage&&!inherited){
+        const item=put('token_usage',event.data.message.id,event,'system','done','system', {kind:'token_usage',text:'Token 用量',clientMessageId:usageClientId??null,occurredAt:new Date(event.time).toISOString(),model:event.data.message.source.model,
+          usage:{inputTokens:usage.inputTokens,outputTokens:usage.outputTokens,cachedInputTokens:usage.cacheReadTokens??0,cacheWriteTokens:usage.cacheWriteTokens??0}},0)
+        item.source={...item.source,itemType:'token_usage'}
+      }
       drafts.delete(key)
     } else if (event.type === 'tool/call') {
       tool(event.data.callId, event.data.name, event.data.arguments, event)
@@ -281,7 +290,7 @@ export type SessionProjection = ReturnType<typeof createProjection>
 
 export function projectHistory(snapshot: AttachmentSnapshot, platformId: string): TimelineItem[] {
   const projection = createProjection(snapshot.session.id, platformId)
-  for (const event of snapshot.events) projection.apply(event, snapshot.attachmentReceipts?.[receiptKey(event) ?? ''])
+  for (const [index, event] of snapshot.events.entries()) projection.apply(event, snapshot.attachmentReceipts?.[receiptKey(event) ?? ''], false, index < snapshot.inheritedEventCount)
   return projection.snapshot()
 }
 
@@ -297,7 +306,7 @@ export async function replayHistory(projection: SessionProjection, snapshot: Att
     signal?.throwIfAborted()
     const event = snapshot.events[index]!
     if (Number(event.seq) > throughSeq) break
-    projection.apply(event, snapshot.attachmentReceipts?.[receiptKey(event) ?? ''])
+    projection.apply(event, snapshot.attachmentReceipts?.[receiptKey(event) ?? ''], false, index < snapshot.inheritedEventCount)
   }
 }
 

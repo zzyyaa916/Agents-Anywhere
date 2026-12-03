@@ -400,3 +400,43 @@ test('multi-page list and snapshot captures release on final page or timer expir
   assert.equal(router.hasInventoryPage, false)
   assert.equal(router.hasHistoryPage, false)
 })
+
+test('final DSH counters survive cold replay with one stable billable unit',()=>{
+ const event=assistant([{type:'text',text:'done'}])
+ const snapshot=log([...start,{...event,data:{...event.data,usage:{inputTokens:100,outputTokens:30,cacheReadTokens:20,cacheWriteTokens:5}}}])
+ const projection=createProjection('native','platform')
+ for(const e of snapshot.events)projection.apply(e)
+ const live=projection.snapshot().filter(item=>item.content.kind==='token_usage')
+ const cold=projectHistory(snapshot,'platform').filter(item=>item.content.kind==='token_usage')
+ assert.equal(live.length,1);assert.deepEqual(live,cold)
+ assert.deepEqual(live[0]?.content.usage,{inputTokens:100,outputTokens:30,cachedInputTokens:20,cacheWriteTokens:5})
+ assert.equal(live[0]?.source.itemType,'token_usage');assert.equal(live[0]?.status,'done')
+})
+
+test('fork inherited context stays readable but its prior tokens are not charged to the child',async()=>{
+ const parent=assistant([{type:'text',text:'inherited answer'}])
+ const child=assistant([{type:'text',text:'new work'}])
+ const snapshot={...log([...start,{...parent,data:{...parent.data,usage:{inputTokens:100,outputTokens:50}}},
+   {type:'turn/end',data:{turn:1,reason:{kind:'completed'}}},
+   {type:'turn/start',data:{turn:2}},{type:'step/start',data:{turn:2,step:1}},
+   {...child,data:{...child.data,turn:2,message:{...child.data.message,id:'child-assistant'},usage:{inputTokens:2,outputTokens:3}}}]),inheritedEventCount:4}
+ const items=projectHistory(snapshot,'child-platform')
+ assert.ok(items.some(item=>item.content.text==='inherited answer'))
+ const bills=items.filter(item=>item.content.kind==='token_usage')
+ assert.equal(bills.length,1);assert.equal((bills[0]?.content.usage as {inputTokens:number}).inputTokens,2)
+ const replay=createProjection('native','child-platform')
+ await replayHistory(replay,snapshot)
+ assert.deepEqual(replay.snapshot(),items)
+})
+
+test('two DSH model requests carry per-message counts, not session totals', () => {
+ const message = assistant([{type:'text',text:'answer'}])
+ const event = (id:string,input:number) => ({...message,data:{...message.data,message:{...message.data.message,id},usage:{inputTokens:input,outputTokens:0}}})
+ const snapshot = log([...start,event('call-1',10500),{type:'step/start',data:{turn:1,step:2}},event('call-2',12300)])
+ const bills = projectHistory(snapshot,'platform').filter(item=>item.content.kind==='token_usage')
+ assert.equal(bills.length,2)
+ assert.equal(bills.reduce((n,item)=>n+(item.content.usage as {inputTokens:number}).inputTokens,0),22800)
+ const projection=createProjection('native','platform')
+ for(const e of snapshot.events)projection.apply(e)
+ assert.deepEqual(projection.snapshot().filter(item=>item.content.kind==='token_usage'),bills)
+})

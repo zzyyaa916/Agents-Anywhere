@@ -28,6 +28,8 @@ class ForkController(private val api: ForkApi, private val auth: AuthSessionRead
     val taskGroups = com.agentsanywhere.app.feature.taskgroups.TaskGroupsController(api.taskGroups, auth)
     suspend fun autoResume(id:String,enabled:Boolean?=null)=request { s,t -> api.autoResume(s,t,id,enabled) }
     suspend fun syncResumeQueue(id:String,body:JSONObject)=request { s,t -> api.syncResumeQueue(s,t,id,body) }
+    suspend fun costStats(range: String) = request { s, t -> api.costStats(s, t, range) }
+    suspend fun dshBalances() = request { s, t -> api.dshBalances(s, t) }
     suspend fun usage(refresh: Boolean = false) = request { s, t -> UsageCache.parse(api.usage(s, t, refresh)) }
     suspend fun deletionCount(id: String) = request { s, t -> api.deletionCount(s, t, id) }
     suspend fun abandonCleanup(id: String, project: Boolean) = request { s, t -> api.abandonCleanup(s, t, id, project) }

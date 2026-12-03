@@ -630,6 +630,13 @@ def _classify_sync(connection) -> UnversionedDatabase:
                 ):
                     return UnversionedDatabase("unknown")
                 revision = "v2_62"
+
+            if {"token_usage", "token_usage_links"} & tables:
+                required = {"token_usage": {"session_id", "unit_id", "user_id", "connector_id", "project_id", "runtime", "model", "occurred_at", "client_message_id", "usage_json", "revision"},
+                            "token_usage_links": {"session_id", "client_message_id", "user_id", "loop_id", "round", "role"}}
+                if revision != "v2_62" or not all(t in tables and cols.issubset(_column_names(inspector, t)) for t, cols in required.items()):
+                    return UnversionedDatabase("unknown")
+                revision = "v2_63"
             return UnversionedDatabase("v2", revision)
         if "approvals" in tables:
             if {"presence_instance_id", "presence_connection_id"}.issubset(
@@ -638,6 +645,12 @@ def _classify_sync(connection) -> UnversionedDatabase:
                 revision = "v2_2" if "legacy_import_archive" in tables else "v2_1"
             else:
                 revision = BASELINE_V2_REVISION
+            if {"token_usage", "token_usage_links"} & tables:
+                required = {"token_usage": {"session_id", "unit_id", "user_id", "connector_id", "project_id", "runtime", "model", "occurred_at", "client_message_id", "usage_json", "revision"},
+                            "token_usage_links": {"session_id", "client_message_id", "user_id", "loop_id", "round", "role"}}
+                if revision != "v2_59" or not all(t in tables and cols.issubset(_column_names(inspector, t)) for t, cols in required.items()):
+                    return UnversionedDatabase("unknown")
+                revision = "v2_60"
             return UnversionedDatabase("v2", revision)
     return UnversionedDatabase("unknown")
 

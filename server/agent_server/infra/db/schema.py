@@ -934,3 +934,19 @@ session_resume_queue = Table(
     Column("payload", Text, nullable=False),
     Column("digest", Text, nullable=False),
 )
+
+token_usage = Table(
+    "token_usage", metadata,
+    Column("session_id", Text, primary_key=True), Column("unit_id", Text, primary_key=True),
+    Column("user_id", Text, nullable=False), Column("connector_id", Text, nullable=False),
+    Column("project_id", Text), Column("runtime", Text, nullable=False), Column("model", Text, nullable=False),
+    Column("occurred_at", Text, nullable=False), Column("client_message_id", Text),
+    Column("usage_json", Text, nullable=False), Column("revision", BigInteger, nullable=False),
+)
+Index("idx_token_usage_owner_time", token_usage.c.user_id, token_usage.c.occurred_at)
+token_usage_links = Table(
+    "token_usage_links", metadata,
+    Column("session_id", Text, primary_key=True), Column("client_message_id", Text, primary_key=True),
+    Column("user_id", Text, nullable=False), Column("loop_id", Text, nullable=False),
+    Column("round", Integer, nullable=False), Column("role", Text, nullable=False),
+)

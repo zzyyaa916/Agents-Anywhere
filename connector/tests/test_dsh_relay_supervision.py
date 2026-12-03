@@ -276,3 +276,27 @@ def test_runtime_rebuilds_a_relay_that_died_from_a_bug(monkeypatch):
             if replacement is not None:
                 await replacement.close()
     asyncio.run(exercise())
+
+
+@pytest.mark.parametrize("version", [2, 3, 4])
+def test_cost_projection_subscription_accepts_new_and_legacy_versions(version):
+    async def exercise():
+        client = FakeBridgeClient()
+        async def events():
+            yield {"kind":"subscribed","projectionVersion":version,"checkpointVersion":1}
+            await asyncio.Event().wait()
+        client.stream=lambda method, params: events()
+        checkpoint={"version":1,"projectionVersion":version,"throughSeq":12,"historyHash":"a"*64,"settled":True}
+        host=SimpleNamespace(runtime_health_update=AsyncMock(),sync_state_read=AsyncMock(return_value=checkpoint),sync_state_write=AsyncMock())
+        relay=SyncRelay(client,host)
+        relay.start()
+        try:
+            await asyncio.wait_for(relay.confirmed.wait(),2)
+            assert relay.projection_version==version
+            assert await relay.load_checkpoint("native") == checkpoint
+            await relay.save_checkpoint("native",checkpoint)
+            host.sync_state_write.assert_awaited_once_with("dsh/sync/checkpoints/native",checkpoint)
+            assert not relay.task.done()
+        finally:
+            await relay.close()
+    asyncio.run(exercise())

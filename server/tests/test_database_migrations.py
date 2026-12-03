@@ -2679,3 +2679,35 @@ def test_partial_unversioned_auto_resume_refuses_stamp(fresh_database_url,remove
         assert asyncio.run(classify_database(fresh_database_url))==UnversionedDatabase("unknown")
         with pytest.raises(DatabaseMigrationError):upgrade_database(db_url=fresh_database_url)
     finally:engine.dispose()
+
+
+def test_cost_ledger_upgrade_downgrade_roundtrip(fresh_database_url):
+    url = fresh_database_url
+    upgrade_database(db_url=url, revision="v2_62")
+    upgrade_database(db_url=url)
+    engine = create_engine(_sync_url(url))
+    try:
+        assert {"token_usage", "token_usage_links"} <= set(inspect(engine).get_table_names())
+    finally:
+        engine.dispose()
+    command.downgrade(_alembic_config(url), "v2_62")
+    engine = create_engine(_sync_url(url))
+    try:
+        assert "token_usage" not in inspect(engine).get_table_names()
+    finally:
+        engine.dispose()
+    upgrade_database(db_url=url)
+
+
+@pytest.mark.parametrize("table", ["token_usage", "token_usage_links"])
+def test_partial_cost_schema_is_unknown(fresh_database_url, table):
+    url = fresh_database_url
+    upgrade_database(db_url=url)
+    engine = create_engine(_sync_url(url))
+    try:
+        with engine.begin() as connection:
+            connection.execute(text("DROP TABLE alembic_version"))
+            connection.execute(text("DROP TABLE " + table))
+    finally:
+        engine.dispose()
+    assert asyncio.run(classify_database(url)).kind == "unknown"

@@ -6,6 +6,8 @@
 
 ### 升级须知
 
+- 成本金额需要在服务端配置价目表；历史没有可信 token 计数时不猜算费用。DeepSeek Harness 余额通过其原有账户/凭据服务查询，读取失败显示未知，不使用 Tokens 账户余额。
+
 - 自动续跑须先集成限额恢复确认修复；缺少配套服务端时显示不可用，连接器未确认恢复时不会投递，旧客户端的本地队列需升级后打开对应会话完成同步。
 
 - 行内评论须先集成审核闭环回送功能并升级数据库，单独安装时显示发送不可用；并行迁移编号需在统一集成时重排。（[c3beaecc](https://github.com/zzyyaa916/Agents-Anywhere/commit/c3beaecc)）
@@ -40,9 +42,13 @@
 
 ### Web 与 Desktop 界面
 
+- 现有用量面板可横向滑动两页：保留剩余额度并显示 DeepSeek Harness 余额，第二页查看会话 token 消耗、按 AI/项目及审核分类的估算成本，支持时间范围与 CSV 导出；Codex 同轮多次调用完整记账并按实际型号计价，Claude 累计用量按增量记账，原生累计计数经后续低位增长确认重置后继续记账，迟到旧快照不多记，第二页首次加载显示加载中；金额标为「按价目表估算」，未配置价格时如实显示未知。（[feat/usage/cost-stats](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/usage/cost-stats)）
+
 - 普通会话和任务组候选可以在 diff 的增删行上写评论，单条或攒批发回原 AI 会话；评论保留原行、显示过期和回应状态，可从时间线追溯。（[c3beaecc](https://github.com/zzyyaa916/Agents-Anywhere/commit/c3beaecc)）
 
 ### Android
+
+- 用量面板同步支持两页滑动、DeepSeek Harness 余额与成本分类，并可保存 CSV 文件。
 
 - 会话新增「查看 diff / 行内评论」，与 Web、桌面共用行锚点和回送通道；无可评论差异时明确提示，发送重试不会重复投递。（[c3beaecc](https://github.com/zzyyaa916/Agents-Anywhere/commit/c3beaecc)）
 

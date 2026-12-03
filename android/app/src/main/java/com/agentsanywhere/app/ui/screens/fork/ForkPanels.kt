@@ -75,7 +75,8 @@ fun ForkUsageButton(controller: ForkController, modifier: Modifier = Modifier) {
         else -> "刷新"
     }
     if (open) AlertDialog(onDismissRequest = { open = false }, title = { Text(stringResource(R.string.fork_usage)) }, text = {
-        Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        UsagePages(controller) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (usage?.refresh?.errorCode == "auth_expired") Text("登录令牌已过期")
             if (usage?.refresh?.errorCode == "parse_error") Text("用量数据解析失败")
             if (status == "offline") Text("探针节点离线")
@@ -97,6 +98,7 @@ fun ForkUsageButton(controller: ForkController, modifier: Modifier = Modifier) {
                 if (account.runtime == "codex" && account.errorCode != null) Text("Codex 用量不可用：${account.errorCode}")
             }
             if (usage?.accounts.isNullOrEmpty()) Text("暂无数据")
+        }
         }
     }, confirmButton = { TextButton(onClick = { load(true) }, enabled = !pending && !blocked) { Text(label) } },
         dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.fork_close)) } })
