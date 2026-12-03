@@ -6,7 +6,11 @@ from datetime import UTC, datetime
 from sqlalchemy import case, select, update
 
 from agent_server.core.account_usage import UsageWindow, merged_claude_windows
-from agent_server.core.session_quota import effective_quota, limited_quota_windows
+from agent_server.core.session_quota import (
+    effective_quota,
+    limited_quota_windows,
+    quota_deadline,
+)
 from agent_server.infra.db import schema as db
 from agent_server.infra.db.engine import read_connection
 
@@ -25,7 +29,14 @@ class SessionQuotaRepositoryMixin:
             raise KeyError(session_id)
         return effective_quota(json.loads(row[0]) if row[0] else None)
 
-    async def record_session_quota(self, session):
+    async def record_session_quota(self, session, *, notice_id=None, episode=None, expected=None):
+        original = None
+        if expected is not None:
+            async with read_connection(self._engine) as conn:
+                original = (await conn.execute(select(db.sessions.c.quota_json).where(db.sessions.c.id==session.id))).scalar_one()
+            current = json.loads(original) if original else None
+            if not current or current.get('interruptedAt') != expected.get('interruptedAt') or current.get('episode') != expected.get('episode'):
+                return effective_quota(current)
         owner = await self.get_session_user_id(session.id)
         sources = await self.account_usage_sources(owner)
         source = next(
@@ -49,25 +60,28 @@ class SessionQuotaRepositoryMixin:
         if row and runtime == "claude_code":
             values = [w.model_dump(mode="json", by_alias=True) for w in merged_claude_windows(
                 json.loads(row.get("claude_windows_json") or "{}"), [UsageWindow.model_validate(w) for w in values], now.timestamp())]
-        windows = limited_quota_windows(values, now)
+        windows = [w for w in limited_quota_windows(values, now) if quota_deadline(w.get("resetsAt")) is not None]
         previous = await self.session_quota(session.id)
         quota = {
             "state": "limited",
+            'noticeId':notice_id,
+            'episode':episode,
             "accountKey": key,
             "windows": [w["kind"] for w in windows],
-            "resetsAt": max((w["resetsAt"] for w in windows), default=None),
+            "resetsAt": max((datetime.fromisoformat(w["resetsAt"]).astimezone(UTC) for w in windows),default=None).isoformat() if windows and len(windows)==sum(w.get('remainingPercent')==0 for w in values) else None,
             "externalSessionId": session.externalSessionId,
             "interruptedAt": previous["interruptedAt"]
-            if previous and previous.get("state") == "limited"
+            if previous and previous.get("state") == "limited" and previous.get("episode") == episode
             else now.isoformat(),
         }
         async with self._engine.begin() as conn:
-            result = await conn.execute(
-                update(db.sessions)
-                .where(db.sessions.c.id == session.id)
-                .values(quota_json=json.dumps(quota), status="limited")
-            )
+            statement = update(db.sessions).where(db.sessions.c.id == session.id)
+            if expected is not None:
+                statement = statement.where(db.sessions.c.quota_json==original)
+            result = await conn.execute(statement.values(quota_json=json.dumps(quota), status="limited"))
             if not result.rowcount:
+                if expected is not None:
+                    return await self.session_quota(session.id)
                 raise KeyError(session.id)
             await self._bump_session(conn, session.id)
         return quota
@@ -84,7 +98,7 @@ class SessionQuotaRepositoryMixin:
             return None, False
         original = row[0]
         quota = json.loads(original)
-        if expected and quota.get("interruptedAt") != expected.get("interruptedAt"):
+        if expected and (quota.get("interruptedAt") != expected.get("interruptedAt") or quota.get("episode") != expected.get("episode")):
             return effective_quota(quota), False
         target = "stopped" if stopped else "resumed" if resumed else "ready"
         if quota.get("state") == target:

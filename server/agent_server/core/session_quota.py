@@ -9,12 +9,9 @@ def effective_quota(value, *, now=None):
         return None
     value = dict(value)
     now = now or datetime.now(UTC)
-    if (
-        value.get("state") == "limited"
-        and value.get("resetsAt")
-        and datetime.fromisoformat(value["resetsAt"]) <= now
-    ):
-        value["state"] = "ready"
+    reset = quota_deadline(value.get('resetsAt'))
+    if value.get('state') == 'limited' and reset is not None and reset <= _aware(now):
+        value['state'] = 'ready'
     return value
 
 
@@ -87,3 +84,19 @@ def recheck_window_usable(window: Any, interrupted_at: datetime, server_time: da
         and window.resets_at is not None
         and _aware(window.resets_at) > server_time
     )
+
+
+def quota_recovery_directive(value):
+    if not value or value.get('state') not in {'ready','stopped','resumed'}:
+        return None
+    return {'state':value['state'],'noticeId':value.get('noticeId'),'episode':value.get('episode')}
+
+
+def quota_deadline(value):
+    if not isinstance(value,(str,datetime)):
+        return None
+    try:
+        parsed = datetime.fromisoformat(value) if isinstance(value,str) else value
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo is not None else None

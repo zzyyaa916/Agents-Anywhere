@@ -77,11 +77,10 @@ data class UsageCache(val accounts: List<UsageAccount>, val unavailable: List<St
         }
     }
 }
-data class QuotaWait(val state: String, val resetsAt: String?) {
-    fun waiting(now: Instant = Instant.now()): Boolean = state == "limited" &&
-        (resetsAt == null || runCatching { Instant.parse(resetsAt).isAfter(now) }.getOrDefault(true))
+data class QuotaWait(val state: String, val resetsAt: String?, val recoveryPending: Boolean = false) {
+    // Only the Server applies the real usage deadline; a device clock cannot unlock it.
+    fun waiting(): Boolean = state == "limited"
     companion object {
-        fun parse(value: JSONObject) = QuotaWait(value.optString("state"), value.optString("resetsAt").takeUnless { it.isBlank() || it == "null" })
+        fun parse(value: JSONObject) = QuotaWait(value.optString("state"), value.optString("resetsAt").takeUnless { it.isBlank() || it == "null" }, value.optBoolean("recoveryPending"))
     }
 }
-

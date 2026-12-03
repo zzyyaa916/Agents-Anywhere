@@ -1,5 +1,6 @@
 package com.agentsanywhere.app.ui.screens.sessiondetail
 
+import com.agentsanywhere.app.feature.sessiondetail.sessionQuotaAllowsSubmission
 import android.Manifest
 import android.content.ContentValues
 import android.content.Context
@@ -713,11 +714,12 @@ fun SessionDetailScreen(
         }
     }
 
-    suspend fun loadInitialSnapshot() {
-        val id = sessionId ?: return
-        if (!appVisible) return
-        if (!refetchInFlight.compareAndSet(false, true)) return
+    suspend fun loadInitialSnapshot(): Boolean {
+        val id = sessionId ?: return false
+        if (!appVisible) return false
+        if (!refetchInFlight.compareAndSet(false, true)) return false
         val hadInitializedState = state.initialized
+        var refreshed = false
         try {
             state = state.beginSnapshotLoad(clearErrors = !hadInitializedState)
             val requestState = state
@@ -729,6 +731,7 @@ fun SessionDetailScreen(
                         state = controller.mergeSnapshotWithLiveState(id, loaded, state, requestState)
                             .completeSnapshotLoad()
                         state.session?.let(onSessionChanged)
+                        refreshed = true
                     }
                 },
                 onFailure = {
@@ -743,6 +746,7 @@ fun SessionDetailScreen(
         } finally {
             refetchInFlight.set(false)
         }
+        return refreshed
     }
 
     fun loadOlderMessages() {
@@ -1385,18 +1389,21 @@ fun SessionDetailScreen(
     val canQueue = !isPreparedSession && connectorOnline && takeoverEnabled && state.session?.archived != true && capabilityFactsFresh && sendFact?.supported == true && sendFact.allowed && busyForQueue
     LaunchedEffect(sessionId, appVisible, queueScope) {
         val id = sessionId
-        var ticks = 0
-        var recoveredQuota = false
-        if (id != null && forkController != null && appVisible) while (true) {
-            if (ticks++ % 12 == 0) forkController.usage().onSuccess { usageCache = it }.onFailure { usageCache = null }
-            forkController.quota(id).onSuccess { value ->
-                val ready = value?.state in setOf("ready", "stopped", "resumed")
-                quotaWait = value
-                if (value?.state == "limited" && queueStore?.paused == false) { queueStore.pause(); queueVersion++ }
-                if (ready && !recoveredQuota) loadInitialSnapshot()
-                recoveredQuota = ready
-            }
-            delay(5000)
+        if (id != null && forkController != null && appVisible) {
+            com.agentsanywhere.app.feature.fork.pollQuotaRecovery(
+                read = { forkController.quota(id) },
+                observe = { value ->
+                    quotaWait = value
+                    if (value?.waiting() == true && queueStore?.paused == false) { queueStore.pause(); queueVersion++ }
+                },
+                recover = { loadInitialSnapshot() },
+            )
+        }
+    }
+    LaunchedEffect(appVisible, queueScope) {
+        if (forkController != null && appVisible) while (true) {
+            forkController.usage().onSuccess { usageCache = it }.onFailure { usageCache = null }
+            delay(60000)
         }
     }
     val openInteractions = remember(state.notices.notices) {
@@ -1436,8 +1443,7 @@ fun SessionDetailScreen(
     val commandLookupPending = slashIntent != null && slashIntent.command.isNotEmpty() && canUseCommands &&
         exactCommand == null && state.commands.isLoading
     val commandMode = takeoverEnabled && inputEnabled && slashIntent != null && attachments.isEmpty()
-    val messageSendable = !runtimeBlocksSubmission && quotaWait?.waiting() != true &&
-        blockingNotices.isEmpty() &&
+    val messageSendable = !runtimeBlocksSubmission && sessionQuotaAllowsSubmission(quotaWait?.waiting() == true, blockingNotices) &&
         attachmentsReady &&
         (attachments.isEmpty() || canUseAttachments) &&
         (isPreparedSession || canUseSendMessage)
@@ -1624,7 +1630,7 @@ fun SessionDetailScreen(
             (review.status == "open" || (review.status == "approved" && current.executionStatus == "rejected" && current.executionRetryable)) &&
             review.planId == document.planId && review.planRevision == document.revision && review.contentHash == document.contentHash
     }
-    val canDeliverQueue = !forwarding && !isPreparedSession && appVisible && connectorOnline && takeoverEnabled && state.session?.archived != true && canUseSendMessage && blockingNotices.isEmpty() && planTarget == null && !state.sending && !state.interrupting && !planningBusy && !state.commandExecuting && quotaWait?.waiting() != true
+    val canDeliverQueue = !forwarding && !isPreparedSession && appVisible && connectorOnline && takeoverEnabled && state.session?.archived != true && canUseSendMessage && sessionQuotaAllowsSubmission(quotaWait?.waiting() == true, blockingNotices) && planTarget == null && !state.sending && !state.interrupting && !planningBusy && !state.commandExecuting && quotaWait?.waiting() != true
     val canSteerQueue = !forwarding && !isPreparedSession && appVisible && connectorOnline && takeoverEnabled && state.session?.archived != true && runtimeStatus == SessionRuntimeStatus.Running && state.capabilities.isUsable("session.steer", runtimeId, runtimeType) && blockingNotices.isEmpty() && planTarget == null && !state.sending
     fun deliverQueued(id: String, steer: Boolean) {
         val current = sessionId ?: return
@@ -2089,7 +2095,7 @@ fun SessionDetailScreen(
                                         Text(stringResource(R.string.fork_low_usage, if (account.runtime == "codex") "Codex" else "Claude Code", account.label, window.remaining.toInt(), com.agentsanywhere.app.ui.screens.fork.localUsageTime(window.resetsAt)), Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), color = if (window.remaining == 0.0) androidx.compose.material3.MaterialTheme.colorScheme.error else androidx.compose.material3.MaterialTheme.colorScheme.onSurface)
                                     }
                                 }
-                                quotaWait?.takeIf { it.state in listOf("limited", "ready") }?.let { limit ->
+                                quotaWait?.takeIf { it.waiting() }?.let { limit ->
                                     androidx.compose.material3.Surface(tonalElevation = 3.dp) {
                                         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                                             Text(stringResource(if (limit.waiting()) R.string.fork_quota_wait else R.string.fork_quota_ready))

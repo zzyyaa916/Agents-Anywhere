@@ -709,3 +709,6 @@ internal fun selectionIsConfirmed(
     requested.isNotEmpty() && requested.all { (scope, value) ->
         runtimeSelectionMatches(scope, value, observed.selections[scope], models, permissions)
     }
+
+internal fun sessionQuotaAllowsSubmission(limited: Boolean, blockingInteractions: List<RuntimeNotice>): Boolean =
+    !limited && blockingInteractions.isEmpty()

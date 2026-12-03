@@ -172,6 +172,10 @@ class AgentRuntime(ABC):
     ) -> SessionState | None:
         return None
 
+    async def recover_quota_notices(self, session_id: str, external_session_id: str | None = None, notice_id: str | None = None, episode: str | None = None) -> tuple[SessionNotice, ...]:
+        """Server-authorized recovery of a specific quota interruption, never a turn."""
+        return ()
+
     async def get_session_notices(
         self,
         session_id: str,
