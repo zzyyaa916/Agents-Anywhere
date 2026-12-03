@@ -11,6 +11,7 @@ COLUMNS = (
     "merging",
     "merged",
     "conflict",
+    "merge_blocked",
     *get_args(SessionStatus),
 )
 
@@ -19,6 +20,7 @@ LABELS = {
     "merging": "合并中",
     "merged": "已合并",
     "conflict": "合并冲突",
+    "merge_blocked": "合并受阻",
     "pending_review": "待审",
     "reviewing": "审中",
     "needs_changes": "待改",
@@ -112,7 +114,7 @@ def task_board(sessions, groups, projects, project_id=None, runtime_id=None):
         phase = group["phase"]
         outcome = (group.get("merge") or {}).get("status")
         if phase == "ready" and outcome in {"merged", "conflict", "blocked"}:
-            phase = outcome
+            phase = "merge_blocked" if outcome == "blocked" else outcome
         add(
             review if review in REVIEW else phase,
             "groups",

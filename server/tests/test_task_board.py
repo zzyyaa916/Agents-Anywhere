@@ -79,7 +79,7 @@ def test_group_merge_states():
         task = group("merging" if state == "merging" else "ready")
         if state != "merging":
             task["merge"] = {"status": state}
-        assert columns([], [task])[state]["groups"] == 1
+        assert columns([], [task])["merge_blocked" if state == "blocked" else state]["groups"] == 1
 
 
 def test_http_counts_match_list_and_respect_archiving_and_runtime_projection():
@@ -147,3 +147,16 @@ def test_http_counts_match_list_and_respect_archiving_and_runtime_projection():
             }
             assert {card["id"] for card in col["cards"]} == expected
             assert col["sessions"] == len(expected)
+
+
+def test_merge_blocked_is_separate_from_blocked_session_and_filters():
+    task = group("ready")
+    task["merge"] = {"status": "blocked"}
+    board = columns([session("blocked-session", "blocked")], [task])
+    assert board["merge_blocked"]["label"] == "合并受阻"
+    assert board["merge_blocked"]["groups"] == 1
+    assert board["merge_blocked"]["sessions"] == 0
+    assert board["blocked"]["sessions"] == 1
+    assert board["blocked"]["groups"] == 0
+    filtered = columns([session("blocked-session", "blocked")], [task], project_id="other")
+    assert all(not c["cards"] for c in filtered.values())

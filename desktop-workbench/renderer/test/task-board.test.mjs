@@ -25,11 +25,15 @@ test('board renders empty columns and opens the session directly', async () => {
   const original = apiClient.get
   apiClient.get = async () => ({projects:{}, runtimes:[], columns:[
     {state:'reviewing', label:'审中', sessions:0, groups:0, cards:[]},
+    {state:'merge_blocked',label:'合并受阻',sessions:0,groups:1,cards:[]},
+    {state:'blocked',label:'受阻',sessions:1,groups:0,cards:[]},
     {state:'idle', label:'空闲', sessions:1, groups:0, cards:[{id:'s', sessionId:'s', kind:'sessions', title:'会话标题', project:'p', runtimes:['r']}]},
   ]})
   try {
     await act(async () => { root.render(createElement(TaskBoard, {token:'test', close() {}})) })
     assert.match(document.querySelector('h2').textContent, /审中（0 会话 · 0 组）/)
+    assert.match(document.body.textContent,/合并受阻（0 会话 · 1 组）/)
+    assert.match(document.body.textContent,/受阻（1 会话 · 0 组）/)
     const card = document.querySelector('article button')
     await act(() => card.click())
     assert.equal(opened, 's')
