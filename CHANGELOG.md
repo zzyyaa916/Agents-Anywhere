@@ -2,6 +2,12 @@
 
 按版本记录用户能感知到的变化，最新版本在最前，每项一句话。接口变化、各端最低配套版本、数据库迁移和安装包记录见各版本的[发布说明](docs/releases/)。
 
+## 未发布
+
+### 临时委员会
+
+- 用户可让 2–3 个不同运行时以只读方式限轮议事，查看署名汇总并手动授权下一组讨论。（[feat/sessions/committee](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/sessions/committee)）
+
 ## 2.7.4（2026-11-23）
 
 ### DSH

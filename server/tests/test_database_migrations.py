@@ -1020,9 +1020,9 @@ def test_unversioned_runtime_schema_is_classified_by_actual_columns(tmp_path,
     )
 
 
-def test_current_schema_version_is_v2_59() -> None:
-    assert CURRENT_SCHEMA_REVISION == "v2_59"
-    assert CURRENT_SCHEMA_VERSION == "2.59"
+def test_current_schema_version_is_v2_60() -> None:
+    assert CURRENT_SCHEMA_REVISION == "v2_60"
+    assert CURRENT_SCHEMA_VERSION == "2.60"
 
 
 def test_v2_49_tracks_inventory_scans_without_rewriting_sessions(
@@ -2609,5 +2609,21 @@ def test_v2_59_keeps_legacy_usage_while_adding_server_receipts(fresh_database_ur
             row = connection.execute(text("SELECT snapshot_json,claude_windows_json FROM account_usage_snapshots WHERE user_id='usage_migration'")).one()
             assert row[0] == payload and row[1] is None
             assert connection.execute(text("SELECT count(*) FROM claude_usage_probe")).scalar_one() == 0
+    finally:
+        engine.dispose()
+
+
+
+def test_v2_60_feature_tables_upgrade_and_downgrade(fresh_database_url):
+    url = fresh_database_url
+    upgrade_database(db_url=url, revision="v2_59")
+    tables = ['committees']
+    engine = create_engine(_sync_url(url))
+    try:
+        assert not set(tables) & set(inspect(engine).get_table_names())
+        upgrade_database(db_url=url)
+        assert set(tables) <= set(inspect(engine).get_table_names())
+        command.downgrade(_alembic_config(url), "v2_59")
+        assert not set(tables) & set(inspect(engine).get_table_names())
     finally:
         engine.dispose()

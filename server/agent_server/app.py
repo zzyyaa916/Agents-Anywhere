@@ -141,6 +141,7 @@ def create_app(
         account_usage_task: asyncio.Task[None] | None = None
         tokens_task: asyncio.Task[None] | None = None
         goal_task: asyncio.Task[None] | None = None
+        committee_task = None
         try:
             logger.info(
                 "server concurrency pid={} workers={} event_workers={}",
@@ -173,11 +174,20 @@ def create_app(
             goal_task = asyncio.create_task(
                 run_goal_outbox(app.state.store, app.state.timeline_broker)
             )
+            from agent_server.services.committee import CommitteeService, run_committees
+
+            if os.environ.get("AGENT_SERVER_COMMITTEES", "1") != "0":
+                committee_task = asyncio.create_task(run_committees(
+                    lambda: CommitteeService(app.state.store, app.state.rpc)
+                ))
             # Generate the bootstrap token early so operators see it in logs.
             if await app.state.store.count_users() == 0:
                 await SetupTokenService(app.state.setup_token, app.state.redis).snapshot()
             yield
         finally:
+            if committee_task is not None:
+                committee_task.cancel()
+                await asyncio.gather(committee_task, return_exceptions=True)
             if account_usage_task is not None:
                 account_usage_task.cancel()
                 await asyncio.gather(account_usage_task, return_exceptions=True)
@@ -412,6 +422,9 @@ def create_app(
             },
         )
 
+    from agent_server.api import committee
+
+    app.include_router(committee.router, prefix=API_V2_PREFIX)
     app.include_router(auth.router, prefix=API_V2_PREFIX)
     app.include_router(admin.router, prefix=API_V2_PREFIX)
     app.include_router(announcements.router, prefix=API_V2_PREFIX)

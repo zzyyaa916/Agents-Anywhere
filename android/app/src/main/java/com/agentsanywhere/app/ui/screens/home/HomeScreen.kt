@@ -197,6 +197,8 @@ fun HomeScreen(
         }
     }
 
+    var committee by remember { mutableStateOf(false) }
+    if(committee&&forkController!=null){CommitteeScreen(forkController,visibleState){committee=false};return}
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = Color.Transparent,
@@ -209,6 +211,7 @@ fun HomeScreen(
                 .background(LocalAAColors.current.canvas),
         ) {
             HomeContent(
+                onCommittee={committee=true},
                 onOpenJoint = onOpenJoint,                navigate = navigate,
                 state = visibleState,
                 selectedTab = selectedTab,
@@ -476,6 +479,7 @@ fun HomeScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HomeContent(
+    onCommittee:()->Unit,
     onOpenJoint: () -> Unit,    navigate: (AppDestination) -> Unit,
     state: SessionsState,
     selectedTab: HomeTab,
@@ -519,6 +523,7 @@ private fun HomeContent(
     ) {
         HomeHeader(onProfile = onProfile, onSearch = onSearch)
         androidx.compose.material3.TextButton(onClick = onOpenJoint) { Text(stringResource(R.string.fork_joint_entry)) }
+        androidx.compose.material3.TextButton(onClick=onCommittee){Text("临时委员会")}
         QuickEntries(
             onDevicesClick = { navigate(AppDestination.Devices) },
             onTerminalClick = { navigate(AppDestination.Terminal) },

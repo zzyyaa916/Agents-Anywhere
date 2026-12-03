@@ -3,6 +3,10 @@ package com.agentsanywhere.app.api
 import org.json.JSONObject
 
 class ForkApi(private val client: ApiClient) {
+    fun committees(server:String,token:String)=client.getJson(server,"/committees",token)
+    fun committeeMembers(server:String,token:String,connector:String)=client.getJson(server,"/committees/members/"+connector.urlEncode(),token)
+    fun createCommittee(server:String,token:String,body:JSONObject)=client.postJson(server,"/committees",body,token)
+    fun committeeMessage(server:String,token:String,id:String,body:JSONObject)=client.postJson(server,"/committees/"+id.urlEncode()+"/messages",body,token)
     val taskGroups = TaskGroupsApi(client)
     fun usage(server: String, token: String, refresh: Boolean): JSONObject =
         if (refresh) client.postJson(server, "/account-usage/refresh", JSONObject(), token, readTimeoutSeconds = 90)

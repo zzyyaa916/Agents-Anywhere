@@ -883,3 +883,11 @@ account_usage_snapshots = Table("account_usage_snapshots", metadata,
 
 claude_usage_probe = Table("claude_usage_probe", metadata,
     Column("key", Text, primary_key=True), Column("state_json", Text, nullable=False))
+
+committees = Table(
+    "committees", metadata,
+    Column("id", Text, primary_key=True),
+    Column("user_id", Text, ForeignKey("users.id", ondelete="CASCADE"),nullable=False),
+    Column("payload", Text,nullable=False),
+    Column("lease_until", Float,nullable=False,server_default="0"),
+)
