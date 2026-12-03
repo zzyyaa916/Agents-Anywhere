@@ -141,6 +141,7 @@ class HistoryCleanup:
                 directories.append(p)
             for session in request["sessions"]:
                 directories.append(self._path(str(self.data_dir / "attachments" / session["sessionId"])))
+                directories.append(self._path(str(self.data_dir / "checkpoints" / session["sessionId"])))
                 if session.get("projectPath"):
                     root = Path(session["projectPath"]).resolve()
                     private = root / ".agents-anywhere" / "sessions" / session["sessionId"]

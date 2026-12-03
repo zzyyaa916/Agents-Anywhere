@@ -1,4 +1,5 @@
 "use client"
+import { SessionCheckpoints } from "@/components/session-checkpoints"
 
 import { useAuth } from "@/components/auth/auth-context"
 import { useRuntimeErrorText } from "@/lib/runtime-error-text"
@@ -1733,6 +1734,7 @@ export function SessionDetail({
               "mx-auto flex w-full min-w-0 max-w-[calc(48rem+2rem)] flex-col gap-3 overflow-hidden px-4 pb-8 pt-20",
             )}
           >
+            {session && <SessionCheckpoints key={sessionId} token={token} sessionId={sessionId} idle={runtimeStatus === "idle"} target={session.runtimeId ? { runtime: session.runtime, runtimeId: session.runtimeId, selections: {} } : null} onFork={openSession} />}
             {loadingOlder ? (
               <div className="flex justify-center py-2 text-muted-foreground">
                 <Loader2 className="size-4 animate-spin" />

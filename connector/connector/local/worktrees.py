@@ -304,14 +304,28 @@ def source(params: dict[str, Any]) -> tuple[Path, Path, dict[str, Any], Path]:
     return repo, directory, manifest, workspace(repo, directory, slot, manifest["base"])
 
 
-def snapshot(path: Path) -> str:
+def snapshot(path: Path, *, git_dir: Path | None = None) -> str:
     # A private index includes new/binary files without staging or committing in the user's index.
-    files = git(path, "ls-files", "-co", "--exclude-standard", "-z").split(b"\0")
+    scope = {"GIT_DIR": str(git_dir), "GIT_WORK_TREE": str(path)} if git_dir else {}
+    tracked = []
+    if git_dir:
+        try:
+            tracked = git(path, "ls-files", "-c", "-z").split(b"\0")
+        except ValueError:
+            pass  # Ordinary folders use only the private Git object store.
+    files = git(path, "ls-files", "-co", "--exclude-standard", "-z", env=scope).split(b"\0")
+    files = set(files) | set(tracked)
     total = 0
     for name in set(files):
         if not name:
             continue
         file = path / os.fsdecode(name)
+        if git_dir:
+            parents = list(file.parents)[:len(file.relative_to(path).parts) - 1]
+            if any(item.is_symlink() or item.is_junction() for item in [file, *parents]):
+                raise ValueError("检查点不支持链接路径")
+            if file.exists() and not stat.S_ISREG(file.lstat().st_mode):
+                raise ValueError("检查点不支持子模块或非常规文件")
         if file.is_file() and not file.is_symlink():
             total += file.stat().st_size
         if total > 64 * 1024 * 1024:
@@ -319,11 +333,23 @@ def snapshot(path: Path) -> str:
                 "Snapshot exceeds 64 MiB; exclude generated files before handoff"
             )
     with tempfile.TemporaryDirectory(prefix="aa-index-") as temporary:
-        env = {"GIT_INDEX_FILE": str(Path(temporary) / "index")}
-        git(path, "read-tree", "HEAD", env=env)
-        git(path, "add", "-A", "--", ".", env=env)
+        env = {**scope, "GIT_INDEX_FILE": str(Path(temporary) / "index")}
+        if git_dir:
+            git(path, "read-tree", "--empty", env=env)
+            index_entries = []
+            existing = sorted(name for name in files if name and (path / os.fsdecode(name)).is_file())
+            for start in range(0, len(existing), 100):
+                batch = existing[start:start + 100]
+                blobs = git(path, "hash-object", "--no-filters", "-w", "--", *[os.fsdecode(name) for name in batch], env=env).splitlines()
+                for name, blob in zip(batch, blobs, strict=True):
+                    mode = b"100755" if (path / os.fsdecode(name)).stat().st_mode & stat.S_IXUSR else b"100644"
+                    index_entries.append(mode + b" " + blob + b"\t" + name + b"\0")
+            git(path, "update-index", "-z", "--index-info", env=env, input=b"".join(index_entries))
+        else:
+            git(path, "read-tree", "HEAD", env=env)
+            git(path, "add", "-A", "--", ".", env=env)
         tree = git(path, "write-tree", env=env).decode().strip()
-        head = git(path, "rev-parse", "HEAD").decode().strip()
+        head = git(path, "rev-parse", "HEAD", env=env).decode().strip()
         env.update(
             GIT_AUTHOR_NAME="Agents Anywhere Fork",
             GIT_AUTHOR_EMAIL="fork@localhost",
@@ -348,7 +374,11 @@ def snapshot(path: Path) -> str:
 
 def diff(params: dict[str, Any]) -> dict[str, Any]:
     _, directory, manifest, path = source(params)
-    with locked(directory):
+    archive = None
+    if manifest["base"] != "conversation":
+        common = (path / git(path, "rev-parse", "--git-common-dir").decode().strip()).resolve()
+        if common.is_relative_to((connector_data_dir() / "checkpoints").resolve()): archive = common.parent
+    with (locked(archive) if archive else contextlib.nullcontext()), locked(directory):
         if manifest["base"] == "conversation":
             return {
                 "base": "conversation",
@@ -386,6 +416,15 @@ def handoff(params: dict[str, Any]) -> dict[str, Any]:
     target_id = identifier(params["targetGroupId"])
     if target_id == directory.name:
         raise ValueError("Handoff requires a new group")
+    common = (repo / git(repo, "rev-parse", "--git-common-dir").decode().strip()).resolve() if manifest["base"] != "conversation" else None
+    archives = connector_data_dir() / "checkpoints"
+    if common is not None and common.is_relative_to(archives.resolve()):
+        from connector.local.checkpoints import copy_fork
+        archive = common.parent
+        with locked(archive), locked(directory):
+            target_session = "sess_tg_" + hashlib.sha256(f"{target_id}:0".encode()).hexdigest()[:32]
+            result = copy_fork(repo, archive, snapshot(repo), target_session, target_id)
+            return {**result, "originalBase": manifest["base"]}
     _, target = managed(str(repo), target_id)
     with locked(directory), locked(target):
         if (target / "manifest.json").exists():

@@ -11,6 +11,7 @@ nonisolated struct V2SessionCachePolicy {
 @MainActor
 final class V2SessionRepository {
     let scope: V2ClientScope
+    private let checkpointAPI: V2CheckpointAPI?
     private let goalAPI: V2GoalAPI?
     private let planningAPI: V2PlanningAPI?
     private let detail: V2SessionDetailService
@@ -32,10 +33,12 @@ final class V2SessionRepository {
         policy: V2SessionCachePolicy = V2SessionCachePolicy(),
         planningAPI: V2PlanningAPI? = nil,
         goalAPI: V2GoalAPI? = nil,
+        checkpointAPI: V2CheckpointAPI? = nil,
         localStore: V2LocalStore? = nil,
         now: @escaping () -> Date = Date.init,
         sleep: @escaping (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     ) {
+        self.checkpointAPI = checkpointAPI
         self.goalAPI = goalAPI
         self.planningAPI = planningAPI
         self.scope = scope
@@ -45,6 +48,23 @@ final class V2SessionRepository {
         self.localStore = localStore
         self.now = now
         self.sleep = sleep
+    }
+
+    func checkpoints(sessionId: String) async throws -> [V2Checkpoint] {
+        try requireNetwork()
+        guard let checkpointAPI else { throw HTTPError.invalidResponse }
+        let entry = entry(for: sessionId)
+        let result = try await checkpointAPI.list(sessionId)
+        try requireCurrent(entry)
+        return result.checkpoints
+    }
+    func checkpoint(sessionId: String, id: String?, action: V2CheckpointAction, body: [String: JSONValue]) async throws -> JSONValue {
+        try requireNetwork()
+        guard let checkpointAPI else { throw HTTPError.invalidResponse }
+        let entry = entry(for: sessionId)
+        let result = try await checkpointAPI.mutate(sessionId, checkpoint: id, action: action, body: body)
+        try requireCurrent(entry)
+        return result
     }
 
     func refreshGoal(sessionId: V2SessionID) async {

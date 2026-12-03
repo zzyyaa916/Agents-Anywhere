@@ -19,6 +19,8 @@
 
   （[04586bd1](https://github.com/zzyyaa916/Agents-Anywhere/commit/04586bd1)、[feat/project/git-foundation](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/project/git-foundation)）
 
+- 会话空闲时可在时间线给文件打检查点、命名或删除，回退保留对话并告知 AI，也可从该点的文件和对话上下文分叉独立会话；支持 Git、普通文件夹和任务组候选工作区，分叉后仍可继续普通交接；审核轮次存档与回退仅由服务端发起，按闭环独立归档，并在审核付费前预检可否存档。（[feat/sessions/checkpoints](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/sessions/checkpoints)）
+
 ## 2.7.4（2026-11-23）
 
 ### DSH
