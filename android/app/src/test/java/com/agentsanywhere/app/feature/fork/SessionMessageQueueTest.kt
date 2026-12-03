@@ -71,4 +71,20 @@ class SessionMessageQueueTest {
         assertTrue(SessionMessageQueue(prefs, "b/user/session").messages.isEmpty())
         assertFalse(prefs.getString("a/user/session", "")!!.contains("secret"))
     }
+    @Test fun mirrorKeepsOriginRevisionAndOriginalWordsAcrossRestart() {
+        val prefs=prefs();val queue=SessionMessageQueue(prefs,"server/user/session")
+        queue.enqueue("用户原话\n保留第二行",emptyList())
+        val first=queue.syncBody();val restored=SessionMessageQueue(prefs,"server/user/session").syncBody()
+        assertEquals(first.getString("origin"),restored.getString("origin"))
+        assertEquals(first.getLong("revision"),restored.getLong("revision"))
+        assertEquals("用户原话\n保留第二行",first.getJSONArray("items").getJSONObject(0).getString("content"))
+        queue.enqueue("next",emptyList());assertTrue(queue.syncBody().getLong("revision")>first.getLong("revision"))
+    }
+    @Test fun serverConfirmedQueueItemIsRemovedExactlyOnce() {
+        val queue=SessionMessageQueue(prefs(),"server/user/session")
+        queue.enqueue("one",emptyList());queue.enqueue("two",emptyList())
+        val id=queue.messages.first().id
+        assertTrue(queue.removeConfirmed(setOf(id)));assertFalse(queue.removeConfirmed(setOf(id)))
+        assertEquals("two",queue.messages.single().text)
+    }
 }

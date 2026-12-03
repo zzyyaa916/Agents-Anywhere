@@ -409,6 +409,7 @@ private struct ChatTimelineContent: View, Equatable {
                     }
             }
             ForEach(planPlacement.end) { plan in planEntry(plan, latest: latestPlans) }
+            AutoResumeControl(model: model).id(model.id)
             SessionPlanningPanel(chat: model)
             ForEach(visibleNotices.filter { notice in
                 notice.timelineTargetID.map { !rowIDs.contains($0) } ?? true

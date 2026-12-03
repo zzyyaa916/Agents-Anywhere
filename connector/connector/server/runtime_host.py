@@ -260,6 +260,9 @@ class ConnectorRuntimeHost(RuntimeHostClient):
             instance_metadata["quotaLimited"] = True
             status_reason = "usage_limit"
 
+        if status == "error" and runtime == "dsh" and error and error.get("code") == "ACCOUNT_QUOTA":
+            instance_metadata["balanceLimited"] = True
+            status_reason = "balance_insufficient"
         payload: dict[str, Any] = {
             "sessionId": session_id,
             "runtime": runtime,

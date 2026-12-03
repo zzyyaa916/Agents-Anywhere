@@ -6,10 +6,14 @@
 
 ### 升级须知
 
+- 自动续跑须先集成限额恢复确认修复；缺少配套服务端时显示不可用，连接器未确认恢复时不会投递，旧客户端的本地队列需升级后打开对应会话完成同步。
+
 - 行内评论须先集成审核闭环回送功能并升级数据库，单独安装时显示发送不可用；并行迁移编号需在统一集成时重排。（[c3beaecc](https://github.com/zzyyaa916/Agents-Anywhere/commit/c3beaecc)）
 - 项目 Git 功能需要配套更新 Server、Connector 和客户端，并在工作设备安装 Git；本单功能统一按下一次 MINOR 配套交付。（[04586bd1](https://github.com/zzyyaa916/Agents-Anywhere/commit/04586bd1)）
 
 ### 会话创建与消息交付
+
+- Codex、Claude Code 因限额中断的工作可在服务端确认恢复后自动继续，优先发送已同步的用户排队指令；每会话可关闭，连续续跑最多三次，用户插话或停止会取消等待。配套成本统计的官方余额服务后，DSH 余额不足也可在确认恢复后继续；缺依赖时显示未接通。（[feat/runtime/auto-resume](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/runtime/auto-resume)）
 
 - 按真实用量重置时间自动关闭 Codex 限额交互，修复安卓恢复后发送按钮仍灰的问题；Web、桌面与安卓自动隐藏已结束的限额提示，刷新失败自动重试，未知期限继续保守拦截。
 

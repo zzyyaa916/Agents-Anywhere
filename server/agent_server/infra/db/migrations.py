@@ -619,6 +619,17 @@ def _classify_sync(connection) -> UnversionedDatabase:
                 if revision != "v2_60" or not {"id", "session_id", "request_json", "payload"}.issubset(_column_names(inspector, "inline_comment_batches")):
                     return UnversionedDatabase("unknown")
                 revision = "v2_61"
+
+            resume_columns = {
+                "session_auto_resumes": {"id", "session_id", "state", "payload", "next_check_at", "lease_until"},
+                "session_resume_queue": {"session_id", "id", "origin", "position", "state", "payload", "digest"},
+            }
+            if set(resume_columns) & tables or "auto_resume_json" in session_columns:
+                if revision != "v2_61" or "auto_resume_json" not in session_columns or not all(
+                    required.issubset(_column_names(inspector, table)) for table, required in resume_columns.items()
+                ):
+                    return UnversionedDatabase("unknown")
+                revision = "v2_62"
             return UnversionedDatabase("v2", revision)
         if "approvals" in tables:
             if {"presence_instance_id", "presence_connection_id"}.issubset(

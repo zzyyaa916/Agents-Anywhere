@@ -2653,3 +2653,29 @@ def test_partial_unversioned_review_schema_is_rejected(fresh_database_url, remov
         assert "alembic_version" not in inspect(engine).get_table_names()
     finally:
         engine.dispose()
+
+def test_auto_resume_schema_roundtrip(fresh_database_url):
+    config=_alembic_config(fresh_database_url)
+    command.upgrade(config,"v2_61")
+    command.upgrade(config,"v2_62")
+    engine=create_engine(_sync_url(fresh_database_url))
+    try:
+        assert {"session_auto_resumes","session_resume_queue"}.issubset(inspect(engine).get_table_names())
+        assert "auto_resume_json" in {c["name"] for c in inspect(engine).get_columns("sessions")}
+        command.downgrade(config,"v2_61")
+        assert "session_auto_resumes" not in inspect(engine).get_table_names()
+        command.upgrade(config,"v2_62")
+    finally:engine.dispose()
+
+
+@pytest.mark.parametrize("remove",["DROP TABLE session_auto_resumes","DROP TABLE session_resume_queue","ALTER TABLE sessions DROP COLUMN auto_resume_json"])
+def test_partial_unversioned_auto_resume_refuses_stamp(fresh_database_url,remove):
+    upgrade_database(db_url=fresh_database_url)
+    engine=create_engine(_sync_url(fresh_database_url))
+    try:
+        with engine.begin() as conn:
+            conn.execute(text("DROP TABLE alembic_version"))
+            conn.execute(text(remove))
+        assert asyncio.run(classify_database(fresh_database_url))==UnversionedDatabase("unknown")
+        with pytest.raises(DatabaseMigrationError):upgrade_database(db_url=fresh_database_url)
+    finally:engine.dispose()

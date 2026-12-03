@@ -12,6 +12,7 @@ nonisolated struct V2SessionCachePolicy {
 final class V2SessionRepository {
     let scope: V2ClientScope
     private let checkpointAPI: V2CheckpointAPI?
+    private let autoResumeAPI: V2AutoResumeAPI?
     private let goalAPI: V2GoalAPI?
     private let planningAPI: V2PlanningAPI?
     private let detail: V2SessionDetailService
@@ -37,12 +38,14 @@ final class V2SessionRepository {
         reviewAPI: V2ReviewAPI? = nil,
         goalAPI: V2GoalAPI? = nil,
         checkpointAPI: V2CheckpointAPI? = nil,
+        autoResumeAPI: V2AutoResumeAPI? = nil,
         localStore: V2LocalStore? = nil,
         now: @escaping () -> Date = Date.init,
         sleep: @escaping (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     ) {
         self.checkpointAPI = checkpointAPI
         self.reviewAPI = reviewAPI
+        self.autoResumeAPI = autoResumeAPI
         self.goalAPI = goalAPI
         self.planningAPI = planningAPI
         self.scope = scope
@@ -81,6 +84,12 @@ final class V2SessionRepository {
         else { result = try await reviewAPI.get(session) }
         try requireCurrent(entry)
         return result
+    }
+
+    func autoResume(sessionId:V2SessionID,enabled:Bool?=nil) async throws -> V2AutoResumeState {
+        guard let autoResumeAPI else {throw URLError(.unsupportedURL)}
+        if let enabled {return try await autoResumeAPI.configure(sessionId:sessionId,enabled:enabled)}
+        return try await autoResumeAPI.state(sessionId:sessionId)
     }
 
     func refreshGoal(sessionId: V2SessionID) async {

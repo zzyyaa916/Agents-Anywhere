@@ -674,6 +674,7 @@ class SessionStateNotificationHandler:
                 runtime_id=runtime_id,
                 external_session_id=external_session_id,
             )
+        interrupted_run = await self._store.get_active_run(session_id) if runtime_state["status"] == "error" else None
         if runtime_state["status"] in {"idle", "error"}:
             await self._store.clear_active_run(session_id)
         notices = None
@@ -705,6 +706,11 @@ class SessionStateNotificationHandler:
             quota_hit = runtime_state["metadata"].get("quotaLimited") is True
             if (balance or quota_hit) and hasattr(self._store, "interrupt_review_participant"):
                 await self._store.interrupt_review_participant(session, "balance" if balance else "quota")
+        from agent_server.core.auto_resume import interruption
+        kind = interruption(runtime, runtime_state["metadata"], runtime_state.get("error")) if runtime_state["status"] in {"error", "limited"} else None
+        if kind and hasattr(self._store, "register_auto_interruption"):
+            bound = session.model_copy(update={"externalSessionId": external_session_id or session.externalSessionId})
+            await self._store.register_auto_interruption(bound, kind, runtime_state["metadata"], runtime_state.get("error"), quota if kind == "quota" else None, interrupted_run)
         return IngestEffect(
             session_id=session_id,
             runtime_state=runtime_state,
@@ -937,6 +943,8 @@ class TimelineNotificationHandler:
             if self._timeline_write_buffer is not None:
                 await self._timeline_write_buffer.invalidate(session_id)
         changed_items = list(result.items) if result.changed else []
+        if changed_items and hasattr(self._store, "observe_resume_user_items"):
+            await self._store.observe_resume_user_items(session_id, changed_items)
         push_items = len(changed_items) <= TIMELINE_SYNC_PUSH_LIMIT
         timeline_published = result.changed and self._timeline_write_buffer is not None
         return IngestEffect(
@@ -1002,6 +1010,8 @@ class TimelineNotificationHandler:
                 item=item,
                 mark_read_on_change=True,
             )
+        if result.changed and hasattr(self._store, "observe_resume_user_items"):
+            await self._store.observe_resume_user_items(session_id, [result.item])
         return IngestEffect(
             session_id=session_id,
             item=result.item.model_dump(mode="json") if result.changed else None,

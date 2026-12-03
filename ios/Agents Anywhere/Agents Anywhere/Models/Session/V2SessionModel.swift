@@ -138,6 +138,11 @@ final class V2SessionModel: Identifiable {
         return try await repository.review(id, action: action, body: body, checkpoint: checkpoint)
     }
 
+    func autoResume(enabled:Bool?=nil) async throws -> V2AutoResumeState {
+        guard let repository,isValid else {throw CancellationError()}
+        return try await repository.autoResume(sessionId:id,enabled:enabled)
+    }
+
     func connect() async {
         guard let repository, isValid else { return }
         for await _ in repository.observe(sessionId: id) {

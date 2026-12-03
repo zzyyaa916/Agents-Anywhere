@@ -7,6 +7,7 @@ import { InlineDiffComments } from "@/components/inline-diff-comments"
 
 import { useAuth } from "@/components/auth/auth-context"
 import { useRuntimeErrorText } from "@/lib/runtime-error-text"
+import { AutoResumeControl } from "@/components/auto-resume-control"
 import { SessionQuotaNotice } from "@/components/session-quota"
 import { useSessionGoal } from "@/features/goals/use-session-goal"
 import { GoalPanel } from "@/components/session/goal-panel"
@@ -1721,6 +1722,7 @@ export function SessionDetail({
   return (
     <div className="@container/plan-layout flex h-full min-h-0 min-w-0 overflow-hidden">
     <div className={cn("relative h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden overscroll-none", planReader.document ? "hidden @min-[48rem]/plan-layout:flex" : "flex")}>
+      <AutoResumeControl token={token} sessionId={sessionId} />
       <SessionQuotaNotice token={token} sessionId={sessionId} onReady={recoverQuota} />
       <InlineDiffComments key={sessionId} token={token} sessionId={sessionId} />
       {error ? (

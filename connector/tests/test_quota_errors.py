@@ -1,4 +1,5 @@
 import pytest
+
 from connector.quota_errors import is_usage_limit
 
 
@@ -86,3 +87,19 @@ def test_claude_structured_error_variants(message):
 def test_plain_assistant_quote_is_not_a_quota_error():
     from connector.runtimes.claude.sdk.events import terminal_event_from_message
     assert terminal_event_from_message({"type":"assistant", "content":[{"text":"The error may say You've hit your limit"}]}) is None
+
+
+@pytest.mark.parametrize("code,limited",[("ACCOUNT_QUOTA",True),("QUOTA",False),("RATE_LIMIT",False),("NETWORK_ERROR",False)])
+def test_dsh_balance_uses_harness_account_code_only(code,limited):
+    import asyncio
+    from unittest.mock import AsyncMock
+
+    from connector.server.runtime_host import ConnectorRuntimeHost
+    async def run():
+        notify=AsyncMock()
+        host=ConnectorRuntimeHost("device",notify,AsyncMock())
+        await host.session_state_update("original","dsh",status="error",error={"code":code})
+        payload=notify.call_args.args[1]
+        assert (payload.get("metadata",{}).get("balanceLimited") is True)==limited
+        assert payload.get("metadata",{}).get("quotaLimited") is not True
+    asyncio.run(run())
