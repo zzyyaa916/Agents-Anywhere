@@ -115,6 +115,7 @@ export function CommitteePanel({
     <section className="flex-1 overflow-auto p-4 space-y-4">
       <button onClick={close}>返回</button>
       <h1 className="text-xl">临时委员会</h1>
+      <p>仅原生 OAuth 成员暂不可参加；请先配置可用的无工具模型连接。</p>
       <p>成员只讨论委员会记录。发言轮次有上限，结束后由你决定后续行动。</p>
       {error && <p role="alert">{error}</p>}
       <form
@@ -222,7 +223,7 @@ export function CommitteePanel({
             Object.keys(chosen).length > 3
           }
         >
-          建立委员会并提交全体讨论
+          建立委员会并提交议题
         </button>
       </form>
       {rows.map((row) => (

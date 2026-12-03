@@ -1,8 +1,8 @@
 # 临时委员会 1.0
 
-用户鉴权 POST/GET /committees，GET /committees/{id}，POST /committees/{id}/messages。创建提供 connectorId、topic、members[2..3]（runtimeId、activity=silent|mentioned|active，默认mentioned）、maxRounds（默认2，1..5）。成员运行时实例不同。用户消息提供 operationId、content；发送一条用户消息即授权一个新的有界轮次组。创建议题显式提交给全体一次。
+用户鉴权 POST/GET /committees，GET /committees/{id}，POST /committees/{id}/messages。创建提供 connectorId、topic、members[2..3]（runtimeId、activity=silent|mentioned|active，默认mentioned）、maxRounds（默认2，1..5）。成员运行时实例不同。用户消息提供 operationId、content；发送一条用户消息即授权一个新的有界轮次组。创建议题没有显式 @ 时只提交给非静默成员，静默成员不会因建立议题而发言。
 
-消息含 sender（user 或成员 runtimeId）、mentions（实际接收者 ID）、group、round、content；只有委员会记录进入 prompt，不调用其他会话查询接口。显式@单个成员覆盖积极参与；@all每人一次。静默只响应显式@。同轮每名成员最多一次；成员发言中的@只进入下一轮。达到组上限停止接力。新用户发言可以授权新组。未知投递结果不重发，用户可开始新组。
+消息含 sender（user 或成员 runtimeId）、mentions（实际接收者 ID）、group、round、content；成员描述只含 runtimeId/runtime/name/activity，不含 connectorId 等路由字段；只有委员会记录进入 prompt，不调用其他会话查询接口。显式@单个成员覆盖积极参与；@all每人一次。静默只响应显式@。同轮每名成员最多一次；成员发言中的@只进入下一轮，下一轮被@者与积极参与成员取并集、每人最多一次，不得挤掉积极参与成员。达到组上限停止接力。新用户发言可以授权新组。未知投递结果不重发，用户可开始新组。
 
 Connector RPC committee.members / committee.turn 只使用实例配置的模型连接进行无工具文本推理，tools=[]，不创建编码会话、不运行命令、不提供项目路径或历史；工具调用响应拒绝。原生账户模式缺少可用于该接口的模型连接时标不可用。模型连接使用既有 model_probe.probe_target 选址；密钥不回传服务端。
 

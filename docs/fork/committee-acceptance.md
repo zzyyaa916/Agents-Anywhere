@@ -1,3 +1,5 @@
+增量修复见 [委员会复审记录](committee-rework.md)，当前 Desktop renderer 数字使用本次完整重跑输出。
+
 # 临时委员会施工交验记录
 
 分支：`feat/sessions/committee`。基线：`6753cfda91646bdd8c1792b492265f5f4fa69589`。
@@ -75,17 +77,17 @@ Node 22.23.2；Python 使用基线测试虚拟环境。Server 指向含 test 的
 # duration_ms 6384.225329
 ```
 
-### aa-committee-desktop-final.log
+### committee-rework-desktop-full.log（增量完整重跑，替代初交数字）
 
 ```text
-# tests 572
+# tests 573
 # suites 0
-# pass 570
-# fail 2
+# pass 572
+# fail 1
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 203674.068373
+# duration_ms 63672.507195
 ```
 
 ### committee-desktop-ui.log
@@ -139,7 +141,7 @@ DSH build、Connector 源码打包后运行 `tsx --test --test-concurrency=1 tes
 ## 与统一基线的对照与未决问题
 
 - Web：完整回归的唯一失败为既有 file-preview-lifecycle 的 keyboard resize 宽度断言。
-- Desktop renderer：完整回归除同一既有宽度断言外，另有 folder-drop「a single folder creates a manual project and switches to the project list」时序断言失败。未改动基线同文件单独运行也有失败，但为另一用例（zh-CN ordinary files）；本分支同文件单独复跑通过。不能据此断言完整失败已消除，保留验收时复验。原文：
+- Desktop renderer：初交完整回归除同一既有宽度断言外，另有 folder-drop「a single folder creates a manual project and switches to the project list」时序断言失败。未改动基线同文件单独运行也有失败，但为另一用例（zh-CN ordinary files）；本分支同文件单独复跑通过。该次初交数字不再代表当前完整回归；增量已重跑全套，最新仅保留宽度断言，原单跑记录仍保留作历史。原文：
 
 `committee-folder-check.log`
 

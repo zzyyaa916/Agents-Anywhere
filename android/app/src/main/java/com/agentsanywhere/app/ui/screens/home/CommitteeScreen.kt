@@ -28,7 +28,7 @@ internal fun CommitteeScreen(controller:ForkController,state:SessionsState,close
  LaunchedEffect(connector){members=JSONArray();if(connector.isNotBlank())controller.committeeMembers(connector).onSuccess{members=it.getJSONArray("members")}.onFailure{error=it.message.orEmpty()}}
  fun run(action:suspend()->Unit){if(busy)return;busy=true;scope.launch{try{error="";action();refresh()}catch(e:Exception){error=e.message.orEmpty()}finally{busy=false}}}
  Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-  TextButton(onClick=close){Text("返回")};Text("临时委员会");Text("只讨论委员会记录，结束后由你决定后续行动。")
+  TextButton(onClick=close){Text("返回")};Text("临时委员会");Text("仅原生 OAuth 成员暂不可参加；请先配置可用的无工具模型连接。");Text("只讨论委员会记录，结束后由你决定后续行动。")
   if(error.isNotBlank())Text(error,color=MaterialTheme.colorScheme.error)
   state.devices.forEach{device->TextButton(onClick={connector=device.id}){Text(device.name+if(connector==device.id)" ✓" else "")}}
   repeat(members.length()){i->val m=members.getJSONObject(i);val id=m.getString("runtimeId")
@@ -41,7 +41,7 @@ internal fun CommitteeScreen(controller:ForkController,state:SessionsState,close
   TextButton(enabled=!busy&&chosen.size in 2..3&&topic.isNotBlank(),onClick={run{
    val list=JSONArray();chosen.forEach{(id,activity)->list.put(JSONObject().put("runtimeId",id).put("activity",activity).put("connectorId",chosenConnectors[id]?:connector))}
    controller.createCommittee(JSONObject().put("connectorId",connector).put("topic",topic).put("members",list).put("maxRounds",rounds.toInt())).getOrThrow()
-  }}){Text("建立委员会并提交全体讨论")}
+  }}){Text("建立委员会并提交议题")}
   repeat(rows.length()){i->val row=rows.getJSONObject(i);val id=row.getString("id");HorizontalDivider();Text(row.getString("topic"))
    Text("第 ${row.getInt("group")} 组 · 第 ${row.getInt("round")}/${row.getInt("maxRounds")} 轮 · "+row.getString("status"))
    val people=row.getJSONArray("members");repeat(people.length()){j->val m=people.getJSONObject(j);Text(m.getString("name")+" · @"+m.getString("runtimeId"))};Text("@all 通知全体")

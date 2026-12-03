@@ -133,6 +133,8 @@ def test_prompt_is_committee_only_summary_is_signed_and_costs_linked(setup):
         assert (
             "externalSessionId" not in call["prompt"]
             and "native_" not in call["prompt"]
+            and "connectorId" not in call["prompt"]
+            and s.connector not in call["prompt"]
         )
     summary = row["summary"]
     assert "共识" in summary["text"] and "分歧" in summary["text"]
@@ -194,3 +196,36 @@ def test_members_can_participate_across_owned_connectors(setup):
     )
     assert row["members"][1]["connectorId"] == other
     assert tick(s, row)["status"] == "finished"
+
+
+def test_creation_does_not_wake_silent_member(setup):
+    s = setup
+    row = tick(s, create(s, {"codex": "mentioned", "claude": "silent"}))
+    assert [c["runtimeId"] for c in s.calls] == ["codex"]
+    s.calls.clear()
+    tick(s, user(s, row, "@claude 请发言"))
+    assert [c["runtimeId"] for c in s.calls] == ["claude"]
+
+
+def test_mentions_do_not_displace_active_members_in_following_round(setup):
+    s = setup
+    s.response_mentions = ["claude"]
+    row = tick(
+        s, create(s, {"codex": "active", "claude": "mentioned", "dsh": "mentioned"})
+    )
+    assert row["round"] == 2 and row["status"] == "finished"
+    ids = [c["runtimeId"] for c in s.calls]
+    assert (
+        ids.count("codex") == 2 and ids.count("claude") == 2 and ids.count("dsh") == 1
+    )
+
+
+def test_unavailable_member_has_explicit_chinese_reason(setup):
+    s = setup
+
+    async def unavailable(*args, **kwargs):
+        return {"members": []}
+
+    s.committee.rpc.request = unavailable
+    with pytest.raises(ValueError, match="仅原生 OAuth 成员暂不可参加"):
+        create(s)

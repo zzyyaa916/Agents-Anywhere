@@ -65,7 +65,14 @@ def prompt(state, member):
         "仅依据以下带署名委员会记录发言，不推测任何成员的其他会话。"
         '输出 JSON {"content":"观点","mentions":[],"agreements":[],"disagreements":[]}。mentions 使用成员 runtimeId。\n'
         + json.dumps(
-            {"topic": state["topic"], "members": state["members"], "records": records},
+            {
+                "topic": state["topic"],
+                "members": [
+                    {k: m[k] for k in ("runtimeId", "runtime", "name", "activity")}
+                    for m in state["members"]
+                ],
+                "records": records,
+            },
             ensure_ascii=False,
         )
     )

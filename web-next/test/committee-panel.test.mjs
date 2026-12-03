@@ -25,6 +25,7 @@ test('committee renders signed summary, bounded controls and unknown receipts wi
  await act(async()=>root.render(h(CommitteePanel,{token:'user',close(){}})))
  assert.match(container.textContent,/Alice.*→ b/s);assert.match(container.textContent,/共识.*分歧/s)
  assert.match(container.textContent,/执行结果待核查/)
+ assert.match(container.textContent,/仅原生 OAuth 成员暂不可参加/)
  const rounds=container.querySelector('input[type=number]');assert.equal(rounds.max,'5');assert.equal(rounds.value,'2')
  assert.match(container.textContent,/发言并授权新轮次组/)
  assert.equal(post.mock.callCount(),0)

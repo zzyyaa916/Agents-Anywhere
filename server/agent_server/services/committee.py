@@ -31,7 +31,9 @@ class CommitteeService:
                 None,
             )
             if row is None:
-                raise ValueError("Member lacks an enforced tool-free connection")
+                raise ValueError(
+                    "所选成员不存在、未运行或未配置可用的无工具模型连接；仅原生 OAuth 成员暂不可参加委员会，请配置模型连接后重试。"
+                )
             members.append(
                 {**row, "connectorId": connector, "activity": selected.activity}
             )
@@ -50,7 +52,8 @@ class CommitteeService:
             state,
             payload.topic,
             {"operationId": "creation-" + state["id"]},
-            targets=[m["runtimeId"] for m in members],
+            targets=mentions(payload.topic, members)
+            or [m["runtimeId"] for m in members if m["activity"] != "silent"],
         )
         await self.store.create_committee(state)
         return state
@@ -60,15 +63,18 @@ class CommitteeService:
         state.update(
             round=1, status="running", summary=None, delivery=None, nextMentions=[]
         )
-        explicit = targets if targets is not None else mentions(text, state["members"])
+        explicit = mentions(text, state["members"])
         state["explicitGroup"] = bool(explicit)
-        state["queue"] = explicit or [
-            m["runtimeId"] for m in state["members"] if m["activity"] == "active"
-        ]
+        state["queue"] = (
+            targets
+            if targets is not None
+            else explicit
+            or [m["runtimeId"] for m in state["members"] if m["activity"] == "active"]
+        )
         state["messages"].append(
             {
                 "sender": "user",
-                "mentions": explicit,
+                "mentions": targets if targets is not None else explicit,
                 "content": text,
                 "group": state["group"],
                 "round": 0,
@@ -79,12 +85,12 @@ class CommitteeService:
     async def message(self, identifier, payload, user_id):
         state = await self.store.claim_committee(identifier, user_id)
         if state is None:
-            raise ValueError("Committee unavailable or busy")
+            raise ValueError("委员会不可访问或正在处理，请稍后重试")
         try:
             if payload.operationId in state["operations"]:
                 return state
             if state["status"] == "running":
-                raise ValueError("Wait for the current round group to end")
+                raise ValueError("当前轮次组尚未结束，请结束后再授权新轮次组")
             self.authorize(state, payload.content, payload.model_dump())
             return state
         finally:
@@ -104,9 +110,9 @@ class CommitteeService:
                     state["usageLinks"][-1]["state"] = "result_unknown"
                 return
             if not state["queue"]:
-                targets = state["nextMentions"]
-                if not targets and not state["explicitGroup"]:
-                    targets = [
+                targets = list(state["nextMentions"])
+                if targets or not state["explicitGroup"]:
+                    targets += [
                         m["runtimeId"]
                         for m in state["members"]
                         if m["activity"] == "active"
