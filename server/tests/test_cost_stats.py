@@ -424,3 +424,11 @@ def test_codex_same_turn_native_totals_reconcile_sql_prices_and_review(
             sort_keys=True,
         )
     )
+
+
+@pytest.mark.parametrize("total,expected", [("0","insufficient"),("0.00","insufficient"),("-1","insufficient"),("1.25","available")])
+def test_successful_balance_payload_is_not_unknown_at_zero(total,expected):
+    from agent_server.services.dsh_balance import normalized
+    row=normalized({"status":"available","accountKey":"b"*64,"balances":[{"currency":"CNY","total":total}]})
+    assert row["status"] == expected
+    assert row["accountKey"] == "b"*64

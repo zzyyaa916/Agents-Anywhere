@@ -23,15 +23,16 @@ def normalized(value):
             if row["currency"] not in {"USD", "CNY"} or not total.is_finite():
                 raise ValueError("balance")
             balances.append({"currency": row["currency"], "total": str(total)})
-        if not balances or (
-            value["status"] == "available"
-            and (
-                not any(Decimal(r["total"]) > 0 for r in balances)
-                or any(Decimal(r["total"]) < 0 for r in balances)
-            )
-        ):
+        if not balances:
             raise ValueError("empty balance")
-        return {"status": value["status"], "accountKey": key, "balances": balances}
+        positive = any(Decimal(r["total"]) > 0 for r in balances) and all(
+            Decimal(r["total"]) >= 0 for r in balances
+        )
+        return {
+            "status": value["status"] if positive else "insufficient",
+            "accountKey": key,
+            "balances": balances,
+        }
     except (ValueError, TypeError, KeyError, AttributeError, InvalidOperation):
         return {"status": "unknown", "accountKey": None, "balances": []}
 

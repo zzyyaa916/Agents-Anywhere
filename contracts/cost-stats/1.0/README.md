@@ -13,3 +13,5 @@ accountUsage.balance({runtimeId})：Connector→DSH Bridge getAccountBalance，H
 Web/Desktop/Android 在现有用量面板横向两页滑动并显示页码：第一页保留额度并追加DSH余额，第二页统计、时间范围、审核分类、CSV；无数据有空态。iOS本项未验，交验须明示。服务端迁移含未标版本识别；历史仅从有可信token_usage条目的时间线回填，不猜历史token/费用。
 
 Web/Desktop/Android 第二页明确区分首次加载中、请求失败、无记录三态；切换统计范围后不显示上个范围的结果。
+
+读取成功且有效余额为零或负数时为 insufficient，保留 accountKey 与钱包明细；不能降为 unknown。unknown 用于读取失败/超时或无法解释的响应，不能作为恢复依据。用量接口与自动续跑共用此归一化结果。

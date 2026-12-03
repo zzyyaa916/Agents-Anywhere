@@ -171,14 +171,10 @@ async function read(
         balance: b.total_balance,
       })),
     );
-    if (
-      data.is_available &&
-      (!balances.some((b) => /[1-9]/.test(b.total)) ||
-        balances.some((b) => b.total.startsWith("-")))
-    )
-      return unknown;
+    if (!balances.length) return unknown;
+    const available = data.is_available && balances.some(b => /[1-9]/.test(b.total)) && balances.every(b => !b.total.startsWith("-"));
     return {
-      status: data.is_available ? "available" : "insufficient",
+      status: available ? "available" : "insufficient",
       accountKey: createHash("sha256")
         .update("deepseek\0" + key)
         .digest("hex"),

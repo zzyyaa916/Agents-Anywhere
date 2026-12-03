@@ -142,3 +142,10 @@ test("API-key route never reads the signed-in account and account route never fa
     "unknown",
   );
 });
+
+for (const amount of ["0", "0.00", "-0.10"])
+ test(`successful API response with ${amount} is insufficient`, async () => {
+  const row=await readBalance({get:name=>name==="credentials"?{resolve:async()=>({value:"fixture"})}:undefined},
+   (async()=>new Response(JSON.stringify({is_available:true,balance_infos:[{currency:"CNY",total_balance:amount}]}))) as typeof fetch)
+  assert.equal(row.status,"insufficient");assert.ok(row.accountKey);assert.equal(row.balances[0]?.total,amount)
+ })
