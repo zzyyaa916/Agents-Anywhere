@@ -43,8 +43,17 @@ async def get(session_id: str, svc: Service, user_id: User):
     available = await svc.store.list_device_runtimes(
         author.connectorId, user_id=user_id
     )
+    loop = await invoke(svc.get(session_id, user_id=user_id))
+    excluded = {author.runtime}
+    if loop and loop.get("interruption"):
+        excluded.update(
+            [
+                loop["reviewer"]["runtime"],
+                (loop.get("repairTarget") or {}).get("runtime"),
+            ]
+        )
     return {
-        "loop": await invoke(svc.get(session_id, user_id=user_id)),
+        "loop": loop,
         "states": STATES,
         "reviewers": [
             {
@@ -55,7 +64,7 @@ async def get(session_id: str, svc: Service, user_id: User):
             for row in available
             if row.get("available")
             and row["runtimeType"] in {"codex", "claude", "dsh"}
-            and row["runtimeType"] != author.runtime
+            and row["runtimeType"] not in excluded
         ],
     }
 

@@ -39,6 +39,7 @@ class LocalRpcHandler:
         "project.git.ensure",
         "review.prepare",
         "review.verify",
+        "review.freeze", "review.apply_repair", "review.release_snapshot",
         "review.cleanup",
         "review.check_source",
         "worktree.prepare",
@@ -70,6 +71,7 @@ class LocalRpcHandler:
         if method in {
             "review.prepare",
             "review.verify",
+        "review.freeze", "review.apply_repair", "review.release_snapshot",
             "review.cleanup",
             "review.check_source",
         }:

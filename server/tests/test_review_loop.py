@@ -320,7 +320,8 @@ def enabled(s, **values):
             Enable(
                 operationId="review-enable-001",
                 tests=[ReviewTestCommand(command="printf reviewed", timeoutSeconds=5)],
-                **values,
+                authorization="button",
+                **({"reviewer": {"runtime": "claude", "runtimeId": "claude"}} | values),
             ),
             user_id=s.user_id,
         )
@@ -416,6 +417,8 @@ def test_public_entry_feedback_and_owner_checks(setup):
         headers=s.headers,
         json={
             "operationId": "review-api-001",
+            "authorization": "button",
+            "reviewer": {"runtime": "claude", "runtimeId": "claude"},
             "tests": [{"command": "printf reviewed", "timeoutSeconds": 5}],
         },
     )
@@ -599,6 +602,8 @@ def test_missing_checkpoint_dependency_fails_before_paid_start(setup, monkeypatc
                 s.sid,
                 Enable(
                     operationId="review-missing-001",
+                    authorization="button",
+                    reviewer={"runtime": "claude", "runtimeId": "claude"},
                     tests=[{"command": "printf reviewed", "timeoutSeconds": 5}],
                 ),
                 user_id=s.user_id,
@@ -680,6 +685,8 @@ def test_two_loops_on_same_session_each_finish_two_rounds(setup):
             s.sid,
             Enable(
                 operationId="second-loop-001",
+                authorization="button",
+                reviewer={"runtime": "claude", "runtimeId": "claude"},
                 tests=[ReviewTestCommand(command="printf reviewed", timeoutSeconds=5)],
             ),
             user_id=s.user_id,
@@ -843,3 +850,135 @@ def test_real_checkpoint_capacity_fail_fast_before_any_paid_call(setup, monkeypa
     assert s.ai.calls == [] and not any(
         method == "review.prepare" for method, _ in s.rpc_calls
     )
+
+
+def test_only_explicit_start_and_message_priority(setup):
+    s = setup
+    path = f"/api/v2/sessions/{s.sid}"
+    reviewer = {"runtime": "claude", "runtimeId": "claude"}
+    request = {
+        "operationId": "unauthorized-start",
+        "tests": [{"command": "true", "timeoutSeconds": 5}],
+    }
+    for missing in ({}, {"reviewer": reviewer}, {"authorization": "button"}):
+        assert (
+            s.client.post(
+                path + "/review-loop", headers=s.headers, json=request | missing
+            ).status_code
+            == 409
+        )
+    assert (
+        s.client.post(
+            path + "/review-loop",
+            headers=s.headers,
+            json=request
+            | {
+                "authorization": "button",
+                "reviewer": {"runtime": "codex", "runtimeId": "codex"},
+            },
+        ).status_code
+        == 409
+    )
+    asyncio.run(
+        s.ai.item(
+            s.sid,
+            "assistant-intent",
+            "message",
+            "assistant",
+            {"text": "给 Claude 审核"},
+        )
+    )
+    assert asyncio.run(s.loop.get(s.sid, user_id=s.user_id)) is None
+    assert not s.ai.calls
+
+
+@pytest.mark.parametrize(
+    ("text", "mode"),
+    [
+        ("给 Claude Code 审核", "review"),
+        ("给 DSH 审核前，请转发给 Claude 审核", "forward_review"),
+        ("转给 Claude 审核", "forward_review"),
+    ],
+)
+def test_user_message_authorizes_and_records_mode(setup, text, mode):
+    s = setup
+    path = f"/api/v2/sessions/{s.sid}"
+    response = s.client.post(
+        path + "/runtime/messages",
+        headers=s.headers,
+        json={"content": text, "clientMessageId": "review-trigger"},
+    )
+    assert response.status_code == 200, response.text
+    loop = asyncio.run(s.loop.get(s.sid, user_id=s.user_id))
+    assert loop["authorization"] == {"mode": mode, "reviewer": "claude", "text": text}
+    assert any(mode in str(item.content) for item in asyncio.run(s.loop.items(s.sid)))
+    assert not s.ai.calls
+    response = s.client.post(
+        path + "/review-loop/control",
+        headers=s.headers,
+        json={
+            "action": "confirm_tests",
+            "operationId": "confirm-tests-001",
+            "tests": [{"command": "printf reviewed", "timeoutSeconds": 5}],
+        },
+    )
+    assert response.status_code == 200, response.text
+    row = step(s, loop)
+    assert row["stage"] == "reviewer", row.get("error")
+    if mode == "forward_review":
+        assert text in str(s.ai.calls)
+
+
+@pytest.mark.parametrize(
+    ("steps", "kind", "action"), [(1, "quota", "replace"), (2, "balance", "stop")]
+)
+def test_quota_control_never_silently_resumes(setup, steps, kind, action):
+    from agent_server.core.review_loop import Control
+
+    s = setup
+    before = step(s, enabled(s), steps)
+    sid = before["current"]["reviewerSessionId"] if steps == 1 else s.sid
+    participant = asyncio.run(s.store.get_session(sid))
+    assert asyncio.run(s.store.interrupt_review_participant(participant, kind))
+    assert (
+        asyncio.run(
+            s.store.register_auto_interruption(
+                participant, kind, {}, {}, None, {"status": "running"}
+            )
+        )
+        is None
+    )
+    calls = len(s.ai.calls)
+    paused = step(s, before, 2)
+    assert paused["question"] and paused["interruption"]["snapshot"]
+    assert len(s.ai.calls) == calls
+    for invalid in ("resume", "decide", "upgrade"):
+        with pytest.raises(ValueError):
+            asyncio.run(
+                s.loop.control(
+                    s.sid,
+                    Control(action=invalid, operationId="invalid-action"),
+                    user_id=s.user_id,
+                )
+            )
+    result = asyncio.run(
+        s.loop.control(
+            s.sid,
+            Control(
+                action=action,
+                operationId="choice-001",
+                reviewer={"runtime": "dsh", "runtimeId": "dsh"},
+            ),
+            user_id=s.user_id,
+        )
+    )
+    assert result["id"] == before["id"] and result["round"] == before["round"]
+    if action == "stop":
+        assert step(s, result, 2)["pauseReason"] == "interruption_cancelled"
+        assert len(s.ai.calls) == calls
+    else:
+        assert result["segmentRounds"] == before["segmentRounds"]
+        assert result["exchanges"] == before["exchanges"] + 1
+        assert result["current"]["snapshot"] == paused["interruption"]["snapshot"]
+        assert result["reviewer"]["runtime"] == "dsh"
+        assert result["usageLinks"][-1]["loopId"] == before["id"]

@@ -700,6 +700,11 @@ class SessionStateNotificationHandler:
                 "title": "因限额中断", "message": "当前轮次因账号用量限额中断；恢复后可在原会话继续。",
                 "severity": "warning", "status": "open", "context": {"reason": "usage_limit", "quotaLimit": quota},
             })]
+        if runtime_state["status"] in {"error", "limited"}:
+            balance = (runtime_state.get("error") or {}).get("code") == "ACCOUNT_QUOTA"
+            quota_hit = runtime_state["metadata"].get("quotaLimited") is True
+            if (balance or quota_hit) and hasattr(self._store, "interrupt_review_participant"):
+                await self._store.interrupt_review_participant(session, "balance" if balance else "quota")
         return IngestEffect(
             session_id=session_id,
             runtime_state=runtime_state,

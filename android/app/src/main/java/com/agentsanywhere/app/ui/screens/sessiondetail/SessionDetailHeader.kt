@@ -38,6 +38,7 @@ internal fun SessionDetailHeader(
     onLeftClick: () -> Unit,
     onRightClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onReview: (() -> Unit)? = null,
     onForward: (() -> Unit)? = null,
     forwardEnabled: Boolean = false,
 ) {
@@ -84,6 +85,7 @@ internal fun SessionDetailHeader(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        if (onReview != null) androidx.compose.material3.TextButton(onClick = onReview) { Text("审核") }
         if (onForward != null) androidx.compose.material3.TextButton(enabled = forwardEnabled, onClick = onForward) { Text(stringResource(R.string.fork_forward)) }
         HeaderImageButton(
             resId = if (darkMode) {

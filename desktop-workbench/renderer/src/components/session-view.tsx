@@ -243,7 +243,10 @@ export function SessionView() {
             session={session}
             connectorName={connector?.name}
             memorySnapshot={memorySnapshot}
-            forwardControl={sessionForward.control}
+            forwardControl={<>{sessionForward.control}<button type="button" onClick={()=>{
+              const panel = document.getElementById("review-controls-"+detailSessionId) as HTMLDetailsElement | null
+              if (panel) { panel.open = true; panel.scrollIntoView({block:"center"}); panel.querySelector("select")?.focus() }
+            }}>审核</button></>}
             onExportMemoryTimeline={handleExportMemoryTimeline}
             onExportRemoteTimeline={handleExportRemoteTimeline}
             exporting={exporting}

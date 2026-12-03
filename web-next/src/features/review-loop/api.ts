@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api"
-export type ReviewLoop = { id:string; enabled:boolean; state:string; stage:string; round:number; segmentRounds:number; exchanges:number; outcome?:string; question?:string; error?:string; reviewer:{runtime:string;runtimeId:string;selections:Record<string,string|null>}; history:{round:number;checkpointId:string;summary?:string;report:{verdict:string;issues:{id:string;file:string;line:number;summary:string;evidence:string;reproduce:string}[]};consensus:unknown[];disputes:unknown[]}[] }
+export type ReviewLoop = { id:string; enabled:boolean; state:string; stage:string; pauseReason?:string; interruption?:{role:string;kind:string}|null; round:number; segmentRounds:number; exchanges:number; outcome?:string; question?:string; error?:string; reviewer:{runtime:string;runtimeId:string;selections:Record<string,string|null>}; history:{round:number;checkpointId:string;summary?:string;report:{verdict:string;issues:{id:string;file:string;line:number;summary:string;evidence:string;reproduce:string}[]};consensus:unknown[];disputes:unknown[]}[] }
 export type ReviewState = {loop:ReviewLoop|null;states:Record<string,string>;reviewers:{runtime:string;runtimeId:string;label:string}[]}
 const path=(id:string)=>`/sessions/${encodeURIComponent(id)}`
 export const reviewApi={

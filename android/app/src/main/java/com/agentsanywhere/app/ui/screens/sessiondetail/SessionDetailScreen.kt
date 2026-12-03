@@ -287,6 +287,7 @@ fun SessionDetailScreen(
         )
     }
 
+    var reviewRequest by remember(sessionId) { mutableStateOf(0) }
     var forwardDialog by remember(sessionId) { mutableStateOf(false) }
     var forwardError by remember(sessionId) { mutableStateOf<String?>(null) }
     val forwardConfigs = com.agentsanywhere.app.ui.screens.fork.rememberRuntimeTargets(
@@ -296,6 +297,7 @@ fun SessionDetailScreen(
     val canForwardSession = sessionId != null && !isPreparedSession && !state.sending &&
         state.session?.status in listOf(SessionStatus.Idle, SessionStatus.Error, SessionStatus.Limited)
     suspend fun forwardMessage(text: String, refs: List<TimelineAttachment>, id: String): Result<Boolean> {
+        if (Regex("""(?:转发给|转给|给)\s*[^，。；：:！？\n]{1,80}?审核""").containsMatchIn(text)) return Result.success(false)
         if (!text.trimStart().startsWith("转发给")) return Result.success(false)
         forwarding = true
         return try {
@@ -1954,7 +1956,7 @@ fun SessionDetailScreen(
                             .background(colors.canvas),
                     ) {
                         val reviewPanel: @Composable () -> Unit = {
-                            forkController?.reviews?.let { controller -> state.session?.let { session -> androidx.compose.runtime.key(session.id, controller.scopeKey) { ReviewLoopControls(session.id, controller) } } }
+                            forkController?.reviews?.let { controller -> state.session?.let { session -> androidx.compose.runtime.key(session.id, controller.scopeKey) { ReviewLoopControls(session.id, controller, reviewRequest) } } }
                         }
                         val planning = state.planning
                         val planDocs = remember(planning) { planning?.planDocuments().orEmpty() }
@@ -2145,6 +2147,7 @@ fun SessionDetailScreen(
                         SessionDetailHeader(
                             title = state.session?.title ?: stringResource(R.string.session_title_fallback),
                             darkMode = darkMode,
+                            onReview = if (sessionId != null && !isPreparedSession) ({ reviewRequest++ }) else null,
                             onForward = if (sessionId != null && !isPreparedSession) ({ forwardDialog = true; forwardError = null }) else null,
                             forwardEnabled = canForwardSession && !forwarding,
                             onLeftClick = ::openRuntimeSettings,

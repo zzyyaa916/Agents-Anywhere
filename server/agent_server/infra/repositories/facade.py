@@ -81,6 +81,14 @@ class Store(
     TimelineRepositoryMixin,
     UsageRepositoryMixin,
 ):
+    async def register_auto_interruption(self, session, kind, metadata, error, quota, active):
+        if await self.interrupt_review_participant(session, kind):
+            return None
+        register = getattr(super(), "register_auto_interruption", None)
+        if register:
+            return await register(session, kind, metadata, error, quota, active)
+        return None
+
     def __init__(
         self,
         *,

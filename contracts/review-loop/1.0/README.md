@@ -4,13 +4,13 @@ ARM 权限硬闸门：用户确认 Claude Code 已在 ARM 以 aa-fork 属主、�
 
 ## 归属、状态与调度
 
-Server 是状态定义唯一来源：`pending_review` 待审、`reviewing` 审中、`needs_changes` 待改、`decision_required` 熔断待拍板。会话/任务通过 reviewState 投影同一状态；完成仍为 pending_review，outcome=pass 且 enabled=false，不自动合并。用户从会话或任务候选开启，实际绑定作者原会话。作者/审核方按 runtime 家族比较（codex/claude/dsh），同家拒绝；默认从同设备非作者、可用运行时选取。用户可指定实例与 selections。
+Server 是状态定义唯一来源：`pending_review` 待审、`reviewing` 审中、`needs_changes` 待改、`decision_required` 熔断待拍板。会话/任务通过 reviewState 投影同一状态；完成仍为 pending_review，outcome=pass 且 enabled=false，不自动合并。用户从会话或任务候选开启，实际绑定作者原会话。作者/审核方按 runtime 家族比较（codex/claude/dsh），同家拒绝；用户必须明确选择同设备非作者、可用的运行时实例，不能由默认候选自行开审。用户可指定 selections。
 
-`POST /sessions/{id}/review-loop` `{operationId,reviewer?,maxRounds?:3(1..10),maxExchanges?:10(1..10),tests:[{command,timeoutSeconds:1..600}]}`。测试凭据既可传原生工具 itemId，也可传完整 command，由 Server 从可信工具时间线匹配实际执行条目，审核 AI 不必猜测 AA 条目 ID。测试由用户在开启时确定为受影响范围，至少一个；Reviewer 必须通过原生工具执行 `timeout -k 5s <n>s sh -c <quoted command>`。缺少真实工具时间线凭据的报告拒收，不信任 AI 自报“已测”。
+`POST /sessions/{id}/review-loop` `{operationId,authorization:"button",reviewer,maxRounds?:3(1..10),maxExchanges?:10(1..10),tests:[{command,timeoutSeconds:1..600}]}`。测试凭据既可传原生工具 itemId，也可传完整 command，由 Server 从可信工具时间线匹配实际执行条目，审核 AI 不必猜测 AA 条目 ID。测试由用户在开启时确定为受影响范围，按钮开审至少一个；用户消息授权缺少测试范围时进入 awaiting_tests，确认前不启动审核。Reviewer 必须通过原生工具执行 `timeout -k 5s <n>s sh -c <quoted command>`。缺少真实工具时间线凭据的报告拒收，不信任 AI 自报“已测”。
 
-`GET /sessions/{id}/review-loop` 返回当前 loop（或 null）、rounds/history、共识/争议、usageLinks、error、状态、计数。`POST .../control` `{operationId,action:stop|resume|decide|upgrade,reviewer?,decision?}`。upgrade 仅允许当前 DSH 审核者换成可用的 Codex/Claude 非作者家族；同家换模型及 modelRank 字段拒绝。decide 将争议汇总的一个问题交用户答复再续跑；到顶不自动增加轮数，用户明确继续才开启下一段预算，轮次历史编号不重置。
+`GET /sessions/{id}/review-loop` 返回当前 loop（或 null）、rounds/history、共识/争议、usageLinks、error、状态、计数。`POST .../control` `{operationId,action:stop|resume|decide|upgrade|replace|confirm_tests,reviewer?,tests?:[{command,timeoutSeconds}],decision?}`。upgrade 仅允许当前 DSH 审核者换成可用的 Codex/Claude 非作者家族；同家换模型及 modelRank 字段拒绝。decide 将争议汇总的一个问题交用户答复再续跑；到顶不自动增加轮数，用户明确继续才开启下一段预算，轮次历史编号不重置。
 
-自动往返每发一次 AI 消息计 1；完整轮默认 3、最大 10；连续自动消息默认 10（保守实现只允许下调），用户任意真实插话（含附件消息/补充）同时重置连续完整轮数及往返数，并解除这两类熔断。平台自动消息不算用户插话。达到任一上限暂停，默认提供一个争议决策问题，仅 DSH 额外提供换更强一家。未知付费投递结果不自动重发，状态进入 decision_required。
+自动往返每发一次 AI 消息计 1；完整轮默认 3、最大 10；连续自动消息默认 10（保守实现只允许下调），用户任意真实插话（含附件消息/补充）同时重置连续完整轮数及往返数，并解除这两类熔断。平台自动消息不算用户插话。达到任一上限暂停，resume 不能绕过预算熔断，必须 decide 明确答复争议（或符合条件的 DSH upgrade）才重开预算段；历史 round 不重置。默认提供一个争议决策问题，仅 DSH 额外提供换更强一家。未知付费投递结果不自动重发，状态进入 decision_required。
 
 ## 报告、回应与通用回送
 
@@ -42,3 +42,11 @@ safe.directory 选“审核调用方式”：连接器递送 diff 时给审核�
 开启基线前先由 Connector 的 review.check_source 验证公共 Git 属主与源路径，拒绝运行时账号目录；不先遍历或复制私有目录。新周期会标记旧周期 superseded，旧工作者不能重新启用或覆写新周期。旧周期尚有待回收 worktree 时拒绝开启新周期。
 
 计数显示：segmentRounds 是可熔断的连续完整轮数，用户插话清零；round 是本次 loop 的检查点历史序号，仅用于定位，不作为累计预算。客户端显示两者，避免把历史序号当成未清零的计数。
+
+## 用户授权与中断接管
+
+按钮开审必须在鉴权请求中提交 authorization=button 与明确的 reviewer。用户发送入口识别「给 XXX 审核」「转给 XXX 审核」「转发给 XXX 审核」；转发匹配优先。消息触发身份由服务端入口认定。时间线保存用户指令、授权模式与目标。首次消息开审缺少原契约要求的测试命令时，先登记授权并询问测试范围；此前确认的本会话测试可以复用。转发审核额外递送来源上下文。
+
+原生 quotaLimited 或 ACCOUNT_QUOTA 中断记录绑定 loopId、round、角色与会话。保留轮次快照和预算，恢复通知不派发。用户在当前询问选择 replace（显式目标）或 stop。用户选 stop（暂停审核/停下来）使当前中断待续记录作废；resume/decide/upgrade 不能代替中断询问中的 replace 选择。replace 必须显式提供非作者家族的目标，从当前轮检查点续行，不重置 loopId、round、segmentRounds、exchanges 或 usageLinks；普通会话保留既有自动续跑语义。接管者只接受快递员隔离工作区和上下文，修复接管者提交补丁，由 Connector 校验原目录未变化后应用，不能进入作者原目录。
+
+confirm_tests 仅用于 enabled=true 且 stage=awaiting_tests 的当前授权，提交非空 tests 后进入 pending；不构成独立开审授权。任何 API 开审缺 reviewer 或 authorization，且没有服务端验证的用户消息意图时均拒绝。AI 的普通消息与通用 review-feedback 都不是开审授权。

@@ -38,7 +38,7 @@ def directory(params):
     return target
 
 
-def git(root, *args):
+def git(root, *args, input_bytes=None):
     env = {
         key: value for key, value in os.environ.items() if not key.startswith("GIT_")
     }
@@ -54,6 +54,7 @@ def git(root, *args):
         cwd=root,
         env=env,
         capture_output=True,
+        input=input_bytes,
         timeout=120,
         check=False,
     )
@@ -110,6 +111,33 @@ def dispatch(action, params):
         if action == "check_source":
             check_root(params["root"])
             return {"valid": True}
+        ref = f"refs/aa-review-paused/{target.name}"
+        if action in {"freeze", "release_snapshot"}:
+            root, _ = check_root(params["root"])
+            if action == "release_snapshot":
+                git(root, "update-ref", "-d", ref)
+                return {"released": True}
+            if target.exists() and wt.load(target).get("ready"):
+                snapshot = wt.load(target)["result"]["snapshot"]
+            else:
+                snapshot = wt.snapshot(root)
+            git(root, "update-ref", ref, snapshot)
+            return {"snapshot": snapshot}
+        if action == "apply_repair":
+            manifest = wt.load(target)
+            root, _ = check_root(manifest["root"])
+            expected = manifest["result"]["snapshot"]
+            current = wt.snapshot(root)
+            if git(root, "rev-parse", current + "^{tree}") != git(
+                root, "rev-parse", expected + "^{tree}"
+            ):
+                raise ValueError("原目录在中断后已变化，需要用户裁决")
+            patch = params["patch"].encode()
+            if len(patch) > 512000:
+                raise ValueError("修复补丁超过上限")
+            git(root, "apply", "--check", "--whitespace=nowarn", "-", input_bytes=patch)
+            git(root, "apply", "--whitespace=nowarn", "-", input_bytes=patch)
+            return {"applied": True}
         if action == "cleanup":
             if not target.exists():
                 return {"cleaned": True}
@@ -159,7 +187,13 @@ def dispatch(action, params):
             if params.get("reviewRound") != params["round"]:
                 raise ValueError("review_baseline_round_mismatch")
             archive, original = review_baseline(params)
-            snapshot = wt.snapshot(root)
+            snapshot = (
+                git(root, "rev-parse", "--verify", ref + "^{commit}").decode().strip()
+                if params.get("resumeSnapshot")
+                else wt.snapshot(root)
+            )
+            if params.get("resumeSnapshot") and snapshot != params["resumeSnapshot"]:
+                raise ValueError("审核断点不匹配")
             # Copy all history, but grant no ACL on the source repository.
             git(
                 target,

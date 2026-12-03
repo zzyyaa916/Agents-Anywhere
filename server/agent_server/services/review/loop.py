@@ -12,6 +12,7 @@ from agent_server.core.review_loop import (
     Report,
     TestCommand,
     extract,
+    review_instruction,
 )
 from agent_server.core.task_groups import CandidateTarget
 
@@ -95,8 +96,55 @@ class ReviewLoopService:
             runtime=first["runtimeType"], runtimeId=first["runtimeId"]
         )
 
-    async def enable(self, session_id, payload: Enable, *, user_id):
+    async def user_message(self, session_id, message, *, user_id):
+        intent = review_instruction(message.content)
+        if not intent:
+            return None
+        mode, name = intent
         author = await self.author(session_id, user_id)
+        available = await self.store.list_device_runtimes(
+            author.connectorId, user_id=user_id
+        )
+        alias = {"claude code": "claude"}.get(name.casefold(), name.casefold())
+        matches = [
+            r
+            for r in available
+            if r.get("available")
+            and alias
+            in {
+                str(r.get(k, "")).casefold()
+                for k in ("runtimeType", "runtimeId", "name", "displayName")
+            }
+        ]
+        if len(matches) != 1:
+            raise ValueError("审核方不唯一或不可用，请选择具体的 AI 实例")
+        target = matches[0]
+        previous = await self.get(session_id, user_id=user_id)
+        from uuid import uuid4
+
+        operation = hashlib.sha256(
+            (message.clientMessageId or str(uuid4())).encode()
+        ).hexdigest()[:40]
+        payload = Enable(
+            operationId=operation,
+            reviewer=CandidateTarget(
+                runtime=target["runtimeType"], runtimeId=target["runtimeId"]
+            ),
+            tests=(previous or {}).get("config", {}).get("tests", []),
+        )
+        return await self.enable(
+            session_id, payload, user_id=user_id, user_intent=(mode, message.content)
+        )
+
+    async def enable(self, session_id, payload: Enable, *, user_id, user_intent=None):
+        if not payload.reviewer or not (
+            payload.authorization == "button" or user_intent
+        ):
+            raise ValueError("请先点击审核并选择审核 AI，或在会话中明确指定审核方")
+        if not payload.tests and not user_intent:
+            raise ValueError("请指定本次审核的测试范围")
+        author = await self.author(session_id, user_id)
+        target = await self.reviewer(author, payload.reviewer)
         identifier = hashlib.sha256(
             f"{user_id}:{session_id}:{payload.operationId}".encode()
         ).hexdigest()[:40]
@@ -116,11 +164,15 @@ class ReviewLoopService:
         ):
             raise ValueError("session already has an enabled or cleaning review loop")
         self.checkpoint_service()  # Fail before starting or charging any AI.
-        target = await self.reviewer(author, payload.reviewer)
         cursor = max(
             (item.updatedSeq for item in await self.items(session_id)), default=0
         )
         state = {
+            "authorization": {
+                "mode": user_intent[0] if user_intent else "button",
+                "text": user_intent[1] if user_intent else "",
+                "reviewer": target.runtimeId,
+            },
             "userCursor": cursor,
             "id": identifier,
             "userId": user_id,
@@ -133,7 +185,7 @@ class ReviewLoopService:
             "config": payload.model_dump(mode="json"),
             "enabled": True,
             "state": "pending_review",
-            "stage": "pending",
+            "stage": "pending" if payload.tests else "awaiting_tests",
             "round": 1,
             "segmentRounds": 0,
             "exchanges": 0,
@@ -149,7 +201,32 @@ class ReviewLoopService:
         await self.checkpoint_service().begin_review(
             session_id, identifier, user_id=user_id
         )
-        return await self.store.create_review_loop(state)
+        state = await self.store.create_review_loop(state)
+        await self.notice(
+            state,
+            "authorization",
+            "用户授权审核 · "
+            + state["authorization"]["mode"]
+            + " · "
+            + target.runtimeId
+            + "\n"
+            + state["authorization"]["text"]
+            + ("\n请填写本轮测试命令。" if not payload.tests else ""),
+        )
+        return state
+
+    async def notice(self, state, key, text):
+        return await self.feedback(
+            state["authorSessionId"],
+            Feedback(
+                operationId=key + "-" + state["id"],
+                source="inline",
+                content=text,
+                loopId=state["id"],
+            ),
+            user_id=state["userId"],
+            notify_only=True,
+        )
 
     async def get(self, session_id, *, user_id):
         await self.author(session_id, user_id, writable=False)
@@ -232,7 +309,12 @@ class ReviewLoopService:
             )
 
     async def send(self, state, session_id, content, role, key, create=None):
-        await self.observe_user(state)
+        if (
+            not state.get("authorization")
+            or not state["enabled"]
+            or state.get("interruption")
+        ):
+            raise ValueError("当前闭环没有可派发的用户授权")
         current = state["current"]
         fence = (
             max((item.updatedSeq for item in await self.items(session_id)), default=0)
@@ -395,7 +477,13 @@ class ReviewLoopService:
             sid = current.get("reviewerSessionId")
             if sid:
                 try:
-                    if not await self.idle(sid, state["userId"]):
+                    participant = await self.store.get_session(
+                        sid, user_id=state["userId"]
+                    )
+                    if participant.status not in {
+                        "limited",
+                        "error",
+                    } and not await self.idle(sid, state["userId"]):
                         return False
                 except KeyError:
                     sid = None
@@ -403,7 +491,7 @@ class ReviewLoopService:
                 session = await self.store.get_session(sid, user_id=state["userId"])
                 body = {
                     "operationId": hashlib.sha256(
-                        f"{state['id']}:{state['round']}:cleanup".encode()
+                        f"{state['id']}:{state['round']}:{sid}:cleanup".encode()
                     ).hexdigest()[:32],
                     "connectorId": state["connectorId"],
                     "protectedPaths": [state["root"]],
@@ -509,6 +597,8 @@ class ReviewLoopService:
                     "item": written.item.model_dump(mode="json"),
                 },
             )
+        if state.pop("hasPausedSnapshot", False):
+            await self.rpc_call(state, "release_snapshot", root=state["root"])
         state["history"].append(history)
         state["segmentRounds"] += 1
         state["current"] = {}
@@ -628,15 +718,133 @@ class ReviewLoopService:
                 state=state,
             )
 
+    async def record_pause(self, state):
+        wait = state["interruption"]
+        if not wait.get("notified"):
+            await self.notice(
+                state,
+                f"pause-{state['round']}-{state['exchanges']}",
+                state["question"] + "（" + wait["kind"] + "）",
+            )
+            wait["notified"] = True
+            await self.store.save_review_loop(state)
+        if not wait.get("snapshot"):
+            result = await self.rpc_call(state, "freeze", root=state["root"])
+            wait["snapshot"] = result["snapshot"]
+            await self.store.save_review_loop(state)
+
+    async def replace_participant(self, state, payload):
+        wait = state["interruption"]
+        if not payload.reviewer:
+            raise ValueError("请选择接管的 AI")
+        author = await self.author(state["authorSessionId"], state["userId"])
+        target = await self.reviewer(author, payload.reviewer)
+        if target.runtime == state["reviewer"]["runtime"] or (
+            wait["role"] == "author"
+            and target.runtime == state.get("repairTarget", {}).get("runtime")
+        ):
+            raise ValueError("请选择不同于当前两方的 AI")
+        await self.record_pause(state)
+        # Capture context before disposing of the old reviewer timeline.
+        context = [
+            str(item.content.get("text", ""))[:2000]
+            for item in await self.items(wait["sessionId"])
+            if item.role in {"user", "assistant"}
+        ]
+        current = state["current"]
+        if not await self.clean(state):
+            raise ValueError("等待中断的运行时停止，再接管当前轮")
+        state["reviewAttempt"] = state.get("reviewAttempt", 0) + 1
+        sid = (
+            "sess_tg_"
+            + hashlib.sha256((state["id"] + payload.operationId).encode()).hexdigest()[
+                :32
+            ]
+        )
+        prepared = await self.rpc_call(
+            state,
+            "prepare",
+            root=author.cwd,
+            reviewer=target.runtime,
+            sessionId=author.id,
+            reviewRound=state["round"],
+            resumeSnapshot=wait["snapshot"],
+        )
+        current.update(prepared)
+        current["reviewerSessionId"] = sid
+        if wait["role"] == "author":
+            current["repairSessionId"] = sid
+            state["repairTarget"] = target.model_dump()
+            instruction = (
+                "继续修复当前轮报告。工作区只读，快递员代为应用修改。若有修改，输出一个 "
+                "aa-patch 围栏（git unified diff），并按原协议输出 aa-response。报告："
+                + json.dumps(current["report"], ensure_ascii=False)
+            )
+        else:
+            state["reviewer"] = target.model_dump()
+            instruction = (
+                "继续审核当前轮。执行以下带超时测试并输出 aa-review JSON 报告，"
+                "包含 verdict、score、tests、issues 及逐项证据。\n"
+                + "\n".join(
+                    TestCommand(**t).invocation() for t in state["config"]["tests"]
+                )
+            )
+        prompt = (
+            "[AA REVIEW "
+            + state["id"]
+            + "]\n"
+            + instruction
+            + "\n"
+            + prepared["gitCommand"]
+            + "\n"
+            + prepared["diff"]
+            + "\n中断前上下文：\n"
+            + "\n".join(context)[-16000:]
+        )
+        state.update(
+            enabled=True,
+            stage=wait["role"],
+            state="reviewing" if wait["role"] == "reviewer" else "needs_changes",
+            pauseReason=None,
+            handledInterruption=wait,
+            interruption=None,
+            hasPausedSnapshot=True,
+        )
+        state.setdefault("controls", []).append(payload.operationId)
+        await self.store.save_review_loop(state)
+        create = SessionCreateAndStartRequest(
+            connectorId=author.connectorId,
+            projectId=author.projectId,
+            cwd=prepared["path"],
+            title=f"接管第 {state['round']} 轮",
+            content=prompt,
+            **target.model_dump(),
+        )
+        try:
+            await self.send(
+                state, sid, prompt, wait["role"], payload.operationId, create=create
+            )
+        except Exception as error:
+            state["error"] = str(error)[:1500]
+            self.fuse(state, "delivery_unknown")
+            await self.store.save_review_loop(state)
+            raise
+
     async def step(self, identifier, *, user_id):
         if not await self.store.claim_review_loop(identifier, user_id=user_id):
             return
         try:
             state = await self.store.get_review_loop(identifier, user_id=user_id)
-            if state.get("supersededBy"):
+            if state.get("supersededBy") or not state.get("authorization"):
+                return
+            if state.get("interruption"):
+                await self.record_pause(state)
                 return
             await self.observe_user(state)
             await self.store.save_review_loop(state)
+            if state.get("interruption"):
+                await self.record_pause(state)
+                return
             if state.get("current", {}).get("delivery") == "dispatching":
                 self.fuse(state, "delivery_unknown")
             if not state["enabled"]:
@@ -696,6 +904,18 @@ class ReviewLoopService:
                         + '\n最后输出 ```aa-review\n{"verdict":"pass或changes","score":{"correctness":3,"safety":3,"tests":3,"maintainability":4},"tests":[{"command":"上面完整带超时命令"}],"issues":[]}\n```。不可伪造测试。\nDiff:\n'
                         + prepared["diff"]
                     )
+                    if state["authorization"]["mode"] == "forward_review":
+                        context = [
+                            str(item.content.get("text", ""))[:2000]
+                            for item in await self.items(author.id)
+                            if item.role in {"user", "assistant"}
+                        ]
+                        prompt += (
+                            "\n转发的用户指令及来源上下文：\n"
+                            + state["authorization"]["text"]
+                            + "\n"
+                            + "\n".join(context)[-16000:]
+                        )
                     payload = SessionCreateAndStartRequest(
                         connectorId=author.connectorId,
                         projectId=author.projectId,
@@ -754,9 +974,10 @@ class ReviewLoopService:
             elif stage == "report_ready":
                 await self.ready_report(state, author)
             elif stage == "author":
-                if not await self.idle(author.id, user_id):
+                repair_id = state["current"].get("repairSessionId", author.id)
+                if not await self.idle(repair_id, user_id):
                     return
-                text = await self.assistant(author.id, state["current"].get("fence", 0))
+                text = await self.assistant(repair_id, state["current"].get("fence", 0))
                 if text is None:
                     return
                 try:
@@ -771,7 +992,7 @@ class ReviewLoopService:
                 except (ValueError, TypeError) as error:
                     state["error"] = "response_rejected: " + str(error)[:1000]
                     await self.feedback(
-                        author.id,
+                        repair_id,
                         Feedback(
                             operationId=f"response-{identifier}-{state['exchanges']}",
                             source="ai",
@@ -783,6 +1004,15 @@ class ReviewLoopService:
                         state=state,
                     )
                 else:
+                    if repair_id != author.id:
+                        import re
+
+                        patches = re.findall(r"```aa-patch\s*\n(.*?)```", text, re.S)
+                        if len(patches) > 1:
+                            raise ValueError("只允许一个修复补丁")
+                        if patches:
+                            await self.rpc_call(state, "apply_repair", patch=patches[0])
+                        await self.clean(state)
                     await self.finish(state, state["current"]["report"], response)
             await self.store.save_review_loop(state)
         except Exception as error:  # noqa: BLE001 - persist failure and stop automation, never replay paid calls
@@ -803,7 +1033,46 @@ class ReviewLoopService:
             state = await self.store.get_review_loop(state["id"], user_id=user_id)
             if payload.operationId in state.get("controls", []):
                 return state
-            if payload.action == "stop":
+            if state.get("pauseReason") == "interruption_cancelled":
+                raise ValueError("该轮待续记录已作废")
+            if state.get("interruption"):
+                if payload.action == "replace":
+                    await self.replace_participant(state, payload)
+                    return state
+                if payload.action != "stop":
+                    raise ValueError("请在当前询问中选择换人或暂停")
+                wait = state["interruption"]
+                state.update(
+                    handledInterruption=wait,
+                    interruption=None,
+                    pauseReason="interruption_cancelled",
+                    enabled=False,
+                )
+                await self.store.save_review_loop(state)
+                await self.clean(state)
+                await self.rpc_call(state, "release_snapshot", root=state["root"])
+                state.setdefault("controls", []).append(payload.operationId)
+                await self.store.save_review_loop(state)
+                return state
+            if payload.action == "replace":
+                raise ValueError("没有等待接管的审核中断")
+            if not state.get("authorization") and payload.action != "stop":
+                raise ValueError("请重新明确授权审核")
+            if state.get("stage") == "awaiting_tests" and payload.action not in {
+                "confirm_tests",
+                "stop",
+            }:
+                raise ValueError("请先指定本次审核的测试范围")
+            if payload.action == "confirm_tests":
+                if (
+                    state["stage"] != "awaiting_tests"
+                    or not payload.tests
+                    or not state["enabled"]
+                ):
+                    raise ValueError("当前没有待确认的测试范围")
+                state["config"]["tests"] = [test.model_dump() for test in payload.tests]
+                state["stage"] = "pending"
+            elif payload.action == "stop":
                 state.update(enabled=False, pauseReason="user_stop")
                 sid = state.get("current", {}).get("reviewerSessionId")
                 if sid and not await self.idle(sid, user_id):
