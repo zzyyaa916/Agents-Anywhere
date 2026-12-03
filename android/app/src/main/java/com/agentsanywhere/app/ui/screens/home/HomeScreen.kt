@@ -197,6 +197,11 @@ fun HomeScreen(
         }
     }
 
+    var scheduled by remember { mutableStateOf(false) }
+    if (scheduled && forkController != null) {
+        ScheduledJobsScreen(forkController, visibleState, { scheduled = false }, onOpenSession)
+        return
+    }
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = Color.Transparent,
@@ -209,6 +214,7 @@ fun HomeScreen(
                 .background(LocalAAColors.current.canvas),
         ) {
             HomeContent(
+                onScheduled = { scheduled = true },
                 onOpenJoint = onOpenJoint,                navigate = navigate,
                 state = visibleState,
                 selectedTab = selectedTab,
@@ -476,6 +482,7 @@ fun HomeScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HomeContent(
+    onScheduled: () -> Unit,
     onOpenJoint: () -> Unit,    navigate: (AppDestination) -> Unit,
     state: SessionsState,
     selectedTab: HomeTab,
@@ -519,6 +526,7 @@ private fun HomeContent(
     ) {
         HomeHeader(onProfile = onProfile, onSearch = onSearch)
         androidx.compose.material3.TextButton(onClick = onOpenJoint) { Text(stringResource(R.string.fork_joint_entry)) }
+        androidx.compose.material3.TextButton(onClick = onScheduled) { Text("定时任务与运行时") }
         QuickEntries(
             onDevicesClick = { navigate(AppDestination.Devices) },
             onTerminalClick = { navigate(AppDestination.Terminal) },

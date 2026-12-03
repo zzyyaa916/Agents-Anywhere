@@ -90,6 +90,10 @@ class AgentRuntime(ABC):
     async def get_config(self) -> RuntimeConfig:
         raise RuntimeUnsupportedError("get_config")
 
+    async def probe_health(self) -> None:
+        """Read-only adapter liveness check; persistent backends may override it."""
+        await self.get_runtime_capabilities()
+
     async def get_runtime_capabilities(self) -> RuntimeCapabilitySet:
         return RuntimeCapabilitySet(
             runtime=self.identity.runtime,

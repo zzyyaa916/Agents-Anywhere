@@ -883,3 +883,34 @@ account_usage_snapshots = Table("account_usage_snapshots", metadata,
 
 claude_usage_probe = Table("claude_usage_probe", metadata,
     Column("key", Text, primary_key=True), Column("state_json", Text, nullable=False))
+
+scheduled_jobs = Table(
+    "scheduled_jobs", metadata,
+    Column("id", Text, primary_key=True),
+    Column("user_id", Text, ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
+    Column("payload", Text, nullable=False),
+    Column("next_at", Text),
+    Column("enabled", Boolean, nullable=False),
+    Column("deleted", Boolean, nullable=False, server_default=false()),
+)
+scheduled_occurrences = Table(
+    "scheduled_occurrences", metadata,
+    Column("id", Text, primary_key=True),
+    Column("job_id", Text, ForeignKey("scheduled_jobs.id", ondelete="CASCADE"), nullable=False),
+    Column("scheduled_at", Text, nullable=False),
+    Column("payload", Text, nullable=False),
+    Column("state", Text, nullable=False),
+    Column("lease_until", Float, nullable=False, server_default="0"),
+    UniqueConstraint("job_id", "scheduled_at"),
+)
+runtime_heartbeats = Table(
+    "runtime_heartbeats", metadata,
+    Column("connector_id", Text, ForeignKey("connectors.id", ondelete="CASCADE"), primary_key=True),
+    Column("runtime_id", Text, primary_key=True),
+    Column("received_at", Text, nullable=False),
+)
+session_event_activity = Table(
+    "session_event_activity", metadata,
+    Column("session_id", Text, ForeignKey("sessions.id", ondelete="CASCADE"), primary_key=True),
+    Column("received_at", Text, nullable=False),
+)

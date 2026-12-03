@@ -693,6 +693,9 @@ class RuntimeInstance(AgentRuntime):
             self.instance,
         )
 
+    async def probe_health(self) -> None:
+        await self.native_runtime.probe_health()
+
     async def get_runtime_capabilities(self) -> RuntimeCapabilitySet:
         capabilities = await self.native_runtime.get_runtime_capabilities()
         if self.planning is not None:

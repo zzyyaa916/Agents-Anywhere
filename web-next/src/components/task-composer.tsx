@@ -134,7 +134,11 @@ const MOBILE_NEW_SESSION_TITLE_KEYS = [
 type NewSessionTitleKey = (typeof NEW_SESSION_TITLE_KEYS)[number]
 type MobileNewSessionTitleKey = (typeof MOBILE_NEW_SESSION_TITLE_KEYS)[number]
 
+import { ScheduledJobs } from "./scheduled-jobs"
+
 export function TaskComposer() {
+  const [scheduled,setScheduled]=React.useState(false)
+  React.useEffect(()=>{if(new URLSearchParams(window.location.search).has("scheduledJob"))setScheduled(true)},[])
   const toolSidebarStore = useSessionToolSidebarStore()
   const { session: authSession } = useAuth()
   const { isMobile, state: sidebarState } = useSidebar()
@@ -1074,6 +1078,7 @@ export function TaskComposer() {
     )
   }
 
+  if (scheduled) return <ScheduledJobs token={authSession?.accessToken??""} close={()=>setScheduled(false)}/>
   if (conversation) return <TaskGroupConversation key={conversation.id} initialGroup={conversation} starting={creating} onBack={() => { setConversation(null); groupCreation.current = { signature: "", id: "" } }} />
 
   return (
@@ -1085,6 +1090,7 @@ export function TaskComposer() {
       onDrop={onDrop}
     >
       <DragOverlay isDragging={isDragging} />
+      <button className="absolute right-4 top-4" onClick={()=>setScheduled(true)}>定时任务与运行时</button>
       {showCollapsedBrand ? (
         <div className="absolute left-13 top-2.5 flex h-9 items-center">
           <button

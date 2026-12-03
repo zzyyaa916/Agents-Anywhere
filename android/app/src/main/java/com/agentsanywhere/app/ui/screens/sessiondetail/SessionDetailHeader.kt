@@ -40,6 +40,7 @@ internal fun SessionDetailHeader(
     modifier: Modifier = Modifier,
     onForward: (() -> Unit)? = null,
     forwardEnabled: Boolean = false,
+    suspectedStuck: Boolean = false,
 ) {
     val colors = LocalAAColors.current
     val surface = if (darkMode) colors.raisedSurface else Color(0xF2FFFFFF)
@@ -84,6 +85,7 @@ internal fun SessionDetailHeader(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        if (suspectedStuck) Text("疑似卡住",color=androidx.compose.material3.MaterialTheme.colorScheme.error)
         if (onForward != null) androidx.compose.material3.TextButton(enabled = forwardEnabled, onClick = onForward) { Text(stringResource(R.string.fork_forward)) }
         HeaderImageButton(
             resId = if (darkMode) {

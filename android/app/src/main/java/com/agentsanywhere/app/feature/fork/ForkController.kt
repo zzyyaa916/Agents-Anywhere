@@ -17,6 +17,13 @@ class ForkController(private val api: ForkApi, private val auth: AuthSessionRead
             action(server, token)
         }
     }
+    suspend fun scheduledModels(connector: String, runtime: String) = request { s,t -> api.scheduledModels(s,t,connector,runtime) }
+    suspend fun retryScheduledJob(job: String, occurrence: String) = request { s,t -> api.retryScheduledJob(s,t,job,occurrence) }
+    suspend fun scheduledJobs() = request { s,t -> api.scheduledJobs(s,t) }
+    suspend fun runtimeHealth() = request { s,t -> api.runtimeHealth(s,t) }
+    suspend fun createScheduledJob(body: JSONObject) = request { s,t -> api.createScheduledJob(s,t,body) }
+    suspend fun updateScheduledJob(id: String, enabled: Boolean) = request { s,t -> api.updateScheduledJob(s,t,id,enabled) }
+    suspend fun deleteScheduledJob(id: String) = request { s,t -> api.deleteScheduledJob(s,t,id) }
     val taskGroups = com.agentsanywhere.app.feature.taskgroups.TaskGroupsController(api.taskGroups, auth)
     suspend fun usage(refresh: Boolean = false) = request { s, t -> UsageCache.parse(api.usage(s, t, refresh)) }
     suspend fun deletionCount(id: String) = request { s, t -> api.deletionCount(s, t, id) }

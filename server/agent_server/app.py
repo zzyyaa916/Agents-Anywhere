@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import asyncio
 import os
 import time
@@ -141,6 +143,7 @@ def create_app(
         account_usage_task: asyncio.Task[None] | None = None
         tokens_task: asyncio.Task[None] | None = None
         goal_task: asyncio.Task[None] | None = None
+        scheduled_task: asyncio.Task[None] | None = None
         try:
             logger.info(
                 "server concurrency pid={} workers={} event_workers={}",
@@ -173,11 +176,20 @@ def create_app(
             goal_task = asyncio.create_task(
                 run_goal_outbox(app.state.store, app.state.timeline_broker)
             )
+            from agent_server.api.scheduled_jobs import service as scheduled_service
+            from agent_server.services.scheduled_jobs import run_scheduled_jobs
+            if os.environ.get("AGENT_SERVER_SCHEDULED_JOBS", "1") != "0":
+                scheduled_task = asyncio.create_task(
+                    run_scheduled_jobs(lambda: scheduled_service(SimpleNamespace(app=app)))
+                )
             # Generate the bootstrap token early so operators see it in logs.
             if await app.state.store.count_users() == 0:
                 await SetupTokenService(app.state.setup_token, app.state.redis).snapshot()
             yield
         finally:
+            if scheduled_task is not None:
+                scheduled_task.cancel()
+                await asyncio.gather(scheduled_task, return_exceptions=True)
             if account_usage_task is not None:
                 account_usage_task.cancel()
                 await asyncio.gather(account_usage_task, return_exceptions=True)
@@ -412,6 +424,9 @@ def create_app(
             },
         )
 
+    from agent_server.api import runtime_health, scheduled_jobs
+    app.include_router(scheduled_jobs.router, prefix=API_V2_PREFIX)
+    app.include_router(runtime_health.router, prefix=API_V2_PREFIX)
     app.include_router(auth.router, prefix=API_V2_PREFIX)
     app.include_router(admin.router, prefix=API_V2_PREFIX)
     app.include_router(announcements.router, prefix=API_V2_PREFIX)

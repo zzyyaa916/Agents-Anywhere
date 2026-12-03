@@ -163,6 +163,11 @@ internal fun AgentMarkdownText(
     remember(context) {
         ensureLatexExtensionsRegistered(context)
     }
+    val scheduledController = LocalScheduledJobController.current
+    var scheduledJob by remember(text) { mutableStateOf<String?>(null) }
+    scheduledJob?.let { id ->
+        scheduledController?.let { controller -> ScheduledJobLinkDialog(id,controller) { scheduledJob=null } }
+    }
     val uriHandler = LocalUriHandler.current
     val (mathSource, document) = remember(text) {
         val raw = text.ifBlank { "_(no content)_" }
@@ -172,7 +177,9 @@ internal fun AgentMarkdownText(
     }
     val styles = markdownStyles(darkMode, compact)
     val openUrl: (String) -> Unit = { url ->
-        runCatching { uriHandler.openUri(url) }
+        val jobId=scheduledJobLinkId(url)
+        if(jobId!=null&&scheduledController!=null)scheduledJob=jobId
+        else runCatching { uriHandler.openUri(url) }
     }
 
     Column(

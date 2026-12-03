@@ -44,6 +44,8 @@ type ElementBounds = {
   width: number
 }
 
+import { SessionStuckNotice, ScheduledJobsEntry } from "./scheduled-jobs"
+
 export function SessionView() {
   const { session: authSession } = useAuth()
   const t = useTranslations("dashboard.session")
@@ -243,7 +245,7 @@ export function SessionView() {
             session={session}
             connectorName={connector?.name}
             memorySnapshot={memorySnapshot}
-            forwardControl={sessionForward.control}
+            forwardControl={<>{sessionForward.control}{token&&<ScheduledJobsEntry token={token}/>} {detailSessionId&&token&&<SessionStuckNotice token={token} sessionId={detailSessionId}/>}</>}
             onExportMemoryTimeline={handleExportMemoryTimeline}
             onExportRemoteTimeline={handleExportRemoteTimeline}
             exporting={exporting}

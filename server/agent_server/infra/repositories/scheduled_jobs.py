@@ -1,0 +1,358 @@
+import json
+from datetime import datetime
+from uuid import uuid4
+
+from sqlalchemy import cast, func, select, update
+from sqlalchemy.dialects.postgresql import JSONB, insert
+
+from agent_server.core.scheduled_jobs import Schedule, missed_action
+from agent_server.infra.db.schema import (
+    runtime_heartbeats,
+)
+from agent_server.infra.db.schema import (
+    scheduled_jobs as jobs,
+)
+from agent_server.infra.db.schema import (
+    scheduled_occurrences as occurrences,
+)
+
+
+class ScheduledJobsRepositoryMixin:
+    async def create_scheduled_job(self, job):
+        async with self._engine.begin() as conn:
+            await conn.execute(
+                insert(jobs).values(
+                    id=job["id"],
+                    user_id=job["userId"],
+                    payload=json.dumps(job),
+                    next_at=job["nextRunAt"],
+                    enabled=True,
+                )
+            )
+
+    async def list_scheduled_jobs(self, user_id):
+        async with self._engine.connect() as conn:
+            rows = (
+                (
+                    await conn.execute(
+                        select(jobs).where(
+                            jobs.c.user_id == user_id, jobs.c.deleted.is_(False)
+                        )
+                    )
+                )
+                .mappings()
+                .all()
+            )
+            result = []
+            for row in rows:
+                history = (
+                    (
+                        await conn.execute(
+                            select(occurrences)
+                            .where(occurrences.c.job_id == row["id"])
+                            .order_by(occurrences.c.scheduled_at.desc())
+                            .limit(50)
+                        )
+                    )
+                    .mappings()
+                    .all()
+                )
+                result.append(
+                    {
+                        **json.loads(row["payload"]),
+                        "enabled": row["enabled"],
+                        "nextRunAt": row["next_at"],
+                        "occurrences": [
+                            {**json.loads(item["payload"]), "state": item["state"]}
+                            for item in history
+                        ],
+                    }
+                )
+            return result
+
+    async def update_scheduled_job(
+        self, identifier, user_id, *, enabled=False, deleted=False
+    ):
+        async with self._engine.begin() as conn:
+            result = await conn.execute(
+                update(jobs)
+                .where(
+                    jobs.c.id == identifier,
+                    jobs.c.user_id == user_id,
+                    jobs.c.deleted.is_(False),
+                )
+                .values(enabled=enabled, deleted=deleted)
+            )
+            if not result.rowcount:
+                raise KeyError(identifier)
+
+    async def materialize_scheduled_jobs(self, now):
+        async with self._engine.begin() as conn:
+            rows = (
+                (
+                    await conn.execute(
+                        select(jobs)
+                        .where(
+                            jobs.c.enabled.is_(True),
+                            jobs.c.deleted.is_(False),
+                            jobs.c.next_at <= now.isoformat(),
+                        )
+                        .with_for_update(skip_locked=True)
+                    )
+                )
+                .mappings()
+                .all()
+            )
+            for row in rows:
+                job = json.loads(row["payload"])
+                schedule = Schedule.model_validate(job["schedule"])
+                due = datetime.fromisoformat(row["next_at"])
+                # Bounded batches retain the durable cursor for long outages.
+                for _ in range(100):
+                    if due is None or due > now:
+                        break
+                    identifier = row["id"] + "-" + str(int(due.timestamp()))
+                    state = (
+                        "skip_notice_pending"
+                        if missed_action(due, now) == "skip"
+                        else "pending"
+                    )
+                    payload = {
+                        "id": identifier,
+                        "jobId": row["id"],
+                        "scheduledAt": due.isoformat(),
+                        "job": job,
+                        "attempt": 0,
+                    }
+                    await conn.execute(
+                        insert(occurrences)
+                        .values(
+                            id=identifier,
+                            job_id=row["id"],
+                            scheduled_at=due.isoformat(),
+                            payload=json.dumps(payload),
+                            state=state,
+                        )
+                        .on_conflict_do_nothing()
+                    )
+                    due = schedule.next_after(due)
+                await conn.execute(
+                    update(jobs)
+                    .where(jobs.c.id == row["id"])
+                    .values(next_at=due.isoformat() if due else None)
+                )
+
+    async def claim_scheduled_occurrence(self, now):
+        async with self._engine.begin() as conn:
+            row = (
+                (
+                    await conn.execute(
+                        select(occurrences, jobs.c.enabled, jobs.c.deleted)
+                        .join(jobs, jobs.c.id == occurrences.c.job_id)
+                        .where(
+                            occurrences.c.state.in_(
+                                [
+                                    "pending",
+                                    "waiting_recovery",
+                                    "waiting_runtime",
+                                    "dispatching",
+                                    "skip_notice_pending",
+                                ]
+                            ),
+                            occurrences.c.lease_until < now.timestamp(),
+                        )
+                        .order_by(occurrences.c.scheduled_at)
+                        .with_for_update(skip_locked=True)
+                        .limit(1)
+                    )
+                )
+                .mappings()
+                .first()
+            )
+            if not row:
+                return None
+            payload = json.loads(row["payload"])
+            payload["claimToken"] = uuid4().hex
+            await conn.execute(
+                update(occurrences)
+                .where(occurrences.c.id == row["id"])
+                .values(lease_until=now.timestamp() + 900, payload=json.dumps(payload))
+            )
+            return {
+                **payload,
+                "state": row["state"],
+                "disabled": not row["enabled"] or row["deleted"],
+            }
+
+    async def reserve_scheduled_dispatch(self, item, now):
+        async with self._engine.begin() as conn:
+            row = (
+                await conn.execute(
+                    select(jobs.c.enabled, jobs.c.deleted)
+                    .where(jobs.c.id == item["jobId"])
+                    .with_for_update()
+                )
+            ).one()
+            if not row.enabled or row.deleted:
+                return False
+            result = await conn.execute(
+                update(occurrences)
+                .where(
+                    occurrences.c.id == item["id"],
+                    cast(occurrences.c.payload, JSONB)["claimToken"].astext
+                    == item["claimToken"],
+                )
+                .values(
+                    payload=json.dumps(item),
+                    state="dispatching",
+                    lease_until=now.timestamp() + 900,
+                )
+            )
+            if not result.rowcount:
+                raise ValueError("Execution lease was superseded")
+            return True
+
+    async def save_scheduled_occurrence(self, item, now, *, delay=5):
+        async with self._engine.begin() as conn:
+            result = await conn.execute(
+                update(occurrences)
+                .where(
+                    occurrences.c.id == item["id"],
+                    cast(occurrences.c.payload, JSONB)["claimToken"].astext
+                    == item["claimToken"],
+                )
+                .values(
+                    payload=json.dumps(item),
+                    state=item["state"],
+                    lease_until=now.timestamp() + delay,
+                )
+            )
+            if not result.rowcount:
+                raise ValueError("Execution lease was superseded")
+
+    async def retry_scheduled_occurrence(self, job_id, identifier, user_id, now):
+        async with self._engine.begin() as conn:
+            row = (
+                (
+                    await conn.execute(
+                        select(occurrences)
+                        .join(jobs, jobs.c.id == occurrences.c.job_id)
+                        .where(
+                            occurrences.c.id == identifier,
+                            jobs.c.id == job_id,
+                            jobs.c.user_id == user_id,
+                            jobs.c.enabled.is_(True),
+                            jobs.c.deleted.is_(False),
+                        )
+                        .with_for_update()
+                    )
+                )
+                .mappings()
+                .one_or_none()
+            )
+            if row is None:
+                raise KeyError(identifier)
+            if row["state"] != "outcome_unknown":
+                raise ValueError("Only an unknown execution can be manually retried")
+            payload = json.loads(row["payload"])
+            payload.update(
+                attempt=payload.get("attempt", 0) + 1, retryAuthorizedAt=now.isoformat()
+            )
+            await conn.execute(
+                update(occurrences)
+                .where(occurrences.c.id == identifier)
+                .values(state="pending", payload=json.dumps(payload), lease_until=0)
+            )
+
+    async def record_runtime_heartbeats(self, connector_id, runtime_ids, now):
+        async with self._engine.begin() as conn:
+            for identifier in runtime_ids:
+                await conn.execute(
+                    insert(runtime_heartbeats)
+                    .values(
+                        connector_id=connector_id,
+                        runtime_id=identifier,
+                        received_at=now.isoformat(),
+                    )
+                    .on_conflict_do_update(
+                        index_elements=["connector_id", "runtime_id"],
+                        set_={
+                            "received_at": func.greatest(
+                                runtime_heartbeats.c.received_at, now.isoformat()
+                            )
+                        },
+                    )
+                )
+
+    async def runtime_heartbeat_times(self, connector_ids):
+        async with self._engine.connect() as conn:
+            rows = (
+                await conn.execute(
+                    select(runtime_heartbeats).where(
+                        runtime_heartbeats.c.connector_id.in_(connector_ids)
+                    )
+                )
+            ).mappings()
+            return {
+                (r["connector_id"], r["runtime_id"]): r["received_at"] for r in rows
+            }
+
+    async def touch_scheduled_session_event(self, connector_id, session_id):
+        from datetime import UTC
+
+        from agent_server.infra.db.schema import session_event_activity, sessions
+
+        async with self._engine.begin() as conn:
+            exists = (
+                await conn.execute(
+                    select(sessions.c.id).where(
+                        sessions.c.id == session_id,
+                        sessions.c.connector_id == connector_id,
+                    )
+                )
+            ).first()
+            if exists:
+                now = datetime.now(UTC).isoformat()
+                await conn.execute(
+                    insert(session_event_activity)
+                    .values(session_id=session_id, received_at=now)
+                    .on_conflict_do_update(
+                        index_elements=["session_id"],
+                        set_={
+                            "received_at": func.greatest(
+                                session_event_activity.c.received_at, now
+                            )
+                        },
+                    )
+                )
+
+    async def scheduled_session_activity(self, session_ids):
+        from agent_server.infra.db.schema import (
+            session_active_runs,
+            session_event_activity,
+            sessions,
+        )
+
+        async with self._engine.connect() as conn:
+            rows = (
+                await conn.execute(
+                    select(
+                        sessions.c.id,
+                        session_event_activity.c.received_at,
+                        session_active_runs.c.started_at,
+                    )
+                    .join(
+                        session_active_runs,
+                        session_active_runs.c.session_id == sessions.c.id,
+                    )
+                    .outerjoin(
+                        session_event_activity,
+                        session_event_activity.c.session_id == sessions.c.id,
+                    )
+                    .where(sessions.c.id.in_(session_ids))
+                )
+            ).mappings()
+            return {
+                r["id"]: {"startedAt": r["started_at"], "lastEventAt": r["received_at"]}
+                for r in rows
+            }

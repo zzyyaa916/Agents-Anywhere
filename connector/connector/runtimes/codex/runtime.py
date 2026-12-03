@@ -764,6 +764,11 @@ class CodexRuntime(AgentRuntime):
     async def get_config(self) -> RuntimeConfig:
         return self.config
 
+    async def probe_health(self) -> None:
+        if self.client is None:
+            raise RuntimeError("Codex backend is unavailable")
+        await self.client.list_models()
+
     async def get_runtime_capabilities(self) -> RuntimeCapabilitySet:
         context = codex_capability_context(
             connector_id=self.host.connector_id,
