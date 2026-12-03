@@ -207,6 +207,8 @@ fun HomeScreen(
         ScheduledJobsScreen(forkController, visibleState, { scheduled = false }, onOpenSession)
         return
     }
+    var committee by remember { mutableStateOf(false) }
+    if(committee&&forkController!=null){CommitteeScreen(forkController,visibleState){committee=false};return}
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = Color.Transparent,
@@ -222,6 +224,7 @@ fun HomeScreen(
                 gitTools = { id -> forkController?.taskGroups?.projectGit?.let { com.agentsanywhere.app.ui.screens.fork.ProjectGitControls(id, it) } },
                 onBoard = { board = true },
                 onScheduled = { scheduled = true },
+                onCommittee={committee=true},
                 onOpenJoint = onOpenJoint,                navigate = navigate,
                 state = visibleState,
                 selectedTab = selectedTab,
@@ -492,6 +495,7 @@ private fun HomeContent(
     gitTools: @Composable (String) -> Unit,
     onBoard: () -> Unit,
     onScheduled: () -> Unit,
+    onCommittee:()->Unit,
     onOpenJoint: () -> Unit,    navigate: (AppDestination) -> Unit,
     state: SessionsState,
     selectedTab: HomeTab,
@@ -537,6 +541,7 @@ private fun HomeContent(
         androidx.compose.material3.TextButton(onClick = onOpenJoint) { Text(stringResource(R.string.fork_joint_entry)) }
         androidx.compose.material3.TextButton(onClick = onBoard) { Text("任务看板") }
         androidx.compose.material3.TextButton(onClick = onScheduled) { Text("定时任务与运行时") }
+        androidx.compose.material3.TextButton(onClick=onCommittee){Text("临时委员会")}
         QuickEntries(
             onDevicesClick = { navigate(AppDestination.Devices) },
             onTerminalClick = { navigate(AppDestination.Terminal) },

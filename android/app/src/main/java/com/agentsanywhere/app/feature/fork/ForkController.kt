@@ -33,6 +33,10 @@ class ForkController(private val api: ForkApi, private val auth: AuthSessionRead
     suspend fun createScheduledJob(body: JSONObject) = request { s,t -> api.createScheduledJob(s,t,body) }
     suspend fun updateScheduledJob(id: String, enabled: Boolean) = request { s,t -> api.updateScheduledJob(s,t,id,enabled) }
     suspend fun deleteScheduledJob(id: String) = request { s,t -> api.deleteScheduledJob(s,t,id) }
+    suspend fun committees()=request{s,t->api.committees(s,t)}
+    suspend fun committeeMembers(connector:String)=request{s,t->api.committeeMembers(s,t,connector)}
+    suspend fun createCommittee(body:JSONObject)=request{s,t->api.createCommittee(s,t,body)}
+    suspend fun committeeMessage(id:String,body:JSONObject)=request{s,t->api.committeeMessage(s,t,id,body)}
     val taskGroups = com.agentsanywhere.app.feature.taskgroups.TaskGroupsController(api.taskGroups, auth)
     suspend fun autoResume(id:String,enabled:Boolean?=null)=request { s,t -> api.autoResume(s,t,id,enabled) }
     suspend fun syncResumeQueue(id:String,body:JSONObject)=request { s,t -> api.syncResumeQueue(s,t,id,body) }

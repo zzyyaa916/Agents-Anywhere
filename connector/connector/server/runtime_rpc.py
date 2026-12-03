@@ -78,6 +78,8 @@ class RuntimeRpcHandler:
     """Route Runtime Control and Agent Runtime Protocol calls."""
 
     METHODS: ClassVar[set[str]] = {
+        "committee.members",
+        "committee.turn",
         "project.directory.prepare",
         "project.directory.cancel",
         "project.directory.release",
@@ -164,6 +166,33 @@ class RuntimeRpcHandler:
         return await self._dispatch(method, params)
 
     async def _dispatch(self, method: str, params: dict[str, Any]) -> Any:
+        if method in {"committee.members", "committee.turn"}:
+            from connector.runtime_protocol.committee import discuss, member_target
+
+            supervisor = self.agent_runtime_supervisor
+            if method == "committee.members":
+                rows = []
+                for identifier in supervisor.runtimes:
+                    entry = supervisor.entry(identifier)
+                    target = member_target(entry, supervisor.provider(entry.runtime_type))
+                    rows.append({
+                        "runtimeId": identifier,
+                        "runtime": entry.runtime_type,
+                        "name": entry.name,
+                        "available": target is not None,
+                        "reason": None if target else "成员未运行或未配置无工具模型连接；仅原生 OAuth 成员暂不可参加",
+                    })
+                return {"members": rows}
+            runtime = self._resolve_agent_runtime(params)
+            identifier = runtime.identity.runtime_id or runtime.identity.runtime
+            entry = supervisor.entry(identifier)
+            target = member_target(entry, supervisor.provider(entry.runtime_type))
+            if target is None:
+                raise RuntimeInvalidRequestError("仅原生 OAuth 成员暂不可参加：请启动运行时并配置可用的无工具模型连接")
+            prompt = params.get("prompt")
+            if not isinstance(prompt, str) or not 1 <= len(prompt) <= 128000:
+                raise RuntimeInvalidRequestError("invalid_committee_prompt")
+            return await discuss(target, prompt)
         if method.startswith("project.directory."):
             return await self.history_cleanup.project_directory(method.rsplit(".", 1)[1], params)
         if method in {"history.cleanup.release", "history.cleanup.cancel"}:

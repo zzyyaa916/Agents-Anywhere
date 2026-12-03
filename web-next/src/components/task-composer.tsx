@@ -135,6 +135,7 @@ const MOBILE_NEW_SESSION_TITLE_KEYS = [
 type NewSessionTitleKey = (typeof NEW_SESSION_TITLE_KEYS)[number]
 type MobileNewSessionTitleKey = (typeof MOBILE_NEW_SESSION_TITLE_KEYS)[number]
 
+import { CommitteePanel } from "./committee"
 import { ScheduledJobs } from "./scheduled-jobs"
 
 import { TaskBoard } from "./task-board"
@@ -144,6 +145,7 @@ export function TaskComposer() {
   const [showBoard, setShowBoard] = React.useState(false)
   const [scheduled,setScheduled]=React.useState(false)
   React.useEffect(()=>{if(new URLSearchParams(window.location.search).has("scheduledJob"))setScheduled(true)},[])
+  const [committee,setCommittee]=React.useState(false)
   const toolSidebarStore = useSessionToolSidebarStore()
   const { session: authSession } = useAuth()
   const { isMobile, state: sidebarState } = useSidebar()
@@ -1090,6 +1092,7 @@ export function TaskComposer() {
 
   if (showBoard) return <TaskBoard token={authSession?.accessToken ?? ""} close={() => setShowBoard(false)} />
   if (scheduled) return <ScheduledJobs token={authSession?.accessToken??""} close={()=>setScheduled(false)}/>
+  if (committee) return <CommitteePanel token={authSession?.accessToken??""} close={()=>setCommittee(false)}/>
   if (conversation) return <TaskGroupConversation key={conversation.id} initialGroup={conversation} starting={creating} onBack={() => { setConversation(null); groupCreation.current = { signature: "", id: "" } }} />
 
   return (
@@ -1104,6 +1107,7 @@ export function TaskComposer() {
       <div className="absolute right-4 top-4 flex gap-3">
       <button onClick={() => setShowBoard(true)}>任务看板</button>
       <button onClick={()=>setScheduled(true)}>定时任务与运行时</button>
+      <button onClick={()=>setCommittee(true)}>临时委员会</button>
       </div>
       {showCollapsedBrand ? (
         <div className="absolute left-13 top-2.5 flex h-9 items-center">

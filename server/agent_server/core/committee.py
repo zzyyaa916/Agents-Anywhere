@@ -1,0 +1,186 @@
+import re
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+
+class Member(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    connectorId: str | None = None
+    runtimeId: str = Field(min_length=1, max_length=128)
+    activity: Literal["silent", "mentioned", "active"] = "mentioned"
+
+
+class Create(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    connectorId: str
+    topic: str = Field(min_length=1, max_length=8000)
+    members: list[Member] = Field(min_length=2, max_length=3)
+    maxRounds: int = Field(default=2, ge=1, le=5)
+
+    @model_validator(mode="after")
+    def valid(self):
+        if not self.topic.strip() or len({m.runtimeId for m in self.members}) != len(
+            self.members
+        ):
+            raise ValueError("A topic and distinct runtime instances are required")
+        return self
+
+
+class Message(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    operationId: str = Field(pattern=r"^[a-zA-Z0-9-]{8,80}$")
+    content: str = Field(min_length=1, max_length=8000)
+
+
+def mentions(text, members):
+    if re.search(r"@all\b", text, re.IGNORECASE):
+        return [m["runtimeId"] for m in members]
+    return [
+        m["runtimeId"]
+        for m in members
+        if any(
+            re.search(r"@" + re.escape(name) + r"(?![\w.-])", text, re.IGNORECASE)
+            for name in {m["runtimeId"], m["name"]}
+        )
+    ]
+
+
+def prompt(state, member):
+    import json
+
+    records = [
+        {
+            key: message[key]
+            for key in ("sender", "mentions", "content", "group", "round")
+        }
+        for message in state["messages"]
+    ]
+    return (
+        "你是委员会成员 "
+        + member["name"]
+        + "（"
+        + member["runtimeId"]
+        + "）。只议事，不能调用工具。"
+        "仅依据以下带署名委员会记录发言，不推测任何成员的其他会话。"
+        '输出 JSON {"content":"观点","mentions":[],"agreements":[],"disagreements":[]}。mentions 使用成员 runtimeId。\n'
+        + json.dumps(
+            {
+                "topic": state["topic"],
+                "members": [
+                    {k: m[k] for k in ("runtimeId", "runtime", "name", "activity")}
+                    for m in state["members"]
+                ],
+                "records": records,
+            },
+            ensure_ascii=False,
+        )
+    )
+
+
+def summary(state):
+    rows = [m for m in state["messages"] if m["sender"] != "user"]
+    views = {
+        m["runtimeId"]: next(
+            (r["content"] for r in reversed(rows) if r["sender"] == m["runtimeId"]),
+            "尚未发言",
+        )
+        for m in state["members"]
+    }
+    declared = [
+        set(
+            next(
+                (
+                    r.get("agreements", [])
+                    for r in reversed(rows)
+                    if r["sender"] == m["runtimeId"]
+                ),
+                [],
+            )
+        )
+        for m in state["members"]
+    ]
+    common = sorted(set.intersection(*declared)) if declared else []
+    differences = [
+        {"sender": m["sender"], "content": d}
+        for m in rows
+        for d in m.get("disagreements", [])
+    ]
+    return {
+        "views": [
+            {
+                "sender": m["runtimeId"],
+                "name": m["name"],
+                "content": views[m["runtimeId"]],
+            }
+            for m in state["members"]
+        ],
+        "consensus": common,
+        "disagreements": differences,
+        "text": "各方观点\n"
+        + "\n".join(m["name"] + "：" + views[m["runtimeId"]] for m in state["members"])
+        + "\n共识\n"
+        + ("\n".join(common) or "尚未形成全体确认的共识")
+        + "\n分歧\n"
+        + (
+            "\n".join(d["sender"] + "：" + d["content"] for d in differences)
+            or "未明确提出分歧，保留各方观点供用户判断"
+        ),
+    }
+
+
+def cost_summary(state):
+    rows = []
+    for member in state["members"]:
+        units = [
+            u for u in state["usageLinks"] if u["runtimeId"] == member["runtimeId"]
+        ]
+        totals = {"inputTokens": 0, "outputTokens": 0}
+        unknown = 0
+        for unit in units:
+            usage = unit.get("usage") or {}
+            input_count = usage.get(
+                "inputTokens", usage.get("input_tokens", usage.get("prompt_tokens"))
+            )
+            output_count = usage.get(
+                "outputTokens",
+                usage.get("output_tokens", usage.get("completion_tokens")),
+            )
+            if not all(
+                isinstance(v, int) and not isinstance(v, bool) and v >= 0
+                for v in (input_count, output_count)
+            ):
+                unknown += 1
+                continue
+            # Anthropic's cache read/write fields are separate from input_tokens.
+            if (
+                "cache_read_input_tokens" in usage
+                or "cache_creation_input_tokens" in usage
+            ):
+                input_count += sum(
+                    v
+                    for v in (
+                        usage.get("cache_read_input_tokens", 0),
+                        usage.get("cache_creation_input_tokens", 0),
+                    )
+                    if isinstance(v, int) and v >= 0
+                )
+            totals["inputTokens"] += input_count
+            totals["outputTokens"] += output_count
+        rows.append(
+            {
+                "runtimeId": member["runtimeId"],
+                "units": len(units),
+                "unknownUnits": unknown,
+                "knownTokens": totals,
+                "inputTokens": None if unknown else totals["inputTokens"],
+                "outputTokens": None if unknown else totals["outputTokens"],
+                "cost": None,
+            }
+        )
+    return {
+        "committeeId": state["id"],
+        "byMember": rows,
+        "cost": None,
+        "priceSource": "cost-stats dependency",
+    }

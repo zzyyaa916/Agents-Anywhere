@@ -981,3 +981,11 @@ session_event_activity = Table(
     Column("session_id", Text, ForeignKey("sessions.id", ondelete="CASCADE"), primary_key=True),
     Column("received_at", Text, nullable=False),
 )
+
+committees = Table(
+    "committees", metadata,
+    Column("id", Text, primary_key=True),
+    Column("user_id", Text, ForeignKey("users.id", ondelete="CASCADE"),nullable=False),
+    Column("payload", Text,nullable=False),
+    Column("lease_until", Float,nullable=False,server_default="0"),
+)

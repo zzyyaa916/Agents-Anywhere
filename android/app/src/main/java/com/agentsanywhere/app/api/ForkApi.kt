@@ -22,6 +22,10 @@ class ForkApi(private val client: ApiClient) {
         client.patchJson(server, "/scheduled-jobs/"+id.urlEncode(), JSONObject().put("enabled", enabled), token)
     fun deleteScheduledJob(server: String, token: String, id: String) =
         client.deleteJson(server, "/scheduled-jobs/"+id.urlEncode(), token)
+    fun committees(server:String,token:String)=client.getJson(server,"/committees",token)
+    fun committeeMembers(server:String,token:String,connector:String)=client.getJson(server,"/committees/members/"+connector.urlEncode(),token)
+    fun createCommittee(server:String,token:String,body:JSONObject)=client.postJson(server,"/committees",body,token)
+    fun committeeMessage(server:String,token:String,id:String,body:JSONObject)=client.postJson(server,"/committees/"+id.urlEncode()+"/messages",body,token)
     val taskGroups = TaskGroupsApi(client)
     val checkpoints = CheckpointsApi(client)
     fun autoResume(server:String,token:String,id:String,enabled:Boolean?=null):JSONObject =

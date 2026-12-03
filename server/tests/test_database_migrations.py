@@ -2780,3 +2780,18 @@ def test_partial_unversioned_scheduled_schema_is_rejected(
         assert "alembic_version" not in inspect(engine).get_table_names()
     finally:
         engine.dispose()
+
+
+def test_v2_65_feature_tables_upgrade_and_downgrade(fresh_database_url):
+    url = fresh_database_url
+    upgrade_database(db_url=url, revision="v2_64")
+    tables = ['committees']
+    engine = create_engine(_sync_url(url))
+    try:
+        assert not set(tables) & set(inspect(engine).get_table_names())
+        upgrade_database(db_url=url)
+        assert set(tables) <= set(inspect(engine).get_table_names())
+        command.downgrade(_alembic_config(url), "v2_64")
+        assert not set(tables) & set(inspect(engine).get_table_names())
+    finally:
+        engine.dispose()

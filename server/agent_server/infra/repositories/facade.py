@@ -51,6 +51,7 @@ from agent_server.infra.repositories.session_quota import SessionQuotaRepository
 from agent_server.infra.repositories.task_groups import TaskGroupRepositoryMixin
 
 
+from agent_server.infra.repositories.committee import CommitteeRepositoryMixin
 from agent_server.infra.repositories.scheduled_jobs import ScheduledJobsRepositoryMixin
 from agent_server.infra.repositories.cost_stats import CostStatsRepositoryMixin
 from agent_server.infra.repositories.auto_resume import AutoResumeRepositoryMixin
@@ -64,6 +65,7 @@ class Store(
     AutoResumeRepositoryMixin,
     CostStatsRepositoryMixin,
     ScheduledJobsRepositoryMixin,
+    CommitteeRepositoryMixin,
     TaskGroupRepositoryMixin,
     SessionQuotaRepositoryMixin,
     AccountUsageRepositoryMixin,
