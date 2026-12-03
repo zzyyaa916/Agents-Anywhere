@@ -10,7 +10,7 @@
 
 - 自动续跑须先集成限额恢复确认修复；缺少配套服务端时显示不可用，连接器未确认恢复时不会投递，旧客户端的本地队列需升级后打开对应会话完成同步。
 
-- 行内评论须先集成审核闭环回送功能并升级数据库，单独安装时显示发送不可用；并行迁移编号需在统一集成时重排。（[c3beaecc](https://github.com/zzyyaa916/Agents-Anywhere/commit/c3beaecc)）
+- 行内评论需要同步升级服务端和连接器，并完成数据库迁移。（[c3beaecc](https://github.com/zzyyaa916/Agents-Anywhere/commit/c3beaecc)）
 - 项目 Git 功能需要配套更新 Server、Connector 和客户端，并在工作设备安装 Git；本单功能统一按下一次 MINOR 配套交付。（[04586bd1](https://github.com/zzyyaa916/Agents-Anywhere/commit/04586bd1)）
 
 ### 会话创建与消息交付
@@ -30,7 +30,7 @@
 
   （[04586bd1](https://github.com/zzyyaa916/Agents-Anywhere/commit/04586bd1)、[feat/project/git-foundation](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/project/git-foundation)）
 
-- 会话空闲时可在时间线给文件打检查点、命名或删除，回退保留对话并告知 AI，也可从该点的文件和对话上下文分叉独立会话；支持 Git、普通文件夹和任务组候选工作区，分叉后仍可继续普通交接；审核轮次存档与回退仅由服务端发起，按闭环独立归档，并在审核付费前预检可否存档。（[feat/sessions/checkpoints](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/sessions/checkpoints)）
+- 会话空闲时可在时间线给文件打检查点、命名或删除，回退保留对话并告知 AI，也可从该点的文件和对话上下文分叉独立会话；支持 Git、普通文件夹和任务组候选工作区，跳过并记录嵌套 Git 仓库和符号链接，回退保留这些路径；分叉后可继续普通交接，缺少基线分支时会说明为何无法合并胜出方案；审核轮次存档与回退仅由服务端发起，按闭环独立归档，并在审核付费前预检可否存档。（[feat/sessions/checkpoints](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/sessions/checkpoints)）
 
 - Git 任务组选定胜出者后，可确认合并到准备时的基线分支并清理落选工作区；正本有改动、忽略文件可能被覆盖或发生冲突时停止并保留现场，明确失败会退出合并中并显示原因，修正后可改选重试；异常清理不会删除胜出方案，重复操作不会重复合并，胜出工作区保留至会话删除。（[feat/task-groups/merge-winner](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/task-groups/merge-winner)）
 

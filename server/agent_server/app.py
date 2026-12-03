@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from types import SimpleNamespace as _SimpleNamespace
+from types import SimpleNamespace
 
 import asyncio
 import os
@@ -41,7 +41,6 @@ from agent_server.api import (
     projects,
     review_loop,
     runtime_workflows,
-    task_groups,
     checkpoints,
     inline_comments,
     service,
@@ -185,8 +184,6 @@ def create_app(
             goal_task = asyncio.create_task(
                 run_goal_outbox(app.state.store, app.state.timeline_broker)
             )
-            from types import SimpleNamespace
-
             from agent_server.deps import get_session_run_service
             from agent_server.services.review.loop import ReviewLoopService
             from agent_server.services.review.worker import run_review_loops
@@ -196,15 +193,13 @@ def create_app(
             if os.environ.get("AGENT_SERVER_REVIEW_POLLING", "1") != "0":
                 review_task = asyncio.create_task(run_review_loops(app.state))
             if os.environ.get("AGENT_SERVER_AUTO_RESUME_POLLING", "1") != "0":
-                from types import SimpleNamespace
-
                 from agent_server.services.auto_resume.service import run_auto_resumes
                 auto_resume_task = asyncio.create_task(run_auto_resumes(lambda: auto_resume.service(SimpleNamespace(app=app))))
             from agent_server.api.scheduled_jobs import service as scheduled_service
             from agent_server.services.scheduled_jobs import run_scheduled_jobs
             if os.environ.get("AGENT_SERVER_SCHEDULED_JOBS", "1") != "0":
                 scheduled_task = asyncio.create_task(
-                    run_scheduled_jobs(lambda: scheduled_service(_SimpleNamespace(app=app)))
+                    run_scheduled_jobs(lambda: scheduled_service(SimpleNamespace(app=app)))
                 )
             from agent_server.services.committee import CommitteeService, run_committees
 

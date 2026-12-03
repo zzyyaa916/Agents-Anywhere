@@ -153,12 +153,33 @@ def test_archive_limits_refuse_without_losing_existing_point(setup, monkeypatch)
     assert not (setup / "random.bin").exists()
 
 
-def test_snapshot_rejects_symlinks_and_does_not_initialize_project(setup):
-    (setup / "link").symlink_to(setup / "one.txt")
-    with pytest.raises(ValueError, match="链接"):
-        create(setup)
-    assert not call(setup, "list")["checkpoints"]
+def test_snapshot_skips_links_and_nested_repositories_without_touching_them(setup):
+    nested = setup / "embedded"
+    nested.mkdir()
+    wt.git(nested, "init")
+    (nested / "child").write_bytes(b"untouched")
+    link = setup / "link"
+    link.symlink_to(setup / "one.txt")
+    point = create(setup)
+    assert point["skippedPaths"] == [
+        {"path": "embedded", "reason": "nestedGit"},
+        {"path": "link", "reason": "symlink"},
+    ]
+    (setup / "one.txt").write_bytes(b"changed")
+    call(setup, "restore", checkpointId=point["id"], operationId="skip-restore-001")
+    assert (setup / "one.txt").read_bytes() != b"changed"
+    assert link.is_symlink()
+    assert (nested / "child").read_bytes() == b"untouched"
     assert not (setup / ".git").exists()
+
+
+def test_restore_skips_link_that_replaced_a_saved_regular_file(setup):
+    point = create(setup)
+    saved = setup / "one.txt"
+    saved.unlink()
+    saved.symlink_to(setup / "nested" / "gone.txt")
+    call(setup, "restore", checkpointId=point["id"], operationId="skip-restore-002")
+    assert saved.is_symlink()
 
 
 def test_fork_survives_source_archive_deletion_and_normal_handoff_is_independent(setup):

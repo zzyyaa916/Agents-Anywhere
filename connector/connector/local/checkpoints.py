@@ -83,8 +83,8 @@ def load(path):
     return state
 
 
-def command(path, *args, env=None):
-    return wt.git(path, "--git-dir=" + str(path / "repo.git"), *args, env=env)
+def command(path, *args, env=None, input=None):
+    return wt.git(path, "--git-dir=" + str(path / "repo.git"), *args, env=env, input=input)
 
 
 def init(path):
@@ -173,9 +173,9 @@ def safe_paths(root, names):
                 raise ValueError("不支持非常规文件")
 
 
-def snapshot(root, path):
+def snapshot(root, path, *, skipped=None):
     try:
-        commit = wt.snapshot(root, git_dir=path / "repo.git")
+        commit = wt.snapshot(root, git_dir=path / "repo.git", skipped=skipped)
         files, size = entries(path, commit)
         safe_paths(root, files)
         return commit, files, size
@@ -185,7 +185,7 @@ def snapshot(root, path):
 
 
 def public(point):
-    return {
+    result = {
         key: point[key]
         for key in (
             "id",
@@ -199,6 +199,7 @@ def public(point):
             "bytes",
         )
     }
+    return {**result, "skippedPaths": point.get("skippedPaths", [])}
 
 
 def operation_key(params, kind):
@@ -356,7 +357,8 @@ def dispatch(action, params):
                 raise ValueError("每会话最多 50 个检查点，请先删除旧检查点")
             root = root_path(params["root"])
             init(path)
-            commit, _, size = snapshot(root, path)
+            skipped = {}
+            commit, _, size = snapshot(root, path, skipped=skipped)
             name = params.get("name") or "检查点 " + datetime.now(UTC).strftime(
                 "%Y-%m-%d %H:%M:%S"
             )
@@ -372,6 +374,7 @@ def dispatch(action, params):
                 "reviewRound": round,
                 "loopId": loop,
                 "bytes": size,
+                "skippedPaths": [{"path": name, "reason": skipped[name]} for name in sorted(skipped)],
                 "root": str(root),
                 "identity": identity(root),
                 "commit": commit,
@@ -436,8 +439,33 @@ def dispatch(action, params):
                 if prior["status"] != "restored":
                     raise ValueError("回退曾中断，请核查工作区；不会自动重放")
                 return dict(prior)
-            before, current, _ = snapshot(root, path)
-            target, _ = entries(path, value["commit"])
+            skipped = {}
+            before, current, _ = snapshot(root, path, skipped=skipped)
+            target_commit = value["commit"]
+            target, _ = entries(path, target_commit)
+            for name in target:
+                excluded = wt.excluded_snapshot_path(root, name)
+                if excluded:
+                    skipped[excluded[0]] = excluded[1]
+            protected = {
+                name for name in target
+                if any(
+                    name == excluded or name.startswith(excluded + "/")
+                    or excluded.startswith(name + "/")
+                    for excluded in skipped
+                )
+            }
+            if protected:
+                with tempfile.TemporaryDirectory(prefix="aa-protected-index-") as temporary:
+                    env = {"GIT_INDEX_FILE": str(Path(temporary) / "index")}
+                    command(path, "read-tree", target_commit, env=env)
+                    removals = b"".join(
+                        b"0 " + b"0" * len(target[name]["blob"]) + b"\t" + os.fsencode(name) + b"\0"
+                        for name in sorted(protected)
+                    )
+                    command(path, "update-index", "-z", "--index-info", env=env, input=removals)
+                    target_commit = command(path, "write-tree", env=env).decode().strip()
+                target = {name: entry for name, entry in target.items() if name not in protected}
             safe_paths(root, set(current) | set(target))
             # Git can overwrite ignored files during a forced checkout; refuse first.
             with tempfile.TemporaryDirectory(prefix="aa-ignored-index-") as temp:
@@ -489,7 +517,7 @@ def dispatch(action, params):
                 wt.save(path / "manifest.json", state)
                 prune(path)
                 raise
-            restore_files(path, root, before, value["commit"])
+            restore_files(path, root, before, target_commit)
             receipt["status"] = "restored"
             wt.save(path / "manifest.json", state)
             command(path, "update-ref", "-d", "refs/rollbacks/" + key)

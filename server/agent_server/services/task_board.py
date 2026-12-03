@@ -116,7 +116,7 @@ def task_board(sessions, groups, projects, project_id=None, runtime_id=None):
         if phase == "ready" and outcome in {"merged", "conflict", "blocked"}:
             phase = "merge_blocked" if outcome == "blocked" else outcome
         add(
-            review if review in REVIEW else phase,
+            review if phase == "ready" and review in REVIEW else phase,
             "groups",
             group["id"],
             group["request"]["content"],

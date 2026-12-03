@@ -19,9 +19,8 @@ ID = re.compile(r"[a-f0-9]{40}")
 MAX_DIFF = 512_000
 
 
-def git(root: Path, *args: str, env: dict[str, str] | None = None, input: bytes | None = None) -> bytes:
-    context = {"GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_PREFIX", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES"}
-    environment = {key: value for key, value in os.environ.items() if key not in context and not key.startswith("GIT_CONFIG_")}
+def git(root: Path, *args: str, env: dict[str, str] | None = None, input: bytes | None = None, timeout: int = 60) -> bytes:
+    environment = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
     environment.update({key: value for key, value in (env or {}).items() if not key.startswith("GIT_CONFIG_")})
     result = subprocess.run(
         [
@@ -34,7 +33,7 @@ def git(root: Path, *args: str, env: dict[str, str] | None = None, input: bytes 
         env=environment,
         capture_output=True,
         input=input,
-        timeout=60,
+        timeout=timeout,
         check=False,
     )
     if result.returncode:
@@ -308,7 +307,23 @@ def source(params: dict[str, Any]) -> tuple[Path, Path, dict[str, Any], Path]:
     return repo, directory, manifest, workspace(repo, directory, slot, manifest["base"])
 
 
-def snapshot(path: Path, *, git_dir: Path | None = None) -> str:
+def excluded_snapshot_path(root: Path, name: str) -> tuple[str, str] | None:
+    current = root
+    for part in Path(name).parts:
+        current /= part
+        if current.is_symlink() or current.is_junction():
+            return current.relative_to(root).as_posix(), "symlink"
+        if current.is_dir():
+            marker = current / ".git"
+            if marker.exists() or marker.is_symlink():
+                return current.relative_to(root).as_posix(), "nestedGit"
+    return None
+
+
+def snapshot(
+    path: Path, *, git_dir: Path | None = None,
+    skipped: dict[str, str] | None = None, raw: bool = False,
+) -> str:
     # A private index includes new/binary files without staging or committing in the user's index.
     scope = {"GIT_DIR": str(git_dir), "GIT_WORK_TREE": str(path)} if git_dir else {}
     tracked = []
@@ -318,18 +333,22 @@ def snapshot(path: Path, *, git_dir: Path | None = None) -> str:
         except ValueError:
             pass  # Ordinary folders use only the private Git object store.
     files = git(path, "ls-files", "-co", "--exclude-standard", "-z", env=scope).split(b"\0")
-    files = set(files) | set(tracked)
+    files = (set(files) | set(tracked)) - {b""}
+    raw_files = set()
     total = 0
-    for name in set(files):
-        if not name:
-            continue
-        file = path / os.fsdecode(name)
-        if git_dir:
-            parents = list(file.parents)[:len(file.relative_to(path).parts) - 1]
-            if any(item.is_symlink() or item.is_junction() for item in [file, *parents]):
-                raise ValueError("检查点不支持链接路径")
+    for name in files:
+        relative = os.fsdecode(name)
+        file = path / relative
+        if git_dir or raw:
+            excluded = excluded_snapshot_path(path, relative)
+            if excluded:
+                if skipped is not None:
+                    skipped[excluded[0]] = excluded[1]
+                continue
             if file.exists() and not stat.S_ISREG(file.lstat().st_mode):
-                raise ValueError("检查点不支持子模块或非常规文件")
+                raise ValueError("检查点不支持非常规文件")
+            if file.is_file():
+                raw_files.add(name)
         if file.is_file() and not file.is_symlink():
             total += file.stat().st_size
         if total > 64 * 1024 * 1024:
@@ -338,10 +357,10 @@ def snapshot(path: Path, *, git_dir: Path | None = None) -> str:
             )
     with tempfile.TemporaryDirectory(prefix="aa-index-") as temporary:
         env = {**scope, "GIT_INDEX_FILE": str(Path(temporary) / "index")}
-        if git_dir:
+        if git_dir or raw:
             git(path, "read-tree", "--empty", env=env)
             index_entries = []
-            existing = sorted(name for name in files if name and (path / os.fsdecode(name)).is_file())
+            existing = sorted(raw_files)
             for start in range(0, len(existing), 100):
                 batch = existing[start:start + 100]
                 blobs = git(path, "hash-object", "--no-filters", "-w", "--", *[os.fsdecode(name) for name in batch], env=env).splitlines()

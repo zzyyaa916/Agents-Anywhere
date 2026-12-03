@@ -646,3 +646,33 @@ def test_board_and_session_inventory_agree_after_candidate_start(setup):
         assert expected == {card["id"] for card in column["cards"] if card["kind"] == "sessions"}
     group_card = next(card for column in columns for card in column["cards"] if card["kind"] == "groups")
     assert group_card["sessionId"] in {session["id"] for session in inventory}
+
+
+def test_board_reconciles_persisted_review_and_merge(setup):
+    s = setup
+    group = selected_group(s)
+    session_id = group["candidates"][0]["sessionId"]
+    review = {
+        "id": "board-review",
+        "userId": s.user_id,
+        "projectId": group["projectId"],
+        "authorSessionId": session_id,
+        "state": "reviewing",
+        "config": {},
+        "enabled": False,
+    }
+    asyncio.run(s.store.create_review_loop(review))
+    asyncio.run(s.store.save_review_loop(review))
+
+    def cards(state):
+        reply = s.client.get("/api/v2/task-groups/board", headers=s.headers)
+        assert reply.status_code == 200, reply.text
+        column = next(row for row in reply.json()["columns"] if row["state"] == state)
+        return {(card["kind"], card["id"]) for card in column["cards"]}
+
+    assert {("sessions", session_id), ("groups", group["id"])} <= cards("reviewing")
+    result = asyncio.run(s.svc.merge(group["id"], "board-merge-001", user_id=s.user_id))
+    assert result["merge"]["status"] == "merged"
+    assert ("groups", group["id"]) in cards("merged")
+    assert ("groups", group["id"]) not in cards("reviewing")
+    assert ("sessions", session_id) in cards("reviewing")

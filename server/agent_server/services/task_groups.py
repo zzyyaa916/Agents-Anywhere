@@ -222,7 +222,7 @@ class TaskGroupService:
         if row.get("base") == "conversation":
             raise ValueError("普通会话没有 Git 分支，无法合并")
         if not row.get("baseBranch"):
-            raise ValueError("未记录基线分支，请重新创建 Git 任务组")
+            raise ValueError("此任务组没有基线分支（例如从检查点分叉的任务组），无法合并胜出方案。")
         if row.get("selected") is None:
             raise ValueError("请先选定胜出者")
         if row["phase"] == "merging":

@@ -21,8 +21,8 @@ from sqlalchemy.pool import NullPool
 from agent_server.infra.db.engine import resolve_db_url
 
 BASELINE_V2_REVISION = "v2_0"
-CURRENT_SCHEMA_REVISION = "v2_60"
-CURRENT_SCHEMA_VERSION = "2.60"
+CURRENT_SCHEMA_REVISION = "v2_66"
+CURRENT_SCHEMA_VERSION = "2.66"
 POSTGRES_MIGRATION_LOCK_ID = 0x414147454E545332
 DEFAULT_MIGRATION_LOCK_TIMEOUT_SECONDS = 120.0
 
@@ -655,6 +655,24 @@ def _classify_sync(connection) -> UnversionedDatabase:
                 ):
                     return UnversionedDatabase("unknown")
                 revision = "v2_64"
+            if "committees" in tables:
+                if revision != "v2_64" or not {"id", "user_id", "payload", "lease_until"}.issubset(
+                    _column_names(inspector, "committees")
+                ):
+                    return UnversionedDatabase("unknown")
+                revision = "v2_65"
+            extension_columns = {
+                "extension_configs": {"id", "user_id", "connector_id", "runtime_id", "payload"},
+                "extension_tokens": {"digest", "user_id"},
+                "extension_review_requests": {"id", "user_id", "session_id", "payload"},
+            }
+            if set(extension_columns) & tables:
+                if revision != "v2_65" or not all(
+                    table in tables and required.issubset(_column_names(inspector, table))
+                    for table, required in extension_columns.items()
+                ):
+                    return UnversionedDatabase("unknown")
+                revision = "v2_66"
             return UnversionedDatabase("v2", revision)
         if "approvals" in tables:
             if {"presence_instance_id", "presence_connection_id"}.issubset(
@@ -663,12 +681,6 @@ def _classify_sync(connection) -> UnversionedDatabase:
                 revision = "v2_2" if "legacy_import_archive" in tables else "v2_1"
             else:
                 revision = BASELINE_V2_REVISION
-            if {"token_usage", "token_usage_links"} & tables:
-                required = {"token_usage": {"session_id", "unit_id", "user_id", "connector_id", "project_id", "runtime", "model", "occurred_at", "client_message_id", "usage_json", "revision"},
-                            "token_usage_links": {"session_id", "client_message_id", "user_id", "loop_id", "round", "role"}}
-                if revision != "v2_59" or not all(t in tables and cols.issubset(_column_names(inspector, t)) for t, cols in required.items()):
-                    return UnversionedDatabase("unknown")
-                revision = "v2_60"
             return UnversionedDatabase("v2", revision)
     return UnversionedDatabase("unknown")
 

@@ -5,7 +5,6 @@ from __future__ import annotations
 import hashlib
 import os
 import re
-import subprocess
 import tempfile
 from pathlib import Path, PurePosixPath
 
@@ -16,34 +15,15 @@ HUNK = re.compile(r"^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@")
 
 
 def run(root, *args, index=None):
-    env = {
-        key: value for key, value in os.environ.items() if not key.startswith("GIT_")
-    }
-    env["GIT_OPTIONAL_LOCKS"] = "0"
+    from connector.local.worktrees import git
+
+    env = {"GIT_OPTIONAL_LOCKS": "0"}
     if index:
         env["GIT_INDEX_FILE"] = str(index)
-    result = subprocess.run(
-        [
-            "git",
-            "-c",
-            "core.hooksPath=" + os.devnull,
-            "-c",
-            "core.fsmonitor=false",
-            "-c",
-            "core.quotePath=false",
-            "-c",
-            "diff.external=",
-            *args,
-        ],
-        cwd=root,
-        env=env,
-        capture_output=True,
-        timeout=60,
-        check=False,
+    return git(
+        root, "-c", "core.fsmonitor=false", "-c", "core.quotePath=false",
+        "-c", "diff.external=", *args, env=env,
     )
-    if result.returncode:
-        raise ValueError(result.stderr.decode("utf-8", errors="replace")[:1500])
-    return result.stdout
 
 
 def relative(value):

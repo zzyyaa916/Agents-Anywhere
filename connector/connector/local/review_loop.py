@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import os
 import shlex
-import shutil
 import subprocess
 from pathlib import Path
 
@@ -38,29 +37,11 @@ def directory(params):
     return target
 
 
-def git(root, *args, input_bytes=None):
-    env = {
-        key: value for key, value in os.environ.items() if not key.startswith("GIT_")
-    }
-    result = subprocess.run(
-        [
-            "git",
-            "-c",
-            "core.hooksPath=/dev/null",
-            "-c",
-            f"safe.directory={root}",
-            *args,
-        ],
-        cwd=root,
-        env=env,
-        capture_output=True,
-        input=input_bytes,
-        timeout=120,
-        check=False,
+def git(root, *args, input=None):
+    return wt.git(
+        root, "-c", f"safe.directory={root}", "-c", "core.autocrlf=false",
+        *args, input=input, timeout=120,
     )
-    if result.returncode:
-        raise ValueError(result.stderr.decode(errors="replace")[:2000])
-    return result.stdout
 
 
 def account(runtime):
@@ -120,14 +101,14 @@ def dispatch(action, params):
             if target.exists() and wt.load(target).get("ready"):
                 snapshot = wt.load(target)["result"]["snapshot"]
             else:
-                snapshot = wt.snapshot(root)
+                snapshot = wt.snapshot(root, raw=True)
             git(root, "update-ref", ref, snapshot)
             return {"snapshot": snapshot}
         if action == "apply_repair":
             manifest = wt.load(target)
             root, _ = check_root(manifest["root"])
             expected = manifest["result"]["snapshot"]
-            current = wt.snapshot(root)
+            current = wt.snapshot(root, raw=True)
             if git(root, "rev-parse", current + "^{tree}") != git(
                 root, "rev-parse", expected + "^{tree}"
             ):
@@ -135,8 +116,8 @@ def dispatch(action, params):
             patch = params["patch"].encode()
             if len(patch) > 512000:
                 raise ValueError("修复补丁超过上限")
-            git(root, "apply", "--check", "--whitespace=nowarn", "-", input_bytes=patch)
-            git(root, "apply", "--whitespace=nowarn", "-", input_bytes=patch)
+            git(root, "apply", "--check", "--whitespace=nowarn", "-", input=patch)
+            git(root, "apply", "--whitespace=nowarn", "-", input=patch)
             return {"applied": True}
         if action == "cleanup":
             if not target.exists():
@@ -145,7 +126,9 @@ def dispatch(action, params):
             if manifest.get("owner") != os.getuid():
                 raise ValueError("review_owner_changed")
             reviewer = manifest["reviewer"]
-            shutil.rmtree(target)
+            from connector.server.history_cleanup import remove_tree
+
+            remove_tree(target)
             # Parent traversal is leased only while this runtime has a live round.
             if not any(
                 p.is_dir()
@@ -190,7 +173,7 @@ def dispatch(action, params):
             snapshot = (
                 git(root, "rev-parse", "--verify", ref + "^{commit}").decode().strip()
                 if params.get("resumeSnapshot")
-                else wt.snapshot(root)
+                else wt.snapshot(root, raw=True)
             )
             if params.get("resumeSnapshot") and snapshot != params["resumeSnapshot"]:
                 raise ValueError("审核断点不匹配")

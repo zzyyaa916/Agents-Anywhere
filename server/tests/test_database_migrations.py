@@ -123,7 +123,7 @@ def test_unversioned_v2_database_is_stamped_without_rebuilding(fresh_database_ur
     finally:
         engine.dispose()
 
-    assert asyncio.run(classify_database(url)) == UnversionedDatabase("v2", "v2_60")
+    assert asyncio.run(classify_database(url)) == UnversionedDatabase("v2", CURRENT_SCHEMA_REVISION)
 
     upgrade_database(db_url=url)
 
@@ -989,6 +989,12 @@ def test_v2_14_downgrade_rejects_instance_specific_data(tmp_path,
         "v2_31",
         "v2_59",
         "v2_60",
+        "v2_61",
+        "v2_62",
+        "v2_63",
+        "v2_64",
+        "v2_65",
+        "v2_66",
     ],
 )
 def test_unversioned_runtime_schema_is_classified_by_actual_columns(tmp_path,
@@ -1025,9 +1031,9 @@ def test_unversioned_runtime_schema_is_classified_by_actual_columns(tmp_path,
     )
 
 
-def test_current_schema_version_is_v2_60() -> None:
-    assert CURRENT_SCHEMA_REVISION == "v2_60"
-    assert CURRENT_SCHEMA_VERSION == "2.60"
+def test_current_schema_version_is_v2_66() -> None:
+    assert CURRENT_SCHEMA_REVISION == "v2_66"
+    assert CURRENT_SCHEMA_VERSION == "2.66"
 
 
 def test_v2_49_tracks_inventory_scans_without_rewriting_sessions(
@@ -2747,7 +2753,7 @@ def test_unversioned_scheduled_schema_upgrades_without_rebuilding(
         with engine.connect() as connection:
             assert connection.execute(
                 text("SELECT version_num FROM alembic_version")
-            ).scalar_one() == "v2_64"
+            ).scalar_one() == CURRENT_SCHEMA_REVISION
         assert {"scheduled_jobs", "scheduled_occurrences", "runtime_heartbeats",
                 "session_event_activity"} <= set(inspect(engine).get_table_names())
     finally:
