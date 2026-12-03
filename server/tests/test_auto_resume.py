@@ -94,42 +94,42 @@ def prepare(s, runtime="codex"):
     s.sid = session.id
     s.user = asyncio.run(s.store.get_session_user_id(s.sid))
     s.runtime = runtime
-    if os.environ.get("AA_AUTO_RESUME_REAL_RECOVERY") == "1":
-        from connector.runtimes.codex.domain.notices import CodexNoticeRegistry
-        from connector.runtimes.codex.runtime import CodexRuntime
-        from connector.server.runtime_session_rpc import read_session_notices
+    from connector.runtimes.codex.domain.notices import CodexNoticeRegistry
+    from connector.runtimes.codex.runtime import CodexRuntime
+    from connector.server.runtime_session_rpc import read_session_notices
 
-        s.registry = CodexNoticeRegistry()
-        native = SimpleNamespace(
-            _notices=s.registry, host=SimpleNamespace(notice_upsert=AsyncMock())
+    s.registry = CodexNoticeRegistry()
+    native = SimpleNamespace(
+        _notices=s.registry, host=SimpleNamespace(notice_upsert=AsyncMock())
+    )
+    native.get_session_notices = AsyncMock(
+        side_effect=lambda *args: s.registry.current_for_session(s.sid)
+    )
+
+    async def recover(*args, **kwargs):
+        return (
+            await CodexRuntime.recover_quota_notices(native, *args, **kwargs)
+            if runtime == "codex"
+            else ()
         )
-        native.get_session_notices = AsyncMock(
-            side_effect=lambda *args: s.registry.current_for_session(s.sid)
-        )
 
-        async def recover(*args, **kwargs):
-            return (
-                await CodexRuntime.recover_quota_notices(native, *args, **kwargs)
-                if runtime == "codex"
-                else ()
-            )
+    native.recover_quota_notices = recover
+    s.native = native
+    s.ack = True
 
-        native.recover_quota_notices = recover
-        s.native = native
-        s.ack = True
+    async def request(connector, method, params, **kwargs):
+        if method == "session.notices":
+            if not s.ack:
+                return {"notices": [], "quotaRecoveryApplied": False}
+            return await read_session_notices(native, params)
+        return {"ok": True}
 
-        async def request(connector, method, params, **kwargs):
-            if method == "session.notices":
-                if not s.ack:
-                    return {"notices": [], "quotaRecoveryApplied": False}
-                return await read_session_notices(native, params)
-            return {"ok": True}
-
-        s.rpc.request.side_effect = request
-        s.client.app.state.rpc = s.rpc
-        actual = factory(SimpleNamespace(app=s.client.app))
-        assert actual.available
-        s.svc.confirm = actual.confirm
+    s.rpc.request.side_effect = request
+    s.client.app.state.rpc = s.rpc
+    actual = factory(SimpleNamespace(app=s.client.app))
+    assert actual.available
+    s.confirm = AsyncMock(wraps=actual.confirm)
+    s.svc.confirm = s.confirm
     return session
 
 
@@ -154,30 +154,29 @@ def interrupt(s, *, quota=True, code=None):
                 .where(db.sessions.c.id == s.sid)
                 .values(quota_json=json.dumps(q) if quota else None)
             )
-        if os.environ.get("AA_AUTO_RESUME_REAL_RECOVERY") == "1":
-            from connector.runtime_protocol import SessionNotice
+        from connector.runtime_protocol import SessionNotice
 
-            q.update(noticeId="native-quota", episode="episode-" + str(s.clock[0]))
-            if s.runtime == "codex":
-                s.registry.upsert(
-                    SessionNotice(
-                        notice_id="native-quota",
-                        session_id=s.sid,
-                        runtime="codex",
-                        type="interaction",
-                        title="Quota",
-                        message="You've hit your usage limit. Upgrade to Pro",
-                        interaction_type="execution_error",
-                        blocking={"scope": "session", "targetId": s.sid},
-                        metadata={"quotaEpisode": q["episode"]},
-                    )
+        q.update(noticeId="native-quota", episode="episode-" + str(s.clock[0]))
+        if s.runtime == "codex":
+            s.registry.upsert(
+                SessionNotice(
+                    notice_id="native-quota",
+                    session_id=s.sid,
+                    runtime="codex",
+                    type="interaction",
+                    title="Quota",
+                    message="You've hit your usage limit. Upgrade to Pro",
+                    interaction_type="execution_error",
+                    blocking={"scope": "session", "targetId": s.sid},
+                    metadata={"quotaEpisode": q["episode"]},
                 )
-            async with s.store._engine.begin() as conn:
-                await conn.execute(
-                    update(db.sessions)
-                    .where(db.sessions.c.id == s.sid)
-                    .values(quota_json=json.dumps(q) if quota else None)
-                )
+            )
+        async with s.store._engine.begin() as conn:
+            await conn.execute(
+                update(db.sessions)
+                .where(db.sessions.c.id == s.sid)
+                .values(quota_json=json.dumps(q) if quota else None)
+            )
         original = s.store.record_session_quota
         s.store.record_session_quota = AsyncMock(return_value=q)
         try:
@@ -471,11 +470,14 @@ def test_dsh_account_quota_marked_but_balance_detector_unconnected(setup):
     s.rpc.request.assert_not_awaited()
 
 
-def test_standalone_dependency_not_advertised_and_queue_owner_checks(setup):
+@pytest.mark.parametrize("recovery_available", [True, False])
+def test_recovery_availability_and_queue_owner_checks(setup, monkeypatch, recovery_available):
     s = setup
     prepare(s)
+    if not recovery_available:
+        monkeypatch.setattr("agent_server.core.session_quota.quota_recovery_directive", None)
     service = factory(SimpleNamespace(app=s.client.app))
-    assert service.available == (os.environ.get("AA_AUTO_RESUME_REAL_RECOVERY") == "1")
+    assert service.available is recovery_available
     data = s.client.get(f"/sessions/{s.sid}/auto-resume", headers=s.headers)
     assert data.status_code == 200 and data.json()["available"] == service.available
     assert (
@@ -510,19 +512,13 @@ def test_ready_server_deadline_still_requires_recovery_ack(setup):
 
     asyncio.run(ready())
     s.usage.snapshot.return_value = SimpleNamespace(snapshots=[])
-    if os.environ.get("AA_AUTO_RESUME_REAL_RECOVERY") == "1":
-        s.ack = False
-    else:
-        s.svc.confirm = AsyncMock(return_value=False)
+    s.ack = False
     s.clock[0] += 301
     asyncio.run(s.svc.step(event["id"]))
     assert not any(
         c.args[1] == "session.send_message" for c in s.rpc.request.call_args_list
     )
-    if os.environ.get("AA_AUTO_RESUME_REAL_RECOVERY") == "1":
-        s.ack = True
-    else:
-        s.svc.confirm = s.confirm
+    s.ack = True
     s.clock[0] += 301
     asyncio.run(s.svc.step(event["id"]))
     assert (
@@ -612,10 +608,6 @@ def test_queue_revision_content_and_ownership_are_checked(setup):
     )
 
 
-@pytest.mark.skipif(
-    os.environ.get("AA_AUTO_RESUME_REAL_RECOVERY") != "1",
-    reason="requires composition after c3ba5b23",
-)
 def test_real_signal_keeps_c3_notice_episode_and_closes_native_blocker(setup):
     from connector.runtime_protocol import SessionNotice
 

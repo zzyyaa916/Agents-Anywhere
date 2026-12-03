@@ -14,8 +14,8 @@ def repo(tmp_path):
     return test_worktrees.repo.__wrapped__(tmp_path)
 
 
-def group(repo):
-    params = {"root": str(repo), "groupId": "a" * 40, "count": 3}
+def group(repo, **options):
+    params = {"root": str(repo), "groupId": "a" * 40, "count": 3, **options}
     return params, wt.prepare(params)
 
 
@@ -113,7 +113,7 @@ def test_conversation_and_legacy_or_detached_groups_cannot_merge(tmp_path, monke
     monkeypatch.setenv("AGENT_CONNECTOR_DATA_DIR", str(tmp_path / "state"))
     plain = tmp_path / "plain"
     plain.mkdir()
-    params, prepared = group(plain)
+    params, prepared = group(plain, conversationAcknowledged=True)
     assert prepared["baseBranch"] is None
     with pytest.raises(ValueError, match="普通会话"):
         merge(params)
