@@ -1,6 +1,6 @@
 import asyncio
 import hashlib
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 from agent_server.core.models import (
@@ -105,7 +105,7 @@ class ScheduledJobsService:
             )
             item["sessionId"] = session.id
             return session
-        # Persist a deterministic empty session before recording a skip or dispatch.
+        # Reserve a deterministic session only for an executable occurrence.
         sid = "sess_scheduled_" + hashlib.sha256(item["id"].encode()).hexdigest()[:32]
         try:
             session = await self.store.get_session(sid, user_id=job["userId"])
@@ -145,12 +145,22 @@ class ScheduledJobsService:
             await self.marker(item, "已跳过（任务已停用或删除）")
             return True
         try:
-            session = await self.prepare_target(item)
             if item["state"] == "skip_notice_pending":
-                await self.marker(item, "已跳过（错过超过 1 小时）")
-                item["state"] = "skipped"
+                item.update(
+                    state="skipped",
+                    error=(
+                        "已跳过（错过超过 1 小时）"
+                        if now - datetime.fromisoformat(item["scheduledAt"])
+                        > timedelta(hours=1)
+                        else "已跳过（较早执行点）"
+                    ),
+                )
                 await self.store.save_scheduled_occurrence(item, now)
+                await self.marker(item, item["error"])
                 return True
+            session = await self.prepare_target(item)
+            if item.get("skipAudit"):
+                await self.marker(item, item["skipAudit"])
             if session.archived or not session.takeover:
                 raise ValueError("目标会话已归档或只读")
             instance = await self.store.get_device_runtime(

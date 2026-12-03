@@ -345,7 +345,7 @@ def test_template_allocates_one_session_and_preserves_model(setup, monkeypatch):
     assert items[0].content["scheduledJobId"] == row["id"]
 
 
-def test_skip_template_allocates_auditable_session_without_ai(setup, monkeypatch):
+def test_skip_template_does_not_allocate_empty_session(setup, monkeypatch):
     s = setup
     monkeypatch.setattr(
         s.store,
@@ -369,15 +369,17 @@ def test_skip_template_allocates_auditable_session_without_ai(setup, monkeypatch
             s.user_id,
         )
     )
+    before = asyncio.run(s.store.list_session_inventory(user_id=s.user_id))
     s.now += timedelta(hours=2)
     tick(s)
+    assert len(asyncio.run(s.store.list_session_inventory(user_id=s.user_id))) == len(
+        before
+    )
     occurrence = jobs(s)[0]["occurrences"][0]
     assert occurrence["state"] == "skipped"
     assert not s.runs.send_message.await_count
-    items, _ = asyncio.run(
-        s.store.list_timeline_latest(session_id=occurrence["sessionId"], limit=100)
-    )
-    assert "已跳过" in items[0].content["text"]
+    assert not occurrence.get("sessionId")
+    assert "已跳过" in occurrence["error"]
 
 
 def test_v2_60_tables_survive_database_reopen(setup):
@@ -652,4 +654,69 @@ def test_lost_success_commit_does_not_authorize_replay(setup, monkeypatch):
     assert jobs(s)[0]["occurrences"][0]["state"] == "outcome_unknown"
     s.now += timedelta(seconds=60)
     tick(s, 2)
+    assert s.runs.send_message.await_count == 1
+
+
+@pytest.mark.parametrize(
+    "kind,span,extra",
+    [
+        ("interval", timedelta(minutes=45), {"intervalSeconds": 60}),
+        ("daily", timedelta(days=3), {}),
+        ("weekly", timedelta(weeks=3), {"weekday": 3}),
+    ],
+)
+def test_outage_only_catches_latest_interval_point(setup, kind, span, extra):
+    s = setup
+    create(s, kind=kind, **extra)
+    s.now += span + timedelta(seconds=20)
+    tick(s, 5)
+    history = jobs(s)[0]["occurrences"]
+    assert len(history) == 1
+    assert s.runs.send_message.await_count == 1
+    assert history[0]["scheduledAt"] == (s.now - timedelta(seconds=20)).isoformat()
+    assert "coalescedFrom" in history[0]
+
+
+@pytest.mark.parametrize("kind", ["connector", "runtime", "refresh"])
+def test_signed_jwt_with_nonuser_category_is_rejected(setup, kind):
+    import hashlib, hmac
+    from agent_server.core.auth import _b64_bytes, _b64_json, _secret
+    import time
+
+    s = setup
+    header = _b64_json({"alg": "HS256", "typ": "JWT"})
+    body = _b64_json({"sub": s.user_id, "exp": int(time.time()) + 300, "kind": kind})
+    token = (
+        header
+        + "."
+        + body
+        + "."
+        + _b64_bytes(
+            hmac.new(_secret(), (header + "." + body).encode(), hashlib.sha256).digest()
+        )
+    )
+    row = create(s)
+    headers = {"Authorization": "Bearer " + token}
+    for method, path, payload in [
+        ("post", "/api/v2/scheduled-jobs", {}),
+        ("patch", "/api/v2/scheduled-jobs/" + row["id"], {"enabled": False}),
+        ("delete", "/api/v2/scheduled-jobs/" + row["id"], None),
+    ]:
+        response = s.client.request(
+            method,
+            path,
+            headers=headers,
+            **({"json": payload} if payload is not None else {}),
+        )
+        assert response.status_code == 401
+
+
+def test_older_unclaimed_pending_point_is_skipped_before_latest_dispatch(setup):
+    s = setup
+    create(s, kind="interval", intervalSeconds=60)
+    asyncio.run(s.store.materialize_scheduled_jobs(s.now))
+    s.now += timedelta(minutes=30)
+    tick(s, 5)
+    history = jobs(s)[0]["occurrences"]
+    assert {r["state"] for r in history} == {"skipped", "succeeded"}
     assert s.runs.send_message.await_count == 1

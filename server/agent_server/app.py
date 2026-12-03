@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from types import SimpleNamespace
+from types import SimpleNamespace as _SimpleNamespace
 
 import asyncio
 import os
@@ -180,7 +180,7 @@ def create_app(
             from agent_server.services.scheduled_jobs import run_scheduled_jobs
             if os.environ.get("AGENT_SERVER_SCHEDULED_JOBS", "1") != "0":
                 scheduled_task = asyncio.create_task(
-                    run_scheduled_jobs(lambda: scheduled_service(SimpleNamespace(app=app)))
+                    run_scheduled_jobs(lambda: scheduled_service(_SimpleNamespace(app=app)))
                 )
             # Generate the bootstrap token early so operators see it in logs.
             if await app.state.store.count_users() == 0:

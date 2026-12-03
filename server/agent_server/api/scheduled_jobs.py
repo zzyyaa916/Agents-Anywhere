@@ -11,13 +11,27 @@ router = APIRouter(prefix="/scheduled-jobs", tags=["scheduled-jobs"])
 
 
 async def user_credential(conn: HTTPConnection):
+    import base64
     import binascii
+    import json
 
     from agent_server.deps import user_id_from_authorization
 
     try:
-        return user_id_from_authorization(conn.headers.get("authorization"))
-    except (ValueError, UnicodeError, binascii.Error):
+        authorization = conn.headers.get("authorization")
+        user = user_id_from_authorization(authorization)
+        header, payload, _ = authorization[7:].split(".")
+
+        def decode(part):
+            return json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
+
+        if decode(header) != {"alg": "HS256", "typ": "JWT"} or set(decode(payload)) != {
+            "sub",
+            "exp",
+        }:
+            raise ValueError("Not a user access credential")
+        return user
+    except (ValueError, UnicodeError, binascii.Error, TypeError, AttributeError):
         raise HTTPException(401, "User credential required") from None
 
 

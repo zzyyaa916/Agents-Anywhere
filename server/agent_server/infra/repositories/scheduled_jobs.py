@@ -107,35 +107,48 @@ class ScheduledJobsRepositoryMixin:
                 job = json.loads(row["payload"])
                 schedule = Schedule.model_validate(job["schedule"])
                 due = datetime.fromisoformat(row["next_at"])
-                # Bounded batches retain the durable cursor for long outages.
-                for _ in range(100):
-                    if due is None or due > now:
-                        break
-                    identifier = row["id"] + "-" + str(int(due.timestamp()))
-                    state = (
-                        "skip_notice_pending"
+                earliest = due
+                due = schedule.latest_due(due, now)
+                await conn.execute(
+                    update(occurrences)
+                    .where(
+                        occurrences.c.job_id == row["id"],
+                        occurrences.c.scheduled_at < due.isoformat(),
+                        occurrences.c.state == "pending",
+                    )
+                    .values(state="skip_notice_pending")
+                )
+                identifier = row["id"] + "-" + str(int(due.timestamp()))
+                payload = {
+                    "id": identifier,
+                    "jobId": row["id"],
+                    "scheduledAt": due.isoformat(),
+                    "job": job,
+                    "attempt": 0,
+                    **(
+                        {
+                            "skippedBefore": due.isoformat(),
+                            "coalescedFrom": earliest.isoformat(),
+                            "skipAudit": "较早执行点已跳过，仅补最近一个执行点",
+                        }
+                        if earliest < due
+                        else {}
+                    ),
+                }
+                await conn.execute(
+                    insert(occurrences)
+                    .values(
+                        id=identifier,
+                        job_id=row["id"],
+                        scheduled_at=due.isoformat(),
+                        payload=json.dumps(payload),
+                        state="skip_notice_pending"
                         if missed_action(due, now) == "skip"
-                        else "pending"
+                        else "pending",
                     )
-                    payload = {
-                        "id": identifier,
-                        "jobId": row["id"],
-                        "scheduledAt": due.isoformat(),
-                        "job": job,
-                        "attempt": 0,
-                    }
-                    await conn.execute(
-                        insert(occurrences)
-                        .values(
-                            id=identifier,
-                            job_id=row["id"],
-                            scheduled_at=due.isoformat(),
-                            payload=json.dumps(payload),
-                            state=state,
-                        )
-                        .on_conflict_do_nothing()
-                    )
-                    due = schedule.next_after(due)
+                    .on_conflict_do_nothing()
+                )
+                due = schedule.next_after(due)
                 await conn.execute(
                     update(jobs)
                     .where(jobs.c.id == row["id"])

@@ -46,6 +46,22 @@ class Schedule(BaseModel):
             local.date() + timedelta(days=7 if self.kind == "weekly" else 1)
         )
 
+    def latest_due(self, due, now):
+        if self.kind == "once":
+            return due
+        if self.kind == "interval":
+            steps = int((now - due).total_seconds() // self.intervalSeconds)
+            return due + timedelta(seconds=steps * self.intervalSeconds)
+        local = now.astimezone(ZoneInfo(self.timezone))
+        date = local.date()
+        period = 7 if self.kind == "weekly" else 1
+        if self.kind == "weekly":
+            date -= timedelta(days=(local.weekday() - self.weekday) % 7)
+        latest = self._local_time(date)
+        if latest > now:
+            latest = self._local_time(date - timedelta(days=period))
+        return max(due, latest)
+
     def _local_time(self, date):
         zone = ZoneInfo(self.timezone)
         clock = self.startsAt.astimezone(zone).time().replace(tzinfo=None)

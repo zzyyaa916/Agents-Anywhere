@@ -2611,3 +2611,18 @@ def test_v2_59_keeps_legacy_usage_while_adding_server_receipts(fresh_database_ur
             assert connection.execute(text("SELECT count(*) FROM claude_usage_probe")).scalar_one() == 0
     finally:
         engine.dispose()
+
+
+def test_scheduled_migration_is_independent_of_future_metadata(fresh_database_url, monkeypatch):
+    from agent_server.infra.db import schema
+    from sqlalchemy import Table, MetaData, Column, Text
+    url = fresh_database_url
+    upgrade_database(db_url=url, revision="v2_59")
+    monkeypatch.setattr(schema, "scheduled_jobs", Table("future_scheduled_jobs", MetaData(), Column("future_only",Text)))
+    upgrade_database(db_url=url)
+    engine=create_engine(_sync_url(url))
+    try:
+        assert {c["name"] for c in inspect(engine).get_columns("scheduled_jobs")} == {"id","user_id","payload","next_at","enabled","deleted"}
+        assert "future_scheduled_jobs" not in inspect(engine).get_table_names()
+    finally:
+        engine.dispose()
