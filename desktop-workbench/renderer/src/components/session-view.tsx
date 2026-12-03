@@ -44,6 +44,8 @@ type ElementBounds = {
   width: number
 }
 
+import { SessionStuckNotice, ScheduledJobsEntry } from "./scheduled-jobs"
+
 export function SessionView() {
   const { session: authSession } = useAuth()
   const t = useTranslations("dashboard.session")
@@ -246,7 +248,8 @@ export function SessionView() {
             forwardControl={<>{sessionForward.control}<button type="button" onClick={()=>{
               const panel = document.getElementById("review-controls-"+detailSessionId) as HTMLDetailsElement | null
               if (panel) { panel.open = true; panel.scrollIntoView({block:"center"}); panel.querySelector("select")?.focus() }
-            }}>审核</button></>}
+            }}>审核</button>{token&&<ScheduledJobsEntry token={token}/>} {detailSessionId&&token&&<SessionStuckNotice token={token} sessionId={detailSessionId}/>}</>}
+
             onExportMemoryTimeline={handleExportMemoryTimeline}
             onExportRemoteTimeline={handleExportRemoteTimeline}
             exporting={exporting}

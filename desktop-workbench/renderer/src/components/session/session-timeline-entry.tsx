@@ -213,6 +213,7 @@ function MessageCard({
 
 function SystemCard({ token, session, item }: { token: string; session: SessionView; item: TimelineItem }) {
   const kind = textOf(item.content.kind) || "system"
+  if (item.content.code === "scheduled_job") return <ScheduledJobMarker item={item} />
   if (item.content.code === "model_request_retry") return <ModelRetryMarker item={item} />
   if (kind === "reasoning") return <ReasoningEntry token={token} session={session} item={item} />
   if (kind === "compact") return <CompactMarker item={item} />
@@ -229,6 +230,12 @@ function SystemCard({ token, session, item }: { token: string; session: SessionV
       detail={systemDetail(item.content)}
     />
   )
+}
+
+function ScheduledJobMarker({item}:{item:TimelineItem}) {
+  return <Marker role="status"><MarkerIcon><Clock /></MarkerIcon><MarkerContent className="whitespace-normal overflow-visible">
+    {textOf(item.content.text)}{" · "}<a className="underline" href={"/?scheduledJob="+encodeURIComponent(textOf(item.content.scheduledJobId) ?? "")}>查看任务</a>
+  </MarkerContent></Marker>
 }
 
 function ModelRetryMarker({ item }: { item: TimelineItem }) {

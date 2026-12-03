@@ -11,6 +11,17 @@ class ForkApi(private val client: ApiClient) {
         val query = listOfNotNull(project?.let { "projectId="+it.urlEncode() }, runtime?.let { "runtimeId="+it.urlEncode() }).joinToString("&")
         return client.getJson(server, "/task-groups/board?$query", token)
     }
+    fun scheduledModels(server: String, token: String, connector: String, runtime: String) =
+        client.getJson(server, "/connectors/"+connector.urlEncode()+"/runtimes/"+runtime.urlEncode()+"/catalogs/model", token)
+    fun retryScheduledJob(server: String, token: String, job: String, occurrence: String) =
+        client.postJson(server, "/scheduled-jobs/"+job.urlEncode()+"/occurrences/"+occurrence.urlEncode()+"/retry", JSONObject(), token)
+    fun scheduledJobs(server: String, token: String) = client.getJson(server, "/scheduled-jobs", token)
+    fun runtimeHealth(server: String, token: String) = client.getJson(server, "/runtime-health", token)
+    fun createScheduledJob(server: String, token: String, body: JSONObject) = client.postJson(server, "/scheduled-jobs", body, token)
+    fun updateScheduledJob(server: String, token: String, id: String, enabled: Boolean) =
+        client.patchJson(server, "/scheduled-jobs/"+id.urlEncode(), JSONObject().put("enabled", enabled), token)
+    fun deleteScheduledJob(server: String, token: String, id: String) =
+        client.deleteJson(server, "/scheduled-jobs/"+id.urlEncode(), token)
     val taskGroups = TaskGroupsApi(client)
     val checkpoints = CheckpointsApi(client)
     fun autoResume(server:String,token:String,id:String,enabled:Boolean?=null):JSONObject =

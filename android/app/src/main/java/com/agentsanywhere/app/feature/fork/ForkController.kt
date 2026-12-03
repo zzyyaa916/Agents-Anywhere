@@ -26,6 +26,13 @@ class ForkController(private val api: ForkApi, private val auth: AuthSessionRead
     }
     suspend fun retryInline(id: String, feedback: JSONObject) = request { s, t -> api.inlineComments.send(s, t, id, feedback) }
     suspend fun board(project: String?, runtime: String?) = request { s, t -> api.board(s, t, project, runtime) }
+    suspend fun scheduledModels(connector: String, runtime: String) = request { s,t -> api.scheduledModels(s,t,connector,runtime) }
+    suspend fun retryScheduledJob(job: String, occurrence: String) = request { s,t -> api.retryScheduledJob(s,t,job,occurrence) }
+    suspend fun scheduledJobs() = request { s,t -> api.scheduledJobs(s,t) }
+    suspend fun runtimeHealth() = request { s,t -> api.runtimeHealth(s,t) }
+    suspend fun createScheduledJob(body: JSONObject) = request { s,t -> api.createScheduledJob(s,t,body) }
+    suspend fun updateScheduledJob(id: String, enabled: Boolean) = request { s,t -> api.updateScheduledJob(s,t,id,enabled) }
+    suspend fun deleteScheduledJob(id: String) = request { s,t -> api.deleteScheduledJob(s,t,id) }
     val taskGroups = com.agentsanywhere.app.feature.taskgroups.TaskGroupsController(api.taskGroups, auth)
     suspend fun autoResume(id:String,enabled:Boolean?=null)=request { s,t -> api.autoResume(s,t,id,enabled) }
     suspend fun syncResumeQueue(id:String,body:JSONObject)=request { s,t -> api.syncResumeQueue(s,t,id,body) }

@@ -403,7 +403,22 @@ class BackendRpcClient:
 
     async def _heartbeat_loop(self) -> None:
         while True:
-            await self.send_notification("connector.heartbeat", {})
+            alive = []
+
+            async def probe(identifier):
+                entry = self.agent_runtime_supervisor.entry_or_none(identifier)
+                if entry is None or entry.status != "running" or entry.runtime is None:
+                    return
+                try:
+                    await asyncio.wait_for(entry.runtime.probe_health(), timeout=5)
+                    alive.append(identifier)
+                except Exception:  # noqa: BLE001 - a failed probe must not advertise liveness
+                    return
+
+            await asyncio.gather(
+                *(probe(identifier) for identifier in self.agent_runtime_supervisor.runtimes)
+            )
+            await self.send_notification("connector.heartbeat", {"runtimeIds": alive})
             await asyncio.sleep(self.config.heartbeat_seconds)
 
     async def _sync_state_flush_loop(self) -> None:

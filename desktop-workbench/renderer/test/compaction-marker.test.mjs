@@ -48,3 +48,13 @@ for (const type of ['marker', 'system']) {
     assert.doesNotMatch(failed, /Compacting context|Conversation compacted|shimmer/)
   })
 }
+
+test('scheduled system marker links back to the exact task', () => {
+  const markup = renderToStaticMarkup(h(NextIntlClientProvider, {locale:'en',messages,timeZone:'UTC'},
+    h(TimelineEntry, {token:'test',session:{id:'session',runtime:'codex'},
+      item:{id:'scheduled',type:'system',status:'done',role:'system',source:{},
+        content:{kind:'notice',code:'scheduled_job',text:'定时任务 · 开始执行',scheduledJobId:'a'.repeat(32)}},
+      resolvingNoticeId:null,resolvingActionId:null,onRespondInteraction() {}})))
+  assert.match(markup,/定时任务/)
+  assert.ok(markup.includes('href="/?scheduledJob='+'a'.repeat(32)+'"'))
+})

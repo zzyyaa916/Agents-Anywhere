@@ -192,6 +192,19 @@ fun SessionDetailScreen(
     onListForwardRuntimes: suspend (String) -> Result<com.agentsanywhere.app.feature.devices.DeviceRuntimeList> = { Result.failure(IllegalStateException("AI 列表不可用")) },
     onLoadForwardCapabilities: suspend (String, String) -> Result<com.agentsanywhere.app.feature.sessions.NewSessionRuntimeCapabilities> = { _, _ -> Result.failure(IllegalStateException("能力不可用")) },
 ) {
+    var suspectedStuck by remember(sessionId) { mutableStateOf(false) }
+    LaunchedEffect(sessionId,forkController?.scopeKey) {
+        if(sessionId!=null&&forkController!=null)while(true) {
+            forkController.runtimeHealth().onSuccess { result ->
+                val rows=result.getJSONArray("sessions")
+                suspectedStuck=(0 until rows.length()).any { index ->
+                    val row=rows.getJSONObject(index)
+                    row.getString("sessionId")==sessionId&&row.getBoolean("suspectedStuck")
+                }
+            }
+            delay(15000)
+        }
+    }
     val isPreparedSession = preparedSession != null
     var forwarding by remember(sessionId) { mutableStateOf(false) }
     var planningCreation by remember(sessionId, preparedSession?.localSessionId) { mutableStateOf(false) }
@@ -1945,6 +1958,7 @@ fun SessionDetailScreen(
     }
     val hasOpenNotifications = state.notices.notices.any(RuntimeNotice::openNotification)
 
+    androidx.compose.runtime.CompositionLocalProvider(LocalScheduledJobController provides forkController) {
     ScreenScaffold {
         HorizontalPager(
             state = pagerState,
@@ -2180,6 +2194,7 @@ fun SessionDetailScreen(
                             modifier = Modifier.align(Alignment.TopCenter),
                         )
                         SessionDetailHeader(
+                            suspectedStuck = suspectedStuck,
                             title = state.session?.title ?: stringResource(R.string.session_title_fallback),
                             darkMode = darkMode,
                             onReview = if (sessionId != null && !isPreparedSession) ({ reviewRequest++ }) else null,
@@ -2225,6 +2240,8 @@ fun SessionDetailScreen(
                 )
             }
         }
+    }
+
     }
 
     takeoverConfirm?.let { enabled ->

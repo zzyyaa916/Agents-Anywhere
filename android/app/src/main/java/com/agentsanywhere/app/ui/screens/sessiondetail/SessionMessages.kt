@@ -1224,8 +1224,15 @@ private fun TimelineMessageRow(
         )
         TimelineMessageKind.Marker,
         TimelineMessageKind.Error,
-        TimelineMessageKind.Diagnostic,
-        TimelineMessageKind.System -> ToolPlaceholder(message, darkMode, onCopyMessage)
+        TimelineMessageKind.Diagnostic -> ToolPlaceholder(message, darkMode, onCopyMessage)
+        TimelineMessageKind.System -> {
+            val jobId=runCatching {
+                val content=org.json.JSONObject(message.rawContent)
+                content.optString("scheduledJobId").takeIf { content.optString("code")=="scheduled_job"&&it.matches(Regex("[a-f0-9]{32}")) }
+            }.getOrNull()
+            if(jobId!=null)AgentMarkdownText(message.text+" · [查看任务](/?scheduledJob="+jobId+")",darkMode)
+            else ToolPlaceholder(message,darkMode,onCopyMessage)
+        }
         TimelineMessageKind.Text -> when (message.author) {
             MessageAuthor.User -> UserBubble(
                 message,

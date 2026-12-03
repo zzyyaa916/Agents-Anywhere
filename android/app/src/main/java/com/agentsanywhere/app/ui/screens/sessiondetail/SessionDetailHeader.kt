@@ -41,6 +41,7 @@ internal fun SessionDetailHeader(
     onReview: (() -> Unit)? = null,
     onForward: (() -> Unit)? = null,
     forwardEnabled: Boolean = false,
+    suspectedStuck: Boolean = false,
 ) {
     val colors = LocalAAColors.current
     val surface = if (darkMode) colors.raisedSurface else Color(0xF2FFFFFF)
@@ -86,6 +87,7 @@ internal fun SessionDetailHeader(
             )
         }
         if (onReview != null) androidx.compose.material3.TextButton(onClick = onReview) { Text("审核") }
+        if (suspectedStuck) Text("疑似卡住",color=androidx.compose.material3.MaterialTheme.colorScheme.error)
         if (onForward != null) androidx.compose.material3.TextButton(enabled = forwardEnabled, onClick = onForward) { Text(stringResource(R.string.fork_forward)) }
         HeaderImageButton(
             resId = if (darkMode) {

@@ -136,11 +136,16 @@ class ConnectorNotificationService:
                 "unsupported_notification",
                 "runtime catalogs are live Connector RPC reads and are no longer ingested",
             )
+        async def activity(session_id):
+            if isinstance(session_id, str) and hasattr(self._store, "touch_scheduled_session_event"):
+                await self._store.touch_scheduled_session_event(connector_id, session_id)
+
         if await self._realtime.apply(
             connector_id=connector_id,
             method=method,
             params=params,
         ):
+            await activity(params.get("sessionId"))
             return IngestEffect()
         for handler in self._handlers:
             effect = await handler.apply(
@@ -149,6 +154,7 @@ class ConnectorNotificationService:
                 params=params,
             )
             if effect is not None:
+                await activity(effect.session_id or params.get("sessionId"))
                 return effect
         return IngestEffect()
 
@@ -175,6 +181,22 @@ class ConnectorProtocolNotificationHandler:
             return None
         if method == "connector.heartbeat":
             await self._store.record_connector_activity(connector_id)
+            if hasattr(self._store, "record_runtime_heartbeats"):
+                from datetime import UTC, datetime
+                await self._store.record_runtime_heartbeats(connector_id, [""], datetime.now(UTC))
+            identifiers = params.get("runtimeIds")
+            if (
+                isinstance(identifiers, list)
+                and len(identifiers) <= 200
+                and all(isinstance(item, str) for item in identifiers)
+            ):
+                from datetime import UTC, datetime
+                if hasattr(self._store, "record_runtime_heartbeats"):
+                    known = await self._store.list_device_runtimes(connector_id)
+                    allowed = {row["runtimeId"] for row in known}
+                    await self._store.record_runtime_heartbeats(
+                        connector_id, [i for i in identifiers if i in allowed], datetime.now(UTC)
+                    )
         elif method == "connector.preferencesUpdated":
             await self._update_preferences(connector_id, params)
         elif method == "protocol.capabilitiesUpdated":

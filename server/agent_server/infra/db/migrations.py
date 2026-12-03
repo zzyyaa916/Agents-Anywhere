@@ -637,6 +637,24 @@ def _classify_sync(connection) -> UnversionedDatabase:
                 if revision != "v2_62" or not all(t in tables and cols.issubset(_column_names(inspector, t)) for t, cols in required.items()):
                     return UnversionedDatabase("unknown")
                 revision = "v2_63"
+
+            scheduled_columns = {
+                "scheduled_jobs": {
+                    "id", "user_id", "payload", "next_at", "enabled", "deleted",
+                },
+                "scheduled_occurrences": {
+                    "id", "job_id", "scheduled_at", "payload", "state", "lease_until",
+                },
+                "runtime_heartbeats": {"connector_id", "runtime_id", "received_at"},
+                "session_event_activity": {"session_id", "received_at"},
+            }
+            if set(scheduled_columns) & tables:
+                if revision != "v2_63" or not all(
+                    required.issubset(_column_names(inspector, table))
+                    for table, required in scheduled_columns.items()
+                ):
+                    return UnversionedDatabase("unknown")
+                revision = "v2_64"
             return UnversionedDatabase("v2", revision)
         if "approvals" in tables:
             if {"presence_instance_id", "presence_connection_id"}.issubset(
