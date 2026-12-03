@@ -17,6 +17,9 @@ class ForkController(private val api: ForkApi, private val auth: AuthSessionRead
             action(server, token)
         }
     }
+    suspend fun extensionGet(path:String)=request{s,t->api.extensionGet(s,t,path)}
+    suspend fun extensionPost(path:String,body:JSONObject)=request{s,t->api.extensionPost(s,t,path,body)}
+    suspend fun extensionDelete(path:String)=request{s,t->api.extensionDelete(s,t,path)}
     val taskGroups = com.agentsanywhere.app.feature.taskgroups.TaskGroupsController(api.taskGroups, auth)
     suspend fun usage(refresh: Boolean = false) = request { s, t -> UsageCache.parse(api.usage(s, t, refresh)) }
     suspend fun deletionCount(id: String) = request { s, t -> api.deletionCount(s, t, id) }

@@ -197,6 +197,8 @@ fun HomeScreen(
         }
     }
 
+    var extensions by remember { mutableStateOf(false) }
+    if(extensions&&forkController!=null){ExtensionsScreen(forkController,visibleState){extensions=false};return}
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = Color.Transparent,
@@ -209,6 +211,7 @@ fun HomeScreen(
                 .background(LocalAAColors.current.canvas),
         ) {
             HomeContent(
+                onExtensions={extensions=true},
                 onOpenJoint = onOpenJoint,                navigate = navigate,
                 state = visibleState,
                 selectedTab = selectedTab,
@@ -476,6 +479,7 @@ fun HomeScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HomeContent(
+    onExtensions:()->Unit,
     onOpenJoint: () -> Unit,    navigate: (AppDestination) -> Unit,
     state: SessionsState,
     selectedTab: HomeTab,
@@ -519,6 +523,7 @@ private fun HomeContent(
     ) {
         HomeHeader(onProfile = onProfile, onSearch = onSearch)
         androidx.compose.material3.TextButton(onClick = onOpenJoint) { Text(stringResource(R.string.fork_joint_entry)) }
+        androidx.compose.material3.TextButton(onClick=onExtensions){Text("MCP 与扩展")}
         QuickEntries(
             onDevicesClick = { navigate(AppDestination.Devices) },
             onTerminalClick = { navigate(AppDestination.Terminal) },

@@ -3,6 +3,9 @@ package com.agentsanywhere.app.api
 import org.json.JSONObject
 
 class ForkApi(private val client: ApiClient) {
+    fun extensionGet(server:String,token:String,path:String)=client.getJson(server,path,token)
+    fun extensionPost(server:String,token:String,path:String,body:JSONObject)=client.postJson(server,path,body,token)
+    fun extensionDelete(server:String,token:String,path:String)=client.deleteJson(server,path,token)
     val taskGroups = TaskGroupsApi(client)
     fun usage(server: String, token: String, refresh: Boolean): JSONObject =
         if (refresh) client.postJson(server, "/account-usage/refresh", JSONObject(), token, readTimeoutSeconds = 90)

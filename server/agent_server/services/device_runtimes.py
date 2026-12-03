@@ -939,6 +939,10 @@ class DeviceRuntimeService:
             "configRevision": _config_revision(runtime),
             **(await self._fence_params(runtime.connectorId, fence)),
         }
+        if hasattr(self._store, "runtime_mcp_entries") and runtime.capabilities.get("mcpManagement"):
+            params["mcpServers"] = await self._store.runtime_mcp_entries(
+                runtime.connectorId, runtime.runtimeId
+            )
         try:
             if connection is None:
                 result = await self._manager.request(

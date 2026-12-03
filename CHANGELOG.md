@@ -2,6 +2,12 @@
 
 按版本记录用户能感知到的变化，最新版本在最前，每项一句话。接口变化、各端最低配套版本、数据库迁移和安装包记录见各版本的[发布说明](docs/releases/)。
 
+## 未发布
+
+### 运行时与 MCP 扩展
+
+- 用户可注册自定义 CLI、管理支持运行时的 MCP 服务，并手动批准外部 Agent 提交的审核请求。（[feat/platform/extensibility](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/platform/extensibility)）
+
 ## 2.7.4（2026-11-23）
 
 ### DSH

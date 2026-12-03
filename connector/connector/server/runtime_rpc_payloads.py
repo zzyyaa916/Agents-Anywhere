@@ -40,7 +40,7 @@ def runtime_config_payload(config: RuntimeConfig) -> dict[str, Any]:
         "runtime": config.runtime,
         **({"runtimeId": config.runtime_id} if config.runtime_id is not None else {}),
         "revision": config.revision,
-        "values": dict(config.values),
+        "values": {key:value for key,value in config.values.items() if key!="mcpServers"},
         "schema": dict(config.schema) if config.schema is not None else None,
         "uiSchema": dict(config.ui_schema) if config.ui_schema is not None else None,
         "metadata": dict(config.metadata),

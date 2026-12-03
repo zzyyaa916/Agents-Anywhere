@@ -142,6 +142,8 @@ class RuntimeSupervisor:
         try:
             discovered = await provider.discover()
             descriptor = _coerce_descriptor(provider, discovered)
+            if provider.runtime_type in {"codex","claude"} or provider.implementation_type=="custom-cli":
+                descriptor=replace(descriptor,capabilities={**descriptor.capabilities,"mcpManagement":True})
             if descriptor.runtime_type != provider.runtime_type:
                 raise RuntimeInvalidRequestError(
                     f"provider {provider.runtime_type!r} returned descriptor for "
@@ -342,7 +344,12 @@ class RuntimeSupervisor:
         was_running = entry.status == "running" and entry.runtime is not None
         await self._set_entry(instance.runtime_id, status="validating", error=None)
         try:
-            config = await entry.provider.validate_config(requested_values)
+            native_values={k:v for k,v in requested_values.items() if k!="_aaMcpServers"}
+            config = await entry.provider.validate_config(native_values)
+            if "_aaMcpServers" in requested_values:
+                from connector.runtime_protocol.mcp import validate_mcp_entries
+                servers=validate_mcp_entries(requested_values["_aaMcpServers"])
+                config=replace(config,values={**config.values,"mcpServers":servers})
             config = config_with_revision(config, revision)
             validate_provider_config_type(entry.provider, config)
             claims = _provider_resource_claims(entry.provider, config)

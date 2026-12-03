@@ -412,6 +412,8 @@ def create_app(
             },
         )
 
+    from agent_server.api import extensions
+    app.include_router(extensions.router,prefix=API_V2_PREFIX)
     app.include_router(auth.router, prefix=API_V2_PREFIX)
     app.include_router(admin.router, prefix=API_V2_PREFIX)
     app.include_router(announcements.router, prefix=API_V2_PREFIX)
