@@ -18,8 +18,6 @@ class ReviewLoopRepositoryMixin:
     async def create_review_loop(self, state):
         async with self._engine.begin() as conn:
             # One enabled loop per source session; serialize enable calls.
-            from agent_server.infra.db.schema import sessions
-
             await conn.execute(
                 select(sessions.c.id)
                 .where(sessions.c.id == state["authorSessionId"])
@@ -62,11 +60,7 @@ class ReviewLoopRepositoryMixin:
                     lease_until=0,
                 )
             )
-            await conn.execute(
-                update(sessions)
-                .where(sessions.c.id == state["authorSessionId"])
-                .values(review_state=state["state"])
-            )
+            await self._write_review_state(conn, state)
         return state
 
     async def get_review_loop(self, identifier, *, user_id):
@@ -224,37 +218,7 @@ class ReviewLoopRepositoryMixin:
                 )
             if stored.get("supersededBy"):
                 raise ValueError("review loop superseded by a new enable cycle")
-            await conn.execute(
-                update(sessions)
-                .where(sessions.c.id == state["authorSessionId"])
-                .values(review_state=state["state"])
-            )
-            groups = (
-                await conn.execute(
-                    select(task_groups.c.id, task_groups.c.state_json)
-                    .where(
-                        task_groups.c.user_id == state["userId"],
-                        task_groups.c.project_id == state["projectId"],
-                    )
-                    .with_for_update()
-                )
-            ).all()
-            for identifier, payload in groups:
-                group = json.loads(payload)
-                affected = [
-                    candidate
-                    for candidate in group.get("candidates", [])
-                    if candidate.get("sessionId") == state["authorSessionId"]
-                ]
-                if affected:
-                    group["reviewState"] = state["state"]
-                    for candidate in affected:
-                        candidate["reviewState"] = state["state"]
-                    await conn.execute(
-                        update(task_groups)
-                        .where(task_groups.c.id == identifier)
-                        .values(state_json=json.dumps(group))
-                    )
+            await self._write_review_state(conn, state)
             await conn.execute(
                 update(review_loops)
                 .where(
@@ -263,6 +227,39 @@ class ReviewLoopRepositoryMixin:
                 )
                 .values(payload=json.dumps(state), revision=review_loops.c.revision + 1)
             )
+
+    async def _write_review_state(self, conn, state):
+        await conn.execute(
+            update(sessions)
+            .where(sessions.c.id == state["authorSessionId"])
+            .values(review_state=state["state"])
+        )
+        groups = (
+            await conn.execute(
+                select(task_groups.c.id, task_groups.c.state_json)
+                .where(
+                    task_groups.c.user_id == state["userId"],
+                    task_groups.c.project_id == state["projectId"],
+                )
+                .with_for_update()
+            )
+        ).all()
+        for identifier, payload in groups:
+            group = json.loads(payload)
+            affected = [
+                candidate
+                for candidate in group.get("candidates", [])
+                if candidate.get("sessionId") == state["authorSessionId"]
+            ]
+            if affected:
+                group["reviewState"] = state["state"]
+                for candidate in affected:
+                    candidate["reviewState"] = state["state"]
+                await conn.execute(
+                    update(task_groups)
+                    .where(task_groups.c.id == identifier)
+                    .values(state_json=json.dumps(group))
+                )
 
     async def release_review_loop(self, identifier, *, user_id):
         async with self._engine.begin() as conn:

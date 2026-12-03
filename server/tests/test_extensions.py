@@ -1,10 +1,8 @@
 import asyncio
-import sys
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
-from pydantic import BaseModel
 from test_task_groups import api as api  # noqa: PLC0414
 from test_task_groups import setup as task_setup_fixture
 
@@ -132,23 +130,13 @@ def test_request_only_pending_then_explicit_user_approval(setup, monkeypatch):
         calls.append((sid, payload, user_id))
         assert (
             payload.authorization == "button"
-            and payload.reviewer["runtimeId"] == "claude"
+            and payload.reviewer.runtimeId == "claude"
         )
         return {"id": "authorized-loop"}
 
-    class Enable(BaseModel):
-        operationId: str
-        authorization: str
-        reviewer: dict
-        tests: list
-
-    monkeypatch.setitem(
-        sys.modules, "agent_server.core.review_loop", SimpleNamespace(Enable=Enable)
-    )
-    monkeypatch.setitem(
-        sys.modules,
-        "agent_server.api.review_loop",
-        SimpleNamespace(service=lambda _: SimpleNamespace(enable=enable)),
+    monkeypatch.setattr(
+        s.client.app.state, "review_factory", lambda: SimpleNamespace(enable=enable),
+        raising=False,
     )
     response = tool(s, work)
     assert response.status_code == 200, response.text

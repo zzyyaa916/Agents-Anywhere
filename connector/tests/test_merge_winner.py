@@ -4,9 +4,14 @@ from pathlib import Path
 
 import pytest
 import test_worktrees
+from test_project_git import confirm as confirm_project_baseline
+from test_project_git import project as project_fixture
 
 from connector.local import worktrees as wt
 from connector.local.merge_winner import cleanup_winner, winner_cleanup_plan
+
+
+project = project_fixture
 
 
 @pytest.fixture
@@ -109,14 +114,39 @@ def test_concurrent_and_new_operation_retries_do_not_repeat_merge_or_delete(repo
     assert wt.git(repo, "rev-list", "--count", "HEAD").strip() == b"3"
 
 
-def test_conversation_and_legacy_or_detached_groups_cannot_merge(tmp_path, monkeypatch):
+def test_conversation_groups_require_confirmation_and_cannot_merge(tmp_path, monkeypatch):
     monkeypatch.setenv("AGENT_CONNECTOR_DATA_DIR", str(tmp_path / "state"))
     plain = tmp_path / "plain"
     plain.mkdir()
+    with pytest.raises(ValueError, match="请先确认"):
+        group(plain)
+
     params, prepared = group(plain, conversationAcknowledged=True)
     assert prepared["baseBranch"] is None
     with pytest.raises(ValueError, match="普通会话"):
         merge(params)
+
+
+def test_confirmed_git_group_can_merge_selected_winner(project):
+    with pytest.raises(ValueError, match="请先确认"):
+        group(project)
+    baseline = confirm_project_baseline(project)
+
+    params, prepared = group(project)
+    target = wt.current_branch(project)
+    assert prepared["base"] == baseline["commit"]
+    assert prepared["baseBranch"] == target
+
+    winner = Path(prepared["paths"][1])
+    (winner / "confirmed.txt").write_text("selected candidate")
+    result = merge(params, slot=1)
+
+    assert result["status"] == "merged"
+    assert result["targetBranch"] == target
+    assert result["commit"] == wt.git(project, "rev-parse", "HEAD").decode().strip()
+    assert (project / "confirmed.txt").read_text() == "selected candidate"
+    assert winner.is_dir()
+    assert all(not Path(prepared["paths"][slot]).exists() for slot in (0, 2))
 
 
 @pytest.mark.parametrize("legacy", [True, False])

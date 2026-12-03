@@ -1,9 +1,7 @@
 import asyncio
 import json
-import os
 import shutil
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
@@ -24,75 +22,6 @@ task_setup = task_setup_fixture
 @pytest.fixture(autouse=True)
 def polling(monkeypatch):
     monkeypatch.setenv("AGENT_SERVER_REVIEW_POLLING", "0")
-
-
-class Points:
-    def __init__(self, root):
-        self.root, self.points, self.baselines = root, {}, {}
-
-    async def begin_review(self, session_id, loop_id, *, user_id):
-        from connector.local import worktrees as wt
-
-        self.baselines.setdefault(loop_id, wt.snapshot(self.root))
-
-    async def preflight_for_round(
-        self, session_id, operation_id, round, *, loop_id, user_id
-    ):
-        self.baseline({"loopId": loop_id, "reviewRound": round})
-        return {"ready": True}
-
-    def baseline(self, params):
-        from connector.local import worktrees as wt
-
-        loop, round = params["loopId"], params["reviewRound"]
-        common = Path(
-            wt.git(self.root, "rev-parse", "--git-common-dir").decode().strip()
-        )
-        if not common.is_absolute():
-            common = (self.root / common).resolve()
-        return common, self.baselines[loop] if round == 1 else self.points[
-            (loop, round - 1)
-        ]["commit"]
-
-    async def create_for_round(
-        self, session_id, operation_id, round, *, loop_id, user_id, name=None
-    ):
-        from connector.local import worktrees as wt
-
-        key = (loop_id, round)
-        self.points.setdefault(
-            key,
-            {
-                "id": f"cp-{loop_id}-{round}",
-                "source": "review",
-                "reviewRound": round,
-                "loopId": loop_id,
-                "commit": wt.snapshot(self.root),
-                "files": {
-                    str(p.relative_to(self.root)): p.read_bytes()
-                    for p in self.root.rglob("*")
-                    if p.is_file() and ".git" not in p.relative_to(self.root).parts
-                },
-            },
-        )
-        return self.points[key]
-
-    async def list_for_round(self, session_id, round=None, *, loop_id, user_id):
-        return [
-            p
-            for (loop, n), p in self.points.items()
-            if loop == loop_id and (round is None or n == round)
-        ]
-
-    async def get_for_round(self, session_id, round, *, loop_id, user_id):
-        return self.points[(loop_id, round)]
-
-    async def restore_for_round(
-        self, session_id, round, operation_id, *, loop_id, user_id
-    ):
-        for name, data in self.points[(loop_id, round)]["files"].items():
-            (self.root / name).write_bytes(data)
-        return self.points[(loop_id, round)]
 
 
 class AI:
@@ -239,21 +168,14 @@ def setup(task_setup, monkeypatch):
     s.rpc.repo = s.repo
     row = create(s)
     row = asyncio.run(s.svc.start(row["id"], 0, user_id=s.user_id))
+    s.group_id = row["id"]
     s.sid = row["candidates"][0]["sessionId"]
     s.root = Path(row["paths"][0])
     s.ai = AI(s)
-    s.points = Points(s.root)
-    if os.environ.get("AA_REVIEW_REAL_CHECKPOINTS") == "1":
-        from agent_server.services.checkpoints import CheckpointService
+    from agent_server.services.checkpoints import CheckpointService
 
-        monkeypatch.setenv("AGENT_CONNECTOR_DATA_DIR", str(public / "connector-data"))
-        s.points = CheckpointService(s.store, s.rpc, s.ai)
-    if isinstance(s.points, Points):
-        monkeypatch.setitem(
-            sys.modules,
-            "connector.local.checkpoints",
-            SimpleNamespace(review_baseline=s.points.baseline),
-        )
+    monkeypatch.setenv("AGENT_CONNECTOR_DATA_DIR", str(public / "connector-data"))
+    s.points = CheckpointService(s.store, s.rpc, s.ai)
     s.rpc_calls = []
     from connector.local import review_loop
 
@@ -332,6 +254,33 @@ def step(s, row, count=1):
     for _ in range(count):
         asyncio.run(s.loop.step(row["id"], user_id=s.user_id))
     return asyncio.run(s.store.get_review_loop(row["id"], user_id=s.user_id))
+
+
+def test_enable_immediately_puts_session_and_task_group_in_pending_review(setup):
+    s = setup
+    opened = s.client.post(
+        f"/sessions/{s.sid}/review-loop",
+        headers=s.headers,
+        json={
+            "operationId": "review-enable-001",
+            "tests": [{"command": "printf reviewed", "timeoutSeconds": 5}],
+            "authorization": "button",
+            "reviewer": {"runtime": "claude", "runtimeId": "claude"},
+        },
+    )
+    assert opened.status_code == 200, opened.text
+    assert opened.json()["state"] == "pending_review"
+
+    response = s.client.get("/api/v2/task-groups/board", headers=s.headers)
+    assert response.status_code == 200, response.text
+    pending = next(
+        column for column in response.json()["columns"]
+        if column["state"] == "pending_review"
+    )
+    assert {(card["kind"], card["id"]) for card in pending["cards"]} == {
+        ("sessions", s.sid),
+        ("groups", s.group_id),
+    }
 
 
 def test_full_cycle_changes_then_pass_checkpoints_usage_and_never_merge(setup):
@@ -835,10 +784,6 @@ def test_each_round_diff_uses_opening_then_previous_checkpoint_tree(setup):
     )
 
 
-@pytest.mark.skipif(
-    os.environ.get("AA_REVIEW_REAL_CHECKPOINTS") != "1",
-    reason="requires temporary composition with real checkpoints",
-)
 def test_real_checkpoint_capacity_fail_fast_before_any_paid_call(setup, monkeypatch):
     from connector.local import checkpoints
 

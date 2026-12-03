@@ -37,22 +37,12 @@ def connect(s):
         return {"ok": True}
 
     s.rpc.request.side_effect = request
-    if os.environ.get("AA_COST_DSH_COMBO") == "1":
-        from agent_server.services.dsh_balance import DshBalanceService
+    from agent_server.services.dsh_balance import DshBalanceService
 
-        s.svc.balance = DshBalanceService(s.store, s.rpc)
-        s.client.app.state.rpc = s.rpc
-        s.client.app.state.dsh_balance_service = s.svc.balance
-        s.svc.confirm_balance = factory(
-            SimpleNamespace(app=s.client.app)
-        ).confirm_balance
-    else:
-
-        async def get(*args, **kwargs):
-            return s.balance
-
-        s.svc.balance = SimpleNamespace(get=AsyncMock(side_effect=get))
-        s.svc.confirm_balance = AsyncMock(return_value=True)
+    s.svc.balance = DshBalanceService(s.store, s.rpc)
+    s.client.app.state.rpc = s.rpc
+    s.client.app.state.dsh_balance_service = s.svc.balance
+    s.svc.confirm_balance = factory(SimpleNamespace(app=s.client.app)).confirm_balance
 
 
 def sends(s):
@@ -69,12 +59,9 @@ def test_dsh_insufficient_unknown_then_positive_resumes_original_once(setup, que
     prepare(s, "dsh")
     connect(s)
     event = interrupt(s, quota=False, code="ACCOUNT_QUOTA")
-    if os.environ.get("AA_COST_DSH_COMBO") == "1":
-        shown = s.client.get("/api/v2/dsh-balances", headers=s.headers).json()[
-            "balances"
-        ]
-        assert shown[0]["status"] == "insufficient"
-        assert asyncio.run(s.svc.view(s.sid, user_id=s.user))["available"]
+    shown = s.client.get("/api/v2/dsh-balances", headers=s.headers).json()["balances"]
+    assert shown[0]["status"] == "insufficient"
+    assert asyncio.run(s.svc.view(s.sid, user_id=s.user))["available"]
 
     if queue:
         asyncio.run(
