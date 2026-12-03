@@ -6,6 +6,7 @@
 
 ### 升级须知
 
+- 行内评论须先集成审核闭环回送功能并升级数据库，单独安装时显示发送不可用；并行迁移编号需在统一集成时重排。（[c3beaecc](https://github.com/zzyyaa916/Agents-Anywhere/commit/c3beaecc)）
 - 项目 Git 功能需要配套更新 Server、Connector 和客户端，并在工作设备安装 Git；本单功能统一按下一次 MINOR 配套交付。（[04586bd1](https://github.com/zzyyaa916/Agents-Anywhere/commit/04586bd1)）
 
 ### 会话创建与消息交付
@@ -25,11 +26,17 @@
 
 - 支持跨 AI 自动审核、实跑测试与证据校验、三态回应及轮次存档；用户插话同时重置两项预算，多次开启独立归档，逐轮 diff 包含已提交改动；熔断默认请用户拍板，仅 DSH 可换更强一家，PASS 不自动合并；已有审核结构但未标版本的数据库可正确识别，避免启动时重复建列。
 
-## 未发布
-
 ### 审核闭环
 
 - 用户可明确选择审核 AI，审核或修复遇到限额、余额不足时可在当前轮选择接管方或暂停。
+
+### Web 与 Desktop 界面
+
+- 普通会话和任务组候选可以在 diff 的增删行上写评论，单条或攒批发回原 AI 会话；评论保留原行、显示过期和回应状态，可从时间线追溯。（[c3beaecc](https://github.com/zzyyaa916/Agents-Anywhere/commit/c3beaecc)）
+
+### Android
+
+- 会话新增「查看 diff / 行内评论」，与 Web、桌面共用行锚点和回送通道；无可评论差异时明确提示，发送重试不会重复投递。（[c3beaecc](https://github.com/zzyyaa916/Agents-Anywhere/commit/c3beaecc)）
 
 ## 2.7.4（2026-11-23）
 

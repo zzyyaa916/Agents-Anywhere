@@ -3,6 +3,8 @@ import { SessionCheckpoints } from "@/components/session-checkpoints"
 
 import { ReviewLoopControls } from "@/components/review-loop-controls"
 
+import { InlineDiffComments } from "@/components/inline-diff-comments"
+
 import { useAuth } from "@/components/auth/auth-context"
 import { useRuntimeErrorText } from "@/lib/runtime-error-text"
 import { SessionQuotaNotice } from "@/components/session-quota"
@@ -1715,6 +1717,7 @@ export function SessionDetail({
     <div className="@container/plan-layout flex h-full min-h-0 min-w-0 overflow-hidden">
     <div className={cn("relative h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden overscroll-none", planReader.document ? "hidden @min-[48rem]/plan-layout:flex" : "flex")}>
       <SessionQuotaNotice token={token} sessionId={sessionId} onReady={recoverQuota} />
+      <InlineDiffComments key={sessionId} token={token} sessionId={sessionId} />
       {error ? (
         <Alert variant="destructive" className="mx-auto mt-4 w-[calc(100%-2rem)] max-w-3xl">
           <CircleAlert />

@@ -1,5 +1,7 @@
 "use client"
 
+import { InlineDiffComments } from "@/components/inline-diff-comments"
+
 import * as React from "react"
 import type { AttachedFile } from "@/components/attachment-input"
 import { Forward, Maximize2, Minimize2, X } from "lucide-react"
@@ -60,7 +62,7 @@ export function TaskGroupChatPane({ group, slot, title, token, mode, pending, di
           <Button variant="outline" size="sm" disabled={pending || !stopped} onClick={onInspect}>{t("inspect")}</Button>
           <Button variant="outline" size="sm" disabled={pending || !stopped} onClick={onSelect}>{t("select")}</Button>
         </div>
-        {diff && <details><summary className="cursor-pointer text-sm">{t("diff")}</summary><pre className="max-h-48 overflow-auto whitespace-pre-wrap text-xs">{diff.stat}{"\n"}{diff.diff || t("noChanges")}</pre></details>}
+        {diff && <details><summary className="cursor-pointer text-sm">{t("diff")}</summary><pre className="max-h-48 overflow-auto whitespace-pre-wrap text-xs">{diff.stat}{"\n"}{diff.diff || t("noChanges")}</pre>{candidate.sessionId && <InlineDiffComments key={candidate.sessionId} token={token} sessionId={candidate.sessionId} />}</details>}
       </footer>
     </div>
   </article>

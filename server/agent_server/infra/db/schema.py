@@ -902,3 +902,12 @@ review_feedback = Table("review_feedback",metadata,
     Column("session_id",Text,ForeignKey("sessions.id",ondelete="CASCADE"),nullable=False),
     Column("digest",Text,nullable=False),Column("status",Text,nullable=False),
 )
+
+inline_comment_batches = Table(
+    "inline_comment_batches", metadata,
+    Column("id", Text, primary_key=True),
+    Column("session_id", Text, ForeignKey("sessions.id", ondelete="CASCADE"), nullable=False),
+    Column("request_json", Text, nullable=False),
+    Column("payload", Text, nullable=False),
+    Index("idx_inline_batches_session", "session_id"),
+)

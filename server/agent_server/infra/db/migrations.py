@@ -615,6 +615,10 @@ def _classify_sync(connection) -> UnversionedDatabase:
                 ):
                     return UnversionedDatabase("unknown")
                 revision = "v2_60"
+            if "inline_comment_batches" in tables:
+                if revision != "v2_60" or not {"id", "session_id", "request_json", "payload"}.issubset(_column_names(inspector, "inline_comment_batches")):
+                    return UnversionedDatabase("unknown")
+                revision = "v2_61"
             return UnversionedDatabase("v2", revision)
         if "approvals" in tables:
             if {"presence_instance_id", "presence_connection_id"}.issubset(

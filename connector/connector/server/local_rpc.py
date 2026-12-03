@@ -42,6 +42,7 @@ class LocalRpcHandler:
         "review.freeze", "review.apply_repair", "review.release_snapshot",
         "review.cleanup",
         "review.check_source",
+        "inline.diff",
         "worktree.prepare",
         "worktree.adopt",
         "worktree.diff",
@@ -80,6 +81,10 @@ class LocalRpcHandler:
             return await asyncio.to_thread(
                 review_loop.dispatch, method.split(".")[1], params
             )
+        if method == "inline.diff":
+            from connector.local.inline_comments import inspect
+
+            return await asyncio.to_thread(inspect, params)
         if method.startswith("worktree."):
             from connector.local import worktrees
 
