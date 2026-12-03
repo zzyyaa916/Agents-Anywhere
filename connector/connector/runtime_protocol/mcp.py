@@ -46,30 +46,49 @@ def sdk_mcp_servers(rows):
     return result
 
 
-def codex_mcp_arguments(rows):
+def codex_mcp_arguments(rows, environment):
+    import hashlib
     import json
+    import sys
+    from pathlib import Path
 
     result = []
     for row in rows:
         prefix = "mcp_servers." + json.dumps(row["id"]) + "."
-        values = (
-            {"command": row["command"][0], "args": row["command"][1:]}
-            if row.get("command")
-            else {"url": row["url"]}
+        scope = (
+            "AA_MANAGED_MCP_"
+            + hashlib.sha256(row["id"].encode()).hexdigest()[:24].upper()
         )
+        if row.get("command"):
+            variable = scope + "_STDIO"
+            environment[variable] = json.dumps(
+                {"command": row["command"], "env": row.get("env", {})}
+            )
+            values = {
+                "command": sys.executable,
+                "args": [str(Path(__file__).with_name("mcp_stdio.py")), variable],
+                "env_vars": [variable],
+            }
+        else:
+            values = {"url": row["url"]}
         for key, value in values.items():
             result.extend(["-c", prefix + key + "=" + json.dumps(value)])
-        for group, native in (("env", "env"), ("headers", "http_headers")):
-            for key, value in row.get(group, {}).items():
+        if not row.get("command"):
+            for key, value in row.get("headers", {}).items():
+                variable = (
+                    scope
+                    + "_HEADER_"
+                    + hashlib.sha256(key.encode()).hexdigest()[:24].upper()
+                )
+                environment[variable] = value
                 result.extend(
                     [
                         "-c",
                         prefix
-                        + native
-                        + "."
+                        + "env_http_headers."
                         + json.dumps(key)
                         + "="
-                        + json.dumps(value),
+                        + json.dumps(variable),
                     ]
                 )
     return result

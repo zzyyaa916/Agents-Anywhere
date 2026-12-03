@@ -1,3 +1,5 @@
+本轮增量见 [扩展性复审记录](extensibility-rework.md)，包括能力声明与 Codex argv 密钥修复；以下初交数字保留为历史。
+
 # 扩展性施工交验记录
 
 分支：`feat/platform/extensibility`。基线：`6753cfda91646bdd8c1792b492265f5f4fa69589`。

@@ -1476,7 +1476,7 @@ def _sdk_config(sdk: Any, config: RuntimeConfig) -> Any:
     if values.get("mcpServers"):
         from connector.runtime_protocol.mcp import codex_mcp_arguments
 
-        arguments = codex_mcp_arguments(values["mcpServers"])
+        arguments = codex_mcp_arguments(values["mcpServers"], runtime_environment)
         if binary_selection.codex_bin is None:
             # Let the SDK resolve its bundled executable before applying overrides.
             launch_options["config_overrides"] = tuple(arguments[1::2])

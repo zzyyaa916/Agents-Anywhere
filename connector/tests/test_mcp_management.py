@@ -25,10 +25,14 @@ def test_mcp_projection_changes_next_start_and_preserves_secret_values_without_l
     sdk = sdk_mcp_servers(validated)
     assert sdk["docs"]["env"]["API_KEY"] == "very-secret-value"
     assert sdk["remote"]["headers"]["Authorization"] == "Bearer private"
-    args = codex_mcp_arguments(validated)
+    environment = {}
+    args = codex_mcp_arguments(validated, environment)
+    assert "very-secret-value" not in str(args)
+    assert "Bearer private" not in str(args)
+    assert "Bearer private" in environment.values()
     assert any("http_headers" in arg for arg in args)
     assert sdk_mcp_servers([]) == {}
-    assert codex_mcp_arguments([]) == []
+    assert codex_mcp_arguments([], {}) == []
     assert (
         "very-secret-value" not in caplog.text and "Bearer private" not in caplog.text
     )
@@ -144,7 +148,12 @@ def test_codex_managed_mcp_supports_system_and_sdk_bundled_binary(monkeypatch, c
             "id": "docs",
             "command": ["node", "server.js"],
             "env": {"KEY": "mcp-private-value"},
-        }
+        },
+        {
+            "id": "remote",
+            "url": "https://example.invalid/mcp",
+            "headers": {"Authorization": "Bearer http-private-value"},
+        },
     ]
     for binary in (None, "/bin/codex"):
         monkeypatch.setattr(
@@ -160,9 +169,7 @@ def test_codex_managed_mcp_supports_system_and_sdk_bundled_binary(monkeypatch, c
         )
         if binary is None:
             assert config.launch_args_override is None
-            assert any(
-                "mcp-private-value" in value for value in config.config_overrides
-            )
+            assert "mcp-private-value" not in str(config.config_overrides)
         else:
             assert config.launch_args_override[0] == binary
             assert config.launch_args_override[-3:] == (
@@ -170,4 +177,125 @@ def test_codex_managed_mcp_supports_system_and_sdk_bundled_binary(monkeypatch, c
                 "--listen",
                 "stdio://",
             )
+        assert "http-private-value" not in str(config.launch_args_override)
+        assert "http-private-value" not in str(config.config_overrides)
+        assert "Bearer http-private-value" in config.env.values()
+        assert "mcp-private-value" not in str(config.launch_args_override)
+        assert "mcp-private-value" in str(config.env)
     assert "mcp-private-value" not in caplog.text
+
+
+def test_two_stdio_servers_receive_distinct_same_named_secrets_without_argv_exposure(
+    tmp_path,
+):
+    import json
+    import os
+    import subprocess
+    import sys
+    import tomllib
+
+    stub = tmp_path / "mcp.py"
+    stub.write_text(
+        'import os,json,sys\nprint(json.dumps({"key":os.environ["API_KEY"],"input":sys.stdin.read(),"managed":[k for k in os.environ if k.startswith("AA_MANAGED_MCP_")]}))'
+    )
+    rows = [
+        {"id": name, "command": [sys.executable, str(stub)], "env": {"API_KEY": value}}
+        for name, value in [("one", "one-private-key"), ("two", "two-private-key")]
+    ]
+    env = {}
+    args = codex_mcp_arguments(rows, env)
+    assert all(row["env"]["API_KEY"] not in str(args) for row in rows)
+    projected = tomllib.loads("\n".join(args[1::2]))["mcp_servers"]
+    for name, secret in [("one", "one-private-key"), ("two", "two-private-key")]:
+        spec = projected[name]
+        assert all(key in env for key in spec["env_vars"])
+        child = subprocess.run(
+            [spec["command"], *spec["args"]],
+            env={**os.environ, **env},
+            input="stdio remains intact",
+            text=True,
+            capture_output=True,
+            check=True,
+        )
+        value = json.loads(child.stdout)
+        assert value == {"key": secret, "input": "stdio remains intact", "managed": []}
+
+
+def test_http_header_secrets_are_only_in_environment():
+    import tomllib
+
+    environment = {}
+    secret = "Bearer private-header-key"
+    args = codex_mcp_arguments(
+        [
+            {
+                "id": "remote",
+                "url": "https://example.invalid/mcp",
+                "headers": {"Authorization": secret},
+            }
+        ],
+        environment,
+    )
+    assert secret not in str(args)
+    spec = tomllib.loads("\n".join(args[1::2]))["mcp_servers"]["remote"]
+    assert environment[spec["env_http_headers"]["Authorization"]] == secret
+    assert "http_headers" not in spec
+
+
+def test_stdio_launcher_errors_do_not_echo_secret_payload(tmp_path):
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    from connector.runtime_protocol import mcp_stdio
+
+    child = subprocess.run(
+        [sys.executable, str(Path(mcp_stdio.__file__)), "AA_MANAGED_MCP_TEST"],
+        env={**os.environ, "AA_MANAGED_MCP_TEST": "broken-private-payload"},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert child.returncode == 1
+    assert "broken-private-payload" not in child.stdout + child.stderr
+
+
+def test_supervisor_never_assigns_management_by_name_or_implementation():
+    import asyncio
+    from dataclasses import replace
+    from unittest.mock import AsyncMock
+
+    from connector.runtime_protocol import RuntimeSupervisor, RuntimeTypeDescriptor
+    from test_runtime_protocol_supervisor import FakeHost, FakeProvider
+
+    async def check():
+        for name, implementation in [
+            ("codex", "native"),
+            ("claude", "native"),
+            ("custom-demo", "custom-cli"),
+        ]:
+            provider = type(
+                "DeclaredProvider",
+                (FakeProvider,),
+                {"runtime": name, "runtime_type": name, "implementation_type": implementation},
+            )()
+            descriptor = RuntimeTypeDescriptor(
+                runtime_type=name,
+                display_name=name,
+                available=True,
+                capabilities={"mcpManagement": False},
+            )
+            provider.discover = AsyncMock(return_value=descriptor)
+            supervisor = RuntimeSupervisor((provider,), FakeHost())
+            assert not (await supervisor.discover_runtime_type(name)).capabilities[
+                "mcpManagement"
+            ]
+            provider.discover.return_value = replace(
+                descriptor, capabilities={"mcpManagement": True}
+            )
+            assert (await supervisor.discover_runtime_type(name)).capabilities[
+                "mcpManagement"
+            ]
+
+    asyncio.run(check())

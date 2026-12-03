@@ -17,3 +17,5 @@ Web、桌面、Android 首页打开「MCP 与扩展」，添加全局或某一�
 6753cfda 不含闭环控制模块；本分支不会复制实现或绕过授权。未集成 `feat/review/loop-controls` 时批准返回明确的 dependency_unavailable，待批请求保留。适配路径已用桩验证，真实跨分支集成仍需复验。
 
 持久化需数据库迁移 v2_60；与并行分支集成须重编号避免碰撞。iOS 本分支未实现、未验证；真实 Windows 与真机未验证。
+
+增量：MCP 能力由各 provider 自行声明，Server/客户端只读能力字段。Codex 启动时，stdio 的原始命令与环境放入每服务独立环境载荷，使用 env_vars 转交；HTTP 请求头使用 env_http_headers 引用环境值，不把密钥写进 Codex argv。stdio 启动器 exec 原命令前移除其余托管载荷，避免跨服务串密钥；变更仍在下次启动生效。

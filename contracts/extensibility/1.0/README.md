@@ -11,3 +11,5 @@ AA 自有 POST /mcp 为 JSON-RPC MCP tools/list、tools/call，工具 request_re
 MCP 生效能力由 mcpManagement 标识。本分支实现 Codex、Claude 与自定义 JSON CLI 的启动投影；其他运行时的实例作用域配置明确拒绝，全局配置仅投影到已实现能力的运行时，避免静默宣称生效。既有 DSH/Pi 的原生 MCP 配置继续由其运行时管理。
 
 HTTP MCP 使用无会话 JSON 响应的 Streamable HTTP，支持版本2025-11-25；初始化通知以202确认。传输规则参考 https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2025-11-25/basic/transports.mdx 。Codex 启动字段参考 https://developers.openai.com/codex/mcp/ 。
+
+mcpManagement 仅由各 provider 自行声明，Supervisor/Server/客户端不按运行时名称或 implementationType 补赋能力。Codex 的 MCP env/headers 密钥仅经进程环境传递，不序列化到 CLI 参数；stdio 通过每服务独立环境载荷恢复原始 command/env，HTTP 使用 env_http_headers，下一次启动重建映射。

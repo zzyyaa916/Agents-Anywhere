@@ -142,8 +142,6 @@ class RuntimeSupervisor:
         try:
             discovered = await provider.discover()
             descriptor = _coerce_descriptor(provider, discovered)
-            if provider.runtime_type in {"codex","claude"} or provider.implementation_type=="custom-cli":
-                descriptor=replace(descriptor,capabilities={**descriptor.capabilities,"mcpManagement":True})
             if descriptor.runtime_type != provider.runtime_type:
                 raise RuntimeInvalidRequestError(
                     f"provider {provider.runtime_type!r} returned descriptor for "
