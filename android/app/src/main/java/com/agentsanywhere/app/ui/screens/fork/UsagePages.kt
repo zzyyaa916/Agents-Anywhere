@@ -17,7 +17,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
-internal fun costLines(data: JSONObject?): List<String> {
+internal fun costLines(data: JSONObject?, loading: Boolean = false): List<String> {
+    if (loading) return listOf("加载中…")
     if (data == null) return listOf("统计暂不可用")
     val total = data.optJSONObject("totals")
     if (total?.optInt("units") == 0) return listOf("暂无消耗记录")
@@ -56,6 +57,7 @@ internal fun UsagePages(controller: ForkController, first: @Composable () -> Uni
     val scope = rememberCoroutineScope()
     var range by remember { mutableStateOf("7d") }
     var data by remember(controller.scopeKey, range) { mutableStateOf<JSONObject?>(null) }
+    var loading by remember(controller.scopeKey, range) { mutableStateOf(true) }
     var balances by remember(controller.scopeKey) { mutableStateOf<JSONObject?>(null) }
     var exporting by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
@@ -65,7 +67,7 @@ internal fun UsagePages(controller: ForkController, first: @Composable () -> Uni
     }
     LaunchedEffect(controller.scopeKey, range) {
         while(true) {
-            controller.costStats(range).onSuccess { data = it }.onFailure { data = null }
+            controller.costStats(range).onSuccess { data = it; loading = false }.onFailure { data = null; loading = false }
             controller.dshBalances().onSuccess { balances = it }.onFailure { balances = null }
             delay(60000)
         }
@@ -90,7 +92,7 @@ internal fun UsagePages(controller: ForkController, first: @Composable () -> Uni
                 } else {
                     Row { for((key,label) in listOf("today" to "今天", "7d" to "近 7 天", "month" to "本月")) TextButton(onClick = { range = key }) { Text(label) } }
                     Text("按价目表估算，非官方账单")
-                    costLines(data).forEach { Text(it) }
+                    costLines(data, loading).forEach { Text(it) }
                     TextButton(enabled = data != null, onClick = { exporting = "\uFEFF" + costCsv(data!!); export.launch("aa-estimated-costs.csv") }) { Text("导出 CSV") }
                     if(error.isNotEmpty()) Text(error)
                 }

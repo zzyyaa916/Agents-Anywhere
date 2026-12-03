@@ -5,11 +5,10 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
-from test_connector_deletion import api as api_fixture
-from test_connector_deletion import create_device, create_project
-
 from agent_server.core.models import TimelineItemIn
 from agent_server.services.dsh_balance import DshBalanceService
+from test_connector_deletion import api as api_fixture
+from test_connector_deletion import create_device, create_project
 
 api = api_fixture
 
@@ -269,3 +268,159 @@ def test_notification_retry_after_ledger_failure_accounts_once_without_chat_nois
         assert not any(item.id == "native-unit" for item in items)
 
     asyncio.run(go())
+
+
+def test_codex_same_turn_native_totals_reconcile_sql_prices_and_review(
+    api, tmp_path, monkeypatch
+):
+    from functools import partial
+
+    from connector.core.json_kv import JsonKeyValueStore
+    from connector.runtime_protocol import (
+        RuntimeSessionSourceStateCache,
+        RuntimeSessionStateCache,
+    )
+    from connector.runtimes.codex.domain.notices import CodexNoticeRegistry
+    from connector.runtimes.codex.notifications.projector import (
+        CodexNotificationProjector,
+    )
+    from connector.runtimes.codex.runtime import CodexRuntime
+    from connector.runtimes.codex.sdk.events import CodexSdkEvent
+
+    client, headers = api
+    device = create_device(client, headers)
+    project = create_project(client, headers, device, "codex-multi-call")
+    store = client.app.state.store
+
+    async def go():
+        session = await store.create_session(
+            connector_id=device,
+            project_id=project,
+            runtime="codex",
+            runtime_id="codex",
+            external_session_id="native-multi",
+            title="two calls",
+            cwd=None,
+            takeover=True,
+        )
+
+        async def ingest(item):
+            incoming = TimelineItemIn(
+                id=item.id,
+                sessionId=session.id,
+                type=item.type,
+                role=item.role,
+                status=item.status,
+                orderSeq=0,
+                content=item.content,
+                contentHash=item.content_hash,
+                source=item.source,
+                revision=item.revision,
+            )
+            await store.record_token_usage(session.id, incoming)
+
+        host = SimpleNamespace(
+            connector_id=device,
+            timeline_item_upsert=ingest,
+            runtime_kv=JsonKeyValueStore(tmp_path / "cost.json"),
+        )
+        native = SimpleNamespace(
+            client=SimpleNamespace(
+                read_thread=AsyncMock(
+                    return_value=SimpleNamespace(thread={"model": "gpt-6.1-sol"})
+                )
+            )
+        )
+        projector = CodexNotificationProjector(
+            host,
+            RuntimeSessionStateCache("codex", host),
+            RuntimeSessionSourceStateCache("codex", host),
+            {},
+            SimpleNamespace(client_for_turn=lambda *a: "review-message"),
+            CodexNoticeRegistry(),
+            read_usage_model=partial(CodexRuntime._read_usage_model, native),
+        )
+        first = {
+            "inputTokens": 10000,
+            "outputTokens": 500,
+            "cacheWriteInputTokens": 100,
+        }
+        total = {
+            "inputTokens": 22000,
+            "outputTokens": 800,
+            "cacheWriteInputTokens": 300,
+        }
+        last = {"inputTokens": 12000, "outputTokens": 300, "cacheWriteInputTokens": 200}
+        for aggregate, call in [(first, first), (total, last), (total, last)]:
+            event = CodexSdkEvent.from_parts(
+                "thread/tokenUsage/updated",
+                {
+                    "threadId": "native-multi",
+                    "turnId": "same-turn",
+                    "tokenUsage": {"total": aggregate, "last": call},
+                },
+                {},
+            )
+            await projector._project_event(session.id, "native-multi", event)
+        await store.link_usage(
+            loopId="loop-native",
+            round=1,
+            role="author",
+            authorSessionId=session.id,
+            reviewerSessionId=None,
+            clientMessageId="review-message",
+        )
+        return (
+            session.id,
+            await store.get_session_user_id(session.id),
+            [
+                first["inputTokens"] + first["outputTokens"],
+                last["inputTokens"] + last["outputTokens"],
+            ],
+        )
+
+    _sid, owner, calls = asyncio.run(go())
+    assert calls == [10500, 12300]
+    monkeypatch.setenv(
+        "AGENT_SERVER_TOKEN_PRICE_TABLE",
+        json.dumps(
+            {
+                "currency": "USD",
+                "rates": {
+                    "codex/gpt-6.1-sol": {
+                        "inputTokens": 1,
+                        "outputTokens": 1,
+                        "cachedInputTokens": 1,
+                        "cacheWriteTokens": 3,
+                    }
+                },
+            }
+        ),
+    )
+    report = client.get("/api/v2/cost-stats?range=7d", headers=headers).json()
+    assert report["totals"]["tokens"] == 22800
+    assert report["totals"]["units"] == 2
+    assert report["totals"]["cost"] == "0.0234"
+    assert report["totals"]["unpricedTokens"] == 0
+    assert next(r for r in report["byAI"] if r["key"] == "codex")["tokens"] == 22800
+    assert report["totals"]["cacheWriteTokens"] == 300
+    assert {r["key"]: r["tokens"] for r in report["categories"]} == {"review": 22800}
+    assert (
+        asyncio.run(store.cost_stats(owner, "7d", loop_id="loop-native"))["totals"][
+            "tokens"
+        ]
+        == 22800
+    )
+    for group in ["byDay", "byAI", "byProject", "categories"]:
+        assert sum(r["tokens"] for r in report[group]) == 22800
+    print(
+        "codex_sql_evidence="
+        + json.dumps(
+            {
+                "callTokens": calls,
+                "totals": report["totals"],
+                "categories": report["categories"],
+            },
+            sort_keys=True,
+        )
+    )

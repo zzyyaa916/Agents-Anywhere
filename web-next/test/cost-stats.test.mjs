@@ -27,3 +27,23 @@ test('CSV protects project labels from formula injection',()=>{
  const text=costCsv({...data,byProject:[{key:'=1+1',tokens:10,cost:'0.1',unpricedTokens:0}]})
  assert.match(text,/'=1\+1/);assert.match(text,/estimated_cost/)
 })
+
+test('first load and a new range show loading; only rejection shows unavailable',async t=>{
+ let resolveFirst
+ globalThis.costTestData=new Promise(resolve=>{resolveFirst=resolve})
+ const node=await mount(t,h(UsagePages,{},h('p',{},'quotas')))
+ assert.match(node.textContent,/加载中/)
+ assert.doesNotMatch(node.textContent,/统计暂不可用/)
+ await act(async()=>resolveFirst(data))
+ assert.match(node.textContent,/暂无消耗记录/)
+ let rejectNext
+ globalThis.costTestData=new Promise((resolve,reject)=>{rejectNext=reject})
+ const range=node.querySelector('select')
+ await act(async()=>{range.value='today';range.dispatchEvent(new window.Event('change',{bubbles:true}))})
+ assert.match(node.textContent,/加载中/)
+ assert.doesNotMatch(node.textContent,/统计暂不可用/)
+ await act(async()=>rejectNext(new Error('request failed')))
+ assert.match(node.textContent,/统计暂不可用/)
+ assert.doesNotMatch(node.textContent,/加载中/)
+ globalThis.costTestData=data
+})

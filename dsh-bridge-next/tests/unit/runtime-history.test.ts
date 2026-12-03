@@ -428,3 +428,15 @@ test('fork inherited context stays readable but its prior tokens are not charged
  await replayHistory(replay,snapshot)
  assert.deepEqual(replay.snapshot(),items)
 })
+
+test('two DSH model requests carry per-message counts, not session totals', () => {
+ const message = assistant([{type:'text',text:'answer'}])
+ const event = (id:string,input:number) => ({...message,data:{...message.data,message:{...message.data.message,id},usage:{inputTokens:input,outputTokens:0}}})
+ const snapshot = log([...start,event('call-1',10500),{type:'step/start',data:{turn:1,step:2}},event('call-2',12300)])
+ const bills = projectHistory(snapshot,'platform').filter(item=>item.content.kind==='token_usage')
+ assert.equal(bills.length,2)
+ assert.equal(bills.reduce((n,item)=>n+(item.content.usage as {inputTokens:number}).inputTokens,0),22800)
+ const projection=createProjection('native','platform')
+ for(const e of snapshot.events)projection.apply(e)
+ assert.deepEqual(projection.snapshot().filter(item=>item.content.kind==='token_usage'),bills)
+})

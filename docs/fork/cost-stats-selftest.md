@@ -1,10 +1,12 @@
 # 会话成本与 DSH 余额自测（未发布）
 
+返修增量见 [Codex 记账复审记录](cost-stats-rework.md)；以下初交数字保留为历史对照，不能当作返修后的执行输出。
+
 分支 `feat/usage/cost-stats`，直接基于 `6753cfda`；独立提交/推送，不合并、不升版。Codex 施工，交 Claude Code 验收、Muse 裁决。另一交付物在 `feat/runtime/auto-resume` 的 `85bb6fbd` 上追加；集成顺序 cost-stats 先于自动续跑 DSH 部分。
 
 ## 实现与口径
 
-先写 `contracts/cost-stats/1.0/README.md`。三家通过现有 Connector timeline 传递 token_usage 原生计数，Server 分流元数据、不增加聊天消息，以单一 token_usage 记账表按原生计费单元 UPSERT；包含用户/会话/设备/项目/runtime/model/UTC 时间与消息身份。Codex 只用 last turn usage，不累加 thread total；Claude 优先 model_usage、无该字段才用 aggregate usage，二者不重复计；DSH 使用 assistant/message 最终 usage，与冷历史重放共用投影；排除 inheritedEventCount 声明的继承上下文，不将父会话历史费用计入分叉会话。继承对话仍可读，新会话自己的计数正常入账，冷/异步回放有专门回归。DSH projection 兼容编号更新为 4，触发旧检查点重建，这是内部缓存编号，未改任何产品版本。
+先写 `contracts/cost-stats/1.0/README.md`。三家通过现有 Connector timeline 传递 token_usage 原生计数，Server 分流元数据、不增加聊天消息，以单一 token_usage 记账表按原生计费单元 UPSERT；包含用户/会话/设备/项目/runtime/model/UTC 时间与消息身份。返修后 Codex 使用 tokenUsage.total 相邻差值并读取原生 thread/read 型号；Claude model_usage 使用按原生会话及型号的累计差值，旧协议每轮 usage 与累计口径不混加；DSH 使用 assistant/message 最终 usage，与冷历史重放共用投影；排除 inheritedEventCount 声明的继承上下文，不将父会话历史费用计入分叉会话。继承对话仍可读，新会话自己的计数正常入账，冷/异步回放有专门回归。DSH projection 兼容编号更新为 4，触发旧检查点重建，这是内部缓存编号，未改任何产品版本。
 
 inputTokens 含缓存读取及缓存写入子集，另有 outputTokens；总量=input+output，价格计算时拆出缓存，不重复计。缺原生计数时不从文字猜 token；缺模型名可由管理员给 runtime/* 定价。计费单元稳定去重，更新不能倒退 revision；原生 clientMessageId 明确归属，不按当时活跃轮次猜审核归属。账目元数据在 Server 时间线写入前分流，不增加聊天消息；记账失败不确认传输，重放按同一单元补账，不依赖聊天行 changed 标记。
 

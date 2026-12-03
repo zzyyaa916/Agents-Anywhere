@@ -35,7 +35,14 @@ export function costCsv(data: CostReport) {
     .map((r) => r.map(quote).join(","))
     .join("\r\n");
 }
-export function CostSummary({ data }: { data: CostReport | null }) {
+export function CostSummary({
+  data,
+  loading = false,
+}: {
+  data: CostReport | null;
+  loading?: boolean;
+}) {
+  if (loading) return <p role="status">加载中…</p>;
   if (!data?.totals) return <p role="status">统计暂不可用</p>;
   if (!data.totals.units) return <p>暂无消耗记录</p>;
   return (
@@ -90,6 +97,7 @@ export function UsagePages({ children }: { children: React.ReactNode }) {
       }[];
     } | null>(null),
     [page, setPage] = React.useState(0);
+  const [failed, setFailed] = React.useState<string | null>(null);
   const viewport = React.useRef<HTMLDivElement>(null),
     drag = React.useRef<number | null>(null);
   const key = JSON.stringify([token, range]);
@@ -101,10 +109,16 @@ export function UsagePages({ children }: { children: React.ReactNode }) {
       void apiClient
         .get<CostReport>(`/cost-stats?range=${range}`, { token })
         .then((data) => {
-          if (alive) setSaved({ key, data });
+          if (alive) {
+            setSaved({ key, data });
+            setFailed(null);
+          }
         })
         .catch(() => {
-          if (alive) setSaved(null);
+          if (alive) {
+            setSaved(null);
+            setFailed(key);
+          }
         });
       void apiClient
         .get<{ balances: NonNullable<typeof balance>["rows"] }>(
@@ -205,7 +219,7 @@ export function UsagePages({ children }: { children: React.ReactNode }) {
             <option value="month">本月</option>
           </select>
           <p>按价目表估算，非官方账单</p>
-          <CostSummary data={data} />
+          <CostSummary data={data} loading={!data && failed !== key} />
           <button disabled={!data} onClick={download}>
             导出 CSV
           </button>

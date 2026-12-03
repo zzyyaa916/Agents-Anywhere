@@ -1,9 +1,12 @@
 """Only canonical final native counters; never estimate tokens from text."""
 
+import asyncio
 import hashlib
 import json
+from datetime import UTC, datetime
 
 from connector.runtime_protocol import RuntimeTimelineItem
+from connector.runtime_protocol.host import runtime_kv_store
 
 
 async def publish(
@@ -16,6 +19,7 @@ async def publish(
     model="unknown",
     revision=1,
     client_message_id=None,
+    occurred_at=None,
 ):
     if (
         not isinstance(usage, dict)
@@ -44,6 +48,7 @@ async def publish(
         "usage": values,
         "model": model or "unknown",
         "text": "Token 用量",
+        **({"occurredAt": occurred_at} if occurred_at else {}),
     }
     digest = hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest()
     await host.timeline_item_upsert(
@@ -63,6 +68,81 @@ async def publish(
     )
 
 
+FIELDS = ("inputTokens", "outputTokens", "cachedInputTokens", "cacheWriteTokens")
+
+
+def canonical(values):
+    if (
+        not isinstance(values, dict)
+        or not {"inputTokens", "outputTokens"} <= values.keys()
+    ):
+        return None
+    counts = {k: values.get(k, 0) for k in FIELDS}
+    if any(type(v) is not int or v < 0 for v in counts.values()):
+        return None
+    if counts["cachedInputTokens"] + counts["cacheWriteTokens"] > counts["inputTokens"]:
+        return None
+    return counts
+
+
+def codex_counts(value):
+    if not isinstance(value, dict):
+        return None
+    return canonical(
+        {**value, "cacheWriteTokens": value.get("cacheWriteInputTokens", 0)}
+    )
+
+
+async def publish_cumulative(
+    host,
+    session_id,
+    runtime,
+    scope,
+    total,
+    *,
+    model,
+    client_message_id=None,
+    initial=None,
+):
+    """Persist adjacent deltas and an idempotent outbox before advancing delivery."""
+    total = canonical(total)
+    if total is None:
+        return
+    store = runtime_kv_store(host)
+    key = (
+        "cost-cumulative-v1/"
+        + runtime
+        + "/"
+        + hashlib.sha256(scope.encode()).hexdigest()
+    )
+    state = dict(await asyncio.to_thread(store.get, key) or {})
+    pending = state.get("pending")
+    if pending:
+        await publish(host, **pending)
+        state.pop("pending")
+        await asyncio.to_thread(store.set, key, state)
+    previous = state.get("total") or initial or dict.fromkeys(FIELDS, 0)
+    delta = {k: total[k] - previous[k] for k in FIELDS}
+    # Reordered/zeroed error snapshots never rewind the high-water mark.
+    if canonical(delta) is None or not any(delta.values()):
+        return
+    endpoint = hashlib.sha256(json.dumps(total, sort_keys=True).encode()).hexdigest()
+    pending = {
+        "session_id": session_id,
+        "runtime": runtime,
+        "unit": scope + "/" + endpoint,
+        "usage": delta,
+        "model": model,
+        "client_message_id": client_message_id,
+        "occurred_at": datetime.now(UTC).isoformat(),
+    }
+    state.update(total=total, pending=pending)
+    await asyncio.to_thread(store.set, key, state)
+    await publish(host, **pending)
+    state.pop("pending")
+    await asyncio.to_thread(store.set, key, state)
+
+
 async def publish_claude(host, session_id, unit, message, client_message_id=None):
     def field(key):
         return (
@@ -72,7 +152,28 @@ async def publish_claude(host, session_id, unit, message, client_message_id=None
         )
 
     models = field("model_usage") or field("modelUsage")
-    if isinstance(models, dict) and models:
+    row = field("usage")
+    if not models and (
+        not isinstance(row, dict)
+        or not {"input_tokens", "output_tokens"} <= row.keys()
+        or not any(
+            row.get(k, 0)
+            for k in (
+                "input_tokens",
+                "output_tokens",
+                "cache_read_input_tokens",
+                "cache_creation_input_tokens",
+            )
+        )
+    ):
+        return
+    native_id = str(field("session_id") or field("sessionId") or session_id)
+    store = runtime_kv_store(host)
+    mode_key = "cost-claude-source/" + hashlib.sha256(native_id.encode()).hexdigest()
+    mode = (await asyncio.to_thread(store.get, mode_key) or {}).get("mode")
+    if isinstance(models, dict) and models and mode != "per_turn":
+        if mode is None:
+            await asyncio.to_thread(store.set, mode_key, {"mode": "cumulative"})
         for model, row in models.items():
             if not isinstance(row, dict) or not {
                 "inputTokens",
@@ -90,11 +191,11 @@ async def publish_claude(host, session_id, unit, message, client_message_id=None
             ]
             if any(type(v) is not int or v < 0 for v in raw):
                 continue
-            await publish(
+            await publish_cumulative(
                 host,
                 session_id,
                 "claude",
-                unit,
+                native_id + "/" + model,
                 {
                     "inputTokens": raw[0] + raw[2] + raw[3],
                     "outputTokens": raw[1],
@@ -105,7 +206,9 @@ async def publish_claude(host, session_id, unit, message, client_message_id=None
                 client_message_id=client_message_id,
             )
         return
-    row = field("usage")
+    # Never mix a partial result.usage with later cumulative model snapshots.
+    if mode == "cumulative":
+        return
     if isinstance(row, dict) and {"input_tokens", "output_tokens"}.issubset(row):
         raw = [
             row.get(k, 0)
@@ -117,6 +220,10 @@ async def publish_claude(host, session_id, unit, message, client_message_id=None
             )
         ]
         if all(type(v) is int and v >= 0 for v in raw):
+            if not any(raw):
+                return
+            if mode is None:
+                await asyncio.to_thread(store.set, mode_key, {"mode": "per_turn"})
             await publish(
                 host,
                 session_id,

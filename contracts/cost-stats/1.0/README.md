@@ -1,6 +1,6 @@
 # Cost statistics / DSH balance 1.0（未发布）
 
-基于6753cfda。Connector 经现有 timeline 传递 kind=token_usage 的 system 条目：usage={inputTokens,outputTokens,cachedInputTokens,cacheWriteTokens}, model；source.itemType=token_usage，稳定条目 id 标识原生计费单元；条目沿用 done system 传输形状，Server 在时间线写入前分流入账，不增加聊天消息，携可信原生时间与原始 clientMessageId，禁止按当前活跃轮猜归属。Codex 使用 turn 的 last usage（不累加 thread total）；Claude 使用 result 的 modelUsage/usage；DSH 使用 assistant/message 的最终 usage，排除 snapshot.inheritedEventCount 指明的继承上下文，避免分叉/交接重计父会话费用。流式更新与重放 UPSERT 同一单元，不重复计；缺数据不猜测。
+基于6753cfda。Connector 经现有 timeline 传递 kind=token_usage 的 system 条目：usage={inputTokens,outputTokens,cachedInputTokens,cacheWriteTokens}, model；source.itemType=token_usage，稳定条目 id 标识原生计费单元；条目沿用 done system 传输形状，Server 在时间线写入前分流入账，不增加聊天消息，携可信原生时间与原始 clientMessageId，禁止按当前活跃轮猜归属。Codex 使用 thread tokenUsage.total 的相邻差值（按累计端点生成稳定单元；首次快照以 total-last 为基线，避免把接入前的历史归到当前轮），cacheWriteInputTokens 映射为 cacheWriteTokens，型号读取原生 thread/read 当前 model，不采用本地选择器值。Claude result.modelUsage 是含子代理的会话累计值，按原生 session_id 与型号取相邻差值；原生会话首次有效报告选定计数来源：有 modelUsage 时用累计差值，后续缺失时等待下一份累计快照补齐；旧协议仅有 usage 时沿用该轮 result.usage，不在同一原生会话中切换口径或混加。累计检查点与待投递单元持久化，重复/倒退快照不重复入账；DSH 使用每次 assistant/message 的最终 usage（是单次请求值，不是会话累计值），排除 snapshot.inheritedEventCount 指明的继承上下文，避免分叉/交接重计父会话费用。流式更新与重放 UPSERT 同一单元，不重复计；缺数据不猜测。
 
 服务端 token_usage 单一记账表持有用户、设备、会话、项目、runtime、model、UTC 时间、单元 id、原始 token 数；会话删除保留记账。内部 link_usage(loopId,round,role,authorSessionId,reviewerSessionId,clientMessageId) 接受审核 usageLinks 原字段，按会话与该次 clientMessageId/turn 归类；不对客户端开放来源标签。普通与 review 两类互斥，分类总和等于总计。
 
@@ -11,3 +11,5 @@ accountUsage.balance({runtimeId})：Connector→DSH Bridge getAccountBalance，H
 自动续跑使用同一服务内部 get(connectorId,runtimeId,userId,force=True)，必须当次 available、账号一致、无阻塞；300秒轮询、最长24小时，继续复用现有幂等/队列/3次上限/用户取消规则。cost-stats 先集成，auto-resume DSH 接线后集成；独立缺依赖时不可用。
 
 Web/Desktop/Android 在现有用量面板横向两页滑动并显示页码：第一页保留额度并追加DSH余额，第二页统计、时间范围、审核分类、CSV；无数据有空态。iOS本项未验，交验须明示。服务端迁移含未标版本识别；历史仅从有可信token_usage条目的时间线回填，不猜历史token/费用。
+
+Web/Desktop/Android 第二页明确区分首次加载中、请求失败、无记录三态；切换统计范围后不显示上个范围的结果。

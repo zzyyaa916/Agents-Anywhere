@@ -3,7 +3,6 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
-
 from connector.account_usage import AccountUsageRpc
 from connector.runtime_protocol.token_usage import publish, publish_claude
 
@@ -26,8 +25,13 @@ def test_billable_unit_identity_is_stable_and_invalid_usage_skipped(runtime):
     assert host.timeline_item_upsert.await_count == 2
 
 
-def test_claude_per_model_counters_do_not_duplicate_aggregate():
-    host = SimpleNamespace(timeline_item_upsert=AsyncMock())
+def test_claude_per_model_counters_do_not_duplicate_aggregate(tmp_path):
+    from connector.core.json_kv import JsonKeyValueStore
+
+    host = SimpleNamespace(
+        timeline_item_upsert=AsyncMock(),
+        runtime_kv=JsonKeyValueStore(tmp_path / "kv.json"),
+    )
     asyncio.run(
         publish_claude(
             host,
@@ -96,3 +100,249 @@ def test_codex_review_binding_requires_an_unambiguous_native_turn():
     registry.register("native", "user-intervention", "new instruction")
     registry.bind_turn("native", "user-intervention", "turn")
     assert registry.client_for_turn("native", "turn") is None
+
+
+def cost_projector(tmp_path, model="gpt-6.1-sol"):
+    from connector.core.json_kv import JsonKeyValueStore
+    from connector.runtime_protocol import (
+        RuntimeSessionSourceStateCache,
+        RuntimeSessionStateCache,
+    )
+    from connector.runtimes.codex.domain.notices import CodexNoticeRegistry
+    from connector.runtimes.codex.notifications.projector import (
+        CodexNotificationProjector,
+    )
+    from connector.runtimes.codex.runtime import CodexRuntime
+
+    host = SimpleNamespace(
+        connector_id="device",
+        timeline_item_upsert=AsyncMock(),
+        runtime_kv=JsonKeyValueStore(tmp_path / "cost-kv.json"),
+    )
+    client = SimpleNamespace(
+        read_thread=AsyncMock(return_value=SimpleNamespace(thread={"model": model}))
+    )
+
+    async def read_model(thread):
+        return await CodexRuntime._read_usage_model(
+            SimpleNamespace(client=client), thread
+        )
+
+    projector = CodexNotificationProjector(
+        host,
+        RuntimeSessionStateCache("codex", host),
+        RuntimeSessionSourceStateCache("codex", host),
+        {},
+        SimpleNamespace(client_for_turn=lambda *a: "review-original-client"),
+        CodexNoticeRegistry(),
+        read_usage_model=read_model,
+    )
+    return host, client, projector
+
+
+def usage_event(total, last, turn="same-turn"):
+    from connector.runtimes.codex.sdk.events import CodexSdkEvent
+
+    return CodexSdkEvent.from_parts(
+        "thread/tokenUsage/updated",
+        {
+            "threadId": "native",
+            "turnId": turn,
+            "tokenUsage": {"total": total, "last": last},
+        },
+        {},
+    )
+
+
+def test_codex_same_turn_two_model_calls_bill_22800_and_use_observed_model(tmp_path):
+    host, client, projector = cost_projector(tmp_path)
+    first = {
+        "inputTokens": 10500,
+        "outputTokens": 0,
+        "cachedInputTokens": 100,
+        "cacheWriteInputTokens": 200,
+    }
+    total = {
+        "inputTokens": 22800,
+        "outputTokens": 0,
+        "cachedInputTokens": 400,
+        "cacheWriteInputTokens": 700,
+    }
+    last = {
+        "inputTokens": 12300,
+        "outputTokens": 0,
+        "cachedInputTokens": 300,
+        "cacheWriteInputTokens": 500,
+    }
+
+    async def go():
+        await projector._project_event("s", "native", usage_event(first, first))
+        await projector._project_event("s", "native", usage_event(total, last))
+        await projector._project_event("s", "native", usage_event(total, last))
+
+    asyncio.run(go())
+    items = [c.args[0] for c in host.timeline_item_upsert.call_args_list]
+    assert len(items) == 2 and len({i.id for i in items}) == 2
+    assert [i.content["usage"]["inputTokens"] for i in items] == [10500, 12300]
+    assert sum(i.content["usage"]["inputTokens"] for i in items) == 22800
+    assert sum(i.content["usage"]["cacheWriteTokens"] for i in items) == 700
+    assert all(i.content["model"] == "gpt-6.1-sol" for i in items)
+    assert all(i.content["clientMessageId"] == "review-original-client" for i in items)
+    client.read_thread.assert_awaited_with("native", include_turns=False)
+
+
+def test_codex_persisted_cursor_survives_restart_and_excludes_prior_thread_spend(
+    tmp_path,
+):
+    first = {"inputTokens": 10000, "outputTokens": 100}
+    last = {"inputTokens": 100, "outputTokens": 10}
+    host, _, projector = cost_projector(tmp_path)
+    asyncio.run(projector._project_event("s", "native", usage_event(first, last)))
+    assert (
+        host.timeline_item_upsert.call_args.args[0].content["usage"]["inputTokens"]
+        == 100
+    )
+    host2, _, resumed = cost_projector(tmp_path, "different-model")
+
+    async def go():
+        await resumed._project_event("s", "native", usage_event(first, last))
+        await resumed._project_event(
+            "s",
+            "native",
+            usage_event({"inputTokens": 10100, "outputTokens": 110}, last, "turn-two"),
+        )
+        await resumed._project_event("s", "native", usage_event(first, last))
+
+    asyncio.run(go())
+    assert host2.timeline_item_upsert.await_count == 1
+    assert (
+        host2.timeline_item_upsert.call_args.args[0].content["usage"]["inputTokens"]
+        == 100
+    )
+    assert (
+        host2.timeline_item_upsert.call_args.args[0].content["model"]
+        == "different-model"
+    )
+
+
+def test_cumulative_pending_receipt_replays_identical_unit_after_restart(tmp_path):
+    host, _, projector = cost_projector(tmp_path)
+    total = {"inputTokens": 10500, "outputTokens": 0}
+    host.timeline_item_upsert.side_effect = TimeoutError("lost receipt")
+    with pytest.raises(TimeoutError):
+        asyncio.run(projector._project_event("s", "native", usage_event(total, total)))
+    original = host.timeline_item_upsert.call_args.args[0]
+    host2, _, resumed = cost_projector(tmp_path)
+    asyncio.run(resumed._project_event("s", "native", usage_event(total, total)))
+    replay = host2.timeline_item_upsert.call_args.args[0]
+    assert original.id == replay.id and original.content_hash == replay.content_hash
+    assert host2.timeline_item_upsert.await_count == 1
+
+
+def test_claude_model_usage_is_cumulative_across_turns_and_reconnect(tmp_path):
+    from connector.core.json_kv import JsonKeyValueStore
+
+    host = SimpleNamespace(
+        timeline_item_upsert=AsyncMock(),
+        runtime_kv=JsonKeyValueStore(tmp_path / "claude.json"),
+    )
+
+    def result(count):
+        return {
+            "session_id": "native-claude",
+            "usage": {"input_tokens": 999999, "output_tokens": 1},
+            "model_usage": {
+                "sonnet": {
+                    "inputTokens": count,
+                    "outputTokens": 10,
+                    "cacheReadInputTokens": 3,
+                    "cacheCreationInputTokens": 2,
+                }
+            },
+        }
+
+    async def go():
+        await publish_claude(host, "s", "turn1", result(20), "client1")
+        await publish_claude(host, "s", "turn2", result(30), "client2")
+        await publish_claude(host, "s", "turn2", result(30), "client2")
+        await publish_claude(host, "s", "turn1", result(20), "client1")
+
+    asyncio.run(go())
+    items = [c.args[0] for c in host.timeline_item_upsert.call_args_list]
+    assert len(items) == 2
+    assert [i.content["usage"]["inputTokens"] for i in items] == [25, 10]
+    assert sum(i.content["usage"]["outputTokens"] for i in items) == 10
+    assert [i.content["clientMessageId"] for i in items] == ["client1", "client2"]
+    restarted = SimpleNamespace(
+        timeline_item_upsert=AsyncMock(),
+        runtime_kv=JsonKeyValueStore(tmp_path / "claude.json"),
+    )
+    asyncio.run(publish_claude(restarted, "s", "turn2", result(30)))
+    assert restarted.timeline_item_upsert.await_count == 0
+
+
+@pytest.mark.parametrize("first_has_models", [True, False])
+def test_claude_result_formats_never_double_charge_when_fields_appear_or_disappear(
+    tmp_path, first_has_models
+):
+    from connector.core.json_kv import JsonKeyValueStore
+
+    host = SimpleNamespace(
+        timeline_item_upsert=AsyncMock(),
+        runtime_kv=JsonKeyValueStore(tmp_path / "modes.json"),
+    )
+
+    def result(count, include):
+        return {
+            "session_id": "claude-native",
+            "usage": {"input_tokens": 10, "output_tokens": 0},
+            **(
+                {"model_usage": {"sonnet": {"inputTokens": count, "outputTokens": 0}}}
+                if include
+                else {}
+            ),
+        }
+
+    async def go():
+        await publish_claude(
+            host,
+            "s",
+            "zeroed-error",
+            {
+                "session_id": "claude-native",
+                "usage": {"input_tokens": 0, "output_tokens": 0},
+            },
+        )
+        await publish_claude(host, "s", "turn1", result(10, first_has_models))
+        await publish_claude(host, "s", "turn2", result(20, not first_has_models))
+        await publish_claude(host, "s", "turn3", result(30, True))
+
+    asyncio.run(go())
+    assert (
+        sum(
+            c.args[0].content["usage"]["inputTokens"]
+            for c in host.timeline_item_upsert.call_args_list
+        )
+        == 30
+    )
+
+    items = [c.args[0] for c in host.timeline_item_upsert.call_args_list]
+    assert len(items) == (2 if first_has_models else 3)
+    assert all(
+        i.content["model"] == ("sonnet" if first_has_models else "unknown")
+        for i in items
+    )
+
+
+def test_claude_missing_or_zero_usage_never_blocks_maintenance_on_storage():
+    class Host:
+        @property
+        def runtime_kv(self):
+            raise AssertionError("Maintenance without token usage must not read disk")
+
+    for message in (
+        {},
+        {"usage": None},
+        {"usage": {"input_tokens": 0, "output_tokens": 0}},
+    ):
+        asyncio.run(publish_claude(Host(), "s", "maintenance", message))

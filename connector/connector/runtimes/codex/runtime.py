@@ -144,6 +144,7 @@ class CodexRuntime(AgentRuntime):
             active_turn_ids=self._active_turn_ids,
             timeline=self._timeline,
             notices=self._notices,
+            read_usage_model=self._read_usage_model,
         )
         self._notifications.notice_handler.async_submissions = self._async_submissions
         self._lifecycle = CodexRuntimeLifecycle(
@@ -323,6 +324,23 @@ class CodexRuntime(AgentRuntime):
             read_permission_catalog=self._ipc_permission_catalog,
         )
         return self.ipc_turns
+
+    async def _read_usage_model(self, thread_id: str) -> str | None:
+        # thread/read is an observed native model, unlike a pending UI selection.
+        if self.client is None:
+            return None
+        try:
+            result = await asyncio.wait_for(
+                self.client.read_thread(thread_id, include_turns=False), timeout=5
+            )
+            thread = result.thread
+            model = (
+                thread.get("model") if isinstance(thread, Mapping)
+                else getattr(thread, "model", None)
+            )
+            return model if isinstance(model, str) and model else None
+        except Exception:  # noqa: BLE001 -- metadata lookup cannot stop an otherwise valid turn
+            return None
 
     async def _ipc_model_catalog(self) -> RuntimeModelCatalog:
         return await self._catalogs.list_model_catalog(None, 100)
