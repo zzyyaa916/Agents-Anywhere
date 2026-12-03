@@ -26,6 +26,9 @@ class ForkApi(private val client: ApiClient) {
     fun committeeMembers(server:String,token:String,connector:String)=client.getJson(server,"/committees/members/"+connector.urlEncode(),token)
     fun createCommittee(server:String,token:String,body:JSONObject)=client.postJson(server,"/committees",body,token)
     fun committeeMessage(server:String,token:String,id:String,body:JSONObject)=client.postJson(server,"/committees/"+id.urlEncode()+"/messages",body,token)
+    fun extensionGet(server:String,token:String,path:String)=client.getJson(server,path,token)
+    fun extensionPost(server:String,token:String,path:String,body:JSONObject)=client.postJson(server,path,body,token)
+    fun extensionDelete(server:String,token:String,path:String)=client.deleteJson(server,path,token)
     val taskGroups = TaskGroupsApi(client)
     val checkpoints = CheckpointsApi(client)
     fun autoResume(server:String,token:String,id:String,enabled:Boolean?=null):JSONObject =

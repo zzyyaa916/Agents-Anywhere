@@ -37,6 +37,9 @@ class ForkController(private val api: ForkApi, private val auth: AuthSessionRead
     suspend fun committeeMembers(connector:String)=request{s,t->api.committeeMembers(s,t,connector)}
     suspend fun createCommittee(body:JSONObject)=request{s,t->api.createCommittee(s,t,body)}
     suspend fun committeeMessage(id:String,body:JSONObject)=request{s,t->api.committeeMessage(s,t,id,body)}
+    suspend fun extensionGet(path:String)=request{s,t->api.extensionGet(s,t,path)}
+    suspend fun extensionPost(path:String,body:JSONObject)=request{s,t->api.extensionPost(s,t,path,body)}
+    suspend fun extensionDelete(path:String)=request{s,t->api.extensionDelete(s,t,path)}
     val taskGroups = com.agentsanywhere.app.feature.taskgroups.TaskGroupsController(api.taskGroups, auth)
     suspend fun autoResume(id:String,enabled:Boolean?=null)=request { s,t -> api.autoResume(s,t,id,enabled) }
     suspend fun syncResumeQueue(id:String,body:JSONObject)=request { s,t -> api.syncResumeQueue(s,t,id,body) }

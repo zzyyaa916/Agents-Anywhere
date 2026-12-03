@@ -158,6 +158,7 @@ def codex_config_schema() -> dict[str, Any]:
 
 def codex_capabilities() -> dict[str, bool]:
     return {
+        "mcpManagement": True,
         "modelCatalog": True,
         "permissionCatalog": True,
         "sessionDiscovery": True,

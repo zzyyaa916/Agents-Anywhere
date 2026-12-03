@@ -77,6 +77,10 @@ def build_sdk_options(
         "extra_args": {"replay-user-messages": None},
         "max_buffer_size": CLAUDE_SDK_MAX_BUFFER_SIZE,
     }
+    if values.get("mcpServers"):
+        from connector.runtime_protocol.mcp import sdk_mcp_servers
+
+        kwargs["mcp_servers"] = sdk_mcp_servers(values["mcpServers"])
     if session.cwd:
         kwargs["cwd"] = session.cwd
     if session.external_session_id:

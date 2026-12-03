@@ -51,6 +51,7 @@ from agent_server.infra.repositories.session_quota import SessionQuotaRepository
 from agent_server.infra.repositories.task_groups import TaskGroupRepositoryMixin
 
 
+from agent_server.infra.repositories.extensions import ExtensionsRepositoryMixin
 from agent_server.infra.repositories.committee import CommitteeRepositoryMixin
 from agent_server.infra.repositories.scheduled_jobs import ScheduledJobsRepositoryMixin
 from agent_server.infra.repositories.cost_stats import CostStatsRepositoryMixin
@@ -66,6 +67,7 @@ class Store(
     CostStatsRepositoryMixin,
     ScheduledJobsRepositoryMixin,
     CommitteeRepositoryMixin,
+    ExtensionsRepositoryMixin,
     TaskGroupRepositoryMixin,
     SessionQuotaRepositoryMixin,
     AccountUsageRepositoryMixin,

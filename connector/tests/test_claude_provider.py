@@ -32,6 +32,7 @@ async def _test_claude_provider_discovers_sdk_with_initial_runtime_actions() -> 
     assert item.instance_policy == "single"
     assert item.max_instances == 1
     assert item.capabilities["modelCatalog"] is True
+    assert item.capabilities["mcpManagement"] is True
     assert item.capabilities["createAndStartSession"] is True
     assert item.capabilities["startTurn"] is True
     assert item.capabilities["interruptTurn"] is True

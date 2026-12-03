@@ -989,3 +989,13 @@ committees = Table(
     Column("payload", Text,nullable=False),
     Column("lease_until", Float,nullable=False,server_default="0"),
 )
+extension_configs = Table("extension_configs",metadata,
+    Column("id",Text,primary_key=True),
+    Column("user_id",Text,ForeignKey("users.id",ondelete="CASCADE"),nullable=False),
+    Column("connector_id",Text,ForeignKey("connectors.id",ondelete="CASCADE"),nullable=False),
+    Column("runtime_id",Text),Column("payload",Text,nullable=False))
+extension_tokens = Table("extension_tokens",metadata,
+    Column("digest",Text,primary_key=True),Column("user_id",Text,ForeignKey("users.id",ondelete="CASCADE"),nullable=False))
+extension_review_requests = Table("extension_review_requests",metadata,
+    Column("id",Text,primary_key=True),Column("user_id",Text,ForeignKey("users.id",ondelete="CASCADE"),nullable=False),
+    Column("session_id",Text,ForeignKey("sessions.id",ondelete="CASCADE"),nullable=False),Column("payload",Text,nullable=False))

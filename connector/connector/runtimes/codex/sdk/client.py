@@ -1473,6 +1473,20 @@ def _sdk_config(sdk: Any, config: RuntimeConfig) -> Any:
         )
         if command[0] != binary_selection.codex_bin:
             launch_options["launch_args_override"] = tuple(command)
+    if values.get("mcpServers"):
+        from connector.runtime_protocol.mcp import codex_mcp_arguments
+
+        arguments = codex_mcp_arguments(values["mcpServers"], runtime_environment)
+        if binary_selection.codex_bin is None:
+            # Let the SDK resolve its bundled executable before applying overrides.
+            launch_options["config_overrides"] = tuple(arguments[1::2])
+        else:
+            command = codex_launch_command(
+                binary_selection.codex_bin,
+                [*arguments, "app-server", "--listen", "stdio://"],
+                runtime_environment,
+            )
+            launch_options["launch_args_override"] = tuple(command)
     if "experimental_api" in inspect.signature(config_cls).parameters:
         launch_options["experimental_api"] = True
     return config_cls(

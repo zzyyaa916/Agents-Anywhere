@@ -342,10 +342,10 @@ class RuntimeRpcHandler:
                 {"runtimeId": parsed.runtime_id, "valid": True},
             )
         if method == "runtime.start":
-            parsed = self._parse_config_params(params)
+            parsed = self._parse_config_params({key:value for key,value in params.items() if key!="mcpServers"})
             await self.agent_runtime_supervisor.start(
                 parsed.instance,
-                parsed.config,
+                {**parsed.config,"_aaMcpServers":params["mcpServers"]} if "mcpServers" in params else parsed.config,
                 revision=parsed.config_revision,
                 switch=parsed.switch,
             )

@@ -209,6 +209,8 @@ fun HomeScreen(
     }
     var committee by remember { mutableStateOf(false) }
     if(committee&&forkController!=null){CommitteeScreen(forkController,visibleState){committee=false};return}
+    var extensions by remember { mutableStateOf(false) }
+    if(extensions&&forkController!=null){ExtensionsScreen(forkController,visibleState){extensions=false};return}
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = Color.Transparent,
@@ -225,6 +227,7 @@ fun HomeScreen(
                 onBoard = { board = true },
                 onScheduled = { scheduled = true },
                 onCommittee={committee=true},
+                onExtensions={extensions=true},
                 onOpenJoint = onOpenJoint,                navigate = navigate,
                 state = visibleState,
                 selectedTab = selectedTab,
@@ -496,6 +499,7 @@ private fun HomeContent(
     onBoard: () -> Unit,
     onScheduled: () -> Unit,
     onCommittee:()->Unit,
+    onExtensions:()->Unit,
     onOpenJoint: () -> Unit,    navigate: (AppDestination) -> Unit,
     state: SessionsState,
     selectedTab: HomeTab,
@@ -542,6 +546,7 @@ private fun HomeContent(
         androidx.compose.material3.TextButton(onClick = onBoard) { Text("任务看板") }
         androidx.compose.material3.TextButton(onClick = onScheduled) { Text("定时任务与运行时") }
         androidx.compose.material3.TextButton(onClick=onCommittee){Text("临时委员会")}
+        androidx.compose.material3.TextButton(onClick=onExtensions){Text("MCP 与扩展")}
         QuickEntries(
             onDevicesClick = { navigate(AppDestination.Devices) },
             onTerminalClick = { navigate(AppDestination.Terminal) },

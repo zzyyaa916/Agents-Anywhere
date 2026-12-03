@@ -76,6 +76,7 @@ def claude_capabilities() -> dict[str, bool]:
     from connector.core.fork_profile import claude_steering_enabled
 
     return {
+        "mcpManagement": True,
         "modelCatalog": True,
         "permissionCatalog": True,
         "sessionDiscovery": True,
