@@ -1,5 +1,7 @@
 # 成本统计打回修复：增量复审记录
 
+> 本文为历史验收记录；累计值回退处置已由 [累计重置增量复审](cost-cumulative-reset-rework.md) 取代，不再保留旧高水位。原始测试输出不改写。
+
 分支 `feat/usage/cost-stats`，在 `11d1b6f2d6f14d7b0fa765ace16b1e989b95fd66` 上追加。施工 Codex，交 Claude Code 增量复审、Muse 裁决；未关单、未合并、未升版、未发布。修复与本记录同一提交，精确 SHA 见交验回执及分支 HEAD。
 
 ## 逐项处理与证据

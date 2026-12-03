@@ -3,6 +3,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
+
 from connector.account_usage import AccountUsageRpc
 from connector.runtime_protocol.token_usage import publish, publish_claude
 
@@ -278,7 +279,10 @@ def test_claude_model_usage_is_cumulative_across_turns_and_reconnect(tmp_path):
         runtime_kv=JsonKeyValueStore(tmp_path / "claude.json"),
     )
     asyncio.run(publish_claude(restarted, "s", "turn2", result(30)))
-    assert restarted.timeline_item_upsert.await_count == 0
+    assert restarted.timeline_item_upsert.await_count == 1
+    resumed = restarted.timeline_item_upsert.call_args.args[0]
+    assert resumed.content["usage"]["inputTokens"] == 10
+    assert resumed.id not in {item.id for item in items}
 
 
 @pytest.mark.parametrize("first_has_models", [True, False])
@@ -346,3 +350,90 @@ def test_claude_missing_or_zero_usage_never_blocks_maintenance_on_storage():
         {"usage": {"input_tokens": 0, "output_tokens": 0}},
     ):
         asyncio.run(publish_claude(Host(), "s", "maintenance", message))
+
+
+@pytest.mark.parametrize("runtime", ["codex", "claude"])
+def test_cumulative_reset_rebases_and_keeps_increments_across_restart(
+    tmp_path, runtime
+):
+    from connector.core.json_kv import JsonKeyValueStore
+
+    def host():
+        if runtime == "codex":
+            target, _, projector = cost_projector(tmp_path)
+            target.projector = projector
+            return target
+        return SimpleNamespace(
+            timeline_item_upsert=AsyncMock(),
+            runtime_kv=JsonKeyValueStore(tmp_path / "reset.json"),
+        )
+
+    first_host = host()
+
+    async def send(target, count):
+        if runtime == "claude":
+            await publish_claude(
+                target,
+                "s",
+                "turn",
+                {
+                    "session_id": "native",
+                    "model_usage": {
+                        "sonnet": {"inputTokens": count, "outputTokens": 0}
+                    },
+                },
+            )
+        else:
+            snapshot = {"inputTokens": count, "outputTokens": 0}
+            await target.projector._project_event(
+                "s", "native", usage_event(snapshot, snapshot)
+            )
+
+    async def go():
+        for count in (10500, 22800, 22800, -1, 1050, 1050):
+            await send(first_host, count)
+        resumed = host()
+        for count in (3100, 22800, 24000, 24000):
+            await send(resumed, count)
+        return resumed
+
+    resumed = asyncio.run(go())
+    before = [c.args[0] for c in first_host.timeline_item_upsert.call_args_list]
+    after = [c.args[0] for c in resumed.timeline_item_upsert.call_args_list]
+    assert [i.content["usage"]["inputTokens"] for i in before] == [10500, 12300]
+    assert [i.content["usage"]["inputTokens"] for i in after] == [2050, 19700, 1200]
+    assert len({i.id for i in before + after}) == 5
+
+
+@pytest.mark.parametrize(
+    "field", ["inputTokens", "outputTokens", "cachedInputTokens", "cacheWriteTokens"]
+)
+def test_any_counter_rollback_resets_entire_snapshot(tmp_path, field):
+    from connector.core.json_kv import JsonKeyValueStore
+    from connector.runtime_protocol.token_usage import FIELDS, publish_cumulative
+
+    host = SimpleNamespace(
+        timeline_item_upsert=AsyncMock(),
+        runtime_kv=JsonKeyValueStore(tmp_path / "fields.json"),
+    )
+    first = {
+        "inputTokens": 100,
+        "outputTokens": 20,
+        "cachedInputTokens": 10,
+        "cacheWriteTokens": 10,
+    }
+    reset = {**first, "inputTokens": 110, field: first[field] - 1}
+    increment = dict.fromkeys(FIELDS, 1)
+    increment["inputTokens"] = 3
+    growth = {k: v + increment[k] for k, v in reset.items()}
+
+    async def go():
+        for snapshot in (first, reset, {**reset, field: -1}, growth, growth):
+            await publish_cumulative(
+                host, "s", "codex", "native", snapshot, model="sol"
+            )
+
+    asyncio.run(go())
+    items = [c.args[0] for c in host.timeline_item_upsert.call_args_list]
+    assert len(items) == 2
+    assert items[-1].content["usage"] == increment

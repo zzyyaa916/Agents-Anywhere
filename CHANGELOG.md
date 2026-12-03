@@ -6,7 +6,7 @@
 
 ### Web 与 Desktop 界面
 
-- 现有用量面板可横向滑动两页：保留剩余额度并显示 DeepSeek Harness 余额，第二页查看会话 token 消耗、按 AI/项目及审核分类的估算成本，支持时间范围与 CSV 导出；Codex 同轮多次调用完整记账并按实际型号计价，Claude 累计用量按增量记账，第二页首次加载显示加载中；金额标为「按价目表估算」，未配置价格时如实显示未知。（[feat/usage/cost-stats](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/usage/cost-stats)）
+- 现有用量面板可横向滑动两页：保留剩余额度并显示 DeepSeek Harness 余额，第二页查看会话 token 消耗、按 AI/项目及审核分类的估算成本，支持时间范围与 CSV 导出；Codex 同轮多次调用完整记账并按实际型号计价，Claude 累计用量按增量记账，原生累计计数重置后继续记录新增用量，第二页首次加载显示加载中；金额标为「按价目表估算」，未配置价格时如实显示未知。（[feat/usage/cost-stats](https://github.com/zzyyaa916/Agents-Anywhere/tree/feat/usage/cost-stats)）
 
 ### Android
 
