@@ -301,3 +301,55 @@ def test_migration_preserves_members_and_authorized_targets(monkeypatch):
             )
             == updated
         )
+
+
+@pytest.mark.parametrize(
+    ("mode", "text", "answers"),
+    [
+        ("silent", "@a hi", False),
+        ("silent", "@b hi", False),
+        ("silent", "hi", False),
+        ("mention_only", "@a hi", True),
+        ("mention_only", "@b hi", False),
+        ("mention_only", "hi", False),
+        ("active", "@a hi", True),
+        ("active", "@b hi", False),
+        ("active", "hi", True),
+    ],
+)
+def test_speaking_rule_matrix_covers_all_nine_cells(mode, text, answers):
+    """The 9-cell table in the construction order, checked on the shared rule."""
+    from agent_server.core.committee import eligible_members, mentions
+
+    members = [
+        {"runtimeId": "a", "name": "a", "speakMode": mode},
+        {"runtimeId": "b", "name": "b", "speakMode": "active"},
+        {"runtimeId": "c", "name": "c", "speakMode": "active"},
+    ]
+    explicit = mentions(text, members)
+    selected = eligible_members(members, explicit)
+    assert ("a" in selected) is answers
+    # Other active members join only when nobody was addressed.
+    assert ("b" in selected) is (explicit == [] or "b" in explicit)
+    assert ("c" in selected) is (explicit == [])
+
+
+def test_creation_first_message_respects_the_same_matrix():
+    async def run():
+        svc, calls = setup()
+        state = await svc.create(
+            Create(
+                connectorId="device",
+                topic="@b first message",
+                members=[
+                    {"runtimeId": "a", "speakMode": "silent"},
+                    {"runtimeId": "b", "speakMode": "mention_only"},
+                    {"runtimeId": "c", "speakMode": "active"},
+                ],
+            ),
+            "owner",
+        )
+        await svc.step(state["id"])
+        assert [c["runtimeId"] for c in calls] == ["b"]
+
+    asyncio.run(run())
