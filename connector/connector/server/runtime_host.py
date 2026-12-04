@@ -2,8 +2,11 @@ from __future__ import annotations
 
 import asyncio
 import copy
+import hashlib
+import json
 import time
 from collections.abc import Awaitable, Callable, Iterable, Mapping
+from dataclasses import replace
 from typing import Any
 from uuid import uuid4
 
@@ -74,6 +77,7 @@ class ConnectorRuntimeHost(RuntimeHostClient):
         self._defer_payload_projection = defer_payload_projection
         self._runtime_storage = RuntimeStorageManager(sync_state_store) if isinstance(sync_state_store, JsonSyncStateStore) else None
         self._runtime_kv = None
+        self._turn_timings = {}
         self._bound_runtime_id = "claude"
         self._account_usage_kv = None
         self._claude_identity_cache = {}
@@ -256,6 +260,25 @@ class ConnectorRuntimeHost(RuntimeHostClient):
     ) -> None:
         selection_values = dict(selections or {})
         instance_metadata = dict(metadata or {})
+        timing_key = (_runtime_id_from_metadata(instance_metadata) or runtime, session_id)
+        timing = self._turn_timings.get(timing_key)
+        native_turn = instance_metadata.get("turnId") or instance_metadata.get("turn_id")
+        if status == "running" and (timing is None or timing.get("completedAt") is not None
+            or (timing.get("externalSessionId") is not None and timing["externalSessionId"] != external_session_id)
+            or (native_turn is not None and timing.get("turnId") is not None and timing["turnId"] != native_turn)):
+            timing = {"id": "timing_" + uuid4().hex, "startedAt": int(time.time() * 1000),
+                "completedAt": None, "externalSessionId": external_session_id,
+                "turnId": native_turn}
+            if len(self._turn_timings) >= 4096:
+                self._turn_timings.pop(next(iter(self._turn_timings)))
+            self._turn_timings[timing_key] = timing
+            await self._publish_turn_timing(session_id, runtime, timing_key[0], timing)
+        if timing:
+            if timing.get("externalSessionId") is None and external_session_id is not None:
+                timing["externalSessionId"] = external_session_id
+            if timing.get("turnId") is None and native_turn is not None:
+                timing["turnId"] = native_turn
+            instance_metadata.update(turnStartedAt=timing["startedAt"], turnCompletedAt=timing["completedAt"])
         if status == "error" and is_usage_limit(runtime, error):
             instance_metadata["quotaLimited"] = True
             status_reason = "usage_limit"
@@ -295,6 +318,16 @@ class ConnectorRuntimeHost(RuntimeHostClient):
         metadata: Mapping[str, Any] | None = None,
     ) -> None:
         instance_metadata = dict(metadata or {})
+        runtime_id = _runtime_id_from_metadata(instance_metadata) or runtime
+        timing = self._turn_timings.get((runtime_id, session_id))
+        if timing and timing.get("completedAt") is None and (
+            timing.get("turnId") is None or turn_id is None or timing["turnId"] == turn_id
+        ):
+            timing["completedAt"] = int(time.time() * 1000)
+            timing["turnId"] = turn_id or timing.get("turnId")
+            instance_metadata.update(startedAt=timing["startedAt"], completedAt=timing["completedAt"],
+                timestampSource="connector_observed")
+            await self._publish_turn_timing(session_id, runtime, runtime_id, timing)
         payload: dict[str, Any] = {
             "sessionId": session_id,
             "runtime": runtime,
@@ -305,6 +338,17 @@ class ConnectorRuntimeHost(RuntimeHostClient):
             "metadata": instance_metadata,
         }
         await self._notify_server("session.turnEnded", _drop_none(payload))
+
+    async def _publish_turn_timing(self, session_id, runtime, runtime_id, timing):
+        content = {"kind": "turn_timing", "text": "本轮用时", "turnId": timing.get("turnId"),
+            "startedAt": timing["startedAt"], "completedAt": timing["completedAt"],
+            "timestampSource": "connector_observed"}
+        await self.timeline_item_upsert(RuntimeTimelineItem(
+            id=timing["id"], session_id=session_id, type="system", role="system", status="done",
+            order_seq=0, content=content, content_hash=hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest(),
+            revision=2 if timing["completedAt"] is not None else 1,
+            source={"runtime": runtime, "runtimeId": runtime_id, "itemType": "turn_timing"},
+        ))
 
     async def runtime_capabilities_update(
         self,
@@ -394,7 +438,7 @@ class ConnectorRuntimeHost(RuntimeHostClient):
             "runtime": runtime,
             "runtimeId": _runtime_id_from_metadata(instance_metadata),
             "externalSessionId": external_session_id,
-            "items": [_timeline_item_payload(item) for item in server_items],
+            "items": [_timeline_item_payload(self._skill_display_item(item)) for item in server_items],
             "complete": complete,
             "metadata": instance_metadata,
         }
@@ -417,6 +461,7 @@ class ConnectorRuntimeHost(RuntimeHostClient):
     ) -> None:
         if item.type in {"turn.start", "turn.end"}:
             return
+        item = self._skill_display_item(item)
         source = item.source
         runtime_id = source.get("runtimeId")
         await self._notify_server(
@@ -432,6 +477,19 @@ class ConnectorRuntimeHost(RuntimeHostClient):
                 }
             ),
         )
+
+    def _skill_display_item(self, item):
+        text = item.content.get("text")
+        if item.role != "user" or not isinstance(text, str) or not text.startswith("<installed_skill "):
+            return item
+        identity = item.source.get("clientMessageId") or hashlib.sha256(text.encode()).hexdigest()
+        key = "skill-message/" + hashlib.sha256((item.session_id + ":" + identity).encode()).hexdigest()
+        record = self.runtime_kv.get(key)
+        if not record:
+            return item
+        content = {**item.content, "text": record["content"],
+            "metadata": {**(item.content.get("metadata") or {}), "skills": record["skills"]}}
+        return replace(item, content=content, content_hash=hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest())
 
     async def notice_upsert(
         self,

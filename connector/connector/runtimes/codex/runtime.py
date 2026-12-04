@@ -94,8 +94,18 @@ class _CodexIpcWriteRoute:
     status: str | None = None
 
 
+def native_skill_directories(values):
+    import os
+
+    home = values.get("codexHome") or os.environ.get("CODEX_HOME") or str(Path.home() / ".codex")
+    return [Path(home) / "skills"]
+
+
 @dataclass(slots=True)
 class CodexRuntime(AgentRuntime):
+    def skill_directories(self):
+        return native_skill_directories(self.config.values)
+
     config: RuntimeConfig
     host: RuntimeHostClient
     client: CodexRuntimeClient | None = None

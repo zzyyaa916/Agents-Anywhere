@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException
 from starlette.requests import HTTPConnection
 
-from agent_server.core.committee import Create, Message
+from agent_server.core.committee import Create, MemberPatch, Message
 from agent_server.deps import current_user_id
 from agent_server.services.committee import CommitteeService
 
@@ -56,3 +56,10 @@ async def get(identifier: str, user: User, svc: Service):
     if row is None:
         raise HTTPException(404, "Committee not found")
     return row
+
+
+@router.patch("/{identifier}/members/{runtime_id}")
+async def configure_member(
+    identifier: str, runtime_id: str, payload: MemberPatch, user: User, svc: Service
+):
+    return await invoke(svc.configure_member(identifier, runtime_id, payload, user))

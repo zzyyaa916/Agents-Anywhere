@@ -98,6 +98,20 @@ class JsonKeyValueStore:
             del document["values"][key]
             self.write_document(document)
 
+    def set_if_absent(self, key: str, value: Mapping[str, Any]) -> Mapping[str, Any] | None:
+        if self._read_only:
+            raise RuntimeError("Read-only KV store")
+        with self._lock, self._file_lock(exclusive=True):
+            document = self.read_document()
+            if key in document["values"]:
+                previous = document["values"][key]
+                if not isinstance(previous, Mapping):
+                    raise RuntimeError("Invalid existing KV receipt")
+                return dict(previous)
+            document["values"][key] = dict(value)
+            self.write_document(document)
+        return None
+
     def read_document(self) -> dict[str, Any]:
         if not self.path.exists():
             return {"version": JSON_KV_FILE_VERSION, "values": {}}

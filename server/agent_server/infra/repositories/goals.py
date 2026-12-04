@@ -615,6 +615,8 @@ class GoalRepositoryMixin:
         from agent_server.infra.db.schema import runtime_workflows
 
         request = payload.model_dump(mode="json")
+        if not payload.skills:
+            request.pop("skills", None)
         request["runtimeId"] = payload.runtimeId or payload.runtime
         digest = hashlib.sha256(encode(request).encode()).hexdigest()
         request["attachments"] = [

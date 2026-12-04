@@ -28,7 +28,7 @@ from connector.runtime_protocol.model_connection import (
     applied_status,
 )
 from connector.runtimes.codex import provider_config
-from connector.runtimes.codex.runtime import CodexRuntime
+from connector.runtimes.codex.runtime import CodexRuntime, native_skill_directories
 from connector.runtimes.codex.sdk.binary import (
     codex_runtime_environment,
     runtime_binary_metadata,
@@ -56,6 +56,9 @@ CODEX_CONFIG_SCHEMA_REVISION = 8
 
 
 class CodexProvider(RuntimeProvider):
+    def skill_directories(self, values):
+        return native_skill_directories(values)
+
     @property
     def runtime(self) -> str:
         return "codex"

@@ -34,12 +34,16 @@ def build(destination):
         if path.is_file():
             files['web-static/' + str(path.relative_to(web))] = path
     wheel = ROOT / 'connector/dist' / f'anywhere_cli-{version}-py3-none-any.whl'
-    if wheel.is_file():
-        files[wheel.name] = wheel
+    if not wheel.is_file():
+        raise RuntimeError('Build the matching Connector wheel before packaging')
+    files[wheel.name] = wheel
     files['deploy.py'] = ROOT / 'scripts/fork/update-preview.py'
     files['upgrade-legacy-connector.py'] = ROOT / 'scripts/fork/upgrade-legacy-connector.py'
     files['runtime-broker.py'] = ROOT / 'scripts/fork/runtime-broker.py'
     files['claude-usage-probe.py'] = ROOT / 'connector/connector/runtimes/claude/usage_probe.py'
+    files['codex-usage.py'] = ROOT / 'connector/connector/runtimes/codex/usage_protocol.py'
+    files['antumi-LICENSE'] = ROOT / 'connector/licenses/antumi-LICENSE'
+    files['antumi-NOTICE'] = ROOT / 'connector/licenses/antumi-NOTICE'
     files['native-history-cleanup.py'] = ROOT / 'connector/connector/runtimes/claude/history/deletion.py'
     payload = {}
     for name, path in files.items():
@@ -50,6 +54,7 @@ def build(destination):
 FROM ${BASE_IMAGE}
 RUN rm -rf /app/server /app/web-static
 COPY server /app/server
+COPY *.whl /app/connector-dist/
 COPY web-static /app/web-static
 WORKDIR /app/server
 CMD ["/opt/venv/bin/python", "-m", "agent_server.main"]

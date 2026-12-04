@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from agent_server.core.review_states import ReviewState
+from agent_server.core.skills import SkillName
 
 from typing import Annotated, Any, Literal
 from uuid import UUID
@@ -813,6 +814,7 @@ class SessionCreateAndStartRequest(BaseModel):
     title: str | None = None
     cwd: str | None = None
     content: str
+    skills: list[SkillName] = Field(default_factory=list, max_length=20)
     selections: dict[str, str | None] = Field(default_factory=dict)
     planningIntent: PlanningCreationIntent | None = None
     goalIntent: GoalCreationIntent | None = None
@@ -926,6 +928,8 @@ class SessionRuntimeState(BaseModel):
     statusReason: str | None = None
     error: dict[str, Any] | None = None
     metadata: dict[str, Any] = Field(default_factory=dict)
+    contextUsed: int | None = Field(default=None, ge=0)
+    contextLimit: int | None = Field(default=None, gt=0)
     updatedSeq: int
     createdAt: str
     updatedAt: str
@@ -938,6 +942,11 @@ class SessionRuntimeState(BaseModel):
         )
         self.runtimeId = str(identity.runtime_id)
         self.runtimeType = self.runtime
+        context = self.metadata.get("contextUsage")
+        if isinstance(context, dict):
+            used, limit = context.get("used"), context.get("size", context.get("limit"))
+            self.contextUsed = used if type(used) is int and used >= 0 else None
+            self.contextLimit = limit if type(limit) is int and limit > 0 else None
         return self
 
 
@@ -1198,6 +1207,7 @@ class MessageCreateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     content: str
+    skills: list[SkillName] = Field(default_factory=list, max_length=20)
     attachments: list[AttachmentRef] = Field(default_factory=list, max_length=10)
     # Client-generated id (e.g. optimistic temp id). Forwarded to the connector;
     # the connector tags the resulting timeline item so the frontend can
@@ -1252,6 +1262,7 @@ class SessionSteerRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     content: str = Field(min_length=1)
+    skills: list[SkillName] = Field(default_factory=list, max_length=20)
     attachments: list[AttachmentRef] = Field(default_factory=list, max_length=10)
     clientMessageId: str | None = None
 

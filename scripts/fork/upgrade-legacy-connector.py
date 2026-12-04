@@ -13,14 +13,14 @@ import time
 
 SERVICE = 'agents-anywhere-fork.service'
 VENV = Path('/home/aa-fork/.venv')
-VERSION = '2.7.3'
+VERSION = '2.9.0'
 # Every published version an installed Connector may come from. Spelling out
 # the list keeps each release that adds a version from dropping the previous
 # one, which a trailing VERSION could never cover.
 SUPPORTED_SOURCE_VERSIONS = (
     '2.6.0', '2.6.1', '2.6.2', '2.6.3',
     '2.6.4', '2.6.5', '2.6.6', '2.6.7',
-    '2.7.0', '2.7.1', '2.7.2',
+    '2.7.0', '2.7.1', '2.7.2', '2.7.3', '2.8.0',
     VERSION,
 )
 
@@ -133,9 +133,13 @@ def install_native_cleanup(root, manifest, unit, command=run, *, broker=Path('/u
         raise RuntimeError('固定身份代理服务不匹配；未修改代理。')
     probe_helper = helper.with_name('claude-usage-probe.py')
     include_probe = 'claude-usage-probe.py' in manifest['files']
+    codex_helper = helper.with_name('codex-usage.py')
+    include_codex = 'codex-usage.py' in manifest['files']
     targets = [(root / 'native-history-cleanup.py', helper), (root / 'runtime-broker.py', broker)]
     if include_probe:
         targets.append((root / 'claude-usage-probe.py', probe_helper))
+    if include_codex:
+        targets.append((root / 'codex-usage.py', codex_helper))
     if all(target.is_file() and not target.is_symlink() and target.stat().st_uid == 0
            and not target.stat().st_mode & 0o022 and source.read_bytes() == target.read_bytes()
            for source, target in targets):
@@ -147,6 +151,7 @@ def install_native_cleanup(root, manifest, unit, command=run, *, broker=Path('/u
     saved.chmod(0o600)
     old_helper = helper.read_bytes() if helper.exists() else None
     old_probe = probe_helper.read_bytes() if include_probe and probe_helper.exists() else None
+    old_codex = codex_helper.read_bytes() if include_codex and codex_helper.exists() else None
     try:
         for source, target in targets:
             temporary = target.with_suffix('.update.tmp')
@@ -171,6 +176,11 @@ def install_native_cleanup(root, manifest, unit, command=run, *, broker=Path('/u
                 probe_helper.unlink(missing_ok=True)
             else:
                 probe_helper.write_bytes(old_probe)
+        if include_codex:
+            if old_codex is None:
+                codex_helper.unlink(missing_ok=True)
+            else:
+                codex_helper.write_bytes(old_codex)
         if broker_changed:
             command(['systemctl', 'restart', 'aa-fork-runtime.service'])
         raise

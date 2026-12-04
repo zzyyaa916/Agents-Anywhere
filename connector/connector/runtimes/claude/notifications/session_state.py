@@ -48,5 +48,5 @@ class ClaudeSessionStateHandler:
             status=status,
             selections=selections,
             error=error,
-            metadata=metadata,
+            metadata={**dict(metadata or {}), **({"contextUsage": session.context_usage} if session.context_usage is not None else {})},
         )

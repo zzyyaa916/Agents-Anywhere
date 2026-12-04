@@ -21,8 +21,8 @@ from sqlalchemy.pool import NullPool
 from agent_server.infra.db.engine import resolve_db_url
 
 BASELINE_V2_REVISION = "v2_0"
-CURRENT_SCHEMA_REVISION = "v2_66"
-CURRENT_SCHEMA_VERSION = "2.66"
+CURRENT_SCHEMA_REVISION = "v2_68"
+CURRENT_SCHEMA_VERSION = "2.68"
 POSTGRES_MIGRATION_LOCK_ID = 0x414147454E545332
 DEFAULT_MIGRATION_LOCK_TIMEOUT_SECONDS = 120.0
 
@@ -673,6 +673,24 @@ def _classify_sync(connection) -> UnversionedDatabase:
                 ):
                     return UnversionedDatabase("unknown")
                 revision = "v2_66"
+            ui_columns = {
+                "ui_user_settings": {"user_id", "payload"},
+                "skill_preferences": {"user_id", "connector_id", "runtime_id", "name", "is_default", "use_count"},
+                "skill_usage_receipts": {"session_id", "message_id", "name"},
+                "committee_skill_receipts": {"committee_id", "runtime_id", "operation_id", "name"},
+                "session_skill_settings": {"session_id", "disabled_json"},
+                "codex_reset_receipts": {"user_id", "idempotency_key", "account_key", "credit_id", "outcome", "created_at"},
+                "user_notifications": {"id", "user_id", "payload", "created_at"},
+                "connector_enrollments": {"id", "token_hash", "user_id", "expires_at", "connector_id"},
+                "session_forwards": {"user_id", "operation_id", "fingerprint", "result_json"},
+            }
+            if set(ui_columns) & tables:
+                if revision != "v2_66" or not all(
+                    table in tables and required.issubset(_column_names(inspector, table))
+                    for table, required in ui_columns.items()
+                ):
+                    return UnversionedDatabase("unknown")
+                revision = "v2_68"
             return UnversionedDatabase("v2", revision)
         if "approvals" in tables:
             if {"presence_instance_id", "presence_connection_id"}.issubset(

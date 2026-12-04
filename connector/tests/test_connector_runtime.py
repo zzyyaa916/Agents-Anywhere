@@ -2656,6 +2656,9 @@ async def _exercise_dedicated_turn_end_notification() -> None:
         complete=True,
     )
 
+    timings = [p["item"]["content"] for m, p in notifications if m == "timeline.itemUpsert"]
+    assert len(timings) == 2 and timings[-1]["completedAt"] >= timings[0]["startedAt"]
+    notifications = [(m, p) for m, p in notifications if m != "timeline.itemUpsert"]
     assert [method for method, _params in notifications] == [
         "session.state.updated",
         "session.turnEnded",

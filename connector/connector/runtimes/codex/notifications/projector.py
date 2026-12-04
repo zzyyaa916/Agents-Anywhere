@@ -116,6 +116,13 @@ class CodexNotificationProjector:
             )
 
             native = event.params.get("tokenUsage") or {}
+            current = self.session_states.get(session_id)
+            used = (native.get("last") or {}).get("totalTokens")
+            limit = native.get("modelContextWindow")
+            if current is not None and type(used) is int and used >= 0:
+                await self.session_states.update(session_id, thread_id, current.status, metadata={
+                    "contextUsage": {"used": used, "size": limit if type(limit) is int and limit > 0 else None},
+                })
             total = codex_counts(native.get("total"))
             last = codex_counts(native.get("last"))
             unit = event.turn_id or self.active_turn_ids.get(session_id)

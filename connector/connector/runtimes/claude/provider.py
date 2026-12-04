@@ -25,7 +25,7 @@ from connector.runtime_protocol.model_connection import (
     applied_status,
 )
 from connector.runtimes.claude import discovery, provider_config
-from connector.runtimes.claude.runtime import ClaudeRuntime
+from connector.runtimes.claude.runtime import ClaudeRuntime, native_skill_directories
 from connector.runtimes.custom_models import normalize_custom_models
 from connector.runtimes.model_gateway import model_gateway_from_config
 from connector.runtimes.runtime_model import runtime_model_from_config
@@ -44,6 +44,9 @@ CLAUDE_CONFIG_SCHEMA_REVISION = 5
 
 
 class ClaudeProvider(RuntimeProvider):
+    def skill_directories(self, values):
+        return native_skill_directories(values)
+
     @property
     def runtime(self) -> str:
         return "claude"

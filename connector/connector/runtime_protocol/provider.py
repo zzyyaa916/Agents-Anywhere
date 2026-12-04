@@ -40,6 +40,9 @@ class RuntimeProvider(ABC):
 
         return self.runtime_type
 
+    def skill_directories(self, values):
+        return []
+
     @property
     @abstractmethod
     def runtime_type(self) -> str:

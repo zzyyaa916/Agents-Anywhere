@@ -1,0 +1,7 @@
+Antumi — https://github.com/flyhero/antumi
+Copyright Antumi contributors (flyhero/antumi). Licensed under Apache-2.0.
+Source revision: 6f19793a6f04229c949508dff558dadc7e4a1f88
+Adapted files: packages/core/src/agents/codex/codex-usage.ts, codex-auth.ts;
+usage-parsing.test.ts and codex-usage.test.ts.
+Modifications: Python port, isolated profiles, sanitized errors, persistent receipts.
+Original license is included in antumi-LICENSE.

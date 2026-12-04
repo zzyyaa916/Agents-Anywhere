@@ -29,7 +29,7 @@
       "model": "PlanningRequest",
       "path": "schemas/planning-request.schema.json",
       "pydanticMode": "validation",
-      "sha256": "21bb9c53132d738ef6ecc80832b70463715f5424c4250d6aef9fb8b20e062a1a",
+      "sha256": "358f30a4f4b715c8239b91efb7d7bcc12230e9cf4709584ca42fcd835f97cbf1",
       "slug": "planning-request"
     },
     {

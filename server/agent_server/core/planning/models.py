@@ -5,6 +5,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from agent_server.core.skills import SkillName
+
 PlanningCommand = Literal[
     "enter_plan",
     "exit_plan",
@@ -24,6 +26,7 @@ class PlanningCreationIntent(BaseModel):
 class PlanningRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     command: PlanningCommand
+    skills: list[SkillName] = Field(default_factory=list, max_length=20)
     operationId: str = Field(min_length=1, max_length=160)
     content: str | None = Field(default=None, max_length=2_097_152)
     feedback: str | None = Field(default=None, max_length=65_536)

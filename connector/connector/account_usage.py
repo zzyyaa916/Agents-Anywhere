@@ -355,6 +355,8 @@ class LocalAccountUsage:
 class AccountUsageRpc:
     def __init__(self, supervisor, host):
         self.supervisor, self.host, self.collector = supervisor, host, None
+        self.codex_usage = None
+        self.codex_broker_read_cache = None
 
     async def _manual_probe(self):
         from connector.runtimes.claude.usage_probe import (
@@ -448,6 +450,37 @@ class AccountUsageRpc:
         executable = values.get(
             "codexExecutablePath" if runtime == "codex" else "executablePath"
         )
+        if method in {"codexUsage.read", "codexUsage.consume"}:
+            from connector.runtimes.codex.usage import CodexUsage, broker_request
+
+            unavailable = {"status": "unavailable", "outcome": "unavailable"}
+            if runtime != "codex":
+                return unavailable
+            info = await self.collector.identify(runtime, executable)
+            if not info.get("account_key") or info["account_key"] != params.get("accountKey"):
+                return unavailable
+            if broker_executable("codex"):
+                cached = self.codex_broker_read_cache
+                if method == "codexUsage.read" and cached and cached["accountKey"] == info["account_key"] and 0 <= time.time() - cached["at"] < 60:
+                    return cached["reading"]
+                if method == "codexUsage.consume":
+                    self.codex_broker_read_cache = None
+                result = await broker_request(method, params)
+                if method == "codexUsage.read":
+                    self.codex_broker_read_cache = {"accountKey": info["account_key"], "at": time.time(), "reading": result}
+                elif result.get("outcome") in {"reset", "already_used", "no_credit"}:
+                    self.collector.kv.delete("account-usage/codex/" + info["account_key"])
+                return result
+            if self.codex_usage is None:
+                self.codex_usage = CodexUsage(getattr(self.host, "account_usage_kv", self.host.runtime_kv))
+            if method == "codexUsage.read":
+                return await self.codex_usage.read()
+            result = await self.codex_usage.consume(
+                info["account_key"], params.get("creditId"), params.get("idempotencyKey")
+            )
+            if result["outcome"] in {"reset", "already_used", "no_credit"}:
+                self.collector.kv.delete("account-usage/codex/" + info["account_key"])
+            return result
         if method == "accountUsage.probe":
             if runtime != "claude_code":
                 return {"runtime": runtime, "errorCode": "unsupported_auth"}

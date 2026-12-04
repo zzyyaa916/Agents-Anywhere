@@ -130,6 +130,22 @@ def _attr(value: Any, name: str) -> Any:
     return getattr(value, name, None)
 
 
+def context_usage_from_message(message, current=None, *, role=None):
+    raw = _attr(message, "usage")
+    if role == "assistant" and isinstance(raw, dict):
+        counts = [raw.get(k, 0) for k in (
+            "input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")]
+        if "input_tokens" in raw and all(type(n) is int and n >= 0 for n in counts):
+            current = {"used": sum(counts), "size": None, "model": _attr(message, "model")}
+    models = _attr(message, "model_usage") or _attr(message, "modelUsage")
+    if current and isinstance(models, dict):
+        detail = models.get(current.get("model"), {})
+        limit = detail.get("contextWindow") if isinstance(detail, dict) else None
+        if type(limit) is int and limit > 0:
+            current = {**current, "size": limit}
+    return current
+
+
 def native_usage_from_message(message: Any) -> list[tuple[str, float | None, int | None]]:
     """Read each native window once; unified windows take precedence over the outer fallback."""
     if message.__class__.__name__ != "RateLimitEvent" and _attr(message, "type") != "rate_limit_event":

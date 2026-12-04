@@ -12,6 +12,7 @@ from agent_server.infra.repositories.channel_reconciliation import (
 )
 from agent_server.infra.repositories.connectors import ConnectorRepositoryMixin
 from agent_server.infra.repositories.device_runtimes import DeviceRuntimeRepositoryMixin
+from agent_server.infra.repositories.enrollment import EnrollmentRepositoryMixin
 from agent_server.infra.repositories.instance_settings_facade import (
     InstanceSettingsRepositoryMixin,
 )
@@ -24,6 +25,7 @@ from agent_server.infra.repositories.sessions import SessionRepositoryMixin
 from agent_server.infra.repositories.shares import SessionShareRepositoryMixin
 from agent_server.infra.repositories.store_support import *
 from agent_server.infra.repositories.timeline import TimelineRepositoryMixin
+from agent_server.infra.repositories.ui_settings import UiSettingsRepositoryMixin
 from agent_server.infra.repositories.usage import UsageRepositoryMixin
 from agent_server.infra.repositories.users import UserRepositoryMixin
 
@@ -31,36 +33,32 @@ _MAX_TRACKED_LOCKS = 4096
 _TRACKED_LOCK_IDLE_SECONDS = 900.0
 
 
+from agent_server.infra.repositories.account_usage import AccountUsageRepositoryMixin
+from agent_server.infra.repositories.auto_resume import AutoResumeRepositoryMixin
+from agent_server.infra.repositories.committee import CommitteeRepositoryMixin
+from agent_server.infra.repositories.cost_stats import CostStatsRepositoryMixin
+from agent_server.infra.repositories.extensions import ExtensionsRepositoryMixin
 from agent_server.infra.repositories.goals import GoalRepositoryMixin
+from agent_server.infra.repositories.history_deletion import (
+    HistoryDeletionRepositoryMixin,
+)
+from agent_server.infra.repositories.inline_comments import InlineCommentRepositoryMixin
 from agent_server.infra.repositories.model_channels import ModelChannelRepositoryMixin
 from agent_server.infra.repositories.model_config import ModelConfigRepositoryMixin
 from agent_server.infra.repositories.planning import PlanningRepositoryMixin
+from agent_server.infra.repositories.review_loop import ReviewLoopRepositoryMixin
 from agent_server.infra.repositories.runtime_workflows import (
     RuntimeWorkflowRepositoryMixin,
 )
+from agent_server.infra.repositories.scheduled_jobs import ScheduledJobsRepositoryMixin
+from agent_server.infra.repositories.session_quota import SessionQuotaRepositoryMixin
+from agent_server.infra.repositories.task_groups import TaskGroupRepositoryMixin
 from agent_server.infra.repositories.tokens_links import TokensLinkRepositoryMixin
 
 
-from agent_server.infra.repositories.history_deletion import HistoryDeletionRepositoryMixin
-
-
-from agent_server.infra.repositories.account_usage import AccountUsageRepositoryMixin
-
-
-from agent_server.infra.repositories.session_quota import SessionQuotaRepositoryMixin
-from agent_server.infra.repositories.task_groups import TaskGroupRepositoryMixin
-
-
-from agent_server.infra.repositories.extensions import ExtensionsRepositoryMixin
-from agent_server.infra.repositories.committee import CommitteeRepositoryMixin
-from agent_server.infra.repositories.scheduled_jobs import ScheduledJobsRepositoryMixin
-from agent_server.infra.repositories.cost_stats import CostStatsRepositoryMixin
-from agent_server.infra.repositories.auto_resume import AutoResumeRepositoryMixin
-from agent_server.infra.repositories.inline_comments import InlineCommentRepositoryMixin
-from agent_server.infra.repositories.review_loop import ReviewLoopRepositoryMixin
-
-
 class Store(
+    EnrollmentRepositoryMixin,
+    UiSettingsRepositoryMixin,
     ReviewLoopRepositoryMixin,
     InlineCommentRepositoryMixin,
     AutoResumeRepositoryMixin,

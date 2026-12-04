@@ -277,7 +277,7 @@ def create_app(
                                 finally:
                                     await app.state.store.close()
 
-    app = FastAPI(title="Agent Server", version="2.8.0", lifespan=lifespan)
+    app = FastAPI(title="Agent Server", version="2.9.0", lifespan=lifespan)
     app.add_exception_handler(
         ConnectorServiceError,
         error_handlers.connector_service_error_handler,
@@ -380,6 +380,14 @@ def create_app(
     )
     from agent_server.services.account_usage import AccountUsageService
     app.state.account_usage_service = AccountUsageService(app.state.store, app.state.rpc)
+    from agent_server.services.codex_credits import CodexCreditsService
+
+    async def reset_credit_notification(user_id):
+        await app.state.timeline_broker.publish_dashboard(user_id, {"type": "notification.created", "kind": "codex.reset_credit_consumed"})
+
+    app.state.codex_credits = CodexCreditsService(app.state.store, app.state.rpc,
+        notify=reset_credit_notification, refresh=app.state.account_usage_service.refresh)
+    app.state.account_usage_service.reset_credits = app.state.codex_credits
     from agent_server.services.dsh_balance import DshBalanceService
     app.state.dsh_balance_service = DshBalanceService(app.state.store, app.state.rpc)
     app.state.usage_recorder = UsageRecorder(
@@ -468,6 +476,15 @@ def create_app(
     app.include_router(committee.router, prefix=API_V2_PREFIX)
     from agent_server.api import extensions
     app.include_router(extensions.router,prefix=API_V2_PREFIX)
+    from agent_server.api import ui_settings
+    app.include_router(ui_settings.router, prefix=API_V2_PREFIX)
+    from agent_server.api import skills
+    app.include_router(skills.router, prefix=API_V2_PREFIX)
+    from agent_server.api import enrollment
+    app.include_router(enrollment.router, prefix=API_V2_PREFIX)
+    app.include_router(enrollment.public_router)
+    from agent_server.api import forwarding
+    app.include_router(forwarding.router, prefix=API_V2_PREFIX)
     app.include_router(auth.router, prefix=API_V2_PREFIX)
     app.include_router(admin.router, prefix=API_V2_PREFIX)
     app.include_router(announcements.router, prefix=API_V2_PREFIX)

@@ -103,6 +103,8 @@ class PlanningService:
         self, session: SessionView, payload: PlanningRequest, *, user_id: str
     ) -> PlanningResponse:
         request = payload.model_dump(mode="json", exclude_none=True)
+        if not payload.skills:
+            request.pop("skills", None)
         request["attachments"] = []
         for ref in payload.attachments:
             metadata = await self.repository.read_uploaded_file(

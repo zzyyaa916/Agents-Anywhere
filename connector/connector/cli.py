@@ -44,6 +44,10 @@ def main(argv: list[str] | None = None) -> None:
     try:
         if args.command in {"pair", "login"}:
             asyncio.run(_pair(args))
+        elif args.command == "enroll":
+            from connector.server.enrollment import enroll
+
+            asyncio.run(enroll(args))
         elif args.command == "configure":
             _configure(args)
         elif args.command == "start":
@@ -98,6 +102,11 @@ def _build_parser() -> argparse.ArgumentParser:
 
     native_login = subparsers.add_parser("fork-login", help="log in to an isolated Fork native account locally")
     native_login.add_argument("runtime", choices=("codex", "claude"))
+    enroll = subparsers.add_parser("enroll", help="register using a one-time enrollment token")
+    _add_config_args(enroll)
+    enroll.add_argument("--server", required=True)
+    enroll.add_argument("--token", required=True)
+    enroll.add_argument("--no-start", action="store_true")
 
     start = subparsers.add_parser("start", help="start the connector")
     _add_config_args(start)

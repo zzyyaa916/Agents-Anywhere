@@ -204,6 +204,9 @@ class SessionRunService:
     ) -> dict[str, Any]:
         from agent_server.core.goal.models import GoalCreationIntent
 
+        if payload.skills and not payload.clientMessageId:
+            payload.clientMessageId = str(uuid4())
+
         if (
             re.match(r"^/goal(?:\s|$)", payload.content.lstrip())
             and payload.goalIntent is None
@@ -306,7 +309,7 @@ class SessionRunService:
         if payload.planningIntent is not None:
             await self._require_runtime_capability(payload.connectorId, payload.runtime, runtime_id, SESSION_PLANNING, user_id=user_id, live=True)
             payload.clientMessageId = payload.clientMessageId or payload.planningIntent.operationId
-            fingerprint = hashlib.sha256(json.dumps(payload.model_dump(mode="json"), sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+            fingerprint = hashlib.sha256(json.dumps(payload.model_dump(mode="json", exclude={"skills"} if not payload.skills else set()), sort_keys=True, ensure_ascii=False).encode()).hexdigest()
             try:
                 previous = await self._store.reserve_planning_creation(payload.connectorId, runtime_id, payload.planningIntent.operationId, fingerprint)
             except ValueError as exc:
@@ -339,6 +342,8 @@ class SessionRunService:
             "sessionId": session.id,
             "content": payload.content,
         }
+        if payload.skills:
+            params["skills"] = payload.skills
         if payload.goalIntent is not None:
             params["goalIntent"] = payload.goalIntent.model_dump(mode="json")
             await self._store.save_goal_creation(
@@ -551,6 +556,8 @@ class SessionRunService:
                 },
             )
         await self._usage.record(session_created_event(session, user_id=user_id))
+        if payload.skills:
+            await self._store.record_skill_usage(session, payload.clientMessageId, payload.skills, user_id)
         await self._usage.record(
             message_sent_event(
                 session,
@@ -680,6 +687,8 @@ class SessionRunService:
         user_id: str,
     ) -> RpcResponsePayload:
         session_id = session.id
+        if payload.skills and not payload.clientMessageId:
+            payload.clientMessageId = str(uuid4())
         # Re-read inside admission; the caller's dashboard/session may be stale.
         session = await self._store.get_session(session_id, user_id=user_id)
         quota = session.quotaLimit
@@ -698,11 +707,13 @@ class SessionRunService:
             if payload.attachments:
                 await self._require_session_capability(session, RUNTIME_ATTACHMENT, user_id=user_id)
             try:
-                request = PlanningRequest(**intent, operationId=payload.clientMessageId or str(uuid4()),
+                request = PlanningRequest(**intent, operationId=payload.clientMessageId or str(uuid4()), skills=payload.skills,
                     attachments=[attachment.model_dump() for attachment in payload.attachments])
                 result = await PlanningService(self._store, self._manager).execute(session, request, user_id=user_id)
             except ValueError as exc:
                 raise SessionRunInvalidConfigError(str(exc)) from exc
+            if result.ok and payload.skills:
+                await self._store.record_skill_usage(session, payload.clientMessageId, payload.skills, user_id)
             return RpcResponsePayload(ok=result.ok, result={"planning": result.model_dump(mode="json")},
                 error=None if result.ok else RpcError(code=result.code or "planning_rejected", message=result.message or "规划操作未完成。"))
         runtime_status = await self._read_runtime_status(session)
@@ -719,6 +730,8 @@ class SessionRunService:
             "runtimeId": _session_runtime_id(session),
             "content": payload.content,
         }
+        if payload.skills:
+            params["skills"] = payload.skills
         if session.cwd:
             params["cwd"] = session.cwd
         if session.externalSessionId:
@@ -780,6 +793,8 @@ class SessionRunService:
             )
         if quota:
             await self.finish_quota(session_id, resumed=True, expected=quota)
+        if payload.skills:
+            await self._store.record_skill_usage(session, payload.clientMessageId, payload.skills, user_id)
         await self._usage.record(
             message_sent_event(
                 session,
@@ -935,7 +950,7 @@ class SessionRunService:
         if session.archived or not session.takeover:
             raise SessionRunConflictError("session is not writable")
         await self._store.cancel_auto_resume(session_id)
-        message = MessageCreateRequest(content=payload.content, attachments=payload.attachments, clientMessageId=payload.clientMessageId)
+        message = MessageCreateRequest(content=payload.content, skills=payload.skills, attachments=payload.attachments, clientMessageId=payload.clientMessageId)
         try:
             claimed = await self._store.claim_manual_resume_queue(session_id, message)
         except ValueError as error:
@@ -1010,6 +1025,9 @@ class SessionRunService:
             "runtimeId": _session_runtime_id(session),
             "content": payload.content,
         }
+        if payload.skills:
+            payload.clientMessageId = payload.clientMessageId or str(uuid4())
+            params["skills"] = payload.skills
         external_session_id = session.externalSessionId
         if external_session_id:
             params["externalSessionId"] = external_session_id
@@ -1045,6 +1063,8 @@ class SessionRunService:
         except ConnectorRpcError as exc:
             raise SessionRunUpstreamError(exc.message or exc.code) from exc
         if not (isinstance(result, dict) and result.get("ok") is False):
+            if payload.skills:
+                await self._store.record_skill_usage(session, payload.clientMessageId, payload.skills, user_id)
             await self._usage.record(
                 message_sent_event(
                     session,

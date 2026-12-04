@@ -3,17 +3,75 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from agent_server.core.skills import SkillName
+
 
 class Member(BaseModel):
     model_config = ConfigDict(extra="forbid")
     connectorId: str | None = None
     runtimeId: str = Field(min_length=1, max_length=128)
     activity: Literal["silent", "mentioned", "active"] = "mentioned"
+    speakMode: Literal["silent", "mention_only", "active"] | None = None
+    model: str | None = Field(default=None, min_length=1, max_length=256)
+    effort: str | None = Field(default=None, min_length=1, max_length=64)
+
+    @model_validator(mode="after")
+    def speaking(self):
+        if self.speakMode is not None:
+            activity = (
+                "mentioned" if self.speakMode == "mention_only" else self.speakMode
+            )
+            if "activity" in self.model_fields_set and self.activity != activity:
+                raise ValueError("Conflicting speaking modes")
+            self.activity = activity
+        self.speakMode = (
+            "mention_only" if self.activity == "mentioned" else self.activity
+        )
+        return self
+
+
+class MemberPatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    speakMode: Literal["silent", "mention_only", "active"] | None = None
+    model: str | None = Field(default=None, min_length=1, max_length=256)
+    effort: str | None = Field(default=None, min_length=1, max_length=64)
+
+    @model_validator(mode="after")
+    def valid(self):
+        if not self.model_fields_set or (
+            "speakMode" in self.model_fields_set and self.speakMode is None
+        ):
+            raise ValueError(
+                "A non-null speaking mode or model configuration is required"
+            )
+        return self
+
+
+def speaking_mode(member):
+    return (
+        member.get("speakMode")
+        or {
+            "mentioned": "mention_only",
+            "active": "active",
+            "silent": "silent",
+        }[member["activity"]]
+    )
+
+
+def eligible_members(members, explicit):
+    return [
+        m["runtimeId"]
+        for m in members
+        if speaking_mode(m) != "silent"
+        and (m["runtimeId"] in explicit if explicit else speaking_mode(m) == "active")
+    ]
 
 
 class Create(BaseModel):
     model_config = ConfigDict(extra="forbid")
     connectorId: str
+    projectId: str | None = None
+    skills: list[SkillName] = Field(default_factory=list, max_length=20)
     topic: str = Field(min_length=1, max_length=8000)
     members: list[Member] = Field(min_length=2, max_length=3)
     maxRounds: int = Field(default=2, ge=1, le=5)
@@ -31,6 +89,7 @@ class Message(BaseModel):
     model_config = ConfigDict(extra="forbid")
     operationId: str = Field(pattern=r"^[a-zA-Z0-9-]{8,80}$")
     content: str = Field(min_length=1, max_length=8000)
+    skills: list[SkillName] = Field(default_factory=list, max_length=20)
 
 
 def mentions(text, members):

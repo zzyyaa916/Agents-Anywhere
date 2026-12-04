@@ -10,7 +10,8 @@ module = runpy.run_path(str(Path(__file__).with_name('upgrade-legacy-connector.p
 class SupportedSourceTests(unittest.TestCase):
     def test_deployed_versions_are_supported(self):
         self.assertTrue({'2.6.5', '2.6.6', '2.6.7', '2.7.0', module['VERSION']} <= set(module['SUPPORTED_SOURCE_VERSIONS']))
-        self.assertNotIn('2.8.0', module['SUPPORTED_SOURCE_VERSIONS'])
+        self.assertIn('2.8.0', module['SUPPORTED_SOURCE_VERSIONS'])
+        self.assertNotIn('2.10.0', module['SUPPORTED_SOURCE_VERSIONS'])
 
 
 class SwitchTests(unittest.TestCase):
@@ -120,6 +121,37 @@ class PrepareEnvironmentTests(unittest.TestCase):
 
 
 class NativeCleanupUpgradeTests(unittest.TestCase):
+    def test_codex_helper_is_installed_and_restored_on_service_failure(self):
+        import os
+        for fail in (False, True):
+            with self.subTest(fail=fail), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory); bundle = root / 'bundle'; installed = root / 'installed'
+                bundle.mkdir(); installed.mkdir()
+                broker, helper = installed/'broker', installed/'native-history-cleanup.py'
+                codex = installed/'codex-usage.py'
+                for name, target in [('runtime-broker.py', broker), ('native-history-cleanup.py', helper), ('codex-usage.py', codex)]:
+                    (bundle/name).write_bytes(b'new codex' if target == codex else b'unchanged')
+                    target.write_bytes(b'old codex' if target == codex else b'unchanged')
+                def command(args):
+                    if args[1] == 'show': return str(broker)
+                    if fail and args[1] == 'is-active': raise RuntimeError('service failure')
+                    return ''
+                actual_stat = Path.stat
+                def root_owned(path, *args, **kwargs):
+                    result = actual_stat(path, *args, **kwargs)
+                    if path in (broker, helper, codex):
+                        values = list(result); values[4] = 0
+                        return os.stat_result(values)
+                    return result
+                with patch.object(Path, 'stat', root_owned), patch('os.chown'):
+                    action = lambda: module['install_native_cleanup'](bundle,
+                        {'files': {n: 'verified' for n in ['runtime-broker.py', 'native-history-cleanup.py', 'codex-usage.py']}},
+                        'AA_FORK_RUNTIME_BROKER=1', command, broker=broker, helper=helper)
+                    if fail:
+                        with self.assertRaisesRegex(RuntimeError, 'service failure'): action()
+                    else: action()
+                self.assertEqual(codex.read_bytes(), b'old codex' if fail else b'new codex')
+
     def test_identical_root_owned_helpers_do_not_restart_runtime(self):
         import os
         with tempfile.TemporaryDirectory() as directory:

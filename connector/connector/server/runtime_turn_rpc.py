@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
+from connector.local.skills import message_content
 from connector.logging import logger
 from connector.runtime_protocol import AgentRuntime
 from connector.server.runtime_rpc_params import (
@@ -52,7 +53,7 @@ async def dispatch_session_create(
         runtime.planning.state(parsed.session_id).requested_mode = "plan"
     result = await runtime.create_and_start_session(
         parsed.session_id,
-        parsed.content,
+        message_content(runtime, parsed.content, params.get("skills", []), session_id=parsed.session_id, client_message_id=parsed.client_message_id),
         parsed.title,
         parsed.cwd,
         parsed.selections,
@@ -84,7 +85,7 @@ async def dispatch_session_send_message(
     result = await runtime.start_turn(
         parsed.session_id,
         parsed.external_session_id,
-        parsed.content,
+        message_content(runtime, parsed.content, params.get("skills", []), session_id=parsed.session_id, client_message_id=parsed.client_message_id),
         parsed.selections,
         parsed.attachments,
         parsed.client_message_id,
@@ -101,7 +102,7 @@ async def dispatch_session_steer(
     result = await runtime.steer_turn(
         parsed.session_id,
         parsed.external_session_id,
-        parsed.content,
+        message_content(runtime, parsed.content, params.get("skills", []), session_id=parsed.session_id, client_message_id=parsed.client_message_id),
         parsed.attachments,
         parsed.client_message_id,
     )

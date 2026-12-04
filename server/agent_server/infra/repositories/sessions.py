@@ -359,6 +359,11 @@ class SessionRepositoryMixin:
                 if existing["connector_id"] != connector_id or existing["project_id"] != project_id or existing["runtime_id"] != str(identity.runtime_id):
                     raise ValueError("session identity conflict")
             else:
+                from agent_server.infra.db.schema import ui_user_settings
+
+                preference_json = (await conn.execute(select(ui_user_settings.c.payload).where(
+                    ui_user_settings.c.user_id == connector.user_id))).scalar_one_or_none()
+                resume_default = json.loads(preference_json).get("autoResume", True) if preference_json else True
                 await conn.execute(
                     insert(sessions_t).values(
                     id=session_id,
@@ -374,6 +379,7 @@ class SessionRepositoryMixin:
                     cwd=cwd,
                     status="idle",
                     takeover=int(takeover),
+                    auto_resume_json=json.dumps({"enabled": resume_default}),
                     sort_at=now,
                     seq=0,
                     seq_allocated_high=0,

@@ -78,6 +78,10 @@ class RuntimeRpcHandler:
     """Route Runtime Control and Agent Runtime Protocol calls."""
 
     METHODS: ClassVar[set[str]] = {
+        "skills.list",
+        "skills.install",
+        "skills.delete",
+        "skills.recommendations",
         "committee.members",
         "committee.turn",
         "project.directory.prepare",
@@ -166,8 +170,24 @@ class RuntimeRpcHandler:
         return await self._dispatch(method, params)
 
     async def _dispatch(self, method: str, params: dict[str, Any]) -> Any:
+        if method in {"skills.list", "skills.install", "skills.delete", "skills.recommendations"}:
+            from types import SimpleNamespace
+
+            from connector.local.skills import dispatch
+
+            scope = scoped_runtime(params)
+            entry = self.agent_runtime_supervisor.entry(scope.runtime_id)
+            if entry.runtime_type != scope.runtime_type:
+                raise RuntimeInvalidRequestError("skill_runtime_mismatch")
+            provider = self.agent_runtime_supervisor.provider(entry.runtime_type)
+            runtime = entry.runtime or SimpleNamespace(skill_directories=lambda: provider.skill_directories(entry.requested_values or {}))
+            return await dispatch(runtime, method, params)
         if method in {"committee.members", "committee.turn"}:
-            from connector.runtime_protocol.committee import discuss, member_target
+            from connector.runtime_protocol.committee import (
+                discuss,
+                member_target,
+                selected_target,
+            )
 
             supervisor = self.agent_runtime_supervisor
             if method == "committee.members":
@@ -192,7 +212,18 @@ class RuntimeRpcHandler:
             prompt = params.get("prompt")
             if not isinstance(prompt, str) or not 1 <= len(prompt) <= 128000:
                 raise RuntimeInvalidRequestError("invalid_committee_prompt")
-            return await discuss(target, prompt)
+            if params.get("skills"):
+                from connector.local.skills import message_content
+
+                prompt = message_content(runtime, prompt, params["skills"])
+                if len(prompt) > 128000:
+                    raise RuntimeInvalidRequestError("committee_skills_too_large")
+            if params.get("model") is not None or params.get("effort") is not None:
+                target = selected_target(
+                    target, await runtime.list_model_catalog(),
+                    params.get("model"), params.get("effort"),
+                )
+            return await discuss(target, prompt, effort=params.get("effort"))
         if method.startswith("project.directory."):
             return await self.history_cleanup.project_directory(method.rsplit(".", 1)[1], params)
         if method in {"history.cleanup.release", "history.cleanup.cancel"}:
@@ -285,7 +316,16 @@ class RuntimeRpcHandler:
                 return {"operation": await planning.operation(parsed.session_id, str(params.get("operationId", "")))}
             if method == "session.planning.get":
                 return await planning.snapshot(parsed.session_id, parsed.external_session_id, allow_control=params.get("controlAllowed") is True)
-            return await planning.execute(parsed.session_id, parsed.external_session_id, dict(params.get("request") or {}))
+            request = dict(params.get("request") or {})
+            skills = request.pop("skills", [])
+            if skills:
+                from connector.local.skills import message_content, skill_content
+
+                skill_content(runtime, skills)
+                for field in ("content", "feedback"):
+                    if request.get(field):
+                        request[field] = message_content(runtime, request[field], skills)
+            return await planning.execute(parsed.session_id, parsed.external_session_id, request)
         if method in {"session.configuration.get", "session.configuration.update"}:
             runtime = self._resolve_agent_runtime(params)
             session_id = params.get("sessionId")

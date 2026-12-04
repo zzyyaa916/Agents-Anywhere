@@ -24,6 +24,61 @@ from sqlalchemy import (
 
 metadata = MetaData()
 
+ui_user_settings = Table(
+    "ui_user_settings", metadata,
+    Column("user_id", Text, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+    Column("payload", Text, nullable=False),
+)
+skill_preferences = Table(
+    "skill_preferences", metadata,
+    Column("user_id", Text, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+    Column("connector_id", Text, ForeignKey("connectors.id", ondelete="CASCADE"), primary_key=True),
+    Column("runtime_id", Text, primary_key=True), Column("name", Text, primary_key=True),
+    Column("is_default", Boolean, nullable=False, server_default=false()),
+    Column("use_count", BigInteger, nullable=False, server_default="0"),
+)
+skill_usage_receipts = Table(
+    "skill_usage_receipts", metadata,
+    Column("session_id", Text, ForeignKey("sessions.id", ondelete="CASCADE"), primary_key=True),
+    Column("message_id", Text, primary_key=True), Column("name", Text, primary_key=True),
+)
+committee_skill_receipts = Table(
+    "committee_skill_receipts", metadata,
+    Column("committee_id", Text, ForeignKey("committees.id", ondelete="CASCADE"), primary_key=True),
+    Column("runtime_id", Text, primary_key=True), Column("operation_id", Text, primary_key=True),
+    Column("name", Text, primary_key=True),
+)
+session_skill_settings = Table(
+    "session_skill_settings", metadata,
+    Column("session_id", Text, ForeignKey("sessions.id", ondelete="CASCADE"), primary_key=True),
+    Column("disabled_json", Text, nullable=False),
+)
+codex_reset_receipts = Table(
+    "codex_reset_receipts", metadata,
+    Column("user_id", Text, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+    Column("idempotency_key", Text, primary_key=True),
+    Column("account_key", Text, nullable=False), Column("credit_id", Text, nullable=False),
+    Column("outcome", Text, nullable=False), Column("created_at", Text, nullable=False),
+)
+user_notifications = Table(
+    "user_notifications", metadata,
+    Column("id", Text, primary_key=True),
+    Column("user_id", Text, ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
+    Column("payload", Text, nullable=False), Column("created_at", Text, nullable=False),
+)
+connector_enrollments = Table(
+    "connector_enrollments", metadata,
+    Column("id", Text, primary_key=True), Column("token_hash", Text, nullable=False, unique=True),
+    Column("user_id", Text, ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
+    Column("expires_at", Float, nullable=False), Column("connector_id", Text),
+)
+session_forwards = Table(
+    "session_forwards", metadata,
+    Column("user_id", Text, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+    Column("operation_id", Text, primary_key=True), Column("fingerprint", Text, nullable=False),
+    Column("result_json", Text),
+)
+
 task_groups = Table(
     "task_groups", metadata,
     Column("id", Text, primary_key=True),

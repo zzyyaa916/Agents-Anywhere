@@ -32,6 +32,7 @@ class ClaudeSession:
     ordering_time: str | None = None
     planning_mode: bool = False
     planning_observed: bool = False
+    context_usage: dict | None = None
     selections: dict[str, str | None] = field(default_factory=dict)
     timeline_items: dict[str, RuntimeTimelineItem] = field(default_factory=dict)
     timeline_revision: int = 0

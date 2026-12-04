@@ -2,7 +2,14 @@ import asyncio
 import json
 from uuid import uuid4
 
-from agent_server.core.committee import cost_summary, mentions, prompt, summary
+from agent_server.core.committee import (
+    cost_summary,
+    eligible_members,
+    mentions,
+    prompt,
+    speaking_mode,
+    summary,
+)
 
 
 class CommitteeService:
@@ -18,6 +25,10 @@ class CommitteeService:
         ]
 
     async def create(self, payload, user_id):
+        if payload.projectId:
+            project = await self.store.get_project(payload.projectId, user_id=user_id)
+            if project.connectorId != payload.connectorId:
+                raise ValueError("Discussion project and device must match")
         members = []
         for selected in payload.members:
             connector = selected.connectorId or payload.connectorId
@@ -34,9 +45,8 @@ class CommitteeService:
                 raise ValueError(
                     "所选成员不存在、未运行或未配置可用的无工具模型连接；仅原生 OAuth 成员暂不可参加委员会，请配置模型连接后重试。"
                 )
-            members.append(
-                {**row, "connectorId": connector, "activity": selected.activity}
-            )
+            members.append({**row, **selected.model_dump(), "connectorId": connector})
+            await self.validate_selection(members[-1])
         state = payload.model_dump() | {
             "id": uuid4().hex,
             "userId": user_id,
@@ -51,33 +61,71 @@ class CommitteeService:
         self.authorize(
             state,
             payload.topic,
-            {"operationId": "creation-" + state["id"]},
-            targets=mentions(payload.topic, members)
-            or [m["runtimeId"] for m in members if m["activity"] != "silent"],
+            {"operationId": "creation-" + state["id"], "skills": payload.skills},
         )
         await self.store.create_committee(state)
         return state
 
-    def authorize(self, state, text, operation, targets=None):
+    async def validate_selection(self, member):
+        if member.get("model") is None and member.get("effort") is None:
+            return
+        result = await self.rpc.request(
+            member["connectorId"],
+            "runtime.modelCatalog",
+            {"runtimeId": member["runtimeId"], "runtime": member["runtime"]},
+            timeout=30,
+        )
+        models = result["catalog"]["models"]
+        model = next(
+            (
+                m
+                for m in models
+                if (
+                    m["id"] == member["model"]
+                    if member.get("model")
+                    else m.get("default")
+                )
+            ),
+            None,
+        )
+        if model is None or model.get("metadata", {}).get("enabled") is False:
+            raise ValueError("所选模型不在成员当前可用列表中")
+        if member.get("effort") and not any(
+            e["id"] == member["effort"]
+            and e.get("metadata", {}).get("enabled") is not False
+            for e in model.get("reasoningItems", [])
+        ):
+            raise ValueError("所选思考强度不适用于当前模型")
+
+    async def configure_member(self, identifier, runtime_id, payload, user_id):
+        state = await self.store.get_committee(identifier, user_id)
+        member = next((m for m in state["members"] if m["runtimeId"] == runtime_id), None)
+        if member is None:
+            raise KeyError(runtime_id)
+        updated = member | payload.model_dump(exclude_unset=True)
+        updated["activity"] = "mentioned" if speaking_mode(updated) == "mention_only" else speaking_mode(updated)
+        if payload.model_fields_set & {"model", "effort"}:
+            await self.validate_selection(updated)
+        return await self.store.patch_committee_member(identifier, runtime_id, user_id, updated, member)
+
+    def authorize(self, state, text, operation):
         state["group"] += 1
         state.update(
             round=1, status="running", summary=None, delivery=None, nextMentions=[]
         )
         explicit = mentions(text, state["members"])
         state["explicitGroup"] = bool(explicit)
-        state["queue"] = (
-            targets
-            if targets is not None
-            else explicit
-            or [m["runtimeId"] for m in state["members"] if m["activity"] == "active"]
-        )
+        state["explicitTargets"] = explicit
+        state["currentSkills"] = operation.get("skills", [])
+        state["queue"] = eligible_members(state["members"], explicit)
         state["messages"].append(
             {
                 "sender": "user",
-                "mentions": targets if targets is not None else explicit,
+                "mentions": explicit,
                 "content": text,
                 "group": state["group"],
                 "round": 0,
+                "skills": state["currentSkills"],
             }
         )
         state["operations"].append(operation["operationId"])
@@ -110,13 +158,11 @@ class CommitteeService:
                     state["usageLinks"][-1]["state"] = "result_unknown"
                 return
             if not state["queue"]:
-                targets = list(state["nextMentions"])
-                if targets or not state["explicitGroup"]:
-                    targets += [
-                        m["runtimeId"]
-                        for m in state["members"]
-                        if m["activity"] == "active"
-                    ]
+                targets = eligible_members(
+                    state["members"], state.get("explicitTargets", [])
+                )
+                if state["explicitGroup"]:
+                    targets = [m for m in targets if m in state["nextMentions"]]
                 if state["round"] >= state["maxRounds"] or not targets:
                     state.update(status="finished", summary=summary(state))
                     return
@@ -127,6 +173,11 @@ class CommitteeService:
                 )
             identifier = state["queue"][0]
             member = next(m for m in state["members"] if m["runtimeId"] == identifier)
+            if identifier not in eligible_members(
+                state["members"], state.get("explicitTargets", [])
+            ):
+                state["queue"].pop(0)
+                return
             state["usageLinks"].append(
                 {
                     "committeeId": state["id"],
@@ -141,6 +192,11 @@ class CommitteeService:
             )
             state["delivery"] = "dispatching"
             await self.store.save_committee(state, release=False)
+            if identifier not in eligible_members(state["members"], state.get("explicitTargets", [])):
+                state["usageLinks"].pop()
+                state["queue"].pop(0)
+                state["delivery"] = None
+                return
             result = await self.rpc.request(
                 member["connectorId"],
                 "committee.turn",
@@ -148,6 +204,9 @@ class CommitteeService:
                     "runtimeId": identifier,
                     "runtime": member["runtime"],
                     "prompt": prompt(state, member),
+                    "model": member.get("model"),
+                    "effort": member.get("effort"),
+                    "skills": state.get("currentSkills", []),
                 },
                 timeout=130,
             )
@@ -163,6 +222,8 @@ class CommitteeService:
                 or len(content) > 32000
             ):
                 raise ValueError("Invalid committee speech")
+            if state.get("currentSkills"):
+                content = "按 " + "、".join("/" + name for name in state["currentSkills"]) + " 处理：\n" + content
             tagged = mentions(content, state["members"])
             reported = speech.get("mentions", [])
             if isinstance(reported, list):
@@ -191,11 +252,14 @@ class CommitteeService:
                     "round": state["round"],
                     "agreements": statements("agreements"),
                     "disagreements": statements("disagreements"),
+                    "skills": state.get("currentSkills", []),
                 }
             )
             state["usageLinks"][-1].update(
                 state="completed", usage=result.get("usage", {})
             )
+            if state.get("currentSkills"):
+                await self.store.record_committee_skill_usage(state, member)
             state["queue"].pop(0)
             state["nextMentions"] += tagged
             state["delivery"] = None

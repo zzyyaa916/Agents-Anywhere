@@ -99,6 +99,11 @@ def _schema_document(artifact: ProtocolSchema, version: str = "1.0") -> dict[str
     def project(value):
         if isinstance(value, dict):
             if version in {"1.0", "1.1"}:
+                if value.get("title") == "SessionRuntimeState":
+                    value.get("properties", {}).pop("contextUsed", None)
+                    value.get("properties", {}).pop("contextLimit", None)
+                if value.get("title") == "PlanningRequest":
+                    value.get("properties", {}).pop("skills", None)
                 if isinstance(value.get("enum"), list) and "limited" in value["enum"]:
                     value["enum"].remove("limited")
                 if value.get("enum") == ["1.0", "1.1", "1.2"] and version == "1.1":

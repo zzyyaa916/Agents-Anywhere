@@ -63,7 +63,7 @@ def create(s, activities=None, max_rounds=2):
         s.committee.create(
             Create(
                 connectorId=s.connector,
-                topic="Discuss the proposal",
+                topic="@all Discuss the proposal",
                 members=[
                     {"runtimeId": key, "activity": value}
                     for key, value in activities.items()
@@ -103,7 +103,7 @@ def test_single_all_and_silent_semantics(setup):
     assert [c["runtimeId"] for c in s.calls] == ["dsh"]
     s.calls.clear()
     row = tick(s, user(s, row, "@all answer", "user-operation-002"))
-    assert sorted(c["runtimeId"] for c in s.calls) == ["claude", "codex", "dsh"]
+    assert sorted(c["runtimeId"] for c in s.calls) == ["codex", "dsh"]
     s.calls.clear()
     row = tick(s, user(s, row, "continue with active members", "user-operation-003"))
     assert all(c["runtimeId"] == "codex" for c in s.calls)
@@ -204,10 +204,10 @@ def test_creation_does_not_wake_silent_member(setup):
     assert [c["runtimeId"] for c in s.calls] == ["codex"]
     s.calls.clear()
     tick(s, user(s, row, "@claude 请发言"))
-    assert [c["runtimeId"] for c in s.calls] == ["claude"]
+    assert s.calls == []
 
 
-def test_mentions_do_not_displace_active_members_in_following_round(setup):
+def test_explicit_group_only_replies_to_mentions_in_following_round(setup):
     s = setup
     s.response_mentions = ["claude"]
     row = tick(
@@ -216,7 +216,7 @@ def test_mentions_do_not_displace_active_members_in_following_round(setup):
     assert row["round"] == 2 and row["status"] == "finished"
     ids = [c["runtimeId"] for c in s.calls]
     assert (
-        ids.count("codex") == 2 and ids.count("claude") == 2 and ids.count("dsh") == 1
+        ids.count("codex") == 1 and ids.count("claude") == 2 and ids.count("dsh") == 1
     )
 
 

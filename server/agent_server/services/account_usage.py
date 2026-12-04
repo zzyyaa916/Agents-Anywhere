@@ -187,6 +187,11 @@ class AccountUsageService:
         while True:
             try:
                 await self.refresh()
+                credits = getattr(self, "reset_credits", None)
+                if credits:
+                    users = {s["user_id"] for s in await self.store.account_usage_sources()}
+                    for user_id in users:
+                        await credits.automatic(user_id)
             except Exception as exc:  # noqa: BLE001 -- scheduler stays available after transient failures
                 logger.debug(
                     "Account usage scheduling unavailable: {}", type(exc).__name__

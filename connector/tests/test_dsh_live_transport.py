@@ -83,13 +83,16 @@ def test_live_batch_uses_websocket_in_order_and_waits_for_send_before_ack(tmp_pa
             assert len(frames) == 1
             release.set()
             await asyncio.wait_for(task, 1)
-            assert [frame["method"] for frame in frames] == [notice["method"] for notice in notices]
+            timing = [f for f in frames if f["params"].get("item", {}).get("content", {}).get("kind") == "turn_timing"]
+            assert len(timing) == 1 and timing[0]["params"]["item"]["content"]["startedAt"] > 0
+            native = [f for f in frames if f not in timing]
+            assert [frame["method"] for frame in native] == [notice["method"] for notice in notices]
             assert all(frame["type"] == "notification" for frame in frames)
             assert all(frame["params"]["runtime"] == "dsh" for frame in frames)
             assert all(frame["params"]["runtimeId"] == "rti_dsh" for frame in frames)
             client._ingest.ingest_notifications.assert_not_awaited()
             client._ingest.enqueue.assert_not_awaited()
-            assert client._timeline_notifications.send.await_count == len(notices)
+            assert client._timeline_notifications.send.await_count == len(notices) + 1
         finally:
             await relay.close()
             client._rpc.clear_connection()
@@ -129,8 +132,8 @@ def test_live_events_reuse_the_existing_http_fallback_queue(tmp_path, transport)
             release.set()
             await asyncio.wait_for(task, 1)
             client._ingest.ingest_notifications.assert_not_awaited()
-            assert client._ingest.enqueue.await_count == (2 if transport == "offline" else 1)
-            assert client._timeline_notifications.send.await_count == 2
+            assert client._ingest.enqueue.await_count == (3 if transport == "offline" else 1)
+            assert client._timeline_notifications.send.await_count == 3
         finally:
             await relay.close()
             client._rpc.clear_connection()

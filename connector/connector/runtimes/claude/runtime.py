@@ -50,8 +50,22 @@ from connector.runtimes.claude.timeline.messages import ClaudeMessageProjector
 from connector.runtimes.claude.turns.controller import ClaudeTurnController
 
 
+def native_skill_directories(values):
+    import os
+    from pathlib import Path
+
+    from connector.runtimes.claude.sdk.client import claude_sdk_environment
+
+    environment = claude_sdk_environment(values)
+    home = environment.get("CLAUDE_CONFIG_DIR") or os.environ.get("CLAUDE_CONFIG_DIR") or str(Path.home() / ".claude")
+    return [Path(home) / "skills"]
+
+
 @dataclass(slots=True)
 class ClaudeRuntime(AgentRuntime):
+    def skill_directories(self):
+        return native_skill_directories(self.config.values)
+
     config: RuntimeConfig
     host: RuntimeHostClient
     sdk_loader: SdkLoader | None = None

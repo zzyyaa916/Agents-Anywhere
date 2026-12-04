@@ -1,6 +1,7 @@
 """Tool-free committee inference; no runtime session, file, shell or MCP access."""
 
 import json
+from dataclasses import replace
 
 import httpx
 
@@ -14,16 +15,41 @@ def member_target(entry, provider):
     return None if isinstance(target, ModelProbeResult) else target
 
 
-async def discuss(target, prompt, *, transport=None):
+def selected_target(target, catalog, model=None, effort=None):
+    if model is not None and (not isinstance(model, str) or not 1 <= len(model) <= 256):
+        raise ValueError("committee_invalid_model")
+    if effort is not None and (
+        not isinstance(effort, str) or not 1 <= len(effort) <= 64
+    ):
+        raise ValueError("committee_invalid_effort")
+    if model is None and effort is None:
+        return target
+    selected = next(
+        (m for m in catalog.models if m.id == (model or target.model)), None
+    )
+    if selected is None or not selected.enabled:
+        raise ValueError("committee_model_unavailable")
+    if effort and not any(
+        e.id == effort and e.enabled for e in selected.reasoning_items
+    ):
+        raise ValueError("committee_effort_unavailable")
+    return replace(target, model=selected.id)
+
+
+async def discuss(target, prompt, *, effort=None, transport=None):
     headers = {"Authorization": "Bearer " + target.api_key}
     body = {"model": target.model, "tools": []}
     if target.protocol == "anthropic":
         path = "/v1/messages"
         headers["anthropic-version"] = "2023-06-01"
         body.update(max_tokens=2048, messages=[{"role": "user", "content": prompt}])
+        if effort:
+            body["output_config"] = {"effort": effort}
     elif target.protocol == "openai_responses":
         path = "/responses"
         body.update(input=prompt, max_output_tokens=2048, store=False)
+        if effort:
+            body["reasoning"] = {"effort": effort}
     else:
         path = "/chat/completions"
         body.update(
@@ -31,6 +57,8 @@ async def discuss(target, prompt, *, transport=None):
             max_completion_tokens=2048,
             tool_choice="none",
         )
+        if effort:
+            body["reasoning_effort"] = effort
     try:
         async with httpx.AsyncClient(timeout=120, transport=transport) as client:
             response = await client.post(
@@ -44,9 +72,12 @@ async def discuss(target, prompt, *, transport=None):
         result = response.json()
         if target.protocol == "anthropic":
             blocks = result.get("content", [])
-            if any(b.get("type") != "text" for b in blocks):
+            if any(
+                b.get("type") not in {"text", "thinking", "redacted_thinking"}
+                for b in blocks
+            ):
                 raise ValueError("committee_tool_call_refused")
-            text = "".join(b.get("text", "") for b in blocks)
+            text = "".join(b.get("text", "") for b in blocks if b.get("type") == "text")
         elif target.protocol == "openai_responses":
             output = result.get("output", [])
             if any(b.get("type") not in {"message", "reasoning"} for b in output):

@@ -46,6 +46,8 @@ RUN if [ -n "$PIP_INDEX_URL" ]; then export UV_INDEX_URL="$PIP_INDEX_URL"; fi \
     && cd server && uv sync --no-dev --no-install-project
 
 COPY server ./server
+COPY connector ./connector
+RUN uv build --wheel --out-dir /app/connector-dist /app/connector
 COPY --from=web-static /app/web-next/out ./web-static
 
 RUN mkdir -p /data

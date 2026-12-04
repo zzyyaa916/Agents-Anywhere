@@ -1,6 +1,6 @@
 [project]
 name = "anywhere-cli"
-version = "2.8.0"
+version = "2.9.0"
 description = "Local runtime connector for Agents Anywhere"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -49,6 +49,9 @@ pythonpath = ["."]
 
 [tool.hatch.build.targets.wheel]
 packages = ["connector"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"licenses" = "connector/licenses"
 
 [tool.uv]
 package = true

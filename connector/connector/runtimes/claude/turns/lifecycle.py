@@ -32,6 +32,7 @@ from connector.runtimes.claude.sdk.client import (
 from connector.runtimes.claude.sdk.connection import ClaudeConnection, ClaudeResponse
 from connector.runtimes.claude.sdk.events import (
     ClaudeTerminalEvent,
+    context_usage_from_message,
     failed_terminal_event,
     interrupted_terminal_event,
     native_usage_from_message,
@@ -409,6 +410,7 @@ class ClaudeTurnRunner:
             stream_accumulator = ClaudeStreamAccumulator()
             usage_observer = await self.native_usage_observer()
             async for message in receive_response_messages(client):
+                session.context_usage = context_usage_from_message(message, session.context_usage, role=message_role(message))
                 usage = native_usage_from_message(message)
                 if usage:
                     if usage_observer is not None:

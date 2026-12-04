@@ -41,6 +41,12 @@ def child(job):
  try:os.chdir(cwd)
  except OSError:os.chdir(account.pw_dir)
  args=value['args']
+ if args[:1]==['--aa-codex-usage']:
+  if role!='codex' or len(args)!=1:raise ValueError('Invalid Codex usage operation')
+  helper=Path('/opt/agents-anywhere-fork-connector/bin/codex-usage.py')
+  meta=helper.stat()
+  if meta.st_uid!=0 or meta.st_mode & 0o022 or helper.is_symlink():raise PermissionError('Untrusted Codex usage helper')
+  os.execve('/usr/bin/python3',['python3','-I',str(helper)],env)
  if args[:1]==['--aa-usage-probe']:
   import hashlib
   pin=cfg.get('claudeUsageProbe',{})
