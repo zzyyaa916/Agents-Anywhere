@@ -14,7 +14,7 @@ const TABS: { page: AppPage; labelKey: string; icon: React.ComponentType<{ class
 ]
 
 export function MobileNav() {
-  const { page, navigate } = useWorkspace()
+  const { page, navigate, openSession, sessions } = useWorkspace()
   const t = useTranslations("nav")
   const [more, setMore] = React.useState(false)
 
@@ -39,7 +39,7 @@ export function MobileNav() {
             <button
               key={tab.labelKey}
               className={`flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] ${active ? "font-semibold text-foreground" : "text-muted-foreground"}`}
-              onClick={() => navigate(tab.page)}
+              onClick={() => tab.labelKey === "chat" ? (sessions[0] ? openSession(sessions[0].id) : navigate("new")) : navigate(tab.page)}
               aria-current={active ? "page" : undefined}
             >
               <Icon className="size-[19px]" />

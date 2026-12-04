@@ -21,6 +21,7 @@ import { DevicePage } from "@/components/pages/device-page"
 import { UsagePage } from "@/components/pages/usage-page"
 import { DevicesPage } from "@/components/pages/devices-page"
 import { BoardPage, TasksPage } from "@/components/pages/board-page"
+import { NewSessionPage } from "@/components/pages/new-session-page"
 import { TokensAnywherePage } from "@/components/pages/tokens-anywhere-page"
 import { MobileConnectionsPage } from "@/components/pages/mobile-connections-page"
 import { WorkspaceProvider, useWorkspace } from "@/components/workspace-context"
@@ -109,6 +110,16 @@ function WorkspaceNavigation({ contained = false }: { contained?: boolean }) {
 
 function DashboardShell() {
   const isMobile = useIsMobile()
+  const { page } = useWorkspace()
+  // Top-level sections live directly under the main rail; only sessions keep the
+  // workspace inventory sidebar.
+  if (["usage", "board", "tasks", "devices", "new"].includes(page)) {
+    return (
+      <SidebarInset className="h-svh min-h-0 overflow-auto bg-background">
+        <WorkspaceMain />
+      </SidebarInset>
+    )
+  }
 
   if (isMobile) {
     return (
@@ -304,6 +315,7 @@ function WorkspaceMain() {
   const { me } = useAuth()
   const {
     page,
+    newSessionProjectId,
     isLoading,
     routeReady,
     firstDevicePromptOpen,
@@ -315,7 +327,7 @@ function WorkspaceMain() {
     replaceHome,
   } = useWorkspace()
   const t = useTranslations("dashboard.firstDevice")
-  const isNewSession = page === "home"
+  const isNewSession = page === "home" || page === "new"
   const isAdmin = me?.role === "admin"
   // Members who land on an administration route go home instead of seeing
   // an empty admin shell; the hash is replaced so Back does not loop.
@@ -339,6 +351,7 @@ function WorkspaceMain() {
     page === "devices" ? <DevicesPage /> :
     page === "board" ? <BoardPage /> :
     page === "tasks" ? <TasksPage /> :
+    page === "new" ? <NewSessionPage projectId={newSessionProjectId ?? undefined} /> :
     <TaskComposer />
   return (
     <>

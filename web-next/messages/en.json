@@ -2441,6 +2441,32 @@
       "online": "Online",
       "offline": "Offline",
       "lastSeen": "Last seen {time}"
+    },
+    "newSession": {
+      "title": "New session",
+      "back": "Back",
+      "step1": "AI",
+      "step2": "Device",
+      "step3": "Folder",
+      "step4": "First message",
+      "chooseAi": "Who should do it?",
+      "chooseAiHint": "Pick one for a normal session",
+      "chooseDevice": "Device",
+      "chooseDeviceHint": "Pick a device with the selected AI",
+      "chooseFolder": "Folder",
+      "chooseFolderHint": "Pick an existing project folder",
+      "modelTitle": "Model",
+      "messageTitle": "First message",
+      "messagePlaceholder": "What should it do?",
+      "deviceCount": "{count} device(s)",
+      "noAgents": "No AI is online",
+      "noDevices": "No usable device",
+      "noFolders": "No project folder on this device",
+      "previous": "Back",
+      "next": "Next",
+      "create": "Create session",
+      "creating": "Creating…",
+      "createFailed": "Could not create the session"
     }
   },
   "preview": {

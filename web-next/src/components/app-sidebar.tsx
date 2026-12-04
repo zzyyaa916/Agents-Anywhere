@@ -257,8 +257,8 @@ export function AppSidebar({ contained = false }: { contained?: boolean }) {
           <SidebarMenuItem>
             <SidebarMenuButton
               className="h-10 font-medium"
-              isActive={page === "home"}
-              onClick={goHome}
+              isActive={page === "new"}
+              onClick={() => navigate("new")}
             >
               <Plus />
               <span>{t("actions.newSession")}</span>

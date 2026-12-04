@@ -18,7 +18,7 @@ const ITEMS: NavItem[] = [
 ]
 
 export function AppNav() {
-  const { page, navigate, sessions } = useWorkspace()
+  const { page, navigate, openSession, sessions } = useWorkspace()
   const t = useTranslations("nav")
   return (
     <aside className="hidden h-svh w-[212px] shrink-0 flex-col border-r bg-background min-[821px]:flex">
@@ -38,7 +38,7 @@ export function AppNav() {
             <button
               key={item.labelKey}
               className={`flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] ${active ? "bg-muted font-semibold" : "text-[#46463f] hover:bg-muted"}`}
-              onClick={() => navigate(item.page)}
+              onClick={() => item.labelKey === "chat" ? (sessions[0] ? openSession(sessions[0].id) : navigate("new")) : navigate(item.page)}
               aria-current={active ? "page" : undefined}
             >
               <Icon className="size-[17px] text-muted-foreground" />

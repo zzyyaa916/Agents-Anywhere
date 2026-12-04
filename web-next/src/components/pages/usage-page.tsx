@@ -89,7 +89,7 @@ export function UsagePage() {
   const review = cost?.categories.find((row) => row.key === "review")
 
   return (
-    <div className="mx-auto w-full max-w-[1080px] px-6 py-5">
+    <div className="mx-auto w-full max-w-[1080px] px-6 py-5 pb-20">
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <div className="flex-1">
           <h1 className="text-[15px] font-semibold">{t("title")}</h1>

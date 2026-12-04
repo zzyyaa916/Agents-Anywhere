@@ -38,7 +38,7 @@ export function DevicesPage() {
   }, [connectors, token])
 
   return (
-    <div className="mx-auto w-full max-w-[900px] px-6 py-5">
+    <div className="mx-auto w-full max-w-[900px] px-6 py-5 pb-20">
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <div className="flex-1">
           <h1 className="text-[15px] font-semibold">{t("title")}</h1>

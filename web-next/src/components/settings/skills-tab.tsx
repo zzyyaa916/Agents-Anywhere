@@ -51,7 +51,20 @@ export function SkillsTab({
     const key = skillErrorKey(error)
     return key ? t(`errors.${key}`) : t("errors.generic")
   }, [t])
-  const online = connectors.filter((c) => c.status === "online")
+  // Settings may mount before the workspace inventory is ready; keep a local copy
+  // and fetch it directly so the device picker is never blank.
+  const [deviceList, setDeviceList] = React.useState<ConnectorView[]>(connectors)
+  React.useEffect(() => {
+    if (connectors.length) { setDeviceList(connectors); return }
+    if (!token) return
+    let alive = true
+    apiClient
+      .get<{ connectors: ConnectorView[] }>("/connectors", { token })
+      .then((data) => { if (alive && Array.isArray(data.connectors)) setDeviceList(data.connectors) })
+      .catch(() => undefined)
+    return () => { alive = false }
+  }, [connectors, token])
+  const online = deviceList.filter((c) => c.status === "online")
   const [connectorId, setConnectorId] = React.useState(online[0]?.id ?? connectors[0]?.id ?? "")
   const [runtimes, setRuntimes] = React.useState<DeviceRuntimeView[]>([])
   const [runtimeId, setRuntimeId] = React.useState("")
@@ -63,6 +76,12 @@ export function SkillsTab({
   const [choices, setChoices] = React.useState<SkillCandidate[] | null>(null)
   const [busy, setBusy] = React.useState<string | null>(null)
   const [toDelete, setToDelete] = React.useState<InstalledSkill | null>(null)
+
+  React.useEffect(() => {
+    if (connectorId && deviceList.some((connector) => connector.id === connectorId)) return
+    const next = deviceList.find((connector) => connector.status === "online")?.id ?? deviceList[0]?.id
+    if (next) setConnectorId(next)
+  }, [deviceList, connectorId])
 
   React.useEffect(() => {
     if (!token || !connectorId) return
@@ -183,7 +202,7 @@ export function SkillsTab({
 
       <div className="flex flex-wrap gap-2">
         <select aria-label={t("device")} className="h-9 rounded-lg border bg-background px-2" value={connectorId} onChange={(e) => setConnectorId(e.target.value)}>
-          {connectors.map((c) => <option key={c.id} value={c.id}>{c.name}{c.status === "online" ? "" : t("offline")}</option>)}
+          {deviceList.map((c) => <option key={c.id} value={c.id}>{c.name}{c.status === "online" ? "" : t("offline")}</option>)}
         </select>
         <select aria-label={t("runtime")} className="h-9 rounded-lg border bg-background px-2" value={runtimeId} onChange={(e) => setRuntimeId(e.target.value)} disabled={!runtimes.length}>
           {runtimes.length ? runtimes.map((r) => <option key={r.runtimeId} value={r.runtimeId}>{r.displayName}</option>) : <option value="">{t("noRuntime")}</option>}

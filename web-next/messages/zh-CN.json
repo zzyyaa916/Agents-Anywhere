@@ -2441,6 +2441,32 @@
       "online": "在线",
       "offline": "离线",
       "lastSeen": "上次在线 {time}"
+    },
+    "newSession": {
+      "title": "新建会话",
+      "back": "返回",
+      "step1": "选 AI",
+      "step2": "选设备",
+      "step3": "选文件夹",
+      "step4": "第一条消息",
+      "chooseAi": "用谁来做？",
+      "chooseAiHint": "选 1 个是普通会话",
+      "chooseDevice": "选设备",
+      "chooseDeviceHint": "选运行所选 AI 的设备",
+      "chooseFolder": "选文件夹",
+      "chooseFolderHint": "选一个已存在的项目文件夹",
+      "modelTitle": "模型",
+      "messageTitle": "第一条消息",
+      "messagePlaceholder": "说说要做什么…",
+      "deviceCount": "{count} 台设备",
+      "noAgents": "没有在线的 AI",
+      "noDevices": "没有可用设备",
+      "noFolders": "这台设备还没有项目文件夹",
+      "previous": "上一步",
+      "next": "下一步",
+      "create": "创建会话",
+      "creating": "创建中…",
+      "createFailed": "创建失败"
     }
   },
   "preview": {
