@@ -44,7 +44,6 @@ def test_real_installation_formats(text, source, skill):
 @pytest.mark.parametrize(
     "text",
     [
-        "ponytail",
         "install something useful",
         "npx skills add owner/repo && touch /tmp/victim",
         "npx skills add owner/repo --skill",
@@ -102,3 +101,8 @@ def test_context_projection_uses_native_values_and_never_model_constants():
         **base, metadata={"contextUsage": {"used": True, "size": 0}}
     )
     assert invalid.contextUsed is None and invalid.contextLimit is None
+
+
+@pytest.mark.parametrize("text", ["ponytail", "技能", "code-review"])
+def test_single_keyword_returns_search(text):
+    assert resolve_skill(text) == {"kind": "search", "candidates": [], "originalText": text}

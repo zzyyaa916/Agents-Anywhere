@@ -43,6 +43,24 @@ Connector 执行；密钥、原始响应和异常正文不离开设备。API key
   `{connectorId,runtimeId,isDefault}`；删除同时清除服务端默认/计数记录。
 - `GET /skills/recommendations?projectId=&connectorId=&runtimeId=`：仅返回本机可解释的实际候选，
   每项带 reason；无真实候选返回空数组。
+
+## SkillsMP 搜索与分类榜单
+
+- `GET /skills/search?q=&creator=&page=&limit=&sortBy=&category=&occupation=&language=`：
+  服务端代调官方 `GET https://skillsmp.com/api/v1/skills/search`，匿名额度
+  （50 次/天、10 次/分钟）。返回 `{skills:[{id,name,author,description,
+  githubUrl,skillUrl,stars,updatedAt}], pagination, cached, fetchedAt}`。
+  同一查询 10 分钟内走 Server PostgreSQL 缓存；跨 worker 并发未命中串行合并，避免重复消耗额度。
+  `q` 或 `creator` 至少一个；creator 是否允许匿名使用由上游裁定，错误原样返回状态，不自动重试。
+- `GET /skills/discover?category=&language=&limit=`：分类榜单，`sortBy=stars`，
+  结果缓存 24 小时，最多每天刷新一次；命中缓存返回 `cached: true`。
+- 官方要求 `q` 或 `creator` 必填，`category` 不能单独使用；分类榜单用分类名
+  作为关键词再叠加 `category` 过滤。这是接口约束，已在 PR 中标注。
+- 撞 429 时如实返回 429 与「今日查询额度已用完」，不重试、不伪造数据；
+  分钟限流返回「查询太频繁，请稍后再试」；带回 Retry-After。
+  分类榜单有旧缓存时返回旧数据并标 `stale: true`、`quotaExhausted: true`。
+  400 直接回错，不重试；503 透传并附 `retryAfter`。
+- 不配置 API key；额度按匿名限额处理。
 - 消息 send/steer、创建与续跑队列增加 `skills:string[]`。名称在设备校验并加载相应
   SKILL.md，附件和原内容保留；讨论只加载显式 skills，禁止自动附加默认技能。
   服务端使用次数按 clientMessageId 去重，仅在成功接受后记录。
