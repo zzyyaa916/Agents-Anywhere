@@ -2430,7 +2430,19 @@
       "tokens": "Token 总量",
       "byAI": "按 AI",
       "byProject": "按项目",
-      "noData": "暂无数据"
+      "noData": "暂无数据",
+      "resetTime": "重置时间：{time}",
+      "updatedAt": "{time} 更新",
+      "stale": "数据已过期 · ",
+      "dshAuto": "自动判定：低于 ¥10 为「余额不足」，不低于 ¥10 为「正常」，读不到显示「未知」",
+      "normal": "正常",
+      "insufficient": "余额不足",
+      "unknown": "未知",
+      "balanceHealthy": "余额充足 · 可正常派单",
+      "balanceLow": "余额不足 · 新任务可能派不出去",
+      "balanceUnknown": "暂时读不到余额",
+      "reread": "重新读取",
+      "reading": "读取中…"
     },
     "devices": {
       "title": "设备",

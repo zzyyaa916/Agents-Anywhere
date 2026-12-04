@@ -2430,7 +2430,19 @@
       "tokens": "Total tokens",
       "byAI": "By AI",
       "byProject": "By project",
-      "noData": "No data"
+      "noData": "No data",
+      "resetTime": "Resets at {time}",
+      "updatedAt": "Updated {time}",
+      "stale": "Stale · ",
+      "dshAuto": "Automatic: below ¥10 is insufficient, ¥10 or more is normal, unreadable is unknown",
+      "normal": "Normal",
+      "insufficient": "Insufficient",
+      "unknown": "Unknown",
+      "balanceHealthy": "Balance is sufficient",
+      "balanceLow": "Insufficient balance; new tasks may not start",
+      "balanceUnknown": "Balance is temporarily unreadable",
+      "reread": "Read again",
+      "reading": "Reading…"
     },
     "devices": {
       "title": "Devices",
