@@ -1,5 +1,6 @@
 "use client"
 import {UsagePages} from "./usage-pages"
+import { CodexResetCredits } from "./codex-reset-credits"
 
 import * as React from "react"
 import { Gauge } from "lucide-react"
@@ -103,6 +104,7 @@ export function AccountUsagePanel() {
           </div>)}
         </div>
       })}
+      <CodexResetCredits onReset={() => void refresh()} />
       </UsagePages>
     </PopoverContent>
   </Popover>
