@@ -23,6 +23,7 @@ from agent_server.infra.repositories.protocol_catalogs import (
 )
 from agent_server.infra.repositories.sessions import SessionRepositoryMixin
 from agent_server.infra.repositories.shares import SessionShareRepositoryMixin
+from agent_server.infra.repositories.skillsmp import SkillsMpCacheRepositoryMixin
 from agent_server.infra.repositories.store_support import *
 from agent_server.infra.repositories.timeline import TimelineRepositoryMixin
 from agent_server.infra.repositories.ui_settings import UiSettingsRepositoryMixin
@@ -58,6 +59,7 @@ from agent_server.infra.repositories.tokens_links import TokensLinkRepositoryMix
 
 class Store(
     EnrollmentRepositoryMixin,
+    SkillsMpCacheRepositoryMixin,
     UiSettingsRepositoryMixin,
     ReviewLoopRepositoryMixin,
     InlineCommentRepositoryMixin,

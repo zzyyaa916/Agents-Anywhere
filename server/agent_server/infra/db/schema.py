@@ -72,6 +72,13 @@ connector_enrollments = Table(
     Column("user_id", Text, ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
     Column("expires_at", Float, nullable=False), Column("connector_id", Text),
 )
+skillsmp_cache = Table(
+    "skillsmp_cache", metadata,
+    Column("key", Text, primary_key=True),
+    Column("payload", Text, nullable=False),
+    Column("fetched_at", Float, nullable=False),
+)
+
 session_forwards = Table(
     "session_forwards", metadata,
     Column("user_id", Text, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
