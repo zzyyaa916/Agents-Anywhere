@@ -618,20 +618,17 @@ export function SessionComposer({
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-2">
         {messageQueue.syncing && messageQueue.items.length>0 && <p role="status" className="text-sm">本地队列正在同步，确认前不参与自动投递。</p>}
         {messageQueue.error && <p role="alert" className="text-sm text-destructive">{messageQueue.error==="sync"?"队列未同步，自动投递暂停；等待同步恢复。":tSession("queueStorageError")}</p>}
-        {messageQueue.items.length > 0 && <div aria-label={tSession("queuedMessages")} className="max-h-48 space-y-2 overflow-y-auto rounded-md border p-2">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>{tSession("queuedMessages")}</span>
-            {messageQueue.paused && <Button size="sm" variant="outline" onClick={messageQueue.resume}>{tSession("resumeQueue")}</Button>}
-          </div>
-          {messageQueue.items.map(item => <div key={item.id} className="space-y-1 rounded border p-2">
-            <p className="line-clamp-3 whitespace-pre-wrap break-words text-sm">{item.text}</p>
-            {item.attachments.length > 0 && <p className="text-xs text-muted-foreground">{item.attachments.map(file => file.name).join(", ")}</p>}
-            <div className="flex items-center gap-2 text-xs">
-              <span className="flex-1 text-muted-foreground">{tSession(item.status === "failed" ? "queueFailed" : item.status === "sending" ? "queueSending" : "queueWaiting")}</span>
-              {canSteer && <Button size="sm" variant="outline" disabled={sending || interrupting || item.status === "sending"} onClick={() => void messageQueue.deliver(item.id, true)}>{tSession("sendSupplement")}</Button>}
-              {!canQueue && canSend && item.status !== "sending" && <Button size="sm" variant="outline" disabled={pendingInteractionCount > 0 || !allowQueueDelivery} onClick={() => void messageQueue.deliver(item.id, false)}>{tSession(item.status === "failed" ? "retryQueued" : "send")}</Button>}
-              <Button size="icon-sm" variant="ghost" aria-label={tSession("removeQueued")} disabled={item.status === "sending"} onClick={() => messageQueue.remove(item.id)}><X className="size-3" /></Button>
-            </div>
+        {messageQueue.items.length > 0 && <div aria-label={tSession("queuedMessages")} className="max-h-48 space-y-1 overflow-y-auto">
+          <span className="sr-only">{tSession("queuedMessages")}</span>
+          {messageQueue.paused && <div className="flex justify-end pb-1"><Button size="sm" variant="outline" onClick={messageQueue.resume}>{tSession("resumeQueue")}</Button></div>}
+          {messageQueue.items.map((item, index) => <div key={item.id} className="flex items-center gap-2 rounded-lg bg-muted/60 px-2 py-1.5">
+            <span className="shrink-0 rounded-full bg-background px-2 py-0.5 text-[11px] text-muted-foreground">{tSession("queueIndex", { index: index + 1 })}</span>
+            <span className="min-w-0 flex-1 truncate text-[13px]" title={item.text}>{item.text}</span>
+            {item.attachments.length > 0 ? <span className="shrink-0 text-[11px] text-muted-foreground">📎{item.attachments.length}</span> : null}
+            {item.status === "failed" ? <span className="shrink-0 text-[11px] text-destructive">{tSession("queueFailed")}</span> : null}
+            {canSteer && <Button size="sm" variant="outline" className="h-7 px-2 text-xs" disabled={sending || interrupting || item.status === "sending"} onClick={() => void messageQueue.deliver(item.id, true)}>{tSession("sendSupplement")}</Button>}
+            {!canQueue && canSend && item.status !== "sending" && <Button size="sm" variant="outline" className="h-7 px-2 text-xs" disabled={pendingInteractionCount > 0 || !allowQueueDelivery} onClick={() => void messageQueue.deliver(item.id, false)}>{tSession(item.status === "failed" ? "retryQueued" : "send")}</Button>}
+            <Button size="icon-sm" variant="ghost" className="size-7" aria-label={tSession("removeQueued")} disabled={item.status === "sending"} onClick={() => messageQueue.remove(item.id)}><X className="size-3" /></Button>
           </div>)}
         </div>}
         {commandFeedback ? (

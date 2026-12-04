@@ -1205,7 +1205,8 @@
       "contextCritical": "马上满了，建议立即压缩或新开会话",
       "contextHigh": "快满了，可以考虑压缩",
       "contextOk": "空间充足 · 满了会自动压缩早先的对话",
-      "compactNow": "立即压缩"
+      "compactNow": "立即压缩",
+      "queueIndex": "排队 {index}"
     },
     "sessionStatus": {
       "idle": "空闲",

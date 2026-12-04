@@ -1205,7 +1205,8 @@
       "contextCritical": "Almost full; compact now or start a new session",
       "contextHigh": "Getting full; consider compacting",
       "contextOk": "Plenty of room; older turns compact automatically",
-      "compactNow": "Compact now"
+      "compactNow": "Compact now",
+      "queueIndex": "Queued {index}"
     },
     "sessionStatus": {
       "idle": "Idle",
