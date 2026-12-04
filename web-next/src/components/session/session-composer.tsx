@@ -741,6 +741,7 @@ export function SessionComposer({
             />
           </div>
           <div className="flex flex-wrap items-center gap-1.5 px-1 pb-1 pt-1.5">
+            <div data-slot="composer-controls" className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 max-[820px]:flex-nowrap max-[820px]:gap-1 max-[820px]:overflow-x-auto">
             <AttachmentButton
               attachments={attachments}
               onAttach={add}
@@ -847,7 +848,7 @@ export function SessionComposer({
               </span>
             ) : null}
             {defaultSkills.length ? (
-              <div className="flex min-w-0 items-center gap-1 overflow-x-auto">
+              <div className="flex min-w-0 items-center gap-1 overflow-x-auto max-[820px]:hidden">
                 {defaultSkills.map((name) => (
                   <span key={name} className="inline-flex h-[26px] max-w-[180px] shrink-0 items-center gap-1 rounded-full bg-[#edf1fd] pl-2.5 pr-1 text-xs text-[#3b5bdb]">
                     <span className="truncate">/{name}</span>
@@ -863,7 +864,8 @@ export function SessionComposer({
                 ))}
               </div>
             ) : null}
-            <span className="flex-1" />
+            </div>
+            <div data-slot="composer-actions" className="flex min-w-0 shrink-0 items-center gap-1.5 max-[820px]:w-full max-[820px]:basis-full max-[820px]:justify-start">
             {contextPercent !== null ? (
               <Popover>
                 <PopoverTrigger asChild>
@@ -902,6 +904,24 @@ export function SessionComposer({
                 <ArrowUp className="size-4" />
               )}
             </Button>
+            {defaultSkills.length ? (
+              <div className="hidden min-w-0 items-center gap-1 overflow-x-auto max-[820px]:flex">
+                {defaultSkills.map((name) => (
+                  <span key={name} className="inline-flex h-[26px] max-w-[180px] shrink-0 items-center gap-1 rounded-full bg-[#edf1fd] pl-2.5 pr-1 text-xs text-[#3b5bdb]">
+                    <span className="truncate">/{name}</span>
+                    <button
+                      type="button"
+                      aria-label={tSession("disableDefaultSkill", { name })}
+                      className="flex size-[18px] shrink-0 items-center justify-center rounded-full hover:bg-[#3b5bdb]/10"
+                      onClick={() => onDisableDefaultSkill?.(name)}
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
+            ) : null}
+            </div>
           </div>
         </div>
       </div>

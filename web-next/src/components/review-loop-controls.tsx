@@ -74,16 +74,17 @@ export function ReviewLoopControls({ token, sessionId }: { token: string; sessio
   }
 
   const loop = data?.loop
-  const selected = data?.reviewers.find((row) => row.runtimeId === reviewer)
+  const reviewers = data?.reviewers ?? []
+  const selected = reviewers.find((row) => row.runtimeId === reviewer)
   const control = (action: string) => void run(action, (op) => reviewApi.control(token, sessionId, {
     operationId: op,
     action,
     ...(action === "upgrade"
-      ? { reviewer: { runtime: (selected ?? data?.reviewers.find((r) => r.runtime !== "dsh"))?.runtime, runtimeId: (selected ?? data?.reviewers.find((r) => r.runtime !== "dsh"))?.runtimeId, selections: {} } }
+      ? { reviewer: { runtime: (selected ?? reviewers.find((r) => r.runtime !== "dsh"))?.runtime, runtimeId: (selected ?? reviewers.find((r) => r.runtime !== "dsh"))?.runtimeId, selections: {} } }
       : {}),
     ...(action === "decide" ? { decision } : {}),
   }))
-  const stateLabel = loop?.outcome === "pass" ? "PASS（未合并）" : data?.states[loop?.state ?? ""] ?? "未开启"
+  const stateLabel = loop?.outcome === "pass" ? "PASS（未合并）" : data?.states?.[loop?.state ?? ""] ?? "未开启"
 
   return (
     <section className="contents" aria-label="自动审核">
@@ -104,7 +105,7 @@ export function ReviewLoopControls({ token, sessionId }: { token: string; sessio
             <span className="mb-1 block text-xs text-muted-foreground">审核方</span>
             <select aria-label="审核方" value={reviewer} className={FIELD} onChange={(e) => setReviewer(e.target.value)}>
               <option value="">请选择审核 AI</option>
-              {data?.reviewers.map((row) => <option key={row.runtimeId} value={row.runtimeId}>{row.label}</option>)}
+              {reviewers.map((row) => <option key={row.runtimeId} value={row.runtimeId}>{row.label}</option>)}
             </select>
           </label>
           {!loop?.enabled && (
@@ -168,17 +169,17 @@ export function ReviewLoopControls({ token, sessionId }: { token: string; sessio
                   <Input aria-label="争议裁决" value={decision} onChange={(e) => setDecision(e.target.value)} placeholder="对合并后的一个争议问题作出裁决" className={INPUT} />
                   <div className="flex flex-wrap gap-2">
                     <Button size="sm" className={SMALL_BUTTON} disabled={busy || !decision.trim()} onClick={() => control("decide")}>提交裁决并继续</Button>
-                    {loop.reviewer.runtime === "dsh" && <Button size="sm" variant="outline" className={SMALL_BUTTON} disabled={busy || !(selected ?? data?.reviewers.find((r) => r.runtime !== "dsh")) || selected?.runtime === "dsh"} onClick={() => control("upgrade")}>换更强一家继续</Button>}
+                    {loop.reviewer?.runtime === "dsh" && <Button size="sm" variant="outline" className={SMALL_BUTTON} disabled={busy || !(selected ?? reviewers.find((r) => r.runtime !== "dsh")) || selected?.runtime === "dsh"} onClick={() => control("upgrade")}>换更强一家继续</Button>}
                     <Button size="sm" variant="outline" className={SMALL_BUTTON} disabled={busy} onClick={() => control("resume")}>明确继续本次审核</Button>
                   </div>
                 </>
               )}
             </>
           )}
-          {loop?.history.map((round) => (
+          {loop?.history?.map((round) => (
             <article className="rounded-xl border border-border bg-card p-3" key={round.round}>
               <p className="font-medium">第 {round.round} 轮 · {round.report?.verdict} · {round.summary}</p>
-              {round.report?.issues.map((issue) => (
+              {round.report?.issues?.map((issue) => (
                 <p key={issue.id} className="mt-1 text-muted-foreground">{issue.file}:{issue.line} · {issue.summary}<br />{issue.evidence}<br />{issue.reproduce}</p>
               ))}
               <p className="mt-1 text-muted-foreground">共识：{JSON.stringify(round.consensus)}</p>

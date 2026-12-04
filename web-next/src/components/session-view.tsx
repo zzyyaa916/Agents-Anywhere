@@ -226,6 +226,7 @@ export function SessionView() {
             connectorName={connector?.name}
             projectName={project?.name}
             status={headerStatus}
+            reviewState={memorySnapshot?.session.reviewState ?? session.reviewState}
             autoResume={token ? <AutoResumeControl token={token} sessionId={detailSessionId ?? session.id} /> : null}
             review={token ? <ReviewLoopControls token={token} sessionId={detailSessionId ?? session.id} /> : null}
             forwardControl={sessionForward.control}

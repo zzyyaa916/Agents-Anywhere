@@ -278,7 +278,7 @@ export function SessionFilesPanel({
     <aside
       aria-label={t("label")}
       data-slot="session-files-panel"
-      className="flex w-[380px] shrink-0 flex-col border-l border-border bg-card text-card-foreground max-[1100px]:fixed max-[1100px]:bottom-0 max-[1100px]:right-0 max-[1100px]:top-[53px] max-[1100px]:z-[55] max-[1100px]:w-[min(380px,calc(100vw_-_500px))] max-[1100px]:shadow-[-12px_0_40px_rgba(0,0,0,0.12)] max-[820px]:inset-x-0 max-[820px]:bottom-14 max-[820px]:top-0 max-[820px]:w-auto max-[820px]:border-l-0"
+      className="flex w-[380px] shrink-0 flex-col border-l border-border bg-card text-card-foreground max-[821px]:fixed max-[821px]:inset-x-0 max-[821px]:bottom-14 max-[821px]:top-0 max-[821px]:z-[55] max-[821px]:w-auto max-[821px]:border-l-0 max-[821px]:shadow-[-12px_0_40px_rgba(0,0,0,0.12)]"
     >
       <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-[9px]">
         <div className="inline-flex gap-0.5 rounded-[9px] bg-secondary p-[3px]">

@@ -67,6 +67,7 @@ export type AppPage = "joint" | "home" | "new" | "session" | "settings" | "admin
 
 export type WorkspaceSessionView = DemoSessionView & {
   projectId?: string | null
+  reviewState?: string | null
 }
 
 type SessionView = WorkspaceSessionView
@@ -194,6 +195,7 @@ function mapSession(session: RealSessionView): SessionView {
     title: session.title || "Untitled session",
     cwd: session.cwd,
     status: session.status,
+    reviewState: session.reviewState ?? null,
     takeover: session.takeover,
     pinned: session.pinned,
     pinnedAt: session.pinnedAt,

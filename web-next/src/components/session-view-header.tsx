@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 import type { SessionView as SessionViewModel } from "@/lib/demo-api"
 import type { RuntimeStatusValue } from "@/features/dashboard/types"
 import { runtimeLabel } from "@/components/session/session-utils"
+import { sessionHeaderStatusKey, type SessionStatusLabelKey } from "@/components/session/session-status"
 import { sessionRuntimeType } from "@/features/dashboard/runtime-instances"
 
 export type SessionHeaderStatus = RuntimeStatusValue | "disconnected" | "suspected_stuck"
@@ -17,6 +18,8 @@ type SessionViewHeaderProps = {
   connectorName?: string | null
   projectName?: string | null
   status: SessionHeaderStatus
+  /** Review-loop state; `decision_required` shows 熔断待拍板 instead of the runtime label. */
+  reviewState?: string | null
   autoResume?: React.ReactNode
   review?: React.ReactNode
   forwardControl?: React.ReactNode
@@ -26,34 +29,19 @@ type SessionViewHeaderProps = {
   onBack?: () => void
 }
 
-const STATUS_KEY = {
-  idle: "idle",
-  pending: "pending",
-  waiting: "waiting",
-  running: "running",
-  stopping: "stopping",
-  waiting_approval: "waitingApproval",
-  error: "error",
-  limited: "limited",
-  blocked: "blocked",
-  disconnected: "disconnected",
-  suspected_stuck: "suspectedStuck",
-} as const
-
 type StatusTone = "neutral" | "green" | "amber" | "red"
 
-const STATUS_TONE: Record<SessionHeaderStatus, StatusTone> = {
+const STATUS_TONE: Record<SessionStatusLabelKey, StatusTone> = {
   idle: "neutral",
-  pending: "amber",
   waiting: "amber",
+  waitingApproval: "amber",
   running: "green",
   stopping: "amber",
-  waiting_approval: "amber",
   error: "red",
   limited: "red",
-  blocked: "red",
-  disconnected: "neutral",
-  suspected_stuck: "amber",
+  suspectedStuck: "amber",
+  pendingReview: "amber",
+  fuse: "red",
 }
 
 const TONE_CLASS: Record<StatusTone, string> = {
@@ -75,12 +63,16 @@ const DOT_CLASS: Record<StatusTone, string> = {
  * (always with its full label), per-session auto-resume, review, forward, a
  * divider, checkpoints and files. No dashboard/sidebar toggle and no tools
  * entry: navigation lives in AppNav and the files panel is owned by this view.
+ *
+ * At 390 the title may truncate, but the AI · project · device meta keeps a
+ * complete single line on its own row below the controls.
  */
 export function SessionViewHeader({
   session,
   connectorName,
   projectName,
   status,
+  reviewState,
   autoResume,
   review,
   forwardControl,
@@ -92,15 +84,16 @@ export function SessionViewHeader({
   const tStatus = useTranslations("dashboard.sessionStatus")
   const tSession = useTranslations("dashboard.session")
 
-  const statusLabel = tStatus(STATUS_KEY[status])
-  const tone = STATUS_TONE[status]
+  const statusKey = sessionHeaderStatusKey(status, { reviewState })
+  const statusLabel = tStatus(statusKey)
+  const tone = STATUS_TONE[statusKey]
   const runtimeName = session.runtimeName?.trim() || runtimeLabel(sessionRuntimeType(session))
   const meta = [runtimeName, projectName, connectorName].filter((value): value is string => Boolean(value?.trim())).join(" · ")
 
   return (
     <header
       data-slot="session-header"
-      className="flex shrink-0 items-center gap-2.5 border-b border-border bg-card px-[18px] py-[9px] max-[820px]:gap-1.5 max-[820px]:px-2"
+      className="flex shrink-0 flex-wrap items-center gap-2.5 border-b border-border bg-card px-[18px] py-[9px] max-[820px]:flex-wrap max-[820px]:gap-x-1 max-[820px]:gap-y-0.5 max-[820px]:px-2"
     >
       {onBack ? (
         <button
@@ -115,7 +108,7 @@ export function SessionViewHeader({
         </button>
       ) : null}
 
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 max-[820px]:min-w-[44px]">
         <div
           data-slot="session-title"
           className="truncate text-[15px] font-semibold leading-[1.3]"
@@ -123,7 +116,10 @@ export function SessionViewHeader({
         >
           {session.title}
         </div>
-        <div data-slot="session-meta" className="truncate text-xs leading-[1.3] text-muted-foreground">
+        <div
+          data-slot="session-meta"
+          className="truncate text-xs leading-[1.3] text-muted-foreground max-[820px]:hidden"
+        >
           {meta}
         </div>
       </div>
@@ -139,7 +135,7 @@ export function SessionViewHeader({
         >
           <span
             aria-hidden="true"
-            className={cn("size-[7px] shrink-0 rounded-full", DOT_CLASS[tone], status === "running" && "animate-pulse")}
+            className={cn("size-[7px] shrink-0 rounded-full", DOT_CLASS[tone], statusKey === "running" && "animate-pulse")}
           />
           <span data-slot="session-status-text">{statusLabel}</span>
         </span>
@@ -164,6 +160,13 @@ export function SessionViewHeader({
             <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
           </svg>
         </button>
+      </div>
+
+      <div
+        data-slot="session-meta-mobile"
+        className="hidden w-full min-w-0 whitespace-nowrap text-xs leading-[1.3] text-muted-foreground max-[820px]:block"
+      >
+        {meta}
       </div>
     </header>
   )

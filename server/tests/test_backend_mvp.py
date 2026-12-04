@@ -12128,6 +12128,78 @@ def test_project_crud_creates_named_child_and_enforces_ownership(
     assert client.delete(f"/projects/{project_id}", headers=other_headers).status_code == 403
 
 
+def test_session_meta_patch_moves_session_between_projects_on_the_same_connector(
+    tmp_path,
+):
+    client = make_client(tmp_path)
+    connector_id, _, session_id, headers = create_connector_and_session(client)
+    original = client.get(f"/sessions/{session_id}/meta", headers=headers).json()["session"]
+    target_project = _create_test_project(client, headers, connector_id, "/repo-moved")
+
+    moved = client.patch(
+        f"/sessions/{session_id}/meta",
+        headers=headers,
+        json={"projectId": target_project},
+    )
+    assert moved.status_code == 200, moved.text
+    session = moved.json()["session"]
+    assert session["projectId"] == target_project
+    assert session["cwd"] == original["cwd"]
+    assert client.get(f"/sessions/{session_id}/meta", headers=headers).json()[
+        "session"
+    ]["projectId"] == target_project
+
+    # A missing or deleted project is refused instead of silently detaching.
+    assert client.patch(
+        f"/sessions/{session_id}/meta",
+        headers=headers,
+        json={"projectId": "proj_missing"},
+    ).status_code == 404
+
+    doomed = _create_test_project(client, headers, connector_id, "/repo-doomed")
+    assert client.delete(f"/projects/{doomed}", headers=headers).status_code == 200
+    assert client.patch(
+        f"/sessions/{session_id}/meta",
+        headers=headers,
+        json={"projectId": doomed},
+    ).status_code == 404
+
+
+def test_session_meta_patch_move_rejects_cross_connector_and_foreign_projects(
+    tmp_path,
+):
+    client = make_client(tmp_path)
+    _connector_id, _, session_id, headers = create_connector_and_session(client)
+
+    other_connector = client.post("/connectors", headers=headers, json={"name": "dev2"})
+    assert other_connector.status_code == 200, other_connector.text
+    other_connector_id = other_connector.json()["connector"]["id"]
+    other_connector_project = _create_test_project(
+        client, headers, other_connector_id, "/repo-other-connector"
+    )
+    response = client.patch(
+        f"/sessions/{session_id}/meta",
+        headers=headers,
+        json={"projectId": other_connector_project},
+    )
+    assert response.status_code == 422, response.text
+
+    other_headers = auth_headers(client, user_id="user2")
+    other_user_connector = client.post(
+        "/connectors", headers=other_headers, json={"name": "user2-dev"}
+    )
+    assert other_user_connector.status_code == 200, other_user_connector.text
+    other_user_connector_id = other_user_connector.json()["connector"]["id"]
+    other_user_project = _create_test_project(
+        client, other_headers, other_user_connector_id, "/repo-other-user"
+    )
+    assert client.patch(
+        f"/sessions/{session_id}/meta",
+        headers=headers,
+        json={"projectId": other_user_project},
+    ).status_code == 404
+
+
 def test_project_delete_cascades_bound_sessions(tmp_path):
     client = make_client(tmp_path)
     connector_id, _, session_id, headers = create_connector_and_session(client)

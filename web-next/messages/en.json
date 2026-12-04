@@ -1253,7 +1253,6 @@
       "renameFailed": "Rename failed",
       "moveToProject": "Move to project",
       "moveNote": "Move this session to another project.",
-      "moveUnsupported": "The server does not support moving sessions yet; nothing changed.",
       "moved": "Moved",
       "delete": "Delete",
       "deleteSession": "Delete session",
@@ -1288,10 +1287,19 @@
       "waitingApproval": "Waiting approval",
       "error": "Error",
       "unread": "Unread",
-      "blocked": "Blocked",
+      "blocked": "Error",
       "limited": "Out of credit",
-      "disconnected": "Disconnected",
-      "suspectedStuck": "Suspected stuck"
+      "disconnected": "Stopping",
+      "suspectedStuck": "Suspected stuck",
+      "pendingReview": "Needs review",
+      "fuse": "Needs decision"
+    },
+    "globalBar": {
+      "pending": "Needs decision",
+      "empty": "Nothing is waiting for a decision",
+      "fuse": "Needs decision: {title}",
+      "review": "Needs review: {title}",
+      "groupFuse": "Group needs decision: {title}"
     },
     "signOut": {
       "confirm": "Sign out",

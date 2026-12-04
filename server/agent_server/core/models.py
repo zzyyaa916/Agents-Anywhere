@@ -972,6 +972,9 @@ class SessionPatchRequest(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=255)
     pinned: bool | None = None
     archived: bool | None = None
+    # Moves the session into another project on the same connector. The project
+    # must exist, be owned by the caller and not be pending deletion.
+    projectId: str | None = Field(default=None, min_length=1, max_length=128)
 
 
 class BulkArchiveRequest(BaseModel):

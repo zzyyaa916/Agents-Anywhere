@@ -27,6 +27,7 @@ import { MobileConnectionsPage } from "@/components/pages/mobile-connections-pag
 import { WorkspaceProvider, useWorkspace } from "@/components/workspace-context"
 import { LoadingState } from "@/components/loading-state"
 import { AppNav } from "@/components/app-nav"
+import { GlobalTopBar } from "@/components/global-top-bar"
 import { MobileNav } from "@/components/mobile-nav"
 import { PairDeviceDialog } from "@/components/pair-device-dialog"
 import { AgentSetupProvider } from "@/components/agent-setup-provider"
@@ -67,8 +68,11 @@ export function Demo() {
           <SidebarProvider>
             <div className="flex h-svh w-full overflow-hidden">
               <AppNav />
-              <div className="min-w-0 flex-1">
-                <DashboardShell />
+              <div className="flex min-w-0 flex-1 flex-col">
+                <GlobalTopBar />
+                <div className="min-h-0 flex-1">
+                  <DashboardShell />
+                </div>
               </div>
             </div>
             <MobileNav />
@@ -116,7 +120,7 @@ function DashboardShell() {
   // list is part of the 会话 view itself (288px column).
   if (["usage", "board", "tasks", "devices", "new", "home", "session", "joint", "device", "tokens-anywhere", "mobile-connections"].includes(page)) {
     return (
-      <SidebarInset className="h-svh min-h-0 overflow-auto bg-background">
+      <SidebarInset className="h-full min-h-0 overflow-auto bg-background">
         <WorkspaceMain />
       </SidebarInset>
     )
@@ -126,7 +130,7 @@ function DashboardShell() {
     return (
       <>
         <WorkspaceNavigation />
-        <SidebarInset className="h-svh min-h-0 overflow-hidden overscroll-none bg-background">
+        <SidebarInset className="h-full min-h-0 overflow-hidden overscroll-none bg-background">
           <WorkspaceSidebarControl><WorkspaceMain /></WorkspaceSidebarControl>
         </SidebarInset>
       </>
@@ -238,7 +242,7 @@ function DesktopResizableShell() {
     <DashboardSidebarControlsContext.Provider value={sidebarControls}>
       <div
         ref={desktopShellRef}
-        className="flex h-svh min-h-0 w-full flex-col overflow-hidden overscroll-none bg-background"
+        className="flex h-full min-h-0 w-full flex-col overflow-hidden overscroll-none bg-background"
         style={{
           "--desktop-sidebar-width": `${Math.max(sidebarWidth, DESKTOP_SIDEBAR_MIN_WIDTH)}px`,
         } as React.CSSProperties}

@@ -1253,7 +1253,6 @@
       "renameFailed": "重命名失败",
       "moveToProject": "移到项目",
       "moveNote": "把这条会话移到另一个项目。",
-      "moveUnsupported": "服务端暂不支持移动会话，会话没有变化。",
       "moved": "已移动",
       "delete": "删除",
       "deleteSession": "删除会话",
@@ -1288,10 +1287,19 @@
       "waitingApproval": "等待批准",
       "error": "出错",
       "unread": "未读",
-      "blocked": "阻塞",
+      "blocked": "出错",
       "limited": "额度用完",
-      "disconnected": "已断开",
-      "suspectedStuck": "疑似卡住"
+      "disconnected": "停止中",
+      "suspectedStuck": "疑似卡住",
+      "pendingReview": "待审核",
+      "fuse": "熔断待拍板"
+    },
+    "globalBar": {
+      "pending": "待拍板",
+      "empty": "暂无待拍板事项",
+      "fuse": "熔断待拍板：{title}",
+      "review": "待审核：{title}",
+      "groupFuse": "联立组熔断：{title}"
     },
     "signOut": {
       "confirm": "退出登录",

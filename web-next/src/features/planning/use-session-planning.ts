@@ -48,7 +48,7 @@ export function useSessionPlanning(token: string, sessionId: string) {
     const current = visit.current
     setProjection(null); setArchive(null); setFailure(null); setRunning(null)
     void refresh().catch(() => undefined)
-    void apiClient.get<PlanDocument[]>(`${path}/plans`, { token }).then(docs => mergeDocuments(docs, current)).catch(() => undefined)
+    void apiClient.get<PlanDocument[]>(`${path}/plans`, { token }).then(docs => mergeDocuments(Array.isArray(docs) ? docs : [], current)).catch(() => undefined)
   }, [path, token, refresh, mergeDocuments])
   const execute = React.useCallback(async (request: Omit<PlanningRequest, 'operationId'>) => {
     if (activeOperation.current || visit.current.sessionId !== sessionId || visit.current.token !== token) return false

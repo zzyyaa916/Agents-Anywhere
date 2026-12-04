@@ -371,6 +371,15 @@ class ConnectorNotificationRepository(
         user_id: str | None = None,
     ) -> SessionView: ...
 
+    async def move_session(
+        self,
+        session_id: str,
+        project_id: str,
+        *,
+        user_id: str | None = None,
+    ) -> SessionView: ...
+
+
     async def record_session_turn_end(
         self,
         *,

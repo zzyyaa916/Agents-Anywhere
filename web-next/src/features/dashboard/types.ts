@@ -755,6 +755,7 @@ export type SessionPatchRequest = {
   title?: string;
   pinned?: boolean;
   archived?: boolean;
+  projectId?: string;
 };
 
 export type FsEntry = {

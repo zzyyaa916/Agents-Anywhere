@@ -16,6 +16,9 @@ import {
 } from "@/components/ui/context-menu"
 import { Marker, MarkerContent, MarkerIcon } from "@/components/ui/marker"
 import { JsonBlock, TimelineStatusBadge, ToolCard } from "@/components/session/session-tool-cards"
+import { SessionAgentIcon } from "@/components/sidebar/session-agent-icon"
+import { runtimeLabel } from "@/components/session/session-utils"
+import { sessionRuntimeType } from "@/features/dashboard/runtime-instances"
 import { useSessionFilePreviewOpener } from "@/components/session/session-file-preview-context"
 import { openSessionFilePreview } from "@/components/markdown-text"
 import { cn } from "@/lib/utils"
@@ -184,10 +187,12 @@ function MessageCard({
   const tNew = useTranslations("dashboard.new")
   const attachments = extractAttachments(item.content)
   const isUser = item.role === "user"
+  const isAssistant = item.role === "assistant"
   const hasAttachments = attachments.length > 0
   const message = stripInjectedAttachmentMentions(messageText(item))
   const text = hasAttachments && message.trim() === tNew("attachmentOnlyPrompt") ? "" : message
   const showUserStatus = isUser && item.status === "failed"
+  const assistantName = session.runtimeName?.trim() || runtimeLabel(sessionRuntimeType(session))
   if (!text && !hasAttachments) {
     if (item.role === "assistant") return null
     return (
@@ -212,11 +217,26 @@ function MessageCard({
   )
 
   return (
-    <div className={cn("flex min-w-0 w-full max-w-full overflow-hidden", isUser && "justify-end")}>
+    <div data-slot={isAssistant ? "assistant-message" : undefined} className={cn("flex min-w-0 w-full max-w-full overflow-hidden", isUser && "justify-end", isAssistant && "gap-2.5")}>
+      {isAssistant ? (
+        <span
+          aria-hidden="true"
+          data-slot="assistant-logo"
+          className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-border bg-card [&_svg]:size-[17px]"
+        >
+          <SessionAgentIcon runtime={session.runtime} runtimeType={sessionRuntimeType(session)} colored />
+        </span>
+      ) : null}
       <div className={cn(
-        "flex min-w-0 w-full flex-col gap-2 text-sm leading-relaxed",
-        isUser ? "max-w-[88%] items-end" : "max-w-full",
+        "flex min-w-0 flex-col gap-2 text-sm leading-relaxed",
+        isUser ? "w-full max-w-[88%] items-end" : "w-full max-w-full",
+        isAssistant && "min-w-0 flex-1",
       )}>
+        {isAssistant ? (
+          <div data-slot="assistant-name" className="text-xs leading-[1.3] text-muted-foreground">
+            {assistantName}
+          </div>
+        ) : null}
         {isUser ? attachmentList : null}
         {content ? (
           <div

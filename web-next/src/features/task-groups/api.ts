@@ -8,7 +8,7 @@ export type TaskGroup = {
   base?: string; baseBranch?: string | null; paths?: string[]; handoffBrief?: string
   mergeOperationId?: string; merge?: MergeResult
   request: { content: string; attachments?: InlineAttachmentRef[]; candidates: CandidateTarget[]; source?: { groupId: string; slot: number; mode: string } }
-  candidates: { phase: "pending" | "dispatching" | "sent" | "unknown" | "discarded"; sessionId: string | null; status?: string; error?: string }[]
+  candidates: { phase: "pending" | "dispatching" | "sent" | "unknown" | "discarded"; sessionId: string | null; status?: string; reviewState?: string | null; error?: string }[]
 }
 export type MergeResult = { status: "merged" | "conflict" | "blocked"; targetBranch: string; commit?: string; mergedAt?: string; conflicts: string[]; message: string; cleanupPending: boolean; cleanedSlots: number[] }
 export type CandidateDiff = { base: string; head: string; stat: string; diff: string }

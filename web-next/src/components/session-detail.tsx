@@ -1,5 +1,4 @@
 "use client"
-import { InlineDiffComments } from "@/components/inline-diff-comments"
 
 import { useAuth } from "@/components/auth/auth-context"
 import { useRuntimeErrorText } from "@/lib/runtime-error-text"
@@ -55,9 +54,18 @@ import { TurnActions, type TurnAction } from "@/components/session/turn-actions"
 import {
   JsonBlock,
   timelineItemStatusIsActive,
+  timelineToolTitle,
   ToolMarkerRowContent,
 } from "@/components/session/session-tool-cards"
-import { timelineRunCounts } from "@/components/session/timeline-summary"
+import {
+  collapsedToolRunLabel,
+  formatToolDuration,
+  isToolRunEntry,
+  liveToolRunLabel,
+  toolRunDurationMs,
+  toolRunEntries,
+  toolRunIsLive,
+} from "@/components/session/tool-run-summary"
 import { needsOlderTimelinePage } from "@/components/session/timeline-autofill"
 import { createTimelineScrollFollow } from "@/components/session/timeline-scroll-follow"
 import { createSessionEventBuffer } from "@/components/session/session-event-buffer"
@@ -90,7 +98,6 @@ import {
 import { nextTimelineResetVersion } from "@/components/session/session-review-history"
 import { createTurnReviewDisplaySelector, type SessionReviewTarget } from "@/components/session/session-review-model"
 import { SessionReviewCard } from "@/components/session/session-review-card"
-import { SessionReviewTag } from "@/components/session/session-review-tag"
 import { isVisibleTimelineItem, messageText, runtimeLabel, textOf } from "@/components/session/session-utils"
 import { stripInjectedAttachmentMentions } from "@/features/dashboard/attachments"
 import { sessionRuntimeId, sessionRuntimeType } from "@/features/dashboard/runtime-instances"
@@ -1751,7 +1758,6 @@ export function SessionDetail({
     <div className="@container/plan-layout flex h-full min-h-0 min-w-0 overflow-hidden">
     <div className={cn("relative h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden overscroll-none", planReader.document ? "hidden @min-[48rem]/plan-layout:flex" : "flex")}>
       <SessionQuotaNotice token={token} sessionId={sessionId} onReady={recoverQuota} />
-      <InlineDiffComments key={sessionId} token={token} sessionId={sessionId} />
       {error ? (
         <Alert variant="destructive" className="mx-auto mt-4 w-[calc(100%-2rem)] max-w-3xl">
           <CircleAlert />
@@ -1877,9 +1883,6 @@ export function SessionDetail({
           onRespondInteraction={handleRespondInteraction}
         />
         <div className="pointer-events-auto relative">
-          {onOpenReview && turnReviewDisplay.activeReview ? (
-            <SessionReviewTag files={turnReviewDisplay.activeReview.files} onReview={() => onOpenReview()} />
-          ) : null}
           <RuntimeCreationStatus sessionId={sessionId} />
           <NativeSessionHandoff key={sessionId} token={token} session={session} state={runtimeState}
             capabilities={state?.effectiveCapabilities ?? null} onSettled={async () => {
@@ -2198,7 +2201,9 @@ export function groupTimelineItems(items: TimelineItem[], interactionTargetIds: 
   let pendingAgentParentId: string | null = null
 
   const flushTools = () => {
-    if (pendingTools.length >= 2) {
+    // The design always shows one tool row per run, even for a single call.
+    // Reasoning-only runs keep their own markers.
+    if (pendingTools.length > 0 && pendingTools.some(isToolRunEntry)) {
       groups.push({
         kind: "tool-run",
         key: `tool-run:${pendingTools[0]?.id ?? "unknown"}`,
@@ -2479,17 +2484,12 @@ function ReconnectGroup({
 
 function ToolRunGroup({
   group,
-  token,
   session,
   interactionByTarget,
   resolvingNoticeId,
   resolvingActionId,
   open,
-  itemOpenById,
-  readOnly,
-  attachmentUrl,
   onOpenChange,
-  onItemOpenChange,
   onRespondInteraction,
 }: {
   group: TimelineToolRunGroup
@@ -2507,46 +2507,63 @@ function ToolRunGroup({
   onRespondInteraction: (noticeId: string, actionId: string, input?: Record<string, unknown>) => void
 }) {
   const tSession = useTranslations("dashboard.session")
-  const summary = toolRunSummary(group.items, tSession)
-  const status = toolRunStatus(group.items)
+  const entries = toolRunEntries(group.items)
+  const displayItems = entries.length > 0 ? entries : group.items
+  if (displayItems.length === 0) return null
+  const live = toolRunIsLive(group.items)
+  const duration = formatToolDuration(toolRunDurationMs(group.items))
+  const firstTitle = timelineToolTitle(displayItems[0]!, session, tSession)
+  const currentTitle = timelineToolTitle(displayItems[displayItems.length - 1]!, session, tSession)
+  const label = live
+    ? liveToolRunLabel({ duration, currentTitle })
+    : collapsedToolRunLabel({ count: displayItems.length, firstTitle, duration })
 
   return (
-    <Collapsible open={open} onOpenChange={onOpenChange} className="min-w-0 max-w-full overflow-hidden">
-      <div className="flex min-w-0 max-w-full flex-col gap-2 overflow-hidden">
-        <CollapsibleTrigger asChild>
-          <Marker asChild className="w-full">
-            <button type="button" className="text-left">
-              <ToolMarkerRowContent
-                collapsible
-                kind="tool"
-                status={status}
-                title={summary}
-              />
+    <div className="min-w-0 max-w-full overflow-hidden pl-[38px]">
+      <Collapsible open={open} onOpenChange={onOpenChange} className="min-w-0 max-w-full overflow-hidden">
+        <div className="flex min-w-0 max-w-full flex-col gap-1.5 overflow-hidden">
+          <CollapsibleTrigger asChild>
+            <button
+              type="button"
+              data-slot="tool-run-summary"
+              className={cn(
+                "group/tools inline-flex max-w-full items-center gap-1.5 self-start rounded-md px-2 py-0.5 text-left text-xs",
+                live ? "bg-[#edf1fd] text-[#3b5bdb]" : "bg-secondary text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {live ? (
+                <span aria-hidden="true" className="size-[7px] shrink-0 animate-pulse rounded-full bg-[#3b5bdb]" />
+              ) : (
+                <span aria-hidden="true" className="ar inline-block shrink-0 transition-transform group-data-[state=open]/tools:rotate-90">›</span>
+              )}
+              <span className="min-w-0 truncate">{label}</span>
             </button>
-          </Marker>
-        </CollapsibleTrigger>
-        <CollapsibleContent className="min-w-0 max-w-full overflow-hidden">
-          <div className="flex flex-col gap-2">
-            {group.items.map((item) => (
-              <TimelineEntry
-                key={item.id}
-                token={token}
-                session={session}
-                item={item}
-                interaction={interactionByTarget.get(item.id)}
-                resolvingNoticeId={resolvingNoticeId}
-                resolvingActionId={resolvingActionId}
-                toolOpen={itemOpenById[item.id] ?? false}
-                readOnly={readOnly}
-                attachmentUrl={attachmentUrl}
-                onToolOpenChange={(open) => onItemOpenChange(item.id, open)}
-                onRespondInteraction={onRespondInteraction}
-              />
-            ))}
-          </div>
-        </CollapsibleContent>
-      </div>
-    </Collapsible>
+          </CollapsibleTrigger>
+          <CollapsibleContent className="min-w-0 max-w-full overflow-hidden">
+            <ol className="mt-1.5 min-w-0 list-decimal rounded-lg border border-border bg-card py-2 pl-7 pr-3 font-mono text-xs leading-[1.8] text-[#55554e]">
+              {displayItems.map((item) => (
+                <li key={item.id} className="break-words">
+                  {timelineToolTitle(item, session, tSession)}
+                </li>
+              ))}
+            </ol>
+            {displayItems.map((item) => {
+              const notice = interactionByTarget.get(item.id)
+              return notice ? (
+                <InteractionCard
+                  key={notice.noticeId}
+                  notice={notice}
+                  resolvingNoticeId={resolvingNoticeId}
+                  resolvingActionId={resolvingActionId}
+                  onRespondInteraction={onRespondInteraction}
+                  compact
+                />
+              ) : null
+            })}
+          </CollapsibleContent>
+        </div>
+      </Collapsible>
+    </div>
   )
 }
 
@@ -2628,17 +2645,6 @@ function toolRunStatus(items: TimelineItem[]): TimelineItem["status"] {
   return "done"
 }
 
-function toolRunSummary(
-  items: TimelineItem[],
-  tSession: (key: string, values?: Record<string, string | number>) => string,
-): string {
-  const counts = timelineRunCounts(items)
-
-  const parts: string[] = []
-  if (counts.reasoning > 0) parts.push(tSession("toolSummaryReasoning", { count: counts.reasoning }))
-  if (counts.tools > 0) parts.push(tSession("toolSummaryTools", { count: counts.tools }))
-  return parts.length > 0 ? parts.join(", ") : tSession("toolSummaryItems", { count: items.length })
-}
 
 function mergeSessionEvent(
   current: SessionRemoteState | null,

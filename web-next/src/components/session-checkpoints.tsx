@@ -28,7 +28,7 @@ export function SessionCheckpoints({ token, sessionId, idle, target, onFork }: {
         const turn = generation.current;
         const result = await checkpointsApi.list(token, sessionId);
         if (turn === generation.current)
-            setPoints(result.checkpoints);
+            setPoints(Array.isArray(result?.checkpoints) ? result.checkpoints : []);
     }, [token, sessionId]);
     React.useEffect(() => { ++generation.current; operations.current.clear(); setPoints([]); setNames({}); setBusy(false); setMessage(""); setConfirm(null); const turn = generation.current; void reload().catch(error => { if (turn === generation.current)
         setMessage(error.message); }); return () => { ++generation.current; }; }, [reload]);

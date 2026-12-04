@@ -559,6 +559,17 @@ async def patch_session_meta(
                 payload.archived,
                 user_id=user_id,
             )
+        if payload.projectId is not None:
+            try:
+                session = await db.move_session(
+                    session_id,
+                    payload.projectId,
+                    user_id=user_id,
+                )
+            except KeyError as exc:
+                raise HTTPException(status_code=404, detail="project not found") from exc
+            except ValueError as exc:
+                raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     await publish_dashboard_changed(
         db,

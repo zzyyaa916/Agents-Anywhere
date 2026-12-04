@@ -73,10 +73,10 @@ export function useSessionForward(token: string, session: ForwardSource | null |
     } finally { if (turn === generation.current) setPending(false) }
   }
   const available = session && ["idle", "error", "limited"].includes(session.status)
-  const trigger = <Button variant="outline" size="sm" aria-label="转发给其他 AI" disabled={!available} title={available ? "转发到其他 AI，保留原项目" : "请等待当前 AI 完成"}
-    className="h-8 shrink-0 gap-1.5 rounded-lg border-border px-[13px] text-[13px] font-normal max-[820px]:px-2.5" onClick={() => begin()}>
-    <span aria-hidden="true">↪</span><span>转发</span>
-  </Button>
+  const trigger = <button type="button" aria-label="转发给其他 AI" disabled={!available} title={available ? "转发到其他 AI，保留原项目" : "请等待当前 AI 完成"}
+    className="shrink-0 whitespace-nowrap rounded-md px-1 py-1 text-[13px] font-normal text-foreground hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-40 max-[820px]:px-0.5" onClick={() => begin()}>
+    {"\u21AA\uFE0E 转发"}
+  </button>
   const dialog = draft && session ? (loaded ? <TaskGroupForwardDialog token={token} connectorId={session.connectorId} sessionId={session.id} runtimes={runtimes.filter(row => row.runtimeId !== (session.runtimeId ?? session.runtime))}
       initialRuntimeId={runtimes.find(row => [row.name, row.displayName, row.runtimeId, row.runtimeType].some(name => name?.toLowerCase() === draft.name.toLowerCase()))?.runtimeId}
       initialInstructions={draft.instructions} initialAttachments={draft.attachments} pending={pending} error={error} onClose={() => setDraft(null)} onSend={async (...args) => { await send(...args) }} />

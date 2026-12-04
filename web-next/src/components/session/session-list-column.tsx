@@ -35,7 +35,8 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { useWorkspace, type WorkspaceSessionView } from "@/components/workspace-context"
 import { dashboardApi } from "@/features/dashboard/api"
-import type { ProjectView, SessionPatchRequest } from "@/features/dashboard/types"
+import type { ProjectView } from "@/features/dashboard/types"
+import { runtimeStatusLabelKey, sessionRowMarkerKey } from "@/components/session/session-status"
 import { cn } from "@/lib/utils"
 
 const NO_PROJECT_ID = "__none__"
@@ -58,33 +59,29 @@ type DialogState =
   | { kind: "archived"; project: ProjectView }
   | null
 
-const STATUS_KEY = {
-  running: "running",
-  pending: "pending",
-  waiting: "waiting",
-  stopping: "stopping",
-  waiting_approval: "waitingApproval",
-  limited: "limited",
-  blocked: "blocked",
-  error: "error",
-} as const
+const STATUS_TONE: Record<string, { dot: string; pulse: boolean }> = {
+  running: { dot: "bg-[#1f9d55]", pulse: true },
+  waiting: { dot: "bg-[#1f9d55]", pulse: false },
+  waitingApproval: { dot: "bg-[#d9930d]", pulse: false },
+  idle: { dot: "bg-[#c8c8c0]", pulse: false },
+  limited: { dot: "bg-[#d9930d]", pulse: false },
+  error: { dot: "bg-[#d93b3b]", pulse: false },
+  suspectedStuck: { dot: "bg-[#d9930d]", pulse: false },
+  stopping: { dot: "bg-[#d9930d]", pulse: false },
+  pendingReview: { dot: "bg-[#d9930d]", pulse: false },
+}
 
-function sessionStatus(status: string, unread: boolean): { key: string; dot: string; pulse: boolean } {
-  const key = STATUS_KEY[status as keyof typeof STATUS_KEY]
-  if (key) {
-    return {
-      key,
-      dot: status === "running" || status === "pending" || status === "waiting"
-        ? "bg-[#1f9d55]"
-        : status === "error" || status === "blocked"
-          ? "bg-[#d93b3b]"
-          : "bg-[#d9930d]",
-      pulse: status === "running",
-    }
+function sessionStatus(
+  status: string,
+  unread: boolean,
+  reviewState?: string | null,
+): { key: string; dot: string; pulse: boolean } {
+  const marker = sessionRowMarkerKey(reviewState)
+  const key = marker ?? runtimeStatusLabelKey(status)
+  if (key === "idle" && unread) {
+    return { key: "unread", dot: "bg-[#3b5bdb]", pulse: false }
   }
-  return unread
-    ? { key: "unread", dot: "bg-[#3b5bdb]", pulse: false }
-    : { key: "idle", dot: "bg-[#c8c8c0]", pulse: false }
+  return { key, ...(STATUS_TONE[key] ?? { dot: "bg-[#c8c8c0]", pulse: false }) }
 }
 
 function relativeTime(iso: string | null | undefined, locale: string, now = Date.now()): string {
@@ -242,16 +239,12 @@ export function SessionListColumn({
           const response = await dashboardApi.patchSession(
             token,
             dialog.session.id,
-            { projectId: dialog.target } as unknown as SessionPatchRequest,
+            { projectId: dialog.target },
           )
-          if (response.session.projectId === dialog.target) {
-            upsertSession(response.session)
-            refreshData()
-            toast.success(t("moved"))
-            setDialog(null)
-          } else {
-            toast.error(t("moveUnsupported"))
-          }
+          upsertSession(response.session)
+          refreshData()
+          toast.success(t("moved"))
+          setDialog(null)
           return
         }
         case "delete-session": {
@@ -603,7 +596,7 @@ function SessionRow({
 }) {
   const longPress = React.useRef<number | null>(null)
   const suppressClick = React.useRef(false)
-  const status = sessionStatus(session.status, session.unread)
+  const status = sessionStatus(session.status, session.unread, session.reviewState)
   const relative = relativeTime(session.lastActivityAt ?? session.sortAt, locale)
   const secondLine = [statusText(status.key), relative].filter(Boolean).join(" · ")
 

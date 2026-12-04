@@ -137,6 +137,7 @@ export function TaskGroupConversation({ initialGroup, starting = false, onBack }
     <Button variant="ghost" size="sm" disabled={starting} onClick={onBack}>{t("backToComposer")}</Button>
     {(error || broadcastState.error) && <p role="alert" className="text-sm text-destructive">{error || broadcastState.error}</p>}
     {current && <section className="min-w-0 space-y-3 border-t pt-3">
+      {current.reviewState === "decision_required" ? <p className="text-xs font-semibold text-[#b42b2b]">熔断待拍板</p> : null}
       <p className="whitespace-pre-wrap text-sm">{current.request.content}</p>
       <details><summary className="cursor-pointer text-xs text-muted-foreground">{t("base")}</summary><p className="break-all text-xs">{current.base ?? t("preparing")}</p></details>
       {current.handoffBrief && <details><summary className="cursor-pointer text-sm">{t("handoffPreview")}</summary><pre className="max-h-60 overflow-auto whitespace-pre-wrap text-xs">{current.handoffBrief}</pre></details>}

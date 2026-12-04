@@ -1546,6 +1546,40 @@ class SessionRepositoryMixin:
         return await self.get_session(session_id, user_id=user_id)
 
 
+    async def move_session(
+        self,
+        session_id: str,
+        project_id: str,
+        *,
+        user_id: str | None = None,
+    ) -> SessionView:
+        """Move a session into another project on its own connector.
+
+        Ownership is checked for both the session and the target project.
+        Projects are bound to one connector, so a project on another connector
+        cannot own the session; a project that is being deleted is refused by
+        the workspace cleanup fence.
+        """
+        session = await self.get_session(session_id, user_id=user_id)
+        project = await self.get_project(project_id, user_id=user_id)
+        if project.connectorId != session.connectorId:
+            raise ValueError("project connector must match the session connector")
+        now = utc_now()
+        async with closing_connection(self._engine, write=True) as conn:
+            await self.require_workspace_not_deleting(
+                conn,
+                project.connectorId,
+                project.workspacePath,
+            )
+            await conn.execute(
+                update(sessions_t)
+                .where(sessions_t.c.id == session_id)
+                .values(project_id=project_id, updated_at=now)
+            )
+        return await self.get_session(session_id, user_id=user_id)
+
+
+
     async def bulk_set_session_archived(
         self,
         session_ids: list[str],
