@@ -63,7 +63,7 @@ export type PanelMode = "docked" | "floating" | "closed"
  *   home + project prefill       →  #/new-session/proj-1
  *   device/:id                   →  #/device/conn-3
  */
-export type AppPage = "joint" | "home" | "session" | "settings" | "admin" | "mobile-connections" | "tokens-anywhere" | "device"
+export type AppPage = "joint" | "home" | "session" | "settings" | "admin" | "mobile-connections" | "tokens-anywhere" | "device" | "usage"
 
 export type WorkspaceSessionView = DemoSessionView & {
   projectId?: string | null
@@ -97,6 +97,7 @@ type ParsedRoute =
   | { page: "mobile-connections" }
   | { page: "tokens-anywhere" }
   | { page: "device"; connectorId: string }
+  | { page: "usage" }
 
 function parseHash(hash: string): ParsedRoute {
   const path = hash.replace(/^#\/?/, "")
@@ -125,6 +126,8 @@ function parseHash(hash: string): ParsedRoute {
       return { page: "tokens-anywhere" }
     case "mobile-connections":
       return { page: "mobile-connections" }
+    case "usage":
+      return { page: "usage" }
     case "device": {
       const connectorId = parts[1]
       if (!connectorId) return { page: "home" }
@@ -144,6 +147,7 @@ function buildHash(route: ParsedRoute): string {
     case "admin":     return `#/admin/${route.section}`
     case "tokens-anywhere": return "#/tokens-anywhere"
     case "mobile-connections": return "#/mobile-connections"
+    case "usage":     return "#/usage"
     case "device":    return `#/device/${route.connectorId}`
   }
 }
@@ -959,6 +963,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       else if (page === "admin") pushRoute({ page: "admin", section: parseAdminSection(sub) })
       else if (page === "tokens-anywhere") pushRoute({ page: "tokens-anywhere" })
       else if (page === "mobile-connections") pushRoute({ page: "mobile-connections" })
+      else if (page === "usage") pushRoute({ page: "usage" })
     },
     [pushRoute],
   )

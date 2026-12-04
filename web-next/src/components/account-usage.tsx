@@ -1,6 +1,5 @@
 "use client"
 import {UsagePages} from "./usage-pages"
-import { CodexResetCredits } from "./codex-reset-credits"
 
 import * as React from "react"
 import { Gauge } from "lucide-react"
@@ -65,6 +64,39 @@ export function AccountUsageProvider({ children }: { children: React.ReactNode }
   return <Context.Provider value={{ data, busy, failed, elapsed, read, refresh }}>{children}</Context.Provider>
 }
 
+export function AccountUsageDetails() {
+  const { data, failed } = React.useContext(Context)
+  const status = data?.refresh?.status ?? "idle"
+  const deadline = data?.refresh?.nextAllowedAt ? Date.parse(data.refresh.nextAllowedAt) : 0
+  return <>
+    {data?.refresh?.errorCode === "auth_expired" && <p role="status">登录令牌已过期</p>}
+    {data?.refresh?.errorCode === "parse_error" && <p role="status">用量数据解析失败</p>}
+    {status === "offline" && <p role="status">探针节点离线</p>}
+    {status === "disabled" && <p role="status">未配置 Claude 探针，刷新仅更新 Codex</p>}
+    {(["retry", "offline", "circuit"].includes(status) && deadline > 0) && <p role="status">可重试时间：{localTime(data!.refresh!.nextAllowedAt!)}</p>}
+    {failed && <p role="status">刷新失败，原有数据保留</p>}
+    {data?.refresh?.parseWarnings?.length ? <p role="status">部分用量窗口解析失败：{data.refresh.parseWarnings.map(w => `${w.field}: ${w.reason}`).join("；")}</p> : null}
+    {["codex", "claude_code"].map(runtime => {
+      const snapshots = data?.snapshots.filter(s => s.runtime === runtime) ?? []
+      const name = runtime === "codex" ? "Codex" : "Claude Code"
+      return <div key={runtime} className="mb-2 space-y-1">
+        {!snapshots.length && <p>{name} · 暂无数据</p>}
+        {snapshots.map(s => <div key={s.accountKey} className="space-y-1">
+          <p>{name} · {s.accountLabel}{s.planType ? ` · ${s.planType}` : ""}</p>
+          {s.windows.map((w, index) => <div key={`${w.kind}-${index}`}>
+            <p>{windowLabel(w)} · 剩余 {Math.round(w.remainingPercent)}%</p>
+            {w.resetsAt !== null && <p>重置时间：{localTime(w.resetsAt)}</p>}
+            {runtime === "claude_code" && <p className="text-muted-foreground">{claudeUpdate([w])}</p>}
+            <progress aria-label={`${name} ${windowLabel(w)}剩余`} value={w.remainingPercent} max={100} className="h-1 w-full accent-primary" />
+          </div>)}
+          {runtime !== "claude_code" && <p className="text-muted-foreground">{s.stale ? "数据已过期 · " : ""}{s.fetchedAt ? `${localTime(s.fetchedAt)} 更新` : "暂无数据"}</p>}
+          {runtime !== "claude_code" && s.errorCode && <p role="status">Codex 用量不可用：{s.errorCode}</p>}
+        </div>)}
+      </div>
+    })}
+  </>
+}
+
 export function AccountUsagePanel() {
   const { data, busy, failed, elapsed, read, refresh } = React.useContext(Context)
   const status = data?.refresh?.status ?? "idle"
@@ -79,32 +111,7 @@ export function AccountUsagePanel() {
     <PopoverContent side="top" align="start" aria-label="账号剩余用量" className="max-h-[min(70vh,32rem)] w-80 max-w-[calc(100vw-2rem)] gap-0 overflow-y-auto text-xs">
       <div className="mb-2 flex items-center justify-between"><span>账号用量</span><Button aria-label="刷新用量" size="sm" variant="ghost" disabled={pending || blocked} onClick={() => void refresh()}>{label}</Button></div>
       <UsagePages>
-      {data?.refresh?.errorCode === "auth_expired" && <p role="status">登录令牌已过期</p>}
-      {data?.refresh?.errorCode === "parse_error" && <p role="status">用量数据解析失败</p>}
-      {status === "offline" && <p role="status">探针节点离线</p>}
-      {status === "disabled" && <p role="status">未配置 Claude 探针，刷新仅更新 Codex</p>}
-      {(["retry", "offline", "circuit"].includes(status) && deadline > 0) && <p role="status">可重试时间：{localTime(data!.refresh!.nextAllowedAt!)}</p>}
-      {failed && <p role="status">刷新失败，原有数据保留</p>}
-      {data?.refresh?.parseWarnings?.length ? <p role="status">部分用量窗口解析失败：{data.refresh.parseWarnings.map(w => `${w.field}: ${w.reason}`).join("；")}</p> : null}
-      {["codex", "claude_code"].map(runtime => {
-        const snapshots = data?.snapshots.filter(s => s.runtime === runtime) ?? []
-        const name = runtime === "codex" ? "Codex" : "Claude Code"
-        return <div key={runtime} className="mb-2 space-y-1">
-          {!snapshots.length && <p>{name} · 暂无数据</p>}
-          {snapshots.map(s => <div key={s.accountKey} className="space-y-1">
-            <p>{name} · {s.accountLabel}{s.planType ? ` · ${s.planType}` : ""}</p>
-            {s.windows.map((w, index) => <div key={`${w.kind}-${index}`}>
-              <p>{windowLabel(w)} · 剩余 {Math.round(w.remainingPercent)}%</p>
-              {w.resetsAt !== null && <p>重置时间：{localTime(w.resetsAt)}</p>}
-              {runtime === "claude_code" && <p className="text-muted-foreground">{claudeUpdate([w])}</p>}
-              <progress aria-label={`${name} ${windowLabel(w)}剩余`} value={w.remainingPercent} max={100} className="h-1 w-full accent-primary" />
-            </div>)}
-            {runtime !== "claude_code" && <p className="text-muted-foreground">{s.stale ? "数据已过期 · " : ""}{s.fetchedAt ? `${localTime(s.fetchedAt)} 更新` : "暂无数据"}</p>}
-            {runtime !== "claude_code" && s.errorCode && <p role="status">Codex 用量不可用：{s.errorCode}</p>}
-          </div>)}
-        </div>
-      })}
-      <CodexResetCredits onReset={() => void refresh()} />
+        <AccountUsageDetails />
       </UsagePages>
     </PopoverContent>
   </Popover>

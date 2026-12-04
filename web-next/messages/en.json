@@ -283,7 +283,8 @@
       "unpin": "Unpin",
       "unpinChat": "Unpin chat",
       "viewNow": "View now",
-      "tokensAnywhere": "Tokens Anywhere"
+      "tokensAnywhere": "Tokens Anywhere",
+      "usage": "Usage"
     },
     "account": {
       "menu": "Account menu"
@@ -2407,6 +2408,29 @@
           "tokens_links_exist": "Accounts are still linked to the current address. It can change once all of them unlink."
         }
       }
+    },
+    "usage": {
+      "title": "Usage",
+      "subtitleQuota": "Remaining quota for each AI",
+      "subtitleCost": "Estimated from the price table, not an official bill",
+      "tabQuota": "Quota",
+      "tabCost": "Cost",
+      "remainingTitle": "Remaining quota",
+      "refresh": "Refresh",
+      "refreshing": "Requesting…",
+      "loading": "Loading…",
+      "noBalanceAccount": "Unknown · no readable account",
+      "unknownBalance": "Unknown",
+      "range7": "Last 7 days",
+      "range30": "Last 30 days",
+      "export": "Export CSV",
+      "costFailed": "Cost stats are unavailable",
+      "estimated": "Estimated total cost (CNY)",
+      "review": "Review-loop cost",
+      "tokens": "Total tokens",
+      "byAI": "By AI",
+      "byProject": "By project",
+      "noData": "No data"
     }
   },
   "preview": {

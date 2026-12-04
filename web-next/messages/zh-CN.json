@@ -283,7 +283,8 @@
       "unpin": "取消置顶",
       "unpinChat": "取消置顶",
       "viewNow": "立即查看",
-      "tokensAnywhere": "Tokens Anywhere"
+      "tokensAnywhere": "Tokens Anywhere",
+      "usage": "用量统计"
     },
     "account": {
       "menu": "账号菜单"
@@ -2407,6 +2408,29 @@
           "tokens_links_exist": "还有账户链接着当前地址，全部断开后才能修改。"
         }
       }
+    },
+    "usage": {
+      "title": "用量统计",
+      "subtitleQuota": "各 AI 当前剩余额度",
+      "subtitleCost": "按价目表估算，非官方账单",
+      "tabQuota": "额度",
+      "tabCost": "成本",
+      "remainingTitle": "剩余额度",
+      "refresh": "刷新",
+      "refreshing": "请求中…",
+      "loading": "读取中…",
+      "noBalanceAccount": "未知 · 暂无可读取账户",
+      "unknownBalance": "未知",
+      "range7": "近 7 天",
+      "range30": "近 30 天",
+      "export": "导出 CSV",
+      "costFailed": "暂时读不到成本统计",
+      "estimated": "估算总成本（人民币）",
+      "review": "审核闭环成本",
+      "tokens": "Token 总量",
+      "byAI": "按 AI",
+      "byProject": "按项目",
+      "noData": "暂无数据"
     }
   },
   "preview": {

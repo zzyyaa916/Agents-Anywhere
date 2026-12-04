@@ -18,6 +18,7 @@ import { SidebarSwitch } from "@/components/sidebar-switch"
 import { AdminPage } from "@/components/admin/admin-page"
 import { AdminSidebar } from "@/components/admin/admin-sidebar"
 import { DevicePage } from "@/components/pages/device-page"
+import { UsagePage } from "@/components/pages/usage-page"
 import { TokensAnywherePage } from "@/components/pages/tokens-anywhere-page"
 import { MobileConnectionsPage } from "@/components/pages/mobile-connections-page"
 import { WorkspaceProvider, useWorkspace } from "@/components/workspace-context"
@@ -324,6 +325,7 @@ function WorkspaceMain() {
     page === "mobile-connections" ? <MobileConnectionsPage /> :
     page === "session" ? <SessionView /> :
     page === "device" ? <DevicePage /> :
+    page === "usage" ? <UsagePage /> :
     <TaskComposer />
   return (
     <>
