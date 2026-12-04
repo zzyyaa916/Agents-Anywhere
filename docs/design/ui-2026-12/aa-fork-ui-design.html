@@ -839,7 +839,7 @@ $('#nsClose').onclick=()=>go('chat');
 $('#nsSend').onclick=()=>{if($('#nsSend').disabled)return;const v=$('#nsIn').value.trim(),name=ns.sel.split('/').filter(Boolean).pop()||'根目录';
  let p=ns.pid?projects.find(x=>x.id===ns.pid):projects.find(x=>x.name===name||(name==='Agents-Anywhere'&&x.id==='p1')||(name==='media-tools'&&x.id==='p2'));
  if(!p){p={id:'p'+Date.now(),name,type:GIT.includes(ns.sel)?'git':'folder',open:true};projects.push(p)}
- if(ns.ai.length>1){GROUPS.unshift({id:'g'+Date.now(),name:v.slice(0,18),proj:p.name,ais:[...ns.ai],cfg:Object.fromEntries(ns.ai.map(a=>[a,{...ns.cfg[a]}])),feed:[{me:1,x:v}],last:'刚刚'});renderGroups();openGroup(GROUPS[0].id);toast('联立组已创建');return}
+ if(ns.ai.length>1){GROUPS.unshift({id:'g'+Date.now(),name:v.slice(0,18),proj:p.name,ais:[...ns.ai],cfg:Object.fromEntries(ns.ai.map(a=>[a,{...ns.cfg[a]}])),feed:[{me:1,x:v}],last:'刚刚'});renderGroups();openGroup(GROUPS[0].id);toast(ns.from==='team'?'讨论组已创建':'联立组已创建');if(ns.from==='team')groupReply(GROUPS[0],v);return}
  const a=ns.ai[0],s={id:'s'+Date.now(),p:p.id,title:v.slice(0,40),ai:a,st:'run',t:'刚刚',model:ns.cfg[a].model,think:ns.cfg[a].think,perm:'auto',msgs:[{u:v}]};
  sessions.unshift(s);cur=s.id;p.open=true;go('chat');renderList();renderChat();$('#chatwrap').classList.add('open');aiReply(s)};
 
@@ -919,9 +919,11 @@ $('#feed').onclick=e=>{const b=e.target.closest('[data-av]');if(!b)return;const 
  openPop(b,[[null,`${AI[a].name} · ${c.model} · ${c.think}`],'-',...MODES.map(l=>[null,(l===md?'✓ ':'　')+l+`<span class="d">${MODE_D[l]}</span>`,()=>{c.mode=l;openGroupSub();toast(AI[a].name+' 改为「'+l+'」')}]),'-',['i-set','模型与思考强度…',()=>memDrawer()],['i-chat','查看他的会话',()=>{const s=sessions.find(x=>x.ai===a);if(s){cur=s.id}go('chat');renderList();renderChat();$('#chatwrap').classList.add('open')}]])};
 $('#gAts').onclick=e=>{const b=e.target.closest('[data-at]');if(!b)return;const t=$('#gIn');t.value+=(t.value&&!t.value.endsWith(' ')?' ':'')+'@'+AI[b.dataset.at].name+' ';t.focus()};
 $('#gIn').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#gSend').click()}};
-$('#gSend').onclick=()=>{CC='grp';const v=$('#gIn').value.trim();if(!v&&!CS.grp.att.length)return;G.feed.push({me:1,x:v,t:'刚刚',files:CS.grp.att.splice(0),plan:CS.grp.plan});renderAtts();$('#gIn').value='';G.last='刚刚';if(G.fuse){G.fuse=0;setPend(-1)}renderFeed();renderGroups();
- G.cfg=G.cfg||{};const md=a=>(G.cfg[a]=G.cfg[a]||defCfg(a)).mode;const named=G.ais.filter(a=>v.includes('@'+AI[a].name)),who=G.ais.filter(a=>md(a)!=='静默'&&(named.includes(a)||(!named.length&&md(a)==='积极参与')));
- who.forEach((a,i)=>setTimeout(()=>{const skm=/^\/([\w.-]+)/.exec(v);G.feed.push({ai:a,x:(skm?'按 /'+skm[1]+' 处理：':'')+(named.length?'收到，我来回答：这个问题我倾向于先保守处理，留好回滚点。':'补充一点：'+['先跑测试再说结论。','我同意上面的思路。','建议拆成两步提交。'][i%3]),t:'刚刚'});if(G===GROUPS.find(g=>g.id===G.id))renderFeed();renderGroups()},900*(i+1)))};
+$('#gSend').onclick=()=>{CC='grp';const v=$('#gIn').value.trim();if(!v&&!CS.grp.att.length)return;G.feed.push({me:1,x:v,t:'刚刚',files:CS.grp.att.splice(0),plan:CS.grp.plan});renderAtts();$('#gIn').value='';G.last='刚刚';if(G.fuse){G.fuse=0;setPend(-1)}renderFeed();renderGroups();groupReply(G,v)};
+// 发言规则（与施工单 3.9 一致）：@ 了谁只有被 @ 的非静默成员回；没 @ 时只有「积极参与」的回；静默永远不回
+function groupReply(g,v){
+ g.cfg=g.cfg||{};const md=a=>(g.cfg[a]=g.cfg[a]||defCfg(a)).mode;const named=g.ais.filter(a=>v.includes('@'+AI[a].name)),who=g.ais.filter(a=>md(a)!=='静默'&&(named.includes(a)||(!named.length&&md(a)==='积极参与')));
+ who.forEach((a,i)=>setTimeout(()=>{const skm=/^\/([\w.-]+)/.exec(v);g.feed.push({ai:a,x:(skm?'按 /'+skm[1]+' 处理：':'')+(named.length?'收到，我来回答：这个问题我倾向于先保守处理，留好回滚点。':'补充一点：'+['先跑测试再说结论。','我同意上面的思路。','建议拆成两步提交。'][i%3]),t:'刚刚'});if(G===g)renderFeed();renderGroups()},900*(i+1)))}
 $('#gEnd').onclick=()=>{if(G.feed.some(m=>m.concl)){toast('结论已生成');return}G.feed.push({sys:'讨论已结束'},{concl:'各方同意：先用 merge-tree 预演，冲突停下交给你；不改写已推送分支。'});renderFeed();renderGroups()};
 function renderWork(){const roles=['主写','对照','审核'];
  $('#gWork').innerHTML=`<div class="meta" style="margin-bottom:12px">每个 AI 独立 worktree · 分支 aa-fork/${G.id}/&lt;AI&gt; · 合并永远由你点</div>${G.fuse?'<div class="card" style="padding:10px 14px;margin-bottom:12px;background:var(--rds);border-color:#f3c9c9;color:#b42b2b">熔断：连续往返 10 次。现场已保留，在讨论里回复即可继续。</div>':''}
