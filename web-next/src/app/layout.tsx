@@ -96,7 +96,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className={`${sans.variable} ${mono.variable} ${serif.variable} ${brand.variable} antialiased`}>
         <I18nProvider>
-          <ThemeProvider defaultTheme="dark">
+          <ThemeProvider defaultTheme="light">
             {children}
             <ToasterProvider />
           </ThemeProvider>

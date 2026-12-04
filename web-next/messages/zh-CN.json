@@ -1972,7 +1972,8 @@
       },
       "modelConfigsTitle": "模型渠道",
       "modelsGroup": "模型",
-      "channelSwitchTitle": "渠道切换"
+      "channelSwitchTitle": "渠道切换",
+      "skillsTitle": "技能管理"
     },
     "team": {
       "title": "团队",

@@ -752,11 +752,12 @@ export class DashboardApi {
     content: string,
     options: MessageSendOptions & { steer?: boolean } = {},
   ): Promise<RpcResponse<unknown>> {
-    const { attachments, clientMessageId } = options;
+    const { attachments, clientMessageId, skills } = options;
     return this.client.post<RpcResponse<unknown>>(
       `/sessions/${encodeURIComponent(sessionId)}/runtime/${options.steer ? "steer" : "messages"}`,
       {
         content,
+        ...(skills && skills.length > 0 ? { skills } : {}),
         ...(attachments && attachments.length > 0 ? { attachments } : {}),
         ...(clientMessageId ? { clientMessageId } : {}),
       },

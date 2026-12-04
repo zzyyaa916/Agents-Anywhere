@@ -1972,7 +1972,8 @@
       },
       "modelConfigsTitle": "Model channels",
       "modelsGroup": "Models",
-      "channelSwitchTitle": "Channel switching"
+      "channelSwitchTitle": "Channel switching",
+      "skillsTitle": "Skills"
     },
     "team": {
       "title": "Team",

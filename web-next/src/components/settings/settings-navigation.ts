@@ -1,4 +1,4 @@
-import { Archive, Boxes, Smartphone, Sun, User } from "lucide-react"
+import { Archive, Boxes, Smartphone, Sparkles, Sun, User } from "lucide-react"
 
 export const settingsNavigation = [
   { id: "account", labelKey: "account", icon: User, group: "general" },
@@ -6,6 +6,7 @@ export const settingsNavigation = [
   { id: "mobile-connections", labelKey: "mobileConnections", icon: Smartphone, group: "general" },
   { id: "archived-sessions", labelKey: "archivedSessions", icon: Archive, group: "general" },
   { id: "model-configs", labelKey: "modelConfigsTitle", icon: Boxes, group: "models" },
+  { id: "skills", labelKey: "skillsTitle", icon: Sparkles, group: "models" },
 ] as const
 
 // Sidebar groups, top to bottom. Only non-general groups get a heading; the

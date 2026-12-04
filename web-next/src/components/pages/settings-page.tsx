@@ -38,6 +38,7 @@ import { accountDisplayName } from "@/features/auth/account-profile"
 import { MobileConnectionDialog } from "@/components/pages/mobile-signin-panel"
 import { ArchivedSessionsTab } from "@/components/settings/archived-sessions-tab"
 import { ModelConfigsTab } from "@/components/settings/model-configs-tab"
+import { SkillsTab } from "@/components/settings/skills-tab"
 import { parseSettingsTab, settingsNavigation } from "@/components/settings/settings-navigation"
 import { PageHeader } from "@/components/pages/page-header"
 import { useAuth } from "@/components/auth/auth-context"
@@ -633,6 +634,7 @@ export function SettingsPage() {
           {tab === "model-configs" && (
             <ModelConfigsTab token={session?.accessToken ?? ""} connectors={connectors} />
           )}
+          {tab === "skills" && <SkillsTab token={session?.accessToken ?? ""} connectors={connectors} />}
           {tab === "mobile-connections" && (
             <MobileConnectionsTab
               token={session?.accessToken ?? ""}

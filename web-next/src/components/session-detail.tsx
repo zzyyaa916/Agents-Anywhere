@@ -98,6 +98,8 @@ import { SessionReviewTag } from "@/components/session/session-review-tag"
 import { isVisibleTimelineItem, messageText, runtimeLabel, textOf } from "@/components/session/session-utils"
 import { stripInjectedAttachmentMentions } from "@/features/dashboard/attachments"
 import { sessionRuntimeId, sessionRuntimeType } from "@/features/dashboard/runtime-instances"
+import { useInstalledSkills } from "@/features/skills/use-installed-skills"
+import { leadingSkill } from "@/features/skills/model"
 import { useWorkspace } from "@/components/workspace-context"
 
 type SessionDetailProps = {
@@ -1236,6 +1238,7 @@ export function SessionDetail({
     token,
   ])
 
+  const installedSkills = useInstalledSkills(token, session?.connectorId, session ? sessionRuntimeId(session) : undefined)
   const handleSend = async (
     content: string,
     attachments: AttachedFile[],
@@ -1306,6 +1309,7 @@ export function SessionDetail({
         steer: steering,
         attachments: uploadedAttachments.map((attachment) => ({ fileId: attachment.fileId })),
         clientMessageId,
+        skills: (() => { const name = leadingSkill(messageText, installedSkills); return name ? [name] : [] })(),
       })
       if (!delivered.ok || (steering && (delivered.result as { ok?: boolean } | null)?.ok === false)) throw new Error(tSession("supplementRejected"))
       return true
@@ -1907,6 +1911,7 @@ export function SessionDetail({
             onValueChange={setComposerDraft}
             onSelectionChange={handleSelectionChange}
             onSend={handleSend}
+            skills={installedSkills}
             onInterrupt={handleInterrupt}
             onCommand={handleSessionCommand}
             onToggleTakeover={() => setPendingTakeover(!session.takeover)}

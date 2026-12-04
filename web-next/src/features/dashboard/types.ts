@@ -894,6 +894,8 @@ export type InlineAttachmentRef = AttachmentRef & {
 export type MessageSendOptions = {
   attachments?: AttachmentRef[];
   clientMessageId?: string;
+  /** 本条消息调用的技能名（后端在设备上校验并加载 SKILL.md） */
+  skills?: string[];
 };
 
 export type SessionRuntimeState = {

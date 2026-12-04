@@ -60,6 +60,7 @@ import { SelectionSettingsDrawer } from "@/components/session/selection-settings
 import { CAPABILITY, capabilityIsUsable, findCapability, attachmentMimeTypes, attachmentImagesAllowed } from "@/components/session/capabilities"
 import { useElementWidth } from "@/hooks/use-element-width"
 import { sessionRuntimeId, sessionRuntimeType } from "@/features/dashboard/runtime-instances"
+import type { InstalledSkill } from "@/features/skills/model"
 
 import {
   commandBlock,
@@ -102,6 +103,7 @@ export function SessionComposer({
   onInterrupt,
   onCommand,
   onToggleTakeover,
+  skills = [],
 }: {
   allowQueueDelivery?: boolean
   onQueueReady?: (enqueue: ((text: string) => boolean) | null) => void
@@ -124,6 +126,8 @@ export function SessionComposer({
   onCommandQueryChange: (query: string | null) => void
   onValueChange: (value: string) => void
   onSelectionChange: (selections: { model?: string; permission?: string }) => Promise<boolean>
+  /** 本会话设备上已安装的技能，作为「/」菜单的补充项 */
+  skills?: InstalledSkill[]
   onSend: (
     content: string,
     attachments: AttachedFile[],
@@ -394,7 +398,15 @@ export function SessionComposer({
     () => planningUsable && !runtimeCommands.some((command) => command.id === "plan") ? [planCommand, ...runtimeCommands] : runtimeCommands,
     [planCommand, planningUsable, runtimeCommands],
   )
-  const offeredCommands:RuntimeCommand[] = goalUsable ? [{...planCommand,id:"goal",title:"/goal",description:tGoal("commandDescription"),metadata:{ui:{kind:"execute",argumentHint:tGoal("objective")}}},...baseOfferedCommands.filter(command=>command.id!=="goal")] : baseOfferedCommands
+  // 已安装的技能也出现在「/」菜单里；和原生命令同名时以原生命令为准。选中后插入「/技能名 」，发送时作为 skills 带上。
+  const skillCommands = React.useMemo<RuntimeCommand[]>(() => skills
+    .filter((skill) => !runtimeCommands.some((command) => command.id === skill.name))
+    .map((skill) => ({
+      id: skill.name, title: `/${skill.name}`, description: skill.description || "技能", aliases: [], category: "skill", scope: "session",
+      enabled: true, disabledReason: null, acceptsArgs: true, argsSchema: null,
+      metadata: { ui: { kind: "skill", argumentHint: "要它做什么" } },
+    })), [runtimeCommands, skills])
+  const offeredCommands:RuntimeCommand[] = [...(goalUsable ? [{...planCommand,id:"goal",title:"/goal",description:tGoal("commandDescription"),metadata:{ui:{kind:"execute",argumentHint:tGoal("objective")}}},...baseOfferedCommands.filter(command=>command.id!=="goal")] : baseOfferedCommands), ...skillCommands]
   const commandSuggestions = React.useMemo(
     () => (commandQuery === null ? [] : offeredCommands.filter((command) => commandMatchesQuery(command, commandQuery))),
     [commandQuery, offeredCommands],
@@ -413,7 +425,7 @@ export function SessionComposer({
   const showUnavailableMenu = commandsUnavailable !== null && attachments.length === 0 && menuDismissedFor !== value
   const showCommandMenu =
     slashCandidate !== null &&
-    (catalogUsable || planningUsable || goalUsable) &&
+    (catalogUsable || planningUsable || goalUsable || skillCommands.length > 0) &&
     slashCandidate.suffix === "" &&
     attachments.length === 0 &&
     menuDismissedFor !== value &&
@@ -427,7 +439,7 @@ export function SessionComposer({
     onCommandQueryChange(commandQuery)
   }, [commandQuery, onCommandQueryChange])
   const commandBusy = sending || interrupting || commandPending
-  const blockOf = (command: RuntimeCommand): CommandBlock | null => (command === planCommand || (command.id === "goal" && goalUsable)) ? null : commandBusy ? "busy" : commandBlock(command, runtimeStatus, {
+  const blockOf = (command: RuntimeCommand): CommandBlock | null => (command === planCommand || command.category === "skill" || (command.id === "goal" && goalUsable)) ? null : commandBusy ? "busy" : commandBlock(command, runtimeStatus, {
     capability: canUseCommands,
     writable: session.takeover && !sourceUnavailable && !creatingSession,
     online: connectorOnline,
