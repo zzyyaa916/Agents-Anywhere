@@ -3,6 +3,9 @@
 import * as React from "react"
 import { useSessionForward } from "@/components/session/session-forward"
 import { SessionUsageNotice } from "@/components/account-usage"
+import { AutoResumeControl } from "@/components/auto-resume-control"
+import { ReviewLoopControls } from "@/components/review-loop-controls"
+import { SessionCheckpoints } from "@/components/session-checkpoints"
 
 import { SessionDetail, type SessionMemorySnapshot } from "@/components/session-detail"
 import {
@@ -39,13 +42,16 @@ type ElementBounds = {
   width: number
 }
 
-import { SessionStuckNotice, ScheduledJobsEntry } from "./scheduled-jobs"
+import { useSessionStuck } from "./scheduled-jobs"
+import { SessionFilesPanel } from "@/components/session/session-files-panel"
+import type { SessionHeaderStatus } from "@/components/session-view-header"
 
 export function SessionView() {
   const { session: authSession } = useAuth()
   const t = useTranslations("dashboard.session")
   const [exporting, setExporting] = React.useState(false)
   const [memorySnapshot, setMemorySnapshot] = React.useState<SessionMemorySnapshot | null>(null)
+  const [filesOpen, setFilesOpen] = React.useState(false)
   const isMobile = useIsMobile()
   const {
     activeSessionId,
@@ -53,21 +59,26 @@ export function SessionView() {
     activeSessionFallback,
     activeSessionPending,
     connectors,
+    projects,
     setPanelMode,
     upsertSession,
     reportSessionStreamProgress,
     markSessionRead,
+    openSession,
   } = useWorkspace()
   const session = activeSession
   const detailSessionId = activeSessionId ?? session?.id ?? null
   const connector = connectors.find((item) => item.id === session?.connectorId)
+  const project = projects.find((item) => item.id === session?.projectId)
   const token = authSession?.accessToken ?? null
-  const sessionForward = useSessionForward(token ?? "", memorySnapshot?.session ?? session, true)
+  const staleSession = memorySnapshot?.session.id === detailSessionId ? memorySnapshot.session : null
+  const sessionForward = useSessionForward(token ?? "", staleSession ?? session, true)
   const connectorId = session?.connectorId ?? null
   const root = session?.cwd ?? "."
   const viewRef = React.useRef<HTMLDivElement | null>(null)
   const viewBounds = useElementBounds(viewRef, Boolean(session))
   const toolSidebarStore = useSessionToolSidebarStore()
+  const stuck = useSessionStuck(token ?? "", detailSessionId ?? "")
   const toolSidebar = useSessionToolSidebar({
     sessionId: session?.id ?? activeSessionId,
     userId: authSession?.userId ?? null,
@@ -217,6 +228,30 @@ export function SessionView() {
     )
   }
 
+  const runtimeStatus = memorySnapshot?.state?.status ?? session.status
+  const headerStatus: SessionHeaderStatus = stuck
+    ? "suspected_stuck"
+    : connector?.status === "offline"
+      ? "disconnected"
+      : runtimeStatus
+  const turnInProgress = runtimeStatus === "waiting"
+    || runtimeStatus === "pending"
+    || runtimeStatus === "running"
+    || runtimeStatus === "stopping"
+    || runtimeStatus === "waiting_approval"
+  const checkpointTarget = session.runtimeId
+    ? { runtime: session.runtime, runtimeId: session.runtimeId, selections: {} }
+    : null
+  const toggleFiles = () => {
+    const next = !filesOpen
+    setFilesOpen(next)
+    if (next) toolSidebar.collapseSidebar()
+  }
+  const toggleTools = () => {
+    setFilesOpen(false)
+    toolSidebar.toggleSidebar()
+  }
+
   return (
     <>
       <div
@@ -233,21 +268,37 @@ export function SessionView() {
         onFocusCapture={markActiveSessionRead}
         onKeyDownCapture={markActiveSessionRead}
       >
+        <div className={filesOpen
+          ? "h-full min-h-0 transition-[padding] duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none min-[821px]:pr-[380px]"
+          : "h-full min-h-0"}
+        >
         <div className="relative flex h-full min-h-0 flex-col overflow-hidden overscroll-none">
           <SessionViewHeader
             session={session}
             connectorName={connector?.name}
+            projectName={project?.name}
+            status={headerStatus}
             memorySnapshot={memorySnapshot}
-            forwardControl={<>{sessionForward.control}<button type="button" onClick={()=>{
-              const panel = document.getElementById("review-controls-"+detailSessionId) as HTMLDetailsElement | null
-              if (panel) { panel.open = true; panel.scrollIntoView({block:"center"}); panel.querySelector("select")?.focus() }
-            }}>审核</button>{token&&<ScheduledJobsEntry token={token}/>} {detailSessionId&&token&&<SessionStuckNotice token={token} sessionId={detailSessionId}/>}</>}
-
+            autoResume={token ? <AutoResumeControl token={token} sessionId={detailSessionId ?? session.id} /> : null}
+            review={token ? <ReviewLoopControls token={token} sessionId={detailSessionId ?? session.id} /> : null}
+            forwardControl={sessionForward.control}
+            checkpoints={token ? (
+              <SessionCheckpoints
+                key={detailSessionId ?? session.id}
+                token={token}
+                sessionId={detailSessionId ?? session.id}
+                idle={runtimeStatus === "idle"}
+                target={checkpointTarget}
+                onFork={openSession}
+              />
+            ) : null}
+            filesOpen={filesOpen}
+            onToggleFiles={toggleFiles}
             onExportMemoryTimeline={handleExportMemoryTimeline}
             onExportRemoteTimeline={handleExportRemoteTimeline}
             exporting={exporting}
             toolsOpen={toolSidebar.open}
-            onToggleTools={toolSidebar.toggleSidebar}
+            onToggleTools={toggleTools}
           />
 
           <SessionUsageNotice connectorId={session.connectorId} runtimeId={session.runtimeId} />
@@ -273,7 +324,21 @@ export function SessionView() {
             )}
           </div>
         </div>
+        </div>
       </div>
+
+      {token && filesOpen ? (
+        <SessionFilesPanel
+          key={session.id}
+          token={token}
+          connectorId={session.connectorId}
+          connectorDeviceOs={connector?.deviceOs}
+          root={root}
+          items={memorySnapshot?.items ?? []}
+          turnInProgress={turnInProgress}
+          onClose={() => setFilesOpen(false)}
+        />
+      ) : null}
 
       <PopupBlockedDialog />
     </>

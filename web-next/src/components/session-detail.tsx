@@ -1,13 +1,8 @@
 "use client"
-import { SessionCheckpoints } from "@/components/session-checkpoints"
-
-import { ReviewLoopControls } from "@/components/review-loop-controls"
-
 import { InlineDiffComments } from "@/components/inline-diff-comments"
 
 import { useAuth } from "@/components/auth/auth-context"
 import { useRuntimeErrorText } from "@/lib/runtime-error-text"
-import { AutoResumeControl } from "@/components/auto-resume-control"
 import { SessionQuotaNotice } from "@/components/session-quota"
 import { useSessionGoal } from "@/features/goals/use-session-goal"
 import { GoalPanel } from "@/components/session/goal-panel"
@@ -1755,7 +1750,6 @@ export function SessionDetail({
   return (
     <div className="@container/plan-layout flex h-full min-h-0 min-w-0 overflow-hidden">
     <div className={cn("relative h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden overscroll-none", planReader.document ? "hidden @min-[48rem]/plan-layout:flex" : "flex")}>
-      <AutoResumeControl token={token} sessionId={sessionId} />
       <SessionQuotaNotice token={token} sessionId={sessionId} onReady={recoverQuota} />
       <InlineDiffComments key={sessionId} token={token} sessionId={sessionId} />
       {error ? (
@@ -1776,11 +1770,9 @@ export function SessionDetail({
             ref={timelineContentRef}
             aria-busy={!creationFailed && (runtimeStatus === "waiting" || runtimeStatus === "pending" || runtimeStatus === "running")}
             className={cn(
-              "mx-auto flex w-full min-w-0 max-w-[calc(48rem+2rem)] flex-col gap-3 overflow-hidden px-4 pb-8 pt-20",
+              "mx-auto flex w-full min-w-0 max-w-[calc(48rem+2rem)] flex-col gap-3 overflow-hidden px-4 pb-8 pt-5",
             )}
           >
-            {session && <SessionCheckpoints key={sessionId} token={token} sessionId={sessionId} idle={runtimeStatus === "idle"} target={session.runtimeId ? { runtime: session.runtime, runtimeId: session.runtimeId, selections: {} } : null} onFork={openSession} />}
-            <ReviewLoopControls token={token} sessionId={sessionId} />
             {loadingOlder ? (
               <div className="flex justify-center py-2 text-muted-foreground">
                 <Loader2 className="size-4 animate-spin" />

@@ -3,6 +3,7 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { SessionHeaderPanel } from "@/components/session/session-header-panel";
 import { checkpointsApi, type Checkpoint, type CheckpointTarget } from "@/features/session-checkpoints/api";
 export function SessionCheckpoints({ token, sessionId, idle, target, onFork }: {
     token: string;
@@ -16,6 +17,7 @@ export function SessionCheckpoints({ token, sessionId, idle, target, onFork }: {
     const [names, setNames] = React.useState<Record<string, string>>({});
     const [busy, setBusy] = React.useState(false);
     const [message, setMessage] = React.useState("");
+    const [open, setOpen] = React.useState(false);
     const [confirm, setConfirm] = React.useState<{
         action: "restore" | "fork" | "delete";
         point: Checkpoint;
@@ -55,8 +57,13 @@ export function SessionCheckpoints({ token, sessionId, idle, target, onFork }: {
                 setBusy(false);
         }
     }
-    return <section className="space-y-2 rounded-lg border p-3 text-xs" aria-label="会话检查点">
-   <details><summary>检查点 · {points.length}</summary>
+    return <section className="contents" aria-label="会话检查点">
+   <button type="button" aria-label="检查点" title={`检查点 · ${points.length}`} data-slot="session-checkpoints-trigger" onClick={() => setOpen(true)}
+     className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground">
+     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6"/></svg>
+   </button>
+   <SessionHeaderPanel open={open} onClose={() => setOpen(false)} title={`检查点 · ${points.length}`} side="right">
+   <div className="space-y-2 text-xs">
     <p>给文件存档；回退保留全部对话。上限：每点 64 MiB、每会话 256 MiB / 50 点；忽略文件不存档。</p>
     {!idle && <p>请等待本轮结束后打点、回退或分叉。</p>}
     <div className="flex gap-2"><Input aria-label="检查点名称" value={name} maxLength={120} placeholder="可选名称" onChange={e => setName(e.target.value)}/>
@@ -71,7 +78,7 @@ export function SessionCheckpoints({ token, sessionId, idle, target, onFork }: {
        <Button size="sm" variant="outline" disabled={busy || !idle || !target} onClick={() => setConfirm({ action: "fork", point })}>从此点分叉</Button>
        <Button size="sm" variant="outline" disabled={busy || !idle} onClick={() => setConfirm({ action: "delete", point })}>删除检查点</Button></div>
     </article>)}
-   </details>
+   </div>
    {message && <p role="status" className="break-all">{message}</p>}
    <Dialog open={confirm !== null} onOpenChange={open => { if (!open && !busy)
         setConfirm(null); }}><DialogContent><DialogHeader>
@@ -109,5 +116,6 @@ export function SessionCheckpoints({ token, sessionId, idle, target, onFork }: {
             });
         }}>确认</Button></DialogFooter>
    </DialogContent></Dialog>
+   </SessionHeaderPanel>
  </section>;
 }

@@ -1127,6 +1127,28 @@
       "showCode": "Show code",
       "hideCode": "Hide code",
       "loadCodeFailed": "Failed to load code",
+      "filesPanel": {
+        "label": "Files",
+        "changes": "Changes",
+        "all": "All files",
+        "collapse": "Collapse",
+        "back": "Back",
+        "copy": "Copy",
+        "download": "Download",
+        "copied": "Copied",
+        "copyFailed": "Copy failed; select the text and copy it manually.",
+        "downloadStarted": "Downloading {name}",
+        "reference": "Reference this file in the chat",
+        "referenced": "Inserted into the composer",
+        "referenceFailed": "There is no composer to insert into",
+        "noChanges": "This session has not changed any files yet",
+        "changedHint": "This session changed {count} files · open one to see its diff",
+        "diffUnavailable": "No diff is available for this change.",
+        "emptyFile": "This file is empty.",
+        "imagePreview": "Image preview · {name}",
+        "fileTree": "File tree",
+        "loadingFolder": "Loading folder…"
+      },
       "tools": {
         "sidebarLabel": "Session tools",
         "tabsLabel": "Tool tabs",
@@ -1217,7 +1239,10 @@
       "waitingApproval": "Waiting approval",
       "error": "Error",
       "unread": "Unread",
-      "blocked": "Blocked"
+      "blocked": "Blocked",
+      "limited": "Out of credit",
+      "disconnected": "Disconnected",
+      "suspectedStuck": "Suspected stuck"
     },
     "signOut": {
       "confirm": "Sign out",

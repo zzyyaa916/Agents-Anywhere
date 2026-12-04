@@ -1127,6 +1127,28 @@
       "showCode": "显示代码",
       "hideCode": "隐藏代码",
       "loadCodeFailed": "无法加载代码",
+      "filesPanel": {
+        "label": "文件",
+        "changes": "改动",
+        "all": "全部文件",
+        "collapse": "收起",
+        "back": "返回",
+        "copy": "复制",
+        "download": "下载",
+        "copied": "已复制",
+        "copyFailed": "复制失败，请选中文本后手动复制。",
+        "downloadStarted": "开始下载 {name}",
+        "reference": "在对话里引用这个文件",
+        "referenced": "已插入到输入框",
+        "referenceFailed": "当前没有可插入的会话输入框",
+        "noChanges": "这个会话还没改过文件",
+        "changedHint": "本会话改了 {count} 个文件 · 点开看 diff",
+        "diffUnavailable": "这项修改暂时没有可预览的 diff。",
+        "emptyFile": "文件是空的。",
+        "imagePreview": "图片预览 · {name}",
+        "fileTree": "文件树",
+        "loadingFolder": "正在读取文件夹……"
+      },
       "tools": {
         "sidebarLabel": "会话工具",
         "tabsLabel": "工具标签页",
@@ -1217,7 +1239,10 @@
       "waitingApproval": "等待批准",
       "error": "出错",
       "unread": "未读",
-      "blocked": "阻塞"
+      "blocked": "阻塞",
+      "limited": "额度用完",
+      "disconnected": "已断开",
+      "suspectedStuck": "疑似卡住"
     },
     "signOut": {
       "confirm": "退出登录",

@@ -514,17 +514,14 @@ export function ScheduledJobs({
   );
 }
 
-export function SessionStuckNotice({
-  token,
-  sessionId,
-}: {
-  token: string;
-  sessionId: string;
-}) {
+export function useSessionStuck(token: string, sessionId: string) {
   const [stuck, setStuck] = React.useState(false);
   React.useEffect(() => {
     let active = true;
     setStuck(false);
+    if (!token || !sessionId) return () => {
+      active = false;
+    };
     const read = () =>
       void apiClient
         .get<Health>("/runtime-health", { token })
@@ -544,6 +541,17 @@ export function SessionStuckNotice({
       window.clearInterval(timer);
     };
   }, [token, sessionId]);
+  return stuck;
+}
+
+export function SessionStuckNotice({
+  token,
+  sessionId,
+}: {
+  token: string;
+  sessionId: string;
+}) {
+  const stuck = useSessionStuck(token, sessionId);
   return stuck ? (
     <p role="status" className="border-2 border-amber-600 p-2">
       疑似卡住 · 本轮长时间没有事件
