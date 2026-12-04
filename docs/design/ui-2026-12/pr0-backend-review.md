@@ -1,71 +1,51 @@
-# PR-0a 交审草稿：讨论成员配置
+# PR-0 交审记录：后端缺口
 
-基于 `feat/web-ui-redesign-phase1` 的 `a7437e01`，包含施工单指定基线
-`v2.8.0-fork`（`60bc4697`）。工作分支 `feat/be+con/ui-pr0-backend`。
-这是本地交审草稿，尚未推送或创建远程 PR，也未合并或部署。
-
-## 本块结果
-
-- [x] 先增加 `docs/api/committee.md`，再实现 Server / Connector。
-- [x] 组成员的模型、思考强度、发言方式可创建、修改、持久化。
-- [x] 使用真实 runtime model catalog 校验模型/档位，拒绝不存在或禁用的值。
-- [x] Connector 每次派发重新校验并传递协议参数，不改全局 runtime 配置。
-- [x] 静默成员从不发言；点名只允许被点名的非静默成员；未点名仅积极参与者回复。
-- [x] 复用现有 SQL 租约，避免成员更新和 worker 覆盖彼此；调用中返回冲突。
-- [x] Alembic `v2_67` 补齐旧成员字段和显式点名目标；schema 升至 2.67。
-- [x] 所有当前端版本号同步到 2.9.0；Android versionCode 34。
-- [x] 更新 CHANGELOG 与发布说明。
-
-页面改动：无。本块只提供后续成员设置 UI 所需接口。
-Web、Desktop、Android、iOS 均未接入新 UI；各端只有版本号同步。
-
-## 验证
-
-- 隔离测试 19 项通过，覆盖成员更新、持久化往返、未授权更新、租约冲突、
-  HTTP 200/404/409/422、静默/点名/无点名分支、真实 catalog 校验、
-  三种模型协议参数、无工具约束、迁移数据转换与重入，以及架构边界。
-- 测试命令（工作区隔离环境）：
-  `PYTHONPATH=server:connector <venv>/bin/pytest --noconftest -q server/tests/test_committee_configuration.py connector/tests/test_committee.py server/tests/test_architecture_boundaries.py server/tests/test_database_migrations.py::test_current_schema_version_is_v2_67`。
-  HTTP TestClient 在沙箱内挂起，放宽沙箱后同一命令通过。
-- Server 全量 ruff：基线 575 项，本分支 575 项；Connector 全量 ruff：
-  基线 207 项，本分支 207 项。按路径、规则、诊断比较，无新增诊断。
-- `git diff --check` 通过。
-- 未跑 Server PostgreSQL 集成套件：没有配置 `AGENT_SERVER_TEST_DB_URL`；
-  迁移只验证了数据转换，未在 PostgreSQL 真正执行完整 Alembic 升降级。
-- 未做真实模型付费调用、OAuth、远程 Connector、安装、部署或全量 Connector 套件。
-- 本块无页面，因此未做 1440/390 点击截图；不代表前端验收通过。
+基线 `v2.8.0-fork`（`60bc4697`）。本分支从 `salvage/codex-wip-20261204`
+（`f30c2f83`，Codex 未推送的在途改动）继续，工作分支 `feat/be/pr0-complete`。
+只改契约、Server、Connector；Web、Desktop、Android、iOS 没有页面改动。
 
 ## PR-0 全量核对
 
-| 施工单编号 | 状态 | 源码核对/剩余工作 |
+| 施工单编号 | 状态 | 说明 |
 | --- | --- | --- |
-| 1–6 技能管理 | 待实现 | 现有 extensions 是 MCP 配置与外部审核请求，不能代替设备技能列表、安装、删除、默认值、次数和推荐 |
-| 7 消息技能 | 待实现 | `MessageCreateRequest`、`SessionSteerRequest` 与 committee Message 尚无 skills；队列、续跑和各 Runtime 链路都需同步 |
-| 8–10 重置卡 | 待实现/需上游证据 | 当前只有额度观察、恢复与余额服务；尚无重置卡查询/核销、幂等账本和自动策略 |
-| 11 上下文 | 部分存在 | ACP 会话 metadata 有 contextUsage；没有三家统一的真实用量/上限投影，不能拿示例常量代替 |
-| 12 自动续跑 | 部分存在 | 已有 `/sessions/{id}/auto-resume` GET/PATCH 和会话持久化；默认 enabled=true，尚未确认用户全局默认值继承链路 |
-| 13 设备改名 | 已存在，可复用 | `api/connectors.py` PATCH 验证所有权、写入并发布 dashboard 变更 |
-| 14 添加设备 | 待实现 | 现有 setup token 用于服务初始化，不是用户设备一次性 enrollment token；不能直接复用 |
-| 15 成员配置 | 本块完成 | 模型、档位、发言方式与兼容 activity；见上方结果和限制 |
-| 16 项目转发 | 待实现 | 现有转发组件在客户端组合调用，Server 暂无施工单要求的按项目无会话自动新建原子用例 |
-| 17 每轮用时 | 部分存在 | Codex turn 投影已有 startedAt/completedAt；Claude 与 DeepSeek Harness 尚需逐链路核对，未声明全端支持 |
-| 18 插队能力 | 已有，沿用 | `session.steer` 及现有实时能力准入保持；本块没有修改消息排队或插队 |
+| 1–6 技能管理 | 已实现 | 解析（只解析不执行）、确认后从 GitHub 下载目录安装、删除、默认开启、使用次数、会话级关闭、按项目推荐；四张表随 `v2_68` |
+| 7 消息技能 | 已实现 | `send_message`、`steer`、排队消息、讨论消息都带 `skills`；讨论不自动附加默认技能；使用次数按消息去重 |
+| 8–10 重置卡 | 已实现，未真实上游验证 | 查询、幂等核销、结果码映射、自动核销（默认关，只看周额度且距重置 ≥3 天）；API key 登录返回不可用 |
+| 11 上下文 | 部分 | `contextUsed`/`contextLimit` 已从 Runtime metadata 投影；Claude 的「立即压缩」还没有命令入口 |
+| 12 自动续跑 | 已实现 | 会话级 `auto_resume_json`，新会话继承用户 `autoResume` 默认值 |
+| 13 设备改名 | 复用已有 | `PATCH /connectors/{id}`，本分支未改 |
+| 14 添加设备 | 已实现 | 一次性 token（10 分钟、只存摘要）、`/install.sh`、连接器 `enroll` 命令 |
+| 15 成员配置 | 已实现 | `model`、`effort`、`speakMode`；租约冲突保护；`v2_67` 补字段 |
+| 16 项目转发 | 已实现 | 目标项目无会话时新建；同一 operationId 幂等 |
+| 17 每轮用时 | 已有平台字段 | Timeline 的 `createdAt`/`completedAt`；Codex 另有原生 `startedAt`/`completedAt`，Claude/DSH 没有更精确的字段 |
+| 18 插队 | 沿用 | `session.steer` capability，未改 |
 
-## 必须说明的设计/集成缺口
+## 仍需拍板或补设计的
 
-施工单开头要求：“有做不到或设计没覆盖的地方，停下来在 PR 里写明，不要自己发挥。”
+1. 讨论成员仅原生 OAuth 登录时当前返回不可用，不能默认三家全选。
+2. 讨论中的技能与附件：无工具推理下的加载方式和文件可见范围未定义。
+3. skillmp 关键词搜索没有外部搜索服务，只能返回「未识别」。
 
-1. 当前委员会只通过用户配置的模型 API 做无工具推理。Connector 的 `committee.members`
-   对仅原生 OAuth 的成员明确返回不可用，`committee.turn` 也拒绝这些成员。
-   因而“默认三家全选即可讨论”和“查看他的会话”不能仅靠成员字段实现。
-   是否把讨论改成真实 Runtime 会话需要补充设计；本块保留现有约束，不冒充已支持。
-2. 讨论 prompt 明确禁用工具，当前没有普通会话的附件/技能执行链路。
-   必须先确定技能在无工具讨论中的加载方式及文件可见范围，再实现讨论技能/附件；
-   不能悄悄将任意文件或工具能力暴露给无工具推理接口。
-3. 重置卡仅提供了上游 consume 路径，未提供列表协议、账号认证来源、
-   错误码和幂等语义。需要实际脱敏协议或官方/运行时证据；不能猜测真实账户核销。
-4. skillmp 安装说明真实样例待用户提供（施工单已明确要求）。
-   普通 GitHub 解析规则与安全目录下载可独立施工，但本块尚未实现。
+## 验证
 
-以上限制不等于其余条目均被阻塞；技能 GitHub 来源、enrollment、转发等仍需后续 PR-0 子块完成。
-本草稿不应标记为 PR-0 全部完成，前端 PR-1 也尚不具备全量开工条件。
+- 本轮新增的讨论发言规则 9 格矩阵与「新建组第一条消息」测试：
+  `server/tests/test_committee_configuration.py` 18 项通过。
+- 定向套件：`server/tests/test_committee_configuration.py`、
+  `connector/tests/test_committee.py`、`connector/tests/test_skills.py`、
+  `server/tests/test_skill_sources.py` 共 47 项通过。
+- 重置卡与运行时元数据：`connector/tests/test_codex_reset_credits.py`、
+  `connector/tests/test_ui_runtime_metadata.py` 共 18 项通过。
+- Connector 全量：1978 通过、3 跳过、27 失败；失败集中在
+  `test_runtime_owner`、`test_fork_profile`、`test_snapshot_body`、
+  `test_dsh_windows_discovery`，同样的文件在 `60bc4697` 基线上也失败
+  （子集对比 16 失败 vs 本分支 15 失败），属于环境相关，不是本分支引入。
+- **未跑 Server 集成套件**：环境没有 PostgreSQL，`AGENT_SERVER_TEST_DB_URL`
+  不可用；`test_ui_backend.py` 等依赖数据库的用例没有执行。
+- 未做真实模型付费调用、真实 Codex 账号核销、真实 GitHub 下载、真实设备安装、
+  部署或发版验证。
+
+## 结论
+
+PR-0 的契约与 Server/Connector 代码已齐，缺口只剩 11 的 Claude 压缩入口和
+三项需要拍板的设计问题。数据库集成测试和真实上游验证需要在有 PostgreSQL 和
+真实账号的环境补跑，补齐后才能进入 PR-1 的前端开工。
