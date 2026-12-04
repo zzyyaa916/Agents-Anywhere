@@ -28,6 +28,38 @@ def device(api):
     )
 
 
+def test_reset_credits_http_returns_iso_timestamps(device, monkeypatch):
+    async def readings(user):
+        assert user == device.user
+        return [
+            {
+                "accountKey": "a" * 64,
+                "connectorId": device.connector,
+                "runtimeId": "codex",
+                "status": "available",
+                "available": 1,
+                "credits": [
+                    {
+                        "id": "card-1",
+                        "expiresAt": 1791272640000,
+                        "label": "Reset",
+                        "status": "available",
+                    }
+                ],
+                "windows": [],
+                "fetchedAt": 1791272640000,
+            }
+        ]
+
+    monkeypatch.setattr(device.client.app.state.codex_credits, "readings", readings)
+    response = device.client.get("/quota/codex/reset-credits", headers=device.headers)
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["accounts"][0]["credits"][0]["expiresAt"] == "2026-10-06T07:44:00Z"
+    assert body["accounts"][0]["fetchedAt"] == "2026-10-06T07:44:00Z"
+    assert body["autoConsumeResetCredit"] is False
+
+
 def test_reset_idempotency_is_durable_and_conflicting_replays_are_rejected(device):
     async def run():
         d = device

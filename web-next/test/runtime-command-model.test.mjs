@@ -3,7 +3,7 @@ import test from 'node:test'
 import { registerSource } from './helpers/onboarding-source.mjs'
 
 const hook = registerSource()
-const { parseSlashIntent, commandRequest, commandAllowed, commandResult, commandTransportFailure } = await import('../src/components/session/runtime-command-model.ts')
+const { parseSlashIntent, commandRequest, commandAllowed, commandResult, commandTransportFailure, commandMatchesQuery } = await import('../src/components/session/runtime-command-model.ts')
 const { ApiError } = await import('../src/lib/api/errors.ts')
 hook.deregister()
 
@@ -32,6 +32,14 @@ test('outer failure overrides nested acknowledgement; unknown is never success',
   assert.equal(commandResult({ok:false,code:'invalid_args',message:'Invalid arguments',result:{}}).state, 'completed')
   assert.equal(commandResult({ok:true,message:'queued',result:{executionState:'accepted'}}).state, 'accepted')
   assert.equal(commandResult({ok:true,message:'done',result:{executionState:'unknown'}}).ok, false)
+})
+
+test('skills match by substring while native commands stay prefix-only', () => {
+  const skill = { ...goal, id: 'code-review', title: '/code-review', category: 'skill' }
+  const native = { ...goal, id: 'compact', title: '/compact', category: 'command' }
+  assert.equal(commandMatchesQuery(skill, 'review'), true)
+  assert.equal(commandMatchesQuery(skill, 'code'), true)
+  assert.equal(commandMatchesQuery(native, 'pact'), false)
 })
 
 test('pre-dispatch HTTP validation is a known rejection while network loss is unknown',()=>{

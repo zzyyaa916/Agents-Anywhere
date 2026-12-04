@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 
 import { useAuth } from "@/components/auth/auth-context"
@@ -18,7 +19,7 @@ import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { apiClient } from "@/lib/api"
 import {
-  consumeMessage,
+  consumeOutcomeKey,
   creditsState,
   groupUsableCredits,
   newIdempotencyKey,
@@ -29,6 +30,7 @@ import {
 
 /** 用量页「额度卡」区：Codex 重置卡展示、核销、自动使用开关。onReset 用来刷新上面的额度条。 */
 export function CodexResetCredits({ onReset }: { onReset?: () => void }) {
+  const t = useTranslations("dashboard.accountUsage.resetCredits")
   const { session } = useAuth()
   const token = session?.accessToken
   const [data, setData] = React.useState<ResetCreditsResponse | null>(null)
@@ -63,15 +65,15 @@ export function CodexResetCredits({ onReset }: { onReset?: () => void }) {
         { accountKey: group.accountKey, creditId: group.creditIds[0], idempotencyKey },
         { token },
       )
-      const message = consumeMessage(result.outcome)
+      const message = consumeOutcomeKey(result.outcome)
       if (message.ok) {
-        toast.success(message.text)
+        toast.success(t(`outcomes.${message.key}`))
         onReset?.()
       } else {
-        toast.error(message.text)
+        toast.error(t(`outcomes.${message.key}`))
       }
     } catch {
-      toast.error(consumeMessage("result_unknown").text)
+      toast.error(t("outcomes.resultUnknown"))
     } finally {
       setBusyDate(null)
       await load()
@@ -84,10 +86,10 @@ export function CodexResetCredits({ onReset }: { onReset?: () => void }) {
     setData((current) => (current ? { ...current, autoConsumeResetCredit: next } : current))
     try {
       await apiClient.patch("/preferences/ai", { autoConsumeResetCredit: next }, { token })
-      toast.success(next ? "已开启：周额度用完且离重置 ≥3 天时自动使用" : "已关闭自动使用重置卡")
+      toast.success(t(next ? "autoOn" : "autoOff"))
     } catch {
       setData((current) => (current ? { ...current, autoConsumeResetCredit: !next } : current))
-      toast.error("保存失败，请重试")
+      toast.error(t("autoSaveFailed"))
     } finally {
       setAutoSaving(false)
     }
@@ -98,25 +100,25 @@ export function CodexResetCredits({ onReset }: { onReset?: () => void }) {
   const groups = data ? groupUsableCredits(data.accounts) : []
 
   return (
-    <section aria-label="额度卡" className="mt-4">
-      <h3 className="mb-2 text-sm font-semibold">额度卡</h3>
+    <section aria-label={t("title")} className="mt-4">
+      <h3 className="mb-2 text-sm font-semibold">{t("title")}</h3>
       {state === "unavailable" ? (
         <div className="rounded-xl border bg-card p-4">
-          <div className="text-sm font-semibold">Codex 重置卡</div>
-          <div className="text-xs text-muted-foreground">读不到（当前不是 ChatGPT 账号登录，或设备离线）</div>
+          <div className="text-sm font-semibold">{t("unavailableTitle")}</div>
+          <div className="text-xs text-muted-foreground">{t("unavailableHint")}</div>
         </div>
       ) : state === "empty" ? (
-        <div className="rounded-xl border bg-card p-4 text-center text-sm text-muted-foreground">暂无重置卡</div>
+        <div className="rounded-xl border bg-card p-4 text-center text-sm text-muted-foreground">{t("noCards")}</div>
       ) : (
         <div className="flex flex-col gap-2">
           {groups.map((group) => (
             <div key={`${group.accountKey}|${group.date}`} className="flex items-center rounded-xl border bg-card p-4">
               <div className="min-w-0 flex-1">
-                <div className="text-sm font-semibold">Codex 重置卡 ×{group.count} · 有效</div>
-                <div className="text-xs text-muted-foreground">有效期至 {group.date}</div>
+                <div className="text-sm font-semibold">{t("card", { count: group.count })}</div>
+                <div className="text-xs text-muted-foreground">{t("expires", { date: group.date })}</div>
               </div>
               <Button size="sm" variant="outline" disabled={busyDate !== null} onClick={() => setConfirm(group)}>
-                {busyDate === group.date ? "使用中…" : "使用"}
+                {busyDate === group.date ? t("using") : t("use")}
               </Button>
             </div>
           ))}
@@ -125,14 +127,14 @@ export function CodexResetCredits({ onReset }: { onReset?: () => void }) {
       {state !== "unavailable" ? (
         <label className="mt-3 flex items-center justify-between gap-3 text-[13px]">
           <span>
-            额度用完时自动使用重置卡
-            <span className="block text-xs text-muted-foreground">只看周额度：周额度用完，且离周额度重置还有 3 天及以上，才自动使用</span>
+            {t("autoLabel")}
+            <span className="block text-xs text-muted-foreground">{t("autoHint")}</span>
           </span>
           <Switch
             checked={Boolean(data?.autoConsumeResetCredit)}
             disabled={autoSaving}
             onCheckedChange={(next) => void toggleAuto(next)}
-            aria-label="额度用完时自动使用重置卡"
+            aria-label={t("autoLabel")}
           />
         </label>
       ) : null}
@@ -140,15 +142,15 @@ export function CodexResetCredits({ onReset }: { onReset?: () => void }) {
       <AlertDialog open={confirm !== null} onOpenChange={(open) => { if (!open) setConfirm(null) }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>使用 Codex 重置卡？</AlertDialogTitle>
+            <AlertDialogTitle>{t("confirmTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              会清空 Codex 的 5 小时和周额度用量，用掉后不能退回。{confirm ? `这张卡有效期至 ${confirm.date}。` : ""}
+              {t("confirmDescription")}{confirm ? ` ${t("expiresInline", { date: confirm.date })}` : ""}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>取消</AlertDialogCancel>
+            <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
             <AlertDialogAction onClick={() => { const group = confirm; setConfirm(null); if (group) void consume(group) }}>
-              确认使用
+              {t("confirm")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

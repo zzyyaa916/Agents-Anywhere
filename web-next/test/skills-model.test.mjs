@@ -12,20 +12,27 @@ test('leading skill only when installed and followed by space or end', () => {
   assert.equal(m.leadingSkill('请用 /pdf', list), null)
   assert.equal(m.leadingSkill('/Users/me/a.pdf', list), null)
 })
-test('slash query while typing the name', () => {
-  assert.equal(m.slashQuery('/rev'), 'rev')
-  assert.equal(m.slashQuery('/'), '')
-  assert.equal(m.slashQuery('/rev x'), null)
+test('selection keeps the parent ref and pins the chosen skill name', () => {
+  const chosen = m.selectionCandidate(
+    { name: 'repo', source: 'https://github.com/o/repo', ref: 'feature/x' },
+    { name: 'frontend-design', source: 'https://github.com/o/repo', directory: 'skills/frontend-design' },
+  )
+  assert.equal(chosen.ref, 'feature/x')
+  assert.equal(chosen.skill, 'frontend-design')
+  assert.equal(chosen.directory, 'skills/frontend-design')
 })
-test('filter ranks prefix, then contains, then description; ties by use count', () => {
-  const list = [S('simplify', 1), S('code-review', 9), S('review-x', 2), S('pdf', 0, 'review pdfs')]
-  assert.deepEqual(m.filterSkills(list, 'rev').map(s => s.name), ['review-x', 'code-review', 'pdf'])
-  assert.deepEqual(m.filterSkills(list, '').map(s => s.name), ['code-review', 'review-x', 'simplify', 'pdf'])
+test('root-level selection still pins the skill name when directory is empty', () => {
+  const chosen = m.selectionCandidate(
+    { name: 'repo', source: 'https://github.com/o/repo' },
+    { name: 'root-skill', directory: '' },
+  )
+  assert.equal(chosen.skill, 'root-skill')
+  assert.equal(chosen.directory, '')
 })
-test('backend error codes become Chinese messages', () => {
-  assert.equal(m.skillErrorText(new Error('skill_already_installed')), '这个技能已经装过了')
-  assert.equal(m.skillErrorText(new Error('Device skill operation unavailable; refresh device capabilities')), '设备不在线，或这个 AI 不支持技能操作')
-  assert.equal(m.skillErrorText(new Error('boom')), '操作失败，请稍后重试')
+test('backend error codes become i18n keys', () => {
+  assert.equal(m.skillErrorKey(new Error('skill_already_installed')), 'alreadyInstalled')
+  assert.equal(m.skillErrorKey(new Error('Device skill operation unavailable; refresh device capabilities')), 'deviceUnavailable')
+  assert.equal(m.skillErrorKey(new Error('boom')), null)
 })
 test('short source', () => {
   assert.equal(m.shortSource('https://github.com/a/b'), 'github.com/a/b')

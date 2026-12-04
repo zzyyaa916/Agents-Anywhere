@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 
 import {
@@ -22,8 +23,9 @@ import type { DeviceRuntimeListResponse, DeviceRuntimeView } from "@/features/da
 
 type ConnectorView = { id: string; name: string; status: string }
 import {
+  selectionCandidate,
   shortSource,
-  skillErrorText,
+  skillErrorKey,
   type InstallResponse,
   type InstalledSkill,
   type ResolveResponse,
@@ -34,7 +36,21 @@ import {
 const enc = encodeURIComponent
 
 /** 设置 → 技能管理。技能装在「设备 + AI」上，先选目标再管理。 */
-export function SkillsTab({ token, connectors }: { token: string; connectors: ConnectorView[] }) {
+export function SkillsTab({
+  token,
+  connectors,
+  projectId,
+}: {
+  token: string
+  connectors: ConnectorView[]
+  /** 有项目上下文时传给推荐接口；没有就让它走通用推荐。 */
+  projectId?: string | null
+}) {
+  const t = useTranslations("pages.settings.skills")
+  const errorText = React.useCallback((error: unknown) => {
+    const key = skillErrorKey(error)
+    return key ? t(`errors.${key}`) : t("errors.generic")
+  }, [t])
   const online = connectors.filter((c) => c.status === "online")
   const [connectorId, setConnectorId] = React.useState(online[0]?.id ?? connectors[0]?.id ?? "")
   const [runtimes, setRuntimes] = React.useState<DeviceRuntimeView[]>([])
@@ -73,19 +89,20 @@ export function SkillsTab({ token, connectors }: { token: string; connectors: Co
       setListError(null)
     } catch (error) {
       setSkills(null)
-      setListError(skillErrorText(error))
+      setListError(errorText(error))
     }
   }, [token, connectorId, runtimeId, target])
 
   const loadRecs = React.useCallback(async () => {
     if (!token || !connectorId || !runtimeId) { setRecs(null); return }
+    const query = projectId ? `${target}&projectId=${enc(projectId)}` : target
     try {
-      const data = await apiClient.get<{ recommendations: SkillCandidate[] }>(`/skills/recommendations?${target}`, { token })
+      const data = await apiClient.get<{ recommendations: SkillCandidate[] }>(`/skills/recommendations?${query}`, { token })
       setRecs(Array.isArray(data.recommendations) ? data.recommendations : [])
     } catch {
       setRecs([])
     }
-  }, [token, connectorId, runtimeId, target])
+  }, [token, connectorId, runtimeId, target, projectId])
 
   React.useEffect(() => { void loadSkills(); void loadRecs() }, [loadSkills, loadRecs])
 
@@ -96,7 +113,7 @@ export function SkillsTab({ token, connectors }: { token: string; connectors: Co
     try {
       setResolved(await apiClient.post<ResolveResponse>("/skills/resolve", { text: value }, { token }))
     } catch (error) {
-      toast.error(skillErrorText(error))
+      toast.error(errorText(error))
     }
   }
 
@@ -117,17 +134,17 @@ export function SkillsTab({ token, connectors }: { token: string; connectors: Co
         { token },
       )
       if (result.status === "selection_required") {
-        setChoices(result.candidates.map((c) => ({ ...c, source: c.source || candidate.source })))
-        toast.message("这个仓库里有多个技能，请选择要装哪一个")
+        setChoices(result.candidates.map((c) => selectionCandidate(candidate, c)))
+        toast.message(t("multiSelectToast"))
       } else {
-        toast.success(`已安装 /${result.skill?.name ?? candidate.name}`)
+        toast.success(t("installedToast", { name: result.skill?.name ?? candidate.name }))
         setResolved(null)
         setChoices(null)
         setText("")
         await Promise.all([loadSkills(), loadRecs()])
       }
     } catch (error) {
-      toast.error(skillErrorText(error))
+      toast.error(errorText(error))
     } finally {
       setBusy(null)
     }
@@ -137,10 +154,10 @@ export function SkillsTab({ token, connectors }: { token: string; connectors: Co
     setSkills((list) => list?.map((s) => (s.name === skill.name ? { ...s, isDefault } : s)) ?? list)
     try {
       await apiClient.patch(`/skills/${enc(skill.name)}`, { connectorId, runtimeId, isDefault }, { token })
-      toast.success(isDefault ? `/${skill.name} 已设为默认开启，新会话自动带上` : `/${skill.name} 不再默认开启`)
+      toast.success(t(isDefault ? "defaultOnToast" : "defaultOffToast", { name: skill.name }))
     } catch (error) {
       setSkills((list) => list?.map((s) => (s.name === skill.name ? { ...s, isDefault: !isDefault } : s)) ?? list)
-      toast.error(skillErrorText(error))
+      toast.error(errorText(error))
     }
   }
 
@@ -148,10 +165,10 @@ export function SkillsTab({ token, connectors }: { token: string; connectors: Co
     setBusy(skill.name)
     try {
       await apiClient.delete(`/skills/${enc(skill.name)}?${target}`, { token })
-      toast.success(`已删除 /${skill.name}，会话里也不再显示`)
+      toast.success(t("deletedToast", { name: skill.name }))
       await Promise.all([loadSkills(), loadRecs()])
     } catch (error) {
-      toast.error(skillErrorText(error))
+      toast.error(errorText(error))
     } finally {
       setBusy(null)
     }
@@ -162,33 +179,33 @@ export function SkillsTab({ token, connectors }: { token: string; connectors: Co
 
   return (
     <div className="max-w-2xl space-y-6 text-sm">
-      <p className="text-muted-foreground">技能装在设备上的某个 AI 里，这台设备上这个 AI 的所有会话，「/」列表和「＋」菜单都会同步。</p>
+      <p className="text-muted-foreground">{t("intro")}</p>
 
       <div className="flex flex-wrap gap-2">
-        <select aria-label="设备" className="h-9 rounded-lg border bg-background px-2" value={connectorId} onChange={(e) => setConnectorId(e.target.value)}>
-          {connectors.map((c) => <option key={c.id} value={c.id}>{c.name}{c.status === "online" ? "" : "（离线）"}</option>)}
+        <select aria-label={t("device")} className="h-9 rounded-lg border bg-background px-2" value={connectorId} onChange={(e) => setConnectorId(e.target.value)}>
+          {connectors.map((c) => <option key={c.id} value={c.id}>{c.name}{c.status === "online" ? "" : t("offline")}</option>)}
         </select>
-        <select aria-label="AI" className="h-9 rounded-lg border bg-background px-2" value={runtimeId} onChange={(e) => setRuntimeId(e.target.value)} disabled={!runtimes.length}>
-          {runtimes.length ? runtimes.map((r) => <option key={r.runtimeId} value={r.runtimeId}>{r.displayName}</option>) : <option value="">没有可用的 AI</option>}
+        <select aria-label={t("runtime")} className="h-9 rounded-lg border bg-background px-2" value={runtimeId} onChange={(e) => setRuntimeId(e.target.value)} disabled={!runtimes.length}>
+          {runtimes.length ? runtimes.map((r) => <option key={r.runtimeId} value={r.runtimeId}>{r.displayName}</option>) : <option value="">{t("noRuntime")}</option>}
         </select>
       </div>
 
-      <section aria-label="安装新技能" className="space-y-2">
-        <h3 className="text-[15px] font-semibold">安装新技能</h3>
+      <section aria-label={t("installTitle")} className="space-y-2">
+        <h3 className="text-[15px] font-semibold">{t("installTitle")}</h3>
         <Textarea
-          aria-label="技能来源"
+          aria-label={t("sourceLabel")}
           rows={3}
           value={text}
           onChange={(e) => { setText(e.target.value); setResolved(null); setChoices(null) }}
-          placeholder={"粘贴以下任意一种：\n· GitHub 地址，如 github.com/owner/repo/tree/main/skills/xxx\n· owner/repo 或 owner/repo@skill\n· 从 skillmp 复制的安装说明（整段粘贴即可）"}
+          placeholder={t("placeholder")}
         />
-        <div className="flex justify-end"><Button size="sm" onClick={() => void resolve()} disabled={!text.trim() || !runtimeId}>识别</Button></div>
+        <div className="flex justify-end"><Button size="sm" onClick={() => void resolve()} disabled={!text.trim() || !runtimeId}>{t("identify")}</Button></div>
         {resolved && !choices && resolved.kind === "none" ? (
-          <p className="text-xs text-destructive">没识别出技能：里面没有 GitHub 地址或 owner/repo。只写一个词的搜索在下面「搜索 skillmp」。</p>
+          <p className="text-xs text-destructive">{t("unrecognized")}</p>
         ) : null}
         {candidateRows.length ? (
           <div className="rounded-xl border bg-card">
-            <div className="px-3 pt-2 text-xs text-muted-foreground">{choices ? "这个仓库里有多个技能，选一个" : "识别到"}</div>
+            <div className="px-3 pt-2 text-xs text-muted-foreground">{choices ? t("multiHint") : t("recognized")}</div>
             {candidateRows.map((c) => (
               <div key={`${c.source}|${c.directory ?? ""}|${c.name}`} className="flex items-center gap-3 border-b px-3 py-2.5 last:border-b-0">
                 <div className="min-w-0 flex-1">
@@ -196,24 +213,24 @@ export function SkillsTab({ token, connectors }: { token: string; connectors: Co
                   <div className="truncate text-xs text-muted-foreground">{shortSource(c.source)}{c.directory ? `/${c.directory}` : ""}</div>
                 </div>
                 <Button size="sm" disabled={busy !== null || installedNames.has(c.name)} onClick={() => void install(c)}>
-                  {installedNames.has(c.name) ? "已安装" : busy === c.name ? "安装中…" : "确认安装"}
+                  {installedNames.has(c.name) ? t("installed") : busy === c.name ? t("installing") : t("confirmInstall")}
                 </Button>
               </div>
             ))}
-            <div className="px-3 pb-2 pt-1 text-xs text-muted-foreground">只会下载技能文件，不会执行说明里的其他命令</div>
+            <div className="px-3 pb-2 pt-1 text-xs text-muted-foreground">{t("onlyFiles")}</div>
           </div>
         ) : null}
       </section>
 
-      <section aria-label="搜索 skillmp" className="space-y-2">
-        <h3 className="flex items-center gap-2 text-[15px] font-semibold">搜索 skillmp <BackendPending /></h3>
-        <Input aria-label="搜索 skillmp" disabled placeholder="输入关键词搜索 skillmp 上的技能" />
+      <section aria-label={t("searchTitle")} className="space-y-2">
+        <h3 className="flex items-center gap-2 text-[15px] font-semibold">{t("searchTitle")} <BackendPending label={t("pending")} /></h3>
+        <Input aria-label={t("searchTitle")} disabled placeholder={t("searchPlaceholder")} />
       </section>
 
-      <section aria-label="推荐" className="space-y-2">
-        <h3 className="text-[15px] font-semibold">按你的项目和使用习惯推荐</h3>
+      <section aria-label={t("recommendTitle")} className="space-y-2">
+        <h3 className="text-[15px] font-semibold">{t("recommendTitle")}</h3>
         {recs === null ? null : recs.length === 0 ? (
-          <p className="text-xs text-muted-foreground">暂时没有能说清理由的推荐</p>
+          <p className="text-xs text-muted-foreground">{t("noRecommendations")}</p>
         ) : (
           <div className="rounded-xl border bg-card">
             {recs.map((c) => (
@@ -221,20 +238,20 @@ export function SkillsTab({ token, connectors }: { token: string; connectors: Co
                 <div className="min-w-0 flex-1">
                   <code className="text-[13px]">/{c.name}</code>
                   {c.description ? <div className="text-xs text-muted-foreground">{c.description}</div> : null}
-                  {c.reason ? <div className="text-xs text-blue-600">{c.reason.startsWith("推荐理由") ? c.reason : `推荐理由：${c.reason}`}</div> : null}
+                  {c.reason ? <div className="text-xs text-blue-600">{t("recommendReason", { reason: c.reason.replace(/^推荐理由：/, "") })}</div> : null}
                 </div>
-                <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => void install(c)}>{busy === c.name ? "安装中…" : "安装"}</Button>
+                <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => void install(c)}>{busy === c.name ? t("installing") : t("install")}</Button>
               </div>
             ))}
           </div>
         )}
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">skillmp 热门（按 stars） <BackendPending /></div>
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">{t("hot")} <BackendPending label={t("pending")} /></div>
       </section>
 
-      <section aria-label="已安装技能" className="space-y-2">
-        <h3 className="text-[15px] font-semibold">已安装{skills ? ` · ${skills.length} 个` : ""}</h3>
+      <section aria-label={t("installedTitle")} className="space-y-2">
+        <h3 className="text-[15px] font-semibold">{skills ? t("installedCount", { count: skills.length }) : t("installedTitle")}</h3>
         {listError ? <p className="text-xs text-destructive">{listError}</p> : null}
-        {skills && skills.length === 0 ? <p className="text-xs text-muted-foreground">还没有安装技能</p> : null}
+        {skills && skills.length === 0 ? <p className="text-xs text-muted-foreground">{t("noSkills")}</p> : null}
         {skills && skills.length ? (
           <div className="rounded-xl border bg-card">
             {skills.map((s) => (
@@ -244,13 +261,13 @@ export function SkillsTab({ token, connectors }: { token: string; connectors: Co
                   {s.description ? <div className="truncate text-xs text-muted-foreground">{s.description}</div> : null}
                   <div className="text-xs text-muted-foreground">{shortSource(s.source)}</div>
                 </div>
-                <span className="text-xs text-muted-foreground">默认开启</span>
-                <Switch aria-label={`/${s.name} 默认开启`} checked={s.isDefault} onCheckedChange={(v) => void setDefault(s, v)} />
+                <span className="text-xs text-muted-foreground">{t("defaultOn")}</span>
+                <Switch aria-label={t("defaultOnAria", { name: s.name })} checked={s.isDefault} onCheckedChange={(v) => void setDefault(s, v)} />
                 {s.canDelete === false ? (
-                  <span className="w-12 text-center text-xs text-muted-foreground" title="系统自带，不能删除">自带</span>
+                  <span className="w-12 text-center text-xs text-muted-foreground" title={t("builtinTitle")}>{t("builtin")}</span>
                 ) : (
                   <Button size="sm" variant="outline" className="text-destructive" disabled={busy !== null} onClick={() => setToDelete(s)}>
-                    {busy === s.name ? "删除中…" : "删除"}
+                    {busy === s.name ? t("deleting") : t("delete")}
                   </Button>
                 )}
               </div>
@@ -262,12 +279,12 @@ export function SkillsTab({ token, connectors }: { token: string; connectors: Co
       <AlertDialog open={toDelete !== null} onOpenChange={(open) => { if (!open) setToDelete(null) }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>删除技能 /{toDelete?.name}？</AlertDialogTitle>
-            <AlertDialogDescription>会从设备上卸载，所有会话里都不能再用它，默认开启也会一起取消。</AlertDialogDescription>
+            <AlertDialogTitle>{t("deleteTitle", { name: toDelete?.name ?? "" })}</AlertDialogTitle>
+            <AlertDialogDescription>{t("deleteDescription")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>取消</AlertDialogCancel>
-            <AlertDialogAction variant="destructive" onClick={() => { const s = toDelete; setToDelete(null); if (s) void remove(s) }}>删除</AlertDialogAction>
+            <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" onClick={() => { const s = toDelete; setToDelete(null); if (s) void remove(s) }}>{t("delete")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -275,6 +292,6 @@ export function SkillsTab({ token, connectors }: { token: string; connectors: Co
   )
 }
 
-function BackendPending() {
-  return <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-normal text-muted-foreground">后端接入中</span>
+function BackendPending({ label }: { label: string }) {
+  return <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-normal text-muted-foreground">{label}</span>
 }

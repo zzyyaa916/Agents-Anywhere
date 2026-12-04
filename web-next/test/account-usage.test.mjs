@@ -24,13 +24,22 @@ const hook = registerHooks({ load(url, context, next) {
   return next(url, context)
 }})
 const { AccountUsageProvider, AccountUsagePanel } = await import('../src/components/account-usage.tsx')
+const { NextIntlClientProvider } = await import('next-intl')
 hook.deregister(); source.deregister()
+const messages = { dashboard: { accountUsage: { resetCredits: {
+  title: '额度卡', unavailableTitle: 'Codex 重置卡', unavailableHint: '读不到', noCards: '暂无重置卡',
+  card: 'Codex 重置卡 ×{count} · 有效', expires: '有效期至 {date}', use: '使用', using: '使用中…',
+  confirmTitle: '使用 Codex 重置卡？', confirmDescription: '会清空用量。', expiresInline: '有效期至 {date}。',
+  cancel: '取消', confirm: '确认使用', autoLabel: '自动使用', autoHint: '只看周额度',
+  autoOn: '已开启', autoOff: '已关闭', autoSaveFailed: '保存失败',
+  outcomes: { reset: '已重置', alreadyUsed: '已用过', nothingToReset: '不需要', noCredit: '不存在', unavailable: '读不到', resultUnknown: '未知' }
+} } } }
 async function render(t, configure = () => {}) {
   body = initial(); fail = false; requests = []; configure()
   const container = document.createElement('div'); document.body.append(container)
   const root = createRoot(container)
   t.after(async () => { await act(async () => root.unmount()); container.remove() })
-  await act(async () => root.render(h(AccountUsageProvider, {}, h(AccountUsagePanel))))
+  await act(async () => root.render(h(NextIntlClientProvider, { locale: 'zh-CN', messages }, h(AccountUsageProvider, {}, h(AccountUsagePanel)))))
   await act(async () => container.querySelector('button[aria-label="查看账号用量"]').click())
   return document.querySelector('[role="dialog"]')
 }

@@ -550,7 +550,7 @@ function AppearanceTab() {
 }
 
 export function SettingsPage() {
-  const { connectors, openSession, projects, sessions, isLoading, refreshData, settingsTab, upsertSession } = useWorkspace()
+  const { connectors, newSessionProjectId, openSession, projects, sessions, isLoading, refreshData, settingsTab, upsertSession } = useWorkspace()
   const { session, me: authMe, refreshMe } = useAuth()
   const t = useTranslations("pages.settings")
   // The section sidebar owns navigation; the route is the single source of truth.
@@ -634,7 +634,13 @@ export function SettingsPage() {
           {tab === "model-configs" && (
             <ModelConfigsTab token={session?.accessToken ?? ""} connectors={connectors} />
           )}
-          {tab === "skills" && <SkillsTab token={session?.accessToken ?? ""} connectors={connectors} />}
+          {tab === "skills" && (
+            <SkillsTab
+              token={session?.accessToken ?? ""}
+              connectors={connectors}
+              projectId={newSessionProjectId}
+            />
+          )}
           {tab === "mobile-connections" && (
             <MobileConnectionsTab
               token={session?.accessToken ?? ""}

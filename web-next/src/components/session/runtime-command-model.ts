@@ -40,7 +40,10 @@ export function commandLikeToken(intent: SlashIntent): boolean {
 export function commandMatchesQuery(command: RuntimeCommand, query: string): boolean {
   const normalized = query.toLowerCase()
   if (!normalized) return true
-  return [command.id, command.title, ...command.aliases].some(value => value.toLowerCase().startsWith(normalized))
+  const fields = [command.id, command.title, ...command.aliases].map(value => value.toLowerCase())
+  // 原生命令保持前缀匹配；技能按包含匹配，输入 /review 也能找到 code-review。
+  return fields.some(value => value.startsWith(normalized))
+    || (command.category === "skill" && fields.some(value => value.includes(normalized)))
 }
 
 export type SlashMode =

@@ -1,3 +1,5 @@
+import math
+from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -12,6 +14,39 @@ from agent_server.deps import current_user_id
 
 router = APIRouter(tags=["ui-settings"])
 User = Annotated[str, Depends(current_user_id)]
+
+
+def _iso_timestamp(value):
+    """Connector timestamps are epoch milliseconds; the UI contract is ISO 8601.
+
+    Unreadable or already-normalized values are returned unchanged, so a future
+    connector that sends ISO keeps working.
+    """
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not math.isfinite(value)
+    ):
+        return value
+    try:
+        return (
+            datetime.fromtimestamp(value / 1000, UTC)
+            .isoformat()
+            .replace("+00:00", "Z")
+        )
+    except (OverflowError, OSError, ValueError):
+        return value
+
+
+def _reset_credit_account(account):
+    return {
+        **account,
+        "credits": [
+            {**credit, "expiresAt": _iso_timestamp(credit.get("expiresAt"))}
+            for credit in account.get("credits", [])
+        ],
+        "fetchedAt": _iso_timestamp(account.get("fetchedAt")),
+    }
 
 
 @router.get("/preferences/ai")
@@ -38,7 +73,7 @@ async def reset_credits(conn: HTTPConnection, user: User):
     preferences = await conn.app.state.store.ai_preferences(user)
     accounts = await conn.app.state.codex_credits.readings(user)
     return {
-        "accounts": accounts,
+        "accounts": [_reset_credit_account(account) for account in accounts],
         "status": "available"
         if any(a["status"] == "available" for a in accounts)
         else "unavailable",

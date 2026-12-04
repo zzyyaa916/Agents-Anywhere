@@ -1,6 +1,7 @@
 // Codex 重置卡：前端只做展示分组和结果文案，判定与幂等都在服务端（docs/api/ui-backend.md）。
 
-export type ResetCredit = { id?: string | null; expiresAt?: string | null; label?: string | null; status: string }
+// 后端契约是 ISO 8601；Connector 原始读数是 epoch 毫秒。两种都接受，避免接口版本差异把卡全吞掉。
+export type ResetCredit = { id?: string | null; expiresAt?: string | number | null; label?: string | null; status: string }
 
 export type ResetCreditAccount = {
   accountKey: string
@@ -9,7 +10,7 @@ export type ResetCreditAccount = {
   status: "available" | "unavailable"
   available?: number
   credits: ResetCredit[]
-  fetchedAt?: string | null
+  fetchedAt?: string | number | null
 }
 
 export type ResetCreditsResponse = { accounts: ResetCreditAccount[]; autoConsumeResetCredit: boolean }
@@ -18,7 +19,14 @@ export type ConsumeOutcome = "reset" | "nothing_to_reset" | "already_used" | "no
 
 export type CreditGroup = { accountKey: string; date: string; count: number; creditIds: string[] }
 
-const day = (iso: string) => iso.slice(0, 10)
+/** ISO 字符串或 epoch 毫秒都转成毫秒；读不出返回 NaN。 */
+export function expiresAtMs(value: string | number | null | undefined): number {
+  if (typeof value === "number") return value
+  if (typeof value === "string" && value.trim()) return Date.parse(value)
+  return Number.NaN
+}
+
+const day = (ms: number) => new Date(ms).toISOString().slice(0, 10)
 
 /** 可用 = 状态 available、有 id、未过期。同账号同到期日合成一组，按日期升序。 */
 export function groupUsableCredits(accounts: ResetCreditAccount[], now: number = Date.now()): CreditGroup[] {
@@ -27,10 +35,11 @@ export function groupUsableCredits(accounts: ResetCreditAccount[], now: number =
     if (account.status !== "available") continue
     for (const credit of account.credits) {
       if (credit.status !== "available" || !credit.id || !credit.expiresAt) continue
-      const expires = Date.parse(credit.expiresAt)
+      const expires = expiresAtMs(credit.expiresAt)
       if (Number.isNaN(expires) || expires <= now) continue
-      const key = `${account.accountKey}|${day(credit.expiresAt)}`
-      const group = groups.get(key) ?? { accountKey: account.accountKey, date: day(credit.expiresAt), count: 0, creditIds: [] }
+      const date = day(expires)
+      const key = `${account.accountKey}|${date}`
+      const group = groups.get(key) ?? { accountKey: account.accountKey, date, count: 0, creditIds: [] }
       group.count += 1
       group.creditIds.push(credit.id)
       groups.set(key, group)
@@ -45,16 +54,18 @@ export function creditsState(data: ResetCreditsResponse | null): "unavailable" |
   return groupUsableCredits(data.accounts).length ? "ready" : "empty"
 }
 
-/** 核销结果 → 提示文字与是否算成功。文案按施工单 3.10。 */
-export function consumeMessage(outcome: ConsumeOutcome): { ok: boolean; text: string } {
-  switch (outcome) {
-    case "reset": return { ok: true, text: "已使用重置卡，额度已重置" }
-    case "already_used": return { ok: false, text: "这张卡已经用过了" }
-    case "nothing_to_reset": return { ok: false, text: "额度没有用完，不需要重置，卡没有被使用" }
-    case "no_credit": return { ok: false, text: "这张卡已失效或不存在" }
-    case "unavailable": return { ok: false, text: "暂时读不到 Codex 账号，请稍后再试" }
-    default: return { ok: false, text: "结果未知，请稍后刷新查看，不要重复点击" }
-  }
+const OUTCOME_KEYS: Record<ConsumeOutcome, string> = {
+  reset: "reset",
+  already_used: "alreadyUsed",
+  nothing_to_reset: "nothingToReset",
+  no_credit: "noCredit",
+  unavailable: "unavailable",
+  result_unknown: "resultUnknown",
+}
+
+/** 核销结果 → i18n 文案 key；只有 reset 算成功。 */
+export function consumeOutcomeKey(outcome: ConsumeOutcome): { ok: boolean; key: string } {
+  return { ok: outcome === "reset", key: OUTCOME_KEYS[outcome] ?? "resultUnknown" }
 }
 
 export function newIdempotencyKey(): string {
