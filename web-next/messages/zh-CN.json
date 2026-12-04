@@ -1199,7 +1199,13 @@
       "modelRetryCompleted": "重试结束，模型已恢复响应。",
       "modelRetryInterrupted": "已取消模型请求重试。",
       "modelRetryFailed": "模型请求重试后仍失败。",
-      "disableDefaultSkill": "本会话关闭 /{name}"
+      "disableDefaultSkill": "本会话关闭 /{name}",
+      "contextTitle": "上下文窗口",
+      "contextTokens": "已用 {used}k / {limit}k tokens",
+      "contextCritical": "马上满了，建议立即压缩或新开会话",
+      "contextHigh": "快满了，可以考虑压缩",
+      "contextOk": "空间充足 · 满了会自动压缩早先的对话",
+      "compactNow": "立即压缩"
     },
     "sessionStatus": {
       "idle": "空闲",

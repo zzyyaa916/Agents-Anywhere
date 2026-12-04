@@ -909,6 +909,8 @@ export type SessionRuntimeState = {
   statusReason?: string | null;
   error?: Record<string, unknown> | null;
   metadata: Record<string, unknown>;
+  contextUsed?: number | null;
+  contextLimit?: number | null;
   updatedSeq: number;
   createdAt: string;
   updatedAt: string;

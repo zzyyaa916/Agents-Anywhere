@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import {
   AttachmentButton,
   AttachmentPreviewList,
@@ -322,6 +323,10 @@ export function SessionComposer({
     ? `${actualModel.model}（${actualModel.provider}）`
     : !creatingSession && !runtimeModelKnown ? tNew("modelUnsynced") : tNew("runtimeDefault"), tNew("modelUnsynced"), modelMismatch)
   const effortLabel = effortItems.find((item) => item.id === selectedReasoning)?.label ?? (dsh ? actualModel?.reasoningEffort : null) ?? tNew("reasoning")
+  const contextUsed = typeof runtimeState?.contextUsed === "number" ? runtimeState.contextUsed : null
+  const contextLimit = typeof runtimeState?.contextLimit === "number" && runtimeState.contextLimit > 0 ? runtimeState.contextLimit : null
+  const contextPercent = contextUsed !== null && contextLimit !== null ? Math.min(100, (contextUsed / contextLimit) * 100) : null
+  const compactCommand = runtimeCommands.find((command) => command.id === "compact" && command.enabled)
   const hasSelectors = Boolean(permissionItems.length > 0 || modelItems.length > 0)
   const compactSelectors = hasSelectors && ((composerWidth > 0 && composerWidth < 560) || selectorRequest > 0)
   const permissionSelectorDisabled = creatingSession || sourceUnavailable || !connectorOnline || !canUsePermissionCatalog
@@ -1000,6 +1005,28 @@ export function SessionComposer({
               )}
               {tSession("takeover")}
             </div>
+            {contextPercent !== null ? (
+              <Popover>
+                <PopoverTrigger asChild>
+                  <button type="button" className="flex h-8 shrink-0 items-center gap-1 rounded-lg px-1 text-[11px] tabular-nums text-muted-foreground hover:bg-accent" aria-label={tSession("contextTitle")}>
+                    <svg viewBox="0 0 36 36" className="size-[22px] -rotate-90">
+                      <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeWidth="3" className="text-muted/60" />
+                      <circle cx="18" cy="18" r="15" fill="none" stroke={contextPercent >= 90 ? "#ef1c1c" : contextPercent >= 75 ? "#f59e0b" : "#a7a7a0"} strokeWidth="3" strokeLinecap="round" strokeDasharray="94.2" strokeDashoffset={94.2 * (1 - contextPercent / 100)} />
+                    </svg>
+                    <span style={{ color: contextPercent >= 75 ? (contextPercent >= 90 ? "#ef1c1c" : "#f59e0b") : undefined }}>{Math.round(contextPercent)}%</span>
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent side="top" align="end" className="w-[250px] p-3">
+                  <div className="flex items-center justify-between text-[13px]"><b>{tSession("contextTitle")}</b><span className="text-muted-foreground">{Math.round(contextPercent)}%</span></div>
+                  <div className="my-2 h-2 overflow-hidden rounded-full bg-muted"><i className="block h-full rounded-full" style={{ width: `${contextPercent}%`, background: contextPercent >= 90 ? "#ef1c1c" : contextPercent >= 75 ? "#f59e0b" : "#a7a7a0" }} /></div>
+                  <div className="text-xs text-muted-foreground">{tSession("contextTokens", { used: Math.round((contextUsed ?? 0) / 1000), limit: Math.round((contextLimit ?? 0) / 1000) })}</div>
+                  <div className="mt-1 text-[11px] text-muted-foreground">{contextPercent >= 90 ? tSession("contextCritical") : contextPercent >= 75 ? tSession("contextHigh") : tSession("contextOk")}</div>
+                  {compactCommand ? (
+                    <Button size="sm" variant="outline" className="mt-2 w-full" onClick={() => void onCommand("compact", { args: [], raw: "/compact" })}>{tSession("compactNow")}</Button>
+                  ) : null}
+                </PopoverContent>
+              </Popover>
+            ) : null}
             <span className="mx-1 h-5 w-px shrink-0 bg-border" />
             {canQueue && showInterrupt && <Button
               type="button"

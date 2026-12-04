@@ -1199,7 +1199,13 @@
       "modelRetryCompleted": "Retry finished. The model responded.",
       "modelRetryInterrupted": "Model request retry cancelled.",
       "modelRetryFailed": "The model request failed after retrying.",
-      "disableDefaultSkill": "Turn off /{name} for this session"
+      "disableDefaultSkill": "Turn off /{name} for this session",
+      "contextTitle": "Context window",
+      "contextTokens": "Using {used}k / {limit}k tokens",
+      "contextCritical": "Almost full; compact now or start a new session",
+      "contextHigh": "Getting full; consider compacting",
+      "contextOk": "Plenty of room; older turns compact automatically",
+      "compactNow": "Compact now"
     },
     "sessionStatus": {
       "idle": "Idle",
