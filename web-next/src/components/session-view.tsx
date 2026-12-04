@@ -23,35 +23,30 @@ import {
   SessionFilePreviewProvider,
   type SessionFilePreviewTarget,
 } from "@/components/session/session-file-preview-context"
-import {
-  PopupBlockedDialog,
-} from "@/components/session-runtime-panels"
+import { PopupBlockedDialog } from "@/components/session-runtime-panels"
+import { SessionListColumn } from "@/components/session/session-list-column"
 import { useAuth } from "@/components/auth/auth-context"
 import { useWorkspace } from "@/components/workspace-context"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { useTranslations } from "next-intl"
-import { toast } from "sonner"
-import { dashboardApi } from "@/features/dashboard/api"
-import type { Notice, SessionView as SessionViewData, TimelineItem } from "@/features/dashboard/types"
-import { sortTimelineItems } from "@/components/session/session-utils"
 import { SessionSkeleton } from "@/components/session/session-skeleton"
 import type { SessionReviewTarget } from "@/components/session/session-review-model"
+import { useSessionStuck } from "./scheduled-jobs"
+import { SessionFilesPanel } from "@/components/session/session-files-panel"
+import type { SessionHeaderStatus } from "@/components/session-view-header"
+import { cn } from "@/lib/utils"
 
 type ElementBounds = {
   left: number
   width: number
 }
 
-import { useSessionStuck } from "./scheduled-jobs"
-import { SessionFilesPanel } from "@/components/session/session-files-panel"
-import type { SessionHeaderStatus } from "@/components/session-view-header"
-
 export function SessionView() {
   const { session: authSession } = useAuth()
   const t = useTranslations("dashboard.session")
-  const [exporting, setExporting] = React.useState(false)
   const [memorySnapshot, setMemorySnapshot] = React.useState<SessionMemorySnapshot | null>(null)
   const [filesOpen, setFilesOpen] = React.useState(false)
+  const [mobileChatOpen, setMobileChatOpen] = React.useState(true)
   const isMobile = useIsMobile()
   const {
     activeSessionId,
@@ -91,6 +86,10 @@ export function SessionView() {
   const handleOpenReview = React.useCallback((target?: SessionReviewTarget) => {
     toolSidebar.openReview(target)
   }, [toolSidebar.openReview])
+
+  React.useEffect(() => {
+    if (activeSessionId) setMobileChatOpen(true)
+  }, [activeSessionId])
 
   const defaultToolSidebarWidth = sessionToolSidebarWidth(viewBounds.width)
   const toolSidebarWidth = clampSessionToolSidebarWidth(
@@ -156,90 +155,18 @@ export function SessionView() {
     if (activeSessionId) markSessionRead(activeSessionId)
   }, [activeSessionId, markSessionRead])
 
-  const handleExportMemoryTimeline = React.useCallback(() => {
-    if (!session?.id || !memorySnapshot) return
-    downloadTimelineJson(
-      {
-        source: "memory",
-        session: memorySnapshot.session,
-        items: sortTimelineItems(memorySnapshot.items),
-        notices: memorySnapshot.notices,
-        nextSeq: memorySnapshot.nextSeq,
-        hasMore: memorySnapshot.hasMore,
-        serverTime: memorySnapshot.serverTime,
-        exportedAt: new Date().toISOString(),
-      },
-      `timeline-memory-${session.id.slice(0, 8)}.json`,
-    )
-    toast.success(t("timelineExported"))
-  }, [memorySnapshot, session?.id, t])
-
-  const handleExportRemoteTimeline = React.useCallback(async () => {
-    if (!token || !session?.id || exporting) return
-    setExporting(true)
-    try {
-      const allItems: TimelineItem[] = []
-      const snapshot = await dashboardApi.getSessionSnapshot(token, session.id, 1, {
-        reason: "session-view.export-remote",
-      })
-      const notices: Notice[] = snapshot.notices
-      let afterSeq = 0
-      let nextSeq = 0
-      let serverTime: string | null = snapshot.serverTime
-
-      while (true) {
-        const page = await dashboardApi.getSessionTimeline(token, session.id, afterSeq, 500)
-        allItems.push(...page.items)
-        serverTime = page.serverTime
-        nextSeq = page.nextSeq
-        if (!page.hasMore) break
-        const lastItem = page.items.at(-1)
-        if (!lastItem) break
-        afterSeq = lastItem.updatedSeq
-      }
-
-      downloadTimelineJson(
-        {
-          source: "remote",
-          session: snapshot.session as SessionViewData,
-          items: sortTimelineItems(allItems),
-          notices,
-          nextSeq,
-          hasMore: false,
-          serverTime,
-          exportedAt: new Date().toISOString(),
-        },
-        `timeline-remote-${session.id.slice(0, 8)}.json`,
-      )
-      toast.success(t("timelineExported"))
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : t("timelineExportFailed"))
-    } finally {
-      setExporting(false)
-    }
-  }, [exporting, session?.id, t, token])
-
-  if (!session) {
-    if (activeSessionPending) return <SessionSkeleton />
-    return (
-      <div className="flex h-full min-h-0 items-center justify-center overflow-hidden bg-background text-sm text-muted-foreground">
-        {t("noSelected")}
-      </div>
-    )
-  }
-
-  const runtimeStatus = memorySnapshot?.state?.status ?? session.status
+  const runtimeStatus = memorySnapshot?.state?.status ?? session?.status
   const headerStatus: SessionHeaderStatus = stuck
     ? "suspected_stuck"
     : connector?.status === "offline"
       ? "disconnected"
-      : runtimeStatus
+      : runtimeStatus ?? "idle"
   const turnInProgress = runtimeStatus === "waiting"
     || runtimeStatus === "pending"
     || runtimeStatus === "running"
     || runtimeStatus === "stopping"
     || runtimeStatus === "waiting_approval"
-  const checkpointTarget = session.runtimeId
+  const checkpointTarget = session?.runtimeId
     ? { runtime: session.runtime, runtimeId: session.runtimeId, selections: {} }
     : null
   const toggleFiles = () => {
@@ -247,9 +174,24 @@ export function SessionView() {
     setFilesOpen(next)
     if (next) toolSidebar.collapseSidebar()
   }
-  const toggleTools = () => {
-    setFilesOpen(false)
-    toolSidebar.toggleSidebar()
+
+  const listColumn = (
+    <SessionListColumn
+      onOpenSession={() => setMobileChatOpen(true)}
+      className={session && mobileChatOpen ? "max-[820px]:hidden" : undefined}
+    />
+  )
+
+  if (!session) {
+    if (activeSessionPending) return <SessionSkeleton />
+    return (
+      <div className="flex h-full min-h-0 overflow-hidden bg-background">
+        {listColumn}
+        <div className="flex min-w-0 flex-1 items-center justify-center overflow-hidden bg-background text-sm text-muted-foreground max-[820px]:hidden">
+          {t("noSelected")}
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -259,26 +201,31 @@ export function SessionView() {
         data-slot="session-view"
         aria-hidden={toolSidebarExpanded || undefined}
         inert={toolSidebarExpanded || undefined}
-        className={toolSidebarMotionEnabled
-          ? "h-full min-h-0 overflow-hidden overscroll-none bg-background transition-[padding-right] duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
-          : "h-full min-h-0 overflow-hidden overscroll-none bg-background transition-none"
-        }
+        className={cn(
+          "flex h-full min-h-0 overflow-hidden overscroll-none bg-background max-[820px]:pb-14",
+          toolSidebarMotionEnabled
+            ? "transition-[padding-right] duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+            : "transition-none",
+        )}
         style={{ paddingRight: reservedSidebarWidth }}
         onPointerDownCapture={markActiveSessionRead}
         onFocusCapture={markActiveSessionRead}
         onKeyDownCapture={markActiveSessionRead}
       >
-        <div className={filesOpen
-          ? "h-full min-h-0 transition-[padding] duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none min-[821px]:pr-[380px]"
-          : "h-full min-h-0"}
+        {listColumn}
+
+        <div
+          data-slot="session-chat"
+          className={cn(
+            "flex min-w-0 flex-1 flex-col overflow-hidden",
+            !mobileChatOpen && "max-[820px]:hidden",
+          )}
         >
-        <div className="relative flex h-full min-h-0 flex-col overflow-hidden overscroll-none">
           <SessionViewHeader
             session={session}
             connectorName={connector?.name}
             projectName={project?.name}
             status={headerStatus}
-            memorySnapshot={memorySnapshot}
             autoResume={token ? <AutoResumeControl token={token} sessionId={detailSessionId ?? session.id} /> : null}
             review={token ? <ReviewLoopControls token={token} sessionId={detailSessionId ?? session.id} /> : null}
             forwardControl={sessionForward.control}
@@ -294,11 +241,7 @@ export function SessionView() {
             ) : null}
             filesOpen={filesOpen}
             onToggleFiles={toggleFiles}
-            onExportMemoryTimeline={handleExportMemoryTimeline}
-            onExportRemoteTimeline={handleExportRemoteTimeline}
-            exporting={exporting}
-            toolsOpen={toolSidebar.open}
-            onToggleTools={toggleTools}
+            onBack={() => setMobileChatOpen(false)}
           />
 
           <SessionUsageNotice connectorId={session.connectorId} runtimeId={session.runtimeId} />
@@ -324,21 +267,20 @@ export function SessionView() {
             )}
           </div>
         </div>
-        </div>
-      </div>
 
-      {token && filesOpen ? (
-        <SessionFilesPanel
-          key={session.id}
-          token={token}
-          connectorId={session.connectorId}
-          connectorDeviceOs={connector?.deviceOs}
-          root={root}
-          items={memorySnapshot?.items ?? []}
-          turnInProgress={turnInProgress}
-          onClose={() => setFilesOpen(false)}
-        />
-      ) : null}
+        {token && filesOpen ? (
+          <SessionFilesPanel
+            key={session.id}
+            token={token}
+            connectorId={session.connectorId}
+            connectorDeviceOs={connector?.deviceOs}
+            root={root}
+            items={memorySnapshot?.items ?? []}
+            turnInProgress={turnInProgress}
+            onClose={() => setFilesOpen(false)}
+          />
+        ) : null}
+      </div>
 
       <PopupBlockedDialog />
     </>
@@ -389,28 +331,4 @@ function useElementBounds(
   }, [enabled, ref])
 
   return bounds
-}
-
-function downloadTimelineJson(
-  payload: {
-    source: "memory" | "remote"
-    session: SessionViewData | null
-    items: TimelineItem[]
-    notices: Notice[]
-    nextSeq: number
-    hasMore: boolean
-    serverTime: string | null
-    exportedAt: string
-  },
-  filename: string,
-) {
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" })
-  const url = URL.createObjectURL(blob)
-  const anchor = document.createElement("a")
-  anchor.href = url
-  anchor.download = filename
-  document.body.appendChild(anchor)
-  anchor.click()
-  document.body.removeChild(anchor)
-  URL.revokeObjectURL(url)
 }

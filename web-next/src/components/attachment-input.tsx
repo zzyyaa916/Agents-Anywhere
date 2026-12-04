@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState, useCallback, useEffect } from "react"
+import { useRef, useState, useCallback, useEffect, type ReactNode } from "react"
 import { CircleAlert, FileText, ImageIcon, Loader2, Paperclip, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
@@ -50,6 +50,7 @@ type AttachmentButtonProps = {
   className?: string
   disabled?: boolean
   allowedMimeTypes?: readonly string[]
+  icon?: ReactNode
 }
 
 type AttachmentPreviewListProps = {
@@ -329,6 +330,7 @@ export function AttachmentButton({
   className,
   disabled = false,
   allowedMimeTypes,
+  icon,
 }: AttachmentButtonProps) {
   const t = useTranslations("dashboard.new")
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -359,7 +361,7 @@ export function AttachmentButton({
         disabled={disabled || allowedMimeTypes?.length === 0 || attachments.length >= MAX_ATTACHMENT_FILES}
         onClick={() => fileInputRef.current?.click()}
       >
-        <Paperclip className="size-4" />
+        {icon ?? <Paperclip className="size-4" />}
       </Button>
     </>
   )

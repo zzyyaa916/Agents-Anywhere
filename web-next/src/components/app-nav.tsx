@@ -20,6 +20,7 @@ const ITEMS: NavItem[] = [
 export function AppNav() {
   const { page, navigate, openSession, sessions } = useWorkspace()
   const t = useTranslations("nav")
+  const activeSessionCount = sessions.filter((session) => !session.archived).length
   return (
     <aside className="hidden h-svh w-[212px] shrink-0 flex-col border-r bg-background min-[821px]:flex">
       <div className="flex items-center gap-2 px-4 pb-3 pt-4">
@@ -43,7 +44,7 @@ export function AppNav() {
             >
               <Icon className="size-[17px] text-muted-foreground" />
               <span className="flex-1 truncate">{t(item.labelKey)}</span>
-              {item.labelKey === "chat" && sessions.length ? <span className="text-[11px] font-normal text-muted-foreground">{sessions.length}</span> : null}
+              {item.labelKey === "chat" && activeSessionCount ? <span className="text-[11px] font-normal text-muted-foreground">{activeSessionCount}</span> : null}
             </button>
           )
         })}

@@ -1,12 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { createPortal } from "react-dom"
 import {
   ArrowLeft,
   File as FileIcon,
   Folder,
-  FolderOpen,
   Loader2,
   X,
 } from "lucide-react"
@@ -256,7 +254,7 @@ export function SessionFilesPanel({
           >
             <span className="w-2.5 shrink-0 text-[10px] text-[#a8a8a0]">{directory ? (open ? "▾" : "▸") : ""}</span>
             {directory
-              ? (open ? <FolderOpen className="size-[15px] shrink-0 text-muted-foreground" /> : <Folder className="size-[15px] shrink-0 text-muted-foreground" />)
+              ? <Folder className="size-[15px] shrink-0 text-muted-foreground" />
               : <FileIcon className="size-[15px] shrink-0 text-[#a8a8a0]" />}
             <span className="min-w-0 flex-1 truncate">{entry.name}</span>
             {changed ? <span className="w-4 shrink-0 text-center text-[10px] font-semibold text-[#d9930d]">M</span> : null}
@@ -268,7 +266,7 @@ export function SessionFilesPanel({
   }
 
   const previewLines: PreviewLine[] = selection?.kind === "diff"
-    ? diffPreviewLines(selectedChange?.diff ?? "")
+    ? diffPreviewLines(selectedChange?.diff ?? "").filter((line) => line.kind !== "meta")
     : preview?.text
       ? textPreviewLines(preview.text)
       : []
@@ -276,13 +274,13 @@ export function SessionFilesPanel({
     && !preview.binary && isMarkdownPath(selectedName)
   const showImage = selection?.kind === "file" && isImagePath(selectedName)
 
-  const panel = (
+  return (
     <aside
       aria-label={t("label")}
       data-slot="session-files-panel"
-      className="fixed inset-y-0 right-0 z-30 flex w-[380px] flex-col border-l border-border bg-card text-card-foreground max-[820px]:inset-x-0 max-[820px]:bottom-14 max-[820px]:w-auto max-[820px]:border-l-0"
+      className="flex w-[380px] shrink-0 flex-col border-l border-border bg-card text-card-foreground max-[1100px]:fixed max-[1100px]:bottom-0 max-[1100px]:right-0 max-[1100px]:top-[53px] max-[1100px]:z-[55] max-[1100px]:w-[min(380px,calc(100vw_-_500px))] max-[1100px]:shadow-[-12px_0_40px_rgba(0,0,0,0.12)] max-[820px]:inset-x-0 max-[820px]:bottom-14 max-[820px]:top-0 max-[820px]:w-auto max-[820px]:border-l-0"
     >
-      <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-2.5">
+      <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-[9px]">
         <div className="inline-flex gap-0.5 rounded-[9px] bg-secondary p-[3px]">
           <button
             type="button"
@@ -327,7 +325,7 @@ export function SessionFilesPanel({
                 type="button"
                 aria-label={t("back")}
                 title={t("back")}
-                className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground"
+                className="flex size-[26px] shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground"
                 onClick={() => setSelection(null)}
               >
                 <ArrowLeft className="size-[15px]" />
@@ -374,16 +372,19 @@ export function SessionFilesPanel({
               <pre className="m-0 py-2 font-mono text-[12px] leading-[1.65]">
                 {previewLines.map((line, index) => (
                   <span
-                    key={`${index}:${line.number ?? "meta"}`}
+                    key={`${index}:${line.text}`}
                     className={cn(
-                      "flex whitespace-pre",
-                      line.kind === "add" && "bg-[#eaf6ef] dark:bg-emerald-950/40",
-                      line.kind === "del" && "bg-[#fdeeee] dark:bg-red-950/40",
-                      line.kind === "meta" && "text-[#85857e]",
+                      "block whitespace-pre pr-3",
+                      line.kind === "add" && "bg-[#eaf6ef]",
+                      line.kind === "del" && "bg-[#fdeeee]",
                     )}
                   >
-                    <span className="w-9 shrink-0 select-none pr-2.5 text-right text-[#a8a8a0]">{line.number ?? ""}</span>
-                    <span className="min-w-0 flex-1 pr-3">
+                    <span className="inline-block w-9 shrink-0 select-none pr-2.5 text-right text-[#a8a8a0]">{index + 1}</span>
+                    <span className={cn(
+                      "min-w-0",
+                      line.kind === "add" && "text-[#17794a]",
+                      line.kind === "del" && "text-[#b42b2b]",
+                    )}>
                       {line.kind === "add" ? "+" : line.kind === "del" ? "-" : ""}
                       {line.text || " "}
                     </span>
@@ -392,7 +393,6 @@ export function SessionFilesPanel({
               </pre>
             )}
 
-            <span className="flex-1" />
             <div className="border-t border-border p-2.5">
               <button
                 type="button"
@@ -459,20 +459,17 @@ export function SessionFilesPanel({
       </div>
     </aside>
   )
-
-  if (typeof document === "undefined") return panel
-  return createPortal(panel, document.body)
 }
 
 function MarkdownPreview({ text }: { text: string }) {
   return (
-    <div className="px-4 py-3 text-sm">
+    <div className="mdv px-4 py-3 text-[14px]">
       {text.split("\n").map((line, index) => {
         if (line.startsWith("## ")) {
-          return <h2 key={index} className="mb-1.5 mt-3 text-sm font-semibold first:mt-0">{line.slice(3)}</h2>
+          return <h2 key={index} className="mb-1.5 mt-3 text-[14px] font-semibold first:mt-0">{line.slice(3)}</h2>
         }
         if (line.startsWith("# ")) {
-          return <h1 key={index} className="mb-2 text-base font-semibold first:mt-0">{line.slice(2)}</h1>
+          return <h1 key={index} className="mb-2 text-[16px] font-semibold first:mt-0">{line.slice(2)}</h1>
         }
         if (!line.trim()) return null
         return <p key={index} className="mb-1.5">{line}</p>

@@ -1,22 +1,14 @@
 "use client"
 
 import * as React from "react"
-import { Download, Loader2 } from "lucide-react"
-import { toast } from "sonner"
+import { ArrowLeft } from "lucide-react"
 import { useTranslations } from "next-intl"
 
-import { Button } from "@/components/ui/button"
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
-import { Input } from "@/components/ui/input"
-import { DashboardSidebarToggle } from "@/components/dashboard-sidebar-toggle"
-import { WorkspaceSidebarToggleButton } from "@/components/workspace-sidebar-toggle-button"
-import { useWorkspace } from "@/components/workspace-context"
-import type { SessionMemorySnapshot } from "@/components/session-detail"
-import type { RuntimeStatusValue } from "@/features/dashboard/types"
+import { cn } from "@/lib/utils"
 import type { SessionView as SessionViewModel } from "@/lib/demo-api"
+import type { RuntimeStatusValue } from "@/features/dashboard/types"
 import { runtimeLabel } from "@/components/session/session-utils"
 import { sessionRuntimeType } from "@/features/dashboard/runtime-instances"
-import { cn } from "@/lib/utils"
 
 export type SessionHeaderStatus = RuntimeStatusValue | "disconnected" | "suspected_stuck"
 
@@ -25,18 +17,13 @@ type SessionViewHeaderProps = {
   connectorName?: string | null
   projectName?: string | null
   status: SessionHeaderStatus
-  memorySnapshot: SessionMemorySnapshot | null
-  onExportMemoryTimeline?: () => void
-  onExportRemoteTimeline?: () => void
-  exporting?: boolean
   autoResume?: React.ReactNode
   review?: React.ReactNode
   forwardControl?: React.ReactNode
   checkpoints?: React.ReactNode
   filesOpen?: boolean
   onToggleFiles?: () => void
-  toolsOpen?: boolean
-  onToggleTools?: () => void
+  onBack?: () => void
 }
 
 const STATUS_KEY = {
@@ -83,60 +70,27 @@ const DOT_CLASS: Record<StatusTone, string> = {
   red: "bg-[#d93b3b]",
 }
 
+/**
+ * The design's session top bar, left to right: title + meta, status capsule
+ * (always with its full label), per-session auto-resume, review, forward, a
+ * divider, checkpoints and files. No dashboard/sidebar toggle and no tools
+ * entry: navigation lives in AppNav and the files panel is owned by this view.
+ */
 export function SessionViewHeader({
   session,
   connectorName,
   projectName,
   status,
-  memorySnapshot,
-  onExportMemoryTimeline,
-  onExportRemoteTimeline,
-  exporting,
   autoResume,
   review,
   forwardControl,
   checkpoints,
   filesOpen,
   onToggleFiles,
-  toolsOpen,
-  onToggleTools,
+  onBack,
 }: SessionViewHeaderProps) {
-  const { renameSession } = useWorkspace()
-  const tSession = useTranslations("dashboard.session")
   const tStatus = useTranslations("dashboard.sessionStatus")
-  const [editingTitle, setEditingTitle] = React.useState(false)
-  const [titleDraft, setTitleDraft] = React.useState(session.title ?? "")
-  const [renaming, setRenaming] = React.useState(false)
-
-  React.useEffect(() => {
-    if (!editingTitle) setTitleDraft(session.title ?? "")
-  }, [editingTitle, session.title])
-
-  const cancelRename = React.useCallback(() => {
-    setTitleDraft(session.title ?? "")
-    setEditingTitle(false)
-  }, [session.title])
-
-  const submitRename = React.useCallback(async () => {
-    const nextTitle = titleDraft.trim()
-    if (!nextTitle) {
-      cancelRename()
-      return
-    }
-    if (renaming) return
-    if (nextTitle === session.title) {
-      setEditingTitle(false)
-      return
-    }
-    setRenaming(true)
-    try {
-      const ok = await renameSession(session.id, nextTitle)
-      if (ok) setEditingTitle(false)
-      else toast.error(tSession("renameFailed"))
-    } finally {
-      setRenaming(false)
-    }
-  }, [cancelRename, renameSession, renaming, session.id, session.title, tSession, titleDraft])
+  const tSession = useTranslations("dashboard.session")
 
   const statusLabel = tStatus(STATUS_KEY[status])
   const tone = STATUS_TONE[status]
@@ -146,53 +100,32 @@ export function SessionViewHeader({
   return (
     <header
       data-slot="session-header"
-      className="flex h-[50px] shrink-0 items-center gap-2.5 border-b border-border bg-card px-[18px] max-[820px]:gap-1 max-[820px]:px-2"
+      className="flex shrink-0 items-center gap-2.5 border-b border-border bg-card px-[18px] py-[9px] max-[820px]:gap-1.5 max-[820px]:px-2"
     >
-      <DashboardSidebarToggle />
-      <div className="flex min-w-0 flex-1 flex-col justify-center">
-        {editingTitle ? (
-          <Input
-            autoFocus
-            value={titleDraft}
-            onChange={(event) => setTitleDraft(event.currentTarget.value)}
-            onBlur={cancelRename}
-            onKeyDown={(event) => {
-              if (event.nativeEvent.isComposing) return
-              if (event.key === "Enter") {
-                event.preventDefault()
-                void submitRename()
-              }
-              if (event.key === "Escape") {
-                event.preventDefault()
-                cancelRename()
-              }
-            }}
-            disabled={renaming}
-            aria-label={tSession("renameTitle")}
-            className="h-7 min-w-0 w-full max-w-[min(28rem,60vw)] rounded-lg text-sm"
-          />
-        ) : (
-          <button
-            type="button"
-            className="block w-full truncate rounded-md text-left text-[15px] font-semibold leading-[1.3] hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            title={tSession("renameTitle")}
-            onClick={() => {
-              setTitleDraft(session.title ?? "")
-              setEditingTitle(true)
-            }}
-          >
-            {session.title}
-          </button>
-        )}
-        <SessionMetaLine
-          meta={meta}
-          session={session}
-          connectorName={connectorName}
-          memorySnapshot={memorySnapshot}
-          onExportMemoryTimeline={onExportMemoryTimeline}
-          onExportRemoteTimeline={onExportRemoteTimeline}
-          exporting={exporting}
-        />
+      {onBack ? (
+        <button
+          type="button"
+          aria-label={tSession("backToList")}
+          title={tSession("backToList")}
+          data-slot="session-back"
+          className="hidden size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground max-[820px]:flex"
+          onClick={onBack}
+        >
+          <ArrowLeft className="size-[18px]" aria-hidden="true" />
+        </button>
+      ) : null}
+
+      <div className="min-w-0 flex-1">
+        <div
+          data-slot="session-title"
+          className="truncate text-[15px] font-semibold leading-[1.3]"
+          title={session.title ?? ""}
+        >
+          {session.title}
+        </div>
+        <div data-slot="session-meta" className="truncate text-xs leading-[1.3] text-muted-foreground">
+          {meta}
+        </div>
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5 max-[820px]:gap-1">
@@ -208,7 +141,7 @@ export function SessionViewHeader({
             aria-hidden="true"
             className={cn("size-[7px] shrink-0 rounded-full", DOT_CLASS[tone], status === "running" && "animate-pulse")}
           />
-          <span className="max-[820px]:hidden">{statusLabel}</span>
+          <span data-slot="session-status-text">{statusLabel}</span>
         </span>
         {autoResume}
         {review}
@@ -231,90 +164,7 @@ export function SessionViewHeader({
             <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
           </svg>
         </button>
-        {!toolsOpen && onToggleTools ? (
-          <WorkspaceSidebarToggleButton
-            side="right"
-            aria-expanded={false}
-            aria-label={tSession("tools.toggle")}
-            title={tSession("tools.toggle")}
-            data-slot="session-tool-sidebar-toggle"
-            className="max-[820px]:hidden"
-            onClick={onToggleTools}
-          />
-        ) : null}
       </div>
     </header>
-  )
-}
-
-function SessionMetaLine({
-  meta,
-  session,
-  connectorName,
-  memorySnapshot,
-  onExportMemoryTimeline,
-  onExportRemoteTimeline,
-  exporting,
-}: {
-  meta: string
-  session: SessionViewModel
-  connectorName?: string | null
-  memorySnapshot: SessionMemorySnapshot | null
-  onExportMemoryTimeline?: () => void
-  onExportRemoteTimeline?: () => void
-  exporting?: boolean
-}) {
-  const t = useTranslations("dashboard.session")
-  const displayRuntimeType = session.runtimeTypeDisplayName?.trim() || runtimeLabel(sessionRuntimeType(session))
-  const displayRuntime = session.runtimeName?.trim() || displayRuntimeType
-  const timelineSummary = memorySnapshot
-    ? t("timelineSummary", { count: memorySnapshot.items.length, seq: memorySnapshot.nextSeq })
-    : t("memoryLoading")
-  const interactionsSummary = memorySnapshot
-    ? t("interactionsPending", { count: memorySnapshot.pendingInteractionCount })
-    : t("memoryLoading")
-  const rows = [
-    [t("device"), connectorName ?? session.connectorId],
-    [t("runtime"), displayRuntime],
-    [t("runtimeType"), displayRuntimeType],
-    [t("status"), `${memorySnapshot?.state?.status ?? memorySnapshot?.session.status ?? session.status} · ${session.connectorStatus}`],
-    [t("workspace"), memorySnapshot?.session.cwd ?? session.cwd ?? t("none")],
-    [t("sessionId"), session.id],
-    [t("externalId"), memorySnapshot?.session.externalSessionId ?? t("none")],
-    [t("timeline"), timelineSummary],
-    [t("interactions"), interactionsSummary],
-  ] as const
-
-  return (
-    <HoverCard openDelay={120} closeDelay={80}>
-      <HoverCardTrigger asChild>
-        <button type="button" className="block w-full max-w-full cursor-default truncate rounded-md text-left text-xs leading-[1.3] text-muted-foreground">
-          {meta}
-        </button>
-      </HoverCardTrigger>
-      <HoverCardContent align="start" sideOffset={10} className="w-[420px] rounded-xl p-4">
-        <div className="space-y-4">
-          <h2 className="text-sm font-semibold">{t("overview")}</h2>
-          <div className="grid grid-cols-[120px_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
-            {rows.map(([name, value]) => (
-              <React.Fragment key={name}>
-                <div className="text-muted-foreground">{name}</div>
-                <div className="min-w-0 truncate font-medium text-popover-foreground">{value}</div>
-              </React.Fragment>
-            ))}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" className="font-normal" onClick={onExportMemoryTimeline} disabled={!memorySnapshot}>
-              <Download className="size-3.5" />
-              {t("exportMemoryTimelineJson")}
-            </Button>
-            <Button variant="outline" size="sm" className="font-normal" onClick={onExportRemoteTimeline} disabled={exporting}>
-              {exporting ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}
-              {exporting ? t("exportingTimeline") : t("exportRemoteTimelineJson")}
-            </Button>
-          </div>
-        </div>
-      </HoverCardContent>
-    </HoverCard>
   )
 }

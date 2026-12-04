@@ -111,9 +111,10 @@ function WorkspaceNavigation({ contained = false }: { contained?: boolean }) {
 function DashboardShell() {
   const isMobile = useIsMobile()
   const { page } = useWorkspace()
-  // Top-level sections live directly under the main rail; only sessions keep the
-  // workspace inventory sidebar.
-  if (["usage", "board", "tasks", "devices", "new"].includes(page)) {
+  // Every top-level section lives directly under the 212px AppNav. Only
+  // settings and administration keep their own secondary sidebar. The session
+  // list is part of the 会话 view itself (288px column).
+  if (["usage", "board", "tasks", "devices", "new", "home", "session", "joint", "device", "tokens-anywhere", "mobile-connections"].includes(page)) {
     return (
       <SidebarInset className="h-svh min-h-0 overflow-auto bg-background">
         <WorkspaceMain />

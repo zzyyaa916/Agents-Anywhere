@@ -313,7 +313,9 @@ for (const width of [360, 900]) {
         onCommand: async () => assert.fail('selector must use an existing selection control'),
       }))
       const settingsButton = () => [...host.querySelectorAll('button')].find(button => button.textContent === 'Settings')
-      assert.equal(Boolean(settingsButton()), width < 560, 'exercise the actual responsive layout before the command')
+      // The design keeps the model/reasoning and permission chips visible at
+      // every width; only a slash selector opens the settings drawer.
+      assert.equal(Boolean(settingsButton()), false, 'chips stay visible instead of collapsing into Settings')
       await act(async () => host.querySelector('textarea').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })))
       const drawer = document.querySelector('[role=dialog]')
       assert.ok(drawer)
@@ -334,7 +336,7 @@ for (const width of [360, 900]) {
         await act(async () => high.click())
         assert.deepEqual(selections, [{ model: 'model-a-high' }])
       }
-      assert.equal(Boolean(settingsButton()), width < 560, 'restore the responsive controls after selection')
+      assert.equal(Boolean(settingsButton()), false, 'chips stay visible after the selection')
     })
   }
 }
@@ -432,9 +434,11 @@ test('running tasks queue messages by Enter and supplement only on explicit clic
   assert.deepEqual(sent,['补充限制：仅修改测试目录','补充验收：保留原会话'])
   assert.equal(stopped,0)
   await type(input,'draft stays')
+  assert.ok(buttons().find(b=>b.getAttribute('aria-label')==='Send'))
+  await type(input,'')
   await act(async()=>buttons().find(b=>b.getAttribute('aria-label')==='Interrupt').click())
   assert.equal(stopped,1)
-  assert.equal(input.value,'draft stays')
+  assert.equal(input.value,'')
 })
 
 test('without steer capability Enter queues the draft but offers no immediate supplement', async t => {

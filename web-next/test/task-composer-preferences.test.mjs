@@ -279,11 +279,12 @@ test("the composer footers keep the send button on the option row", () => {
     "utf8",
   )
   const sessionFooter = sessionComposer.slice(
-    sessionComposer.indexOf('className="flex items-center gap-1 px-3 pb-3 pt-2"'),
-    sessionComposer.indexOf("aria-label={showInterrupt"),
+    sessionComposer.indexOf('className="flex flex-wrap items-center gap-1.5 px-1 pb-1 pt-1.5"'),
+    sessionComposer.indexOf("aria-label={displayStop"),
   )
-  assert.doesNotMatch(sessionFooter, /flex-wrap/)
+  assert.match(sessionFooter, /flex flex-wrap items-center gap-1\.5/)
   assert.match(sessionFooter, /<ModelThinkingControl/)
   assert.match(sessionFooter, /modelLabel=\{modelLabel\}/)
-  assert.match(sessionFooter, /"ml-auto flex h-8 shrink-0 items-center gap-2 rounded-xl/)
+  assert.match(sessionFooter, /size-\[30px\].*rounded-full/)
+  assert.doesNotMatch(sessionFooter, /onToggleTakeover/)
 })

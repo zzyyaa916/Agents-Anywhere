@@ -1919,7 +1919,6 @@ export function SessionDetail({
             creatingSession={isLocalOptimisticSession}
             sending={sending || planning.busy || goals.busy}
             interrupting={interrupting}
-            takeoverBusy={takeoverBusy}
             value={composerDraft}
             effectiveCapabilities={state?.effectiveCapabilities ?? null}
             modelCatalog={state?.catalogs.model ?? null}
@@ -1936,7 +1935,6 @@ export function SessionDetail({
             onDisableDefaultSkill={disableDefaultSkill}
             onInterrupt={handleInterrupt}
             onCommand={handleSessionCommand}
-            onToggleTakeover={() => setPendingTakeover(!session.takeover)}
           />
           </div>
           </>}

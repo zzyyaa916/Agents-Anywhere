@@ -29,8 +29,11 @@ export function TaskGroupForwardDialog({ token, connectorId, sessionId, runtimes
   const duplicate = new Set(selected.map(target => target.runtimeId)).size !== selected.length
   const uploading = files.attachments.some(file => !file.uploaded)
   return <Dialog open onOpenChange={open => { if (!open && !pending) onClose() }}>
-    <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-xl">
-      <DialogHeader><DialogTitle>转发给其他 AI</DialogTitle><DialogDescription>选择 1～3 个目标 AI，在当前项目下分别创建新会话；携带原始任务、近期对话、历史附件及可用的代码快照，也可补充新附件。</DialogDescription></DialogHeader>
+    <DialogContent showCloseButton={false} className="max-h-[85dvh] gap-3 overflow-y-auto rounded-[14px] p-5 sm:max-w-[460px]">
+      <DialogHeader>
+        <DialogTitle className="text-[15px] font-semibold">转发</DialogTitle>
+        <DialogDescription className="text-xs leading-relaxed text-muted-foreground">选择 1～3 个目标 AI，在当前项目下分别创建新会话；携带原始任务、近期对话、历史附件及可用的代码快照，也可补充新附件。</DialogDescription>
+      </DialogHeader>
       {!runtimes.length && <p role="status">暂无可用 AI，请检查设备连接。</p>}
       {slots.map((slot, index) => <div key={slot} className="space-y-2 rounded-md border p-3">
         <TaskGroupAgentSelect token={token} connectorId={connectorId} runtimes={runtimes} initialRuntimeId={index === 0 ? initialRuntimeId : runtimes.find(row => !selected.some(target => target.runtimeId === row.runtimeId))?.runtimeId} label={`目标 AI ${index + 1}`} disabled={pending} onChange={onTarget(slot)} />
@@ -45,8 +48,10 @@ export function TaskGroupForwardDialog({ token, connectorId, sessionId, runtimes
       {files.attachmentError && <p role="alert" className="text-sm text-destructive">{files.attachmentError}</p>}
       {uploading && <p role="status">请等待附件上传完成；上传失败的附件请移除后重新添加。</p>}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <Button variant="outline" disabled={pending} onClick={onClose}>取消</Button>
-      <Button disabled={pending || selected.length !== slots.length || duplicate || !instructions.trim() || uploading} onClick={() => void onSend(selected, instructions.trim(), files.attachments.map(file => ({ fileId: file.uploaded!.fileId })))}>{pending ? "正在转发…" : "发送"}</Button>
+      <div className="mt-[18px] flex justify-end gap-2">
+        <Button variant="outline" className="h-8 px-[13px] text-[13px]" disabled={pending} onClick={onClose}>取消</Button>
+        <Button className="h-8 bg-foreground px-[13px] text-[13px] text-background hover:bg-black" disabled={pending || selected.length !== slots.length || duplicate || !instructions.trim() || uploading} onClick={() => void onSend(selected, instructions.trim(), files.attachments.map(file => ({ fileId: file.uploaded!.fileId })))}>{pending ? "正在转发…" : "发送"}</Button>
+      </div>
     </DialogContent>
   </Dialog>
 }

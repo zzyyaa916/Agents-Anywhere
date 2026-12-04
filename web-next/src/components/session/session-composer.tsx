@@ -1,10 +1,10 @@
 "use client"
 
-import { displayedModelLabel, currentCatalogId } from "./catalog-selection"
+import { currentCatalogId } from "./catalog-selection"
 import * as React from "react"
 import { useSessionMessageQueue } from "./use-session-message-queue"
 import { parsePlanningCommand } from "@/features/planning/commands"
-import { ArrowUp, Check, ChevronDown, Loader2, Square, X } from "lucide-react"
+import { ArrowUp, Check, ChevronDown, Loader2, Plus, X, Zap } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -16,7 +16,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import {
@@ -51,7 +50,6 @@ import {
 } from "@/components/session/catalog-selection"
 import { SelectionSettingsDrawer } from "@/components/session/selection-settings-drawer"
 import { CAPABILITY, capabilityIsUsable, findCapability, attachmentMimeTypes, attachmentImagesAllowed } from "@/components/session/capabilities"
-import { useElementWidth } from "@/hooks/use-element-width"
 import { sessionRuntimeId, sessionRuntimeType } from "@/features/dashboard/runtime-instances"
 import type { InstalledSkill } from "@/features/skills/model"
 
@@ -81,7 +79,6 @@ export function SessionComposer({
   creatingSession = false,
   sending,
   interrupting,
-  takeoverBusy,
   value,
   effectiveCapabilities,
   modelCatalog,
@@ -95,7 +92,6 @@ export function SessionComposer({
   onSend,
   onInterrupt,
   onCommand,
-  onToggleTakeover,
   skills = [],
   defaultSkills = [],
   onDisableDefaultSkill,
@@ -110,7 +106,6 @@ export function SessionComposer({
   creatingSession?: boolean
   sending: boolean
   interrupting: boolean
-  takeoverBusy: boolean
   value: string
   effectiveCapabilities: ProtocolCapabilitySet | null
   modelCatalog: ProtocolModelCatalog | null
@@ -133,7 +128,6 @@ export function SessionComposer({
   ) => Promise<boolean>
   onInterrupt: () => void
   onCommand: (command: string, options: { args: string[]; raw: string }) => Promise<CommandOutcome>
-  onToggleTakeover: () => void
 }) {
   const tSession = useTranslations("dashboard.session")
   const tNew = useTranslations("dashboard.new")
@@ -170,7 +164,6 @@ export function SessionComposer({
     activeCommandRequestRef.current = null
     return () => { activeCommandRequestRef.current = null }
   }, [session.id])
-  const composerWidth = useElementWidth(composerRef)
   const runtimeStatus = effectiveRuntimeStatus(runtimeState, session)
   const runtimeSelections = runtimeState?.selections ?? {}
   const runtimePermissionKnown = Object.prototype.hasOwnProperty.call(runtimeSelections, "permission")
@@ -192,7 +185,6 @@ export function SessionComposer({
   const isBlocked = runtimeStatus === "blocked"
   const isStopping = runtimeStatus === "stopping"
   const isWaiting = runtimeStatus === "waiting" || runtimeStatus === "pending"
-  const isError = runtimeStatus === "error"
   const isDisconnected = runtimeStatus === "disconnected"
   const sourceUnavailable = session.archived
   const connectorOnline = session.connectorStatus === "online"
@@ -309,18 +301,21 @@ export function SessionComposer({
     permissionItems.find((item) => item.id === selectedPermissionMode)?.label ??
     (dsh && actualPermission
       ? catalogI18nText(tNew, { preset: actualPermission.id }, "labelKey", actualPermission.name)
-      : null) ?? (!creatingSession && !runtimePermissionKnown ? tNew("permissionUnsynced") : tNew("runtimeDefault"))
+      : null) ??
+    permissionItems.find((item) => item.default)?.label ??
+    permissionItems.find((item) => item.enabled)?.label ??
+    tNew("permissionMode")
   const modelMismatch = runtimeState?.metadata.modelSelectionMismatch === true
-  const modelLabel = displayedModelLabel(selectedModelItem?.label, dsh && actualModel?.model
-    ? `${actualModel.model}（${actualModel.provider}）`
-    : !creatingSession && !runtimeModelKnown ? tNew("modelUnsynced") : tNew("runtimeDefault"), tNew("modelUnsynced"), modelMismatch)
+  const modelLabel = selectedModelItem?.label
+    ?? (dsh && actualModel?.model ? `${actualModel.model}（${actualModel.provider}）` : null)
+    ?? tNew("runtimeDefault")
   const effortLabel = effortItems.find((item) => item.id === selectedReasoning)?.label ?? (dsh ? actualModel?.reasoningEffort : null) ?? tNew("reasoning")
   const contextUsed = typeof runtimeState?.contextUsed === "number" ? runtimeState.contextUsed : null
   const contextLimit = typeof runtimeState?.contextLimit === "number" && runtimeState.contextLimit > 0 ? runtimeState.contextLimit : null
   const contextPercent = contextUsed !== null && contextLimit !== null ? Math.min(100, (contextUsed / contextLimit) * 100) : null
   const compactCommand = runtimeCommands.find((command) => command.id === "compact" && command.enabled)
   const hasSelectors = Boolean(permissionItems.length > 0 || modelItems.length > 0)
-  const compactSelectors = hasSelectors && ((composerWidth > 0 && composerWidth < 560) || selectorRequest > 0)
+  const compactSelectors = hasSelectors && selectorRequest > 0
   const permissionSelectorDisabled = creatingSession || sourceUnavailable || !connectorOnline || !canUsePermissionCatalog
   const modelSelectorDisabled = creatingSession || sourceUnavailable || !connectorOnline || !canUseModelCatalog
   const effortSelectorDisabled = creatingSession || sourceUnavailable || !connectorOnline || !canUseEffortCatalog
@@ -359,27 +354,6 @@ export function SessionComposer({
     if (!nextSelection) return
     void onSelectionChange({ model: nextSelection })
   }
-  const placeholder = creatingSession
-    ? tSession("creatingPlaceholder")
-    : sourceUnavailable
-      ? tSession("sourceUnavailablePlaceholder")
-    : !session.takeover
-    ? tSession("readOnlyPlaceholder")
-    : isDisconnected || !connectorOnline
-      ? tSession("deviceOfflinePlaceholder")
-      : pendingInteractionCount > 0
-        ? tSession("waitingApprovalPlaceholder")
-        : isWaiting
-          ? tSession("pendingPlaceholder")
-          : canQueue
-            ? tSession("queuePlaceholder")
-          : isStopping || isRunning
-            ? tSession("busyPlaceholder")
-            : isWaitingApproval || isBlocked
-              ? tSession("waitingApprovalPlaceholder")
-              : isError
-                ? tSession("errorPlaceholder")
-                : tSession("replyPlaceholder")
   const planningIntent = parsePlanningCommand(value)
   const goalUsable = capabilityIsUsable(effectiveCapabilities, "session.goal", runtimeScope) && connectorOnline
   const goalIntent = goalUsable && /^\/goal(?:\s|$)/.test(value.trimStart())
@@ -596,8 +570,10 @@ export function SessionComposer({
     }
   }
 
+  const displayStop = showInterruptAction || (showInterrupt && !value.trim() && attachments.length === 0)
+
   const primaryAction = () => {
-    if (showInterruptAction) {
+    if (displayStop) {
       messageQueue.pause()
       onInterrupt()
       return
@@ -607,15 +583,14 @@ export function SessionComposer({
 
   return (
     <div
-      className="shrink-0 px-4 pb-4 pt-2"
+      className="shrink-0 px-[18px] pb-4 pt-2.5 max-[820px]:px-2.5 max-[820px]:pb-2.5 max-[820px]:pt-2"
       onDragEnter={onDragEnter}
       onDragLeave={onDragLeave}
       onDragOver={onDragOver}
       onDrop={onDrop}
     >
-      {goalMode && <Badge variant="outline">{tGoal("title")}<Button type="button" variant="ghost" size="icon-sm" aria-label={tGoal("clearMode")} onClick={()=>setGoalMode(false)}><X/></Button></Badge>}
       <DragOverlay isDragging={isDragging} />
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-2">
+      <div className="mx-auto flex w-full max-w-[760px] flex-col gap-2">
         {messageQueue.syncing && messageQueue.items.length>0 && <p role="status" className="text-sm">本地队列正在同步，确认前不参与自动投递。</p>}
         {messageQueue.error && <p role="alert" className="text-sm text-destructive">{messageQueue.error==="sync"?"队列未同步，自动投递暂停；等待同步恢复。":tSession("queueStorageError")}</p>}
         {messageQueue.items.length > 0 && <div aria-label={tSession("queuedMessages")} className="max-h-48 space-y-1 overflow-y-auto">
@@ -651,7 +626,7 @@ export function SessionComposer({
         <div
           ref={composerRef}
           className={cn(
-            "relative rounded-2xl border border-border bg-card/85 shadow-sm backdrop-blur-xl transition-colors supports-backdrop-filter:bg-card/70 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/20",
+            "relative rounded-[14px] border border-[#d6d6cf] bg-card px-2.5 py-2 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition-colors",
             isDragging && "border-primary bg-primary/5",
           )}
         >
@@ -716,7 +691,7 @@ export function SessionComposer({
               {tSession("dropFiles")}
             </div>
           ) : null}
-          <div className="space-y-3 px-4 pt-4">
+          <div className="space-y-1 px-1 pt-1">
             <AttachmentPreviewList attachments={attachments} onRemove={remove} />
             {attachmentError ? <p role="alert" className="text-xs text-destructive">{attachmentError}</p> : null}
             {commandInputError ? <p role="alert" className="text-xs text-destructive">{commandInputError}</p> : null}
@@ -760,19 +735,18 @@ export function SessionComposer({
                   if (!showInterruptAction) void submit()
                 }
               }}
-              placeholder={placeholder}
+              placeholder={tSession("inputPlaceholder")}
               disabled={!connectorOnline || creatingSession || sourceUnavailable}
-              className="min-h-12 max-h-40 resize-none overflow-y-auto rounded-none border-0 bg-transparent p-0 text-sm shadow-none focus-visible:ring-0 dark:bg-transparent"
+              className="min-h-[44px] max-h-40 resize-none overflow-y-auto rounded-none border-0 bg-transparent p-1 text-sm shadow-none focus-visible:ring-0 dark:bg-transparent"
             />
           </div>
-          {/* No wrapping: the option controls shrink instead, so the takeover
-              switch and send button always stay on the same row. */}
-          <div className="flex items-center gap-1 px-3 pb-3 pt-2">
+          <div className="flex flex-wrap items-center gap-1.5 px-1 pb-1 pt-1.5">
             <AttachmentButton
               attachments={attachments}
               onAttach={add}
               isDragging={isDragging}
-              className="size-8"
+              icon={<Plus className="size-4" />}
+              className="size-[30px] shrink-0 rounded-full border border-[#d6d6cf] bg-card p-0 text-[#55554e] hover:bg-secondary"
               allowedMimeTypes={allowedMimeTypes}
               disabled={!canUseAttachments || sourceUnavailable || creatingSession}
             />
@@ -789,7 +763,7 @@ export function SessionComposer({
                   title={tNew("selectionSettings")}
                   description={tNew("selectionSettingsDescription")}
                   permissionLabel={tNew("permissionMode")}
-                  modelLabel={modelMismatch ? tNew("modelUnsynced") : tNew("modelAndReasoning")}
+                  modelLabel={tNew("modelAndReasoning")}
                   reasoningLabel={tNew("reasoning")}
                   permissionItems={permissionItems}
                   selectedPermission={selectedPermissionMode}
@@ -801,31 +775,41 @@ export function SessionComposer({
                 />
               ) : (
                 <>
+                {modelItems.length > 0 ? (
+                  <ModelThinkingControl
+                    models={modelItems}
+                    modelLabel={modelLabel}
+                    effortLabel={effortLabel}
+                    selectedModel={selectedModel}
+                    selectedReasoning={selectedReasoning}
+                    disabled={modelSelectorDisabled || effortSelectorDisabled}
+                    pending={modelPending}
+                    nextTurnLabel={tNew("nextTurn")}
+                    onSelect={chooseModel}
+                  />
+                ) : null}
                 {permissionItems.length > 0 ? (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button
+                      <button
                         type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="h-8 min-w-0 shrink gap-1.5 rounded-xl px-2.5 text-muted-foreground"
+                        className="inline-flex h-7 min-w-0 shrink items-center gap-1 rounded-[7px] px-[9px] text-xs text-[#55554e] hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-40"
                         disabled={permissionSelectorDisabled}
                       >
-                        <span className="size-1.5 shrink-0 rounded-full bg-primary" />
-                        <span className="min-w-0 truncate text-foreground">{permissionLabel}</span>
+                        <span className="min-w-0 truncate">{permissionLabel}</span>
                         {permissionPending ? <Badge variant="secondary">{tNew("nextTurn")}</Badge> : null}
                         {permissionItems.find((item) => item.id === selectedPermissionMode)?.badge ? <Badge variant="secondary">EXP</Badge> : null}
-                        <ChevronDown className="size-3.5 opacity-60" />
-                      </Button>
+                        <ChevronDown className="size-3 opacity-60" />
+                      </button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start" className="w-64">
+                    <DropdownMenuContent align="start" className="w-64 rounded-xl border-border p-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.14)]">
                       {permissionItems.map((item) => (
                         <DropdownMenuItem
                           key={item.id}
                           disabled={!item.enabled}
                           className={cn(
-                            "items-start gap-2 py-2.5",
-                            selectedPermissionMode === item.id && "text-primary focus:text-primary",
+                            "items-start gap-2 rounded-lg px-2.5 py-2",
+                            selectedPermissionMode === item.id && "text-[#3b5bdb] focus:text-[#3b5bdb]",
                           )}
                           onSelect={() => choosePermission(item.id)}
                         >
@@ -846,31 +830,31 @@ export function SessionComposer({
                     </DropdownMenuContent>
                   </DropdownMenu>
                 ) : null}
-                {modelItems.length > 0 ? (
-                  <ModelThinkingControl
-                    models={modelItems}
-                    modelLabel={modelLabel}
-                    effortLabel={effortLabel}
-                    selectedModel={selectedModel}
-                    selectedReasoning={selectedReasoning}
-                    disabled={modelSelectorDisabled || effortSelectorDisabled}
-                    pending={modelPending}
-                    nextTurnLabel={tNew("nextTurn")}
-                    onSelect={chooseModel}
-                  />
-                ) : null}
                 </>
               )
+            ) : null}
+            {goalMode ? (
+              <span className="inline-flex h-[26px] max-w-[180px] shrink-0 items-center gap-1 rounded-full bg-[#edf1fd] pl-2.5 pr-1 text-xs text-[#3b5bdb]">
+                <span className="truncate">{tGoal("title")}</span>
+                <button
+                  type="button"
+                  aria-label={tGoal("clearMode")}
+                  className="flex size-[18px] shrink-0 items-center justify-center rounded-full hover:bg-[#3b5bdb]/10"
+                  onClick={() => setGoalMode(false)}
+                >
+                  <X className="size-3" aria-hidden="true" />
+                </button>
+              </span>
             ) : null}
             {defaultSkills.length ? (
               <div className="flex min-w-0 items-center gap-1 overflow-x-auto">
                 {defaultSkills.map((name) => (
-                  <span key={name} className="inline-flex h-[26px] shrink-0 items-center gap-1 rounded-full bg-blue-50 pl-2.5 pr-1 text-xs text-blue-700">
-                    /{name}
+                  <span key={name} className="inline-flex h-[26px] max-w-[180px] shrink-0 items-center gap-1 rounded-full bg-[#edf1fd] pl-2.5 pr-1 text-xs text-[#3b5bdb]">
+                    <span className="truncate">/{name}</span>
                     <button
                       type="button"
                       aria-label={tSession("disableDefaultSkill", { name })}
-                      className="flex size-[18px] items-center justify-center rounded-full hover:bg-blue-100"
+                      className="flex size-[18px] shrink-0 items-center justify-center rounded-full hover:bg-[#3b5bdb]/10"
                       onClick={() => onDisableDefaultSkill?.(name)}
                     >
                       ×
@@ -879,46 +863,11 @@ export function SessionComposer({
                 ))}
               </div>
             ) : null}
-            <div
-              role="switch"
-              aria-checked={session.takeover}
-              aria-disabled={!connectorOnline || takeoverBusy || creatingSession}
-              tabIndex={connectorOnline && !takeoverBusy && !creatingSession ? 0 : -1}
-              className={cn(
-                "ml-auto flex h-8 shrink-0 items-center gap-2 rounded-xl px-2.5 text-sm text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                connectorOnline && !takeoverBusy && !creatingSession && "cursor-pointer hover:bg-accent hover:text-accent-foreground",
-                (!connectorOnline || takeoverBusy || creatingSession) && "opacity-50",
-                session.takeover && "text-foreground",
-              )}
-              onClick={() => {
-                if (!connectorOnline || takeoverBusy || creatingSession) return
-                onToggleTakeover()
-              }}
-              onKeyDown={(event) => {
-                if (!connectorOnline || takeoverBusy || creatingSession) return
-                if (event.key === "Enter" || event.key === " ") {
-                  event.preventDefault()
-                  onToggleTakeover()
-                }
-              }}
-            >
-              {takeoverBusy ? (
-                <Loader2 className="size-3.5 animate-spin" />
-              ) : (
-                <Switch
-                  size="sm"
-                  checked={session.takeover}
-                  tabIndex={-1}
-                  aria-hidden
-                  className="pointer-events-none"
-                />
-              )}
-              {tSession("takeover")}
-            </div>
+            <span className="flex-1" />
             {contextPercent !== null ? (
               <Popover>
                 <PopoverTrigger asChild>
-                  <button type="button" className="flex h-8 shrink-0 items-center gap-1 rounded-lg px-1 text-[11px] tabular-nums text-muted-foreground hover:bg-accent" aria-label={tSession("contextTitle")}>
+                  <button type="button" className="inline-flex h-[30px] shrink-0 items-center gap-1 rounded-[7px] px-1.5 text-xs tabular-nums text-muted-foreground hover:bg-secondary" aria-label={tSession("contextTitle")}>
                     <svg viewBox="0 0 36 36" className="size-[22px] -rotate-90">
                       <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeWidth="3" className="text-muted/60" />
                       <circle cx="18" cy="18" r="15" fill="none" stroke={contextPercent >= 90 ? "#ef1c1c" : contextPercent >= 75 ? "#f59e0b" : "#a7a7a0"} strokeWidth="3" strokeLinecap="round" strokeDasharray="94.2" strokeDashoffset={94.2 * (1 - contextPercent / 100)} />
@@ -926,7 +875,7 @@ export function SessionComposer({
                     <span style={{ color: contextPercent >= 75 ? (contextPercent >= 90 ? "#ef1c1c" : "#f59e0b") : undefined }}>{Math.round(contextPercent)}%</span>
                   </button>
                 </PopoverTrigger>
-                <PopoverContent side="top" align="end" className="w-[250px] p-3">
+                <PopoverContent side="top" align="end" className="w-[250px] rounded-xl p-3">
                   <div className="flex items-center justify-between text-[13px]"><b>{tSession("contextTitle")}</b><span className="text-muted-foreground">{Math.round(contextPercent)}%</span></div>
                   <div className="my-2 h-2 overflow-hidden rounded-full bg-muted"><i className="block h-full rounded-full" style={{ width: `${contextPercent}%`, background: contextPercent >= 90 ? "#ef1c1c" : contextPercent >= 75 ? "#f59e0b" : "#a7a7a0" }} /></div>
                   <div className="text-xs text-muted-foreground">{tSession("contextTokens", { used: Math.round((contextUsed ?? 0) / 1000), limit: Math.round((contextLimit ?? 0) / 1000) })}</div>
@@ -937,27 +886,18 @@ export function SessionComposer({
                 </PopoverContent>
               </Popover>
             ) : null}
-            <span className="mx-1 h-5 w-px shrink-0 bg-border" />
-            {canQueue && showInterrupt && <Button
-              type="button"
-              size="icon"
-              aria-label={tSession("interrupt")}
-              className="size-8 rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              disabled={interrupting}
-              onClick={() => { messageQueue.pause(); onInterrupt() }}
-            ><Square className="size-4" /></Button>}
             <Button
               type="button"
               size="icon"
-              aria-label={showInterruptAction ? tSession("interrupt") : tSession("send")}
-              className={cn("size-8 rounded-full", showInterruptAction && "bg-destructive text-destructive-foreground hover:bg-destructive/90")}
-              disabled={showInterruptAction ? interrupting : !(canSubmitCommand || canSubmitMessage)}
+              aria-label={displayStop ? tSession("interrupt") : tSession("send")}
+              className="size-8 shrink-0 rounded-full bg-foreground text-background hover:bg-black"
+              disabled={displayStop ? interrupting : !(canSubmitCommand || canSubmitMessage)}
               onClick={primaryAction}
             >
               {sending || interrupting || commandPending ? (
                 <Loader2 className="size-4 animate-spin" />
-              ) : showInterruptAction ? (
-                <Square className="size-4" />
+              ) : displayStop ? (
+                <span aria-hidden="true" className="size-2.5 rounded-[2px] bg-background" />
               ) : (
                 <ArrowUp className="size-4" />
               )}
@@ -1021,20 +961,18 @@ function ModelThinkingControl({
   return (
     <Popover open={open} onOpenChange={(next) => { setOpen(next); if (!next) setView("effort") }}>
       <PopoverTrigger asChild>
-        <Button
+        <button
           type="button"
-          variant="ghost"
-          size="sm"
-          className="h-8 min-w-0 shrink gap-1.5 rounded-xl px-2.5 text-muted-foreground"
+          className="inline-flex h-7 min-w-0 shrink items-center gap-1.5 rounded-[7px] px-[9px] text-xs text-[#55554e] hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-40"
           disabled={disabled}
         >
-          <span className="text-[13px]">⚡</span>
-          <span className="min-w-0 max-w-40 truncate text-foreground">{modelLabel}</span>
-          {efforts.length > 0 ? <span className="text-muted-foreground/60">·</span> : null}
-          {efforts.length > 0 ? <span style={{ color: max ? "#8b5cf6" : undefined }}>{efforts[Math.min(preview, efforts.length - 1)]?.label ?? effortLabel}</span> : null}
+          <Zap className="size-3.5 shrink-0" aria-hidden="true" />
+          <span className="min-w-0 max-w-40 truncate">{modelLabel}</span>
+          {efforts.length > 0 ? <span className="text-[#a8a8a0]">·</span> : null}
+          {efforts.length > 0 ? <b className="shrink-0 font-semibold" style={{ color: max ? "#8b5cf6" : undefined }}>{efforts[Math.min(preview, efforts.length - 1)]?.label ?? effortLabel}</b> : null}
           {pending ? <Badge variant="secondary">{nextTurnLabel}</Badge> : null}
-          <ChevronDown className="size-3.5 opacity-60" />
-        </Button>
+          <span aria-hidden="true" className="text-[#a8a8a0]">▾</span>
+        </button>
       </PopoverTrigger>
       <PopoverContent side="top" align="start" className="w-[236px] p-2">
         {view === "models" ? (
