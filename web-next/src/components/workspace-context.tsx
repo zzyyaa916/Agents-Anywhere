@@ -63,7 +63,7 @@ export type PanelMode = "docked" | "floating" | "closed"
  *   home + project prefill       →  #/new-session/proj-1
  *   device/:id                   →  #/device/conn-3
  */
-export type AppPage = "joint" | "home" | "session" | "settings" | "admin" | "mobile-connections" | "tokens-anywhere" | "device" | "usage"
+export type AppPage = "joint" | "home" | "session" | "settings" | "admin" | "mobile-connections" | "tokens-anywhere" | "device" | "usage" | "board" | "tasks" | "devices"
 
 export type WorkspaceSessionView = DemoSessionView & {
   projectId?: string | null
@@ -98,6 +98,9 @@ type ParsedRoute =
   | { page: "tokens-anywhere" }
   | { page: "device"; connectorId: string }
   | { page: "usage" }
+  | { page: "board" }
+  | { page: "tasks" }
+  | { page: "devices" }
 
 function parseHash(hash: string): ParsedRoute {
   const path = hash.replace(/^#\/?/, "")
@@ -128,6 +131,12 @@ function parseHash(hash: string): ParsedRoute {
       return { page: "mobile-connections" }
     case "usage":
       return { page: "usage" }
+    case "board":
+      return { page: "board" }
+    case "tasks":
+      return { page: "tasks" }
+    case "devices":
+      return { page: "devices" }
     case "device": {
       const connectorId = parts[1]
       if (!connectorId) return { page: "home" }
@@ -148,6 +157,9 @@ function buildHash(route: ParsedRoute): string {
     case "tokens-anywhere": return "#/tokens-anywhere"
     case "mobile-connections": return "#/mobile-connections"
     case "usage":     return "#/usage"
+    case "board":     return "#/board"
+    case "tasks":     return "#/tasks"
+    case "devices":   return "#/devices"
     case "device":    return `#/device/${route.connectorId}`
   }
 }
@@ -964,6 +976,9 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       else if (page === "tokens-anywhere") pushRoute({ page: "tokens-anywhere" })
       else if (page === "mobile-connections") pushRoute({ page: "mobile-connections" })
       else if (page === "usage") pushRoute({ page: "usage" })
+      else if (page === "board") pushRoute({ page: "board" })
+      else if (page === "tasks") pushRoute({ page: "tasks" })
+      else if (page === "devices") pushRoute({ page: "devices" })
     },
     [pushRoute],
   )

@@ -2431,6 +2431,16 @@
       "byAI": "By AI",
       "byProject": "By project",
       "noData": "No data"
+    },
+    "devices": {
+      "title": "Devices",
+      "subtitle": "Open a device to see connectors and resources",
+      "add": "Add device",
+      "loading": "Loading devices…",
+      "empty": "No devices yet",
+      "online": "Online",
+      "offline": "Offline",
+      "lastSeen": "Last seen {time}"
     }
   },
   "preview": {
@@ -2787,5 +2797,17 @@
     "broadcastFailed": "Some deliveries are unconfirmed. Retry reuses message IDs and skips confirmed recipients.",
     "checkSettings": "Loading agent settings. If they remain unavailable, open Settings to check.",
     "broadcastWait": "Send after the chats are created. Idle agents receive immediately; busy agents use their own queues."
+  },
+  "nav": {
+    "chat": "Sessions",
+    "board": "Board",
+    "tasks": "Scheduled",
+    "team": "Groups",
+    "usage": "Usage",
+    "devices": "Devices",
+    "settings": "Settings",
+    "sections": "Main navigation",
+    "more": "More",
+    "closeMore": "Close more"
   }
 }

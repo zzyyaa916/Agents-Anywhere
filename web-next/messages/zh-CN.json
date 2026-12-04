@@ -2431,6 +2431,16 @@
       "byAI": "按 AI",
       "byProject": "按项目",
       "noData": "暂无数据"
+    },
+    "devices": {
+      "title": "设备",
+      "subtitle": "点设备看连接器和资源占用",
+      "add": "添加设备",
+      "loading": "正在加载设备…",
+      "empty": "还没有设备",
+      "online": "在线",
+      "offline": "离线",
+      "lastSeen": "上次在线 {time}"
     }
   },
   "preview": {
@@ -2787,5 +2797,17 @@
     "broadcastFailed": "部分消息发送未确认。再次发送会沿用原消息标识，并跳过已确认的接收方。",
     "checkSettings": "正在读取 Agent 配置；若持续未就绪，请打开「设置」检查。",
     "broadcastWait": "等待各栏会话创建后即可统一发送；空闲时发送，忙碌时进入各自队列。"
+  },
+  "nav": {
+    "chat": "会话",
+    "board": "看板",
+    "tasks": "定时任务",
+    "team": "联立/讨论",
+    "usage": "用量统计",
+    "devices": "设备",
+    "settings": "设置",
+    "sections": "主导航",
+    "more": "更多",
+    "closeMore": "关闭更多"
   }
 }

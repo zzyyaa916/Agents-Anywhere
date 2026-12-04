@@ -19,10 +19,14 @@ import { AdminPage } from "@/components/admin/admin-page"
 import { AdminSidebar } from "@/components/admin/admin-sidebar"
 import { DevicePage } from "@/components/pages/device-page"
 import { UsagePage } from "@/components/pages/usage-page"
+import { DevicesPage } from "@/components/pages/devices-page"
+import { BoardPage, TasksPage } from "@/components/pages/board-page"
 import { TokensAnywherePage } from "@/components/pages/tokens-anywhere-page"
 import { MobileConnectionsPage } from "@/components/pages/mobile-connections-page"
 import { WorkspaceProvider, useWorkspace } from "@/components/workspace-context"
 import { LoadingState } from "@/components/loading-state"
+import { AppNav } from "@/components/app-nav"
+import { MobileNav } from "@/components/mobile-nav"
 import { PairDeviceDialog } from "@/components/pair-device-dialog"
 import { AgentSetupProvider } from "@/components/agent-setup-provider"
 import { useAuth } from "@/components/auth/auth-context"
@@ -60,7 +64,13 @@ export function Demo() {
       <AgentSetupProvider>
         <SessionToolSidebarStateProvider key={session?.userId ?? "signed-out"}>
           <SidebarProvider>
-            <DashboardShell />
+            <div className="flex h-svh w-full overflow-hidden">
+              <AppNav />
+              <div className="min-w-0 flex-1">
+                <DashboardShell />
+              </div>
+            </div>
+            <MobileNav />
             <SessionToolSidebarsHost />
           </SidebarProvider>
         </SessionToolSidebarStateProvider>
@@ -326,6 +336,9 @@ function WorkspaceMain() {
     page === "session" ? <SessionView /> :
     page === "device" ? <DevicePage /> :
     page === "usage" ? <UsagePage /> :
+    page === "devices" ? <DevicesPage /> :
+    page === "board" ? <BoardPage /> :
+    page === "tasks" ? <TasksPage /> :
     <TaskComposer />
   return (
     <>
