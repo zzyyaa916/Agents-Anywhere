@@ -1198,7 +1198,8 @@
       "modelRetryDelay": "Waiting {seconds} seconds before this retry.",
       "modelRetryCompleted": "Retry finished. The model responded.",
       "modelRetryInterrupted": "Model request retry cancelled.",
-      "modelRetryFailed": "The model request failed after retrying."
+      "modelRetryFailed": "The model request failed after retrying.",
+      "disableDefaultSkill": "Turn off /{name} for this session"
     },
     "sessionStatus": {
       "idle": "Idle",

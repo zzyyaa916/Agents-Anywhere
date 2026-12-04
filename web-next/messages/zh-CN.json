@@ -1198,7 +1198,8 @@
       "modelRetryDelay": "本次等待 {seconds} 秒后重试。",
       "modelRetryCompleted": "重试结束，模型已恢复响应。",
       "modelRetryInterrupted": "已取消模型请求重试。",
-      "modelRetryFailed": "模型请求重试后仍失败。"
+      "modelRetryFailed": "模型请求重试后仍失败。",
+      "disableDefaultSkill": "本会话关闭 /{name}"
     },
     "sessionStatus": {
       "idle": "空闲",

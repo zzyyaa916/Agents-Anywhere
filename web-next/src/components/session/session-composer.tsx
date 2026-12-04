@@ -104,6 +104,8 @@ export function SessionComposer({
   onCommand,
   onToggleTakeover,
   skills = [],
+  defaultSkills = [],
+  onDisableDefaultSkill,
 }: {
   allowQueueDelivery?: boolean
   onQueueReady?: (enqueue: ((text: string) => boolean) | null) => void
@@ -128,6 +130,9 @@ export function SessionComposer({
   onSelectionChange: (selections: { model?: string; permission?: string }) => Promise<boolean>
   /** 本会话设备上已安装的技能，作为「/」菜单的补充项 */
   skills?: InstalledSkill[]
+  /** 设置里默认开启、且本会话没关掉的技能；发送时自动带上 */
+  defaultSkills?: string[]
+  onDisableDefaultSkill?: (name: string) => void
   onSend: (
     content: string,
     attachments: AttachedFile[],
@@ -941,6 +946,23 @@ export function SessionComposer({
                 ) : null}
                 </>
               )
+            ) : null}
+            {defaultSkills.length ? (
+              <div className="flex min-w-0 items-center gap-1 overflow-x-auto">
+                {defaultSkills.map((name) => (
+                  <span key={name} className="inline-flex h-[26px] shrink-0 items-center gap-1 rounded-full bg-blue-50 pl-2.5 pr-1 text-xs text-blue-700">
+                    /{name}
+                    <button
+                      type="button"
+                      aria-label={tSession("disableDefaultSkill", { name })}
+                      className="flex size-[18px] items-center justify-center rounded-full hover:bg-blue-100"
+                      onClick={() => onDisableDefaultSkill?.(name)}
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
             ) : null}
             <div
               role="switch"

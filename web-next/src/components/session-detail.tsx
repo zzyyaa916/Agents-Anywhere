@@ -35,6 +35,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Marker, MarkerContent, MarkerIcon } from "@/components/ui/marker"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { createClientId } from "@/lib/id"
+import { apiClient } from "@/lib/api"
 import { isApiError } from "@/lib/api/errors"
 import { cn } from "@/lib/utils"
 import { dashboardApi } from "@/features/dashboard/api"
@@ -1239,6 +1240,28 @@ export function SessionDetail({
   ])
 
   const installedSkills = useInstalledSkills(token, session?.connectorId, session ? sessionRuntimeId(session) : undefined)
+  const [disabledSkills, setDisabledSkills] = React.useState<string[]>([])
+  React.useEffect(() => {
+    if (!token || !session?.id || session.id.startsWith("local:")) { setDisabledSkills([]); return }
+    let alive = true
+    apiClient
+      .get<{ disabledSkills: string[] }>(`/sessions/${encodeURIComponent(session.id)}/skill-settings`, { token })
+      .then((data) => { if (alive) setDisabledSkills(Array.isArray(data.disabledSkills) ? data.disabledSkills : []) })
+      .catch(() => { if (alive) setDisabledSkills([]) })
+    return () => { alive = false }
+  }, [token, session?.id])
+  const defaultSkills = React.useMemo(
+    () => installedSkills.filter((skill) => skill.isDefault && !disabledSkills.includes(skill.name)).map((skill) => skill.name),
+    [installedSkills, disabledSkills],
+  )
+  const disableDefaultSkill = React.useCallback((name: string) => {
+    if (!token || !session?.id) return
+    const next = [...new Set([...disabledSkills, name])]
+    setDisabledSkills(next)
+    void apiClient.patch(`/sessions/${encodeURIComponent(session.id)}/skill-settings`, { disabledSkills: next }, { token }).catch(() => {
+      setDisabledSkills((current) => current.filter((item) => item !== name))
+    })
+  }, [disabledSkills, session?.id, token])
   const handleSend = async (
     content: string,
     attachments: AttachedFile[],
@@ -1309,7 +1332,12 @@ export function SessionDetail({
         steer: steering,
         attachments: uploadedAttachments.map((attachment) => ({ fileId: attachment.fileId })),
         clientMessageId,
-        skills: (() => { const name = leadingSkill(messageText, installedSkills); return name ? [name] : [] })(),
+        skills: (() => {
+          const names = [...defaultSkills]
+          const leading = leadingSkill(messageText, installedSkills)
+          if (leading && !names.includes(leading)) names.unshift(leading)
+          return names
+        })(),
       })
       if (!delivered.ok || (steering && (delivered.result as { ok?: boolean } | null)?.ok === false)) throw new Error(tSession("supplementRejected"))
       return true
@@ -1912,6 +1940,8 @@ export function SessionDetail({
             onSelectionChange={handleSelectionChange}
             onSend={handleSend}
             skills={installedSkills}
+            defaultSkills={defaultSkills}
+            onDisableDefaultSkill={disableDefaultSkill}
             onInterrupt={handleInterrupt}
             onCommand={handleSessionCommand}
             onToggleTakeover={() => setPendingTakeover(!session.takeover)}
