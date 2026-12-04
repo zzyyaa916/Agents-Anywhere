@@ -13,13 +13,7 @@ import { Badge } from "@/components/ui/badge"
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Switch } from "@/components/ui/switch"
@@ -47,8 +41,6 @@ import {
   catalogItemDisabledReason,
   catalogItemEnabled,
   catalogI18nText,
-  groupModelOptions,
-  modelSectionRows,
   isDshAutoReviewPermission,
   modelCatalogDisplayName,
   modelIdsForSelectionId,
@@ -613,66 +605,6 @@ export function SessionComposer({
     void submit()
   }
 
-  const renderModelMenuItem = (modelItem: (typeof modelItems)[number]) => {
-    const modelEfforts = modelItem.reasoningItems
-    if (modelEfforts.length === 0) {
-      return (
-        <DropdownMenuItem
-          key={modelItem.id}
-          disabled={!modelItem.enabled}
-          className="gap-2"
-          onSelect={() => chooseModel(modelItem.id, "")}
-        >
-          <Check className={cn("size-3.5", selectedModel === modelItem.id ? "opacity-100" : "opacity-0")} />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate">{modelItem.label}</span>
-            {!modelItem.enabled && modelItem.disabledReason ? (
-              <span className="block truncate text-xs text-muted-foreground">
-                {modelItem.disabledReason}
-              </span>
-            ) : null}
-          </span>
-        </DropdownMenuItem>
-      )
-    }
-    return (
-      <DropdownMenuSub key={modelItem.id}>
-        <DropdownMenuSubTrigger
-          className="gap-2"
-          disabled={effortSelectorDisabled || !modelItem.enabled}
-        >
-          <Check className={cn("size-3.5", selectedModel === modelItem.id ? "opacity-100" : "opacity-0")} />
-          <span className="max-w-40 truncate" title={modelItem.disabledReason ?? undefined}>
-            {modelItem.label}
-          </span>
-        </DropdownMenuSubTrigger>
-        <DropdownMenuSubContent className="w-56">
-          {modelEfforts.map((item) => (
-            <DropdownMenuItem
-              key={item.id}
-              disabled={!item.enabled}
-              className="gap-2"
-              onSelect={() => chooseModel(modelItem.id, item.id)}
-            >
-              <Check className={cn(
-                "size-3.5",
-                selectedModel === modelItem.id && selectedReasoning === item.id ? "opacity-100" : "opacity-0",
-              )} />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate">{item.label}</span>
-                {!item.enabled && item.disabledReason ? (
-                  <span className="block truncate text-xs text-muted-foreground">
-                    {item.disabledReason}
-                  </span>
-                ) : null}
-              </span>
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuSubContent>
-      </DropdownMenuSub>
-    )
-  }
-
   return (
     <div
       className="shrink-0 px-4 pb-4 pt-2"
@@ -918,36 +850,17 @@ export function SessionComposer({
                   </DropdownMenu>
                 ) : null}
                 {modelItems.length > 0 ? (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="h-8 min-w-0 shrink gap-1.5 rounded-xl px-2.5 text-muted-foreground"
-                        disabled={modelSelectorDisabled}
-                      >
-                        {!modelMismatch && effortItems.length > 0 ? <span className="text-foreground">{effortLabel}</span> : null}
-                        {!modelMismatch && effortItems.length > 0 ? <span className="text-muted-foreground/50">·</span> : null}
-                        <span className="min-w-0 max-w-40 truncate text-foreground">{modelLabel}</span>
-                        {modelPending ? <Badge variant="secondary">{tNew("nextTurn")}</Badge> : null}
-                        <ChevronDown className="size-3.5 opacity-60" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start" className="w-56">
-                      {groupModelOptions(modelItems).map((section, index) => (
-                        <React.Fragment key={section.id === null ? "ungrouped" : `group:${section.id}`}>
-                          {index > 0 ? <DropdownMenuSeparator /> : null}
-                          {section.displayName ? (
-                            <DropdownMenuGroup>
-                              <DropdownMenuLabel>{section.displayName}</DropdownMenuLabel>
-                              {modelSectionRows(section).map(renderModelMenuItem)}
-                            </DropdownMenuGroup>
-                          ) : section.items.map(renderModelMenuItem)}
-                        </React.Fragment>
-                      ))}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                  <ModelThinkingControl
+                    models={modelItems}
+                    modelLabel={modelLabel}
+                    effortLabel={effortLabel}
+                    selectedModel={selectedModel}
+                    selectedReasoning={selectedReasoning}
+                    disabled={modelSelectorDisabled || effortSelectorDisabled}
+                    pending={modelPending}
+                    nextTurnLabel={tNew("nextTurn")}
+                    onSelect={chooseModel}
+                  />
                 ) : null}
                 </>
               )
@@ -1056,6 +969,142 @@ export function SessionComposer({
         </div>
       </div>
     </div>
+  )
+}
+
+type ModelThinkingOption = {
+  id: string
+  label: string
+  enabled: boolean
+  reasoningItems: { id: string; label: string; enabled: boolean }[]
+}
+
+function ModelThinkingControl({
+  models,
+  modelLabel,
+  effortLabel,
+  selectedModel,
+  selectedReasoning,
+  disabled,
+  pending,
+  nextTurnLabel,
+  onSelect,
+}: {
+  models: ModelThinkingOption[]
+  modelLabel: string
+  effortLabel: string
+  selectedModel: string
+  selectedReasoning: string
+  disabled: boolean
+  pending: boolean
+  nextTurnLabel: string
+  onSelect: (modelId: string, reasoningId: string) => void
+}) {
+  const [open, setOpen] = React.useState(false)
+  const [view, setView] = React.useState<"effort" | "models">("effort")
+  const [drag, setDrag] = React.useState(false)
+  const trackRef = React.useRef<HTMLDivElement>(null)
+  const model = models.find((item) => item.id === selectedModel) ?? models[0]
+  const efforts = model?.reasoningItems ?? []
+  const index = Math.max(0, efforts.findIndex((item) => item.id === selectedReasoning))
+  const [preview, setPreview] = React.useState(index)
+  const max = preview === efforts.length - 1 && efforts.length > 1
+
+  React.useEffect(() => { setPreview(index) }, [index])
+
+  const paint = (clientX: number) => {
+    const rect = trackRef.current?.getBoundingClientRect()
+    if (!rect || !efforts.length) return 0
+    const ratio = Math.min(1, Math.max(0, (clientX - rect.left - 11) / Math.max(1, rect.width - 22)))
+    const next = Math.round(ratio * (efforts.length - 1))
+    setPreview(next)
+    return next
+  }
+
+  return (
+    <Popover open={open} onOpenChange={(next) => { setOpen(next); if (!next) setView("effort") }}>
+      <PopoverTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-8 min-w-0 shrink gap-1.5 rounded-xl px-2.5 text-muted-foreground"
+          disabled={disabled}
+        >
+          <span className="text-[13px]">⚡</span>
+          <span className="min-w-0 max-w-40 truncate text-foreground">{modelLabel}</span>
+          {efforts.length > 0 ? <span className="text-muted-foreground/60">·</span> : null}
+          {efforts.length > 0 ? <span style={{ color: max ? "#8b5cf6" : undefined }}>{efforts[Math.min(preview, efforts.length - 1)]?.label ?? effortLabel}</span> : null}
+          {pending ? <Badge variant="secondary">{nextTurnLabel}</Badge> : null}
+          <ChevronDown className="size-3.5 opacity-60" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent side="top" align="start" className="w-[236px] p-2">
+        {view === "models" ? (
+          <div>
+            <button type="button" className="mb-1 w-full rounded-md px-2 py-1 text-left text-xs text-muted-foreground hover:bg-accent" onClick={() => setView("effort")}>‹ {modelLabel}</button>
+            <div className="max-h-72 overflow-auto">
+              {models.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  disabled={!item.enabled}
+                  className="flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-[13px] hover:bg-accent disabled:opacity-40"
+                  onClick={() => {
+                    onSelect(item.id, item.reasoningItems.find((reason) => reason.id === selectedReasoning)?.id ?? item.reasoningItems.find((reason) => reason.enabled)?.id ?? "")
+                    setView("effort")
+                  }}
+                >
+                  <span className="w-3.5 text-primary">{item.id === selectedModel ? "✓" : ""}</span>
+                  <span className="truncate">{item.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="px-1 pb-1 pt-1 text-center">
+            <div className="h-6 text-[15px] font-semibold" style={{ color: max ? "#8b5cf6" : undefined }}>
+              {efforts[Math.min(preview, Math.max(0, efforts.length - 1))]?.label ?? effortLabel}
+            </div>
+            <button type="button" className="mb-2 text-xs text-muted-foreground hover:text-foreground" onClick={() => setView("models")}>{modelLabel} ›</button>
+            {efforts.length > 0 ? (
+              <div
+                ref={trackRef}
+                className="relative mx-1 h-[22px] touch-none select-none rounded-full bg-muted"
+                onPointerDown={(event) => {
+                  event.currentTarget.setPointerCapture(event.pointerId)
+                  setDrag(true)
+                  paint(event.clientX)
+                }}
+                onPointerMove={(event) => { if (drag) paint(event.clientX) }}
+                onPointerUp={(event) => {
+                  const next = paint(event.clientX)
+                  setDrag(false)
+                  const option = efforts[next]
+                  if (option && option.enabled && model) onSelect(model.id, option.id)
+                }}
+                onPointerCancel={() => setDrag(false)}
+              >
+                <div
+                  className={`absolute inset-y-0 left-0 rounded-full ${drag ? "" : "transition-[width] duration-200"}`}
+                  style={{
+                    width: `calc(${efforts.length > 1 ? (preview / (efforts.length - 1)) * 100 : 100}% - ${efforts.length > 1 ? 11 : 22}px + 22px)`,
+                    background: max ? "linear-gradient(90deg,#2f3fd6,#5b4ff0 45%,#9b6cf7 75%,#c9b6fb)" : "linear-gradient(90deg,#8aa6f5,#3b5bdb)",
+                  }}
+                />
+                {efforts.map((item, position) => (
+                  <span key={item.id} className="pointer-events-none absolute top-1/2 size-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-background/70" style={{ left: `calc(11px + ${(position / Math.max(1, efforts.length - 1)) * 100}% - ${(position / Math.max(1, efforts.length - 1)) * 22}px)` }} />
+                ))}
+                <span
+                  className={`pointer-events-none absolute top-1/2 size-[22px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow ${drag ? "" : "transition-[left] duration-200"}`}
+                  style={{ left: `calc(11px + ${(preview / Math.max(1, efforts.length - 1)) * 100}% - ${(preview / Math.max(1, efforts.length - 1)) * 22}px)` }}
+                />
+              </div>
+            ) : null}
+          </div>
+        )}
+      </PopoverContent>
+    </Popover>
   )
 }
 

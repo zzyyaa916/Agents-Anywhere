@@ -283,7 +283,7 @@ test("the composer footers keep the send button on the option row", () => {
     sessionComposer.indexOf("aria-label={showInterrupt"),
   )
   assert.doesNotMatch(sessionFooter, /flex-wrap/)
-  assert.match(sessionFooter, /className="h-8 min-w-0 shrink gap-1\.5 rounded-xl px-2\.5 text-muted-foreground"/)
-  assert.match(sessionFooter, /<span className="min-w-0 max-w-40 truncate text-foreground">\{modelLabel\}<\/span>/)
+  assert.match(sessionFooter, /<ModelThinkingControl/)
+  assert.match(sessionFooter, /modelLabel=\{modelLabel\}/)
   assert.match(sessionFooter, /"ml-auto flex h-8 shrink-0 items-center gap-2 rounded-xl/)
 })
