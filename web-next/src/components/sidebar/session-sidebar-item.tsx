@@ -21,7 +21,6 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { SessionAgentIcon } from "@/components/sidebar/session-agent-icon"
-import { OverflowMarquee } from "@/components/sidebar/overflow-marquee"
 import {
   SidebarMenuButton,
   SidebarMenuItem,
@@ -34,7 +33,7 @@ import {
 } from "@/components/ui/tooltip"
 import { copyText } from "@/lib/clipboard"
 import { cn } from "@/lib/utils"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { HistoryDeleteDialog } from "@/components/sidebar/history-delete-dialog"
 import { useWorkspace } from "@/components/workspace-context"
 
@@ -50,7 +49,7 @@ export function SessionSidebarItem({
   onToggleArchive,
   onRename,
 }: {
-  item: { runtime: string; runtimeType?: string; id: string; connectorId: string; projectId?: string | null; cwd?: string | null; title?: string | null; status: string; unread: boolean; pinned: boolean; archived: boolean }
+  item: { runtime: string; runtimeType?: string; id: string; lastActivityAt?: string | null; sortAt?: string | null; connectorId: string; projectId?: string | null; cwd?: string | null; title?: string | null; status: string; unread: boolean; pinned: boolean; archived: boolean }
   /** Optional `device · agent` identity line for sessions shown outside projects. */
   meta?: string | null
   inset?: boolean
@@ -76,11 +75,11 @@ export function SessionSidebarItem({
   const [renameOpen, setRenameOpen] = React.useState(false)
   const [titleDraft, setTitleDraft] = React.useState(item.title ?? "")
   const [renaming, setRenaming] = React.useState(false)
-  const [nameHovered, setNameHovered] = React.useState(false)
   const isBusy = item.status === "running" || item.status === "waiting" || item.status === "pending"
-  const isWaitingApproval = item.status === "waiting_approval"
-  const isUnreadIdle = item.unread && item.status === "idle"
-  const hasStatusIndicator = isBusy || isWaitingApproval || isUnreadIdle
+  const locale = useLocale()
+  const statusLine = sessionStatusLine(item.status, item.unread, t)
+  const relative = formatRelativeTime(item.lastActivityAt ?? item.sortAt ?? null, locale)
+  const secondLine = [statusLine.label, relative, meta].filter(Boolean).join(" · ")
 
   React.useEffect(() => {
     if (!renameOpen) setTitleDraft(item.title ?? "")
@@ -128,8 +127,6 @@ export function SessionSidebarItem({
             selection reads as a full-width bar. */}
         <SidebarMenuItem
           className="group/session -mx-4"
-          onPointerEnter={() => setNameHovered(true)}
-          onPointerLeave={() => setNameHovered(false)}
         >
           <ContextMenuTrigger asChild>
             <div>
@@ -138,34 +135,22 @@ export function SessionSidebarItem({
                 onClick={onOpen}
                 className={cn(
                   "rounded-none px-7 text-muted-foreground data-[active=true]:text-foreground",
-                  (showContext || meta) && "h-auto flex-col items-stretch gap-1",
+                  "h-auto flex-col items-stretch gap-0.5 py-1.5",
                   inset && "pl-8.5 has-[>svg:first-child]:pl-8.5",
-                  !hasStatusIndicator && "group-hover/session:pr-[5.25rem] group-focus-within/session:pr-[5.25rem]",
-                  isActive && !hasStatusIndicator && "pr-[5.25rem]",
+                  "group-hover/session:pr-[5.25rem] group-focus-within/session:pr-[5.25rem]",
                 )}
               >
                 <span className="flex min-w-0 w-full items-center gap-2">
-                  <SessionAgentIcon runtime={item.runtime} runtimeType={item.runtimeType} />
-                  {item.status === "limited" && <span className="text-xs text-amber-600" title="限额等待">限额等待</span>}
-                  <OverflowMarquee text={item.title ?? ""} active={nameHovered} />
-                  <SessionSidebarIndicator
-                    busy={isBusy}
-                    unreadIdle={isUnreadIdle}
-                    waitingApproval={isWaitingApproval}
-                  />
+                  <SessionAgentIcon runtime={item.runtime} runtimeType={item.runtimeType} colored />
+                  <span className="min-w-0 flex-1 truncate text-[13px]" title={item.title ?? ""}>{item.title ?? ""}</span>
                 </span>
-                {showContext ? (
-                  <OverflowMarquee
-                    text={contextLabel}
-                    active={nameHovered}
-                    className="w-full flex-none text-xs font-normal text-muted-foreground"
+                <span className="flex min-w-0 w-full items-center gap-1.5 pl-6 text-xs font-normal leading-4 text-muted-foreground">
+                  <span
+                    aria-hidden
+                    className={cn("size-1.5 shrink-0 rounded-full", statusLine.dot, isBusy && "animate-pulse")}
                   />
-                ) : null}
-                {meta ? (
-                  <span className="block w-full min-w-0 truncate text-[11px] leading-4 text-muted-foreground/80">
-                    {meta}
-                  </span>
-                ) : null}
+                  <span className="min-w-0 truncate">{showContext ? [secondLine, contextLabel].join(" · ") : secondLine}</span>
+                </span>
               </SidebarMenuButton>
             </div>
           </ContextMenuTrigger>
@@ -176,14 +161,13 @@ export function SessionSidebarItem({
             </div>
           ) : null}
 
-          {!hasStatusIndicator ? (
+          {(
             <TooltipProvider delayDuration={300}>
               <div
                 className={cn(
                   "absolute right-5 top-1/2 hidden -translate-y-1/2 items-center gap-0.5",
-                  (showContext || meta) && "top-4",
+                  "top-4",
                   "group-hover/session:flex group-focus-within/session:flex",
-                  isActive && "flex",
                 )}
               >
                 <Tooltip>
@@ -235,7 +219,7 @@ export function SessionSidebarItem({
                 </Tooltip>
               </div>
             </TooltipProvider>
-          ) : null}
+          )}
         </SidebarMenuItem>
         <ContextMenuContent className="w-52">
           <ContextMenuItem onSelect={onOpen}>
@@ -321,39 +305,43 @@ export function SessionSidebarItem({
   )
 }
 
-function SessionSidebarIndicator({
-  busy,
-  unreadIdle,
-  waitingApproval,
-}: {
-  busy: boolean
-  unreadIdle: boolean
-  waitingApproval: boolean
-}) {
-  const t = useTranslations("dashboard")
+type DashboardT = (key: string) => string
 
-  if (waitingApproval) {
-    return (
-      <span className="ml-2 shrink-0 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[11px] font-medium leading-4 text-emerald-400 ring-1 ring-emerald-500/20">
-        {t("sessionStatus.waitingApproval")}
-      </span>
-    )
+/** Second-line status: a small dot plus a short label, per the design's capsule rule. */
+export function sessionStatusLine(status: string, unread: boolean, t: DashboardT): { label: string; dot: string } {
+  switch (status) {
+    case "running":
+    case "pending":
+    case "waiting":
+      return { label: t(`sessionStatus.${status}`), dot: "bg-emerald-500" }
+    case "stopping":
+      return { label: t("sessionStatus.stopping"), dot: "bg-amber-500" }
+    case "waiting_approval":
+      return { label: t("sessionStatus.waitingApproval"), dot: "bg-amber-500" }
+    case "limited":
+      return { label: "限额等待", dot: "bg-amber-500" }
+    case "blocked":
+      return { label: t("sessionStatus.blocked"), dot: "bg-red-500" }
+    case "error":
+      return { label: t("sessionStatus.error"), dot: "bg-red-500" }
+    default:
+      return unread
+        ? { label: t("sessionStatus.unread"), dot: "bg-blue-500" }
+        : { label: t("sessionStatus.idle"), dot: "bg-muted-foreground/40" }
   }
-  if (busy) {
-    return (
-      <span
-        aria-label={t("sessionStatus.running")}
-        className="ml-2 size-3.5 shrink-0 animate-spin rounded-full border-2 border-sidebar-foreground/25 border-t-sidebar-foreground/75"
-      />
-    )
-  }
-  if (unreadIdle) {
-    return (
-      <span
-        aria-label={t("sessionStatus.unread")}
-        className="ml-2 size-2 shrink-0 rounded-full bg-emerald-500"
-      />
-    )
-  }
-  return null
+}
+
+/** "3 分钟前" style label; empty when the timestamp is missing or invalid. */
+export function formatRelativeTime(iso: string | null, locale: string, now: number = Date.now()): string {
+  if (!iso) return ""
+  const then = Date.parse(iso)
+  if (Number.isNaN(then)) return ""
+  const seconds = Math.round((then - now) / 1000)
+  const abs = Math.abs(seconds)
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" })
+  if (abs < 60) return rtf.format(0, "second")
+  if (abs < 3600) return rtf.format(Math.round(seconds / 60), "minute")
+  if (abs < 86400) return rtf.format(Math.round(seconds / 3600), "hour")
+  if (abs < 86400 * 30) return rtf.format(Math.round(seconds / 86400), "day")
+  return new Date(then).toLocaleDateString(locale, { month: "numeric", day: "numeric" })
 }

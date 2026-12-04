@@ -21,7 +21,10 @@ const agentIcons = {
   },
 }
 
-export function SessionAgentIcon({ runtime, runtimeType }: { runtime: string; runtimeType?: string }) {
+// Brand colors for the official marks; Codex and Pi stay monochrome.
+const agentColors: Record<string, string | undefined> = { claude: "#D97757", deepseek: "#4D6BFE" }
+
+export function SessionAgentIcon({ runtime, runtimeType, colored = false }: { runtime: string; runtimeType?: string; colored?: boolean }) {
   const type = (runtimeType?.trim() || runtime).toLowerCase().replace(/[\s_-]/g, "")
   const agent = type === "pi" ? "pi"
     : type === "codex" ? "codex"
@@ -35,7 +38,7 @@ export function SessionAgentIcon({ runtime, runtimeType }: { runtime: string; ru
   const label = agent === "pi" ? "Pi" : agent === "codex" ? "Codex" : agent === "claude" ? "Claude Code" : "DeepSeek Harness"
 
   return (
-    <svg viewBox={icon.viewBox} fill="currentColor" role="img" aria-label={label} data-icon="inline-start">
+    <svg viewBox={icon.viewBox} fill={colored ? agentColors[agent] ?? "currentColor" : "currentColor"} role="img" aria-label={label} data-icon="inline-start">
       <path d={icon.path} />
     </svg>
   )
