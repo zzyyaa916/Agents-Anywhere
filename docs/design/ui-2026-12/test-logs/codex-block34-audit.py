@@ -1,5 +1,4 @@
 """Verify scope, retained migration compatibility, hashes and baseline failures."""
-import ast
 import collections
 import hashlib
 import json
@@ -59,18 +58,11 @@ def audit():
     current=failures('codex-block34-web-test-final-20261205.log')
     assert len(baseline)==6 and current==baseline, (baseline,current)
     print('Web full regression: same six failing names as freshly rerun remote baseline')
-    # Full pytest started before a lint-only dict-literal/import formatting change.
-    class Canonical(ast.NodeTransformer):
-        def visit_Call(self, node):
-            node=self.generic_visit(node)
-            if isinstance(node.func,ast.Name) and node.func.id=='dict' and not node.args and all(k.arg for k in node.keywords):
-                return ast.Dict(keys=[ast.Constant(k.arg) for k in node.keywords], values=[k.value for k in node.keywords])
-            return node
-    for name in ['server/agent_server/services/task_board.py', 'server/agent_server/infra/repositories/review_loop.py']:
-        before=Canonical().visit(ast.parse(git('show','ea1b32d6:'+name).decode()))
-        after=Canonical().visit(ast.parse((ROOT/name).read_text()))
-        assert ast.dump(before)==ast.dump(after), name
-    print('Server business logic equals full-run source ea1b32d6 after canonicalizing dict() literals; no behavior changes during run')
+    # Final full pytest uses this exact Server implementation snapshot.
+    for name in git('diff', '--name-only', BASE, 'HEAD').decode().splitlines():
+        if name.startswith('server/agent_server/') and name.endswith('.py'):
+            assert (ROOT/name).read_bytes() == git('show', '087bc0cd:'+name), name
+    print('Server business source bytes match final full-run source 087bc0cd')
     import os
     ruff = os.environ['BLOCK34_RUFF']
     new=[]
