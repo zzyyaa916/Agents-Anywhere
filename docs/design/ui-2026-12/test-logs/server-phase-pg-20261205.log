@@ -1,0 +1,11 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- F:\Codex项目\Agents-Anywhere\server\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: F:\Codex项目\Agents-Anywhere\server
+configfile: pyproject.toml
+plugins: anyio-4.16.0, platformdirs-4.14.9, testmon-2.4.1, xdist-3.8.0
+collecting ... collected 1 item
+
+tests/test_task_group_phase_integration.py::test_board_phase_patch_is_persisted_and_read_back PASSED [100%]
+
+============================== 1 passed in 7.00s ==============================
