@@ -9,7 +9,7 @@ import { useWorkspace, type AppPage } from "@/components/workspace-context"
 const TABS: { page: AppPage; labelKey: string; icon: React.ComponentType<{ className?: string }>; match: AppPage[] }[] = [
   { page: "home", labelKey: "chat", icon: MessageSquare, match: ["home", "session"] },
   { page: "board", labelKey: "board", icon: Columns3, match: ["board"] },
-  { page: "joint", labelKey: "team", icon: Users, match: ["joint"] },
+  { page: "joint", labelKey: "team", icon: Users, match: ["joint", "team"] },
   { page: "usage", labelKey: "usage", icon: ChartNoAxesColumn, match: ["usage"] },
 ]
 

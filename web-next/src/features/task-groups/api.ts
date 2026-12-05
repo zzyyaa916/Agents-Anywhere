@@ -4,7 +4,7 @@ import { apiClient } from "@/lib/api"
 export type CandidateTarget = { runtime: string; runtimeId: string; selections: Record<string, string | null> }
 export type TaskGroup = {
   reviewState?: string | null;
-  id: string; projectId: string; createdAt: string; phase: "preparing" | "ready" | "merging"; selected: number | null
+  id: string; projectId: string; createdAt: string; lastActivityAt?: string; phase: "preparing" | "ready" | "merging"; selected: number | null
   base?: string; baseBranch?: string | null; paths?: string[]; handoffBrief?: string
   mergeOperationId?: string; merge?: MergeResult
   request: { content: string; attachments?: InlineAttachmentRef[]; candidates: CandidateTarget[]; source?: { groupId: string; slot: number; mode: string } }

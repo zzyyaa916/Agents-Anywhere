@@ -9,7 +9,7 @@ import { SessionToolSidebarStateProvider } from "@/components/session-tool-sideb
 import { SessionToolSidebarsHost } from "@/components/session-tool-sidebar"
 import { WorkspaceSidebarControl } from "@/components/workspace-sidebar-control"
 import { AppSidebar } from "@/components/app-sidebar"
-import { JointConversations } from "@/components/joint-conversations"
+import { TeamPortal } from "@/components/team/team-portal"
 import { TaskComposer } from "@/components/task-composer"
 import { SessionView } from "@/components/session-view"
 import { SettingsPage } from "@/components/pages/settings-page"
@@ -118,7 +118,7 @@ function DashboardShell() {
   // Every top-level section lives directly under the 212px AppNav. Only
   // settings and administration keep their own secondary sidebar. The session
   // list is part of the 会话 view itself (288px column).
-  if (["usage", "board", "tasks", "devices", "new", "home", "session", "joint", "device", "tokens-anywhere", "mobile-connections"].includes(page)) {
+  if (["usage", "board", "tasks", "devices", "new", "home", "session", "joint", "team", "device", "tokens-anywhere", "mobile-connections"].includes(page)) {
     return (
       <SidebarInset className="h-full min-h-0 overflow-auto bg-background">
         <WorkspaceMain />
@@ -345,7 +345,7 @@ function WorkspaceMain() {
     return <LoadingState className="h-full bg-background" />
   }
   const content =
-    page === "joint" ? <JointConversations /> :
+    page === "joint" || page === "team" ? <TeamPortal /> :
     page === "settings" ? <SettingsPage /> :
     page === "admin" ? <AdminPage /> :
     page === "tokens-anywhere" ? <TokensAnywherePage /> :

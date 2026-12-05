@@ -2937,5 +2937,138 @@
     "sections": "Main navigation",
     "more": "More",
     "closeMore": "Close more"
+  },
+  "team": {
+    "common": {
+      "loading": "Loading…",
+      "back": "Back",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "Copy failed. Select the text manually.",
+      "close": "Close",
+      "cancel": "Cancel"
+    },
+    "time": {
+      "justNow": "just now",
+      "minutes": "{count}m ago",
+      "hours": "{count}h ago",
+      "days": "{count}d ago"
+    },
+    "list": {
+      "title": "Groups",
+      "description": "Two sides of the same agent group: discussion is the meeting, work is the fork table",
+      "newGroup": "＋ New group",
+      "noMessages": "No messages yet",
+      "noProject": "No project",
+      "conclusion": "Conclusion ready",
+      "fuse": "Fuse tripped, waiting for you",
+      "preparing": "Preparing task group",
+      "ready": "Task group ready",
+      "pending": "{count} candidates waiting to start",
+      "footer": "The server decides who speaks; work uses isolated worktrees and only you confirm a merge.",
+      "empty": "No groups yet. Choose 2–3 agents in the existing creation flow."
+    },
+    "feed": {
+      "me": "Me",
+      "round": "Group {group} · round {round}/{max}",
+      "roundShort": "Group {group} · round {round}"
+    },
+    "discussion": {
+      "conclusionReady": "Loaded the server-generated conclusion",
+      "runningNoEnd": "This round is still running. The server generates the conclusion when it finishes.",
+      "noConclusion": "The server has not generated a conclusion yet.",
+      "endFailed": "Could not read the conclusion",
+      "running": "In session",
+      "resultUnknown": "Delivery needs review",
+      "finished": "Discussion finished",
+      "conclusionTitle": "Conclusion",
+      "conclusionEmpty": "The server has no conclusion text yet.",
+      "convertNeedsProject": "This discussion has no project, so it cannot become a task.",
+      "convertTask": "Turn into task",
+      "convertFailed": "Could not create the task",
+      "composerLabel": "Discussion composer",
+      "placeholder": "Speak, type @ to name an agent, type / to use a skill",
+      "add": "Add files, modes, and skills",
+      "attach": "Files and images",
+      "attachBlocked": "The discussion API (POST /committees/…/messages) accepts text and skills only; attachments are not supported yet.",
+      "planMode": "Plan mode",
+      "planBlocked": "The discussion API has no plan-mode field; no local-only plan state is faked.",
+      "skills": "Skills (sent only when explicitly chosen; never default skills)",
+      "endAndConclusion": "End and generate conclusion",
+      "send": "Send",
+      "runningHint": "The server schedules this round; you can send again after it finishes."
+    },
+    "header": {
+      "defaultModel": "default model",
+      "defaultEffort": "default effort"
+    },
+    "members": {
+      "open": "Members",
+      "title": "Member settings",
+      "close": "Close member settings",
+      "description": "Each agent's model, effort, and speaking mode. Changes apply immediately.",
+      "taskReadOnly": "Task-group member settings are written only at creation; the server has no task-group member PATCH. Read-only here.",
+      "saving": "Saving…",
+      "model": "Model",
+      "loadingModels": "Loading models…",
+      "noModels": "No models available",
+      "effort": "Effort",
+      "catalogFailed": "Could not load the model catalog",
+      "noEffort": "This model has no effort levels",
+      "speakMode": "Speaking",
+      "modes": {
+        "silent": { "label": "Silent", "description": "Listens only, never answers even when mentioned" },
+        "mention_only": { "label": "Only when @mentioned", "description": "Replies only when mentioned" },
+        "active": { "label": "Active", "description": "Joins every message without a mention" }
+      }
+    },
+    "tabs": {
+      "talk": "Discussion",
+      "work": "Work"
+    },
+    "group": {
+      "notFound": "This group could not be found.",
+      "noCommitteeTitle": "This task group has no committee",
+      "noCommitteeBody": "The server stores task groups and committees separately with no cross-reference. This task group cannot speak on the discussion tab; switch to Work to inspect its real worktrees.",
+      "noWorktreeTitle": "This committee has no worktree",
+      "noWorktreeBody": "Committees store discussion records only; there are no candidate branches, diffs, or merge APIs. This group cannot pick a winner or merge; switch back to Discussion."
+    },
+    "work": {
+      "hint": "{project} · isolated worktree per agent · branch aa-fork/group/slot · only you confirm a merge",
+      "noGit": "A conversation has no Git branch and cannot be merged.",
+      "noBaseBranch": "No baseline branch is recorded, so this task group cannot be merged.",
+      "selectedToast": "Selected {name} as winner",
+      "merged": "Merge complete",
+      "conflict": "Merge hit conflicts; the workspace was preserved",
+      "mergeStopped": "Merge did not finish; check the server result",
+      "changes": "Changes",
+      "files": "files",
+      "noDiffYet": "Diff not loaded",
+      "tests": "Tests",
+      "testsUnavailable": "The task-groups API has no test-result field; pass/fail is not fabricated here.",
+      "viewDiff": "View diff",
+      "selectWinner": "Select winner",
+      "winner": "Winner",
+      "waitStop": "Wait for this candidate to stop before selecting",
+      "diffTitle": "{name} diff",
+      "chooseFirst": "Choose a winner first",
+      "mergeHint": "Will merge {name}'s branch; conflicts stop and preserve the workspace",
+      "confirmMerge": "Confirm merge",
+      "mergedButton": "Merged",
+      "mergeDialogTitle": "Merge {name}'s branch?",
+      "mergeDialogBody": "This merges into {branch}. Conflicts stop and preserve the workspace; nothing is auto-resolved.",
+      "mergeConfirm": "Merge",
+      "roles": { "writer": "Writer", "control": "Control", "reviewer": "Reviewer" },
+      "status": {
+        "pending": "Waiting to start",
+        "dispatching": "Dispatching",
+        "unknown": "Needs review",
+        "discarded": "Discarded",
+        "running": "Running",
+        "error": "Stopped",
+        "limited": "Limited",
+        "idle": "Done"
+      }
+    }
   }
 }

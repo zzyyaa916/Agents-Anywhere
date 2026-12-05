@@ -12,7 +12,7 @@ const ITEMS: NavItem[] = [
   { page: "home", labelKey: "chat", icon: MessageSquare, match: ["home", "session"] },
   { page: "board", labelKey: "board", icon: Columns3, match: ["board"] },
   { page: "tasks", labelKey: "tasks", icon: Clock3, match: ["tasks"] },
-  { page: "joint", labelKey: "team", icon: Users, match: ["joint"] },
+  { page: "joint", labelKey: "team", icon: Users, match: ["joint", "team"] },
   { page: "usage", labelKey: "usage", icon: ChartNoAxesColumn, match: ["usage"] },
   { page: "devices", labelKey: "devices", icon: MonitorSmartphone, match: ["devices", "device"] },
 ]

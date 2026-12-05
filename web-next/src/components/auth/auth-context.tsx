@@ -99,6 +99,7 @@ function hashToScreen(hash: string): AuthScreen {
     path.startsWith("admin/") ||
     path === "dashboard" ||
     path === "team" ||
+    path.startsWith("team/") ||
     path === "service" ||
     path === "mobile-connections" ||
     path === "tokens-anywhere" ||

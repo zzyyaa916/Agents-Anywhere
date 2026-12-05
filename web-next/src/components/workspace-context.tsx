@@ -63,7 +63,7 @@ export type PanelMode = "docked" | "floating" | "closed"
  *   home + project prefill       →  #/new-session/proj-1
  *   device/:id                   →  #/device/conn-3
  */
-export type AppPage = "joint" | "home" | "new" | "session" | "settings" | "admin" | "mobile-connections" | "tokens-anywhere" | "device" | "usage" | "board" | "tasks" | "devices"
+export type AppPage = "joint" | "team" | "home" | "new" | "session" | "settings" | "admin" | "mobile-connections" | "tokens-anywhere" | "device" | "usage" | "board" | "tasks" | "devices"
 
 export type WorkspaceSessionView = DemoSessionView & {
   projectId?: string | null
@@ -94,6 +94,7 @@ type ParsedRoute =
   | { page: "new"; projectId?: string }
   | { page: "session"; sessionId: string }
   | { page: "joint"; groupId?: string }
+  | { page: "team"; groupId?: string }
   | { page: "settings"; tab: string }
   | { page: "admin"; section: AdminSection }
   | { page: "mobile-connections" }
@@ -112,6 +113,12 @@ function parseHash(hash: string): ParsedRoute {
   switch (parts[0]) {
     case "joint":
       return { page: "joint", groupId: parts[1] ? decodeURIComponent(parts[1]) : undefined }
+    case "team":
+      // #/team without an id is the legacy administration route; #/team/:id is
+      // the group page that the redesigned 联立/讨论 list links to.
+      return parts[1]
+        ? { page: "team", groupId: decodeURIComponent(parts[1]) }
+        : { page: "admin", section: legacyAdminRoutes.team ?? DEFAULT_ADMIN_SECTION }
     case "new":
       return { page: "new" }
     case "new-session":
@@ -125,7 +132,6 @@ function parseHash(hash: string): ParsedRoute {
     case "admin":
       return { page: "admin", section: parseAdminSection(parts[1]) }
     case "dashboard":
-    case "team":
     case "service":
       // Pre-2.1 administration routes keep opening the matching section.
       return { page: "admin", section: legacyAdminRoutes[parts[0]] ?? DEFAULT_ADMIN_SECTION }
@@ -154,6 +160,7 @@ function parseHash(hash: string): ParsedRoute {
 function buildHash(route: ParsedRoute): string {
   switch (route.page) {
     case "joint": return route.groupId ? `#/joint/${encodeURIComponent(route.groupId)}` : "#/joint"
+    case "team":      return route.groupId ? `#/team/${encodeURIComponent(route.groupId)}` : "#/team"
     case "home":      return "#/"
     case "new":       return route.projectId ? `#/new-session/${encodeURIComponent(route.projectId)}` : "#/new-session"
     case "session":   return `#/session/${route.sessionId}`
@@ -315,6 +322,7 @@ export type WorkspaceState = ReturnType<typeof useSessionCreation> & {
   // Navigation
   page: AppPage
   jointGroupId: string | null
+  teamGroupId: string | null
   activeSessionId: string | null
   activeSession: SessionView | null
   activeSessionFallback: RealSessionView | null
@@ -975,6 +983,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const navigate = React.useCallback(
     (page: AppPage, sub?: string) => {
       if (page === "joint") pushRoute({ page: "joint", groupId: sub })
+      else if (page === "team") pushRoute({ page: "team", groupId: sub })
       else if (page === "home") pushRoute({ page: "home" })
       else if (page === "new") pushRoute({ page: "new", projectId: sub })
       else if (page === "session") pushRoute({ page: "session", sessionId: sub ?? "" })
@@ -1501,7 +1510,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
 
   // ── Derived route fields ──────────────────────────────────
 
-  const validPages: AppPage[] = ["joint", "home", "new", "session", "settings", "admin", "mobile-connections", "tokens-anywhere", "device", "usage", "board", "tasks", "devices"]
+  const validPages: AppPage[] = ["joint", "team", "home", "new", "session", "settings", "admin", "mobile-connections", "tokens-anywhere", "device", "usage", "board", "tasks", "devices"]
   const page: AppPage = validPages.includes(route.page as AppPage) ? (route.page as AppPage) : "home"
 
   const routeSessionId = route.page === "session" ? route.sessionId : null
@@ -1535,6 +1544,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     routeReady,
     page,
     jointGroupId: route.page === "joint" ? route.groupId ?? null : null,
+    teamGroupId: route.page === "team" ? route.groupId ?? null : null,
     activeSessionId,
     activeSession,
     activeSessionFallback: activeSessionOptimisticState?.session ?? null,

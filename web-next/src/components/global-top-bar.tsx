@@ -17,6 +17,7 @@ const PAGE_LABEL: Record<AppPage, string> = {
   board: "board",
   tasks: "tasks",
   joint: "team",
+  team: "team",
   usage: "usage",
   devices: "devices",
   device: "devices",

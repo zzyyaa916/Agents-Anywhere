@@ -2937,5 +2937,138 @@
     "sections": "主导航",
     "more": "更多",
     "closeMore": "关闭更多"
+  },
+  "team": {
+    "common": {
+      "loading": "加载中…",
+      "back": "返回",
+      "copy": "复制",
+      "copied": "已复制",
+      "copyFailed": "复制失败，请手动选择文本。",
+      "close": "关闭",
+      "cancel": "取消"
+    },
+    "time": {
+      "justNow": "刚刚",
+      "minutes": "{count} 分钟前",
+      "hours": "{count} 小时前",
+      "days": "{count} 天前"
+    },
+    "list": {
+      "title": "联立/讨论",
+      "description": "同一组 AI 的两面：讨论是开会，干活是联立现场",
+      "newGroup": "＋ 新建组",
+      "noMessages": "还没有发言",
+      "noProject": "未关联项目",
+      "conclusion": "已生成结论",
+      "fuse": "熔断待拍板",
+      "preparing": "任务组准备中",
+      "ready": "任务组就绪",
+      "pending": "等待启动 {count} 个候选",
+      "footer": "讨论由服务端判定谁发言；干活使用独立 worktree，合并前一定由你确认。",
+      "empty": "还没有组。点「新建组」用现有创建流程选 2–3 个 AI。"
+    },
+    "feed": {
+      "me": "我",
+      "round": "第 {group} 组 · 第 {round}/{max} 轮",
+      "roundShort": "第 {group} 组 · 第 {round} 轮"
+    },
+    "discussion": {
+      "conclusionReady": "已读取服务端生成的结论",
+      "runningNoEnd": "当前轮次仍在进行；服务端结束后才会生成结论。",
+      "noConclusion": "服务端还没有生成结论。",
+      "endFailed": "读取结论失败",
+      "running": "议事中",
+      "resultUnknown": "执行结果待核查",
+      "finished": "讨论已结束",
+      "conclusionTitle": "结论",
+      "conclusionEmpty": "服务端尚未给出结论正文。",
+      "convertNeedsProject": "这个讨论没有关联项目，无法转成任务。",
+      "convertTask": "转成任务",
+      "convertFailed": "转成任务失败",
+      "composerLabel": "讨论输入框",
+      "placeholder": "发言，输入 @ 点名某个 AI，输入 / 调用技能",
+      "add": "添加文件、模式和技能",
+      "attach": "文件和图片",
+      "attachBlocked": "讨论接口（POST /committees/…/messages）只接收文字和技能，暂不支持附件。",
+      "planMode": "计划模式",
+      "planBlocked": "讨论接口没有计划模式字段，不会伪造本地计划状态。",
+      "skills": "技能（只按显式选择发送，不自动带默认技能）",
+      "endAndConclusion": "结束并生成结论",
+      "send": "发送",
+      "runningHint": "本轮由服务端安排发言；结束后才能发送下一条。"
+    },
+    "header": {
+      "defaultModel": "默认模型",
+      "defaultEffort": "默认强度"
+    },
+    "members": {
+      "open": "成员设置",
+      "title": "成员设置",
+      "close": "关闭成员设置",
+      "description": "每个 AI 的模型、思考强度和发言方式，改了立刻生效",
+      "taskReadOnly": "任务组的成员配置只在创建时写入，服务端没有任务组成员 PATCH 接口；这里只读展示。",
+      "saving": "保存中…",
+      "model": "模型",
+      "loadingModels": "读取模型…",
+      "noModels": "没有可用模型",
+      "effort": "思考强度",
+      "catalogFailed": "读取模型目录失败",
+      "noEffort": "当前模型没有强度档位",
+      "speakMode": "发言方式",
+      "modes": {
+        "silent": { "label": "静默", "description": "只听不说，点名也不回" },
+        "mention_only": { "label": "被 @ 才发言", "description": "只有被 @ 点名才回复" },
+        "active": { "label": "积极参与", "description": "没有点名时也会参与" }
+      }
+    },
+    "tabs": {
+      "talk": "讨论",
+      "work": "干活"
+    },
+    "group": {
+      "notFound": "找不到这个组。",
+      "noCommitteeTitle": "任务组没有委员会记录",
+      "noCommitteeBody": "服务端的 task-groups 与 committees 是两套数据，没有互相引用字段。这个任务组无法在讨论页发言；换到「干活」查看真实 worktree。",
+      "noWorktreeTitle": "委员会没有 worktree",
+      "noWorktreeBody": "委员会只保存讨论记录，没有候选分支、diff 或合并 API。这个组无法在「干活」里选择胜出或合并；换回「讨论」。"
+    },
+    "work": {
+      "hint": "{project} · 每个 AI 独立 worktree · 分支 aa-fork/组/slot · 合并永远由你点",
+      "noGit": "普通会话没有 Git 分支，无法合并。",
+      "noBaseBranch": "未记录基线分支，无法合并这个任务组。",
+      "selectedToast": "已选 {name} 为胜出",
+      "merged": "合并完成",
+      "conflict": "合并遇到冲突，现场已保留",
+      "mergeStopped": "合并未完成，请查看服务端结果",
+      "changes": "改动",
+      "files": "文件",
+      "noDiffYet": "尚未读取 diff",
+      "tests": "测试",
+      "testsUnavailable": "服务端 task-groups 没有测试结果字段；这里不伪造通过/失败。",
+      "viewDiff": "看 diff",
+      "selectWinner": "选为胜出",
+      "winner": "胜出",
+      "waitStop": "等待该候选停止后才能选择",
+      "diffTitle": "{name} 的 diff",
+      "chooseFirst": "先选一个胜出者",
+      "mergeHint": "将合并 {name} 的分支；冲突会停下保留现场",
+      "confirmMerge": "确认合并",
+      "mergedButton": "已合并",
+      "mergeDialogTitle": "确认合并 {name} 的分支？",
+      "mergeDialogBody": "合并到 {branch}。有冲突会停下并保留现场，不会自动解决冲突。",
+      "mergeConfirm": "合并",
+      "roles": { "writer": "主写", "control": "对照", "reviewer": "审核" },
+      "status": {
+        "pending": "等待启动",
+        "dispatching": "派发中",
+        "unknown": "结果待核查",
+        "discarded": "已丢弃",
+        "running": "运行中",
+        "error": "已停止",
+        "limited": "已限额",
+        "idle": "完成"
+      }
+    }
   }
 }
