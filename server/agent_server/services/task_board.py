@@ -100,6 +100,7 @@ def task_board(sessions, groups, projects, project_id=None, runtime_id=None):
                 [session.runtimeId or session.runtime],
                 session.lastActivityAt,
                 session.id,
+                board_column=getattr(session, "manualPhase", None),
             )
     for group in groups:
         candidates = group["candidates"]

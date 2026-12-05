@@ -1530,6 +1530,24 @@ class SessionRepositoryMixin:
         return await self.get_session(session_id, user_id=user_id)
 
 
+    async def set_session_phase(
+        self,
+        session_id: str,
+        phase: str,
+        *,
+        user_id: str | None = None,
+    ) -> SessionView:
+        await self.get_session(session_id, user_id=user_id)
+        now = utc_now()
+        async with closing_connection(self._engine, write=True) as conn:
+            await conn.execute(
+                update(sessions_t)
+                .where(sessions_t.c.id == session_id)
+                .values(manual_phase=phase, updated_at=now)
+            )
+        return await self.get_session(session_id, user_id=user_id)
+
+
     async def set_session_archived(
         self,
         session_id: str,
@@ -2094,6 +2112,7 @@ class SessionRepositoryMixin:
         source_availability = _normalized_source_availability(row["source_state"])
         return SessionView(
             reviewState=row.get("review_state"),
+            manualPhase=row.get("manual_phase"),
             id=session_id,
             connectorId=row["connector_id"],
             projectId=row["project_id"],

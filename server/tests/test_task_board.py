@@ -149,6 +149,20 @@ def test_http_counts_match_list_and_respect_archiving_and_runtime_projection():
             assert col["sessions"] == len(expected)
 
 
+def test_manual_session_phase_overrides_automatic_column():
+    row = session("manual", "running")
+    assert "boardColumn" not in columns([row])["running"]["cards"][0]
+    row.manualPhase = "todo"
+    card = columns([row])["running"]["cards"][0]
+    assert card["boardColumn"] == "todo"
+    row.manualPhase = "done"
+    assert columns([row])["running"]["cards"][0]["boardColumn"] == "done"
+    row.reviewState = "pending_review"
+    row.manualPhase = "todo"
+    card = columns([row])["pending_review"]["cards"][0]
+    assert card["boardColumn"] == "todo"
+
+
 def test_merge_blocked_is_separate_from_blocked_session_and_filters():
     task = group("ready")
     task["merge"] = {"status": "blocked"}

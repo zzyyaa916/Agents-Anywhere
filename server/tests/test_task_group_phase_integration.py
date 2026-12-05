@@ -28,3 +28,25 @@ def test_board_phase_patch_is_persisted_and_read_back(setup):
         if card["id"] == row["id"]
     )
     assert card["boardColumn"] == "done"
+
+
+def test_board_phase_patch_covers_all_four_columns(setup):
+    s = setup
+    row = create(s)
+    for phase in ("todo", "doing", "review", "done"):
+        patched = s.client.patch(
+            f"/api/v2/task-groups/{row['id']}/phase",
+            headers=s.headers,
+            json={"phase": phase},
+        )
+        assert patched.status_code == 200, patched.text
+        assert patched.json()["manualPhase"] == phase
+
+        board = s.client.get("/api/v2/task-groups/board", headers=s.headers)
+        card = next(
+            card
+            for column in board.json()["columns"]
+            for card in column["cards"]
+            if card["id"] == row["id"]
+        )
+        assert card["boardColumn"] == phase

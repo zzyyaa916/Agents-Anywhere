@@ -498,6 +498,7 @@ sessions = Table(
     "sessions",
     metadata,
     Column("review_state", Text, nullable=True),
+    Column("manual_phase", Text, nullable=True),
     Column("id", Text, primary_key=True),
     Column("connector_id", Text, ForeignKey("connectors.id"), nullable=False),
     Column(
