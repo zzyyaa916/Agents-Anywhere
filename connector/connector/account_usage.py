@@ -470,9 +470,10 @@ class AccountUsageRpc:
                     return reading
                 if method == "codexUsage.consume":
                     self.codex_broker_read_cache = None
+                started = time.monotonic()
                 result = await broker_request(method, params)
                 if method == "codexUsage.read":
-                    self.codex_broker_read_cache = {"accountKey": info["account_key"], "at": time.monotonic(), "reading": result}
+                    self.codex_broker_read_cache = {"accountKey": info["account_key"], "at": started, "reading": result}
                 elif result.get("outcome") in {"reset", "already_used", "no_credit"}:
                     self.collector.kv.delete("account-usage/codex/" + info["account_key"])
                 return result

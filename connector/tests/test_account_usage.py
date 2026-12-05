@@ -273,3 +273,27 @@ def test_claude_cache_with_only_reset_windows_is_unavailable(reset_offset):
     }})
     with pytest.raises(UsageUnavailable, match="unavailable"):
         service._claude_cached_usage("account")
+
+
+@pytest.mark.anyio
+async def test_broker_cache_keeps_original_request_latency_in_sample_age(monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+    import connector.account_usage as module
+    import connector.runtimes.codex.usage as usage
+    clock = [100.0]
+    monkeypatch.setattr(module.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(module, "broker_executable", lambda _: "/fixture/broker")
+    async def request(method, params):
+        clock[0] += 10
+        return {"status": "available", "ageSeconds": 2, "fetchedAt": 1}
+    monkeypatch.setattr(usage, "broker_request", request)
+    rpc = module.AccountUsageRpc(SimpleNamespace(entry_or_none=lambda _: SimpleNamespace(
+        runtime_type="codex", requested_values={})), None)
+    rpc.collector = SimpleNamespace(identify=AsyncMock(return_value={"account_key": "a" * 64}))
+    first = await rpc.dispatch("codexUsage.read", {"runtimeId": "codex", "accountKey": "a" * 64})
+    assert first["ageSeconds"] == 2
+    clock[0] += 20
+    cached = await rpc.dispatch("codexUsage.read", {"runtimeId": "codex", "accountKey": "a" * 64})
+    assert cached["ageSeconds"] == 32, "cache must include original broker transfer latency"
+    assert cached["fetchedAt"] == first["fetchedAt"]
