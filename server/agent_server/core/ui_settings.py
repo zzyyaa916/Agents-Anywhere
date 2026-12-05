@@ -1,3 +1,4 @@
+import math
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
@@ -33,12 +34,18 @@ class CreditOutcome(BaseModel):
 
 
 def auto_reset_due(reading, now):
-    fetched = reading.get("fetchedAt")
-    if (
-        not isinstance(fetched, (int, float))
-        or isinstance(fetched, bool)
-        or not 0 <= now - fetched / 1000 <= 120
-    ):
+    def finite(value):
+        return type(value) in {int, float} and math.isfinite(value)
+
+    freshness = reading.get("freshness")
+    if freshness is not None:
+        received = freshness.get("receivedAt") if isinstance(freshness, dict) else None
+        age = freshness.get("sampleAgeSeconds") if isinstance(freshness, dict) else None
+        if (not finite(received) or not finite(age) or age < 0
+                or not finite(now) or now < received or age + (now - received) > 120):
+            return False
+    else:
+        # Legacy device wall clocks cannot prove the age of a retransmitted cache.
         return False
     return any(
         w.get("kind") == "weekly"

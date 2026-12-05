@@ -30,7 +30,7 @@ type UsageWindow = {
   remainingPercent: number
   resetsAt: string | null
   windowDurationMins: number
-  source?: "event" | "probe" | null
+  source?: "event" | "probe" | "cache" | null
   receivedAt?: string | null
 }
 type Snapshot = {
@@ -40,12 +40,12 @@ type Snapshot = {
   planType: string | null
   fetchedAt: string | null
   stale: boolean
+  errorCode?: string | null
   windows: UsageWindow[]
 }
 
-const CLOCK_TIME_ZONE = "Asia/Shanghai"
-const clock = (value: string | null | undefined) => value
-  ? new Date(value).toLocaleString("zh-CN", { timeZone: CLOCK_TIME_ZONE, month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
+const clock = (value: string | null | undefined) => value && Number.isFinite(Date.parse(value))
+  ? new Date(value).toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
   : "—"
 const windowName = (window: UsageWindow) => ({
   five_hour: "5 小时",
@@ -217,13 +217,16 @@ export function UsagePage() {
                 {refreshLabel}
               </button>
             </div>
+            {data?.refresh?.errorCode === "auth_expired" ? <p role="status">{t("authExpired")}</p> : null}
+            {data?.refresh?.errorCode === "parse_error" ? <p role="status">{t("parseError")}</p> : null}
+            {refreshStatus === "offline" ? <p role="status">{t("probeOffline")}</p> : null}
+            {refreshStatus === "disabled" ? <p role="status">{t("probeDisabled")}</p> : null}
+            {data?.refresh?.parseWarnings?.length ? <p role="status">{t("parseWarnings", { detail: data.refresh.parseWarnings.map(w => `${w.field}: ${w.reason}`).join("；") })}</p> : null}
             {failed ? <p role="status" className="mb-2 text-xs text-[#b42b2b]">{t("refreshFailed")}</p> : null}
             {refreshBlocked ? <p role="status" className="mb-2 text-xs text-muted-foreground">{t("blockedUntil", { time: clock(data?.refresh?.nextAllowedAt) })}</p> : null}
             {snapshots.length === 0 ? <p className="mt-2 text-xs text-muted-foreground">{t("noData")}</p> : (
               <div className="divide-y">
                 {snapshots.map((snapshot) => {
-                  const updated = snapshot.fetchedAt ?? snapshot.windows.map((w) => w.receivedAt).filter(Boolean).sort().pop() ?? null
-                  const source = usageSource(snapshot)
                   return (
                     <div key={`${snapshot.runtime}|${snapshot.accountKey}`} className="py-3 first:pt-2 last:pb-1">
                       <div className="mb-1 flex items-center gap-2">
@@ -235,8 +238,14 @@ export function UsagePage() {
                           · {snapshot.accountLabel}{snapshot.planType ? ` · ${snapshot.planType}` : ""}
                         </span>
                       </div>
-                      {snapshot.windows.map((window, index) => (
-                        <div key={`${window.kind}-${index}`} className="mt-2">
+                      {snapshot.errorCode ? <p role="status">{t("codexUnavailable", { code: snapshot.errorCode })}</p> : null}
+                      {snapshot.windows.map((window, index) => {
+                        const source = usageSource(window)
+                        const sampleTime = window.receivedAt ?? (snapshot.runtime !== "claude_code" ? snapshot.fetchedAt : null)
+                        const updated = sampleTime && Number.isFinite(Date.parse(sampleTime)) ? sampleTime : null
+                        const updateKey = source === "probe" ? "updatedProbe" : source === "cache" ? "updatedCache" : "updatedAt"
+                        return (
+                        <div key={`${window.kind}-${index}`} className="mt-2" data-slot="usage-window" data-window-kind={window.kind}>
                           <div className="grid grid-cols-[92px_minmax(0,1fr)_64px] items-center gap-2 text-[13px] sm:grid-cols-[150px_minmax(0,1fr)_96px] sm:gap-3">
                             <span className="truncate">{windowName(window)}</span>
                             <span className="h-[9px] overflow-hidden rounded-full bg-muted">
@@ -245,14 +254,16 @@ export function UsagePage() {
                             <span className="text-right tabular-nums">{t("remainingPercent", { value: Math.round(window.remainingPercent) })}</span>
                           </div>
                           <div className="pl-[100px] text-[11px] text-muted-foreground sm:pl-[162px]">
-                            {t("resetTime", { time: clock(window.resetsAt) })}{snapshot.runtime === "claude_code" ? ` · ${window.source === "probe" ? "探针" : "缓存"}` : ""}
+                            <div data-slot="usage-window-reset">{t("resetTime", { time: clock(window.resetsAt) })}</div>
+                            <div data-slot="usage-window-updated">
+                              {snapshot.stale ? t("stale") : ""}
+                              {updated ? t(updateKey, { time: clock(updated) }) : t("updatedUnknown")}
+                              {!updated && source ? ` · ${t(source === "probe" ? "sourceProbe" : "sourceCache")}` : ""}
+                            </div>
                           </div>
                         </div>
-                      ))}
-                      <div className="mt-1 text-[11px] text-muted-foreground">
-                        {snapshot.stale ? t("stale") : ""}
-                        {updated ? t(source === "probe" ? "updatedProbe" : "updatedCache", { time: clock(updated) }) : t("updatedUnknown")}
-                      </div>
+                        )
+                      })}
                     </div>
                   )
                 })}

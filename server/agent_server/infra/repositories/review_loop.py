@@ -19,9 +19,27 @@ class ReviewLoopRepositoryMixin:
         """Read durable work and completed review receipts, without changing review state."""
         from sqlalchemy import func
 
-        from agent_server.infra.db.schema import connectors
+        from agent_server.infra.db.schema import connectors, session_auto_resumes
 
         async with self._engine.connect() as conn:
+            # A configured switch is not evidence of scheduled recovery.
+            recoveries = (await conn.execute(
+                select(session_auto_resumes.c.session_id, session_auto_resumes.c.payload,
+                       sessions.c.auto_resume_json, sessions.c.external_session_id,
+                       sessions.c.runtime_id)
+                .join(sessions, sessions.c.id == session_auto_resumes.c.session_id)
+                .join(connectors, connectors.c.id == sessions.c.connector_id)
+                .where(connectors.c.user_id == user_id,
+                       session_auto_resumes.c.state.in_(["waiting", "claimed", "sending"]))
+            )).all()
+            recovering = set()
+            for sid, payload, config, external_id, runtime_id in recoveries:
+                event, settings = json.loads(payload), json.loads(config or "{}")
+                if (settings.get("enabled", True)
+                        and event.get("generation") == settings.get("generation", 0)
+                        and event.get("externalSessionId") == external_id
+                        and event.get("runtimeId") == runtime_id):
+                    recovering.add(sid)
             work = dict((await conn.execute(
                 select(timeline_items.c.session_id, func.max(timeline_items.c.updated_seq))
                 .join(sessions, sessions.c.id == timeline_items.c.session_id)
@@ -50,9 +68,10 @@ class ReviewLoopRepositoryMixin:
             )).all()) if passed else {}
         return {
             sid: {"hasWork": sid in work,
+                  "recovering": sid in recovering,
                   "reviewPassed": sid in passed and sid in markers
                   and work.get(sid, 0) <= markers[sid]}
-            for sid in work.keys() | passed.keys()
+            for sid in work.keys() | passed.keys() | recovering
         }
 
     async def create_review_loop(self, state):

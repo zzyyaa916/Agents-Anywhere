@@ -119,6 +119,7 @@ def test_auto_reset_default_off_weekly_gate_and_single_notification(device):
                 return {
                     "status": "available",
                     "fetchedAt": now * 1000,
+                    "ageSeconds": 0,
                     "windows": [
                         {
                             "kind": "weekly",

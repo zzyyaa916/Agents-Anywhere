@@ -461,13 +461,18 @@ class AccountUsageRpc:
                 return unavailable
             if broker_executable("codex"):
                 cached = self.codex_broker_read_cache
-                if method == "codexUsage.read" and cached and cached["accountKey"] == info["account_key"] and 0 <= time.time() - cached["at"] < 60:
-                    return cached["reading"]
+                if method == "codexUsage.read" and cached and cached["accountKey"] == info["account_key"] and 0 <= time.monotonic() - cached["at"] < 60:
+                    reading = cached["reading"]
+                    if "ageSeconds" in reading:
+                        age = reading["ageSeconds"]
+                        if type(age) in {int, float} and math.isfinite(age) and age >= 0:
+                            return {**reading, "ageSeconds": age + time.monotonic() - cached["at"]}
+                    return reading
                 if method == "codexUsage.consume":
                     self.codex_broker_read_cache = None
                 result = await broker_request(method, params)
                 if method == "codexUsage.read":
-                    self.codex_broker_read_cache = {"accountKey": info["account_key"], "at": time.time(), "reading": result}
+                    self.codex_broker_read_cache = {"accountKey": info["account_key"], "at": time.monotonic(), "reading": result}
                 elif result.get("outcome") in {"reset", "already_used", "no_credit"}:
                     self.collector.kv.delete("account-usage/codex/" + info["account_key"])
                 return result

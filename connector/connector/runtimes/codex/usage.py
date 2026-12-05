@@ -45,7 +45,7 @@ async def broker_request(method, params):
 
 
 class CodexUsage:
-    def __init__(self, kv, *, home=None, transport=None, clock=time.time):
+    def __init__(self, kv, *, home=None, transport=None, clock=time.time, monotonic=time.monotonic):
         self.kv = kv
         self.home = (
             Path(home)
@@ -53,6 +53,8 @@ class CodexUsage:
             else Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
         )
         self.transport, self.clock = transport, clock
+        self.monotonic = monotonic
+        self.cached_at_monotonic = None
         self.lock = asyncio.Lock()
         self.cached = None
         self.cached_identity = None
@@ -100,9 +102,11 @@ class CodexUsage:
             if (
                 self.cached_identity == cache_key
                 and self.cached
-                and 0 <= self.clock() * 1000 - self.cached["fetchedAt"] < 60000
+                and self.cached_at_monotonic is not None
+                and 0 <= self.monotonic() - self.cached_at_monotonic < 60
             ):
-                return self.cached
+                return {**self.cached, "ageSeconds": self.monotonic() - self.cached_at_monotonic}
+            started = self.monotonic()
             usage = parse_codex_usage(await self.fetch(USAGE_URL, tokens))
             credits = usage["resetCredits"]
             if credits is None or (credits["available"] > 0 and not credits["credits"]):
@@ -120,7 +124,8 @@ class CodexUsage:
                 "fetchedAt": int(self.clock() * 1000),
             }
             self.cached_identity = cache_key
-            return self.cached
+            self.cached_at_monotonic = started
+            return {**self.cached, "ageSeconds": self.monotonic() - started}
         except (CodexUsageUnavailable, OSError, TypeError, KeyError, AttributeError):
             return {
                 "status": "unavailable",

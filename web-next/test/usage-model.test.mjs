@@ -31,9 +31,10 @@ test('cost formatting uses the response currency and never labels USD as ¥', ()
 })
 
 test('update source keeps the real probe/cache marker', () => {
-  assert.equal(m.usageSource({ windows: [{ kind: 'weekly', source: 'probe', receivedAt: '2026-12-05T00:00:00Z' }] }), 'probe')
-  assert.equal(m.usageSource({ windows: [{ kind: 'weekly', source: 'event', receivedAt: '2026-12-05T00:00:00Z' }] }), 'cache')
-  assert.equal(m.usageSource({ windows: [] }), 'cache')
+  assert.equal(m.usageSource({ kind: 'weekly', source: 'probe' }), 'probe')
+  assert.equal(m.usageSource({ kind: 'weekly', source: 'event' }), 'cache')
+  assert.equal(m.usageSource({ kind: 'weekly', source: 'cache' }), 'cache')
+  assert.equal(m.usageSource({ kind: 'weekly' }), null)
 })
 
 test('AI display names and token formatting are stable', () => {

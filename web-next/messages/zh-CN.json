@@ -2559,7 +2559,15 @@
       "circuitBlocked": "今日探针已熔断，明日恢复",
       "retryLater": "稍后重试",
       "refreshFailed": "刷新失败，原有数据保留",
-      "blockedUntil": "可重试时间：{time}"
+      "blockedUntil": "可重试时间：{time}",
+      "sourceProbe": "探针",
+      "sourceCache": "缓存",
+      "authExpired": "登录令牌已过期",
+      "parseError": "用量数据解析失败",
+      "probeOffline": "探针节点离线",
+      "probeDisabled": "未配置 Claude 探针，刷新仅更新 Codex",
+      "parseWarnings": "部分用量窗口解析失败：{detail}",
+      "codexUnavailable": "Codex 用量不可用：{code}"
     },
     "devices": {
       "title": "设备",

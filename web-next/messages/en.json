@@ -2559,7 +2559,15 @@
       "circuitBlocked": "Probe circuit open until tomorrow",
       "retryLater": "Retry later",
       "refreshFailed": "Refresh failed; previous data kept",
-      "blockedUntil": "Retry after {time}"
+      "blockedUntil": "Retry after {time}",
+      "sourceProbe": "probe",
+      "sourceCache": "cache",
+      "authExpired": "Login token expired",
+      "parseError": "Unable to parse usage",
+      "probeOffline": "Probe device offline",
+      "probeDisabled": "Claude probe is not configured; refresh still updates Codex",
+      "parseWarnings": "Some usage windows could not be parsed: {detail}",
+      "codexUnavailable": "Codex usage unavailable: {code}"
     },
     "devices": {
       "title": "Devices",

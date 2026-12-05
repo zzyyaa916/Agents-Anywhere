@@ -40,7 +40,7 @@ def _iso_timestamp(value):
 
 def _reset_credit_account(account):
     return {
-        **account,
+        **{key: value for key, value in account.items() if key != "freshness"},
         "credits": [
             {**credit, "expiresAt": _iso_timestamp(credit.get("expiresAt"))}
             for credit in account.get("credits", [])

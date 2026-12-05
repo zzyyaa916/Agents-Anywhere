@@ -267,7 +267,8 @@ test("Windows file browser starts at the project instead of the drive list", asy
 test("a new preview collapses on the first click and preserves its tree and resized width", async t => {
   const observers = []
   const previousObserver = window.ResizeObserver
-  window.ResizeObserver = class {
+  const previousGlobalObserver = globalThis.ResizeObserver
+  window.ResizeObserver = globalThis.ResizeObserver = class {
     constructor(callback) { this.callback = callback; this.targets = new Set(); observers.push(this) }
     observe(target) { this.targets.add(target) }
     unobserve(target) { this.targets.delete(target) }
@@ -286,10 +287,16 @@ test("a new preview collapses on the first click and preserves its tree and resi
   const oldWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetWidth")
   Object.defineProperty(HTMLElement.prototype, "offsetWidth", { configurable: true, get() {
     if (this.dataset.slot === "resizable-handle") return 1
-    if (this.hasAttribute("data-panel")) return 10 * parseFloat(this.style.flexGrow || this.style.flexBasis || "50")
+    if (this.hasAttribute("data-panel")) {
+      if (this.style.flexBasis.endsWith("%")) return 10 * parseFloat(this.style.flexBasis)
+      const siblings = [...this.parentElement.children].filter(e => e.hasAttribute("data-panel"))
+      const total = siblings.reduce((sum, e) => sum + Number(e.style.flexGrow), 0)
+      return total ? 999 * Number(this.style.flexGrow) / total : 0
+    }
     return 1000
   } })
   t.after(() => {
+    globalThis.ResizeObserver = previousGlobalObserver
     window.ResizeObserver = previousObserver
     HTMLElement.prototype.getBoundingClientRect = oldRect
     if (oldLeft) Object.defineProperty(HTMLElement.prototype, "offsetLeft", oldLeft)
@@ -316,9 +323,10 @@ test("a new preview collapses on the first click and preserves its tree and resi
   const panel = f.host.querySelector('[data-testid="files-tree"]')
   const toggle = f.host.querySelector(".aa-fs-tree-toggle")
   const handle = f.host.querySelector('[data-slot="resizable-handle"]')
+  const initialWidth = panel.offsetWidth
   await act(async () => handle.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true })))
   const width = panel.style.flexGrow
-  assert.ok(Number(width) > 40, "keyboard resize increases the initial width")
+  assert.ok(panel.offsetWidth > initialWidth, "keyboard resize increases the initial width")
   const before = listings
   await act(async () => toggle.click())
   assert.equal(toggle.getAttribute("aria-expanded"), "false")

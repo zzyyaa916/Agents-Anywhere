@@ -35,7 +35,7 @@ def _board_card(s):
 @pytest.mark.parametrize("status,expected", [
     ("idle", "todo"), ("pending", "todo"), ("waiting", "todo"),
     ("running", "doing"), ("stopping", "doing"), ("waiting_approval", "doing"),
-    ("blocked", "doing"), ("error", "doing"), ("limited", "doing"),
+    ("blocked", "doing"), ("error", "review"), ("limited", "doing"),
 ])
 def test_real_session_status_projects_after_refresh(session_setup, status, expected):
     s = session_setup
@@ -88,3 +88,53 @@ def test_v2_72_manual_phase_migration_round_trip(fresh_database_url):
         }
     finally:
         engine.dispose()
+
+
+@pytest.mark.parametrize("recovery_state,expected", [
+    ("waiting", "doing"), ("claimed", "doing"), ("sending", "doing"),
+    ("sent", "review"), ("cancelled", "review"), ("expired", "review"),
+    ("capped", "review"), ("unknown", "review"), ("unsupported", "review"),
+])
+def test_error_recovery_uses_durable_schedule(session_setup, recovery_state, expected):
+    import json
+    from sqlalchemy import insert
+    from agent_server.infra.db.schema import session_auto_resumes
+    s = session_setup
+    async def seed():
+        await s.store.set_session_status(s.session.id, "error")
+        async with s.store._engine.begin() as conn:
+            await conn.execute(insert(session_auto_resumes).values(
+                id="board-recovery", session_id=s.session.id, state=recovery_state,
+                payload=json.dumps({"generation": 0, "externalSessionId": s.session.externalSessionId,
+                                    "runtimeId": s.session.runtimeId}),
+                next_check_at=0, lease_until=0))
+    asyncio.run(seed())
+    for _ in range(2):
+        assert _board_card(s)["automaticColumn"] == expected
+    assert asyncio.run(s.store.get_session(s.session.id)).status == "error"
+    asyncio.run(s.store.cancel_auto_resume(s.session.id, stopped=True))
+    assert _board_card(s)["automaticColumn"] == "review"
+    asyncio.run(s.store.set_session_status(s.session.id, "running"))
+    assert _board_card(s)["automaticColumn"] == "doing"
+
+
+@pytest.mark.parametrize("mismatch", ["generation", "runtime", "binding", "disabled"])
+def test_stale_recovery_never_keeps_error_in_progress(session_setup, mismatch):
+    import json
+    from sqlalchemy import insert, update
+    from agent_server.infra.db.schema import session_auto_resumes, sessions
+    s = session_setup
+    async def seed():
+        await s.store.set_session_status(s.session.id, "error")
+        payload = {"generation": 1 if mismatch == "generation" else 0,
+                   "externalSessionId": "old" if mismatch == "binding" else s.session.externalSessionId,
+                   "runtimeId": "old" if mismatch == "runtime" else s.session.runtimeId}
+        async with s.store._engine.begin() as conn:
+            await conn.execute(insert(session_auto_resumes).values(
+                id="stale-recovery", session_id=s.session.id, state="waiting",
+                payload=json.dumps(payload), next_check_at=0, lease_until=0))
+            if mismatch == "disabled":
+                await conn.execute(update(sessions).where(sessions.c.id == s.session.id)
+                                   .values(auto_resume_json=json.dumps({"enabled": False})))
+    asyncio.run(seed())
+    assert _board_card(s)["automaticColumn"] == "review"

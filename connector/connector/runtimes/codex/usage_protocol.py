@@ -274,6 +274,7 @@ def run(payload, *, home=None, fetch=fetch_usage_json):
         return {"status": "unavailable", "outcome": "unavailable", "windows": [], "resetCredits": None}
     tokens = auth["tokens"]
     if payload["action"] == "read":
+        started = time.monotonic()
         usage = parse_codex_usage(fetch(USAGE_URL, tokens))
         credits = usage["resetCredits"]
         if credits is None or (credits["available"] > 0 and not credits["credits"]):
@@ -282,7 +283,7 @@ def run(payload, *, home=None, fetch=fetch_usage_json):
             except Exception:  # noqa: BLE001 -- optional credits never hide a valid usage reading.
                 pass
         return {**usage, "resetCredits": credits, "status": "available" if credits is not None else "unavailable",
-            "fetchedAt": int(time.time() * 1000)}
+            "fetchedAt": int(time.time() * 1000), "ageSeconds": time.monotonic() - started}
     request = consume_request(payload.get("idempotencyKey"), payload.get("creditId"))
     path = home / ".aa-reset-receipts.sqlite3"
     if path.is_symlink():

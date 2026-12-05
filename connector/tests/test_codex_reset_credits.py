@@ -258,3 +258,28 @@ def test_fixed_identity_helper_runs_without_connector_imports_or_real_credential
         env={**os.environ, "CODEX_HOME": str(home)})
     assert json.loads(process.stdout)["status"] == "unavailable"
     assert "fake-api-key" not in process.stdout + process.stderr
+
+
+def test_cached_age_uses_monotonic_time_despite_device_clock_changes(local):
+    home, kv = local
+    (home / "auth.json").write_text(json.dumps({"tokens": {"access_token": "fake-token", "account_id": "fake-account"}}))
+    wall, elapsed, requests = [1796464984.1246083], [100.0], []
+    def respond(request):
+        requests.append(str(request.url))
+        return httpx.Response(200, json={"rate_limit_reset_credits": {"available_count": 0}})
+    usage = CodexUsage(kv, home=home, transport=httpx.MockTransport(respond),
+                       clock=lambda: wall[0], monotonic=lambda: elapsed[0])
+    first = asyncio.run(usage.read())
+    assert first['ageSeconds'] == 0
+    count = len(requests)
+    wall[0] += 1000000
+    elapsed[0] += 30
+    cached = asyncio.run(usage.read())
+    assert cached['ageSeconds'] == 30
+    assert cached['fetchedAt'] == first['fetchedAt']
+    assert len(requests) == count
+    wall[0] -= 2000000
+    elapsed[0] += 31
+    renewed = asyncio.run(usage.read())
+    assert renewed['ageSeconds'] == 0
+    assert len(requests) > count

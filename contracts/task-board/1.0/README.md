@@ -14,7 +14,8 @@ GET /api/v2/task-groups/board 读取当前用户的会话清单和任务组。�
 | 业务情形 | 列 |
 |---|---|
 | 会话 idle 且无 message/tool 记录；pending/waiting；未知/空状态 | todo |
-| running/stopping/waiting_approval/error/limited/blocked | doing |
+| running/stopping/waiting_approval/limited/blocked；error 且有有效恢复调度 | doing |
+| error 且无有效恢复调度 | review |
 | idle 且已有工作记录、尚无有效审核通过凭据 | review |
 | pending_review/reviewing/needs_changes/decision_required | review |
 | 停止的会话，有未被取代且已禁用的 outcome=pass 审核闭环、对应共识记录，且没有后续 message/tool | done |
@@ -29,3 +30,13 @@ GET /api/v2/task-groups/board 读取当前用户的会话清单和任务组。�
 组内审核通过不代表已经合并：仍须通过既有 select/merge 流程，merge 成功后进入 done。
 历史任务组 JSON 的顶层 manualPhase 读取时忽略，在下一次通过 change_task_group 执行的合法更新时只清除该键；其他键与嵌套同名字段保留。
 v2_72、sessions.manual_phase 列及无版本库识别保留，仅停止业务读写；未执行数据库清理迁移。
+
+
+## 发版前 R2 增量
+
+会话 `error` 已停止执行且无有效恢复调度时，`automaticColumn=review`。
+只有持久化的 `session_auto_resumes` 记录处于 waiting/claimed/sending，且恢复配置启用、
+代次与当前 runtimeId/externalSessionId 绑定一致，才为 `doing`。不以配置开关代替调度。
+取消、耗尽、过期、未知结果均不能作为继续恢复的凭据；原始 status 和错误信息保持不变。
+任务组映射保持既有审核、选胜出、合并流程。
+普通会话 R1 的新增完成凭据语义仍待方案批准，不将 idle 或 turn/completed 等同于任务完成。

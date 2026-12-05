@@ -1,4 +1,5 @@
 import hashlib
+import math
 import time
 
 from loguru import logger
@@ -7,9 +8,10 @@ from agent_server.core.ui_settings import CreditOutcome, auto_reset_due
 
 
 class CodexCreditsService:
-    def __init__(self, store, rpc, *, notify=None, refresh=None, clock=time.time):
+    def __init__(self, store, rpc, *, notify=None, refresh=None, clock=time.time, monotonic=time.monotonic):
         self.store, self.rpc, self.clock = store, rpc, clock
         self.notify, self.refresh = notify, refresh
+        self.monotonic = monotonic
 
     async def sources(self, user_id):
         sources = await self.store.account_usage_sources(user_id)
@@ -28,6 +30,7 @@ class CodexCreditsService:
     async def readings(self, user_id):
         rows = []
         for key, source in (await self.sources(user_id)).items():
+            started = self.monotonic()
             try:
                 reading = await self.rpc.request(
                     source["connector_id"],
@@ -37,6 +40,15 @@ class CodexCreditsService:
                 )
             except Exception:  # noqa: BLE001 -- credentials/upstream errors stay on the device.
                 reading = {"status": "unavailable"}
+            # Only this service stamps receipt time; never trust a remote receipt.
+            freshness = {}
+            if "ageSeconds" in reading:
+                age = reading["ageSeconds"]
+                elapsed = self.monotonic() - started
+                valid = (type(age) in {int, float} and math.isfinite(age) and age >= 0
+                         and math.isfinite(elapsed) and elapsed >= 0)
+                freshness = {"freshness": {"receivedAt": self.clock(),
+                             "sampleAgeSeconds": age + elapsed if valid else None}}
             rows.append(
                 {
                     "accountKey": key,
@@ -46,10 +58,9 @@ class CodexCreditsService:
                     "windows": reading.get("windows", []),
                     "fetchedAt": reading.get("fetchedAt"),
                     "plan": reading.get("plan"),
-                    **(
-                        reading.get("resetCredits")
-                        or {"available": None, "credits": []}
-                    ),
+                    **freshness,
+                    "available": (reading.get("resetCredits") or {}).get("available"),
+                    "credits": (reading.get("resetCredits") or {}).get("credits", []),
                 }
             )
         return rows

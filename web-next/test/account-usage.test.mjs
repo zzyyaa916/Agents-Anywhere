@@ -24,33 +24,29 @@ const hook = registerHooks({ load(url, context, next) {
   if (url.endsWith('/lib/api/index.ts')) return { format: 'module', shortCircuit: true, source: 'export const apiClient={get:p=>globalThis.usageTestRequest("GET",p),post:p=>globalThis.usageTestRequest("POST",p)}' }
   return next(url, context)
 }})
-const { AccountUsageProvider, AccountUsagePanel } = await import('../src/components/account-usage.tsx')
+const { AccountUsageProvider, useAccountUsage } = await import('../src/components/account-usage.tsx')
 const { NextIntlClientProvider } = await import('next-intl')
 const { UsagePage } = await import('../src/components/pages/usage-page.tsx')
 hook.deregister(); source.deregister()
-const messages = { dashboard: { accountUsage: { resetCredits: {
-  title: '额度卡', unavailableTitle: 'Codex 重置卡', unavailableHint: '读不到', noCards: '暂无重置卡',
-  card: 'Codex 重置卡 ×{count} · 有效', expires: '有效期至 {date}', use: '使用', using: '使用中…',
-  confirmTitle: '使用 Codex 重置卡？', confirmDescription: '会清空用量。', expiresInline: '有效期至 {date}。',
-  cancel: '取消', confirm: '确认使用', autoLabel: '自动使用', autoHint: '只看周额度',
-  autoOn: '已开启', autoOff: '已关闭', autoSaveFailed: '保存失败',
-  outcomes: { reset: '已重置', alreadyUsed: '已用过', nothingToReset: '不需要', noCredit: '不存在', unavailable: '读不到', resultUnknown: '未知' }
-} } } }
+const messages = JSON.parse(readFileSync(new URL('../messages/zh-CN.json',import.meta.url),'utf8'))
+let state
+function UsageProbe() { state=useAccountUsage(); return null }
+const stamp = iso => new Intl.DateTimeFormat('zh-CN', {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(iso))
+const has = (panel,text) => assert.ok(panel.textContent.includes(text), `Missing ${text}: ${panel.textContent}`)
 async function render(t, configure = () => {}) {
   body = initial(); fail = false; requests = []; configure()
   const container = document.createElement('div'); document.body.append(container)
   const root = createRoot(container)
   t.after(async () => { await act(async () => root.unmount()); container.remove() })
-  await act(async () => root.render(h(NextIntlClientProvider, { locale: 'zh-CN', messages }, h(AccountUsageProvider, {}, h(AccountUsagePanel)))))
-  await act(async () => container.querySelector('button[aria-label="查看账号用量"]').click())
-  return document.querySelector('[role="dialog"]')
+  await act(async () => root.render(h(NextIntlClientProvider, { locale: 'zh-CN', messages }, h(AccountUsageProvider, {}, h(UsagePage), h(UsageProbe)))))
+  return container.firstElementChild
 }
-const refresh = () => document.querySelector('button[aria-label="刷新用量"]')
+const refresh = () => document.querySelector('button[aria-label="刷新额度"]')
 
 test('opening only reads cache, windows show individual sources and server ages', async t => {
   const panel = await render(t)
   assert.ok(requests.length >= 1 && requests.every(([method]) => method === 'GET'))
-  assert.match(panel.textContent, /05\/18 03:21 更新 · 缓存/)
+  has(panel, stamp('2033-05-18T03:21:20Z')+' 更新 · 缓存')
   assert.match(panel.textContent, /更新 · 探针/)
   assert.equal(refresh().textContent, '刷新')
 })
@@ -71,7 +67,8 @@ test('Codex errors, parse warnings and inactive window reset are explicit', asyn
   })
   assert.match(panel.textContent, /Codex 用量不可用：account_changed/)
   assert.match(panel.textContent, /部分用量窗口解析失败：seven_day.utilization: TypeError/)
-  assert.doesNotMatch(panel.textContent, /重置时间：—/)
+  assert.equal(state.data.snapshots[0].windows[0].resetsAt, null)
+  assert.doesNotMatch(panel.textContent, /Invalid Date|1970/)
 })
 test('a disabled Claude probe does not disable the Codex refresh', async t => {
   const panel = await render(t, () => { body.refresh = { status: 'disabled', errorCode: 'probe_not_configured' } })
@@ -86,7 +83,7 @@ test('transport failure keeps the exact prior values, source and age', async t =
   fail = true
   await act(async () => refresh().click())
   assert.match(refresh().textContent, /稍后重试/)
-  assert.match(panel.textContent, /05\/18 03:21 更新 · 缓存/)
+  has(panel, stamp('2033-05-18T03:21:20Z')+' 更新 · 缓存')
   assert.match(panel.textContent, /剩余 29%/)
   assert.match(panel.textContent, /原有数据保留/)
 })
@@ -110,7 +107,7 @@ test('device wall-clock skew does not bypass server retry time or change data ag
   t.after(() => { Date.now = original })
   const panel = await render(t, () => { body.refresh = { status: 'retry', nextAllowedAt: '2033-05-19T00:00:00Z' } })
   assert.equal(refresh().disabled, true)
-  assert.match(panel.textContent, /05\/18 03:21 更新 · 缓存/)
+  has(panel, stamp('2033-05-18T03:21:20Z')+' 更新 · 缓存')
 })
 
 
@@ -120,18 +117,18 @@ test('usage stays compact and shows each Claude window update', async t => {
   })
   assert.equal(refresh().textContent, '刷新')
   assert.doesNotMatch(panel.textContent, /已用|报告重置|分钟前|只有点击刷新/)
-  assert.equal((panel.textContent.match(/05\/18 03:33 更新 · 探针/g) || []).length, 2)
+  assert.equal([...panel.querySelectorAll('[data-slot="usage-window-updated"]')].filter(row=>row.textContent.includes(stamp('2033-05-18T03:33:20Z')+' 更新 · 探针')).length, 2)
   assert.match(panel.textContent, /重置时间/)
 })
 
 
 test('each Claude window preserves its own update source', async t => {
   let panel = await render(t, () => { body.snapshots[0].windows[1].receivedAt = '2033-05-18T03:30:00Z' })
-  assert.match(panel.textContent, /05\/18 03:30 更新 · 探针/)
+  has(panel, stamp('2033-05-18T03:30:00Z')+' 更新 · 探针')
   assert.match(panel.textContent, /更新 · 缓存/)
   body.snapshots[0].windows[0].receivedAt = '2033-05-18T03:33:20Z'
   await act(async () => refresh().click())
-  assert.match(panel.textContent, /05\/18 03:33 更新 · 缓存/)
+  has(panel, stamp('2033-05-18T03:33:20Z')+' 更新 · 缓存')
   assert.match(panel.textContent, /更新 · 探针/)
 })
 
@@ -142,9 +139,12 @@ for (const [code, label] of [["auth_expired", "登录令牌已过期"], ["parse_
       body.snapshots[0].windows[0].remainingPercent = 100
       body.refresh = {status: "retry", errorCode: code}
     })
-    assert.match(panel.textContent, /5 小时 · 剩余 100%/)
-    assert.doesNotMatch(panel.textContent, /重置时间：—/)
-    assert.ok(panel.textContent.includes(label))
+    const row=panel.querySelector('[data-window-kind="five_hour"]')
+    assert.match(row.textContent, /5 小时/)
+    assert.match(row.textContent, /剩余 100%/)
+    assert.equal(state.data.snapshots[0].windows[0].resetsAt, null)
+    assert.doesNotMatch(panel.textContent, /Invalid Date|1970/)
+    has(panel, label)
     assert.doesNotMatch(panel.textContent, /Invalid Date|1970/)
   })
 }
@@ -184,3 +184,30 @@ test('the usage page refresh posts once and preserves each Claude source on fail
   assert.match(container.textContent,/· 探针/)
   assert.match(button.textContent,/稍后重试/)
 })
+
+for (const variant of ['one-window', 'empty', 'missing-metadata', 'cross-date', 'codex']) {
+  test(`current usage page handles ${variant} without borrowing another sample`, async t => {
+    const panel = await render(t, () => {
+      if (variant === 'one-window') body.snapshots[0].windows.splice(1)
+      if (variant === 'empty') body.snapshots = []
+      if (variant === 'missing-metadata') {
+        delete body.snapshots[0].windows[0].receivedAt
+        delete body.snapshots[0].windows[0].source
+      }
+      if (variant === 'cross-date') body.snapshots[0].windows[0].receivedAt = '2033-05-18T23:59:00Z'
+      if (variant === 'codex') {
+        body.snapshots[0].runtime = 'codex'
+        for (const window of body.snapshots[0].windows) { delete window.receivedAt; delete window.source }
+      }
+    })
+    const rows = [...panel.querySelectorAll('[data-slot="usage-window"]')]
+    assert.equal(rows.length, variant === 'empty' ? 0 : variant === 'one-window' ? 1 : 2)
+    if (variant === 'missing-metadata') {
+      assert.match(rows[0].textContent, /更新时间未知/)
+      assert.doesNotMatch(rows[0].querySelector('[data-slot="usage-window-updated"]').textContent, /缓存|探针/)
+    }
+    if (variant === 'cross-date') has(rows[0], stamp('2033-05-18T23:59:00Z'))
+    if (variant === 'codex') for (const row of rows) has(row, stamp(body.snapshots[0].fetchedAt))
+    assert.doesNotMatch(panel.textContent, /Invalid Date|1970/)
+  })
+}

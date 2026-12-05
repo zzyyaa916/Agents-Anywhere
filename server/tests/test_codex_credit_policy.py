@@ -20,6 +20,7 @@ def test_auto_reset_only_fresh_exhausted_weekly_at_least_three_days(
     now = 1790000000
     reading = {
         "fetchedAt": (now - age) * 1000,
+        "freshness": {"receivedAt": now, "sampleAgeSeconds": age},
         "windows": [
             {
                 "kind": kind,

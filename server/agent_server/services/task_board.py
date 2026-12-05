@@ -45,7 +45,9 @@ LABELS = {
 ACTIVE = {"running", "stopping", "waiting_approval", "error", "limited", "blocked", "merging"}
 
 
-def automatic_column(state, *, has_work=False, review_passed=False):
+def automatic_column(state, *, has_work=False, review_passed=False, recovering=False):
+    if state == "error":
+        return "doing" if recovering else "review"
     if state in ACTIVE:
         return "doing"
     if review_passed and state in {"idle", *REVIEW}:
@@ -148,6 +150,7 @@ def task_board(sessions, groups, projects, project_id=None, runtime_id=None, pro
                 session.id,
                 automatic=automatic_column(
                     session.status if session.status in ACTIVE else (review if review in REVIEW else session.status),
+                    recovering=progress.get(session.id, {}).get("recovering", False),
                     has_work=progress.get(session.id, {}).get("hasWork", False),
                     review_passed=progress.get(session.id, {}).get("reviewPassed", False),
                 ),

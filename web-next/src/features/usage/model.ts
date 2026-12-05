@@ -10,12 +10,8 @@ export type BalanceRow = {
 
 export type UsageSnapshotWindow = {
   kind: string
-  source?: "event" | "probe" | null
+  source?: "event" | "probe" | "cache" | null
   receivedAt?: string | null
-}
-
-export type UsageSnapshotLike = {
-  windows: UsageSnapshotWindow[]
 }
 
 export type DshBalance = {
@@ -56,18 +52,11 @@ export function quotaBarGradient(remainingPercent: number): string {
   return "linear-gradient(90deg, #7fd3a2, #1f9d55)"
 }
 
-/**
- * Real update source for an AI card. Probe readings keep the probe marker;
- * every other reading is a cached/event reading, matching the account-usage
- * contract where `source` is `probe` or `event`.
- */
-export function usageSource(snapshot: UsageSnapshotLike): "probe" | "cache" {
-  const latest = snapshot.windows.reduce<UsageSnapshotWindow | null>((found, window) => {
-    if (!window.receivedAt) return found
-    if (!found?.receivedAt) return window
-    return Date.parse(window.receivedAt) > Date.parse(found.receivedAt) ? window : found
-  }, null)
-  return latest?.source === "probe" ? "probe" : "cache"
+/** A window's own source; an absent source never borrows another window's. */
+export function usageSource(window: UsageSnapshotWindow): "probe" | "cache" | null {
+  if (window.source === "probe") return "probe"
+  if (window.source === "event" || window.source === "cache") return "cache"
+  return null
 }
 
 export function costCurrencySymbol(currency: string | null | undefined): string {
