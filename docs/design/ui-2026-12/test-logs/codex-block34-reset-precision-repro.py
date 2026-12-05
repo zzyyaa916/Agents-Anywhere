@@ -13,8 +13,9 @@ import time
 sys.path.insert(0, str(Path.cwd()/'server/tests'))
 import test_ui_backend as original
 from test_ui_backend import api, device
+from conftest import _isolate_shared_database
 
-__all__ = ['api', 'device']
+__all__ = ['api', 'device', '_isolate_shared_database']
 
 
 def actual_negative_roundtrip_sample():
