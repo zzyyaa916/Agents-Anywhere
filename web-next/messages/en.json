@@ -2542,7 +2542,11 @@
       "balanceLow": "Insufficient balance; new tasks may not start",
       "balanceUnknown": "Balance is temporarily unreadable",
       "reread": "Read again",
-      "reading": "Reading…"
+      "reading": "Reading…",
+      "circuitBlocked": "Probe circuit open until tomorrow",
+      "retryLater": "Retry later",
+      "refreshFailed": "Refresh failed; previous data kept",
+      "blockedUntil": "Retry after {time}"
     },
     "devices": {
       "title": "Devices",

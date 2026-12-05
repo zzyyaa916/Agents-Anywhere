@@ -2542,7 +2542,11 @@
       "balanceLow": "余额不足 · 新任务可能派不出去",
       "balanceUnknown": "暂时读不到余额",
       "reread": "重新读取",
-      "reading": "读取中…"
+      "reading": "读取中…",
+      "circuitBlocked": "今日探针已熔断，明日恢复",
+      "retryLater": "稍后重试",
+      "refreshFailed": "刷新失败，原有数据保留",
+      "blockedUntil": "可重试时间：{time}"
     },
     "devices": {
       "title": "设备",

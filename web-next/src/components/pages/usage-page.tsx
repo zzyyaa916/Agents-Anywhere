@@ -102,13 +102,27 @@ export function UsagePage() {
   const t = useTranslations("pages.usage")
   const { session } = useAuth()
   const token = session?.accessToken
-  const { refresh, data, busy } = useAccountUsage()
+  const { refresh, data, busy, failed, elapsed } = useAccountUsage()
   const [tab, setTab] = React.useState<"quota" | "cost">("quota")
   // 近 30 天 is a real rolling window, not the current calendar month.
   const [range, setRange] = React.useState<"7d" | "30d">("30d")
   const [balances, setBalances] = React.useState<Parameters<typeof dshBalanceSummary>[0]>(null)
   const [cost, setCost] = React.useState<CostReport | null>(null)
   const [costFailed, setCostFailed] = React.useState(false)
+
+  const refreshStatus = data?.refresh?.status ?? "idle"
+  const serverNow = data?.serverTime ? Date.parse(data.serverTime) + elapsed * 1000 : 0
+  const refreshDeadline = data?.refresh?.nextAllowedAt ? Date.parse(data.refresh.nextAllowedAt) : 0
+  const refreshBlocked = ["retry", "offline", "circuit"].includes(refreshStatus) && refreshDeadline > serverNow
+  const refreshPending = busy || (refreshStatus === "running" && (!refreshDeadline || refreshDeadline > serverNow))
+  const refreshRetry = failed || ["retry", "offline"].includes(refreshStatus) || (refreshStatus === "running" && !refreshPending)
+  const refreshLabel = refreshPending
+    ? t("refreshing")
+    : refreshStatus === "circuit" && refreshBlocked
+      ? t("circuitBlocked")
+      : refreshRetry
+        ? t("retryLater")
+        : t("refresh")
 
   const [balanceBusy, setBalanceBusy] = React.useState(false)
   const loadBalances = React.useCallback(async () => {
@@ -198,12 +212,14 @@ export function UsagePage() {
                 type="button"
                 data-slot="usage-refresh"
                 className="rounded-lg border px-2.5 py-1 text-xs disabled:opacity-40"
-                disabled={busy}
+                disabled={refreshPending || refreshBlocked}
                 onClick={() => void refresh()}
               >
-                {busy ? t("refreshing") : t("refresh")}
+                {refreshLabel}
               </button>
             </div>
+            {failed ? <p role="status" className="mb-2 text-xs text-[#b42b2b]">{t("refreshFailed")}</p> : null}
+            {refreshBlocked ? <p role="status" className="mb-2 text-xs text-muted-foreground">{t("blockedUntil", { time: clock(data?.refresh?.nextAllowedAt) })}</p> : null}
             {snapshots.length === 0 ? <p className="mt-2 text-xs text-muted-foreground">{t("noData")}</p> : (
               <div className="divide-y">
                 {snapshots.map((snapshot) => {
