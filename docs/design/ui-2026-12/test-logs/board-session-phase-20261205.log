@@ -1,0 +1,43 @@
+ok: discussion renders real AI messages
+ok: project files item is enabled for a real project
+ok: plus menu exposes plan mode
+ok: plus menu exposes goal mode
+ok: plus menu shows the top 4 skills by use count
+ok: project files dialog lists the real root entries
+ok: project file inserts its @relative path
+ok: all installed skills are listed
+ok: skill search filters by name
+ok: all-skills dialog offers 管理技能
+ok: typing / filters installed skills by name and description
+ok: review is the first matching suggestion
+ok: Enter completes the highlighted skill
+ok: ArrowDown + Tab completes the next skill
+ok: drag and paste both upload attachments
+ok: message sends the explicitly chosen skill
+ok: message sends uploaded attachment ids
+ok: plain message does not attach plan mode
+ok: plan and goal pills are visible
+ok: plan mode is sent in the committee contract
+ok: goal is sent in the committee contract
+ok: default skills are never auto-attached
+ok: clicking the whole work card opens the candidate's real session
+ok: 看 diff does not navigate the card
+ok: 选为胜出 still calls the real API
+ok: 选为胜出 does not navigate the card
+ok: 熔断 group gets a red badge
+ok: 待拍板 group gets a red badge
+ok: running group gets no red badge
+ok: idle group gets no red badge
+ok: group board detail starts from the real review column
+ok: phase dropdown calls the real PATCH /task-groups/{id}/phase
+ok: phase PATCH re-reads the board
+ok: drawer reflects the re-read phase
+ok: 审核通过 advances the real phase to done
+ok: 审核通过 button disappears once the card leaves review
+ok: session cards get the phase dropdown
+ok: session card starts from the real review column
+ok: session phase PATCH targets /sessions/{id}/phase
+ok: session drawer reflects the re-read phase
+ok: no page errors: 
+ok: no 404 responses: 
+ALL CHECKS PASSED

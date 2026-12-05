@@ -1,24 +1,22 @@
 ============================= test session starts =============================
 platform win32 -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- F:\Codex项目\Agents-Anywhere\server\.venv\Scripts\python.exe
+cachedir: .pytest_cache
 rootdir: F:\Codex项目\Agents-Anywhere\server
 configfile: pyproject.toml
 plugins: anyio-4.16.0, platformdirs-4.14.9, testmon-2.4.1, xdist-3.8.0
-collecting ... collected 15 items
+collecting ... collected 12 items
 
-tests/test_session_phase_integration.py::test_session_phase_patch_persists_and_reaches_the_board PASSED [  6%]
-tests/test_session_phase_integration.py::test_manual_phase_wins_over_automatic_session_state PASSED [ 13%]
-tests/test_session_phase_integration.py::test_v2_72_manual_phase_migration_round_trip PASSED [ 20%]
-tests/test_task_group_phase_integration.py::test_board_phase_patch_is_persisted_and_read_back PASSED [ 26%]
-tests/test_task_group_phase_integration.py::test_board_phase_patch_covers_all_four_columns PASSED [ 33%]
-tests/test_task_board.py::test_all_states_and_inventory_counts PASSED    [ 40%]
-tests/test_task_board.py::test_review_transitions_and_empty_columns PASSED [ 46%]
-tests/test_task_board.py::test_filters_apply_before_counting PASSED      [ 53%]
-tests/test_task_board.py::test_group_merge_states PASSED                 [ 60%]
-tests/test_task_board.py::test_http_counts_match_list_and_respect_archiving_and_runtime_projection PASSED [ 66%]
-tests/test_task_board.py::test_manual_session_phase_overrides_automatic_column PASSED [ 73%]
-tests/test_task_board.py::test_merge_blocked_is_separate_from_blocked_session_and_filters PASSED [ 80%]
-tests/test_database_migrations.py::test_current_schema_version_is_v2_72 PASSED [ 86%]
-tests/test_database_migrations.py::test_unversioned_v2_database_is_stamped_without_rebuilding PASSED [ 93%]
-tests/test_database_migrations.py::test_pr1_skillsmp_device_migration_chain_round_trip PASSED [100%]
+tests/test_session_phase_integration.py::test_session_phase_patch_persists_and_reaches_the_board PASSED [  8%]
+tests/test_session_phase_integration.py::test_manual_phase_wins_over_automatic_session_state PASSED [ 16%]
+tests/test_session_phase_integration.py::test_v2_72_manual_phase_migration_round_trip PASSED [ 25%]
+tests/test_task_group_phase_integration.py::test_board_phase_patch_is_persisted_and_read_back PASSED [ 33%]
+tests/test_task_group_phase_integration.py::test_board_phase_patch_covers_all_four_columns PASSED [ 41%]
+tests/test_task_board.py::test_all_states_and_inventory_counts PASSED    [ 50%]
+tests/test_task_board.py::test_review_transitions_and_empty_columns PASSED [ 58%]
+tests/test_task_board.py::test_filters_apply_before_counting PASSED      [ 66%]
+tests/test_task_board.py::test_group_merge_states PASSED                 [ 75%]
+tests/test_task_board.py::test_http_counts_match_list_and_respect_archiving_and_runtime_projection PASSED [ 83%]
+tests/test_task_board.py::test_manual_session_phase_overrides_automatic_column PASSED [ 91%]
+tests/test_task_board.py::test_merge_blocked_is_separate_from_blocked_session_and_filters PASSED [100%]
 
-============================= 15 passed in 52.87s =============================
+============================= 12 passed in 30.55s =============================

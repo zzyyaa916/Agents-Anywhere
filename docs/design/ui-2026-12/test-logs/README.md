@@ -22,7 +22,7 @@
 Formula: `scale = clamp(viewportHeight / 900, 0.71, 1.0)`. Plus menu scales from
 `bottom left`; avatar menu from `top left`. The avatar keeps content-fit width with
 a 184px pre-scale floor; gaps stay `gap-0`. Raw output: `menu-scale-20261205.log`
-(source `4da90a56`, full hash below).
+(source `fdcc4afe`, full hash below).
 
 | Viewport | Scale | Plus + session ＋ (W×H, width%/height%) | Avatar (W×H) |
 |---|---:|---|---|
@@ -39,13 +39,20 @@ and the compact 234px height are unchanged. Screenshots: `menu-plus-<viewport>.p
 
 ## Session phase persistence
 
-- Raw log: `session-phase-pg-20261205.log` (source `b9ac6cb6`).
+- Raw log: `session-phase-pg-20261205.log` (source `451233c4`).
 - PostgreSQL 17.12 disposable cluster, port 55433, database `aa_session_phase_test`;
   cluster stopped and data dir deleted after the run; production PG untouched.
 - `PATCH /sessions/{id}/phase` → GET meta and board `boardColumn`; fresh engine
-  re-read; manual `todo` survives an automatic `running` status; group parity;
-  v2_72 upgrade/downgrade.
-- Result: 15 passed in 52.87s (Python 3.12.16, pytest 9.2.0, TZ Asia/Shanghai).
+  re-read; manual `todo` survives an automatic `running` status; task-group parity;
+  v2_72 upgrade/downgrade. Final run also covers all four phases.
+- Result: 12 passed in 30.55s (Python 3.12.16, pytest 9.2.0, TZ Asia/Shanghai).
+
+## Session board evidence
+
+- `board-session-phase-20261205.log`: Playwright session-card dropdown →
+  `PATCH /sessions/s-review/phase` → board re-read; no page errors.
+- `board-session-phase-1440.png`: session drawer after the real phase change.
+- Source: `b3826c43`.
 
 ## Provenance (all logs)
 
@@ -56,12 +63,14 @@ the same two fields to this table.
 | Log | Source commit | SHA-256 |
 |---|---|---|
 | `server-phase-pg-20261205.log` | `0614c7e4` | `c38afcbc8657d7ed0b9c2d1f08b0608de4d61cc85aff0f316792b18c303ec077` |
-| `session-phase-pg-20261205.log` | `b9ac6cb6` | `e2c9325b2cf2a676bc9abf9c349d5ddfc3c74d0fdb1f4bf13e414ebf5e97c418` |
+| `session-phase-pg-20261205.log` | `451233c4` | `2d5b5a83edaf9b70d9303b0413a65dfb1725449bb08c9eb2893ce4a8c6b1c31a` |
 | `server-committee-unit-20261205.log` | `b0079466` | `68f91d007f9e55d5f1848b1c8bc90de5788ef77fadebb3ff5b1638e361b7fe3b` |
 | `menu-measure-20261205.log` | `d787828e / ea5107b7` | `581b8489644a483235bc5d0fbdbda8b2f182e00e24079b3b887e033e09841080` |
 | `menu-plus-1440.png` | `d787828e` | `851384a9aa600cd6f4cb00ae6a521f5c9987d8110696eca75d28b7225b72b728` |
-| `web-test-20261205.log` | `551b257c` | `513d8a955fa4b84e5fbfba8136d9298cc169672df6f2b28e065da367ed6eed15` |
-| `menu-scale-20261205.log` | `4da90a56` | `6be86c6d6f40b2a3134b372cf9171dfc7256389eb3bc91973f03f0be8888d53f` |
+| `web-test-20261205.log` | `16efbc94` | `513d8a955fa4b84e5fbfba8136d9298cc169672df6f2b28e065da367ed6eed15` |
+| `board-session-phase-20261205.log` | `b3826c43` | `390e3046f4e13c099416b15eaadd9ce3f42715da81ac411e0d68515f087affca` |
+| `board-session-phase-1440.png` | `b3826c43` | `50b33a9a6820498610b6d04d6f1f904dd6a15bf72aaa8ff652acd5cb1f36eded` |
+| `menu-scale-20261205.log` | `fdcc4afe` | `6be86c6d6f40b2a3134b372cf9171dfc7256389eb3bc91973f03f0be8888d53f` |
 | `menu-avatar-1440.png` | `ea5107b7` | `4ceb830f0c206aab063d33d730f1aa9cd89bce3781b46d02624c5127a1f2f7f5` |
 | `menu-remeasure-d092ac7f-20261205.log` | `d092ac7f` (Claude independent remeasure) | `759cf58e81b6b02845e48f20cb83cf33a85cc50e5034f8a8051f2d6c0017a040` |
 | `menu-plus-1440-d092ac7f.png` | `d092ac7f` | `c107546c4e7441e6371fb5313cb4623217e9e9ab84aa915ce561391fa70ce863` |
