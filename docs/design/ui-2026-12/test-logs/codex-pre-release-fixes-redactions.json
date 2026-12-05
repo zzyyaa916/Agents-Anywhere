@@ -1,0 +1,26 @@
+{
+  "codex-pre-release-fixes-precision-original-repro-20261205.log": {
+    "originalSHA256": "ae21b703ec363d53eb814c95490003d2a45bec6915ff782ae49dc169762358e9",
+    "committedSHA256": "94f37c664d23b68e39bbbe13535e2fd45cc7d4f6266e54eeb33afd15526e06c9",
+    "privateRawPath": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-release-defects-tools/private-raw/codex-pre-release-fixes-precision-original-repro-20261205.log.raw",
+    "redactedField": "one-time setup-token only",
+    "count": 1,
+    "reason": "Task forbids committing temporary credentials; complete original bytes retained privately; test output and exit unchanged"
+  },
+  "codex-pre-release-fixes-recovered-seed-before.log": {
+    "originalSHA256": "63ce2c927485637007cf2158a221d6fd3603e003a17e2bddb724ca08b5d7640e",
+    "committedSHA256": "1c75ca4a6253d67f8036aa79ad4324efb8810369bd549e9df339d2310a5dbd54",
+    "privateRawPath": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-release-defects-tools/private-raw/codex-pre-release-fixes-recovered-seed-before.log.raw",
+    "redactedField": "one-time setup-token only",
+    "count": 1,
+    "reason": "Task forbids committing temporary credentials; complete original bytes retained privately; test output and exit unchanged"
+  },
+  "codex-pre-release-fixes-browser-bootstrap-20261205.log": {
+    "originalSHA256": "a7238d6bed69157b2012a077a73e39520cc46629fc6bfa5ee1ad8dbaa1b99ba8",
+    "committedSHA256": "8855cb20dd0882e3f3d179a1d59e0c954d76459d3d36c0e756127beb0af26a22",
+    "privateRawPath": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-release-defects-tools/private-raw/codex-pre-release-fixes-browser-bootstrap-20261205.log.raw",
+    "redactedField": "one-time setup-token only",
+    "count": 1,
+    "reason": "Task forbids committing temporary credentials; complete original bytes retained privately; test output and exit unchanged"
+  }
+}

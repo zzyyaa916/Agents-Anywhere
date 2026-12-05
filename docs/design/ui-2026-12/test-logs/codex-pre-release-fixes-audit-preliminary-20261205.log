@@ -1,0 +1,12 @@
+SHA256SUMS 34 raw-byte hashes matched
+codex-block34-SHA256SUMS 84 raw-byte hashes matched
+claude-8e614762-SHA256SUMS 18 raw-byte hashes matched
+claude-cad67768-SHA256SUMS 37 raw-byte hashes matched
+Protected historical files identical: 278
+Frozen design SHA-256: 01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7
+web-next matches accepted Web/browser build product source 32e70409
+server/agent_server matches accepted Web/browser build product source 32e70409
+No v2_73: True
+Old component references at takeover: ["f4ef9b67:web-next/src/components/account-usage.tsx", "f4ef9b67:web-next/test/account-usage.test.mjs"]
+Tracked product and tests clean at audit time
+Product source HEAD: d041dc14f0f3ee31f959f826df99b39438a79b5c

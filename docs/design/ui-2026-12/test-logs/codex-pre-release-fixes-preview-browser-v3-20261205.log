@@ -1,0 +1,119 @@
+BUTTONS [{'text': '', 'label': '在 发版前真实 PG 验证 中新建会话', 'title': '在 发版前真实 PG 验证 中新建会话', 'disabled': False}, {'text': '', 'label': '项目操作', 'title': '项目操作', 'disabled': False}, {'text': '', 'label': '置顶', 'title': '置顶', 'disabled': False}, {'text': '', 'label': '归档', 'title': '归档', 'disabled': False}, {'text': '', 'label': '置顶', 'title': '置顶', 'disabled': False}, {'text': '', 'label': '归档', 'title': '归档', 'disabled': False}, {'text': '', 'label': '返回会话列表', 'title': '返回会话列表', 'disabled': False}, {'text': '✓\n审核', 'label': None, 'title': '自动审核 · 未开启', 'disabled': False}, {'text': '↪︎ 转发', 'label': '转发给其他 AI', 'title': '转发到其他 AI，保留原项目', 'disabled': False}, {'text': '', 'label': '检查点', 'title': '检查点 · 0', 'disabled': False}, {'text': '', 'label': '关闭', 'title': '关闭', 'disabled': False}, {'text': '', 'label': '文件', 'title': '文件', 'disabled': False}, {'text': '', 'label': '复制回复', 'title': '复制回复', 'disabled': False}, {'text': '', 'label': '分享', 'title': '分享', 'disabled': False}, {'text': '', 'label': '添加附件', 'title': '', 'disabled': False}, {'text': '', 'label': '发送', 'title': '', 'disabled': True}, {'text': '', 'label': '打开新标签页', 'title': '打开新标签页', 'disabled': False}, {'text': '', 'label': '全屏显示工具侧栏', 'title': '全屏显示工具侧栏', 'disabled': False}, {'text': '', 'label': '收起工具侧栏', 'title': '收起工具侧栏', 'disabled': False}]
+TEXT 新建
+发版前真实 PG 验证
+2
+R2 真实恢复状态验证
+空闲 · 现在
+文件预览真实浏览器验证
+空闲 · 8分钟前
+文件预览真实浏览器验证
+Codex · 发版前真实 PG 验证 · 本地文件预览测试设备
+停止中
+自动续跑
+会话尚不可续跑：需接管且保留原生会话标识
+✓
+审核
+↪︎ 转发
+Codex
+
+本地文件预览与宽度验证
+
+Codex
+
+example.ts
+
+队列未同步，自动投递暂停；等待同步恢复。
+LINKS A
+Agents Anywhere
+fork
+会话
+2
+看板
+定时任务
+联立/讨论
+用量统计
+设备
+设置
+会话
+待拍板
+新建
+发版前真实 PG 验证
+2
+R2 真实恢复状态验证
+空闲 · 现在
+文件预览真实浏览器验证
+空闲 · 8分钟前
+文件预览真实浏览器验证
+Codex · 发版前真实 PG 验证 · 本地文件预览测试设备
+停止中
+自动续跑
+会话尚不可续跑：需接管且保留原生会话标识
+✓
+审核
+↪︎ 转发
+Codex
+
+本地文件预览与宽度验证
+
+Codex
+
+example.ts
+
+队列未同步，自动投递暂停；等待同步恢复。
+AFTER_OPEN A
+Agents Anywhere
+fork
+会话
+2
+看板
+定时任务
+联立/讨论
+用量统计
+设备
+设置
+会话
+待拍板
+新建
+发版前真实 PG 验证
+2
+R2 真实恢复状态验证
+空闲 · 现在
+文件预览真实浏览器验证
+空闲 · 8分钟前
+文件预览真实浏览器验证
+Codex · 发版前真实 PG 验证 · 本地文件预览测试设备
+停止中
+自动续跑
+会话尚不可续跑：需接管且保留原生会话标识
+✓
+审核
+↪︎ 转发
+Codex
+
+本地文件预览与宽度验证
+
+Codex
+
+example.ts
+
+队列未同步，自动投递暂停；等待同步恢复。
+
+example.ts
+var
+tmp
+aa-release-browser-project
+example.ts
+编辑
+保存
+1
+2
+export const message = "preview-width-check-preview-width-check-preview-width-check-preview-width-check-preview-width-check-preview-width-check-preview-width-check-preview-width-check-preview-width-check-preview-width-check-preview-width-check-preview-width-check-preview-width-check-preview-width-check-preview-width-check-preview-width-check-preview-width-check-preview-width-check-preview-width-check-preview-width-check-"
+example.ts
+HANDLES 1
+PANELS [{'id': 'files-preview', 'width': 1020.390625, 'style': 'min-height: 0px; max-height: 100%; height: auto; min-width: 0px; max-width: 100%; width: auto; border: 0px; padding: 0px; margin: 0px; display: flex; flex: 0.83313 1 0px; overflow: visible;'}, {'id': 'files-tree', 'width': 205.609375, 'style': 'min-height: 0px; max-height: 100%; height: auto; min-width: 0px; max-width: 100%; width: auto; border: 0px; padding: 0px; margin: 0px; display: flex; flex: 0.16787 1 0px; overflow: visible;'}]
+KEYBOARD 83.23 78.23
+MOUSE 71.705
+RESTORED_WIDTH 159.875 159.875
+FINAL_BUTTONS ['在 发版前真实 PG 验证 中新建会话', '项目操作', '置顶', '归档', '置顶', '归档', '返回会话列表', '转发给其他 AI', '检查点', '关闭', '文件', '复制回复', '分享', '添加附件', '发送', '关闭“example.ts”', '打开新标签页', '退出全屏', '收起工具侧栏', '隐藏文件树', '刷新', '搜索', '在独立窗口打开', '编辑', '保存']
+BOUNDS {'minimum': 0, 'maximum': 796.90625, 'groupWidth': 1227, 'focus': True, 'collapseReopen': True, 'narrowNoPageOverflow': True}
+ERRORS []

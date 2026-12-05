@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-board-browser.py", line 48, in <module>
+    asyncio.run(advance(sid,state))
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 191, in run
+    raise RuntimeError(
+RuntimeError: asyncio.run() cannot be called from a running event loop
+sys:1: RuntimeWarning: coroutine 'advance' was never awaited

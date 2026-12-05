@@ -1,0 +1,28 @@
+✔ opening only reads cache, windows show individual sources and server ages (137.510656ms)
+✔ only refresh posts; successful data starts at server age zero (33.293358ms)
+✔ Codex errors, parse warnings and inactive window reset are explicit (18.65223ms)
+✔ a disabled Claude probe does not disable the Codex refresh (25.912114ms)
+✔ transport failure keeps the exact prior values, source and age (25.670113ms)
+✔ retry disables refresh until server retry time without discarding data (15.249811ms)
+✔ offline disables refresh until server retry time without discarding data (14.720568ms)
+✔ circuit disables refresh until server retry time without discarding data (13.889123ms)
+✔ device wall-clock skew does not bypass server retry time or change data age (14.224885ms)
+✔ usage stays compact and shows each Claude window update (15.779854ms)
+✔ each Claude window preserves its own update source (20.704363ms)
+✔ inactive window and auth_expired preserve cached data (13.109798ms)
+✔ inactive window and parse_error preserve cached data (18.240108ms)
+✔ an in-flight manual refresh polls cache, survives a transient failure, then stops (25.840633ms)
+✔ the usage page refresh posts once and preserves each Claude source on failure (22.794975ms)
+✔ current usage page handles one-window without borrowing another sample (11.335387ms)
+✔ current usage page handles empty without borrowing another sample (9.349895ms)
+✔ current usage page handles missing-metadata without borrowing another sample (14.413045ms)
+✔ current usage page handles cross-date without borrowing another sample (13.900402ms)
+✔ current usage page handles codex without borrowing another sample (14.038923ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1902.730373

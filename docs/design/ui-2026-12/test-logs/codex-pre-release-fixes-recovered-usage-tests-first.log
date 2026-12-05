@@ -1,0 +1,28 @@
+✔ opening only reads cache, windows show individual sources and server ages (133.388234ms)
+✔ only refresh posts; successful data starts at server age zero (33.167997ms)
+✔ Codex errors, parse warnings and inactive window reset are explicit (17.979387ms)
+✔ a disabled Claude probe does not disable the Codex refresh (25.844314ms)
+✔ transport failure keeps the exact prior values, source and age (25.402911ms)
+✔ retry disables refresh until server retry time without discarding data (15.347331ms)
+✔ offline disables refresh until server retry time without discarding data (14.578806ms)
+✔ circuit disables refresh until server retry time without discarding data (13.630321ms)
+✔ device wall-clock skew does not bypass server retry time or change data age (14.277045ms)
+✔ usage stays compact and shows each Claude window update (15.379291ms)
+✔ each Claude window preserves its own update source (19.784838ms)
+✔ inactive window and auth_expired preserve cached data (11.69103ms)
+✔ inactive window and parse_error preserve cached data (16.76062ms)
+✔ an in-flight manual refresh polls cache, survives a transient failure, then stops (24.047504ms)
+✔ the usage page refresh posts once and preserves each Claude source on failure (21.661889ms)
+✔ DSH balance only sums CNY and never applies the ¥10 rule to other currencies (1.909612ms)
+✔ quota gradients follow the design thresholds (0.305322ms)
+✔ cost formatting uses the response currency and never labels USD as ¥ (19.139474ms)
+✔ update source keeps the real probe/cache marker (0.265361ms)
+✔ AI display names and token formatting are stable (0.313442ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1809.645975

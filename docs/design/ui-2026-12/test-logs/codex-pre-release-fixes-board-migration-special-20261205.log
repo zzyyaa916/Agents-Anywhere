@@ -1,0 +1,15 @@
+........................................................................ [ 30%]
+........................................................................ [ 60%]
+........................................................................ [ 90%]
+.......F..............                                                   [100%]
+=================================== FAILURES ===================================
+____ test_automatic_state_maps_without_a_manual_phase_payload[error-doing] _____
+server/tests/test_task_group_phase.py:16: in test_automatic_state_maps_without_a_manual_phase_payload
+    assert automatic_column(state) == expected
+E   AssertionError: assert 'review' == 'doing'
+E     
+E     - doing
+E     + review
+=========================== short test summary info ============================
+FAILED server/tests/test_task_group_phase.py::test_automatic_state_maps_without_a_manual_phase_payload[error-doing]
+1 failed, 237 passed in 193.90s (0:03:13)

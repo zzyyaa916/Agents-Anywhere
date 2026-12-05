@@ -1,0 +1,10 @@
+.sF...                                                                   [100%]
+=================================== FAILURES ===================================
+____________ test_normal_workspace_share_cannot_escalate_review_acl ____________
+connector/tests/test_review_loop.py:189: in test_normal_workspace_share_cannot_escalate_review_acl
+    with pytest.raises(ValueError, match="not_ready"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+=========================== short test summary info ============================
+FAILED connector/tests/test_review_loop.py::test_normal_workspace_share_cannot_escalate_review_acl
+1 failed, 4 passed, 1 skipped in 0.97s

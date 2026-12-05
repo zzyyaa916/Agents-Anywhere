@@ -1,0 +1,115 @@
+BASELINE connector/connector/runtimes/codex/usage.py exit 1
+I001 [*] Import block is un-sorted or un-formatted
+  --> connector/connector/runtimes/codex/usage.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / from __future__ import annotations
+10 | |
+11 | | import asyncio
+12 | | import hashlib
+13 | | import json
+14 | | import os
+15 | | import time
+16 | | from pathlib import Path
+17 | |
+18 | | import httpx
+19 | |
+20 | | from connector.core.fork_profile import fork_enabled, validate_fork_environment
+21 | | from connector.native_cli import codex_command
+22 | | from connector.runtimes.codex.usage_protocol import (
+23 | |     CREDITS_URL, USAGE_URL, CodexUsageUnavailable, consume_request,
+24 | |     parse_codex_usage, parse_consume_outcome, parse_reset_credits, read_auth,
+25 | | )
+   | |_^
+26 |
+27 |   async def broker_request(method, params):
+   |
+help: Organize imports
+   |
+22 | from connector.runtimes.codex.usage_protocol import (
+   -     CREDITS_URL, USAGE_URL, CodexUsageUnavailable, consume_request,
+   -     parse_codex_usage, parse_consume_outcome, parse_reset_credits, read_auth,
+23 +     CREDITS_URL,
+24 +     USAGE_URL,
+25 +     CodexUsageUnavailable,
+26 +     consume_request,
+27 +     parse_codex_usage,
+28 +     parse_consume_outcome,
+29 +     parse_reset_credits,
+30 +     read_auth,
+31 | )
+32 |
+33 +
+34 | async def broker_request(method, params):
+   |
+
+Found 1 error.
+[*] 1 fixable with `--fix`.
+
+BASELINE connector/connector/runtimes/codex/usage_protocol.py exit 1
+I001 [*] Import block is un-sorted or un-formatted
+  --> connector/connector/runtimes/codex/usage_protocol.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / from __future__ import annotations
+10 | |
+11 | | import json
+12 | | import math
+13 | | import os
+14 | | import re
+15 | | import tomllib
+16 | | from datetime import datetime
+17 | | from pathlib import Path
+18 | | import sqlite3
+19 | | import sys
+20 | | import time
+21 | | import urllib.request
+   | |_____________________^
+22 |
+23 |   USAGE_URL = "https://chatgpt.com/backend-api/wham/usage"
+   |
+help: Organize imports
+   |
+14 | import re
+   - import tomllib
+   - from datetime import datetime
+   - from pathlib import Path
+15 | import sqlite3
+16 | import sys
+17 | import time
+18 + import tomllib
+19 | import urllib.request
+20 + from datetime import datetime
+21 + from pathlib import Path
+22 |
+   |
+
+S110 `try`-`except`-`pass` detected, consider logging the exception
+   --> connector/connector/runtimes/codex/usage_protocol.py:282:13
+    |
+280 |               try:
+281 |                   credits = parse_reset_credits(fetch(CREDITS_URL, tokens)) or credits
+282 | /             except Exception:  # noqa: BLE001 -- optional credits never hide a valid usage reading.
+283 | |                 pass
+    | |____________________^
+284 |           return {**usage, "resetCredits": credits, "status": "available" if credits is not None else "unavailable",
+285 |               "fetchedAt": int(time.time() * 1000)}
+    |
+
+S110 `try`-`except`-`pass` detected, consider logging the exception
+   --> connector/connector/runtimes/codex/usage_protocol.py:305:9
+    |
+303 |           try:
+304 |               outcome = parse_consume_outcome(fetch(CREDITS_URL + "/consume", tokens, request))
+305 | /         except Exception:  # noqa: BLE001 -- keep the durable unknown receipt, never repeat a debit.
+306 | |             pass
+    | |________________^
+307 |           database.execute("UPDATE receipts SET outcome = ? WHERE request_id = ?", (outcome, payload["idempotencyKey"]))
+308 |       return {"outcome": outcome}
+    |
+
+Found 3 errors.
+[*] 1 fixable with `--fix`.
+

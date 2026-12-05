@@ -1,0 +1,144 @@
+[
+  {
+    "original": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-release-defects-tools/usage-tests-first.log",
+    "copy": "codex-pre-release-fixes-recovered-usage-tests-first.log",
+    "sha256": "87fea9f004c27a910058b57827ff8ca3079ce86368617095efb286e2cd40ed2b",
+    "acceptance": false,
+    "reason": "recovered exploration/preflight; source snapshot or exit not independently captured unless separate run metadata exists"
+  },
+  {
+    "original": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-release-defects-tools/typecheck-preflight.log",
+    "copy": "codex-pre-release-fixes-recovered-typecheck-preflight.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "acceptance": false,
+    "reason": "recovered exploration/preflight; source snapshot or exit not independently captured unless separate run metadata exists"
+  },
+  {
+    "original": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-release-defects-tools/d4-probe.log",
+    "copy": "codex-pre-release-fixes-recovered-d4-probe.log",
+    "sha256": "c408b7120f778a5154037c0e51991728217f71a9e3ae850f94749ef08243add4",
+    "acceptance": false,
+    "reason": "recovered exploration/preflight; source snapshot or exit not independently captured unless separate run metadata exists"
+  },
+  {
+    "original": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-release-defects-tools/d4-probe-v2.log",
+    "copy": "codex-pre-release-fixes-recovered-d4-probe-v2.log",
+    "sha256": "fb3c829e3bf3704936321dd1e7fadf65e9cd2997a31b4935cb82c781a4fc26b3",
+    "acceptance": false,
+    "reason": "recovered exploration/preflight; source snapshot or exit not independently captured unless separate run metadata exists"
+  },
+  {
+    "original": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-release-defects-tools/d4-probe-v3.log",
+    "copy": "codex-pre-release-fixes-recovered-d4-probe-v3.log",
+    "sha256": "921a4e4cb89c2d4f16bd2a47163912af6e0f372d4b7cbbe390164596229eb1ed",
+    "acceptance": false,
+    "reason": "recovered exploration/preflight; source snapshot or exit not independently captured unless separate run metadata exists"
+  },
+  {
+    "original": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-release-defects-tools/d4-probe-v4.log",
+    "copy": "codex-pre-release-fixes-recovered-d4-probe-v4.log",
+    "sha256": "5a211b40b24281d183a44abd75ca560b3e773e84d434c047868113f8fb2fd006",
+    "acceptance": false,
+    "reason": "recovered exploration/preflight; source snapshot or exit not independently captured unless separate run metadata exists"
+  },
+  {
+    "original": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-release-defects-tools/d4-probe-v5.log",
+    "copy": "codex-pre-release-fixes-recovered-d4-probe-v5.log",
+    "sha256": "580e84281cb0cf8fabf97e3670d02ba57d7ff9e2d577821e1de74dd3c639c1ab",
+    "acceptance": false,
+    "reason": "recovered exploration/preflight; source snapshot or exit not independently captured unless separate run metadata exists"
+  },
+  {
+    "original": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-release-defects-tools/d4-probe-v6.log",
+    "copy": "codex-pre-release-fixes-recovered-d4-probe-v6.log",
+    "sha256": "580e84281cb0cf8fabf97e3670d02ba57d7ff9e2d577821e1de74dd3c639c1ab",
+    "acceptance": false,
+    "reason": "recovered exploration/preflight; source snapshot or exit not independently captured unless separate run metadata exists"
+  },
+  {
+    "original": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-release-defects-tools/d4-probe-v7.log",
+    "copy": "codex-pre-release-fixes-recovered-d4-probe-v7.log",
+    "sha256": "88ee1f607f75e2399b4ec311f790533893f47a048dd5a75677b0258ce951dbfa",
+    "acceptance": false,
+    "reason": "recovered exploration/preflight; source snapshot or exit not independently captured unless separate run metadata exists"
+  },
+  {
+    "original": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-release-defects-tools/d4-probe-v8.log",
+    "copy": "codex-pre-release-fixes-recovered-d4-probe-v8.log",
+    "sha256": "50ddef3e1170694b733c37b3661c83b0a28e7a745192fb0d5df919d5e3a2cca1",
+    "acceptance": false,
+    "reason": "recovered exploration/preflight; source snapshot or exit not independently captured unless separate run metadata exists"
+  },
+  {
+    "original": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-release-defects-tools/web-focused-recovery.log",
+    "copy": "codex-pre-release-fixes-recovered-web-focused-recovery.log",
+    "sha256": "67a12407d8c2e23f4a276f14dadbfcb7467f05bdc56a69ec36385ed72572f536",
+    "acceptance": false,
+    "reason": "recovered exploration/preflight; source snapshot or exit not independently captured unless separate run metadata exists"
+  },
+  {
+    "original": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-release-defects-tools/d4-jsdom-geometry-v2.log",
+    "copy": "codex-pre-release-fixes-recovered-d4-jsdom-geometry-v2.log",
+    "sha256": "9ab22025ab5d9e11b9a90daebea945af4129340a044987bef964f832cb1c9728",
+    "acceptance": false,
+    "reason": "recovered exploration/preflight; source snapshot or exit not independently captured unless separate run metadata exists"
+  },
+  {
+    "original": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-release-defects-tools/d4-jsdom-debug.log",
+    "copy": "codex-pre-release-fixes-recovered-d4-jsdom-debug.log",
+    "sha256": "b904e15375813025559b02837fc6c387ad821d71f42181fcd2c9ca4d73cd13f2",
+    "acceptance": false,
+    "reason": "recovered exploration/preflight; source snapshot or exit not independently captured unless separate run metadata exists"
+  },
+  {
+    "original": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-release-defects-tools/d4-jsdom-geometry-v3.log",
+    "copy": "codex-pre-release-fixes-recovered-d4-jsdom-geometry-v3.log",
+    "sha256": "4f70cb7cff9bb119c9979cdd0fb91fee00825025f0b3d5c089f547c405d8e486",
+    "acceptance": false,
+    "reason": "recovered exploration/preflight; source snapshot or exit not independently captured unless separate run metadata exists"
+  },
+  {
+    "original": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-release-defects-tools/web-focused-v3.log",
+    "copy": "codex-pre-release-fixes-recovered-web-focused-v3.log",
+    "sha256": "136e9c1ea64441446a352260e136018d22baf53d59f13ce1ed45bb2134f57da6",
+    "acceptance": false,
+    "reason": "recovered exploration/preflight; source snapshot or exit not independently captured unless separate run metadata exists"
+  },
+  {
+    "original": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-release-defects-tools/typecheck-recovery-v2.log",
+    "copy": "codex-pre-release-fixes-recovered-typecheck-recovery-v2.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "acceptance": false,
+    "reason": "recovered exploration/preflight; source snapshot or exit not independently captured unless separate run metadata exists"
+  },
+  {
+    "original": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-release-defects-tools/pg-init.log",
+    "copy": "codex-pre-release-fixes-recovered-pg-init.log",
+    "sha256": "44ace9c49c59d0c6e46de25eaecce552e1480fba005b79fb6ea9a487ab519733",
+    "acceptance": false,
+    "reason": "recovered exploration/preflight; source snapshot or exit not independently captured unless separate run metadata exists"
+  },
+  {
+    "original": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-release-defects-tools/seed-before.log",
+    "copy": "codex-pre-release-fixes-recovered-seed-before.log",
+    "sha256": "1c75ca4a6253d67f8036aa79ad4324efb8810369bd549e9df339d2310a5dbd54",
+    "acceptance": false,
+    "reason": "recovered exploration/preflight; source snapshot or exit not independently captured unless separate run metadata exists",
+    "originalSHA256": "63ce2c927485637007cf2158a221d6fd3603e003a17e2bddb724ca08b5d7640e",
+    "redaction": {
+      "originalSHA256": "63ce2c927485637007cf2158a221d6fd3603e003a17e2bddb724ca08b5d7640e",
+      "committedSHA256": "1c75ca4a6253d67f8036aa79ad4324efb8810369bd549e9df339d2310a5dbd54",
+      "privateRawPath": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-release-defects-tools/private-raw/codex-pre-release-fixes-recovered-seed-before.log.raw",
+      "redactedField": "one-time setup-token only",
+      "count": 1,
+      "reason": "Task forbids committing temporary credentials; complete original bytes retained privately; test output and exit unchanged"
+    }
+  },
+  {
+    "original": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-release-defects-tools/seed-file-link.log",
+    "copy": "codex-pre-release-fixes-recovered-seed-file-link.log",
+    "sha256": "3914cf5b7e7de9b517bffb86da68169de22c60f9ef3524bc40b6c7c25eb9a785",
+    "acceptance": false,
+    "reason": "recovered exploration/preflight; source snapshot or exit not independently captured unless separate run metadata exists"
+  }
+]

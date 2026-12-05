@@ -1,0 +1,109 @@
+{
+  "startedAtUTC": "2026-12-05T13:29:54.550103+00:00",
+  "processes": [
+    {
+      "pid": 3394552,
+      "command": "../.ui-pr0-tools/venv/bin/python -m uvicorn agent_server.app:create_app --factory --host 127.0.0.1 --port 18770 ",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "signal": "SIGTERM"
+    },
+    {
+      "pid": 3378532,
+      "command": "next-server (v16.5.0)                                                                                                                                                                                           ",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next",
+      "signal": "SIGTERM"
+    }
+  ],
+  "removed": [
+    "/dev/shm/aa-release-defects-pg",
+    "/var/tmp/aa-release-browser-files",
+    "/var/tmp/aa-release-bootstrap-files",
+    "/var/tmp/aa-release-bootstrap-v2-files",
+    "/var/tmp/aa-release-defects-tests",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/agent-server-aa_release_defects_test.files",
+    "/var/tmp/aa-release-browser-project",
+    "/var/tmp/aa-release-browser-credentials.json",
+    "/var/tmp/aa-release-review-bootstrap-credentials.json",
+    "/var/tmp/aa-release-review-bootstrap-v2-credentials.json"
+  ],
+  "preservedPreexistingReviewDirectory": "/var/tmp/aa-review-997",
+  "rawCredentialLogs": "preserved privately, mode 0600, outside Git",
+  "identifiedInterruptedMigrationDatabase": {
+    "database": "aa_test_a7b6e07e7224",
+    "owner": "defects_test",
+    "oid": 774957,
+    "directoryModifiedUTC": "2026-12-05T13:03:39.944865+00:00",
+    "activeConnectionsBeforeInspection": [],
+    "tableRowCounts": {
+      "_deprecated_app_releases": 1,
+      "alembic_version": 1,
+      "connector_protocol_capabilities": 0,
+      "connector_runtime_catalogs": 0,
+      "connector_runtime_types": 0,
+      "connector_terminal_roots": 0,
+      "connectors": 0,
+      "dashboard_daily_metrics": 0,
+      "dashboard_settings": 0,
+      "dashboard_user_daily_facts": 0,
+      "device_runtimes": 0,
+      "email_verification_codes": 0,
+      "email_verification_limits": 0,
+      "fs_preview_tokens": 0,
+      "instance_settings": 0,
+      "legacy_import_archive": 0,
+      "mobile_login_tokens": 0,
+      "oauth_accounts": 0,
+      "oauth_authorization_codes": 0,
+      "oauth_clients": 0,
+      "pairing_codes": 0,
+      "platform_user_activity": 0,
+      "projects": 0,
+      "retired_device_runtimes": 0,
+      "session_active_runs": 0,
+      "session_shares": 0,
+      "sessions": 0,
+      "timeline_items": 0,
+      "user_sidebar_orders": 0,
+      "users": 0
+    },
+    "alembicVersion": [
+      {
+        "version_num": "v2_40"
+      }
+    ],
+    "fixtureSource": "server/tests/conftest.py::fresh_database_url (aa_test_ + token_hex(6))",
+    "directoryCreatedUTC": "2026-12-05T12:57:43+00:00",
+    "evidence": "Created during recorded first interrupted full run; row exactly matches v2_15 migration seed (Android 6, 0.1.7.2, no download URL); no users/sessions/connectors or other business rows."
+  },
+  "databasesBeforeStop": [
+    "aa_release_bootstrap_test",
+    "aa_release_bootstrap_v2_test",
+    "aa_release_browser_test",
+    "aa_release_defects_test",
+    "aa_release_reset_test",
+    "aa_release_special_test",
+    "aa_test_a7b6e07e7224",
+    "postgres",
+    "template0",
+    "template1"
+  ],
+  "privatePGLogs": [],
+  "postgresStop": {
+    "command": [
+      "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_ctl",
+      "-D",
+      "/dev/shm/aa-release-defects-pg",
+      "stop",
+      "-m",
+      "fast"
+    ],
+    "exitCode": 0
+  },
+  "portsClosed": {
+    "56444": true,
+    "18770": true,
+    "18771": true
+  },
+  "finishedAtUTC": "2026-12-05T13:29:55.421029+00:00",
+  "success": true
+}

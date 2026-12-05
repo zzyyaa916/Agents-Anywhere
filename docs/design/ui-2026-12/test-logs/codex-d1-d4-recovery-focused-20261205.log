@@ -1,0 +1,56 @@
+...................................EEEE..........................        [100%]
+==================================== ERRORS ====================================
+__ ERROR at setup of test_real_pg_skew_cache_and_concurrent_auto_consume[0-1] __
+file /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_reset_freshness.py, line 27
+  @pytest.mark.parametrize('age,expected', [(0, 1), (121, 0), (None, 0), (-1, 0)])
+  def test_real_pg_skew_cache_and_concurrent_auto_consume(device, age, expected):
+file /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_ui_backend.py, line 20
+  @pytest.fixture
+  def device(api):
+E       fixture 'api' not found
+>       available fixtures: _isolate_shared_database, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, device, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, fresh_database_url, monkeypatch, platformdirs_isolated, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, server_secret, subtests, testrun_uid, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, worker_id
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_ui_backend.py:20
+_ ERROR at setup of test_real_pg_skew_cache_and_concurrent_auto_consume[121-0] _
+file /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_reset_freshness.py, line 27
+  @pytest.mark.parametrize('age,expected', [(0, 1), (121, 0), (None, 0), (-1, 0)])
+  def test_real_pg_skew_cache_and_concurrent_auto_consume(device, age, expected):
+file /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_ui_backend.py, line 20
+  @pytest.fixture
+  def device(api):
+E       fixture 'api' not found
+>       available fixtures: _isolate_shared_database, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, device, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, fresh_database_url, monkeypatch, platformdirs_isolated, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, server_secret, subtests, testrun_uid, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, worker_id
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_ui_backend.py:20
+_ ERROR at setup of test_real_pg_skew_cache_and_concurrent_auto_consume[None-0] _
+file /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_reset_freshness.py, line 27
+  @pytest.mark.parametrize('age,expected', [(0, 1), (121, 0), (None, 0), (-1, 0)])
+  def test_real_pg_skew_cache_and_concurrent_auto_consume(device, age, expected):
+file /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_ui_backend.py, line 20
+  @pytest.fixture
+  def device(api):
+E       fixture 'api' not found
+>       available fixtures: _isolate_shared_database, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, device, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, fresh_database_url, monkeypatch, platformdirs_isolated, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, server_secret, subtests, testrun_uid, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, worker_id
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_ui_backend.py:20
+_ ERROR at setup of test_real_pg_skew_cache_and_concurrent_auto_consume[-1-0] __
+file /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_reset_freshness.py, line 27
+  @pytest.mark.parametrize('age,expected', [(0, 1), (121, 0), (None, 0), (-1, 0)])
+  def test_real_pg_skew_cache_and_concurrent_auto_consume(device, age, expected):
+file /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_ui_backend.py, line 20
+  @pytest.fixture
+  def device(api):
+E       fixture 'api' not found
+>       available fixtures: _isolate_shared_database, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, device, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, fresh_database_url, monkeypatch, platformdirs_isolated, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, server_secret, subtests, testrun_uid, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, worker_id
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_ui_backend.py:20
+=========================== short test summary info ============================
+ERROR server/tests/test_reset_freshness.py::test_real_pg_skew_cache_and_concurrent_auto_consume[0-1]
+ERROR server/tests/test_reset_freshness.py::test_real_pg_skew_cache_and_concurrent_auto_consume[121-0]
+ERROR server/tests/test_reset_freshness.py::test_real_pg_skew_cache_and_concurrent_auto_consume[None-0]
+ERROR server/tests/test_reset_freshness.py::test_real_pg_skew_cache_and_concurrent_auto_consume[-1-0]
+61 passed, 4 errors in 30.43s

@@ -1,0 +1,38 @@
+✔ opening only reads cache, windows show individual sources and server ages (159.313265ms)
+✔ only refresh posts; successful data starts at server age zero (34.875807ms)
+✔ Codex errors, parse warnings and inactive window reset are explicit (19.118674ms)
+✔ a disabled Claude probe does not disable the Codex refresh (29.483535ms)
+✔ transport failure keeps the exact prior values, source and age (26.124115ms)
+✔ retry disables refresh until server retry time without discarding data (15.406691ms)
+✔ offline disables refresh until server retry time without discarding data (14.645847ms)
+✔ circuit disables refresh until server retry time without discarding data (14.030123ms)
+✔ device wall-clock skew does not bypass server retry time or change data age (14.218564ms)
+✔ usage stays compact and shows each Claude window update (15.351251ms)
+✔ each Claude window preserves its own update source (20.092959ms)
+✔ inactive window and auth_expired preserve cached data (12.469314ms)
+✔ inactive window and parse_error preserve cached data (19.474395ms)
+✔ an in-flight manual refresh polls cache, survives a transient failure, then stops (25.33247ms)
+✔ the usage page refresh posts once and preserves each Claude source on failure (27.690964ms)
+✔ current usage page handles one-window without borrowing another sample (11.367107ms)
+✔ current usage page handles empty without borrowing another sample (7.628365ms)
+✔ current usage page handles missing-metadata without borrowing another sample (11.465148ms)
+✔ current usage page handles cross-date without borrowing another sample (11.155946ms)
+✔ current usage page handles codex without borrowing another sample (11.117026ms)
+✔ rapid file switches reuse the editor, keep old content read-only, and ignore stale reads (118.233501ms)
+✔ resolved file switches preserve the tree and split panels without listing directories again (232.710902ms)
+✔ a newly mounted preview inherits nested expansion from the fixed file tab (244.31961ms)
+✔ breadcrumb file navigation reveals the new branch while preserving old expansion (224.328252ms)
+✔ reused previews switch browsing roots and reject a stale directory response (121.831723ms)
+✔ twenty preview switches keep one editor and do not reload the directory (540.481927ms)
+ℹ Initial open + 20 switches: 1 directory list, 21 text reads, 1 editor, 1 live model
+✔ Windows file browser starts at the project instead of the drive list (26.699878ms)
+✔ a new preview collapses on the first click and preserves its tree and resized width (84.842624ms)
+✔ new file tabs share the tree and split while preserving drafts in existing editors (151.939062ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3541.820102

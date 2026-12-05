@@ -1,0 +1,91 @@
+D4_GEOMETRY [
+  {
+    id: '_r_c_',
+    testid: undefined,
+    style: 'height: 100%; width: 100%; overflow: hidden; display: flex; flex-direction: row; flex-wrap: nowrap;',
+    rect: {
+      x: 0,
+      y: 0,
+      width: 1000,
+      height: 700,
+      top: 0,
+      right: 1000,
+      bottom: 700,
+      left: 0
+    },
+    aria: null
+  },
+  {
+    id: 'files-preview',
+    testid: 'files-preview',
+    style: 'min-height: 0; max-height: 100%; height: auto; min-width: 0; max-width: 100%; width: auto; border-width: 0px; padding: 0px; margin: 0px; display: flex; flex-basis: 0px; overflow: visible; flex-shrink: 1; flex-grow: 1.001;',
+    rect: {
+      x: 0,
+      y: 0,
+      width: 10.009999999999998,
+      height: 700,
+      top: 0,
+      right: 10.009999999999998,
+      bottom: 700,
+      left: 0
+    },
+    aria: null
+  },
+  {
+    id: '_r_f_',
+    testid: undefined,
+    style: 'flex-basis: auto; flex-grow: 0; flex-shrink: 0;',
+    rect: {
+      x: 10.009999999999998,
+      y: 0,
+      width: 1,
+      height: 700,
+      top: 0,
+      right: 11.009999999999998,
+      bottom: 700,
+      left: 10.009999999999998
+    },
+    aria: '100'
+  },
+  {
+    id: 'files-tree',
+    testid: 'files-tree',
+    style: 'min-height: 0; max-height: 100%; height: auto; min-width: 0; max-width: 100%; width: auto; border-width: 0px; padding: 0px; margin: 0px; display: flex; flex-basis: 0px; overflow: visible; flex-shrink: 1; flex-grow: 0;',
+    rect: {
+      x: 10.009999999999998,
+      y: 0,
+      width: 0,
+      height: 700,
+      top: 0,
+      right: 10.009999999999998,
+      bottom: 700,
+      left: 10.009999999999998
+    },
+    aria: null
+  }
+]
+✖ a new preview collapses on the first click and preserves its tree and resized width (284.302381ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2089.53793
+
+✖ failing tests:
+
+test at web-next/test/file-preview-lifecycle.test.mjs:267:1
+✖ a new preview collapses on the first click and preserves its tree and resized width (284.302381ms)
+  AssertionError [ERR_ASSERTION]: keyboard resize increases the initial width
+      at TestContext.<anonymous> (file:///home/aa-fork/workspaces/AI%E9%A1%B9%E7%9B%AE/%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%8E%A2%E6%9F%A5/ui-pr1-release-defects/web-next/test/file-preview-lifecycle.test.mjs:324:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

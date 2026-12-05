@@ -1,0 +1,2285 @@
+{
+  "takeoverRemote": "d3a9836b22b6884bc39b4d347aac2a66d7b6cb69",
+  "takeoverLocal": "f4ef9b6744af4b8c2dba3e771a06d8c64d67507c",
+  "finalProductCommit": "d041dc14f0f3ee31f959f826df99b39438a79b5c",
+  "finalTestHarnessCommit": "9541d071fc7f4665fd85dda3f1d6707939c33123",
+  "webBuildSource": "32e7040972c47e877e56f0bedb06ede0f275685f",
+  "productSourceEquality": {
+    "web-next": "32e70409 == final product",
+    "server/agent_server": "32e70409 == final product"
+  },
+  "sourceTrees": {
+    "server": "19c34e309835e1b85579442687e8a0f84e607db6",
+    "connector": "2f878356fae36336904d5075b83bf006c41f9cb3",
+    "web-next": "c59a23bd88cb0ea3f1c12fe3264c945f84258e58"
+  },
+  "node": "v24.21.0",
+  "yarn": "4.6.0",
+  "python": "3.12.16",
+  "pytest": "9.2.0",
+  "postgresql": "18.6",
+  "os": "Linux-7.0.0-1016-oracle-aarch64-with-glibc2.43",
+  "hostTimezone": "Etc/UTC",
+  "defaultTestTimezone": "Asia/Shanghai",
+  "browserTimezones": [
+    "UTC",
+    "Asia/Shanghai"
+  ],
+  "cluster": {
+    "inheritedFromInterruptedSameTask": true,
+    "directory": "/dev/shm/aa-release-defects-pg",
+    "host": "127.0.0.1",
+    "port": 56444,
+    "auth": "local trust, no password",
+    "databases": {
+      "aa_release_defects_test": "server full",
+      "aa_release_browser_test": "real HTTP/browser",
+      "aa_release_special_test": "board/migration and protocol/recovery/R3",
+      "aa_release_reset_test": "reset and precision supplemental",
+      "aa_release_bootstrap_test": "original bootstrap helper validation",
+      "aa_release_bootstrap_v2_test": "credential-banner-suppressed bootstrap helper validation"
+    },
+    "note": "Runner also exports a TEST_DB_URL to non-PG commands; actual browser DB uses AGENT_SERVER_DB_URL/explicit script. Menu geometry intercepts API and does not use PG."
+  },
+  "runs": {
+    "audit-final-v2": {
+      "sourceCommit": "9541d071fc7f4665fd85dda3f1d6707939c33123",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-audit-final-v2.py"
+      ],
+      "startedAtUTC": "2026-12-05T13:26:47.747413+00:00",
+      "finishedAtUTC": "2026-12-05T13:26:48.537363+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-audit-final-v2-20261205.log",
+        "bytes": 813,
+        "sha256": "d2b852bbdbb6b10f3f5ca76732c5a6a9de9a0d97dbac2747f35b1a47e4b0a4d9",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": true,
+      "testScriptSHA256": {
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-audit-final-v2.py": "ddfa8b18376fbe9fbcf691ea5d6b0c0f86ff3866a3008d6abe2937cb2352e78f"
+      },
+      "summaryLines": []
+    },
+    "audit-final": {
+      "sourceCommit": "9541d071fc7f4665fd85dda3f1d6707939c33123",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-audit-final.py"
+      ],
+      "startedAtUTC": "2026-12-05T13:26:04.870205+00:00",
+      "finishedAtUTC": "2026-12-05T13:26:05.671771+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 1,
+      "log": {
+        "path": "codex-pre-release-fixes-audit-final-20261205.log",
+        "bytes": 1126,
+        "sha256": "245376270ae5e5a37444d3d1eee4ff4b680cde6a33fb48b1d584e80b841a193a",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": false,
+      "disposition": "supporting/baseline/exploration; not final acceptance",
+      "testScriptSHA256": {
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-audit-final.py": "c6e174fec23c663f276424cdde9abee5e6023dbebc516e2ad81380ab9024f20f"
+      },
+      "summaryLines": []
+    },
+    "audit-preliminary": {
+      "sourceCommit": "d041dc14f0f3ee31f959f826df99b39438a79b5c",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-audit.py"
+      ],
+      "startedAtUTC": "2026-12-05T13:04:08.606636+00:00",
+      "finishedAtUTC": "2026-12-05T13:04:09.454469+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-audit-preliminary-20261205.log",
+        "bytes": 740,
+        "sha256": "0e6a5c210852ec29a90324acc8b7fe0c53b2fcaff9207d73480fa3cd1caadf7a",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": false,
+      "disposition": "supporting/baseline/exploration; not final acceptance",
+      "testScriptSHA256": {
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-audit.py": "5b780ac4e2618f88d4d92dd09830e6a5948e6ba75fe6ad2ec5cabfc5f40cd13b"
+      },
+      "summaryLines": []
+    },
+    "board-browser-v2": {
+      "sourceCommit": "32e7040972c47e877e56f0bedb06ede0f275685f",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-board-browser-v2.py"
+      ],
+      "startedAtUTC": "2026-12-05T12:53:23.458771+00:00",
+      "finishedAtUTC": "2026-12-05T12:53:36.691894+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-board-browser-v2-20261205.log",
+        "bytes": 2611,
+        "sha256": "09719ae7f89178af3ed9871ebb57cb7f915cee132e848b7c14bf4843f1bbeef8",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": true,
+      "testScriptSHA256": {
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-board-browser-v2.py": "a445182803348e6c776f7b3f77b27c3e087f44a3e3d48e89a3c86b3ce87e079d"
+      },
+      "actualDatabase": "aa_release_browser_test",
+      "additionalEnvironment": {
+        "AGENT_SERVER_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_browser_test",
+        "AGENT_SERVER_DB_NULL_POOL": "1"
+      },
+      "summaryLines": []
+    },
+    "board-browser": {
+      "sourceCommit": "32e7040972c47e877e56f0bedb06ede0f275685f",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-board-browser.py"
+      ],
+      "startedAtUTC": "2026-12-05T12:52:45.803141+00:00",
+      "finishedAtUTC": "2026-12-05T12:52:47.371508+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 1,
+      "log": {
+        "path": "codex-pre-release-fixes-board-browser-20261205.log",
+        "bytes": 548,
+        "sha256": "058464d957cb958e6e6c629ddfd008b871827523722801e0249d8e946961a9fa",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": false,
+      "disposition": "supporting/baseline/exploration; not final acceptance",
+      "testScriptSHA256": {
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-board-browser.py": "585b537c6ea8452670b1fd9b75151922237e8810c2003051c9629415c70ab78f"
+      },
+      "actualDatabase": "aa_release_browser_test",
+      "additionalEnvironment": {
+        "AGENT_SERVER_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_browser_test",
+        "AGENT_SERVER_DB_NULL_POOL": "1"
+      },
+      "summaryLines": []
+    },
+    "board-migration-special-final": {
+      "sourceCommit": "d041dc14f0f3ee31f959f826df99b39438a79b5c",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "server/tests/test_task_board.py",
+        "server/tests/test_task_group_phase_integration.py",
+        "server/tests/test_session_phase_integration.py",
+        "server/tests/test_board_review_integration.py",
+        "server/tests/test_board_migration_compatibility.py",
+        "server/tests/test_database_migrations.py",
+        "server/tests/test_task_group_phase.py",
+        "-q",
+        "--tb=short",
+        "--show-capture=no"
+      ],
+      "startedAtUTC": "2026-12-05T13:03:09.544772+00:00",
+      "finishedAtUTC": "2026-12-05T13:06:21.232058+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-board-migration-special-final-20261205.log",
+        "bytes": 352,
+        "sha256": "1c21ccc3c22d05df3b6e8edf0c3448cb8f16a5d6a68d1f598748933adffab98d",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_special_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": true,
+      "testScriptSHA256": {
+        "server/tests/test_task_board.py": "62bb076b0106bd5aefc6041f8a5715b3b43418db1bd9e65cd3a5ffc29b7299af",
+        "server/tests/test_task_group_phase_integration.py": "5f484c6be6672d57961ddf6dd0e60eebbacf4bf83656fb854b7f2e83b6cd8676",
+        "server/tests/test_session_phase_integration.py": "78b891845827edb6f4d5152dc1cebcb3fb90a64071ddbfb2cee1e75972b086c9",
+        "server/tests/test_board_review_integration.py": "59aa7fe26d675bd5e9d3717f5a1139a8b3b99e251de00817eb26957f6161573b",
+        "server/tests/test_board_migration_compatibility.py": "9eb2f96006a6998d9b90f7556ab534a792cff50b634595bb10d64bc9086c82e5",
+        "server/tests/test_database_migrations.py": "7e3264f0738ad0614799d2b5c0a6eb47bf5f7431628fc3f8937554859e009e78",
+        "server/tests/test_task_group_phase.py": "d053e61ef7b19111cc1473591b67201adf341d16322c84cc53e5ff487b1d7dda"
+      },
+      "summaryLines": [
+        "239 passed in 183.16s (0:03:03)"
+      ]
+    },
+    "board-migration-special": {
+      "sourceCommit": "32e7040972c47e877e56f0bedb06ede0f275685f",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "server/tests/test_task_board.py",
+        "server/tests/test_task_group_phase_integration.py",
+        "server/tests/test_session_phase_integration.py",
+        "server/tests/test_board_review_integration.py",
+        "server/tests/test_board_migration_compatibility.py",
+        "server/tests/test_database_migrations.py",
+        "server/tests/test_task_group_phase.py",
+        "-q",
+        "--tb=short",
+        "--show-capture=no"
+      ],
+      "startedAtUTC": "2026-12-05T12:53:24.966596+00:00",
+      "finishedAtUTC": "2026-12-05T12:56:48.134632+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 1,
+      "log": {
+        "path": "codex-pre-release-fixes-board-migration-special-20261205.log",
+        "bytes": 953,
+        "sha256": "90b5cf9be11307e5b8246421fbc7960d5c0af1ae3173b441debd24f042d7b2d0",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_special_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": false,
+      "disposition": "supporting/baseline/exploration; not final acceptance",
+      "testScriptSHA256": {
+        "server/tests/test_task_board.py": "62bb076b0106bd5aefc6041f8a5715b3b43418db1bd9e65cd3a5ffc29b7299af",
+        "server/tests/test_task_group_phase_integration.py": "5f484c6be6672d57961ddf6dd0e60eebbacf4bf83656fb854b7f2e83b6cd8676",
+        "server/tests/test_session_phase_integration.py": "78b891845827edb6f4d5152dc1cebcb3fb90a64071ddbfb2cee1e75972b086c9",
+        "server/tests/test_board_review_integration.py": "59aa7fe26d675bd5e9d3717f5a1139a8b3b99e251de00817eb26957f6161573b",
+        "server/tests/test_board_migration_compatibility.py": "9eb2f96006a6998d9b90f7556ab534a792cff50b634595bb10d64bc9086c82e5",
+        "server/tests/test_database_migrations.py": "7e3264f0738ad0614799d2b5c0a6eb47bf5f7431628fc3f8937554859e009e78",
+        "server/tests/test_task_group_phase.py": "d053e61ef7b19111cc1473591b67201adf341d16322c84cc53e5ff487b1d7dda"
+      },
+      "summaryLines": [
+        "1 failed, 237 passed in 193.90s (0:03:13)"
+      ]
+    },
+    "broker-cache-boundary": {
+      "sourceCommit": "5d42ac902af8e22b708d54159c08c5f156643ff5",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "connector/tests/test_account_usage.py",
+        "connector/tests/test_codex_reset_credits.py",
+        "-q",
+        "--tb=short"
+      ],
+      "startedAtUTC": "2026-12-05T12:59:57.585118+00:00",
+      "finishedAtUTC": "2026-12-05T13:00:00.710591+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-broker-cache-boundary-20261205.log",
+        "bytes": 99,
+        "sha256": "4ef522a6683a5337761f538ae30f84fb458c5a39ed3a015ea9b20918b4a1fac4",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "diff --git a/connector/connector/account_usage.py b/connector/connector/account_usage.py\nindex 6cbb1a1d..b92850dc 100644\n--- a/connector/connector/account_usage.py\n+++ b/connector/connector/account_usage.py\n@@ -470,9 +470,10 @@ class AccountUsageRpc:\n                     return reading\n                 if method == \"codexUsage.consume\":\n                     self.codex_broker_read_cache = None\n+                started = time.monotonic()\n                 result = await broker_request(method, params)\n                 if method == \"codexUsage.read\":\n-                    self.codex_broker_read_cache = {\"accountKey\": info[\"account_key\"], \"at\": time.monotonic(), \"reading\": result}\n+                    self.codex_broker_read_cache = {\"accountKey\": info[\"account_key\"], \"at\": started, \"reading\": result}\n                 elif result.get(\"outcome\") in {\"reset\", \"already_used\", \"no_credit\"}:\n                     self.collector.kv.delete(\"account-usage/codex/\" + info[\"account_key\"])\n                 return result\ndiff --git a/connector/tests/test_account_usage.py b/connector/tests/test_account_usage.py\nindex 7eaee2f3..cdfe338e 100644\n--- a/connector/tests/test_account_usage.py\n+++ b/connector/tests/test_account_usage.py\n@@ -273,3 +273,27 @@ def test_claude_cache_with_only_reset_windows_is_unavailable(reset_offset):\n     }})\n     with pytest.raises(UsageUnavailable, match=\"unavailable\"):\n         service._claude_cached_usage(\"account\")\n+\n+\n+@pytest.mark.anyio\n+async def test_broker_cache_keeps_original_request_latency_in_sample_age(monkeypatch):\n+    from types import SimpleNamespace\n+    from unittest.mock import AsyncMock\n+    import connector.account_usage as module\n+    import connector.runtimes.codex.usage as usage\n+    clock = [100.0]\n+    monkeypatch.setattr(module.time, \"monotonic\", lambda: clock[0])\n+    monkeypatch.setattr(module, \"broker_executable\", lambda _: \"/fixture/broker\")\n+    async def request(method, params):\n+        clock[0] += 10\n+        return {\"status\": \"available\", \"ageSeconds\": 2, \"fetchedAt\": 1}\n+    monkeypatch.setattr(usage, \"broker_request\", request)\n+    rpc = module.AccountUsageRpc(SimpleNamespace(entry_or_none=lambda _: SimpleNamespace(\n+        runtime_type=\"codex\", requested_values={})), None)\n+    rpc.collector = SimpleNamespace(identify=AsyncMock(return_value={\"account_key\": \"a\" * 64}))\n+    first = await rpc.dispatch(\"codexUsage.read\", {\"runtimeId\": \"codex\", \"accountKey\": \"a\" * 64})\n+    assert first[\"ageSeconds\"] == 2\n+    clock[0] += 20\n+    cached = await rpc.dispatch(\"codexUsage.read\", {\"runtimeId\": \"codex\", \"accountKey\": \"a\" * 64})\n+    assert cached[\"ageSeconds\"] == 32, \"cache must include original broker transfer latency\"\n+    assert cached[\"fetchedAt\"] == first[\"fetchedAt\"]\n",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": false,
+      "disposition": "supporting/baseline/exploration; not final acceptance",
+      "testScriptSHA256": {
+        "connector/tests/test_account_usage.py": "4b9fc0a02a75bd838258b9832b271f775ab34fb0f2968c0dabe549b8b0d91cd6",
+        "connector/tests/test_codex_reset_credits.py": "a3dccea615914f23cfab197e498b2f72ce5faff069aea98600cfa76d40a86a52"
+      },
+      "summaryLines": [
+        "32 passed in 1.94s"
+      ]
+    },
+    "browser-bootstrap-v2": {
+      "sourceCommit": "d041dc14f0f3ee31f959f826df99b39438a79b5c",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-browser-bootstrap-v2.py"
+      ],
+      "startedAtUTC": "2026-12-05T13:17:55.898203+00:00",
+      "finishedAtUTC": "2026-12-05T13:17:59.503075+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-browser-bootstrap-v2-20261205.log",
+        "bytes": 10072,
+        "sha256": "7822cb05e0d1e64440c2d3fa9bc4678aa49e07217f41ae80108ea7a7f7a33326",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": true,
+      "testScriptSHA256": {
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-browser-bootstrap-v2.py": "36b4945b0afa2e36a4ee4f0e2ca5ab28c91edeee68eb9437585f770a0a171d04"
+      },
+      "actualDatabase": "aa_release_bootstrap_v2_test",
+      "additionalEnvironment": {
+        "AGENT_SERVER_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_bootstrap_v2_test",
+        "AGENT_SERVER_DB_NULL_POOL": "1",
+        "AGENT_SERVER_FILES_LOCAL_ROOT": "/var/tmp/aa-release-bootstrap-v2-files",
+        "AA_RELEASE_BROWSER_AUTH_FILE": "/var/tmp/aa-release-review-bootstrap-v2-credentials.json"
+      },
+      "summaryLines": []
+    },
+    "browser-bootstrap": {
+      "sourceCommit": "d041dc14f0f3ee31f959f826df99b39438a79b5c",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-browser-bootstrap.py"
+      ],
+      "startedAtUTC": "2026-12-05T13:15:14.908078+00:00",
+      "finishedAtUTC": "2026-12-05T13:15:18.480116+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-browser-bootstrap-20261205.log",
+        "bytes": 10476,
+        "sha256": "8855cb20dd0882e3f3d179a1d59e0c954d76459d3d36c0e756127beb0af26a22",
+        "capture": "explicitly redacted temporary setup-token only; original complete bytes kept privately outside Git"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "originalLogMetadata": {
+        "path": "codex-pre-release-fixes-browser-bootstrap-20261205.log",
+        "bytes": 10473,
+        "sha256": "a7238d6bed69157b2012a077a73e39520cc46629fc6bfa5ee1ad8dbaa1b99ba8",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "redaction": {
+        "originalSHA256": "a7238d6bed69157b2012a077a73e39520cc46629fc6bfa5ee1ad8dbaa1b99ba8",
+        "committedSHA256": "8855cb20dd0882e3f3d179a1d59e0c954d76459d3d36c0e756127beb0af26a22",
+        "privateRawPath": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-release-defects-tools/private-raw/codex-pre-release-fixes-browser-bootstrap-20261205.log.raw",
+        "redactedField": "one-time setup-token only",
+        "count": 1,
+        "reason": "Task forbids committing temporary credentials; complete original bytes retained privately; test output and exit unchanged"
+      },
+      "acceptance": false,
+      "disposition": "supporting/baseline/exploration; not final acceptance",
+      "testScriptSHA256": {
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-browser-bootstrap.py": "d0a85b76b3d0106b7fbb251334306cdab90db43e4b2d0c85aea5bdeecc428a64"
+      },
+      "actualDatabase": "aa_release_bootstrap_test",
+      "additionalEnvironment": {
+        "AGENT_SERVER_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_bootstrap_test",
+        "AGENT_SERVER_DB_NULL_POOL": "1",
+        "AGENT_SERVER_FILES_LOCAL_ROOT": "/var/tmp/aa-release-bootstrap-files",
+        "AA_RELEASE_BROWSER_AUTH_FILE": "/var/tmp/aa-release-review-bootstrap-credentials.json"
+      },
+      "summaryLines": []
+    },
+    "connector-ACL-isolated-v2": {
+      "sourceCommit": "1090db610df2ed526a3f9434caa509150a35084d",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "connector/tests/test_review_loop.py",
+        "-q",
+        "--tb=short"
+      ],
+      "startedAtUTC": "2026-12-05T13:24:21.425680+00:00",
+      "finishedAtUTC": "2026-12-05T13:24:23.410452+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-connector-ACL-isolated-v2-20261205.log",
+        "bytes": 109,
+        "sha256": "81af7382f87c8c478f95c58132688ab493d636b3cbdfa8e8dcea209a2a4e874e",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "diff --git a/connector/tests/test_review_loop.py b/connector/tests/test_review_loop.py\nindex 6f099bb3..e8cf9cbd 100644\n--- a/connector/tests/test_review_loop.py\n+++ b/connector/tests/test_review_loop.py\n@@ -14,10 +14,11 @@ from connector.local import worktrees as wt\n \n @pytest.fixture\n def setup(monkeypatch):\n-    # Other live review rounds may legitimately retain their parent ACL lease.\n-    review_home = Path(tempfile.mkdtemp(prefix=\"aa-review-isolated-\", dir=\"/var/tmp\"))\n-    monkeypatch.setattr(review, \"base\", lambda: review_home)\n-    source = Path(tempfile.mkdtemp(prefix=\"aa-review-public-\", dir=\"/var/tmp\"))\n+    # Redirect both review-root lookups; keep the real ACL and reader checks.\n+    review_parent = Path(tempfile.mkdtemp(prefix=\"aa-review-fixture-\", dir=\"/var/tmp\"))\n+    review_parent.chmod(0o755)\n+    monkeypatch.setattr(review, \"Path\", lambda value: review_parent if value == \"/var/tmp\" else Path(value))\n+    source = Path(tempfile.mkdtemp(prefix=\"aa-review-public-\", dir=review_parent))\n     for args in [\n         (\"init\",),\n         (\"config\", \"user.name\", \"Test\"),\n@@ -46,7 +47,7 @@ def setup(monkeypatch):\n     yield source, params\n     review.dispatch(\"cleanup\", params)\n     shutil.rmtree(source)\n-    shutil.rmtree(review_home)\n+    shutil.rmtree(review_parent)\n \n \n def test_courier_snapshot_safe_directory_acl_and_cleanup_leave_author_untouched(setup):\n",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": false,
+      "disposition": "supporting/baseline/exploration; not final acceptance",
+      "testScriptSHA256": {
+        "connector/tests/test_review_loop.py": "c380b8e424b94b89eba8d0b0a87b7231c2465dc81dc23edc85a6bee55ff86ec6"
+      },
+      "summaryLines": [
+        "5 passed, 1 skipped in 1.31s"
+      ]
+    },
+    "connector-ACL-isolated": {
+      "sourceCommit": "1090db610df2ed526a3f9434caa509150a35084d",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "connector/tests/test_review_loop.py",
+        "-q",
+        "--tb=short"
+      ],
+      "startedAtUTC": "2026-12-05T13:21:21.087861+00:00",
+      "finishedAtUTC": "2026-12-05T13:21:22.743148+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 1,
+      "log": {
+        "path": "codex-pre-release-fixes-connector-ACL-isolated-20261205.log",
+        "bytes": 706,
+        "sha256": "af72fc7377cfc47cd00b92ccc3373133813687c078dda19daa3f099ea7db9208",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": false,
+      "disposition": "supporting/baseline/exploration; not final acceptance",
+      "testScriptSHA256": {
+        "connector/tests/test_review_loop.py": "c380b8e424b94b89eba8d0b0a87b7231c2465dc81dc23edc85a6bee55ff86ec6"
+      },
+      "summaryLines": [
+        "1 failed, 4 passed, 1 skipped in 0.97s"
+      ]
+    },
+    "connector-full-acceptance": {
+      "sourceCommit": "9541d071fc7f4665fd85dda3f1d6707939c33123",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "connector/tests",
+        "-q",
+        "--tb=short"
+      ],
+      "startedAtUTC": "2026-12-05T13:24:43.676928+00:00",
+      "finishedAtUTC": "2026-12-05T13:25:59.322105+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-connector-full-acceptance-20261205.log",
+        "bytes": 2993,
+        "sha256": "13f0593d517da43d171cab3ef93c62811bbe4b5267d11fe84e32dc469f8f8940",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": true,
+      "testScriptSHA256": {},
+      "scopeEquivalence": "Complete connector/ tree matches final harness.",
+      "summaryLines": [
+        "2016 passed, 3 skipped, 1 warning in 73.91s (0:01:13)"
+      ]
+    },
+    "connector-full": {
+      "sourceCommit": "32e7040972c47e877e56f0bedb06ede0f275685f",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "connector/tests",
+        "-q",
+        "--tb=short"
+      ],
+      "startedAtUTC": "2026-12-05T12:48:35.020439+00:00",
+      "finishedAtUTC": "2026-12-05T12:50:27.630277+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 1,
+      "log": {
+        "path": "codex-pre-release-fixes-connector-full-20261205.log",
+        "bytes": 3743,
+        "sha256": "9bfc3cdafa75647e340be42a1956a11aa5342bc3247390db96223b8914518c11",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": false,
+      "disposition": "failed during concurrent shared-ACL-directory tests; excluded; serial full required",
+      "testScriptSHA256": {},
+      "summaryLines": [
+        "1 failed, 2014 passed, 3 skipped, 1 warning in 110.03s (0:01:50)"
+      ]
+    },
+    "connector-reset-focused": {
+      "sourceCommit": "f4ef9b6744af4b8c2dba3e771a06d8c64d67507c",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "connector/tests/test_codex_reset_credits.py",
+        "connector/tests/test_account_usage.py",
+        "-q",
+        "--tb=short"
+      ],
+      "startedAtUTC": "2026-12-05T12:45:37.028079+00:00",
+      "finishedAtUTC": "2026-12-05T12:45:40.382528+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-d1-d4-connector-reset-focused-20261205.log",
+        "bytes": 99,
+        "sha256": "38b73c4cd7480ccdb59bafb9cc697dd44a74a659e4b5cdbc0df48851f0507a00",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "acceptance": false,
+      "disposition": "supporting/baseline/exploration; not final acceptance",
+      "testScriptSHA256": {
+        "connector/tests/test_codex_reset_credits.py": "a3dccea615914f23cfab197e498b2f72ce5faff069aea98600cfa76d40a86a52",
+        "connector/tests/test_account_usage.py": "4b9fc0a02a75bd838258b9832b271f775ab34fb0f2968c0dabe549b8b0d91cd6"
+      },
+      "summaryLines": [
+        "31 passed in 2.31s"
+      ]
+    },
+    "menus-browser": {
+      "sourceCommit": "32e7040972c47e877e56f0bedb06ede0f275685f",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-menus-browser.py",
+        "http://127.0.0.1:18771",
+        "--menus"
+      ],
+      "startedAtUTC": "2026-12-05T12:54:33.511663+00:00",
+      "finishedAtUTC": "2026-12-05T12:55:05.815095+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-menus-browser-20261205.log",
+        "bytes": 9506,
+        "sha256": "62eaa8eea83f5b23316d8c444288762dc070fc296850e3f53404a627b7bde94c",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": true,
+      "testScriptSHA256": {
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-menus-browser.py": "227b81dd7576a9c85f2ea46d7541031458cd83b0e6529148e288a12b6f50413c"
+      },
+      "actualDatabase": null,
+      "summaryLines": []
+    },
+    "precision-original-repro": {
+      "sourceCommit": "32e7040972c47e877e56f0bedb06ede0f275685f",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "docs/design/ui-2026-12/test-logs/codex-block34-reset-precision-repro.py",
+        "-q",
+        "-s",
+        "--tb=short"
+      ],
+      "startedAtUTC": "2026-12-05T12:56:51.849879+00:00",
+      "finishedAtUTC": "2026-12-05T12:56:55.911771+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-precision-original-repro-20261205.log",
+        "bytes": 1411,
+        "sha256": "94f37c664d23b68e39bbbe13535e2fd45cc7d4f6266e54eeb33afd15526e06c9",
+        "capture": "explicitly redacted temporary setup-token only; original complete bytes kept privately outside Git"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_reset_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "originalLogMetadata": {
+        "path": "codex-pre-release-fixes-precision-original-repro-20261205.log",
+        "bytes": 1408,
+        "sha256": "ae21b703ec363d53eb814c95490003d2a45bec6915ff782ae49dc169762358e9",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "redaction": {
+        "originalSHA256": "ae21b703ec363d53eb814c95490003d2a45bec6915ff782ae49dc169762358e9",
+        "committedSHA256": "94f37c664d23b68e39bbbe13535e2fd45cc7d4f6266e54eeb33afd15526e06c9",
+        "privateRawPath": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-release-defects-tools/private-raw/codex-pre-release-fixes-precision-original-repro-20261205.log.raw",
+        "redactedField": "one-time setup-token only",
+        "count": 1,
+        "reason": "Task forbids committing temporary credentials; complete original bytes retained privately; test output and exit unchanged"
+      },
+      "acceptance": true,
+      "testScriptSHA256": {
+        "docs/design/ui-2026-12/test-logs/codex-block34-reset-precision-repro.py": "cce141abf2f484f70cdae1dcb7e03454ac300f6f3c585abcf0185ae832299c8d"
+      },
+      "summaryLines": [
+        "ACTUAL_TIME_SAMPLE 1796475414.6271412 AGE_SECONDS -2.384185791015625e-07",
+        "1 passed in 2.95s"
+      ]
+    },
+    "preview-browser-v2": {
+      "sourceCommit": "32e7040972c47e877e56f0bedb06ede0f275685f",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-preview-browser-v2.py"
+      ],
+      "startedAtUTC": "2026-12-05T12:51:59.212388+00:00",
+      "finishedAtUTC": "2026-12-05T12:52:08.303560+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 1,
+      "log": {
+        "path": "codex-pre-release-fixes-preview-browser-v2-20261205.log",
+        "bytes": 4483,
+        "sha256": "30a0dbad5236c5cc9c294a006960add52b8c46ff68d59b86c1a9f2e4d5870adf",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": false,
+      "disposition": "supporting/baseline/exploration; not final acceptance",
+      "testScriptSHA256": {
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-preview-browser-v2.py": "d6a3a41ce3a2f7b2b1b91a54d4a471ed5138b1e29fe12ed0393af5102b91a4c6"
+      },
+      "actualDatabase": "aa_release_browser_test",
+      "additionalEnvironment": {
+        "AGENT_SERVER_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_browser_test",
+        "AGENT_SERVER_DB_NULL_POOL": "1"
+      },
+      "summaryLines": []
+    },
+    "preview-browser-v3": {
+      "sourceCommit": "32e7040972c47e877e56f0bedb06ede0f275685f",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-preview-browser-v3.py"
+      ],
+      "startedAtUTC": "2026-12-05T12:53:22.322189+00:00",
+      "finishedAtUTC": "2026-12-05T12:53:34.144944+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-preview-browser-v3-20261205.log",
+        "bytes": 4958,
+        "sha256": "0633f484d9fbb100073c05279b182ee6ba6791817ed98b53bce0db6d8a0b3bae",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": false,
+      "disposition": "supporting/baseline/exploration; not final acceptance",
+      "testScriptSHA256": {
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-preview-browser-v3.py": "c18d05fe579810b972fc29d967b01df4fd0a77837b439adb51e926771b7e2846"
+      },
+      "actualDatabase": "aa_release_browser_test",
+      "additionalEnvironment": {
+        "AGENT_SERVER_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_browser_test",
+        "AGENT_SERVER_DB_NULL_POOL": "1"
+      },
+      "summaryLines": []
+    },
+    "preview-browser-v4": {
+      "sourceCommit": "32e7040972c47e877e56f0bedb06ede0f275685f",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-preview-browser-v4.py"
+      ],
+      "startedAtUTC": "2026-12-05T12:54:32.355668+00:00",
+      "finishedAtUTC": "2026-12-05T12:54:46.062077+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-preview-browser-v4-20261205.log",
+        "bytes": 5321,
+        "sha256": "6ed71c5d78b55e2c2ce2e1e0e4ab6e8ed5e607856ddb203e58a9c5529d5e2820",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": true,
+      "testScriptSHA256": {
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-preview-browser-v4.py": "0605dcf34936773e1f834577f76a8f3aed68f2d586b95437eae2b5c4b42dc00f"
+      },
+      "actualDatabase": "aa_release_browser_test",
+      "additionalEnvironment": {
+        "AGENT_SERVER_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_browser_test",
+        "AGENT_SERVER_DB_NULL_POOL": "1"
+      },
+      "summaryLines": []
+    },
+    "preview-browser": {
+      "sourceCommit": "32e7040972c47e877e56f0bedb06ede0f275685f",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-preview-browser.py"
+      ],
+      "startedAtUTC": "2026-12-05T12:50:57.197450+00:00",
+      "finishedAtUTC": "2026-12-05T12:51:04.930589+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 1,
+      "log": {
+        "path": "codex-pre-release-fixes-preview-browser-20261205.log",
+        "bytes": 4510,
+        "sha256": "1960ae59c80dfdf4869b5ab700da4a20627c99e2fb1e23bc8a2095dca5689df7",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": false,
+      "disposition": "supporting/baseline/exploration; not final acceptance",
+      "testScriptSHA256": {
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-preview-browser.py": "d3bac72445878e3ada825c16d79d93e20e0ba51a90d4ab9d0dc6bb50bf8f2d9a"
+      },
+      "actualDatabase": "aa_release_browser_test",
+      "additionalEnvironment": {
+        "AGENT_SERVER_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_browser_test",
+        "AGENT_SERVER_DB_NULL_POOL": "1"
+      },
+      "summaryLines": []
+    },
+    "protocol-recovery-R3": {
+      "sourceCommit": "d041dc14f0f3ee31f959f826df99b39438a79b5c",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "server/tests/test_protocol_models.py",
+        "server/tests/test_protocol_contracts.py",
+        "server/tests/test_connector_pipeline.py",
+        "server/tests/test_auto_resume.py",
+        "server/tests/test_committee.py",
+        "server/tests/test_committee_configuration.py",
+        "-q",
+        "--tb=short",
+        "--show-capture=no"
+      ],
+      "startedAtUTC": "2026-12-05T13:06:32.768394+00:00",
+      "finishedAtUTC": "2026-12-05T13:07:33.114371+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-protocol-recovery-R3-20261205.log",
+        "bytes": 180,
+        "sha256": "33aaf2f81c4c33517989b6c996e7d5c29fe10fa538cf1f7df9fc88dcaf0788a5",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_special_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": true,
+      "testScriptSHA256": {
+        "server/tests/test_protocol_models.py": "d8eb7d098748538fcbee2d974e58249ad5330878916edd8b60298d1b6fa094af",
+        "server/tests/test_protocol_contracts.py": "60b5c265ff42ff3aff3441c288a6da9277a62675e5880cb0970b199ac8318921",
+        "server/tests/test_connector_pipeline.py": "1a4a4c8af9eeb837c6ef4c92e8b2a1b9446f9fb0eb2c4ab4928e99752a24ca40",
+        "server/tests/test_auto_resume.py": "d444ce9de13d868d51565e7a1518cedfc1db2f11956a5248adb08469168ff388",
+        "server/tests/test_committee.py": "cb7e91d77ee29a5f1379eb7f01b37406421aea6db652a5c36b484e9d887fd2a4",
+        "server/tests/test_committee_configuration.py": "73a83e30451c2eff5cfd6ac4621e9e0e85fcda5909c9a372de4a41f5c2f8df52"
+      },
+      "summaryLines": [
+        "87 passed in 54.49s"
+      ]
+    },
+    "recovery-focused": {
+      "sourceCommit": "f4ef9b6744af4b8c2dba3e771a06d8c64d67507c",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "server/tests/test_reset_freshness.py",
+        "server/tests/test_ui_backend.py",
+        "server/tests/test_session_phase_integration.py",
+        "-q",
+        "--tb=short"
+      ],
+      "startedAtUTC": "2026-12-05T12:41:40.652798+00:00",
+      "finishedAtUTC": "2026-12-05T12:42:15.091160+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 1,
+      "log": {
+        "path": "codex-d1-d4-recovery-focused-20261205.log",
+        "bytes": 5707,
+        "sha256": "2fb1239afedea728457b38e30b46ee7ed4cd91054c3b8bd98c7dd931848cc657",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "acceptance": false,
+      "disposition": "supporting/baseline/exploration; not final acceptance",
+      "testScriptSHA256": {
+        "server/tests/test_reset_freshness.py": "a5a8959a876c8f68d270ff038f9e363987b3ce36aec32ae35cf08348f494f060",
+        "server/tests/test_ui_backend.py": "8627f93d839c7f1c85f208edec2be390bd31094f6fdd872398bbc6ba0c9315d8",
+        "server/tests/test_session_phase_integration.py": "78b891845827edb6f4d5152dc1cebcb3fb90a64071ddbfb2cee1e75972b086c9"
+      },
+      "summaryLines": [
+        "61 passed, 4 errors in 30.43s"
+      ]
+    },
+    "reset-boundaries": {
+      "sourceCommit": "5d42ac902af8e22b708d54159c08c5f156643ff5",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-reset-boundaries.py",
+        "-q",
+        "--tb=short"
+      ],
+      "startedAtUTC": "2026-12-05T12:58:24.453849+00:00",
+      "finishedAtUTC": "2026-12-05T12:58:35.627607+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-reset-boundaries-20261205.log",
+        "bytes": 99,
+        "sha256": "647e92cfb677df2aa4830371f41ed17ad474b05cc34f1a20a9e54c213db2c9e8",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_reset_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": true,
+      "testScriptSHA256": {
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-reset-boundaries.py": "3f8ac87d452843040274a866a28ea881649a3f1febedfa1ed27193d3da11ce20"
+      },
+      "summaryLines": [
+        "13 passed in 9.26s"
+      ]
+    },
+    "reset-focused-v2": {
+      "sourceCommit": "f4ef9b6744af4b8c2dba3e771a06d8c64d67507c",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "server/tests/test_reset_freshness.py",
+        "server/tests/test_codex_credit_policy.py",
+        "server/tests/test_ui_backend.py",
+        "server/tests/test_session_phase_integration.py",
+        "-q",
+        "--tb=short"
+      ],
+      "startedAtUTC": "2026-12-05T12:43:24.383871+00:00",
+      "finishedAtUTC": "2026-12-05T12:43:58.809645+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-d1-d4-reset-focused-v2-20261205.log",
+        "bytes": 100,
+        "sha256": "8d2f24b11283cd1e23297c44cbd2e6e172043218dfd96b89bfafaeca16633433",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "acceptance": false,
+      "disposition": "supporting/baseline/exploration; not final acceptance",
+      "testScriptSHA256": {
+        "server/tests/test_reset_freshness.py": "a5a8959a876c8f68d270ff038f9e363987b3ce36aec32ae35cf08348f494f060",
+        "server/tests/test_codex_credit_policy.py": "1aeab5664ea211e3507dc1b0e54f50f4dfbfbd651459be22cf080ab75cd0ebbc",
+        "server/tests/test_ui_backend.py": "8627f93d839c7f1c85f208edec2be390bd31094f6fdd872398bbc6ba0c9315d8",
+        "server/tests/test_session_phase_integration.py": "78b891845827edb6f4d5152dc1cebcb3fb90a64071ddbfb2cee1e75972b086c9"
+      },
+      "summaryLines": [
+        "72 passed in 30.16s"
+      ]
+    },
+    "reset-special": {
+      "sourceCommit": "32e7040972c47e877e56f0bedb06ede0f275685f",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "server/tests/test_reset_freshness.py",
+        "server/tests/test_codex_credit_policy.py",
+        "server/tests/test_ui_backend.py",
+        "-q",
+        "--tb=short"
+      ],
+      "startedAtUTC": "2026-12-05T12:56:25.575323+00:00",
+      "finishedAtUTC": "2026-12-05T12:56:51.785991+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-reset-special-20261205.log",
+        "bytes": 100,
+        "sha256": "3eb41f3813a458530d9a45c51fdfcad226bb648461b8eae439537331d48bc69c",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_reset_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": true,
+      "testScriptSHA256": {
+        "server/tests/test_reset_freshness.py": "a5a8959a876c8f68d270ff038f9e363987b3ce36aec32ae35cf08348f494f060",
+        "server/tests/test_codex_credit_policy.py": "1aeab5664ea211e3507dc1b0e54f50f4dfbfbd651459be22cf080ab75cd0ebbc",
+        "server/tests/test_ui_backend.py": "8627f93d839c7f1c85f208edec2be390bd31094f6fdd872398bbc6ba0c9315d8"
+      },
+      "summaryLines": [
+        "68 passed in 23.14s"
+      ]
+    },
+    "ruff-baseline": {
+      "sourceCommit": "d041dc14f0f3ee31f959f826df99b39438a79b5c",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-ruff-baseline.py"
+      ],
+      "startedAtUTC": "2026-12-05T13:04:31.731807+00:00",
+      "finishedAtUTC": "2026-12-05T13:04:31.839858+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-ruff-baseline-20261205.log",
+        "bytes": 3571,
+        "sha256": "9b7e0c0c7b4aff6cc09b9a9555d5f2e364dd325ad99e3daba4b02af4eecf8a6c",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": false,
+      "disposition": "supporting/baseline/exploration; not final acceptance",
+      "testScriptSHA256": {
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-ruff-baseline.py": "c366c1c68fbd932f7586a882b37fb065723c366fe2db6dcc62e1a8fd9f879b48"
+      },
+      "summaryLines": []
+    },
+    "ruff-touched": {
+      "sourceCommit": "d041dc14f0f3ee31f959f826df99b39438a79b5c",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "ruff",
+        "check",
+        "connector/connector/account_usage.py",
+        "connector/connector/runtimes/codex/usage.py",
+        "connector/connector/runtimes/codex/usage_protocol.py",
+        "server/agent_server/api/ui_settings.py",
+        "server/agent_server/core/ui_settings.py",
+        "server/agent_server/services/codex_credits.py",
+        "server/agent_server/services/task_board.py",
+        "server/agent_server/infra/repositories/review_loop.py"
+      ],
+      "startedAtUTC": "2026-12-05T13:04:31.906033+00:00",
+      "finishedAtUTC": "2026-12-05T13:04:31.942694+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 1,
+      "log": {
+        "path": "codex-pre-release-fixes-ruff-touched-20261205.log",
+        "bytes": 3439,
+        "sha256": "6c28b7b0fb85dd1768718853373e1b8995a2cf42b07301d6a7bb7ec8f0261c29",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": false,
+      "disposition": "four pre-existing lint findings, retained; not a green lint check",
+      "testScriptSHA256": {
+        "connector/connector/account_usage.py": "9070f17bdb1f80a252d3046d029cfd4d614c75e436d04c917c0b82cbaa4392dd",
+        "connector/connector/runtimes/codex/usage.py": "406639c2026f43a44b8352c15211098d2416dc22a3204ac92a648ed8bd3ca856",
+        "connector/connector/runtimes/codex/usage_protocol.py": "12980107e05aa8897bba726ceccbcadec06e6fee647f89482ecd14882022ba51",
+        "server/agent_server/api/ui_settings.py": "322f7005da0fa118bc791a1286819043c2f2990514d8a10bfa5d2af22d21afd4",
+        "server/agent_server/core/ui_settings.py": "c2d3f1477e75d807ed07d23ae22bacd738750f5aecfa8e0ec62feba520c5b4c8",
+        "server/agent_server/services/codex_credits.py": "fe82a71196c6b2aaa613dfd5611cc63927e27ddf7eacbda6a7ecfd3ffa1d5802",
+        "server/agent_server/services/task_board.py": "dfd7e1eb6b0cb9cadce030f749db9f55fa221716ac0b4af2c27f1b91b97a2ca6",
+        "server/agent_server/infra/repositories/review_loop.py": "f42081bafeade23c86137d0f4354bf69bb222cd4da7fe334374de9d598105b14"
+      },
+      "summaryLines": []
+    },
+    "server-full-acceptance": {
+      "sourceCommit": "d041dc14f0f3ee31f959f826df99b39438a79b5c",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "server/tests",
+        "server/unit_tests",
+        "-q",
+        "--tb=long",
+        "--show-capture=no",
+        "-rfs"
+      ],
+      "startedAtUTC": "2026-12-05T13:00:08.012841+00:00",
+      "finishedAtUTC": "2026-12-05T13:24:23.797808+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-server-full-acceptance-20261205.log",
+        "bytes": 5871,
+        "sha256": "26400891e0a910355322273593bbd7e4d53d970786b6a41d89284995f04d20c0",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "diff --git a/connector/tests/test_review_loop.py b/connector/tests/test_review_loop.py\nindex 6f099bb3..e8cf9cbd 100644\n--- a/connector/tests/test_review_loop.py\n+++ b/connector/tests/test_review_loop.py\n@@ -14,10 +14,11 @@ from connector.local import worktrees as wt\n \n @pytest.fixture\n def setup(monkeypatch):\n-    # Other live review rounds may legitimately retain their parent ACL lease.\n-    review_home = Path(tempfile.mkdtemp(prefix=\"aa-review-isolated-\", dir=\"/var/tmp\"))\n-    monkeypatch.setattr(review, \"base\", lambda: review_home)\n-    source = Path(tempfile.mkdtemp(prefix=\"aa-review-public-\", dir=\"/var/tmp\"))\n+    # Redirect both review-root lookups; keep the real ACL and reader checks.\n+    review_parent = Path(tempfile.mkdtemp(prefix=\"aa-review-fixture-\", dir=\"/var/tmp\"))\n+    review_parent.chmod(0o755)\n+    monkeypatch.setattr(review, \"Path\", lambda value: review_parent if value == \"/var/tmp\" else Path(value))\n+    source = Path(tempfile.mkdtemp(prefix=\"aa-review-public-\", dir=review_parent))\n     for args in [\n         (\"init\",),\n         (\"config\", \"user.name\", \"Test\"),\n@@ -46,7 +47,7 @@ def setup(monkeypatch):\n     yield source, params\n     review.dispatch(\"cleanup\", params)\n     shutil.rmtree(source)\n-    shutil.rmtree(review_home)\n+    shutil.rmtree(review_parent)\n \n \n def test_courier_snapshot_safe_directory_acl_and_cleanup_leave_author_untouched(setup):\n",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": true,
+      "testScriptSHA256": {},
+      "scopeEquivalence": "Complete server/ tree unchanged between run source and final harness; any captured dirty diff is connector-only test fixture isolation.",
+      "summaryLines": [
+        "1781 passed, 14 skipped, 3 warnings, 9 subtests passed in 1327.29s (0:22:07)"
+      ]
+    },
+    "server-full-final": {
+      "sourceCommit": "5d42ac902af8e22b708d54159c08c5f156643ff5",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "server/tests",
+        "server/unit_tests",
+        "-q",
+        "--tb=long",
+        "--show-capture=no",
+        "-rfs"
+      ],
+      "startedAtUTC": "2026-12-05T12:57:44.660493+00:00",
+      "finishedAtUTC": "2026-12-05T13:00:08.039053+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": -15,
+      "log": {
+        "path": "codex-pre-release-fixes-server-full-final-20261205.log",
+        "bytes": 204,
+        "sha256": "cbcfec8c51b1b98946de9721644a8adcefb1aca44e7c9f420e847359fb1384b0",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": false,
+      "disposition": "interrupted (-15); excluded from acceptance",
+      "testScriptSHA256": {},
+      "summaryLines": []
+    },
+    "server-full": {
+      "sourceCommit": "32e7040972c47e877e56f0bedb06ede0f275685f",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "server/tests",
+        "server/unit_tests",
+        "-q",
+        "--tb=long",
+        "--show-capture=no",
+        "-rfs"
+      ],
+      "startedAtUTC": "2026-12-05T12:48:20.201622+00:00",
+      "finishedAtUTC": "2026-12-05T12:57:44.814639+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": -15,
+      "log": {
+        "path": "codex-pre-release-fixes-server-full-20261205.log",
+        "bytes": 692,
+        "sha256": "d3aa1e3b06001c6d3959becfdb4bf44e7112d08a98874f27c01888b4691fff64",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": false,
+      "disposition": "interrupted (-15); excluded from acceptance",
+      "testScriptSHA256": {},
+      "summaryLines": []
+    },
+    "usage-Shanghai": {
+      "sourceCommit": "32e7040972c47e877e56f0bedb06ede0f275685f",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next",
+      "command": [
+        "/opt/node24/bin/node",
+        "--test",
+        "test/account-usage.test.mjs",
+        "test/usage-model.test.mjs",
+        "test/usage-page.test.mjs"
+      ],
+      "startedAtUTC": "2026-12-05T12:48:52.140573+00:00",
+      "finishedAtUTC": "2026-12-05T12:48:59.079431+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-usage-Shanghai-20261205.log",
+        "bytes": 2199,
+        "sha256": "7d7be1a543d8b34faf64729c468e1f59d6dd742a993fc2813ab08a18affa41d6",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": true,
+      "testScriptSHA256": {
+        "test/account-usage.test.mjs": "2f51bb6d32c915bda4947c2be7f6a3ad43e364554911b4b63ab8f772bf25e4d6",
+        "test/usage-model.test.mjs": "375b68e2d1ddbc42fb130622e62bd9e16672e6df8dbc4329c4c9afb9d782b262"
+      },
+      "scopeEquivalence": "Complete web-next/ tree unchanged between run source and final harness.",
+      "summaryLines": [
+        "ℹ tests 25",
+        "ℹ suites 0",
+        "ℹ pass 25",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 6766.144118"
+      ]
+    },
+    "usage-UTC": {
+      "sourceCommit": "32e7040972c47e877e56f0bedb06ede0f275685f",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next",
+      "command": [
+        "/opt/node24/bin/node",
+        "--test",
+        "test/account-usage.test.mjs",
+        "test/usage-model.test.mjs",
+        "test/usage-page.test.mjs"
+      ],
+      "startedAtUTC": "2026-12-05T12:48:52.137141+00:00",
+      "finishedAtUTC": "2026-12-05T12:48:59.767225+00:00",
+      "timezone": "UTC",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-usage-UTC-20261205.log",
+        "bytes": 2201,
+        "sha256": "528ac10ef11c30f8872f1829579d6cfe0fd59c844ef8c804d5679e440990c29d",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "UTC",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": true,
+      "testScriptSHA256": {
+        "test/account-usage.test.mjs": "2f51bb6d32c915bda4947c2be7f6a3ad43e364554911b4b63ab8f772bf25e4d6",
+        "test/usage-model.test.mjs": "375b68e2d1ddbc42fb130622e62bd9e16672e6df8dbc4329c4c9afb9d782b262"
+      },
+      "scopeEquivalence": "Complete web-next/ tree unchanged between run source and final harness.",
+      "summaryLines": [
+        "ℹ tests 25",
+        "ℹ suites 0",
+        "ℹ pass 25",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 7476.536975"
+      ]
+    },
+    "usage-before": {
+      "sourceCommit": "f4ef9b6744af4b8c2dba3e771a06d8c64d67507c",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-d1-d4-usage-browser.py",
+        "http://127.0.0.1:18771",
+        "before"
+      ],
+      "startedAtUTC": "2026-12-05T10:45:49.160596+00:00",
+      "finishedAtUTC": "2026-12-05T10:45:55.694074+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-d1-d4-usage-before-20261205.log",
+        "bytes": 4759,
+        "sha256": "15524a13b1bc7411be87981fea5fbe273fc8602dadff13d9c3bdfc680467b2eb",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "acceptance": false,
+      "disposition": "supporting/baseline/exploration; not final acceptance",
+      "testScriptSHA256": {
+        "docs/design/ui-2026-12/test-logs/codex-d1-d4-usage-browser.py": "75ed3cda4b17764a436894bb72682c6cfd9e108da6f6bf8cbf1d9b834335151b"
+      },
+      "summaryLines": []
+    },
+    "usage-browser": {
+      "sourceCommit": "32e7040972c47e877e56f0bedb06ede0f275685f",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-usage-browser.py",
+        "http://127.0.0.1:18771",
+        "after"
+      ],
+      "startedAtUTC": "2026-12-05T12:50:27.393679+00:00",
+      "finishedAtUTC": "2026-12-05T12:50:34.334627+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-usage-browser-20261205.log",
+        "bytes": 5008,
+        "sha256": "cfcab0625ad61f835a318a8f1e42d0c7f5c5be6611a53a1719a5651378c698f6",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": true,
+      "testScriptSHA256": {
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-usage-browser.py": "579384997b39c076293126d5ef15d730a6934a96955a84f266b7ff493aad6fc6"
+      },
+      "actualDatabase": "aa_release_browser_test",
+      "additionalEnvironment": {
+        "AGENT_SERVER_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_browser_test",
+        "AGENT_SERVER_DB_NULL_POOL": "1"
+      },
+      "summaryLines": []
+    },
+    "usage-matrix-browser": {
+      "sourceCommit": "32e7040972c47e877e56f0bedb06ede0f275685f",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-usage-matrix-browser.py"
+      ],
+      "startedAtUTC": "2026-12-05T12:55:38.230147+00:00",
+      "finishedAtUTC": "2026-12-05T12:55:49.906467+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-usage-matrix-browser-20261205.log",
+        "bytes": 366,
+        "sha256": "b22b6c5d1628d7d32aa45aaf24c8ae96651641ddc40c374ff8c92a295480f39b",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": true,
+      "testScriptSHA256": {
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-usage-matrix-browser.py": "bff1ee03e31f58e1ab2ae6895cfff4c865aa3c55d99582c336eaeab83d6087ad"
+      },
+      "actualDatabase": "aa_release_browser_test",
+      "additionalEnvironment": {
+        "AGENT_SERVER_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_browser_test",
+        "AGENT_SERVER_DB_NULL_POOL": "1"
+      },
+      "summaryLines": []
+    },
+    "usage-real-writers": {
+      "sourceCommit": "32e7040972c47e877e56f0bedb06ede0f275685f",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-usage-seed.py"
+      ],
+      "startedAtUTC": "2026-12-05T12:49:42.730433+00:00",
+      "finishedAtUTC": "2026-12-05T12:49:43.772186+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-usage-real-writers-20261205.log",
+        "bytes": 98,
+        "sha256": "c7c17f7f212d759a33b2974fd7a651b94ac21f5d50cccf9003485eac7a92902e",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": false,
+      "disposition": "supporting/baseline/exploration; not final acceptance",
+      "testScriptSHA256": {
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-usage-seed.py": "505235b9b0caeea0321f3e80c1049d0b93e27eea3d72da514b8cb69635dcfb89"
+      },
+      "actualDatabase": "aa_release_browser_test",
+      "additionalEnvironment": {
+        "AGENT_SERVER_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_browser_test",
+        "AGENT_SERVER_DB_NULL_POOL": "1"
+      },
+      "summaryLines": []
+    },
+    "web-baseline-build": {
+      "sourceCommit": "d3a9836b22b6884bc39b4d347aac2a66d7b6cb69",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/../.ui-release-defects-tools/node-v24.21.0-linux-arm64/bin/corepack",
+        "yarn",
+        "build"
+      ],
+      "startedAtUTC": "2026-12-05T10:41:39.489766+00:00",
+      "finishedAtUTC": "2026-12-05T10:42:28.064996+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-d1-d4-web-baseline-build-20261205.log",
+        "bytes": 910,
+        "sha256": "44f58e3dd638878b2ad3d0e7c90392439cad094a607a1371a661f6e2cb062b44",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": {
+        "path": "codex-d1-d4-web-baseline-build-20261205.raw-output.bin",
+        "bytes": 913,
+        "sha256": "5e7f8e7a771a2466fe85f3fafddd24a4d30fc73097019a9bbcc50e078def2d64"
+      },
+      "acceptance": false,
+      "disposition": "supporting/baseline/exploration; not final acceptance",
+      "testScriptSHA256": {},
+      "summaryLines": [
+        "✓ Compiled successfully in 26.5s"
+      ]
+    },
+    "web-build": {
+      "sourceCommit": "32e7040972c47e877e56f0bedb06ede0f275685f",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next",
+      "command": [
+        "/opt/node24/bin/node",
+        "/opt/node24/bin/corepack",
+        "yarn",
+        "build"
+      ],
+      "startedAtUTC": "2026-12-05T12:48:35.054173+00:00",
+      "finishedAtUTC": "2026-12-05T12:49:20.604129+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-web-build-20261205.log",
+        "bytes": 912,
+        "sha256": "2b04d475c7fdbf52988cd95f7b589d2e9d111d83f18dd55c7069d28b7cdda02d",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": {
+        "path": "codex-pre-release-fixes-web-build-20261205.raw-output.bin",
+        "bytes": 915,
+        "sha256": "42faf2191ebe08ed673dc21d34d680734a417cda1e8000790e7a33f57dfe66ed"
+      },
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": true,
+      "testScriptSHA256": {},
+      "scopeEquivalence": "Complete web-next/ tree unchanged between run source and final harness.",
+      "summaryLines": [
+        "✓ Compiled successfully in 17.2s"
+      ]
+    },
+    "web-full": {
+      "sourceCommit": "32e7040972c47e877e56f0bedb06ede0f275685f",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next",
+      "command": [
+        "/opt/node24/bin/node",
+        "--test",
+        "test/account-usage.test.mjs"
+      ],
+      "startedAtUTC": "2026-12-05T12:48:21.338178+00:00",
+      "finishedAtUTC": "2026-12-05T12:48:23.284866+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-web-full-20261205.log",
+        "bytes": 1821,
+        "sha256": "fa8b137c3c9915773b081324b31760eac6b1c8979313c91a894b55d8f650a908",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": false,
+      "disposition": "account-usage single file despite legacy label; actual full suite is web-suite",
+      "testScriptSHA256": {
+        "test/account-usage.test.mjs": "2f51bb6d32c915bda4947c2be7f6a3ad43e364554911b4b63ab8f772bf25e4d6"
+      },
+      "summaryLines": [
+        "ℹ tests 20",
+        "ℹ suites 0",
+        "ℹ pass 20",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 1902.730373"
+      ]
+    },
+    "web-protocol": {
+      "sourceCommit": "32e7040972c47e877e56f0bedb06ede0f275685f",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next",
+      "command": [
+        "/opt/node24/bin/node",
+        "scripts/generate-protocol-types.mjs",
+        "--check"
+      ],
+      "startedAtUTC": "2026-12-05T12:48:52.144094+00:00",
+      "finishedAtUTC": "2026-12-05T12:48:54.435526+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-web-protocol-20261205.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": true,
+      "testScriptSHA256": {
+        "scripts/generate-protocol-types.mjs": "b2e0e9a33530c0051d5cdc2715c5e7e8227b49c3410f3a2eea413029df7bdc51"
+      },
+      "scopeEquivalence": "Complete web-next/ tree unchanged between run source and final harness.",
+      "summaryLines": []
+    },
+    "web-suite": {
+      "sourceCommit": "32e7040972c47e877e56f0bedb06ede0f275685f",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next",
+      "command": [
+        "/bin/bash",
+        "-c",
+        "node --test test/*.test.mjs"
+      ],
+      "startedAtUTC": "2026-12-05T12:48:35.021661+00:00",
+      "finishedAtUTC": "2026-12-05T12:49:44.896720+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-web-suite-20261205.log",
+        "bytes": 62488,
+        "sha256": "735f350b6ea10f8e641514ff5099437996d673541f8dac48d49d143fb55669ee",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": true,
+      "testScriptSHA256": {},
+      "scopeEquivalence": "Complete web-next/ tree unchanged between run source and final harness.",
+      "summaryLines": [
+        "✔ failed quick add keeps the name and can configure the persisted instance before retrying (182.937006ms)",
+        "✔ successful subscription recovery refetches an open failed catalog despite unchanged revision and ignores stale requests (581.16849ms)",
+        "✔ failed channel retry is scoped and old model success is discarded after a runtime update (117.687898ms)",
+        "✔ a failed queue save preserves the typed draft (22.766895ms)",
+        "✔ failed supplements are retained and never automatically retried (21.90193ms)",
+        "✔ failed automatic snapshot refresh is retried on the next poll (3.375901ms)",
+        "✔ a list under the limit is passed through untouched (2.565376ms)",
+        "✔ a failed forward keeps its operation identity when another pane forwards before retry (73.593396ms)",
+        "✔ candidate test labels distinguish passed, failed, not run and missing (2.776256ms)",
+        "✔ a failed project refresh can retry after a later session update (35.454771ms)",
+        "ℹ tests 696",
+        "ℹ suites 0",
+        "ℹ pass 696",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 69807.604004"
+      ]
+    },
+    "web-typecheck": {
+      "sourceCommit": "32e7040972c47e877e56f0bedb06ede0f275685f",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next",
+      "command": [
+        "/opt/node24/bin/node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      "startedAtUTC": "2026-12-05T12:48:35.051108+00:00",
+      "finishedAtUTC": "2026-12-05T12:48:47.272484+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-web-typecheck-20261205.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": true,
+      "testScriptSHA256": {},
+      "scopeEquivalence": "Complete web-next/ tree unchanged between run source and final harness.",
+      "summaryLines": []
+    },
+    "web-ui-special": {
+      "sourceCommit": "d041dc14f0f3ee31f959f826df99b39438a79b5c",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next",
+      "command": [
+        "/opt/node24/bin/node",
+        "--test",
+        "test/file-preview-lifecycle.test.mjs",
+        "test/board-model.test.mjs",
+        "test/team-block34.test.mjs",
+        "test/team-model.test.mjs"
+      ],
+      "startedAtUTC": "2026-12-05T13:08:40.538027+00:00",
+      "finishedAtUTC": "2026-12-05T13:08:44.238698+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-pre-release-fixes-web-ui-special-20261205.log",
+        "bytes": 2703,
+        "sha256": "7e24a75b945587f0679286003442a29f2cad6014b26e886937968f9ffb3c4bbe",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-release-defects-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://defects_test@127.0.0.1:56444/aa_release_defects_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector"
+      },
+      "rawCapture": null,
+      "gitTrackedDiff": "",
+      "clusterDirectory": "/dev/shm/aa-release-defects-pg",
+      "postgresPort": 56444,
+      "testRunnerSHA256": "5e03402c651bc710e51486de8ffdce5f5bb47cea75b71a925260dd0f49de2dd4",
+      "acceptance": true,
+      "testScriptSHA256": {
+        "test/file-preview-lifecycle.test.mjs": "e6ecbe99fd3bcf4f0e5063d2a1c2374cd298c4d7917f68906b0695990cd48a26",
+        "test/board-model.test.mjs": "fceca910657f740ae29c8f1842033bb9175a39d0a46fe5261ca7a4b0f9e06a99",
+        "test/team-block34.test.mjs": "69fa0f8aa145999a47ce15f5a89135a878c67ac02bea26928edc519d28215312",
+        "test/team-model.test.mjs": "182ae0e4192e31021e976f3fcd87a60c9ffb4f3d6adc3f1fc02fa92ef3a2d82f"
+      },
+      "scopeEquivalence": "Complete web-next/ tree unchanged between run source and final harness.",
+      "summaryLines": [
+        "ℹ Initial open + 20 switches: 1 directory list, 21 text reads, 1 editor, 1 live model",
+        "✔ candidate test labels distinguish passed, failed, not run and missing (0.365922ms)",
+        "ℹ tests 28",
+        "ℹ suites 0",
+        "ℹ pass 28",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 3655.359865"
+      ]
+    }
+  },
+  "cleanup": {
+    "startedAtUTC": "2026-12-05T13:29:54.550103+00:00",
+    "processes": [
+      {
+        "pid": 3394552,
+        "command": "../.ui-pr0-tools/venv/bin/python -m uvicorn agent_server.app:create_app --factory --host 127.0.0.1 --port 18770 ",
+        "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+        "signal": "SIGTERM"
+      },
+      {
+        "pid": 3378532,
+        "command": "next-server (v16.5.0)                                                                                                                                                                                           ",
+        "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next",
+        "signal": "SIGTERM"
+      }
+    ],
+    "removed": [
+      "/dev/shm/aa-release-defects-pg",
+      "/var/tmp/aa-release-browser-files",
+      "/var/tmp/aa-release-bootstrap-files",
+      "/var/tmp/aa-release-bootstrap-v2-files",
+      "/var/tmp/aa-release-defects-tests",
+      "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/agent-server-aa_release_defects_test.files",
+      "/var/tmp/aa-release-browser-project",
+      "/var/tmp/aa-release-browser-credentials.json",
+      "/var/tmp/aa-release-review-bootstrap-credentials.json",
+      "/var/tmp/aa-release-review-bootstrap-v2-credentials.json"
+    ],
+    "preservedPreexistingReviewDirectory": "/var/tmp/aa-review-997",
+    "rawCredentialLogs": "preserved privately, mode 0600, outside Git",
+    "identifiedInterruptedMigrationDatabase": {
+      "database": "aa_test_a7b6e07e7224",
+      "owner": "defects_test",
+      "oid": 774957,
+      "directoryModifiedUTC": "2026-12-05T13:03:39.944865+00:00",
+      "activeConnectionsBeforeInspection": [],
+      "tableRowCounts": {
+        "_deprecated_app_releases": 1,
+        "alembic_version": 1,
+        "connector_protocol_capabilities": 0,
+        "connector_runtime_catalogs": 0,
+        "connector_runtime_types": 0,
+        "connector_terminal_roots": 0,
+        "connectors": 0,
+        "dashboard_daily_metrics": 0,
+        "dashboard_settings": 0,
+        "dashboard_user_daily_facts": 0,
+        "device_runtimes": 0,
+        "email_verification_codes": 0,
+        "email_verification_limits": 0,
+        "fs_preview_tokens": 0,
+        "instance_settings": 0,
+        "legacy_import_archive": 0,
+        "mobile_login_tokens": 0,
+        "oauth_accounts": 0,
+        "oauth_authorization_codes": 0,
+        "oauth_clients": 0,
+        "pairing_codes": 0,
+        "platform_user_activity": 0,
+        "projects": 0,
+        "retired_device_runtimes": 0,
+        "session_active_runs": 0,
+        "session_shares": 0,
+        "sessions": 0,
+        "timeline_items": 0,
+        "user_sidebar_orders": 0,
+        "users": 0
+      },
+      "alembicVersion": [
+        {
+          "version_num": "v2_40"
+        }
+      ],
+      "fixtureSource": "server/tests/conftest.py::fresh_database_url (aa_test_ + token_hex(6))",
+      "directoryCreatedUTC": "2026-12-05T12:57:43+00:00",
+      "evidence": "Created during recorded first interrupted full run; row exactly matches v2_15 migration seed (Android 6, 0.1.7.2, no download URL); no users/sessions/connectors or other business rows."
+    },
+    "databasesBeforeStop": [
+      "aa_release_bootstrap_test",
+      "aa_release_bootstrap_v2_test",
+      "aa_release_browser_test",
+      "aa_release_defects_test",
+      "aa_release_reset_test",
+      "aa_release_special_test",
+      "aa_test_a7b6e07e7224",
+      "postgres",
+      "template0",
+      "template1"
+    ],
+    "privatePGLogs": [],
+    "postgresStop": {
+      "command": [
+        "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_ctl",
+        "-D",
+        "/dev/shm/aa-release-defects-pg",
+        "stop",
+        "-m",
+        "fast"
+      ],
+      "exitCode": 0
+    },
+    "portsClosed": {
+      "56444": true,
+      "18770": true,
+      "18771": true
+    },
+    "finishedAtUTC": "2026-12-05T13:29:55.421029+00:00",
+    "success": true
+  },
+  "limitations": [
+    "R1 new completion producer/protocol/persistence not approved; not implemented.",
+    "No real old 2.8.0 desktop/mobile client connection acceptance.",
+    "D4 browser geometry uses declared local filesystem route fixture; not live Connector file RPC acceptance.",
+    "Four inherited ruff findings remain; baseline and final original outputs retained.",
+    "Intermediate failures and aborted logs are not acceptance."
+  ],
+  "frozenSHA256": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7",
+  "manifest": "codex-pre-release-fixes-SHA256SUMS",
+  "generatedAtUTC": "2026-12-05T13:31:20.883416+00:00"
+}
