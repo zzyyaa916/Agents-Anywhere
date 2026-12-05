@@ -37,8 +37,7 @@ export function CodexAutoResetSettings({ token }: { token: string }) {
     setConfirmedState(config)
   }, [])
   const [draft, setDraft] = React.useState<AutoResetConfig>(DEFAULT_CONFIG)
-  const draftRevision = React.useRef(0)
-  const submittedRevision = React.useRef(0)
+  const unsubmitted = React.useRef(new Set<"weekly" | "hours">())
   const [saving, setSaving] = React.useState(false)
   const [failed, setFailed] = React.useState<AutoResetPatch | null>(null)
 
@@ -67,9 +66,10 @@ export function CodexAutoResetSettings({ token }: { token: string }) {
           setConfirmed(config)
           setFailed(null)
           // A drag is not queued until release; an older response must preserve it.
-          if (idle && draftRevision.current === submittedRevision.current) setDraft(config)
+          if (idle && unsubmitted.current.size === 0) setDraft(config)
         },
         onFailed: (patch) => {
+          unsubmitted.current.clear()
           setFailed(patch)
           setDraft(confirmedRef.current)
           toast.error(t("saveFailed"))
@@ -79,7 +79,8 @@ export function CodexAutoResetSettings({ token }: { token: string }) {
   )
 
   const commit = (patch: AutoResetPatch) => {
-    submittedRevision.current = draftRevision.current
+    if (patch.weekly !== undefined) unsubmitted.current.delete("weekly")
+    if (patch.hours !== undefined) unsubmitted.current.delete("hours")
     setFailed(null)
     setDraft((current) => ({ ...current, ...patch }))
     queue.save(patch)
@@ -122,7 +123,7 @@ export function CodexAutoResetSettings({ token }: { token: string }) {
         format={(value) => `${value}%`}
         tickFormat={(value) => `${value}%`}
         description={t("weeklyDescription", { value: draft.weekly })}
-        onChange={(value) => { draftRevision.current += 1; setDraft((current) => ({ ...current, weekly: value })) }}
+        onChange={(value) => { unsubmitted.current.add("weekly"); setDraft((current) => ({ ...current, weekly: value })) }}
         onCommit={(value) => commit({ weekly: value })}
       />
       <ThresholdSlider
@@ -134,7 +135,7 @@ export function CodexAutoResetSettings({ token }: { token: string }) {
         format={(value) => t("hoursValue", { value })}
         tickFormat={(value) => `${value}h`}
         description={t("hoursDescription", { value: draft.hours })}
-        onChange={(value) => { draftRevision.current += 1; setDraft((current) => ({ ...current, hours: value })) }}
+        onChange={(value) => { unsubmitted.current.add("hours"); setDraft((current) => ({ ...current, hours: value })) }}
         onCommit={(value) => commit({ hours: value })}
       />
 
