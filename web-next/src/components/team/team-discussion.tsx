@@ -467,56 +467,50 @@ export function TeamDiscussion({
                 <button
                   type="button"
                   data-slot="team-attach"
-                  className="flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-[#f2f2ef] disabled:opacity-50"
+                  className="flex h-[34px] w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] hover:bg-[#f2f2ef] disabled:opacity-50"
                   disabled={uploading || attachments.length >= 10}
                   onClick={() => { setPlusOpen(false); fileInputRef.current?.click() }}
                 >
-                  <Paperclip className="mt-0.5 size-4 shrink-0 text-[#85857e]" />
-                  <span>
-                    <span className="block text-[13px]">{t("discussion.attach")}</span>
-                    <span className="block text-xs text-[#85857e]">{t("discussion.attachHint")}</span>
-                  </span>
+                  <Paperclip className="size-4 shrink-0 text-[#85857e]" />
+                  <span>{t("discussion.attach")}</span>
+                  <span className="text-xs text-[#a8a8a0]">{t("discussion.attachHint")}</span>
                 </button>
                 <button
                   type="button"
                   data-slot="team-project-files"
-                  className="flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-[#f2f2ef] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex h-[34px] w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] hover:bg-[#f2f2ef] disabled:cursor-not-allowed disabled:opacity-50"
                   disabled={!project}
                   title={!project ? t("discussion.projectFilesUnavailable") : undefined}
                   onClick={() => { setPlusOpen(false); setProjectFilesOpen(true) }}
                 >
-                  <Folder className="mt-0.5 size-4 shrink-0 text-[#85857e]" />
-                  <span>
-                    <span className="block text-[13px]">{t("discussion.projectFiles")}</span>
-                    <span className="block text-xs text-[#85857e]">{project ? project.name : t("discussion.projectFilesUnavailable")}</span>
-                  </span>
+                  <Folder className="size-4 shrink-0 text-[#85857e]" />
+                  <span>{t("discussion.projectFiles")}</span>
+                  <span className="min-w-0 truncate text-xs text-[#a8a8a0]">{t("discussion.projectFilesRef")}</span>
                 </button>
                 <div className="mx-2.5 my-1 h-px bg-[#e6e6e1]" />
                 <button
                   type="button"
                   data-slot="team-plan-mode"
-                  className="flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-[#f2f2ef]"
+                  className="flex h-[34px] w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] hover:bg-[#f2f2ef]"
                   aria-pressed={planMode}
                   onClick={() => { setPlanMode((current) => !current); setPlusOpen(false) }}
                 >
-                  <Check className={planMode ? "mt-0.5 size-4 shrink-0 text-[#3b5bdb]" : "mt-0.5 size-4 shrink-0 text-transparent"} />
-                  <span>
-                    <span className="block text-[13px]">{t("discussion.planMode")}</span>
-                    <span className="block text-xs text-[#85857e]">{t("discussion.planModeHint")}</span>
-                  </span>
+                  <Check className={planMode ? "size-4 shrink-0 text-[#3b5bdb]" : "size-4 shrink-0 text-transparent"} />
+                  <span className={planMode ? "text-[#3b5bdb]" : undefined}>{t("discussion.planMode")}</span>
+                  <span className="min-w-0 truncate text-xs text-[#a8a8a0]">{t("discussion.planModeHint")}</span>
+                  {planMode ? <Check className="ml-auto size-3.5 shrink-0 text-[#3b5bdb]" /> : null}
                 </button>
                 <button
                   type="button"
                   data-slot="team-goal-mode"
-                  className="flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-[#f2f2ef]"
+                  className="flex h-[34px] w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] hover:bg-[#f2f2ef]"
                   aria-pressed={goalMode}
                   onClick={() => { setGoalMode((current) => !current); setPlusOpen(false) }}
                 >
-                  <Target className="mt-0.5 size-4 shrink-0 text-[#85857e]" />
-                  <span>
-                    <span className="block text-[13px]">{t("discussion.goalMode")}</span>
-                    <span className="block text-xs text-[#85857e]">{t("discussion.goalModeHint")}</span>
-                  </span>
+                  <Target className="size-4 shrink-0 text-[#85857e]" />
+                  <span>{t("discussion.goalMode")}</span>
+                  <span className="min-w-0 truncate text-xs text-[#a8a8a0]">{t("discussion.goalModeHint")}</span>
+                  {goalMode ? <Check className="ml-auto size-3.5 shrink-0 text-[#3b5bdb]" /> : null}
                 </button>
                 {commonSkills.length > 0 ? (
                   <>
@@ -533,7 +527,7 @@ export function TeamDiscussion({
                       >
                         <FileText className="size-4 shrink-0 text-[#85857e]" />
                         <span className="truncate">/{skill.name}</span>
-                        <span className="ml-auto shrink-0 text-xs text-[#a8a8a0]">{t("discussion.usedTimes", { count: skill.useCount ?? 0 })}</span>
+                        <span className="min-w-0 truncate text-xs text-[#a8a8a0]">{skill.description?.trim() || t("discussion.usedTimes", { count: skill.useCount ?? 0 })}</span>
                       </button>
                     ))}
                   </>
@@ -546,7 +540,8 @@ export function TeamDiscussion({
                   onClick={() => { setPlusOpen(false); setSkillQuery(""); setSkillsOpen(true) }}
                 >
                   <Search className="size-4 shrink-0 text-[#85857e]" />
-                  {t("discussion.allSkills")}
+                  <span>{t("discussion.allSkills")}</span>
+                  <span className="text-xs text-[#a8a8a0]">{t("discussion.allSkillsCount", { count: installed.length })}</span>
                 </button>
               </PopoverContent>
             </Popover>
