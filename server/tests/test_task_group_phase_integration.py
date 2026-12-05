@@ -2,6 +2,8 @@
 import asyncio
 import json
 
+import pytest
+
 from sqlalchemy import select, update
 from agent_server.infra.db.schema import task_groups
 from test_task_groups import api, create, setup
@@ -59,3 +61,26 @@ def test_group_business_progress_and_merge_automatically_change_columns(setup):
     assert merged.json()["merge"]["status"] == "merged"
     for _ in range(2):
         assert card(s, row["id"])["automaticColumn"] == "done"
+
+
+@pytest.mark.parametrize("phase,review,merge,expected", [
+    ("preparing", None, None, "todo"),
+    (None, None, None, "todo"), ("", None, None, "todo"),
+    ("future-state", None, None, "todo"),
+    ("merging", None, None, "doing"),
+    ("ready", "pending_review", None, "review"),
+    ("ready", "reviewing", None, "review"),
+    ("ready", "needs_changes", None, "review"),
+    ("ready", "decision_required", None, "review"),
+    ("ready", None, "conflict", "review"),
+    ("ready", None, "blocked", "review"),
+    ("ready", "pending_review", "merged", "done"),
+])
+def test_real_group_state_and_review_projection(setup, phase, review, merge, expected):
+    s = setup
+    row = create(s)
+    patch = {"phase": phase, "reviewState": review}
+    if merge: patch["merge"] = {"status": merge}
+    asyncio.run(s.store.change_task_group(row["id"], user_id=s.user_id, patch=patch))
+    for _ in range(2):
+        assert card(s, row["id"])["automaticColumn"] == expected

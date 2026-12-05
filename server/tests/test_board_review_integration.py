@@ -1,9 +1,9 @@
 import asyncio
 
 from agent_server.core.models import TimelineItemIn
-from test_review_loop import api, task_setup, setup, enabled, step
+from test_review_loop import api, task_setup, setup, enabled, step, polling
 
-__all__ = ["api", "task_setup", "setup"]
+__all__ = ["api", "task_setup", "setup", "polling"]
 
 
 def test_real_review_pass_moves_session_but_group_still_requires_merge(setup):
