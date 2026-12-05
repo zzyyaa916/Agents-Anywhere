@@ -1,0 +1,25 @@
+ok: discussion renders real AI messages
+VIEWPORT {"width":1440,"height":900}
+MEASURE_PLUS {"x":457,"y":294,"width":280,"height":545.515625}
+ok: project files item is enabled for a real project
+ok: plus menu exposes plan mode
+ok: plus menu exposes goal mode
+ok: plus menu shows the top 4 skills by use count
+ok: project files dialog lists the real root entries
+ok: project file inserts its @relative path
+ok: all installed skills are listed
+ok: skill search filters by name
+ok: all-skills dialog offers 管理技能
+ok: typing / filters installed skills by name and description
+ok: review is the first matching suggestion
+ok: Enter completes the highlighted skill
+ok: ArrowDown + Tab completes the next skill
+ok: drag and paste both upload attachments
+ok: message sends the explicitly chosen skill
+ok: message sends uploaded attachment ids
+ok: plain message does not attach plan mode
+ok: plan and goal pills are visible
+ok: plan mode is sent in the committee contract
+ok: goal is sent in the committee contract
+ok: default skills are never auto-attached
+MEASURE_AVATAR {"x":446,"y":294,"width":250,"height":312.5625}

@@ -4,15 +4,16 @@ import * as React from "react"
 import {
   ArrowLeft,
   ArrowUp,
-  Check,
   Copy,
   FileText,
   Folder,
-  FolderOpen,
+  Lightbulb,
+  MessageCircle,
   Loader2,
   Paperclip,
   Plus,
   Search,
+  Settings,
   Settings2,
   Sparkles,
   Target,
@@ -20,6 +21,7 @@ import {
 } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
+import { cn } from "@/lib/utils"
 
 import { copyText } from "@/lib/clipboard"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -268,7 +270,6 @@ export function TeamDiscussion({
                     member={member}
                     sessions={sessions}
                     onCommittee={onCommittee}
-                    onMention={insertAtMention}
                     onOpenSession={onOpenSession}
                     onOpenMemberSettings={onOpenMemberSettings}
                   />
@@ -463,90 +464,87 @@ export function TeamDiscussion({
                   <Plus className="size-4" />
                 </button>
               </PopoverTrigger>
-              <PopoverContent align="start" side="top" className="w-[300px] rounded-xl border border-[#e6e6e1] bg-white p-1.5 shadow-[0_12px_36px_rgba(0,0,0,.14)]">
+              <PopoverContent align="start" side="top" className="w-[280px] gap-0 rounded-xl border border-[#e6e6e1] bg-white p-[5px] shadow-[0_12px_36px_rgba(0,0,0,.14)]">
+                <div className="px-2.5 pb-0.5 pt-1.5 text-xs leading-[1.6] text-[#a8a8a0]">{t("discussion.addSection")}</div>
                 <button
                   type="button"
                   data-slot="team-attach"
-                  className="flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-[#f2f2ef] disabled:opacity-50"
+                  className="flex h-[34px] w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] hover:bg-[#f2f2ef] disabled:opacity-50"
                   disabled={uploading || attachments.length >= 10}
                   onClick={() => { setPlusOpen(false); fileInputRef.current?.click() }}
                 >
-                  <Paperclip className="mt-0.5 size-4 shrink-0 text-[#85857e]" />
-                  <span>
-                    <span className="block text-[13px]">{t("discussion.attach")}</span>
-                    <span className="block text-xs text-[#85857e]">{t("discussion.attachHint")}</span>
-                  </span>
+                  <Paperclip className="size-4 shrink-0 text-[#85857e]" />
+                  <span>{t("discussion.attach")}</span>
+                  <span className="text-xs text-[#a8a8a0]">{t("discussion.attachHint")}</span>
                 </button>
                 <button
                   type="button"
                   data-slot="team-project-files"
-                  className="flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-[#f2f2ef] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex h-[34px] w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] hover:bg-[#f2f2ef] disabled:cursor-not-allowed disabled:opacity-50"
                   disabled={!project}
                   title={!project ? t("discussion.projectFilesUnavailable") : undefined}
                   onClick={() => { setPlusOpen(false); setProjectFilesOpen(true) }}
                 >
-                  <Folder className="mt-0.5 size-4 shrink-0 text-[#85857e]" />
-                  <span>
-                    <span className="block text-[13px]">{t("discussion.projectFiles")}</span>
-                    <span className="block text-xs text-[#85857e]">{project ? project.name : t("discussion.projectFilesUnavailable")}</span>
-                  </span>
+                  <Folder className="size-4 shrink-0 text-[#85857e]" />
+                  <span>{t("discussion.projectFiles")}</span>
+                  <span className="min-w-0 truncate text-xs text-[#a8a8a0]">{t("discussion.projectFilesRef")}</span>
                 </button>
-                <div className="mx-2.5 my-1 h-px bg-[#e6e6e1]" />
+                <div className="mx-1.5 my-1 h-px bg-[#e6e6e1]" />
+                <div className="px-2.5 pb-0.5 pt-1.5 text-xs leading-[1.6] text-[#a8a8a0]">{t("discussion.modeSection")}</div>
                 <button
                   type="button"
                   data-slot="team-plan-mode"
-                  className="flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-[#f2f2ef]"
+                  className={cn("flex h-[34px] w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] hover:bg-[#f2f2ef]", planMode && "text-[#3b5bdb]")}
                   aria-pressed={planMode}
                   onClick={() => { setPlanMode((current) => !current); setPlusOpen(false) }}
                 >
-                  <Check className={planMode ? "mt-0.5 size-4 shrink-0 text-[#3b5bdb]" : "mt-0.5 size-4 shrink-0 text-transparent"} />
-                  <span>
-                    <span className="block text-[13px]">{t("discussion.planMode")}</span>
-                    <span className="block text-xs text-[#85857e]">{t("discussion.planModeHint")}</span>
-                  </span>
+                  <Lightbulb className={planMode ? "size-4 shrink-0 text-[#3b5bdb]" : "size-4 shrink-0 text-[#85857e]"} />
+                  <span>{t("discussion.planMode")}</span>
+                  <span className="min-w-0 truncate text-xs text-[#a8a8a0]">{t("discussion.planModeHint")}</span>
+                  {planMode ? <span className="ml-auto shrink-0">✓</span> : null}
                 </button>
                 <button
                   type="button"
                   data-slot="team-goal-mode"
-                  className="flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-[#f2f2ef]"
+                  className={cn("flex h-[34px] w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] hover:bg-[#f2f2ef]", goalMode && "text-[#3b5bdb]")}
                   aria-pressed={goalMode}
                   onClick={() => { setGoalMode((current) => !current); setPlusOpen(false) }}
                 >
-                  <Target className="mt-0.5 size-4 shrink-0 text-[#85857e]" />
-                  <span>
-                    <span className="block text-[13px]">{t("discussion.goalMode")}</span>
-                    <span className="block text-xs text-[#85857e]">{t("discussion.goalModeHint")}</span>
-                  </span>
+                  <Target className={goalMode ? "size-4 shrink-0 text-[#3b5bdb]" : "size-4 shrink-0 text-[#85857e]"} />
+                  <span>{t("discussion.goalMode")}</span>
+                  <span className="min-w-0 truncate text-xs text-[#a8a8a0]">{t("discussion.goalModeHint")}</span>
+                  {goalMode ? <span className="ml-auto shrink-0">✓</span> : null}
                 </button>
                 {commonSkills.length > 0 ? (
                   <>
-                    <div className="mx-2.5 my-1 h-px bg-[#e6e6e1]" />
-                    <div className="px-2.5 pb-1 text-[11px] text-[#a8a8a0]">{t("discussion.commonSkills")}</div>
+                    <div className="mx-1.5 my-1 h-px bg-[#e6e6e1]" />
+                    <div className="px-2.5 pb-0.5 pt-1.5 text-xs leading-[1.6] text-[#a8a8a0]">{t("discussion.commonSkills")}</div>
                     {commonSkills.map((skill) => (
                       <button
                         key={skill.name}
                         type="button"
                         data-slot="team-common-skill"
                         data-skill-name={skill.name}
-                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] hover:bg-[#f2f2ef]"
+                        className="flex h-[34px] w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] hover:bg-[#f2f2ef]"
                         onClick={() => { insertSkill(skill.name); setPlusOpen(false) }}
                       >
-                        <FileText className="size-4 shrink-0 text-[#85857e]" />
-                        <span className="truncate">/{skill.name}</span>
-                        <span className="ml-auto shrink-0 text-xs text-[#a8a8a0]">{t("discussion.usedTimes", { count: skill.useCount ?? 0 })}</span>
+                        <span aria-hidden="true" className="w-4 shrink-0 text-center font-mono text-[#85857e]">/</span>
+                        <span className="truncate">{skill.name}</span>
+                        <span className="min-w-0 truncate text-xs text-[#a8a8a0]">{skill.description?.trim() || t("discussion.usedTimes", { count: skill.useCount ?? 0 })}</span>
                       </button>
                     ))}
                   </>
                 ) : null}
-                <div className="mx-2.5 my-1 h-px bg-[#e6e6e1]" />
                 <button
                   type="button"
                   data-slot="team-all-skills"
-                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] hover:bg-[#f2f2ef]"
+                  className="flex h-[34px] w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] hover:bg-[#f2f2ef]"
                   onClick={() => { setPlusOpen(false); setSkillQuery(""); setSkillsOpen(true) }}
                 >
-                  <Search className="size-4 shrink-0 text-[#85857e]" />
-                  {t("discussion.allSkills")}
+                  <span aria-hidden="true" className="w-4 shrink-0 text-center text-[#85857e]">⋯</span>
+                  <span>{t("discussion.allSkills")}</span>
+                  <span className="text-xs text-[#a8a8a0]">{t("discussion.allSkillsCount", { count: installed.length })}</span>
+                  <span aria-hidden="true" className="ml-auto shrink-0 text-[#a8a8a0]">›</span>
                 </button>
               </PopoverContent>
             </Popover>
@@ -658,7 +656,6 @@ function MemberAvatarMenu({
   member,
   sessions,
   onCommittee,
-  onMention,
   onOpenSession,
   onOpenMemberSettings,
 }: {
@@ -667,7 +664,6 @@ function MemberAvatarMenu({
   member: Committee["members"][number]
   sessions: MemberSessions
   onCommittee: (committee: Committee) => void
-  onMention: (name: string) => void
   onOpenSession: (sessionId: string) => void
   onOpenMemberSettings: (runtimeId: string) => void
 }) {
@@ -712,16 +708,12 @@ function MemberAvatarMenu({
           <TeamAvatar member={member} size={34} />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" side="bottom" className="w-[300px] rounded-xl border border-[#e6e6e1] bg-white p-1.5 shadow-[0_12px_36px_rgba(0,0,0,.14)]">
-        <div className="px-2.5 py-1.5">
-          <div className="truncate text-[13px] font-semibold" data-slot="team-avatar-name">{name}</div>
-          <div className="truncate text-xs text-[#85857e]">
-            {member.model || t("header.defaultModel")} · {member.effort || t("header.defaultEffort")}
-          </div>
+      <PopoverContent align="start" side="bottom" className="w-max min-w-[184px] max-w-[calc(100vw-16px)] gap-0 rounded-xl border border-[#e6e6e1] bg-white p-[5px] shadow-[0_12px_36px_rgba(0,0,0,.14)]">
+        <div className="flex h-[34px] min-w-0 items-center px-2.5 text-[13px]">
+          <span className="truncate"><span data-slot="team-avatar-name">{name}</span> · {member.model || t("header.defaultModel")} · {member.effort || t("header.defaultEffort")}</span>
         </div>
-        <div className="mx-2.5 my-1 h-px bg-[#e6e6e1]" />
-        <div className="px-2.5 pb-1 pt-0.5 text-[11px] text-[#a8a8a0]">{t("avatar.activity")}</div>
-        <div className="grid grid-cols-3 gap-1 px-1" role="group" aria-label={t("avatar.activity")}>
+        <div className="mx-1.5 my-1 h-px bg-[#e6e6e1]" />
+        <div role="group" aria-label={t("avatar.activity")}>
           {SPEAK_MODES.map((mode) => (
             <button
               key={mode}
@@ -730,30 +722,31 @@ function MemberAvatarMenu({
               data-mode={mode}
               aria-pressed={currentMode === mode}
               disabled={pending}
-              className={currentMode === mode
-                ? "rounded-lg border border-[#3b5bdb] bg-[#edf1fd] px-1 py-1 text-xs font-medium text-[#3b5bdb]"
-                : "rounded-lg border border-[#e6e6e1] bg-white px-1 py-1 text-xs text-[#55554e] hover:bg-[#f2f2ef] disabled:opacity-50"}
+              className="flex h-[34px] w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] hover:bg-[#f2f2ef] disabled:opacity-50"
               onClick={() => void chooseMode(mode)}
             >
-              {speakModeLabel(mode, (key) => t(key as never))}
+              <span className="shrink-0">
+                <span aria-hidden="true" className="inline-block w-[1em]">{currentMode === mode ? "✓" : ""}</span>
+                {speakModeLabel(mode, (key) => t(key as never))}
+              </span>
+              <span className="min-w-0 truncate text-xs text-[#a8a8a0]">{t(speakModeDescriptionKey(mode) as never)}</span>
             </button>
           ))}
         </div>
-        <p className="px-2.5 pb-1 pt-1 text-[11px] text-[#a8a8a0]">{t(speakModeDescriptionKey(currentMode) as never)}</p>
-        <div className="mx-2.5 my-1 h-px bg-[#e6e6e1]" />
+        <div className="mx-1.5 my-1 h-px bg-[#e6e6e1]" />
         <button
           type="button"
-          data-slot="team-avatar-mention"
-          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] hover:bg-[#f2f2ef]"
-          onClick={() => { onMention(name); setOpen(false) }}
+          data-slot="team-avatar-settings"
+          className="flex h-[34px] w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] hover:bg-[#f2f2ef]"
+          onClick={() => { onOpenMemberSettings(member.runtimeId); setOpen(false) }}
         >
-          <span className="w-4 shrink-0 text-center text-[#85857e]">@</span>
-          {t("avatar.mention")}
+          <Settings className="size-4 shrink-0 text-[#85857e]" />
+          {t("avatar.modelSettings")}
         </button>
         <button
           type="button"
           data-slot="team-avatar-session"
-          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] hover:bg-[#f2f2ef] disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex h-[34px] w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] hover:bg-[#f2f2ef] disabled:cursor-not-allowed disabled:opacity-50"
           disabled={!lookup.session}
           title={lookup.session ? undefined : noSessionReason}
           onClick={() => {
@@ -762,22 +755,12 @@ function MemberAvatarMenu({
             setOpen(false)
           }}
         >
-          <FolderOpen className="size-4 shrink-0 text-[#85857e]" />
+          <MessageCircle className="size-4 shrink-0 text-[#85857e]" />
           {lookup.session ? t("avatar.openSession") : t("avatar.sessionUnavailable")}
         </button>
         {!lookup.session ? (
           <p className="px-2.5 pb-1 text-[11px] text-[#a8a8a0]" data-slot="team-avatar-session-reason">{noSessionReason}</p>
         ) : null}
-        <button
-          type="button"
-          data-slot="team-avatar-settings"
-          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] hover:bg-[#f2f2ef]"
-          onClick={() => { onOpenMemberSettings(member.runtimeId); setOpen(false) }}
-        >
-          <Settings2 className="size-4 shrink-0 text-[#85857e]" />
-          <span className="min-w-0 flex-1 truncate">{t("avatar.modelSettings")}</span>
-          <span className="shrink-0 text-xs text-[#a8a8a0]">{member.model || t("header.defaultModel")} · {member.effort || t("header.defaultEffort")}</span>
-        </button>
         {error ? <p role="alert" className="px-2.5 py-1 text-xs text-[#b42b2b]">{error}</p> : null}
       </PopoverContent>
     </Popover>

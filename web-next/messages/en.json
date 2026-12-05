@@ -3049,7 +3049,7 @@
       "placeholder": "Speak, type @ to name an agent, type / to use a skill",
       "add": "Add files and skills",
       "attach": "Files and images",
-      "attachHint": "Images or documents; up to 25 MB each, 10 total",
+      "attachHint": "Drag or paste here too",
       "uploading": "Uploading attachments…",
       "removeAttachment": "Remove attachment {name}",
       "skills": "Skills (sent only when explicitly chosen; never default skills)",
@@ -3058,7 +3058,7 @@
       "send": "Send",
       "runningHint": "The server schedules this round; you can send again after it finishes.",
       "dropFiles": "Drop to upload files and images",
-      "projectFiles": "Project files",
+      "projectFiles": "Files in this project",
       "projectFilesHint": "Pick a real file from {project} and insert its @relative path",
       "projectFilesUnavailable": "This discussion has no readable project folder",
       "projectFilesUp": "Parent folder",
@@ -3066,14 +3066,16 @@
       "projectFilesLoading": "Reading project files…",
       "projectFilesEmpty": "No insertable files in this folder",
       "planMode": "Plan mode",
-      "planModeHint": "Ask members for an executable plan, not a claim of execution",
+      "planModeHint": "Plan first, act after you agree",
       "goalMode": "Goal",
-      "goalModeHint": "Use this message as the goal of the round",
+      "goalModeHint": "Keep going until it is done",
       "goalBadge": "Goal: {goal}",
       "planBadge": "Plan mode",
       "clearPlanMode": "Exit plan mode",
       "clearGoalMode": "Clear goal",
-      "commonSkills": "Common skills (by real usage)",
+      "addSection": "Add",
+      "modeSection": "Mode",
+      "commonSkills": "Common skills",
       "usedTimes": "used {count}×",
       "allSkills": "All skills",
       "allSkillsHint": "Read from the skills installed on this device",
@@ -3082,7 +3084,9 @@
       "defaultSkill": "default",
       "noSkillMatch": "No matching skills",
       "manageSkills": "Manage skills",
-      "skillMenu": "Skill suggestions"
+      "skillMenu": "Skill suggestions",
+      "projectFilesRef": "Use @ to reference",
+      "allSkillsCount": "{count}"
     },
     "avatar": {
       "open": "Open {name}'s member menu",
@@ -3093,7 +3097,7 @@
       "noSession": "{name} has no session yet; create one for this AI from New session first.",
       "sessionArchived": "{name}'s session is archived; restore it in Settings · Archived sessions first.",
       "unknownRuntime": "This message has no runtimeId, so their session cannot be located.",
-      "modelSettings": "Model and effort"
+      "modelSettings": "Model and effort…"
     },
     "header": {
       "defaultModel": "default model",

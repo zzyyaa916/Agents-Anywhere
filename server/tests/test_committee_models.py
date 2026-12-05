@@ -1,8 +1,9 @@
 import pytest
 from pydantic import ValidationError
 
-from agent_server.core.committee import Message
+from agent_server.core.committee import Message, prompt
 from agent_server.core.task_groups import TaskGroupTestResult
+from agent_server.services.committee import CommitteeService
 from agent_server.services.attachments import (
     UnsupportedAttachmentType,
     committee_media_type,
@@ -19,6 +20,79 @@ def test_committee_message_accepts_attachment_only_and_rejects_empty():
     assert message.content == "" and message.attachments[0].fileId == "file_notes"
     with pytest.raises(ValidationError):
         Message(operationId="attachment-only-002", content="   ")
+
+
+def test_committee_message_plan_and_goal_default_empty_and_trim():
+    plain = Message(operationId="plan-default-001", content="hello")
+    assert plain.planMode is False
+    assert plain.goal is None
+    chosen = Message(
+        operationId="plan-mode-001",
+        content="hello",
+        planMode=True,
+        goal="  ship the board fix  ",
+    )
+    assert chosen.planMode is True
+    assert chosen.goal == "ship the board fix"
+
+
+def test_committee_prompt_injects_plan_and_goal_only_when_set():
+    state = {
+        "topic": "Board fix",
+        "members": [
+            {"runtimeId": "codex", "runtime": "codex", "name": "Codex", "activity": "mention_only"}
+        ],
+        "messages": [],
+        "planMode": True,
+        "goal": "ship the board fix",
+    }
+    member = state["members"][0]
+    text = prompt(state, member)
+    assert "本轮用户选择了计划模式" in text
+    assert "本轮用户目标：ship the board fix。" in text
+    assert '"planMode": true' in text
+    assert '"goal": "ship the board fix"' in text
+
+    state.update(planMode=False, goal=None)
+    plain = prompt(state, member)
+    assert "本轮用户选择了计划模式" not in plain
+    assert "本轮用户目标" not in plain
+    assert '"planMode": false' in plain
+    assert '"goal": null' in plain
+
+
+def test_committee_authorize_persists_and_prompts_plan_and_goal():
+    service = CommitteeService(None, None)
+    state = {
+        "topic": "Board fix",
+        "members": [
+            {
+                "runtimeId": "codex",
+                "runtime": "codex",
+                "name": "Codex",
+                "activity": "active",
+                "speakMode": "active",
+            }
+        ],
+        "messages": [],
+        "group": 0,
+        "round": 0,
+        "currentSkills": [],
+        "operations": [],
+    }
+    service.authorize(
+        state,
+        "请先出计划",
+        {"operationId": "service-plan-001", "planMode": True, "goal": "ship the board fix", "skills": []},
+    )
+    stored = state["messages"][-1]
+    assert stored["planMode"] is True
+    assert stored["goal"] == "ship the board fix"
+    text = prompt(state, state["members"][0])
+    assert "本轮用户选择了计划模式" in text
+    assert "本轮用户目标：ship the board fix。" in text
+    assert '"planMode": true' in text
+    assert '"goal": "ship the board fix"' in text
 
 
 def test_committee_attachment_type_policy_allows_docs_and_images_only():
