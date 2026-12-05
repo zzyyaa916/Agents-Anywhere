@@ -8,6 +8,7 @@ import { toast } from "sonner"
 import { useAuth } from "@/components/auth/auth-context"
 import { SessionAgentIcon } from "@/components/sidebar/session-agent-icon"
 import { TeamEffortSlider } from "@/components/team/team-effort-slider"
+import { newSessionStepList, projectEntryState } from "@/features/new-session/entry"
 import { useWorkspace } from "@/components/workspace-context"
 import { dashboardApi } from "@/features/dashboard/api"
 import type { DeviceRuntimeView, FsEntry } from "@/features/dashboard/types"
@@ -101,16 +102,8 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
   // 「换位置」drops the project shortcut and returns to the full four-step flow.
   const [relocated, setRelocated] = React.useState(false)
   const fixedProject = projectId && !relocated ? projects.find((project) => project.id === projectId) ?? null : null
-  const fixedConnector = fixedProject ? connectors.find((connector) => connector.id === fixedProject.connectorId) ?? null : null
-  const fixedProjectIssue = fixedProject
-    ? !fixedProject.connectorId
-      ? "projectMissingConnector"
-      : connectors.length > 0 && !fixedConnector
-        ? "projectDeviceRemoved"
-        : fixedConnector && fixedConnector.status !== "online"
-          ? "projectDeviceOffline"
-          : null
-    : null
+  const fixedProjectEntry = projectEntryState(fixedProject, connectors)
+  const fixedProjectIssue = fixedProjectEntry.issue
   const fixedConnectorId = fixedProject?.connectorId ?? null
   const effectiveConnectorId = fixedConnectorId ?? connectorId
   const activeConnector = connectors.find((connector) => connector.id === effectiveConnectorId) ?? null
@@ -333,7 +326,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
     void loadDir(browsePath || "~")
   }, [browsePath, effectiveConnectorId, loadDir, step, token])
 
-  const visibleSteps = React.useMemo<Step[]>(() => fixedProject ? [1, 4] : [1, 2, 3, 4], [fixedProject])
+  const visibleSteps = React.useMemo<Step[]>(() => newSessionStepList(Boolean(fixedProject)) as Step[], [fixedProject])
   const stepPosition = visibleSteps.indexOf(step)
 
   const goNext = () => {
@@ -344,13 +337,21 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
     } else if (step === 2) setStep(3)
     else if (step === 3) setStep(4)
   }
+  const changeLocation = () => {
+    setRelocated(true)
+    setError(null)
+    setStep(selectedTypes.length > 0 ? 2 : 1)
+  }
+
   const goBack = () => {
     if (step === 4) setStep(fixedProject ? 1 : 3)
     else if (step === 3) setStep(2)
     else if (step === 2) setStep(1)
   }
 
-  const canNext = step === 1
+  const canNext = !fixedProjectEntry.canProceed
+    ? false
+    : step === 1
     ? selectedTypes.length > 0 && (!fromTeam || selectedTypes.length >= 2) && (fixedProject ? visibleCandidates.length > 0 : true)
     : step === 2
       ? Boolean(connectorId) && instancesReady
@@ -363,6 +364,10 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
     : currentIsGit
 
   const create = async () => {
+    if (fixedProjectIssue) {
+      setError(t(fixedProjectIssue))
+      return
+    }
     if (!token || (!selectedPath && !fixedProject) || !text.trim() || creating) {
       if (!fixedProject && !selectedPath) setError(t("chooseFolderFirst"))
       return
@@ -454,7 +459,10 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
       </div>
 
       {fixedProjectIssue ? (
-        <p role="alert" className="mb-3 text-xs text-destructive">{t(fixedProjectIssue)}</p>
+        <p role="alert" className="mb-3 text-xs text-destructive">
+          {t(fixedProjectIssue)}
+          <button type="button" className="ml-2 text-[#3b5bdb] underline-offset-2 hover:underline" onClick={changeLocation}>{t("changeLocation")}</button>
+        </p>
       ) : null}
 
       {step === 1 ? (
@@ -718,7 +726,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
                   data-slot="new-session-change-location"
                   className="ml-2 text-xs font-normal text-[#3b5bdb] disabled:opacity-40"
                   disabled={creating}
-                  onClick={() => { setRelocated(true); setError(null); setStep(2) }}
+                  onClick={changeLocation}
                 >
                   {t("changeLocation")}
                 </button>
