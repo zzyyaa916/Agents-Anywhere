@@ -3079,5 +3079,148 @@
         "idle": "完成"
       }
     }
-  }
+  },
+  "board": {
+      "title": "看板",
+      "description": "拖动卡片改变状态 · 点卡片看详情",
+      "new": "＋ 新建",
+      "loading": "加载中…",
+      "filters": {
+        "label": "按 AI 过滤",
+        "all": "全部",
+        "claude": "Claude",
+        "codex": "Codex",
+        "dsh": "DeepSeek Harness"
+      },
+      "columns": {
+        "todo": "待办",
+        "doing": "进行中",
+        "review": "待审核",
+        "done": "已完成"
+      },
+      "card": {
+        "fuse": "熔断",
+        "unknownAi": "AI",
+        "noProject": "未关联项目"
+      },
+      "drag": {
+        "blocked": "暂时不能拖动改状态：服务端只提供看板读取接口，没有卡片状态更新接口。卡片已保持在原列。"
+      },
+      "detail": {
+        "close": "关闭",
+        "status": "状态",
+        "statusReadonly": "状态随会话或任务组推进，后端没有提供修改接口，因此这里只读。",
+        "project": "项目",
+        "runtimes": "运行时",
+        "lastActivity": "最近活动",
+        "never": "暂无活动",
+        "openSession": "打开会话",
+        "noSession": "这个任务组还没有可打开的会话。",
+        "recentDiff": "最近改动",
+        "diffLoading": "正在读取改动…",
+        "noDiff": "没有可用的最近改动。",
+        "diffSessionHint": "会话的改动请在会话页查看。"
+      },
+      "states": {
+        "merged": "已合并",
+        "merging": "合并中",
+        "conflict": "合并冲突",
+        "merge_blocked": "合并受阻",
+        "pending_review": "待审",
+        "reviewing": "审中",
+        "needs_changes": "待改",
+        "decision_required": "熔断待拍板",
+        "preparing": "任务组准备中",
+        "ready": "任务组就绪",
+        "idle": "空闲",
+        "running": "运行中",
+        "stopping": "停止中",
+        "waiting": "等待中",
+        "pending": "排队中",
+        "waiting_approval": "等待批准",
+        "error": "错误",
+        "limited": "已限额",
+        "blocked": "受阻"
+      }
+    },
+    "tasks": {
+      "title": "定时任务",
+      "description": "到点把指令发给指定设备上的 AI",
+      "new": "＋ 新建定时任务",
+      "loading": "加载中…",
+      "empty": "还没有定时任务。",
+      "row": {
+        "next": "下次 {time}",
+        "noNext": "无后续执行",
+        "paused": "已暂停",
+        "run": "立即运行",
+        "running": "运行中…",
+        "runQueued": "已触发「{name}」，目标设备会按真实调度执行。",
+        "edit": "编辑",
+        "delete": "删除",
+        "menu": "更多操作",
+        "enable": "启用",
+        "disable": "停用",
+        "unknownDevice": "未知设备",
+        "pausedToast": "已暂停",
+        "enabledToast": "已启用",
+        "deletedToast": "已删除定时任务"
+      },
+      "occurrence": {
+        "outcome_unknown": "上次执行结果待核查",
+        "waiting_recovery": "等待额度恢复",
+        "waiting_runtime": "等待运行时",
+        "failed": "上次执行失败"
+      },
+      "schedule": {
+        "daily": "每天 {time}",
+        "weekly": "每周{weekday} {time}",
+        "weekdays": {
+          "0": "一",
+          "1": "二",
+          "2": "三",
+          "3": "四",
+          "4": "五",
+          "5": "六",
+          "6": "日"
+        },
+        "hours": "每 {count} 小时",
+        "minutes": "每 {count} 分钟",
+        "seconds": "每 {count} 秒",
+        "once": "一次性 {date} {time}"
+      },
+      "next": {
+        "today": "今天 {time}",
+        "tomorrow": "明天 {time}",
+        "date": "{date} {time}"
+      },
+      "dialog": {
+        "newTitle": "新建定时任务",
+        "editTitle": "编辑定时任务",
+        "name": "名称",
+        "namePlaceholder": "例如：舰队巡检",
+        "ai": "AI",
+        "device": "设备",
+        "time": "时间",
+        "instruction": "指令",
+        "instructionPlaceholder": "到点发给 AI 的内容",
+        "cancel": "取消",
+        "save": "保存",
+        "saving": "保存中…",
+        "requiredName": "请填写名称。",
+        "requiredInstruction": "请填写指令。",
+        "requiredTarget": "请选择设备和 AI。",
+        "noTargets": "没有可用的设备与运行时。",
+        "presetCurrent": "保持当前计划（{label}）",
+        "sessionTarget": "该任务绑定已有会话，目标不可在这里修改；可改名称、时间与指令。",
+        "saved": "已保存"
+      },
+      "delete": {
+        "title": "删除定时任务「{name}」？",
+        "body": "删除后不再触发，已有执行记录仍会保留。",
+        "cancel": "取消",
+        "confirm": "删除",
+        "deleting": "删除中…"
+      }
+    }
 }

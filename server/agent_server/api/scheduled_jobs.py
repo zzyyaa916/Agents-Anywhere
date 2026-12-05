@@ -125,6 +125,16 @@ async def update_job(identifier: str, payload: JobUpdate, user: User, svc: Servi
     return {"ok": True}
 
 
+@router.put("/{identifier}")
+async def replace_job(identifier: str, payload: JobCreate, user: User, svc: Service):
+    return await invoke(svc.replace(identifier, payload, user))
+
+
+@router.post("/{identifier}/run")
+async def run_job(identifier: str, user: User, svc: Service):
+    return await invoke(svc.run_now(identifier, user))
+
+
 @router.delete("/{identifier}")
 async def delete_job(identifier: str, user: User, svc: Service):
     await invoke(svc.store.update_scheduled_job(identifier, user, deleted=True))

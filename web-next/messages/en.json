@@ -3079,5 +3079,148 @@
         "idle": "Done"
       }
     }
-  }
+  },
+  "board": {
+      "title": "Board",
+      "description": "Drag cards to change status · Click a card for details",
+      "new": "＋ New",
+      "loading": "Loading…",
+      "filters": {
+        "label": "Filter by AI",
+        "all": "All",
+        "claude": "Claude",
+        "codex": "Codex",
+        "dsh": "DeepSeek Harness"
+      },
+      "columns": {
+        "todo": "To do",
+        "doing": "In progress",
+        "review": "Needs review",
+        "done": "Done"
+      },
+      "card": {
+        "fuse": "Circuit breaker",
+        "unknownAi": "AI",
+        "noProject": "No project"
+      },
+      "drag": {
+        "blocked": "Status cannot be changed by dragging: the server exposes board reads but no card status update route. The card stayed in its original column."
+      },
+      "detail": {
+        "close": "Close",
+        "status": "Status",
+        "statusReadonly": "Status is advanced by the session or task group. The backend has no update route, so this field is read-only.",
+        "project": "Project",
+        "runtimes": "Runtimes",
+        "lastActivity": "Last activity",
+        "never": "No activity yet",
+        "openSession": "Open session",
+        "noSession": "This task group has no session that can be opened.",
+        "recentDiff": "Recent changes",
+        "diffLoading": "Loading changes…",
+        "noDiff": "No recent changes are available.",
+        "diffSessionHint": "Open the session to review its changes."
+      },
+      "states": {
+        "merged": "Merged",
+        "merging": "Merging",
+        "conflict": "Merge conflict",
+        "merge_blocked": "Merge blocked",
+        "pending_review": "Pending review",
+        "reviewing": "Reviewing",
+        "needs_changes": "Changes requested",
+        "decision_required": "Circuit breaker needs a decision",
+        "preparing": "Preparing group",
+        "ready": "Group ready",
+        "idle": "Idle",
+        "running": "Running",
+        "stopping": "Stopping",
+        "waiting": "Waiting",
+        "pending": "Queued",
+        "waiting_approval": "Waiting for approval",
+        "error": "Error",
+        "limited": "Limited",
+        "blocked": "Blocked"
+      }
+    },
+    "tasks": {
+      "title": "Scheduled tasks",
+      "description": "Send an instruction to the AI on a chosen device when the time comes",
+      "new": "＋ New scheduled task",
+      "loading": "Loading…",
+      "empty": "No scheduled tasks yet.",
+      "row": {
+        "next": "Next {time}",
+        "noNext": "No further runs",
+        "paused": "Paused",
+        "run": "Run now",
+        "running": "Running…",
+        "runQueued": "Triggered {name}; the target device will execute it through the real scheduler.",
+        "edit": "Edit",
+        "delete": "Delete",
+        "menu": "More actions",
+        "enable": "Enable",
+        "disable": "Disable",
+        "unknownDevice": "Unknown device",
+        "pausedToast": "Paused",
+        "enabledToast": "Enabled",
+        "deletedToast": "Scheduled task deleted"
+      },
+      "occurrence": {
+        "outcome_unknown": "Last run needs verification",
+        "waiting_recovery": "Waiting for quota recovery",
+        "waiting_runtime": "Waiting for runtime",
+        "failed": "Last run failed"
+      },
+      "schedule": {
+        "daily": "Every day {time}",
+        "weekly": "Every {weekday} {time}",
+        "weekdays": {
+          "0": "Monday",
+          "1": "Tuesday",
+          "2": "Wednesday",
+          "3": "Thursday",
+          "4": "Friday",
+          "5": "Saturday",
+          "6": "Sunday"
+        },
+        "hours": "Every {count} hours",
+        "minutes": "Every {count} minutes",
+        "seconds": "Every {count} seconds",
+        "once": "Once on {date} {time}"
+      },
+      "next": {
+        "today": "today {time}",
+        "tomorrow": "tomorrow {time}",
+        "date": "{date} {time}"
+      },
+      "dialog": {
+        "newTitle": "New scheduled task",
+        "editTitle": "Edit scheduled task",
+        "name": "Name",
+        "namePlaceholder": "e.g. Fleet inspection",
+        "ai": "AI",
+        "device": "Device",
+        "time": "Time",
+        "instruction": "Instruction",
+        "instructionPlaceholder": "What the AI should receive when the time comes",
+        "cancel": "Cancel",
+        "save": "Save",
+        "saving": "Saving…",
+        "requiredName": "Enter a name.",
+        "requiredInstruction": "Enter an instruction.",
+        "requiredTarget": "Choose a device and AI.",
+        "noTargets": "No device or runtime is available.",
+        "presetCurrent": "Keep current schedule ({label})",
+        "sessionTarget": "This task is bound to an existing session, so its target cannot be changed here. You can edit the name, time and instruction.",
+        "saved": "Saved"
+      },
+      "delete": {
+        "title": "Delete scheduled task “{name}”?",
+        "body": "It will stop triggering; existing run records are kept.",
+        "cancel": "Cancel",
+        "confirm": "Delete",
+        "deleting": "Deleting…"
+      }
+    }
 }

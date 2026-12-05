@@ -23,28 +23,32 @@ class ScheduledJobsService:
         self.confirm_recovery = confirm_recovery
         self.clock = clock or (lambda: datetime.now(UTC))
 
-    async def create(self, request, user_id):
+    async def _resolve_target(self, request, user_id):
         if request.sessionId:
             session = await self.store.get_session(request.sessionId, user_id=user_id)
             if session.archived or not session.takeover:
                 raise ValueError("Choose a writable, unarchived session")
-            project_id, runtime_id, connector_id, runtime = (
+            return (
                 session.projectId,
                 session.runtimeId or session.runtime,
                 session.connectorId,
                 session.runtime,
             )
-        else:
-            project = await self.store.get_project(request.projectId, user_id=user_id)
-            instance = await self.store.get_device_runtime(
-                project.connectorId, request.runtimeId, user_id=user_id
-            )
-            project_id, runtime_id, connector_id, runtime = (
-                project.id,
-                request.runtimeId,
-                project.connectorId,
-                instance["runtimeType"],
-            )
+        project = await self.store.get_project(request.projectId, user_id=user_id)
+        instance = await self.store.get_device_runtime(
+            project.connectorId, request.runtimeId, user_id=user_id
+        )
+        return (
+            project.id,
+            request.runtimeId,
+            project.connectorId,
+            instance["runtimeType"],
+        )
+
+    async def create(self, request, user_id):
+        project_id, runtime_id, connector_id, runtime = await self._resolve_target(
+            request, user_id
+        )
         job = request.model_dump(mode="json") | {
             "id": uuid4().hex,
             "userId": user_id,
@@ -57,6 +61,36 @@ class ScheduledJobsService:
         }
         await self.store.create_scheduled_job(job)
         return job
+
+    async def replace(self, identifier, request, user_id):
+        """Edit a task while keeping its id, owner, creation time and enabled state."""
+        existing = await self.store.get_scheduled_job(identifier, user_id)
+        project_id, runtime_id, connector_id, runtime = await self._resolve_target(
+            request, user_id
+        )
+        job = request.model_dump(mode="json") | {
+            "id": existing["id"],
+            "userId": user_id,
+            "projectId": project_id,
+            "runtimeId": runtime_id,
+            "connectorId": connector_id,
+            "runtime": runtime,
+            "createdAt": existing.get("createdAt", self.clock().isoformat()),
+            "nextRunAt": request.schedule.next_after(None).isoformat(),
+        }
+        await self.store.replace_scheduled_job(job)
+        return job
+
+    async def run_now(self, identifier, user_id):
+        """Materialize one immediate occurrence for an enabled task.
+
+        The regular worker claims it through the same fence as any scheduled
+        occurrence, so the UI never fakes a local run.
+        """
+        job = await self.store.get_scheduled_job(identifier, user_id)
+        if not job.get("enabled"):
+            raise ValueError("Enable this task before running it now")
+        return await self.store.create_manual_scheduled_occurrence(job, self.clock())
 
     async def marker(self, item, text):
         sid = item.get("sessionId") or item["job"].get("sessionId")

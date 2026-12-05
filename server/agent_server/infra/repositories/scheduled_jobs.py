@@ -2,7 +2,7 @@ import json
 from datetime import datetime
 from uuid import uuid4
 
-from sqlalchemy import cast, func, select, update
+from sqlalchemy import cast, delete, func, select, update
 from sqlalchemy.dialects.postgresql import JSONB, insert
 
 from agent_server.core.scheduled_jobs import Schedule, missed_action
@@ -69,6 +69,82 @@ class ScheduledJobsRepositoryMixin:
                     }
                 )
             return result
+
+    async def get_scheduled_job(self, identifier, user_id):
+        async with self._engine.connect() as conn:
+            row = (
+                (
+                    await conn.execute(
+                        select(jobs).where(
+                            jobs.c.id == identifier,
+                            jobs.c.user_id == user_id,
+                            jobs.c.deleted.is_(False),
+                        )
+                    )
+                )
+                .mappings()
+                .first()
+            )
+        if row is None:
+            raise KeyError(identifier)
+        return {
+            **json.loads(row["payload"]),
+            "enabled": row["enabled"],
+            "nextRunAt": row["next_at"],
+        }
+
+    async def replace_scheduled_job(self, job):
+        """Replace the editable payload after validating the new target."""
+        async with self._engine.begin() as conn:
+            result = await conn.execute(
+                update(jobs)
+                .where(
+                    jobs.c.id == job["id"],
+                    jobs.c.user_id == job["userId"],
+                    jobs.c.deleted.is_(False),
+                )
+                .values(payload=json.dumps(job), next_at=job["nextRunAt"])
+            )
+            if not result.rowcount:
+                raise KeyError(job["id"])
+            # A pending occurrence still carries the old schedule/content
+            # snapshot. Drop only not-yet-started rows; in-flight recovery
+            # attempts keep their audit trail.
+            await conn.execute(
+                delete(occurrences).where(
+                    occurrences.c.job_id == job["id"],
+                    occurrences.c.state.in_(["pending", "skip_notice_pending"]),
+                )
+            )
+
+    async def create_manual_scheduled_occurrence(self, job, now):
+        """Insert one immediate occurrence; the normal worker claims it."""
+        identifier = f"{job['id']}-manual-{uuid4().hex[:12]}"
+        snapshot = {
+            key: value
+            for key, value in job.items()
+            if key not in {"occurrences", "enabled", "nextRunAt"}
+        }
+        payload = {
+            "id": identifier,
+            "jobId": job["id"],
+            "scheduledAt": now.isoformat(),
+            "job": snapshot,
+            "attempt": 0,
+            "manual": True,
+        }
+        async with self._engine.begin() as conn:
+            await conn.execute(
+                insert(occurrences).values(
+                    id=identifier,
+                    job_id=job["id"],
+                    scheduled_at=now.isoformat(),
+                    payload=json.dumps(payload),
+                    state="pending",
+                    lease_until=0,
+                )
+            )
+        return payload
 
     async def update_scheduled_job(
         self, identifier, user_id, *, enabled=False, deleted=False

@@ -18,7 +18,7 @@
 
 已确认的验收边界：未知结果固定为 outcome_unknown（执行结果待核查），不会自动补发或推断成功失败。用户可手动授权重试，每次决定有独立记录。API 使用现有用户 access token 鉴权，Connector 与 runtime 工作凭据拒绝；不增加二次认证。
 
-GET/POST /scheduled-jobs；PATCH/DELETE /scheduled-jobs/{id}；POST /scheduled-jobs/{id}/occurrences/{occurrenceId}/retry。GET /runtime-health 返回运行时心跳与 suspectedStuck 会话。执行状态 pending、waiting_recovery、waiting_runtime、dispatching、outcome_unknown、succeeded、skipped、failed，均为调度记录状态。
+GET/POST /scheduled-jobs；PATCH/DELETE /scheduled-jobs/{id}；PUT /scheduled-jobs/{id}；POST /scheduled-jobs/{id}/run；POST /scheduled-jobs/{id}/occurrences/{occurrenceId}/retry。任务可选 `name`；PUT 保留任务 ID、归属、创建时间、启停状态，替换目标、指令与计划，并清掉尚未开始的旧计划执行点。run 仅在任务启用时物化一个立即执行点，仍由调度 worker 按既有租约与栅栏领取，不绕过持久化。GET /runtime-health 返回运行时心跳与 suspectedStuck 会话。执行状态 pending、waiting_recovery、waiting_runtime、dispatching、outcome_unknown、succeeded、skipped、failed，均为调度记录状态。
 
 限额与余额恢复复用已交付 auto_resume.service 的 confirm / balance / confirm_balance 入口，单独基准未安装该组件时等待保持，不以原生 idle 代替恢复确认。组合部署时必须安装已关单的自动续跑与限额恢复组件。显示 waiting_recovery，界面提示等待恢复确认。
 

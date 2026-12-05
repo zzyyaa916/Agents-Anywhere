@@ -76,6 +76,8 @@ def missed_action(scheduled_at: datetime, now: datetime) -> Literal["run", "skip
 
 class JobCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    # Optional human label. Older jobs have no name and fall back to content.
+    name: str | None = Field(default=None, max_length=120)
     sessionId: str | None = None
     projectId: str | None = None
     runtimeId: str | None = None
@@ -85,6 +87,8 @@ class JobCreate(BaseModel):
 
     @model_validator(mode="after")
     def target(self):
+        if self.name is not None:
+            self.name = self.name.strip() or None
         if not self.content.strip():
             raise ValueError("Instruction cannot be blank")
         if (self.sessionId and (self.projectId or self.runtimeId)) or bool(

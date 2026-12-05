@@ -1,18 +1,12 @@
 "use client"
 
-import { TaskBoard } from "@/components/task-board"
-import { ScheduledJobs } from "@/components/scheduled-jobs"
-import { useWorkspace } from "@/components/workspace-context"
-import { useAuth } from "@/components/auth/auth-context"
+import { BoardPage as RedesignedBoardPage } from "@/components/board/board-page"
+import { TasksPage as RedesignedTasksPage } from "@/components/tasks/tasks-page"
 
 export function BoardPage() {
-  const { navigate } = useWorkspace()
-  const { session } = useAuth()
-  return <TaskBoard token={session?.accessToken ?? ""} close={() => navigate("home")} />
+  return <RedesignedBoardPage />
 }
 
 export function TasksPage() {
-  const { navigate } = useWorkspace()
-  const { session } = useAuth()
-  return <ScheduledJobs token={session?.accessToken ?? ""} close={() => navigate("home")} />
+  return <RedesignedTasksPage />
 }
