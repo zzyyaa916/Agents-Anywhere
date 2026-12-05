@@ -482,8 +482,7 @@ def create_app(
     app.include_router(extensions.router,prefix=API_V2_PREFIX)
     from agent_server.api import ui_settings
     app.include_router(ui_settings.router, prefix=API_V2_PREFIX)
-    from agent_server.api import skills
-    from agent_server.api import device_system
+    from agent_server.api import device_system, skills
     app.include_router(device_system.router, prefix=API_V2_PREFIX)
     app.include_router(skills.router, prefix=API_V2_PREFIX)
     from agent_server.api import enrollment
