@@ -46,7 +46,8 @@ def fixtures(route, unknown):
         '/task-groups/board': dict(columns=[]), '/scheduled-jobs': dict(jobs=[]),
         '/ws-ticket': dict(ticket='fixture-ticket', expiresAt='2099-01-01T00:00:00Z', serverTime=NOW),
         '/preferences/ai': dict(autoResume=False, reviewLoopDefault=False, committeeMaxRounds=10, defaultRuntime='codex', enterMode='queue', autoConsumeResetCredit=False),
-        '/announcements': dict(announcements=[]), '/notifications': dict(notifications=[]),
+        '/announcements': dict(announcements=[]), '/announcement': dict(announcement=None), '/notifications': dict(notifications=[]),
+        '/account-usage': dict(snapshots=[], unavailable=[], refresh=dict(status='idle'), serverTime=NOW),
     }.get(path)
     if data is None:
         unknown.add((route.request.method, path))
@@ -95,7 +96,7 @@ def menus(browser):
             assert measurement['scaleAttribute'] is None
             assert measurement['x'] >= 0 and measurement['x'] + measurement['width'] <= width + 1
             assert measurement['y'] >= 0 and measurement['y'] + measurement['height'] <= height + 1
-            capture(page, f'codex-block34-fixed-{kind}-{width}x{height}.png')
+            capture(page, f'codex-block34-fixed-v2-{kind}-{width}x{height}.png')
             # Open the original design in its own fresh page (shared popover has inline widths).
             design = context.new_page()
             design.goto(DESIGN.as_uri())
@@ -103,7 +104,7 @@ def menus(browser):
             design.click('#gList [data-g="g2"]')
             design.click('#gPlus' if kind == 'plus' else '#feed [data-av]')
             reference = geometry(design, '#pop')
-            capture(design, f'codex-block34-fixed-design-{kind}-{width}x{height}.png')
+            capture(design, f'codex-block34-fixed-v2-design-{kind}-{width}x{height}.png')
             assert abs(measurement['height'] / reference['height'] - 1) < .001
             if kind == 'plus': assert abs(measurement['width'] / reference['width'] - 1) < .001
             result = dict(viewport=[width,height], menu=kind, actual=measurement, design=reference,
