@@ -31,5 +31,98 @@
     "host": "127.0.0.1",
     "port": 56441
   },
-  "exitCode": "未留存"
+  "exitCode": "未留存",
+  "originalSessionEvidence": {
+    "path": "pr1-block5-migration-committee-45-pytest-20261205.session-records.jsonl",
+    "bytes": 10229,
+    "sha256": "52f61c59365d32b997317ec9c81c1277b7a2591586549d0ad33a7ad4cbf1d231",
+    "format": "JSONL; selected complete original records copied byte-for-byte, without reserialization or redaction",
+    "sourceSessionId": "01a241a3-6dce-7400-b3e4-4a36492438e8",
+    "sourceSessionFile": "rollout-2026-12-04T15-19-19-01a241a3-6dce-7400-b3e4-4a36492438e8.jsonl",
+    "sourceLineNumbers": [
+      2994,
+      2997,
+      3215,
+      3218,
+      3236,
+      3239,
+      3258,
+      3261
+    ],
+    "testStartedAtUTC": "2026-12-05T02:55:33.729Z",
+    "summaryObservedAtUTC": "2026-12-05T02:57:18.514Z",
+    "testExecutionSessionId": 11601,
+    "records": [
+      {
+        "purpose": "cluster-initialization-start-and-database-creation",
+        "sourceLines": [
+          2994,
+          2997
+        ],
+        "exportedLines": [
+          1,
+          2
+        ],
+        "callId": "call_a754f4fdf87446d78b590e77d374870a",
+        "timestampsUTC": [
+          "2026-12-05T02:48:04.498Z",
+          "2026-12-05T02:48:05.245Z"
+        ]
+      },
+      {
+        "purpose": "historical-test-command-and-execution-session",
+        "sourceLines": [
+          3215,
+          3218
+        ],
+        "exportedLines": [
+          3,
+          4
+        ],
+        "callId": "call_eb0bdf22eb1f4fcdb1639e553b1ce198",
+        "timestampsUTC": [
+          "2026-12-05T02:55:33.729Z",
+          "2026-12-05T02:55:36.118Z"
+        ]
+      },
+      {
+        "purpose": "source-snapshot-commit-during-test",
+        "sourceLines": [
+          3236,
+          3239
+        ],
+        "exportedLines": [
+          5,
+          6
+        ],
+        "callId": "call_fd22e7e210464feb858edf65251fe575",
+        "timestampsUTC": [
+          "2026-12-05T02:56:29.932Z",
+          "2026-12-05T02:56:30.302Z"
+        ]
+      },
+      {
+        "purpose": "historical-test-summary-and-source-head-observation",
+        "sourceLines": [
+          3258,
+          3261
+        ],
+        "exportedLines": [
+          7,
+          8
+        ],
+        "callId": "call_e7bf9366c4be4d13b7ad17381ca95205",
+        "timestampsUTC": [
+          "2026-12-05T02:57:17.847Z",
+          "2026-12-05T02:57:18.514Z"
+        ]
+      }
+    ],
+    "notes": [
+      "2994 的同一集群创建两库；本次专项明确使用 aa_review_pr1_test，以 3215 的实际测试 URL 为准，并非另一个 SkillsMP 测试库。",
+      "3215 原始工具调用还包含独立 Web 开发服务启动；3218 首个执行会话 11601 属于本次 pytest，6054 属于 Web 服务。",
+      "测试启动时合并内容尚未提交；3236/3239 保留运行期间源码快照 4d4e44e0 的提交回执，3258/3261 同时显示该 HEAD 和 45 项汇总。",
+      "3261 的 exit_code=0 属于查看日志/进程/HEAD 的命令，不是执行会话 11601 的 pytest 退出码；后者未留存，继续登记为未留存。"
+    ]
+  }
 }

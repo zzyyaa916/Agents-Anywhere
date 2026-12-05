@@ -29,5 +29,114 @@
     "temporaryClusterDirectory": "/dev/shm/aa-block5-closeout-test-pg",
     "host": "127.0.0.1",
     "port": 56442
+  },
+  "originalSessionEvidence": {
+    "path": "pr1-block5-unversioned-v70-v71-pytest-20261205.session-records.jsonl",
+    "bytes": 18677,
+    "sha256": "7e0b58e4e0529c5bdd7f292d0e66d102c45ae4e5ef16863adec1e9d785952afc",
+    "format": "JSONL; selected complete original records copied byte-for-byte, without reserialization or redaction",
+    "sourceSessionId": "01a241a3-6dce-7400-b3e4-4a36492438e8",
+    "sourceSessionFile": "rollout-2026-12-04T15-19-19-01a241a3-6dce-7400-b3e4-4a36492438e8.jsonl",
+    "sourceLineNumbers": [
+      4297,
+      4299,
+      4304,
+      4307,
+      4311,
+      4313,
+      4318,
+      4321,
+      4329,
+      4332
+    ],
+    "testStartedAtUTC": "2026-12-05T07:12:16.960Z",
+    "summaryObservedAtUTC": "2026-12-05T07:12:38.742Z",
+    "testExecutionSessionId": 39313,
+    "records": [
+      {
+        "purpose": "cluster-initialization-start-and-database-creation",
+        "sourceLines": [
+          4297,
+          4299
+        ],
+        "exportedLines": [
+          1,
+          2
+        ],
+        "callId": "call_cd565d34cb784102bad2772e51e8b124",
+        "timestampsUTC": [
+          "2026-12-05T07:11:43.887Z",
+          "2026-12-05T07:11:45.056Z"
+        ]
+      },
+      {
+        "purpose": "initial-failure-and-fixture-correction-before-successful-rerun",
+        "sourceLines": [
+          4304,
+          4307
+        ],
+        "exportedLines": [
+          3,
+          4
+        ],
+        "callId": "call_ed78b36525de4434bd930947201df465",
+        "timestampsUTC": [
+          "2026-12-05T07:12:04.683Z",
+          "2026-12-05T07:12:04.774Z"
+        ]
+      },
+      {
+        "purpose": "successful-test-command-and-execution-session",
+        "sourceLines": [
+          4311,
+          4313
+        ],
+        "exportedLines": [
+          5,
+          6
+        ],
+        "callId": "call_2b665cf128884f1181b604cc6057bbb6",
+        "timestampsUTC": [
+          "2026-12-05T07:12:16.960Z",
+          "2026-12-05T07:12:18.128Z"
+        ]
+      },
+      {
+        "purpose": "successful-test-summary-observation",
+        "sourceLines": [
+          4318,
+          4321
+        ],
+        "exportedLines": [
+          7,
+          8
+        ],
+        "callId": "call_2b0c16bcd66e48f8abe407408ec24efd",
+        "timestampsUTC": [
+          "2026-12-05T07:12:38.567Z",
+          "2026-12-05T07:12:38.742Z"
+        ]
+      },
+      {
+        "purpose": "source-snapshot-commit-and-test-session-exit-receipt",
+        "sourceLines": [
+          4329,
+          4332
+        ],
+        "exportedLines": [
+          9,
+          10
+        ],
+        "callId": "call_a19144cfe506411eb1ffca5d24602a68",
+        "timestampsUTC": [
+          "2026-12-05T07:13:12.552Z",
+          "2026-12-05T07:13:12.688Z"
+        ]
+      }
+    ],
+    "notes": [
+      "集群初始化记录同时含首次失败的测试命令；4304/4307 保留失败及夹具修正上下文。登记的 11 项结果对应 4311 的成功复跑，使用同一临时集群。",
+      "4329/4332 同时保留测试后源码快照 cb12a64e 的提交回执和执行会话 39313 的退出码回执。源码提交时间晚于测试启动，不表示在该提交后重新执行。"
+    ]
   }
 }
