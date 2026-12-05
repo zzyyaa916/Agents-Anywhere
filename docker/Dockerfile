@@ -36,7 +36,7 @@ RUN if [ -n "$APT_MIRROR" ]; then \
         sed -i "s|http://deb.debian.org/debian|$APT_MIRROR|g; s|http://deb.debian.org/debian-security|$APT_MIRROR-security|g" /etc/apt/sources.list.d/debian.sources; \
     fi \
     && apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates tini git \
+    && apt-get install -y --no-install-recommends ca-certificates tini git postgresql-client \
     && rm -rf /var/lib/apt/lists/* \
     && if [ -n "$PIP_INDEX_URL" ]; then pip config set global.index-url "$PIP_INDEX_URL"; fi \
     && pip install --no-cache-dir uv

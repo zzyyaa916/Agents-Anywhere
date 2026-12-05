@@ -102,6 +102,9 @@ function hashToScreen(hash: string): AuthScreen {
     path === "service" ||
     path === "mobile-connections" ||
     path === "tokens-anywhere" ||
+    path === "usage" ||
+    path === "board" ||
+    path === "tasks" ||
     path.startsWith("device")
 
   if (isAppRoute) return "app"

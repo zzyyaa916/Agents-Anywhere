@@ -31,7 +31,7 @@ export function MobileNav() {
         </>
       ) : null}
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex h-14 border-t bg-background pb-[env(safe-area-inset-bottom)] min-[821px]:hidden" aria-label={t("sections")}>
+      <nav data-slot="mobile-nav" className="fixed inset-x-0 bottom-0 z-40 flex h-14 border-t bg-background pb-[env(safe-area-inset-bottom)] min-[821px]:hidden" aria-label={t("sections")}>
         {TABS.map((tab) => {
           const Icon = tab.icon
           const active = tab.match.includes(page)
@@ -43,7 +43,7 @@ export function MobileNav() {
               aria-current={active ? "page" : undefined}
             >
               <Icon className="size-[19px]" />
-              {t(tab.labelKey)}
+              {t(tab.labelKey === "usage" ? "usageShort" : tab.labelKey === "team" ? "teamShort" : tab.labelKey)}
             </button>
           )
         })}

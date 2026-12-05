@@ -13,6 +13,8 @@ class LocalRpcHandler:
     """Routes backend RPC methods to local filesystem, shell, and terminal capabilities."""
 
     METHODS: ClassVar[set[str]] = {
+        "system.info",
+        "system.logs",
         "fs.prepareDownload",
         "fs.uploadPreparedDownload",
         "fs.writeFile",
@@ -66,6 +68,12 @@ class LocalRpcHandler:
         return method in self.METHODS
 
     async def dispatch(self, method: str, params: dict[str, Any]) -> Any:
+        if method == "system.logs":
+            from connector.local.system_logs import read
+            return await asyncio.to_thread(read, params)
+        if method == "system.info":
+            from connector.local.system_info import collect
+            return await asyncio.to_thread(collect)
         if method.startswith("project.git."):
             from connector.local.project_git import dispatch
 

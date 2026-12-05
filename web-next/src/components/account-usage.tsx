@@ -2,6 +2,7 @@
 import {UsagePages} from "./usage-pages"
 
 import * as React from "react"
+import { usageRefreshState } from "@/features/usage-refresh"
 import { Gauge } from "lucide-react"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { useAuth } from "@/components/auth/auth-context"
@@ -61,6 +62,11 @@ export function AccountUsageProvider({ children }: { children: React.ReactNode }
   const current = saved && saved.token === token ? saved : null
   const data = current?.data ?? null
   const elapsed = current ? Math.max(0, (tick - current.at) / 1000) : 0
+  React.useEffect(() => {
+    if (data?.refresh?.status !== "running") return
+    const timer = setInterval(() => void read(), 1500)
+    return () => clearInterval(timer)
+  }, [read, data?.refresh?.status])
   return <Context.Provider value={{ data, busy, failed, elapsed, read, refresh }}>{children}</Context.Provider>
 }
 
@@ -99,13 +105,7 @@ export function AccountUsageDetails() {
 
 export function AccountUsagePanel() {
   const { data, busy, failed, elapsed, read, refresh } = React.useContext(Context)
-  const status = data?.refresh?.status ?? "idle"
-  const serverNow = data?.serverTime ? Date.parse(data.serverTime) + elapsed * 1000 : 0
-  const deadline = data?.refresh?.nextAllowedAt ? Date.parse(data.refresh.nextAllowedAt) : 0
-  const blocked = ["retry", "offline", "circuit"].includes(status) && deadline > serverNow
-  const pending = busy || (status === "running" && (!deadline || deadline > serverNow))
-  const retry = failed || ["retry", "offline"].includes(status) || (status === "running" && !pending)
-  const label = pending ? "请求中…" : status === "circuit" && blocked ? "今日探针已熔断，明日恢复" : retry ? "稍后重试" : "刷新"
+  const { blocked, pending, label } = usageRefreshState(data, busy, failed, elapsed)
   return <Popover onOpenChange={(open) => { if (open && !busy) void read() }}>
     <PopoverTrigger asChild><Button size="icon" variant="ghost" aria-label="查看账号用量" title="账号用量" className="size-9 shrink-0 rounded-full bg-muted text-muted-foreground"><Gauge className="size-6" aria-hidden="true" /></Button></PopoverTrigger>
     <PopoverContent side="top" align="start" aria-label="账号剩余用量" className="max-h-[min(70vh,32rem)] w-80 max-w-[calc(100vw-2rem)] gap-0 overflow-y-auto text-xs">

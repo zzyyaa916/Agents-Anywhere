@@ -21,7 +21,7 @@ export function AppNav() {
   const { page, navigate, openSession, sessions } = useWorkspace()
   const t = useTranslations("nav")
   return (
-    <aside className="hidden h-svh w-[212px] shrink-0 flex-col border-r bg-background min-[821px]:flex">
+    <aside data-slot="app-nav" className="hidden h-svh w-[212px] shrink-0 flex-col border-r bg-background min-[821px]:flex">
       <div className="flex items-center gap-2 px-4 pb-3 pt-4">
         <span className="flex size-[26px] items-center justify-center rounded-[7px] bg-foreground text-[13px] font-bold text-background">A</span>
         <span className="min-w-0">

@@ -468,6 +468,8 @@ def create_app(
             },
         )
 
+    app.state.readiness = readiness
+
     from agent_server.api import runtime_health, scheduled_jobs
     app.include_router(scheduled_jobs.router, prefix=API_V2_PREFIX)
     app.include_router(runtime_health.router, prefix=API_V2_PREFIX)
@@ -479,6 +481,8 @@ def create_app(
     from agent_server.api import ui_settings
     app.include_router(ui_settings.router, prefix=API_V2_PREFIX)
     from agent_server.api import skills
+    from agent_server.api import device_system
+    app.include_router(device_system.router, prefix=API_V2_PREFIX)
     app.include_router(skills.router, prefix=API_V2_PREFIX)
     from agent_server.api import enrollment
     app.include_router(enrollment.router, prefix=API_V2_PREFIX)

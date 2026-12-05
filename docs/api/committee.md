@@ -22,3 +22,5 @@
 
 协议映射依据：[OpenAI reasoning](https://developers.openai.com/api/docs/guides/reasoning)、
 [Claude effort](https://platform.claude.com/docs/en/build-with-claude/effort)。
+
+全局熔断阈值见 [界面偏好](ui-backend.md)：创建时未传 `maxRounds` 会继承用户阈值，每轮边界重新读取阈值；达到阈值且仍有点名目标时状态为 `decision_required`，等待用户新消息授权下一组轮次。

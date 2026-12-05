@@ -1,23 +1,29 @@
 "use client"
-
 import * as React from "react"
-
 import { apiClient } from "@/lib/api"
 import type { InstalledSkill, SkillListResponse } from "@/features/skills/model"
+import { matchesSkillTarget, subscribeSkillChanges } from "./changes"
 
-/** 当前会话所在「设备 + AI」上装了哪些技能；读不到时返回空列表，不影响发消息。 */
 export function useInstalledSkills(token: string | undefined, connectorId: string | undefined, runtimeId: string | undefined): InstalledSkill[] {
   const [skills, setSkills] = React.useState<{ key: string; list: InstalledSkill[] } | null>(null)
-  const key = `${connectorId ?? ""}|${runtimeId ?? ""}`
+  const key = `${token}|${connectorId}|${runtimeId}`
   React.useEffect(() => {
     if (!token || !connectorId || !runtimeId) return
-    let alive = true
-    const query = `connectorId=${encodeURIComponent(connectorId)}&runtimeId=${encodeURIComponent(runtimeId)}`
-    apiClient
-      .get<SkillListResponse>(`/skills?${query}`, { token })
-      .then((data) => { if (alive) setSkills({ key, list: Array.isArray(data?.skills) ? data.skills : [] }) })
-      .catch(() => { if (alive) setSkills({ key, list: [] }) })
-    return () => { alive = false }
+    let alive = true, revision = 0
+    const read = async () => {
+      const current = ++revision
+      try {
+        const data = await apiClient.get<SkillListResponse>("/skills", { token, query: { connectorId, runtimeId } })
+        if (alive && revision === current) setSkills({ key, list: Array.isArray(data.skills) ? data.skills : [] })
+      } catch { /* Retain the last confirmed list during transient failures. */ }
+    }
+    const unsubscribe = subscribeSkillChanges((change) => {
+      if (!matchesSkillTarget(change, connectorId, runtimeId)) return
+      if (change.action === "deleted" && change.name) setSkills((current) => current?.key === key ? { key, list: current.list.filter((skill) => skill.name !== change.name) } : current)
+      void read()
+    })
+    void read()
+    return () => { alive = false; unsubscribe() }
   }, [token, connectorId, runtimeId, key])
   return skills?.key === key ? skills.list : []
 }

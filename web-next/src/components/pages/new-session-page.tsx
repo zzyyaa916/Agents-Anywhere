@@ -4,6 +4,7 @@ import * as React from "react"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 
+import { useAiPreferences } from "@/features/ai-preferences"
 import { useAuth } from "@/components/auth/auth-context"
 import { SessionAgentIcon } from "@/components/sidebar/session-agent-icon"
 import { useWorkspace } from "@/components/workspace-context"
@@ -22,6 +23,7 @@ export function NewSessionPage({ projectId }: { projectId?: string }) {
   const { session: authSession } = useAuth()
   const token = authSession?.accessToken ?? ""
 
+  const { preferences } = useAiPreferences(token)
   const [step, setStep] = React.useState<Step>(1)
   const [runtimes, setRuntimes] = React.useState<Record<string, DeviceRuntimeView[]>>({})
   const [runtimeType, setRuntimeType] = React.useState<string | null>(null)
@@ -61,6 +63,10 @@ export function NewSessionPage({ projectId }: { projectId?: string }) {
     }
     return [...seen.values()]
   }, [connectors, runtimes])
+
+  React.useEffect(() => {
+    if (preferences.defaultRuntime && candidates.some((candidate) => candidate.type === preferences.defaultRuntime)) setRuntimeType((current) => current ?? preferences.defaultRuntime)
+  }, [preferences.defaultRuntime, candidates])
 
   const targetConnectors = React.useMemo(
     () => connectors.filter((connector) => (runtimes[connector.id] ?? []).some((runtime) => (runtime.runtimeType || runtime.runtimeId) === runtimeType)),

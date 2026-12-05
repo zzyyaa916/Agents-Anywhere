@@ -103,11 +103,11 @@ test('returning home from administration resumes the dashboard socket and applie
   assert.deepEqual(view.state.projects.map((item) => item.id), ['p1'])
 })
 
-test('personal settings skip the workspace except for archived sessions', async (t) => {
+test('personal settings retain the workspace for live skill changes', async (t) => {
   const view = await render(t, '#/settings/account')
   assert.equal(view.state.page, 'settings')
-  assert.equal(Socket.instances.length, 0)
-  assert.equal(view.calls.tickets, 0)
+  assert.equal(Socket.instances.length, 1)
+  assert.equal(view.calls.tickets, 1)
   await act(async () => view.state.navigate('settings', 'archived-sessions'))
   await view.settle()
   assert.equal(Socket.instances.length, 1, 'archived sessions need the shared inventory')

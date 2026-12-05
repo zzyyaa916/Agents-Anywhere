@@ -127,3 +127,19 @@ def test_listener_recovers_and_invalidates_existing_sockets() -> None:
             await client.aclose()
         assert not broker.healthy
     asyncio.run(exercise())
+
+
+def test_skill_invalidation_survives_debounce_and_throttle() -> None:
+    async def exercise() -> None:
+        for debounce in (0, 0.01):
+            broker = TimelineBroker(dashboard_debounce_seconds=debounce, dashboard_min_interval_seconds=0.1)
+            queue = await broker.register_dashboard("owner")
+            await broker.publish_dashboard("owner", {"reason": "leading"})
+            await asyncio.wait_for(queue.get(), 1)
+            await broker.publish_dashboard("owner", {"type": "skills.changed"})
+            await broker.publish_dashboard("owner", {"reason": "ordinary"})
+            payload = json.loads(await asyncio.wait_for(queue.get(), 1))
+            assert payload["skillsChanged"] is True
+            assert payload["reason"] == "ordinary"
+            await broker.close()
+    asyncio.run(exercise())

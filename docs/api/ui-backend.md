@@ -84,3 +84,42 @@ Connector 执行；密钥、原始响应和异常正文不离开设备。API key
   targetSessionId 缺省时在该项目创建会话。新建和已有会话均走现有运行准入/附件约束。
 - 新会话 auto-resume 首次读取继承用户 autoResume 偏好；已有会话覆盖保留。
 - 上下文与 turn 时间只投影 Runtime 提供的真实值，缺失返回 null，不写示例上限。
+
+## 设备与中枢服务（块 5）
+
+- `GET /connectors/{id}/system`：所有者可读；在线调用 Connector `system.info`，
+  返回 `{status:live|cached|unavailable, sampledAt?, connectorVersion?, hostname?, os?, architecture?,
+  cpuCount?, cpuPercent?, memory:{total,used,percent}?, disk:{total,used,free,percent}?}`。
+  数值来自 psutil，失败字段为 null；Server 存最后成功读数，离线或旧 Connector 不支持时
+  返回 cached（显式 stale=true），没有历史则 unavailable，不伪造版本和资源数字。
+- `GET /service/status`：登录可读健康、版本、在线连接器计数；仅管理员可见上次备份元数据。
+- `POST /service/backups`：仅管理员，真实 pg_dump 自定义格式备份到
+  `AGENT_SERVER_BACKUP_DIR`（默认 `/data/backups`），返回 `{id,completedAt,sizeBytes}`。
+  跨 worker 互斥；并发 409，工具缺失、超时、磁盘或数据库错误 503，不回传子进程输出及凭据。
+  文件权限 0600，临时文件失败删除，成功原子落盘；不会把备份文件公开到 HTTP。
+  备份含数据库密文；恢复时需另行保管原有 AGENT_SERVER_SECRET，接口不导出该密钥。
+- 迁移 `v2_70`：设备上次真实读数及成功备份元数据。
+- `PATCH /extensions/mcp/{key} {enabled:bool}`：仅所有者可切换；保留已存密钥和命令。
+  禁用项仍显示在管理列表，但不派发至 Runtime；变更在 Runtime 下次启动时生效。
+
+## 设置保存与实际消费
+
+- AI 偏好增加 `defaultRuntime:string|null`、`enterMode:queue|steer`、
+  `committeeMaxRounds:5|10|20`（默认 10）、`reviewLoopDefault:bool`（默认 false）。
+  默认 AI 由新建页读取；Enter 偏好只在 session.steer 能力可用时对调快捷键。
+- 讨论引擎每轮边界读取全局熔断阈值，达到阈值标记 decision_required、停止派发；
+  用户新发言明确授权后恢复。未显式传 maxRounds 的新组继承全局阈值，旧组的更小轮次上限仍有效。
+- 审核默认值只在平台新建会话时快照保存；改全局开关不改已有会话。
+  现有审核 worker 在首轮结束后复用现有审核开启流程，选择已有可用审核方；
+  未确认测试范围仍停在 awaiting_tests，绝不跳过该检查。没有可用审核方时记录不可用并等待重试。
+- `GET /connectors/{id}/logs?limit=200`、`PATCH /connectors/{id}/logs {level:DEBUG|INFO|WARNING}`：
+  所有者可用，经 Connector `system.logs` 读取现有七天轮转日志（至多 1000 条/512 KiB），
+  不新建日志系统。复用现有脱敏器；日志级别存在 Connector KV，并被现有日志 sink 实际读取。
+- 启动、通知、声音仅保存在本机；浏览器使用 Notification 和 Web Audio。
+  开机自启/此设备只在已有 desktopWorkbench 原生接口存在时显示；不提供远程推送。
+- dashboard WebSocket 在技能变更后发送 `skills.changed` 失效通知；客户端重读真实列表。
+  通知跨 dashboard 合并仍保留；旧客户端可忽略。删除后清除斜杠/常用/默认列表与草稿引用。
+- MCP 安装表单可提交 `commandText`，Server 用 shlex 解析为 argv（不执行 shell）；
+  与 `command` 数组互斥，最多 40 个参数。原文不保存也不回传，仍沿用原有 MCP 配置与启动机制。
+- 中枢卡复用 `/health/ready` 的真实检查，返回 `healthStatus`（200/503）及健康状态；
+  不向客户端转发依赖检查的异常正文。

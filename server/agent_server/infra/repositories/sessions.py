@@ -359,7 +359,7 @@ class SessionRepositoryMixin:
                 if existing["connector_id"] != connector_id or existing["project_id"] != project_id or existing["runtime_id"] != str(identity.runtime_id):
                     raise ValueError("session identity conflict")
             else:
-                from agent_server.infra.db.schema import ui_user_settings
+                from agent_server.infra.db.schema import session_ui_defaults, ui_user_settings
 
                 preference_json = (await conn.execute(select(ui_user_settings.c.payload).where(
                     ui_user_settings.c.user_id == connector.user_id))).scalar_one_or_none()
@@ -388,6 +388,8 @@ class SessionRepositoryMixin:
                     updated_at=now,
                 )
             )
+                preference = json.loads(preference_json) if preference_json else {}
+                await conn.execute(insert(session_ui_defaults).values(session_id=session_id, review_default=bool(preference.get("reviewLoopDefault", False))))
         return await self.get_session(session_id)
 
     async def discard_unstarted_session(self, session_id: str) -> bool:

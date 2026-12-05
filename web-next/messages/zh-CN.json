@@ -2088,7 +2088,15 @@
         "defaultOffToast": "/{name} 不再默认开启",
         "deletedToast": "已删除 /{name}，会话里也不再显示",
         "defaultOnAria": "/{name} 默认开启"
-      }
+      },
+      "notificationsTitle": "启动与通知",
+      "logsTitle": "日志",
+      "aiBehaviorTitle": "AI 行为",
+      "mcpTitle": "MCP 服务器",
+      "extensionsTitle": "技能与扩展",
+      "personalGroup": "个人",
+      "aiGroup": "AI",
+      "thisDeviceTitle": "此设备"
     },
     "team": {
       "title": "团队",
@@ -2879,6 +2887,8 @@
     "settings": "设置",
     "sections": "主导航",
     "more": "更多",
-    "closeMore": "关闭更多"
+    "closeMore": "关闭更多",
+    "usageShort": "用量",
+    "teamShort": "联立"
   }
 }

@@ -168,7 +168,7 @@ test('the administration sidebar lists both groups and navigates by section', as
   assert.equal(globalThis.adminWorkspace.goHome.mock.callCount(), 1)
 })
 
-test('the settings sidebar drives the settings tab and the page shows the active tab as its title', async (t) => {
+test('settings categories navigate within the frozen settings layout', async (t) => {
   const sidebar = await render(t, h(SettingsSidebar), { tab: 'appearance', sidebar: true })
   assert.equal(sidebar.querySelector('[aria-current="page"]').textContent.trim(), '外观')
   await act(async () => buttonNamed(sidebar, '已归档会话').click())
@@ -176,7 +176,7 @@ test('the settings sidebar drives the settings tab and the page shows the active
 
   t.mock.method(authApi, 'me', async () => globalThis.adminAuth.me)
   const page = await render(t, h(SettingsPage), { tab: 'appearance' })
-  assert.equal(page.querySelector('h1').textContent, '外观')
-  assert.ok(page.querySelector('[role="radiogroup"]'))
-  assert.equal(page.querySelector('nav'), null, 'the inner category navigation moved to the sidebar')
+  assert.equal(page.querySelector('h1').textContent, '设置')
+  assert.ok(buttonNamed(page, '浅色'))
+  assert.equal(page.querySelector('nav[aria-label="设置分组"] [aria-current="page"]').textContent, '外观')
 })

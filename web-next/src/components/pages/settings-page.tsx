@@ -2,15 +2,14 @@
 
 import * as React from "react"
 import Cropper, { type Area, type Point } from "react-easy-crop"
-import { Camera, RotateCw, Smartphone, Trash2, Upload } from "lucide-react"
+import { Camera, RotateCw, Upload } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useTheme } from "next-themes"
+import { useFontSize } from "@/features/settings-appearance"
 import { toast } from "sonner"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { SettingsSection } from "@/components/settings/settings-section"
 import {
   Dialog,
   DialogContent,
@@ -21,38 +20,33 @@ import {
 } from "@/components/ui/dialog"
 import {
   Field,
-  FieldContent,
   FieldDescription,
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { Separator } from "@/components/ui/separator"
 import { Slider } from "@/components/ui/slider"
 import { Spinner } from "@/components/ui/spinner"
-import { Switch } from "@/components/ui/switch"
 import { AccountProfileCard } from "@/components/pages/account-profile-card"
 import { accountDisplayName } from "@/features/auth/account-profile"
-import { MobileConnectionDialog } from "@/components/pages/mobile-signin-panel"
 import { ArchivedSessionsTab } from "@/components/settings/archived-sessions-tab"
 import { ModelConfigsTab } from "@/components/settings/model-configs-tab"
+import { DesignDrawer } from "@/components/design-drawer"
+import { AdminPage } from "@/components/admin/admin-page"
+import { adminSections, isAdminSection, type AdminSection } from "@/features/admin/navigation"
+import { McpTab } from "@/components/settings/mcp-tab"
+import { nativeDesktop } from "@/features/local-notifications"
+import { NotificationsTab } from "@/components/settings/notifications-tab"
+import { LogsTab } from "@/components/settings/logs-tab"
+import { AiBehaviorTab } from "@/components/settings/ai-behavior-tab"
+import { ThisDeviceTab } from "@/components/settings/this-device-tab"
 import { SkillsTab } from "@/components/settings/skills-tab"
 import { parseSettingsTab, settingsNavigation } from "@/components/settings/settings-navigation"
-import { PageHeader } from "@/components/pages/page-header"
 import { useAuth } from "@/components/auth/auth-context"
 import { LocaleSwitcher } from "@/components/locale-switcher"
-import { LoadingState } from "@/components/loading-state"
 import { useWorkspace } from "@/components/workspace-context"
 import { authApi } from "@/features/auth/api"
 import type { AuthMe } from "@/features/auth/types"
-import { useTokensAnywhereUrl } from "@/features/tokens-anywhere/address"
-import { useTokensAnywhereSidebarVisibility } from "@/features/tokens-anywhere/sidebar-visibility"
-import { useMobileConnectionsSidebarVisibility } from "@/features/mobile-connections/sidebar-visibility"
-import { cn } from "@/lib/utils"
-
-type AppearanceMode = "light" | "dark" | "auto"
 
 const AVATAR_OUTPUT_SIZE = 256
 const AVATAR_MAX_FILE_SIZE = 8 * 1024 * 1024
@@ -67,6 +61,7 @@ function AccountTab({
   onMeChange: (me: AuthMe) => void
 }) {
   const t = useTranslations("pages.settings")
+  const [profileOpen, setProfileOpen] = React.useState(false)
   const [passwordOpen, setPasswordOpen] = React.useState(false)
   const [avatarOpen, setAvatarOpen] = React.useState(false)
   const [clearingAvatar, setClearingAvatar] = React.useState(false)
@@ -81,120 +76,18 @@ function AccountTab({
     }
   }
 
-  return (
-    <div className="flex flex-col gap-4">
-      <SettingsSection title={t("account")} contentClassName="p-0">
-        <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-5">
-          <div className="flex min-w-0 items-center gap-4">
-            <Avatar className="size-16 rounded-full">
-              {me.avatar && <AvatarImage src={me.avatar} alt={accountDisplayName(me)} />}
-              <AvatarFallback className="rounded-full bg-primary text-xl text-primary-foreground">
-                {accountDisplayName(me).slice(0, 2).toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-            <div className="min-w-0">
-              <p className="truncate text-base font-semibold">{accountDisplayName(me)}</p>
-              <p className="text-sm capitalize text-muted-foreground">{me.role}</p>
-            </div>
-          </div>
-          <div className="flex max-w-full flex-wrap items-center gap-2">
-            {me.avatar ? (
-              <Button type="button" variant="outline" size="sm" onClick={clearAvatar} disabled={clearingAvatar}>
-                {clearingAvatar ? <Spinner /> : <Trash2 data-icon="inline-start" />}
-                {t("removeAvatar")}
-              </Button>
-            ) : null}
-            <Button type="button" variant="outline" size="sm" onClick={() => setAvatarOpen(true)}>
-              <Camera data-icon="inline-start" />
-              {t("changeAvatar")}
-            </Button>
-          </div>
-        </div>
-        <Separator />
-        <dl className="divide-y divide-border">
-          <div className="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-[9rem_minmax(0,1fr)] sm:items-center sm:gap-0">
-            <dt className="text-sm text-muted-foreground">{t("profile.email")}</dt>
-            <dd className="min-w-0 code-mono text-sm [overflow-wrap:anywhere]">{me.email ?? "—"}</dd>
-          </div>
-          <div className="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-[9rem_minmax(0,1fr)] sm:items-center sm:gap-0">
-            <dt className="text-sm text-muted-foreground">{t("role")}</dt>
-            <dd className="min-w-0 code-mono text-sm">{me.role}</dd>
-          </div>
-          <div className="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-[9rem_minmax(0,1fr)] sm:items-center sm:gap-0">
-            <dt className="text-sm text-muted-foreground">{t("accountStatus")}</dt>
-            <dd>
-              <Badge variant={me.disabled ? "destructive" : "secondary"}>
-                {me.disabled ? t("disabled") : t("active")}
-              </Badge>
-            </dd>
-          </div>
-        </dl>
-      </SettingsSection>
-
-      <SettingsSection
-        title={t("password")}
-        description={t("passwordDescription")}
-        action={
-          <Button type="button" variant="destructive" size="sm" onClick={() => setPasswordOpen(true)}>
-            <RotateCw data-icon="inline-start" />
-            {t("resetPassword")}
-          </Button>
-        }
-      />
-
-      <AccountProfileCard me={me} token={token} onMeChange={onMeChange} />
-
-      <ResetPasswordDialog open={passwordOpen} token={token} onOpenChange={setPasswordOpen} />
-      <AvatarCropDialog
-        open={avatarOpen}
-        token={token}
-        userId={accountDisplayName(me)}
-        onMeChange={onMeChange}
-        onOpenChange={setAvatarOpen}
-      />
+  const { signOut } = useAuth()
+  return <div className="space-y-3">
+    <div className="flex items-center gap-3 rounded-xl border bg-card p-4">
+      <button onClick={() => setAvatarOpen(true)} title={t("changeAvatar")}><Avatar className="size-11 rounded-full"><AvatarImage src={me.avatar ?? undefined} alt={accountDisplayName(me)} /><AvatarFallback className="rounded-full bg-primary text-primary-foreground">{accountDisplayName(me).slice(0,2).toUpperCase()}</AvatarFallback></Avatar></button>
+      <div className="min-w-0 flex-1"><button title="编辑账号资料" className="block max-w-full truncate text-left text-sm font-semibold" onClick={() => setProfileOpen(true)}>{accountDisplayName(me)}</button><p className="truncate text-xs text-muted-foreground">{me.role === "admin" ? "管理员" : "成员"} · {me.email}</p></div>
+      <button className="shrink-0 rounded-lg border px-2.5 py-1 text-xs" onClick={() => setPasswordOpen(true)}>修改密码</button>
     </div>
-  )
-}
-
-function MobileConnectionsTab({ token, userId }: { token: string; userId: string }) {
-  const t = useTranslations("pages.settings")
-  const tMobile = useTranslations("dashboard.mobileConnections")
-  const [sidebarVisible, setSidebarVisible] = useMobileConnectionsSidebarVisibility()
-
-  return (
-    <div className="flex flex-col gap-4">
-      <SettingsSection title={t("mobileSidebarTitle")} description={t("mobileSidebarDescription")}>
-        <FieldGroup>
-          <Field orientation="horizontal">
-            <FieldContent>
-              <FieldLabel htmlFor="mobile-connections-sidebar-visible">
-                {t("mobileSidebarShow")}
-              </FieldLabel>
-              <FieldDescription>{t("mobileSidebarShowDescription")}</FieldDescription>
-            </FieldContent>
-            <Switch
-              id="mobile-connections-sidebar-visible"
-              checked={sidebarVisible}
-              onCheckedChange={setSidebarVisible}
-            />
-          </Field>
-        </FieldGroup>
-      </SettingsSection>
-
-      <SettingsSection
-        title={tMobile("onboardingTitle")}
-        description={tMobile("onboardingDescription")}
-        action={
-          <MobileConnectionDialog token={token} userId={userId}>
-            <Button type="button" size="sm">
-              <Smartphone data-icon="inline-start" />
-              {tMobile("startConnection")}
-            </Button>
-          </MobileConnectionDialog>
-        }
-      />
-    </div>
-  )
+    <div className="flex items-center gap-3 rounded-xl border bg-card px-3.5 py-3"><div className="flex-1 text-[13px]">退出登录<p className="text-[11px] text-muted-foreground">退出当前设备上的登录</p></div><button className="rounded-lg border px-2.5 py-1 text-xs text-destructive" onClick={signOut}>退出</button></div>
+    <Dialog open={profileOpen} onOpenChange={setProfileOpen}><DialogContent><DialogTitle>账号资料</DialogTitle><DialogDescription className="sr-only">修改账号显示名称及头像</DialogDescription><AccountProfileCard me={me} token={token} onMeChange={onMeChange} />{me.avatar ? <button disabled={clearingAvatar} onClick={() => void clearAvatar()} className="text-xs text-destructive">移除头像</button> : null}</DialogContent></Dialog>
+    <ResetPasswordDialog open={passwordOpen} token={token} onOpenChange={setPasswordOpen} />
+    <AvatarCropDialog open={avatarOpen} token={token} userId={accountDisplayName(me)} onMeChange={onMeChange} onOpenChange={setAvatarOpen} />
+  </div>
 }
 
 function ResetPasswordDialog({
@@ -461,207 +354,55 @@ function AvatarCropDialog({
   )
 }
 
-const themes: { id: AppearanceMode; labelKey: string; descKey: string }[] = [
-  { id: "light", labelKey: "light", descKey: "lightDescription" },
-  { id: "dark", labelKey: "dark", descKey: "darkDescription" },
-  { id: "auto", labelKey: "auto", descKey: "autoDescription" },
-]
-
 function AppearanceTab() {
-  const [tokensAnywhereVisible, setTokensAnywhereVisible] = useTokensAnywhereSidebarVisibility()
-  const tokensAnywhereUrl = useTokensAnywhereUrl()
-  const t = useTranslations("pages.settings")
   const { theme, setTheme } = useTheme()
-  const { sidebarShowsSessions, setSidebarShowsSessions, sidebarCompactSessions, setSidebarCompactSessions } = useWorkspace()
-  const selected: AppearanceMode = theme === "light" || theme === "dark" ? theme : "auto"
-
-  const handleThemeChange = (value: string) => {
-    const nextTheme = value as AppearanceMode
-    setTheme(nextTheme === "auto" ? "system" : nextTheme)
-  }
-
-  return (
-    <div className="flex flex-col gap-4">
-      <SettingsSection title={t("appearance")} contentClassName="p-0">
-        <RadioGroup value={selected} onValueChange={handleThemeChange} className="p-2">
-          {themes.map((themeOption) => (
-            <FieldLabel
-              key={themeOption.id}
-              htmlFor={`theme-${themeOption.id}`}
-              className={cn(
-                "flex w-full cursor-pointer flex-row items-center gap-3 rounded-lg px-4 py-3 transition-colors hover:bg-accent/50",
-                selected === themeOption.id && "bg-accent",
-              )}
-            >
-              <RadioGroupItem id={`theme-${themeOption.id}`} value={themeOption.id} />
-              <FieldContent>
-                <span className="text-sm font-medium">{t(themeOption.labelKey)}</span>
-                <span className="text-xs text-muted-foreground">{t(themeOption.descKey)}</span>
-              </FieldContent>
-            </FieldLabel>
-          ))}
-        </RadioGroup>
-      </SettingsSection>
-
-      <SettingsSection title={t("desktopSidebar")} description={t("desktopSidebarDescription")}>
-        <FieldGroup>
-          {tokensAnywhereUrl ? (
-            <Field orientation="horizontal">
-              <FieldContent>
-                <FieldLabel htmlFor="settings-tokens-anywhere-visible">{t("tokensAnywhereShow")}</FieldLabel>
-                <FieldDescription>{t("tokensAnywhereShowDescription")}</FieldDescription>
-              </FieldContent>
-              <Switch id="settings-tokens-anywhere-visible" checked={tokensAnywhereVisible} onCheckedChange={setTokensAnywhereVisible} />
-            </Field>
-          ) : null}
-          <Field orientation="horizontal">
-            <FieldContent>
-              <FieldLabel htmlFor="settings-sidebar-shows-sessions">
-                {t("desktopSidebarShowSessions")}
-              </FieldLabel>
-              <FieldDescription>{t("desktopSidebarShowSessionsDescription")}</FieldDescription>
-            </FieldContent>
-            <Switch
-              id="settings-sidebar-shows-sessions"
-              checked={sidebarShowsSessions}
-              onCheckedChange={setSidebarShowsSessions}
-            />
-          </Field>
-          <Field orientation="horizontal" data-disabled={!sidebarShowsSessions || undefined}>
-            <FieldContent>
-              <FieldLabel htmlFor="settings-sidebar-compact-sessions">
-                {t("desktopSidebarCompactSessions")}
-              </FieldLabel>
-              <FieldDescription>{t("desktopSidebarCompactSessionsDescription")}</FieldDescription>
-            </FieldContent>
-            <Switch
-              id="settings-sidebar-compact-sessions"
-              checked={sidebarCompactSessions}
-              disabled={!sidebarShowsSessions}
-              onCheckedChange={setSidebarCompactSessions}
-            />
-          </Field>
-        </FieldGroup>
-      </SettingsSection>
-
-      <SettingsSection title={t("language")} description={t("languageDescription")} action={<LocaleSwitcher />} />
-    </div>
-  )
+  const [font, setFont] = useFontSize()
+  const selected = theme === "light" || theme === "dark" ? theme : "system"
+  return <div className="divide-y rounded-xl border bg-card">
+    <div className="flex flex-wrap items-center gap-3 px-3.5 py-3"><span className="min-w-0 flex-1 text-[13px]">主题</span><div className="inline-flex rounded-[9px] bg-muted p-[3px]">{([["light","浅色"],["dark","深色"],["system","跟随系统"]] as const).map(([value,label]) => <button key={value} aria-pressed={selected === value} className={`rounded-[7px] px-2.5 py-1 text-[13px] ${selected === value ? "bg-card font-semibold shadow-sm" : "text-muted-foreground"}`} onClick={() => setTheme(value)}>{label}</button>)}</div></div>
+    <div className="flex items-center gap-3 px-3.5 py-3"><div className="min-w-0 flex-1 text-[13px]">字号<p className="text-[11px] text-muted-foreground">标题 15 / 正文 14 / 按钮 13 / 提示 12</p></div><div className="inline-flex rounded-[9px] bg-muted p-[3px]">{([["standard","标准"],["large","大"]] as const).map(([value,label]) => <button key={value} aria-pressed={font === value} className={`rounded-[7px] px-2.5 py-1 text-[13px] ${font === value ? "bg-card font-semibold shadow-sm" : "text-muted-foreground"}`} onClick={() => setFont(value)}>{label}</button>)}</div></div>
+    <div className="flex items-center gap-3 px-3.5 py-3"><span className="min-w-0 flex-1 text-[13px]">语言</span><LocaleSwitcher /></div>
+  </div>
 }
 
 export function SettingsPage() {
-  const { connectors, newSessionProjectId, openSession, projects, sessions, isLoading, refreshData, settingsTab, upsertSession } = useWorkspace()
-  const { session, me: authMe, refreshMe } = useAuth()
+  const workspace = useWorkspace()
+  const { connectors, newSessionProjectId, openSession, projects, sessions, isLoading, refreshData, settingsTab, upsertSession, navigate } = workspace
+  const { session, me, refreshMe } = useAuth()
   const t = useTranslations("pages.settings")
-  // The section sidebar owns navigation; the route is the single source of truth.
-  const tab = parseSettingsTab(settingsTab)
-  const [me, setMe] = React.useState<AuthMe | null>(authMe)
-  const [loadingMe, setLoadingMe] = React.useState(!authMe)
-  const [meError, setMeError] = React.useState<string | null>(null)
-
-  React.useEffect(() => {
-    let cancelled = false
-
-    if (authMe) {
-      setMe(authMe)
-      setLoadingMe(false)
-    }
-
-    if (!session?.accessToken) {
-      setLoadingMe(false)
-      return
-    }
-
-    setLoadingMe(true)
-    setMeError(null)
-    authApi
-      .me(session.accessToken)
-      .then((nextMe) => {
-        if (!cancelled) setMe(nextMe)
-      })
-      .catch((err) => {
-        if (!cancelled) setMeError(err instanceof Error ? err.message : t("loadFailed"))
-      })
-      .finally(() => {
-        if (!cancelled) setLoadingMe(false)
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [authMe, session?.accessToken, t])
-
-  const handleMeChange = async (nextMe: AuthMe) => {
-    setMe(nextMe)
-    try {
-      const refreshed = await refreshMe()
-      if (refreshed) setMe(refreshed)
-    } catch {
-      // Keep the optimistic user returned by the mutation.
-    }
-  }
-
-  const activeNavItem = settingsNavigation.find((item) => item.id === tab) ?? settingsNavigation[0]
-  const mobileUserId = me
-    ? accountDisplayName(me)
-    : authMe
-      ? accountDisplayName(authMe)
-      : session?.userId ?? ""
-
-  return (
-    <div className="flex h-full flex-col bg-background">
-      <div className="px-5 pb-0 pt-14 sm:px-8">
-        <PageHeader title={t(activeNavItem.labelKey)} />
-      </div>
-
-      {/* The padding sits inside the scroll area so its scrollbar runs along the window edge. */}
-      <div className="flex min-h-0 flex-1 overflow-hidden pt-5 sm:pt-6">
-        <ScrollArea className="h-full min-h-0 min-w-0 flex-1" viewportProps={{ className: "px-5 pb-13 sm:px-8 sm:pb-14" }}>
-          {tab === "account" && (
-            loadingMe ? (
-              <LoadingState className="h-full" />
-            ) : meError ? (
-              <div className="flex h-full items-center justify-center text-sm text-destructive">{meError}</div>
-            ) : me ? (
-              <AccountTab me={me} token={session?.accessToken ?? ""} onMeChange={handleMeChange} />
-            ) : (
-              <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-                {t("unavailable")}
-              </div>
-            )
-          )}
-          {tab === "appearance" && <AppearanceTab />}
-          {tab === "model-configs" && (
-            <ModelConfigsTab token={session?.accessToken ?? ""} connectors={connectors} />
-          )}
-          {tab === "skills" && (
-            <SkillsTab
-              token={session?.accessToken ?? ""}
-              connectors={connectors}
-              projectId={newSessionProjectId}
-            />
-          )}
-          {tab === "mobile-connections" && (
-            <MobileConnectionsTab
-              token={session?.accessToken ?? ""}
-              userId={mobileUserId}
-            />
-          )}
-          {tab === "archived-sessions" && (
-            <ArchivedSessionsTab
-              sessions={sessions}
-              loading={isLoading}
-              token={session?.accessToken ?? ""}
-              projects={projects}
-              onOpenSession={openSession}
-              onSessionUpdated={upsertSession}
-              onWorkspaceRefresh={refreshData}
-            />
-          )}
-        </ScrollArea>
+  const token = session?.accessToken ?? ""
+  const rawTab = workspace.page === "admin" ? `admin-${workspace.adminSection}` : settingsTab
+  const adminTab = rawTab.startsWith("admin-") && isAdminSection(rawTab.slice(6)) ? rawTab.slice(6) as AdminSection : null
+  const tab = parseSettingsTab(rawTab)
+  const [skillsOpen, setSkillsOpen] = React.useState(false)
+  const [hasDesktop, setHasDesktop] = React.useState(false)
+  React.useEffect(() => { setHasDesktop(Boolean(nativeDesktop())) }, [])
+  React.useEffect(() => { if (rawTab === "skills") setSkillsOpen(true); if (rawTab === "mobile-connections") navigate("devices") }, [rawTab, navigate])
+  const labels: Record<AdminSection, string> = { overview: "概览", users: "用户", usage: "使用量", devices: "设备与 Runtime", quality: "运行质量", team: "团队", announcements: "公告", "service-general": "常规", "service-auth": "身份认证", "service-email": "邮件", "service-info": "服务信息" }
+  return <div className="block5-page mx-auto w-full max-w-[980px] px-6 py-5 pb-20">
+    <h1 className="mb-4 text-[15px] font-semibold">设置</h1>
+    <div className="grid min-w-0 grid-cols-1 items-start gap-5 min-[821px]:grid-cols-[190px_minmax(0,1fr)]">
+      <nav aria-label="设置分组" className="flex min-w-0 gap-1 overflow-x-auto pb-1.5 min-[821px]:sticky min-[821px]:top-0 min-[821px]:flex-col min-[821px]:overflow-visible">
+        {(["personal", "ai"] as const).map((group) => <React.Fragment key={group}><div className="mb-1 ml-2 mt-3 hidden text-xs text-muted-foreground first:mt-0 min-[821px]:block">{group === "personal" ? "个人" : "AI"}</div>{settingsNavigation.filter((item) => item.group === group && (item.id !== "this-device" || hasDesktop)).map((item) => <button key={item.id} aria-current={!adminTab && tab === item.id ? "page" : undefined} className={`shrink-0 whitespace-nowrap rounded-[7px] px-2.5 py-1.5 text-left text-[13px] hover:bg-muted ${!adminTab && tab === item.id ? "bg-foreground font-semibold text-background min-[821px]:bg-muted min-[821px]:text-foreground" : "bg-muted text-[#46463f] min-[821px]:bg-transparent"}`} onClick={() => navigate("settings", item.id)}>{t(item.labelKey)}</button>)}</React.Fragment>)}
+        {me?.role === "admin" ? <><div className="mb-1 ml-2 mt-3 hidden text-xs text-muted-foreground min-[821px]:block">管理 · 仅管理员</div>{adminSections.map((section) => <button key={section} aria-current={adminTab === section ? "page" : undefined} className={`shrink-0 whitespace-nowrap rounded-[7px] px-2.5 py-1.5 text-left text-[13px] hover:bg-muted ${adminTab === section ? "bg-foreground font-semibold text-background min-[821px]:bg-muted min-[821px]:text-foreground" : "bg-muted text-[#46463f] min-[821px]:bg-transparent"}`} onClick={() => navigate("settings", `admin-${section}`)}>{labels[section]}</button>)}</> : null}
+      </nav>
+      <div className="min-w-0">
+        {adminTab ? me?.role === "admin" ? <AdminPage section={adminTab} /> : <p role="alert" className="text-xs text-muted-foreground">仅管理员可访问</p> : <>
+          {tab === "account" && me ? <AccountTab me={me} token={token} onMeChange={() => { void refreshMe() }} /> : null}
+          {tab === "appearance" ? <AppearanceTab /> : null}
+          {tab === "model-configs" ? <ModelConfigsTab token={token} connectors={connectors} /> : null}
+          {tab === "mcp" ? <McpTab token={token} connectors={connectors} /> : null}
+          {tab === "extensions" ? <div className="rounded-xl border bg-card"><button className="flex w-full items-center gap-3 px-3.5 py-3 text-left" onClick={() => setSkillsOpen(true)}><div className="min-w-0 flex-1 text-[13px]">技能管理<p className="text-[11px] text-muted-foreground">管理设备上的技能，所有会话同步</p></div><span className="text-muted-foreground">›</span></button></div> : null}
+          {tab === "archived-sessions" ? <ArchivedSessionsTab sessions={sessions} loading={isLoading} token={token} projects={projects} onOpenSession={openSession} onSessionUpdated={upsertSession} onWorkspaceRefresh={refreshData} /> : null}
+          {tab === "ai" ? <AiBehaviorTab token={token} connectors={connectors} /> : null}
+          {tab === "notifications" ? <NotificationsTab userId={session?.userId ?? ""} /> : null}
+          {tab === "logs" ? <LogsTab token={token} connectors={connectors} /> : null}
+          {tab === "this-device" && hasDesktop ? <ThisDeviceTab token={token} /> : null}
+        </>}
       </div>
     </div>
-  )
+    <DesignDrawer open={skillsOpen} onOpenChange={setSkillsOpen} title="技能管理">{skillsOpen ? <SkillsTab token={token} connectors={connectors} projectId={newSessionProjectId} /> : null}</DesignDrawer>
+  </div>
 }
 
 async function cropImageToDataUrl(source: string, crop: Area): Promise<string> {

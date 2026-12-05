@@ -63,6 +63,10 @@ class UiSettingsRepositoryMixin:
         return {
             "autoConsumeResetCredit": False,
             "autoResume": True,
+            "defaultRuntime": None,
+            "enterMode": "queue",
+            "committeeMaxRounds": 10,
+            "reviewLoopDefault": False,
             **(json.loads(payload) if payload else {}),
         }
 

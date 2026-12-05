@@ -66,7 +66,7 @@ function resolveMobileWebUrl(): string {
   return origin.replace(/\/$/, "")
 }
 
-function mobileLoginQrPayload(qr: MobileLoginQrCreateResponse) {
+export function mobileLoginQrPayload(qr: MobileLoginQrCreateResponse) {
   return {
     type: "agents-anywhere.mobile-login",
     version: 1,
