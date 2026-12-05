@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import threading
 
 from test_backend_mvp import (
     _create_extra_session,
@@ -234,9 +235,12 @@ def test_inventory_derives_untitled_session_titles_in_constant_queries(tmp_path)
         prompted, untitled = asyncio.run(seed())
         user_id = client.get("/auth/me", headers=headers).json()["userId"]
         statements: list[str] = []
+        query_thread = threading.get_ident()
 
         def record(_conn, _cursor, statement, *_args) -> None:
-            statements.append(statement)
+            # Measure this inventory call, not concurrent maintenance workers.
+            if threading.get_ident() == query_thread:
+                statements.append(statement)
 
         sync_engine = store.engine.sync_engine
         event.listen(sync_engine, "before_cursor_execute", record)
