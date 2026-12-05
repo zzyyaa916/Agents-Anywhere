@@ -2612,7 +2612,10 @@
       "next": "Next",
       "create": "Create",
       "creating": "Creating…",
-      "createFailed": "Could not create the session"
+      "createFailed": "Could not create the session",
+      "projectDeviceOffline": "The project's device is offline, so a session cannot start. Bring it online or change location.",
+      "projectDeviceRemoved": "The project's device was removed. Add the device again or change location.",
+      "projectMissingConnector": "The project has no connector. Change location and choose a usable folder."
     }
   },
   "preview": {

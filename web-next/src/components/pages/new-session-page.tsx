@@ -101,6 +101,16 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
   // 「换位置」drops the project shortcut and returns to the full four-step flow.
   const [relocated, setRelocated] = React.useState(false)
   const fixedProject = projectId && !relocated ? projects.find((project) => project.id === projectId) ?? null : null
+  const fixedConnector = fixedProject ? connectors.find((connector) => connector.id === fixedProject.connectorId) ?? null : null
+  const fixedProjectIssue = fixedProject
+    ? !fixedProject.connectorId
+      ? "projectMissingConnector"
+      : connectors.length > 0 && !fixedConnector
+        ? "projectDeviceRemoved"
+        : fixedConnector && fixedConnector.status !== "online"
+          ? "projectDeviceOffline"
+          : null
+    : null
   const fixedConnectorId = fixedProject?.connectorId ?? null
   const effectiveConnectorId = fixedConnectorId ?? connectorId
   const activeConnector = connectors.find((connector) => connector.id === effectiveConnectorId) ?? null
@@ -443,6 +453,10 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
         ))}
       </div>
 
+      {fixedProjectIssue ? (
+        <p role="alert" className="mb-3 text-xs text-destructive">{t(fixedProjectIssue)}</p>
+      ) : null}
+
       {step === 1 ? (
         <section>
           <h2 className="mb-1 text-sm font-semibold">{t("chooseAi")}</h2>
@@ -482,7 +496,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
               )
             })}
           </div>
-          {visibleCandidates.length === 0 ? <p className="text-xs text-muted-foreground">{fixedProject ? t("noAgentsForProject") : t("noAgents")}</p> : null}
+          {visibleCandidates.length === 0 && !fixedProjectIssue ? <p className="text-xs text-muted-foreground">{fixedProject ? t("noAgentsForProject") : t("noAgents")}</p> : null}
 
           {selectedTypes.length > 0 ? (
             <div className="mt-4" data-slot="new-session-config">

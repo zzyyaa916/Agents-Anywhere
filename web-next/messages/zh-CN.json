@@ -2612,7 +2612,10 @@
       "next": "下一步",
       "create": "创建",
       "creating": "创建中…",
-      "createFailed": "创建失败"
+      "createFailed": "创建失败",
+      "projectDeviceOffline": "项目所在设备当前离线，无法开始会话。请先让设备上线，或换位置。",
+      "projectDeviceRemoved": "项目所在设备已被移除，无法开始会话。请重新添加设备，或换位置。",
+      "projectMissingConnector": "项目缺少连接器，无法开始会话。请换位置选择可用文件夹。"
     }
   },
   "preview": {
