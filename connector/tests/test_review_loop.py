@@ -14,10 +14,11 @@ from connector.local import worktrees as wt
 
 @pytest.fixture
 def setup(monkeypatch):
-    # Other live review rounds may legitimately retain their parent ACL lease.
-    review_home = Path(tempfile.mkdtemp(prefix="aa-review-isolated-", dir="/var/tmp"))
-    monkeypatch.setattr(review, "base", lambda: review_home)
-    source = Path(tempfile.mkdtemp(prefix="aa-review-public-", dir="/var/tmp"))
+    # Redirect both review-root lookups; keep the real ACL and reader checks.
+    review_parent = Path(tempfile.mkdtemp(prefix="aa-review-fixture-", dir="/var/tmp"))
+    review_parent.chmod(0o755)
+    monkeypatch.setattr(review, "Path", lambda value: review_parent if value == "/var/tmp" else Path(value))
+    source = Path(tempfile.mkdtemp(prefix="aa-review-public-", dir=review_parent))
     for args in [
         ("init",),
         ("config", "user.name", "Test"),
@@ -46,7 +47,7 @@ def setup(monkeypatch):
     yield source, params
     review.dispatch("cleanup", params)
     shutil.rmtree(source)
-    shutil.rmtree(review_home)
+    shutil.rmtree(review_parent)
 
 
 def test_courier_snapshot_safe_directory_acl_and_cleanup_leave_author_untouched(setup):
