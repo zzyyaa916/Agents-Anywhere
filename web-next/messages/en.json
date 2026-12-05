@@ -1469,11 +1469,6 @@
         "expiresInline": "This card is valid until {date}.",
         "cancel": "Cancel",
         "confirm": "Use card",
-        "autoLabel": "Use a reset card automatically when limits run out",
-        "autoHint": "Weekly limit only: use a card when the weekly limit is exhausted and at least 3 days remain before it resets",
-        "autoOn": "On: a card will be used when the weekly limit is exhausted and at least 3 days remain",
-        "autoOff": "Automatic reset cards are off",
-        "autoSaveFailed": "Could not save, please try again",
         "outcomes": {
           "reset": "Reset card used. Limits restored.",
           "alreadyUsed": "This card was already used",
@@ -1481,6 +1476,26 @@
           "noCredit": "This card expired or does not exist",
           "unavailable": "Codex account is unavailable, please try again later",
           "resultUnknown": "Unknown result. Refresh later and do not click again."
+        },
+        "autoRules": {
+          "title": "Use Codex reset cards automatically",
+          "hint": "Use an available reset card when the conditions below are met.",
+          "weeklyLabel": "Weekly remaining threshold",
+          "weeklyDescription": "The quota condition is met when weekly remaining is at most {value}%.",
+          "hoursLabel": "Time until weekly reset",
+          "hoursValue": "{value} h",
+          "hoursDescription": "The time condition is met when at least {value} hours remain before the weekly reset.",
+          "rulesTitle": "Current automatic rule",
+          "ruleCard": "The account has an available reset card.",
+          "ruleRunning": "Codex is running.",
+          "ruleWeekly": "Weekly remaining ≤ {value}%.",
+          "ruleHours": "Time until weekly reset ≥ {value} h.",
+          "rulesFooterOn": "When all conditions are met, one reset card is used automatically.",
+          "rulesFooterOff": "Automatic use is off; no reset card will be consumed automatically.",
+          "saving": "Saving…",
+          "saveFailed": "Could not save. The change did not take effect and the last saved settings were restored.",
+          "retry": "Save again",
+          "loadFailed": "Could not load the automatic reset settings."
         }
       }
     }

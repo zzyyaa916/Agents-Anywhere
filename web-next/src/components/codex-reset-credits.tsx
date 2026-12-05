@@ -16,7 +16,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
-import { Switch } from "@/components/ui/switch"
+import { CodexAutoResetSettings } from "@/components/codex-auto-reset-settings"
 import { apiClient } from "@/lib/api"
 import {
   consumeOutcomeKey,
@@ -28,7 +28,7 @@ import {
   type ResetCreditsResponse,
 } from "@/features/codex-credits/model"
 
-/** 用量页「额度卡」区：Codex 重置卡展示、核销、自动使用开关。onReset 用来刷新上面的额度条。 */
+/** 用量页「额度卡」区：Codex 重置卡展示、核销；自动使用开关与阈值见 CodexAutoResetSettings。onReset 用来刷新上面的额度条。 */
 export function CodexResetCredits({ onReset }: { onReset?: () => void }) {
   const t = useTranslations("dashboard.accountUsage.resetCredits")
   const { session } = useAuth()
@@ -37,7 +37,6 @@ export function CodexResetCredits({ onReset }: { onReset?: () => void }) {
   const [loaded, setLoaded] = React.useState(false)
   const [confirm, setConfirm] = React.useState<CreditGroup | null>(null)
   const [busyDate, setBusyDate] = React.useState<string | null>(null)
-  const [autoSaving, setAutoSaving] = React.useState(false)
 
   const load = React.useCallback(async () => {
     if (!token) return
@@ -80,21 +79,6 @@ export function CodexResetCredits({ onReset }: { onReset?: () => void }) {
     }
   }
 
-  const toggleAuto = async (next: boolean) => {
-    if (!token || autoSaving) return
-    setAutoSaving(true)
-    setData((current) => (current ? { ...current, autoConsumeResetCredit: next } : current))
-    try {
-      await apiClient.patch("/preferences/ai", { autoConsumeResetCredit: next }, { token })
-      toast.success(t(next ? "autoOn" : "autoOff"))
-    } catch {
-      setData((current) => (current ? { ...current, autoConsumeResetCredit: !next } : current))
-      toast.error(t("autoSaveFailed"))
-    } finally {
-      setAutoSaving(false)
-    }
-  }
-
   if (!loaded) return null
   const state = creditsState(data)
   const groups = data ? groupUsableCredits(data.accounts) : []
@@ -124,20 +108,7 @@ export function CodexResetCredits({ onReset }: { onReset?: () => void }) {
           ))}
         </div>
       )}
-      {state !== "unavailable" ? (
-        <label className="mt-3 flex items-center justify-between gap-3 text-[13px]">
-          <span>
-            {t("autoLabel")}
-            <span className="block text-xs text-muted-foreground">{t("autoHint")}</span>
-          </span>
-          <Switch
-            checked={Boolean(data?.autoConsumeResetCredit)}
-            disabled={autoSaving}
-            onCheckedChange={(next) => void toggleAuto(next)}
-            aria-label={t("autoLabel")}
-          />
-        </label>
-      ) : null}
+      {state !== "unavailable" && token ? <CodexAutoResetSettings token={token} /> : null}
 
       <AlertDialog open={confirm !== null} onOpenChange={(open) => { if (!open) setConfirm(null) }}>
         <AlertDialogContent>
