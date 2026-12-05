@@ -92,3 +92,42 @@ def test_real_group_state_and_review_projection(setup, phase, review, merge, exp
     asyncio.run(s.store.change_task_group(row["id"], user_id=s.user_id, patch=patch))
     for _ in range(2):
         assert card(s, row["id"])["automaticColumn"] == expected
+
+
+@pytest.mark.parametrize('statuses,recovery,expected', [
+    (['error'],None,'review'), (['error','error'],None,'review'),
+    (['error','running'],None,'doing'), (['error','error'],'waiting','doing'),
+    (['error','error'],'claimed','doing'), (['error','error'],'sending','doing'),
+    (['error','error'],'cancelled','review'), (['error','error'],'capped','review'),
+    (['error','error'],'unknown','review'), (['error','idle'],None,'review'),
+    (['idle','idle'],None,'review'),
+])
+def test_group_stopped_errors_and_real_recovery_preserve_aggregation(setup,statuses,recovery,expected):
+    from sqlalchemy import insert
+    from agent_server.infra.db.schema import session_auto_resumes
+    s=setup
+    row=create(s)
+    for slot in range(len(statuses)):
+        row=asyncio.run(s.svc.start(row['id'],slot,user_id=s.user_id))
+    async def seed():
+        for slot,status in enumerate(statuses):
+            await s.store.set_session_status(row['candidates'][slot]['sessionId'],status)
+        # Discard unstarted slots so all stopped includes exactly the tested candidates.
+        for slot in range(len(statuses),len(row['candidates'])):
+            await s.store.change_task_group(row['id'],user_id=s.user_id,slot=slot,patch={'phase':'discarded'})
+        if recovery:
+            sid=row['candidates'][len(statuses)-1]['sessionId']
+            session=await s.store.get_session(sid)
+            async with s.store._engine.begin() as conn:
+                await conn.execute(insert(session_auto_resumes).values(id='group-durable-recovery',
+                    session_id=sid,state=recovery,payload=json.dumps({'generation':0,
+                        'externalSessionId':session.externalSessionId,'runtimeId':session.runtimeId}),
+                    next_check_at=0,lease_until=0))
+    asyncio.run(seed())
+    for _ in range(2):
+        assert card(s,row['id'])['automaticColumn']==expected
+    # The projection never rewrites original errors; new genuine execution wins.
+    sid=row['candidates'][0]['sessionId']
+    assert asyncio.run(s.store.get_session(sid)).status==statuses[0]
+    asyncio.run(s.store.set_session_status(sid,'running'))
+    assert card(s,row['id'])['automaticColumn']=='doing'

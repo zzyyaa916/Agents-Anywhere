@@ -1,0 +1,57 @@
+{
+  "corrects": "codex-pre-release-fixes-environment.json",
+  "originalEnvironmentSHA256": "d6abc9a5c1eba9a10f41d336cf83523327620c6cc773f283c35de3c2f2a69846",
+  "reason": "Historical web-full was a single-file test; web-suite is the actual full run. Historical bytes unchanged.",
+  "effect": "No change to original full-suite conclusion: web-suite contains 696 tests, 696 pass, 0 fail, exit 0. Single-file run is not full-suite evidence.",
+  "correctedRunIndex": {
+    "web-account-usage-only": {
+      "historicalKey": "runs.web-full",
+      "actualCommand": [
+        "/opt/node24/bin/node",
+        "--test",
+        "test/account-usage.test.mjs"
+      ],
+      "sourceCommit": "32e7040972c47e877e56f0bedb06ede0f275685f",
+      "exitCode": 0,
+      "log": "codex-pre-release-fixes-web-full-20261205.log",
+      "logSHA256": "fa8b137c3c9915773b081324b31760eac6b1c8979313c91a894b55d8f650a908",
+      "summary": [
+        "ℹ tests 20",
+        "ℹ suites 0",
+        "ℹ pass 20",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 1902.730373"
+      ],
+      "scope": "one account-usage test file",
+      "isFullSuite": false
+    },
+    "web-full-suite": {
+      "historicalKey": "runs.web-suite",
+      "actualCommand": [
+        "/bin/bash",
+        "-c",
+        "node --test test/*.test.mjs"
+      ],
+      "sourceCommit": "32e7040972c47e877e56f0bedb06ede0f275685f",
+      "exitCode": 0,
+      "log": "codex-pre-release-fixes-web-suite-20261205.log",
+      "logSHA256": "735f350b6ea10f8e641514ff5099437996d673541f8dac48d49d143fb55669ee",
+      "summary": [
+        "ℹ Initial open + 20 switches: 1 directory list, 21 text reads, 1 editor, 1 live model",
+        "ℹ tests 696",
+        "ℹ suites 0",
+        "ℹ pass 696",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 69807.604004"
+      ],
+      "scope": "all web-next/test/*.test.mjs",
+      "isFullSuite": true
+    }
+  }
+}

@@ -61,7 +61,8 @@ def automatic_column(state, *, has_work=False, review_passed=False, recovering=F
     return "todo"
 
 
-def group_column(group, sessions_by_id):
+def group_column(group, sessions_by_id, progress=None):
+    progress = progress or {}
     phase = group.get("phase")
     merge = (group.get("merge") or {}).get("status")
     if phase == "merging":
@@ -74,12 +75,14 @@ def group_column(group, sessions_by_id):
         return automatic_column(phase)
     candidates = [c for c in group.get("candidates", []) if c.get("phase") != "discarded"]
     statuses = [getattr(sessions_by_id.get(c.get("sessionId")), "status", c.get("status")) for c in candidates]
-    if any(status in ACTIVE for status in statuses):
+    if any(automatic_column(status, recovering=progress.get(c.get("sessionId"), {}).get("recovering", False)) == "doing"
+           for c, status in zip(candidates, statuses)):
         return "doing"
-    if group.get("reviewState") in REVIEW:
+    if any(c.get("phase") in {"dispatching", "unknown"} and status != "error"
+           for c, status in zip(candidates, statuses)):
+        return "doing"
+    if group.get("reviewState") in REVIEW or "error" in statuses:
         return "review"
-    if any(c.get("phase") in {"dispatching", "unknown"} for c in candidates):
-        return "doing"
     if not candidates or any(c.get("phase") != "sent" or status in {"pending", "waiting"}
                              for c, status in zip(candidates, statuses)):
         return "todo"
@@ -189,7 +192,7 @@ def task_board(sessions, groups, projects, project_id=None, runtime_id=None, pro
             sorted({target["runtimeId"] for target in group["request"]["candidates"]}),
             activity,
             destination,
-            automatic=group_column(group, sessions_by_id),
+            automatic=group_column(group, sessions_by_id, progress),
         )
     return {
         "columns": list(columns.values()),
