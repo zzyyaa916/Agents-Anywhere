@@ -1,0 +1,16 @@
+8e614762 1440x900 PLUS {"x": 457, "y": 422, "width": 280, "height": 417.5625, "transform": "matrix(1, 0, 0, 1, 0, 0)", "dataMenuScale": "1"} HEIGHT_PCT 46.4 WIDTH_PCT 19.44
+8e614762 1440x900 AVATAR {"x": 446, "y": 270, "width": 260.0469, "height": 234, "transform": "matrix(1, 0, 0, 1, 0, 0)", "dataMenuScale": "1"} HEIGHT_PCT 26.0
+8e614762 1440x900 PAGEERRORS []
+8e614762 1440x768 PLUS {"x": 457, "y": 351.2425, "width": 238.9333, "height": 356.32, "transform": "matrix(0.853333, 0, 0, 0.853333, 0, 0)", "dataMenuScale": "0.8533333333333334"} HEIGHT_PCT 46.4 WIDTH_PCT 16.59
+8e614762 1440x768 AVATAR {"x": 446, "y": 270, "width": 221.9067, "height": 199.68, "transform": "matrix(0.853333, 0, 0, 0.853333, 0, 0)", "dataMenuScale": "0.8533333333333334"} HEIGHT_PCT 26.0
+8e614762 1440x768 PAGEERRORS []
+8e614762 1280x720 PLUS {"x": 377, "y": 325.5125, "width": 224, "height": 334.05, "transform": "matrix(0.8, 0, 0, 0.8, 0, 0)", "dataMenuScale": "0.8"} HEIGHT_PCT 46.4 WIDTH_PCT 17.5
+8e614762 1280x720 AVATAR {"x": 366, "y": 270, "width": 208.0375, "height": 187.2, "transform": "matrix(0.8, 0, 0, 0.8, 0, 0)", "dataMenuScale": "0.8"} HEIGHT_PCT 26.0
+8e614762 1280x720 PAGEERRORS []
+8e614762 1440x600 PLUS {"x": 457, "y": 243.0931, "width": 198.8, "height": 296.4694, "transform": "matrix(0.71, 0, 0, 0.71, 0, 0)", "dataMenuScale": "0.71"} HEIGHT_PCT 49.41 WIDTH_PCT 13.81
+8e614762 1440x600 AVATAR {"x": 446, "y": 270, "width": 184.6333, "height": 166.14, "transform": "matrix(0.71, 0, 0, 0.71, 0, 0)", "dataMenuScale": "0.71"} HEIGHT_PCT 27.69
+8e614762 1440x600 PAGEERRORS []
+8e614762 390x844 PLUS {"x": 21, "y": 238.9817, "width": 262.5778, "height": 391.5808, "transform": "matrix(0.937778, 0, 0, 0.937778, 0, 0)", "dataMenuScale": "0.9377777777777778"} HEIGHT_PCT 46.4 WIDTH_PCT 67.33
+8e614762 390x844 AVATAR {"x": 12, "y": 264, "width": 243.8662, "height": 219.44, "transform": "matrix(0.937778, 0, 0, 0.937778, 0, 0)", "dataMenuScale": "0.9377777777777778"} HEIGHT_PCT 26.0
+8e614762 390x844 PAGEERRORS []
+8e614762 UNMOCKED ["GET /scheduled-jobs", "GET /task-groups/board", "POST /ws-ticket"]

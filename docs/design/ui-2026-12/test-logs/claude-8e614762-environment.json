@@ -1,0 +1,38 @@
+{
+  "author": "Claude Code (independent review)",
+  "sourceCommit": "8e614762a68b0469b9b5de96f7eb49b60af45298",
+  "branch": "feat/web-ui-redesign-pr1",
+  "timezone": "Asia/Shanghai",
+  "node": "v24.21.0",
+  "python": "3.12.16",
+  "pytest": "9.2.0",
+  "postgresql": "16.16 (micromamba env aa-testpg; pg_dump 16.16)",
+  "playwright": "chromium_headless_shell-1255, locale zh-CN",
+  "postgresCluster": {
+    "temporaryClusterDirectory": "/dev/shm/claude-k1-test-pg",
+    "host": "127.0.0.1",
+    "port": 56450,
+    "user": "k1_test",
+    "auth": "trust",
+    "databases": {
+      "aa_k1_migration_test": "migration special (15 tests)",
+      "aa_k1_phase_test": "session/task-group phase + task_board (12 tests)",
+      "aa_k1_full_test": "server full pytest; device_system rerun with pg tools on PATH",
+      "aa_k1_v272_case0_test..case3_test": "ad-hoc v2_72 unversioned classification check"
+    },
+    "destroyed": "pg_ctl stop -m fast, then data directory removed; port 56450 no listener afterwards"
+  },
+  "runs": {
+    "migration": {"log": "claude-8e614762-migration-pg-20261205.log", "command": "pytest server/tests/test_database_migrations.py server/tests/test_session_phase_integration.py -k 'unversioned_v70_v71_schema_recognition or migration_chain_round_trip or current_schema_version or v2_69_links or v2_72_manual_phase_migration_round_trip' -q --tb=short --show-capture=no", "summary": "15 passed, 153 deselected, 1 warning in 21.71s", "exitCode": 0},
+    "v272Classify": {"log": "claude-8e614762-v272-classify-pg-20261205.log", "script": "claude-8e614762-v272-classify.py", "summary": "4/4 PASS (complete-v72; v72-without-v70-cache; v72-without-device-tables; v72-partial-device)", "exitCode": 0, "note": "ad-hoc verification, not a repository test"},
+    "phase": {"log": "claude-8e614762-phase-pg-20261205.log", "command": "pytest server/tests/test_session_phase_integration.py server/tests/test_task_group_phase_integration.py server/tests/test_task_board.py -vv", "summary": "12 passed, 1 warning in 11.69s", "exitCode": 0},
+    "serverFull": {"log": "claude-8e614762-server-full-pg-20261205.log", "command": "pytest server/tests server/unit_tests -q --tb=short --show-capture=no", "summary": "1664 passed, 15 skipped, 2 warnings, 9 subtests passed in 1119.49s (0:18:39)", "exitCode": 0, "note": "connector deps psutil/meshcall/acp importable; 1 extra skip = test_device_system.py:94 (pg client tools not on PATH), rerun separately"},
+    "deviceSystemWithPgTools": {"log": "claude-8e614762-device-system-pgtools-20261205.log", "summary": "7 passed, 1 warning in 4.55s", "exitCode": 0},
+    "webTsc": {"log": "claude-8e614762-web-tsc-20261205.log", "exitCode": 0},
+    "webTest": {"log": "claude-8e614762-web-test-20261205.log", "summary": "tests 696 / pass 690 / fail 6, duration_ms 45490.054069", "exitCode": 1, "note": "6 failures identical by name to baseline"},
+    "webBuild": {"log": "claude-8e614762-web-build-20261205.log", "summary": "Compiled successfully", "exitCode": 0},
+    "menuRemeasure": {"log": "claude-8e614762-menu-scale-remeasure-20261205.log", "script": "claude-8e614762-menu-scale-remeasure.py", "viewports": ["1440x900","1440x768","1280x720","1440x600","390x844"]}
+  },
+  "logNote": "the trailing 'exit=N' line in the migration/phase/server-full/device/web logs was appended by the wrapper script, not by pytest/node",
+  "hashes": "claude-8e614762-SHA256SUMS (LF bytes as committed)"
+}
