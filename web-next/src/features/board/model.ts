@@ -52,16 +52,16 @@ export function boardCardColumn(card: Pick<BoardCard, "state" | "boardColumn">):
 }
 
 /** Only task-group cards have a real phase PATCH endpoint. */
-export function boardPhaseEditable(card: Pick<BoardCard, "kind">): boolean {
-  return card.kind === "groups"
+export function boardPhaseEditable(_card: Pick<BoardCard, "kind">): boolean {
+  return true
 }
 
 /** The design's 审核通过 action is the real "advance to done" phase PATCH. */
 export function boardCardCanApprove(card: Pick<BoardCard, "kind" | "state" | "boardColumn">): boolean {
-  return card.kind === "groups" && boardCardColumn(card) === "review"
+  return boardCardColumn(card) === "review"
 }
 
-/** All four editable phases; session cards never use this list. */
+/** All four editable phases for both card kinds. */
 export const BOARD_PHASE_OPTIONS: readonly BoardColumnKey[] = ["todo", "doing", "review", "done"]
 
 export type RuntimeFamily = "claude" | "codex" | "dsh"

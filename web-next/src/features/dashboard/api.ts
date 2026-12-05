@@ -253,6 +253,18 @@ export class DashboardApi {
     return response;
   }
 
+  setSessionPhase(
+    token: string,
+    sessionId: string,
+    phase: "todo" | "doing" | "review" | "done",
+  ): Promise<SessionResponse> {
+    return this.client.patch<SessionResponse>(
+      `/sessions/${encodeURIComponent(sessionId)}/phase`,
+      { phase },
+      { token },
+    );
+  }
+
   patchSession(
     token: string,
     sessionId: string,

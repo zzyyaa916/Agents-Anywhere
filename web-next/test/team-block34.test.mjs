@@ -66,9 +66,9 @@ test("member session lookup is exact and explains missing or archived sessions",
   assert.equal(memberSessionLookup({ runtimeId: "" }, sessions).reason, "unknownRuntime")
 })
 
-test("board detail phase is editable only for task-group cards", () => {
+test("board detail phase is editable for both card kinds", () => {
   assert.equal(boardPhaseEditable({ kind: "groups" }), true)
-  assert.equal(boardPhaseEditable({ kind: "sessions" }), false)
+  assert.equal(boardPhaseEditable({ kind: "sessions" }), true)
   assert.deepEqual(BOARD_PHASE_OPTIONS, ["todo", "doing", "review", "done"])
   assert.equal(boardCardColumn({ state: "ready", boardColumn: "done" }), "done")
   assert.equal(boardCardColumn({ state: "pending_review" }), "review")
@@ -77,5 +77,5 @@ test("board detail phase is editable only for task-group cards", () => {
 test("审核通过 is offered only for group cards shown in the review column", () => {
   assert.equal(boardCardCanApprove({ kind: "groups", state: "ready", boardColumn: "review" }), true)
   assert.equal(boardCardCanApprove({ kind: "groups", state: "ready", boardColumn: "doing" }), false)
-  assert.equal(boardCardCanApprove({ kind: "sessions", state: "pending_review" }), false)
+  assert.equal(boardCardCanApprove({ kind: "sessions", state: "pending_review" }), true)
 })

@@ -480,7 +480,7 @@ export function BoardPage() {
     if (!card) return
     const current = card.boardColumn ?? boardColumnForState(card.state)
     if (current === column) return
-    if (card.kind !== "groups" || !token) {
+    if (!token) {
       const message = t("drag.sessionBlocked")
       setDragBlocker(message)
       toast.message(message)
@@ -494,7 +494,8 @@ export function BoardPage() {
     } : current)
     paint(column)
     try {
-      await taskGroupsApi.setPhase(token, card.id, column)
+      if (card.kind === "groups") await taskGroupsApi.setPhase(token, card.id, column)
+      else await apiClient.patch(`/sessions/${encodeURIComponent(card.id)}/phase`, { phase: column }, { token })
       toast.success(t("drag.moved"))
     } catch (cause) {
       paint(previous)
@@ -513,7 +514,7 @@ export function BoardPage() {
   }
 
   const updateCardPhase = React.useCallback(async (card: BoardCard, phase: BoardColumnKey) => {
-    if (card.kind !== "groups" || !token) throw new Error(t("drag.sessionBlocked"))
+    if (!token) throw new Error(t("drag.sessionBlocked"))
     const paint = (value: BoardColumnKey | undefined) => {
       setBoard((current) => current ? {
         ...current,
@@ -530,7 +531,8 @@ export function BoardPage() {
     }
     paint(phase)
     try {
-      await taskGroupsApi.setPhase(token, card.id, phase)
+      if (card.kind === "groups") await taskGroupsApi.setPhase(token, card.id, phase)
+      else await apiClient.patch(`/sessions/${encodeURIComponent(card.id)}/phase`, { phase }, { token })
       // The server is authoritative: re-read the board after the PATCH.
       const result = await apiClient.get<BoardApiResponse>("/task-groups/board", { token })
       setBoard(result)
