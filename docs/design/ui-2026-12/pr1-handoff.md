@@ -57,7 +57,7 @@
 |---|---|---|---|
 | 1 | 新建页只能单选一个 AI；要求 1 个普通、2–3 个联立；讨论页进来默认三家全选，每个 AI 可设发言方式 | 已改：AI 卡片多选 1–3；2–3 走真实 `POST /committees`；讨论入口默认全选，发言方式静默/被 @ 才发言/积极参与 | `new-session-page.tsx`；`screenshots/block1/new-session-multi-1440.png`、`screenshots/block1/new-session-multi-390.png` |
 | 2 | 只有模型下拉，没有思考强度滑块；应选完 AI 立刻出现，且含最高档特效 | 已改：第 1 步每家 AI 独立「模型＋思考强度」；滑杆最高档紫渐变＋星点；第 4 步只留首条消息 | `team-effort-slider.tsx`；`screenshots/block1/slider-min-zoom.png`、`screenshots/block1/slider-max-zoom.png` |
-| 3 | 项目「＋」进来 projectId 只应预选，仍走 4 步；点 AI 会清空预选 | 已改：项目入口固定项目、两步（选 AI → 第一条消息）；点击 AI 不再清空 projectId。标题旁提供「换位置」回四步流程（Claude `ad1621c3`） | `new-session-page.tsx`；`screenshots/block1/new-session-project-1440.png`、`screenshots/block1/new-session-project-390.png` |
+| 3 | 项目「＋」进来 projectId 只应预选，仍走 4 步；点 AI 会清空预选 | 已改：项目入口固定项目、两步（选 AI → 第一条消息）；点击 AI 不再清空 projectId。标题旁提供「换位置」回四步流程（Claude `ad1621c3`）。项目入口问题（缺连接器/设备被移除/离线）显示红字原因并禁止下一步与创建；第 1 步红字旁同一「换位置」处理函数 | `new-session-page.tsx`；`screenshots/block1/new-session-project-1440.png`、`screenshots/block1/new-session-project-390.png` |
 | 4 | 选文件夹只列已有项目，没有分层浏览、没有 Git 识别 | 已改：真实 `fs/list` 逐层浏览、面包屑、单击选中/双击进入、`.git` 识别并显示 Git/普通文件夹说明；无项目时真实创建项目 | `new-session-page.tsx`；`screenshots/block1/new-session-git-list-1440.png`、`screenshots/block1/new-session-folder-1440.png`、`screenshots/block1/new-session-folder-390.png` |
 | 5 | 「近 30 天」实际请求 `range=month`（本月），标签与数据不符 | 已改：后端支持滚动 `range=30d`，前端使用 30d | `server/agent_server/api/cost_stats.py`、`core/cost_stats.py` |
 | 6 | 标「人民币」却原样显示 USD cost，无换算/币种 | 已定版：固定运维汇率 **6.67 CNY/USD**（唯一常量 `DEFAULT_CNY_PER_USD`），成本统一 ¥ 并标注来源「固定汇率 6.67（运维配置）」；不接汇率 API | `core/cost_stats.py`；`screenshots/block1/usage-cost-1440.png`、`screenshots/block1/usage-cost-390.png` |
@@ -74,7 +74,7 @@
 |---|---|---|---|
 | D1 | 新建页单选 AI、无法组联立、无发言方式 | 要改 | 已修（#1） |
 | D2 | 思考强度滑块缺失/位置错误 | 要改 | 已修（#2） |
-| D3 | 项目入口仍四步且清空预选 | 要改 | 已修（#3）；「换位置」由 Claude `ad1621c3` 补齐 |
+| D3 | 项目入口仍四步且清空预选 | 要改 | 已修（#3）；「换位置」由 Claude `ad1621c3` 补齐；三原因 canProceed=false，下一步/创建均禁用 |
 | D4 | 文件夹无分层浏览/Git 识别 | 要改 | 已修（#4） |
 | D5 | 近 30 天实际取本月 | 要改 | 已修（#5） |
 | D6 | 成本币种/换算缺失 | 要改 | 已修（#6，固定 6.67） |
@@ -88,7 +88,7 @@
 
 ### 三、验证
 
-- `web-next`：Node v24.21.0、Asia/Shanghai；`yarn typecheck` 通过；`yarn test` 660 / 653 过 / 7 挂（7 挂为既有基线，按测试名逐条相同）。
+- `web-next`：Node v24.21.0、Asia/Shanghai；`yarn typecheck` 通过；`yarn test` 665 / 658 过 / 7 挂（7 挂为既有基线，按测试名逐条相同）。
 - `server`：Node 无关；CPython 3.12 + Asia/Shanghai；`unit_tests` 41 passed；ruff 通过；DB 集成仍待一次性 PostgreSQL。
 - 浏览器：Playwright Chrome 1440＋390，`/api/v2` 拦截，Node v24.21.0 + Asia/Shanghai，无 pageerror、无 404。
 
