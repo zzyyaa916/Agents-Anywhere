@@ -1,6 +1,6 @@
 ok: discussion renders real AI messages
 VIEWPORT {"width":1440,"height":900}
-MEASURE_PLUS {"x":457,"y":212,"width":280,"height":627.765625}
+MEASURE_PLUS {"x":457,"y":294,"width":280,"height":545.515625}
 ok: project files item is enabled for a real project
 ok: plus menu exposes plan mode
 ok: plus menu exposes goal mode
@@ -22,35 +22,4 @@ ok: plan and goal pills are visible
 ok: plan mode is sent in the committee contract
 ok: goal is sent in the committee contract
 ok: default skills are never auto-attached
-MEASURE_AVATAR {"x":446,"y":294,"width":300,"height":381.65625}
-ok: avatar menu exposes the real activity modes
-ok: avatar menu shows the member's real silent mode
-ok: @点名 inserts the exact member name
-session item disabled: false hash before: #/team/g:cmt-run
-ok: 查看他的会话 opens one of the member's real runtime sessions
-ok: a member without a runtime session gets a precise disabled reason
-ok: member drawer initially shows the real silent mode
-ok: speak mode PATCH sends the real API field
-ok: speak mode PATCH re-reads the group from the API
-ok: member drawer issued the PATCH
-ok: drawer shows the re-read mention-only mode
-ok: clicking the whole work card opens the candidate's real session
-ok: 看 diff does not navigate the card
-ok: 选为胜出 still calls the real API
-ok: 选为胜出 does not navigate the card
-ok: 熔断 group gets a red badge
-ok: 待拍板 group gets a red badge
-ok: running group gets no red badge
-ok: idle group gets no red badge
-ok: group board detail starts from the real review column
-ok: phase dropdown calls the real PATCH /task-groups/{id}/phase
-ok: phase PATCH re-reads the board
-ok: drawer reflects the re-read phase
-ok: 审核通过 advances the real phase to done
-ok: 审核通过 button disappears once the card leaves review
-ok: session cards do not get a phase dropdown
-ok: session cards do not get 审核通过
-ok: session card explains exactly why the state is read-only
-ok: no page errors: 
-ok: no 404 responses: 
-ALL CHECKS PASSED
+MEASURE_AVATAR {"x":446,"y":294,"width":250,"height":312.5625}
