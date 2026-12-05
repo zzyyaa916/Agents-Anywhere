@@ -304,3 +304,59 @@ def test_real_pg_manual_and_automatic_share_credit_lock(device):
         assert len(await d.store.notifications(d.user)) <= 1
 
     asyncio.run(run())
+
+
+def test_real_pg_two_accounts_can_consume_their_own_identically_named_cards(device):
+    from test_connector_deletion import create_device
+
+    async def run():
+        d = device
+        second = SimpleNamespace(
+            store=d.store,
+            user=d.user,
+            connector=create_device(d.client, d.headers, "Second isolated Codex"),
+        )
+        first_runs = await running_codex(d, "a" * 64)
+        second_runs = await running_codex(second, "b" * 64)
+        identities = {
+            d.connector: ("a" * 64, first_runs),
+            second.connector: ("b" * 64, second_runs),
+        }
+        calls = []
+
+        async def sources(user):
+            return {
+                key: {"connector_id": connector, "runtime_id": "codex"}
+                for connector, (key, _) in identities.items()
+            }
+
+        async def request(connector, method, params, **kwargs):
+            key, executions = identities[connector]
+            assert params["accountKey"] == key
+            if method == "codexUsage.consume":
+                assert params["executions"] == executions
+                calls.append((connector, key))
+                return {"outcome": "reset"}
+            return {
+                "status": "available",
+                "ageSeconds": 0,
+                "runningExecutions": executions,
+                "windows": reading(0, 120)["windows"],
+                "resetCredits": {
+                    "available": 1,
+                    "credits": [{"id": "same-provider-card-id", "status": "available"}],
+                },
+            }
+
+        svc = CodexCreditsService(
+            d.store, SimpleNamespace(request=request), clock=lambda: NOW
+        )
+        svc.sources = sources
+        await d.store.set_ai_preferences(d.user, {"autoConsumeResetCredit": True})
+        await asyncio.gather(svc.automatic(d.user), svc.automatic(d.user))
+        assert sorted(calls) == sorted(
+            (connector, key) for connector, (key, _) in identities.items()
+        )
+        assert len(await d.store.notifications(d.user)) == 2
+
+    asyncio.run(run())
