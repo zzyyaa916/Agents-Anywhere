@@ -29,7 +29,6 @@
 ### Web 与 Desktop 界面
 
 - 新增界面偏好：是否自动使用重置卡、新会话是否默认自动续跑。（[51e44be9](https://github.com/zzyyaa916/Agents-Anywhere/commit/51e44be9)）
-
 - Web 的「联立/讨论」改为组列表与组内「讨论/干活」两页，可查看成员设置、讨论结论和候选合并结果。
 - Web 的「看板」可按 AI 过滤并查看卡片详情；「定时任务」对齐新设计，可新建、编辑、启停、立即运行和删除。
 - 设置按个人、AI、管理三区排列，技能管理从右侧抽屉打开，删除后已打开会话的草稿、默认技能和斜杠菜单同步清除。（[f90f634e](https://github.com/zzyyaa916/Agents-Anywhere/commit/f90f634e43c234c40a0fe9b7b80718e0996444b3)）

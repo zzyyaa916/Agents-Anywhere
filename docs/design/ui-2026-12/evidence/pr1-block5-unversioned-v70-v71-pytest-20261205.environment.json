@@ -23,5 +23,11 @@
     "bytes": 116,
     "sha256": "e062825cf6e4ca3926a510dba084b2788e5c708713ecf0187929042488afab21",
     "capture": "complete combined stdout and stderr; unedited"
+  },
+  "environment": {
+    "database": "aa_block5_closeout_test",
+    "temporaryClusterDirectory": "/dev/shm/aa-block5-closeout-test-pg",
+    "host": "127.0.0.1",
+    "port": 56442
   }
 }

@@ -24,5 +24,12 @@
     "bytes": 110,
     "sha256": "23061ee07d8a95b1c8938b7b07fce3d3e2f091105e463697a07a538f8e20e12e",
     "capture": "original retained output, copied byte-for-byte without filtering"
-  }
+  },
+  "environment": {
+    "database": "aa_review_pr1_test",
+    "temporaryClusterDirectory": "/dev/shm/aa-review-test-pg",
+    "host": "127.0.0.1",
+    "port": 56441
+  },
+  "exitCode": "未留存"
 }
