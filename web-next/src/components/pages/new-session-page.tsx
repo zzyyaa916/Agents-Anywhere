@@ -98,7 +98,9 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
   const [gitDirs, setGitDirs] = React.useState<Record<string, boolean>>({})
   const [currentIsGit, setCurrentIsGit] = React.useState(false)
 
-  const fixedProject = projectId ? projects.find((project) => project.id === projectId) ?? null : null
+  // 「换位置」drops the project shortcut and returns to the full four-step flow.
+  const [relocated, setRelocated] = React.useState(false)
+  const fixedProject = projectId && !relocated ? projects.find((project) => project.id === projectId) ?? null : null
   const fixedConnectorId = fixedProject?.connectorId ?? null
   const effectiveConnectorId = fixedConnectorId ?? connectorId
   const activeConnector = connectors.find((connector) => connector.id === effectiveConnectorId) ?? null
@@ -176,6 +178,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
 
   React.useEffect(() => {
     setStep(1)
+    setRelocated(false)
   }, [projectId, fromTeam])
 
   React.useEffect(() => {
@@ -695,6 +698,17 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
             <h2 className="mb-1 text-sm font-semibold">
               {t("messageTitle")}
               {fixedProject ? <span className="ml-2 text-xs font-normal text-muted-foreground">{t("projectFixed", { name: fixedProject.name })}</span> : null}
+              {fixedProject ? (
+                <button
+                  type="button"
+                  data-slot="new-session-change-location"
+                  className="ml-2 text-xs font-normal text-[#3b5bdb] disabled:opacity-40"
+                  disabled={creating}
+                  onClick={() => { setRelocated(true); setError(null); setStep(2) }}
+                >
+                  {t("changeLocation")}
+                </button>
+              ) : null}
             </h2>
             <textarea
               data-slot="new-session-message"

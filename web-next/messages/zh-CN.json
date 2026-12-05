@@ -2602,6 +2602,7 @@
       "modelTitle": "模型",
       "messageTitle": "第一条消息",
       "messagePlaceholder": "说说要做什么…",
+      "changeLocation": "换位置",
       "projectFixed": "项目「{name}」· 发送即创建",
       "deviceCount": "{count} 台设备",
       "noAgents": "没有在线的 AI",

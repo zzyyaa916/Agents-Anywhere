@@ -2602,6 +2602,7 @@
       "modelTitle": "Model",
       "messageTitle": "First message",
       "messagePlaceholder": "What should it do?",
+      "changeLocation": "Change location",
       "projectFixed": "Project “{name}” · sending creates it",
       "deviceCount": "{count} device(s)",
       "noAgents": "No AI is online",
