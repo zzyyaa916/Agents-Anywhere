@@ -3,9 +3,12 @@ import test from "node:test"
 
 import {
   activityToSpeakMode,
+  candidateTestsText,
+  committeeActivityAt,
   decodeGroupKey,
   encodeGroupKey,
   extractConclusion,
+  formatClockTime,
   parseDiffStat,
   relativeTimeParts,
   sortTeamGroups,
@@ -85,7 +88,45 @@ test("conclusion extraction only uses the real committee summary", () => {
 test("group keys round-trip both real record types and legacy ids stay decodable", () => {
   assert.deepEqual(decodeGroupKey(encodeGroupKey("committee", "abc")), { kind: "committee", id: "abc" })
   assert.deepEqual(decodeGroupKey(encodeGroupKey("task", "def")), { kind: "task", id: "def" })
+  assert.deepEqual(decodeGroupKey(encodeGroupKey("group", "ghi")), { kind: "group", id: "ghi" })
   assert.equal(decodeGroupKey("legacy-task-group"), null)
+})
+
+test("committee timestamps come from messages and never from the round number", () => {
+  const committee = {
+    createdAt: "2026-12-01T08:00:00Z",
+    lastActivityAt: "2026-12-02T08:00:00Z",
+    messages: [
+      { createdAt: "2026-12-01T09:00:00Z" },
+      { createdAt: "2026-12-03T08:00:00Z" },
+      { createdAt: null },
+    ],
+  }
+  assert.equal(committeeActivityAt(committee), "2026-12-03T08:00:00Z")
+  assert.equal(committeeActivityAt({ createdAt: "2026-12-01T08:00:00Z", messages: [] }), "2026-12-01T08:00:00Z")
+  assert.equal(committeeActivityAt({ messages: [] }), null)
+  const expectedClock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }).format(Date.parse("2026-12-03T08:07:00Z"))
+  assert.equal(formatClockTime("2026-12-03T08:07:00Z", "en-GB"), expectedClock)
+  assert.equal(formatClockTime(null), "")
+  assert.equal(formatClockTime("not-a-date"), "")
+})
+
+test("candidate test labels distinguish passed, failed, not run and missing", () => {
+  const t = (key, values) => {
+    const labels = {
+      "work.testsPassed": "通过",
+      "work.testsFailed": "失败",
+      "work.testsNotRun": "未跑",
+      "work.testsPassedCount": `通过 ${values?.count}`,
+      "work.testsFailedCount": `失败 ${values?.count}`,
+    }
+    return labels[key] ?? key
+  }
+  assert.equal(candidateTestsText({ status: "failed", counts: { passed: 8, failed: 1 } }, t), "失败 · 通过 8 · 失败 1")
+  assert.equal(candidateTestsText({ status: "passed" }, t), "通过")
+  assert.equal(candidateTestsText({ status: "not_run" }, t), "未跑")
+  assert.equal(candidateTestsText(null, t), "未跑")
+  assert.equal(candidateTestsText(undefined, t), "未跑")
 })
 
 test("diff stat parsing reads the real git --stat summary and ignores prose", () => {

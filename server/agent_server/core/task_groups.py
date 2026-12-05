@@ -44,3 +44,27 @@ class TaskGroupHandoff(TaskGroupSelection):
 class TaskGroupMerge(BaseModel):
     model_config = ConfigDict(extra="forbid")
     operationId: str = Field(pattern=r"^[a-zA-Z0-9-]{8,80}$")
+
+
+class TaskGroupTestResult(BaseModel):
+    """A real test outcome reported by a connector/runner.
+
+    ``not_run`` is an explicit value because "no tests were executed" must not
+    be confused with a passing run. The server never synthesises this record.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+    status: Literal["passed", "failed", "not_run"]
+    summary: str | None = Field(default=None, max_length=4000)
+    counts: dict[str, int] = Field(default_factory=dict, max_length=12)
+
+    @model_validator(mode="after")
+    def non_negative_counts(self):
+        if any(
+            not isinstance(value, int)
+            or isinstance(value, bool)
+            or value < 0
+            for value in self.counts.values()
+        ):
+            raise ValueError("Test counts must be non-negative integers")
+        return self

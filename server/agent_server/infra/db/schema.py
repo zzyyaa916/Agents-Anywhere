@@ -90,6 +90,34 @@ task_groups = Table(
     Index("idx_task_groups_project_created", "project_id", "created_at"),
 )
 
+# One logical group can have a discussion face (committees) and a work face
+# (task_groups). The link table is the single source of truth so either side
+# can lazily create and link the other without duplicating ids in JSON.
+group_links = Table(
+    "group_links", metadata,
+    Column("committee_id", Text, ForeignKey("committees.id", ondelete="CASCADE"), primary_key=True),
+    Column("task_group_id", Text, ForeignKey("task_groups.id", ondelete="CASCADE"), nullable=False),
+    Column("user_id", Text, ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
+    Column("created_at", Text, nullable=False),
+    UniqueConstraint("task_group_id", name="uq_group_links_task_group"),
+    Index("idx_group_links_user", "user_id"),
+)
+
+# Committee-scoped attachment ownership. Blobs live in the same FileStorage
+# backend as session attachments under the namespace ``committee_<id>``; this
+# table proves ownership and carries the metadata shown in message bubbles.
+committee_attachments = Table(
+    "committee_attachments", metadata,
+    Column("committee_id", Text, ForeignKey("committees.id", ondelete="CASCADE"), primary_key=True),
+    Column("file_id", Text, primary_key=True),
+    Column("user_id", Text, ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
+    Column("name", Text, nullable=False),
+    Column("size", BigInteger, nullable=False),
+    Column("sha256", Text, nullable=False),
+    Column("media_type", Text, nullable=False),
+    Column("created_at", Text, nullable=False),
+)
+
 
 def _legacy_runtime_id_default(context: Any) -> str:
     runtime = context.get_current_parameters().get("runtime")

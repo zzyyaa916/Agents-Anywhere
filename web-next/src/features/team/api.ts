@@ -1,4 +1,4 @@
-import { apiClient } from "@/lib/api"
+import { apiClient, apiPath } from "@/lib/api"
 import type { InlineAttachmentRef } from "@/features/dashboard/types"
 import { taskGroupsApi, type TaskGroup } from "@/features/task-groups/api"
 import type { SpeakMode } from "@/features/team/model"
@@ -16,8 +16,21 @@ export type CommitteeMember = {
   effort?: string | null
 }
 
+export type CommitteeAttachment = {
+  fileId: string
+  name: string
+  size?: number | null
+  mediaType?: string | null
+  sha256?: string | null
+  createdAt?: string | null
+  downloadUrl?: string | null
+  openUrl?: string | null
+}
+
 export type CommitteeMessage = {
   sender: string
+  senderName?: string | null
+  senderRuntime?: string | null
   mentions: string[]
   content: string
   round: number
@@ -25,6 +38,8 @@ export type CommitteeMessage = {
   skills?: string[]
   agreements?: string[]
   disagreements?: string[]
+  attachments?: CommitteeAttachment[]
+  createdAt?: string | null
 }
 
 export type CommitteeSummary = {
@@ -50,6 +65,9 @@ export type Committee = {
   error?: string | null
   usageLinks?: Array<Record<string, unknown>>
   operations?: string[]
+  createdAt?: string | null
+  lastActivityAt?: string | null
+  endedAt?: string | null
 }
 
 export type CommitteeCreateInput = {
@@ -67,6 +85,17 @@ export type CommitteeCreateInput = {
   skills?: string[]
 }
 
+export type ServerGroupEntry = {
+  key: string
+  committeeId: string | null
+  taskGroupId: string | null
+  projectId: string | null
+  name: string
+  lastActivityAt: string | null
+  committee: Committee | null
+  taskGroup: TaskGroup | null
+}
+
 function committeePath(id: string): string {
   return `/committees/${encodeURIComponent(id)}`
 }
@@ -75,14 +104,50 @@ export const committeesApi = {
   list: (token: string) => apiClient.get<{ committees: Committee[] }>("/committees", { token }),
   get: (token: string, id: string) => apiClient.get<Committee>(committeePath(id), { token }),
   create: (token: string, body: CommitteeCreateInput) => apiClient.post<Committee>("/committees", body, { token }),
-  message: (token: string, id: string, body: { operationId: string; content: string; skills?: string[] }) =>
-    apiClient.post<Committee>(`${committeePath(id)}/messages`, body, { token }),
+  message: (
+    token: string,
+    id: string,
+    body: { operationId: string; content: string; skills?: string[]; attachments?: { fileId: string }[] },
+  ) => apiClient.post<Committee>(`${committeePath(id)}/messages`, body, { token }),
+  uploadAttachments: (token: string, id: string, files: File[]) => {
+    const form = new FormData()
+    for (const file of files) form.append("files", file, file.name)
+    return apiClient.post<{ attachments: CommitteeAttachment[]; serverTime: string }>(
+      `${committeePath(id)}/attachments`,
+      form,
+      { token },
+    )
+  },
+  conclude: (token: string, id: string) => apiClient.post<Committee>(`${committeePath(id)}/conclude`, {}, { token }),
   patchMember: (
     token: string,
     id: string,
     runtimeId: string,
     body: { model?: string | null; effort?: string | null; speakMode?: SpeakMode },
   ) => apiClient.patch<Committee>(`${committeePath(id)}/members/${encodeURIComponent(runtimeId)}`, body, { token }),
+}
+
+export const groupsApi = {
+  list: (token: string) => apiClient.get<{ groups: ServerGroupEntry[] }>("/groups", { token }),
+  get: (token: string, groupKey: string) =>
+    apiClient.get<ServerGroupEntry>(`/groups/${encodeURIComponent(groupKey)}`, { token }),
+  ensureCommittee: (token: string, groupKey: string) =>
+    apiClient.post<{ committee: Committee; committeeId: string }>(
+      `/groups/${encodeURIComponent(groupKey)}/committee`,
+      {},
+      { token },
+    ),
+  ensureTaskGroup: (token: string, groupKey: string) =>
+    apiClient.post<{ taskGroup: TaskGroup; taskGroupId: string }>(
+      `/groups/${encodeURIComponent(groupKey)}/task-group`,
+      {},
+      { token },
+    ),
+}
+
+/** Build an authenticated open URL for a committee attachment card. */
+export function committeeAttachmentOpenUrl(token: string, committeeId: string, fileId: string): string {
+  return `${apiPath(`/committees/${encodeURIComponent(committeeId)}/attachments/${encodeURIComponent(fileId)}/open`)}?token=${encodeURIComponent(token)}`
 }
 
 /** The group list is a cross-project view; the task-group API is project-scoped. */

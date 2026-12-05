@@ -3,6 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from agent_server.core.models import AttachmentRef
 from agent_server.core.skills import SkillName
 
 
@@ -88,8 +89,15 @@ class Create(BaseModel):
 class Message(BaseModel):
     model_config = ConfigDict(extra="forbid")
     operationId: str = Field(pattern=r"^[a-zA-Z0-9-]{8,80}$")
-    content: str = Field(min_length=1, max_length=8000)
+    content: str = Field(default="", max_length=8000)
     skills: list[SkillName] = Field(default_factory=list, max_length=20)
+    attachments: list[AttachmentRef] = Field(default_factory=list, max_length=10)
+
+    @model_validator(mode="after")
+    def has_payload(self):
+        if not self.content.strip() and not self.attachments:
+            raise ValueError("A message or at least one attachment is required")
+        return self
 
 
 def mentions(text, members):

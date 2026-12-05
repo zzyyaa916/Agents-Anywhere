@@ -10,6 +10,7 @@ from agent_server.core.committee import (
     speaking_mode,
     summary,
 )
+from agent_server.core.utc import utc_now
 
 
 class CommitteeService:
@@ -24,7 +25,7 @@ class CommitteeService:
             "members"
         ]
 
-    async def create(self, payload, user_id):
+    async def create(self, payload, user_id, *, identifier: str | None = None):
         if payload.projectId:
             project = await self.store.get_project(payload.projectId, user_id=user_id)
             if project.connectorId != payload.connectorId:
@@ -48,7 +49,7 @@ class CommitteeService:
             members.append({**row, **selected.model_dump(), "connectorId": connector})
             await self.validate_selection(members[-1])
         state = payload.model_dump() | {
-            "id": uuid4().hex,
+            "id": identifier or uuid4().hex,
             "userId": user_id,
             "members": members,
             "messages": [],
@@ -58,13 +59,15 @@ class CommitteeService:
             "usageLinks": [],
             "operations": [],
         }
+        created_at = utc_now()
+        state["createdAt"] = created_at
+        state["lastActivityAt"] = created_at
         self.authorize(
             state,
             payload.topic,
             {"operationId": "creation-" + state["id"], "skills": payload.skills},
         )
-        await self.store.create_committee(state)
-        return state
+        return await self.store.create_committee(state)
 
     async def validate_selection(self, member):
         if member.get("model") is None and member.get("effort") is None:
@@ -108,10 +111,16 @@ class CommitteeService:
             await self.validate_selection(updated)
         return await self.store.patch_committee_member(identifier, runtime_id, user_id, updated, member)
 
-    def authorize(self, state, text, operation):
+    def authorize(self, state, text, operation, attachments=None):
         state["group"] += 1
+        created_at = utc_now()
         state.update(
-            round=1, status="running", summary=None, delivery=None, nextMentions=[]
+            round=1,
+            status="running",
+            summary=None,
+            delivery=None,
+            nextMentions=[],
+            lastActivityAt=created_at,
         )
         explicit = mentions(text, state["members"])
         state["explicitGroup"] = bool(explicit)
@@ -126,9 +135,29 @@ class CommitteeService:
                 "group": state["group"],
                 "round": 0,
                 "skills": state["currentSkills"],
+                "attachments": attachments or [],
+                "createdAt": created_at,
             }
         )
         state["operations"].append(operation["operationId"])
+
+    async def _message_attachments(self, state, payload, user_id):
+        attachments = []
+        for reference in payload.attachments:
+            saved = await self.store.get_committee_attachment(
+                committee_id=state["id"], file_id=reference.fileId, user_id=user_id
+            )
+            attachments.append(
+                {
+                    "fileId": saved["file_id"],
+                    "name": saved["name"],
+                    "size": saved["size"],
+                    "sha256": saved["sha256"],
+                    "mediaType": saved["media_type"],
+                    "createdAt": saved["created_at"],
+                }
+            )
+        return attachments
 
     async def message(self, identifier, payload, user_id):
         state = await self.store.claim_committee(identifier, user_id)
@@ -139,7 +168,33 @@ class CommitteeService:
                 return state
             if state["status"] == "running":
                 raise ValueError("当前轮次组尚未结束，请结束后再授权新轮次组")
-            self.authorize(state, payload.content, payload.model_dump())
+            attachments = await self._message_attachments(state, payload, user_id)
+            self.authorize(
+                state, payload.content, payload.model_dump(), attachments=attachments
+            )
+            return state
+        finally:
+            state["costSummary"] = cost_summary(state)
+            await self.store.save_committee(state)
+
+    async def conclude(self, identifier, user_id):
+        state = await self.store.get_committee(identifier, user_id)
+        if state["status"] == "finished" and state.get("summary"):
+            return state
+        claimed = await self.store.claim_committee(identifier, user_id)
+        if claimed is None:
+            raise ValueError("委员会正在处理本轮发言，请稍后重试结束")
+        state = claimed
+        try:
+            state.update(
+                status="finished",
+                summary=summary(state),
+                endedAt=utc_now(),
+                lastActivityAt=utc_now(),
+                delivery=None,
+                queue=[],
+                nextMentions=[],
+            )
             return state
         finally:
             state["costSummary"] = cost_summary(state)
@@ -246,6 +301,8 @@ class CommitteeService:
             state["messages"].append(
                 {
                     "sender": identifier,
+                    "senderName": member.get("name") or identifier,
+                    "senderRuntime": member.get("runtime") or identifier,
                     "mentions": tagged,
                     "content": content,
                     "group": state["group"],
@@ -253,8 +310,10 @@ class CommitteeService:
                     "agreements": statements("agreements"),
                     "disagreements": statements("disagreements"),
                     "skills": state.get("currentSkills", []),
+                    "createdAt": utc_now(),
                 }
             )
+            state["lastActivityAt"] = state["messages"][-1]["createdAt"]
             state["usageLinks"][-1].update(
                 state="completed", usage=result.get("usage", {})
             )

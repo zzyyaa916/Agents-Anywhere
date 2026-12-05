@@ -17,6 +17,72 @@ from agent_server.services.thumbnails import is_supported_media_type
 LOCAL_FILE_TOKEN_KIND = "local_file"
 LOCAL_FILE_TOKEN_EXPIRES_IN = 300
 FILE_OPEN_EXPIRES_IN = 300
+COMMITTEE_ATTACHMENT_MAX_BYTES = 25 * 1024 * 1024
+COMMITTEE_ATTACHMENT_MAX_FILES = 5
+
+# Discussion attachments are rendered inside the chat feed, so the server
+# accepts images and ordinary documents only. Executables, HTML and SVG are
+# deliberately excluded: they can be opened by the browser with active content.
+COMMITTEE_ALLOWED_MEDIA_TYPES = {
+    "image/png",
+    "image/jpeg",
+    "image/webp",
+    "image/gif",
+    "application/pdf",
+    "text/plain",
+    "text/markdown",
+    "text/csv",
+    "application/json",
+    "application/zip",
+    "application/msword",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/vnd.ms-excel",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "application/vnd.ms-powerpoint",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+}
+COMMITTEE_ALLOWED_EXTENSIONS = {
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+    ".gif": "image/gif",
+    ".pdf": "application/pdf",
+    ".txt": "text/plain",
+    ".md": "text/markdown",
+    ".csv": "text/csv",
+    ".json": "application/json",
+    ".zip": "application/zip",
+    ".doc": "application/msword",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".xls": "application/vnd.ms-excel",
+    ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ".ppt": "application/vnd.ms-powerpoint",
+    ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+}
+
+
+class UnsupportedAttachmentType(ValueError):
+    """Raised when a discussion attachment is not an allowed image/document."""
+
+
+def committee_media_type(name: str, media_type: str | None) -> str:
+    """Resolve the stored media type, refusing active or unknown content.
+
+    Browsers frequently send ``application/octet-stream`` for documents, so an
+    allowed extension is used as the fallback only when the declared type is
+    empty or generic.
+    """
+    normalized = (media_type or "").split(";", 1)[0].strip().lower()
+    if normalized in COMMITTEE_ALLOWED_MEDIA_TYPES:
+        return normalized
+    extension = Path(name).suffix.lower()
+    inferred = COMMITTEE_ALLOWED_EXTENSIONS.get(extension)
+    if inferred and normalized in {"", "application/octet-stream"}:
+        return inferred
+    raise UnsupportedAttachmentType(
+        f"unsupported discussion attachment type: {normalized or 'unknown'}"
+    )
 
 
 class AttachmentService:
@@ -91,6 +157,102 @@ class AttachmentService:
         return {
             **metadata,
             "contentBase64": base64.b64encode(data).decode("ascii"),
+        }
+
+    async def save_committee_upload_stream(
+        self,
+        *,
+        committee_id: str,
+        user_id: str,
+        name: str,
+        source: BinaryIO,
+        media_type: str | None = None,
+        max_bytes: int | None = None,
+    ) -> dict[str, Any]:
+        """Stage a discussion attachment in the shared blob store.
+
+        The storage namespace is ``committee_<id>``; ownership is proven by the
+        committee_attachments row written with the blob. No synthetic session is
+        created and the session attachment code path is reused unchanged.
+        """
+        await self._store.get_committee(committee_id, user_id)
+        resolved_type = committee_media_type(name, media_type)
+        namespace = _committee_namespace(committee_id)
+        file_id = f"file_{secrets.token_urlsafe(12)}"
+        metadata = self._file_metadata(
+            file_id=file_id,
+            session_id=namespace,
+            name=name,
+            media_type=resolved_type,
+            origin="user",
+        )
+        saved = await self._files.write_stream(
+            namespace,
+            file_id,
+            source,
+            metadata,
+            max_bytes=max_bytes,
+        )
+        await self._store.create_committee_attachment(
+            {
+                "committee_id": committee_id,
+                "file_id": saved["fileId"],
+                "user_id": user_id,
+                "name": saved["name"],
+                "size": saved["size"],
+                "sha256": saved["sha256"],
+                "media_type": resolved_type,
+                "created_at": saved["createdAt"],
+            }
+        )
+        return saved
+
+    async def read_committee_file(
+        self, *, committee_id: str, file_id: str, user_id: str
+    ) -> dict[str, Any]:
+        await self._store.get_committee(committee_id, user_id=user_id)
+        await self._store.get_committee_attachment(
+            committee_id=committee_id, file_id=file_id, user_id=user_id
+        )
+        self._validate_file_id(file_id)
+        data, metadata = await self._files.read(
+            _committee_namespace(committee_id), file_id
+        )
+        self._validate_blob_integrity(data, metadata)
+        return {
+            **metadata,
+            "contentBase64": base64.b64encode(data).decode("ascii"),
+        }
+
+    async def local_committee_file(
+        self, *, committee_id: str, file_id: str, user_id: str
+    ) -> tuple[Path | None, dict[str, Any]]:
+        await self._store.get_committee(committee_id, user_id=user_id)
+        await self._store.get_committee_attachment(
+            committee_id=committee_id, file_id=file_id, user_id=user_id
+        )
+        return await self.local_signed_file(
+            session_id=_committee_namespace(committee_id), file_id=file_id
+        )
+
+    async def committee_attachment_view(
+        self, *, committee_id: str, saved: dict[str, Any]
+    ) -> dict[str, Any]:
+        file_id = saved["fileId"]
+        return {
+            "fileId": file_id,
+            "committeeId": committee_id,
+            "name": saved["name"],
+            "size": saved["size"],
+            "sha256": saved["sha256"],
+            "mediaType": saved.get("mediaType") or saved.get("media_type") or "",
+            "createdAt": saved["createdAt"],
+            "downloadUrl": api_v2_path(
+                f"/committees/{committee_id}/attachments/{file_id}"
+            ),
+            "openUrl": api_v2_path(
+                f"/committees/{committee_id}/attachments/{file_id}/open"
+            ),
         }
 
     async def read_local_signed_file(
@@ -332,6 +494,10 @@ class AttachmentService:
         actual_sha256 = hashlib.sha256(data).hexdigest()
         if actual_sha256 != metadata.get("sha256") or len(data) != metadata.get("size"):
             raise ValueError("stored file metadata does not match content")
+
+
+def _committee_namespace(committee_id: str) -> str:
+    return f"committee_{committee_id}"
 
 
 class AttachmentMaterializer:

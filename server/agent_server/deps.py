@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import Depends, Header, HTTPException
 from starlette.requests import HTTPConnection
@@ -147,6 +147,16 @@ def get_device_runtime_service(conn: HTTPConnection) -> DeviceRuntimeService:
     return conn.app.state.device_runtime_service
 
 
+def get_group_service(conn: HTTPConnection):
+    from agent_server.services.groups import GroupLinkService
+
+    return GroupLinkService(
+        conn.app.state.store,
+        conn.app.state.rpc,
+        get_session_run_service(conn),
+    )
+
+
 def _channel_runtime(state: Any) -> tuple[ChannelWakeIndex, ChannelDriver]:
     """The process-wide wait index and switch tasks, made once per app."""
     wake = getattr(state, "channel_wake", None)
@@ -270,8 +280,8 @@ async def current_user_id(
 
 
 async def current_user(
-    user_id: str = Depends(current_user_id),
-    db: Store = Depends(get_store),
+    user_id: Annotated[str, Depends(current_user_id)],
+    db: Annotated[Store, Depends(get_store)],
 ) -> UserView:
     """Load the full user record. Rejects accounts that were disabled or deleted
     after the token was issued.
@@ -285,7 +295,7 @@ async def current_user(
     return user
 
 
-def require_admin(user: UserView = Depends(current_user)) -> UserView:
+def require_admin(user: Annotated[UserView, Depends(current_user)]) -> UserView:
     if user.role != "admin":
         raise HTTPException(status_code=403, detail="admin role required")
     return user

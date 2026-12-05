@@ -2,13 +2,18 @@ import type { InlineAttachmentRef } from "@/features/dashboard/types"
 import { apiClient } from "@/lib/api"
 
 export type CandidateTarget = { runtime: string; runtimeId: string; selections: Record<string, string | null> }
+export type CandidateTestResult = {
+  status: "passed" | "failed" | "not_run"
+  summary?: string | null
+  counts?: Record<string, number>
+}
 export type TaskGroup = {
   reviewState?: string | null;
   id: string; projectId: string; createdAt: string; lastActivityAt?: string; phase: "preparing" | "ready" | "merging"; selected: number | null
   base?: string; baseBranch?: string | null; paths?: string[]; handoffBrief?: string
   mergeOperationId?: string; merge?: MergeResult
   request: { content: string; attachments?: InlineAttachmentRef[]; candidates: CandidateTarget[]; source?: { groupId: string; slot: number; mode: string } }
-  candidates: { phase: "pending" | "dispatching" | "sent" | "unknown" | "discarded"; sessionId: string | null; status?: string; reviewState?: string | null; error?: string }[]
+  candidates: { phase: "pending" | "dispatching" | "sent" | "unknown" | "discarded"; sessionId: string | null; status?: string; reviewState?: string | null; error?: string; tests?: CandidateTestResult | null }[]
 }
 export type MergeResult = { status: "merged" | "conflict" | "blocked"; targetBranch: string; commit?: string; mergedAt?: string; conflicts: string[]; message: string; cleanupPending: boolean; cleanedSlots: number[] }
 export type CandidateDiff = { base: string; head: string; stat: string; diff: string }

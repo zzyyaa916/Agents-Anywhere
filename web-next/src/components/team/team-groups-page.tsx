@@ -5,9 +5,9 @@ import { useTranslations } from "next-intl"
 
 import { useAuth } from "@/components/auth/auth-context"
 import { useWorkspace } from "@/components/workspace-context"
-import { committeesApi, listAllTaskGroups, type Committee } from "@/features/team/api"
+import { groupsApi, type Committee, type ServerGroupEntry } from "@/features/team/api"
 import {
-  encodeGroupKey,
+  committeeActivityAt,
   relativeTimeParts,
   relativeTimeText,
   runtimeDisplayName,
@@ -35,78 +35,77 @@ function taskGroupLastMessage(group: TaskGroup): string {
   return "ready"
 }
 
-export function teamEntriesFromData(input: {
-  committees: Committee[]
-  taskGroups: TaskGroup[]
+export function teamEntriesFromGroups(input: {
+  groups: ServerGroupEntry[]
   projectNames: Map<string, string>
   runtimeNames: Map<string, string>
   t: (key: string, values?: Record<string, string | number>) => string
 }): TeamGroupSummaryEntry[] {
-  const { committees, taskGroups, projectNames, runtimeNames, t } = input
+  const { groups, projectNames, runtimeNames, t } = input
   const entries: TeamGroupSummaryEntry[] = []
-
-  for (const committee of committees) {
-    const members = committee.members.map((member) => ({
-      runtime: member.runtime,
-      runtimeId: member.runtimeId,
-      name: member.name,
-    }))
-    const last = committee.messages[committee.messages.length - 1]
-    let lastMessage = t("list.noMessages")
-    if (last) {
-      const sender = last.sender === "user"
-        ? t("feed.me")
-        : committee.members.find((member) => member.runtimeId === last.sender)?.name ?? last.sender
-      lastMessage = `${sender}：${stripSkillPrefix(last.content, last.skills).replace(/\s+/g, " ").trim()}`
+  for (const entry of groups) {
+    const committee: Committee | null = entry.committee
+    const taskGroup: TaskGroup | null = entry.taskGroup
+    const members = committee
+      ? committee.members.map((member) => ({
+          runtime: member.runtime,
+          runtimeId: member.runtimeId,
+          name: member.name,
+        }))
+      : (taskGroup?.request.candidates ?? []).map((candidate) => ({
+          runtime: candidate.runtime,
+          runtimeId: candidate.runtimeId,
+          name: runtimeNames.get(candidate.runtimeId) ?? runtimeDisplayName(candidate.runtimeId, candidate.runtime),
+        }))
+    let lastMessage = ""
+    let pendingCount = 0
+    let fuse = false
+    if (committee) {
+      const last = committee.messages[committee.messages.length - 1]
+      lastMessage = t("list.noMessages")
+      if (last) {
+        const sender = last.sender === "user"
+          ? t("feed.me")
+          : last.senderName
+            ?? committee.members.find((member) => member.runtimeId === last.sender)?.name
+            ?? last.sender
+        lastMessage = `${sender}：${stripSkillPrefix(last.content, last.skills).replace(/\s+/g, " ").trim()}`
+      }
+      if (committee.summary?.text) {
+        const firstLine = committee.summary.text.split(/\r?\n/).find((line) => line.trim()) ?? ""
+        if (firstLine) lastMessage = `${t("list.conclusion")} · ${firstLine}`
+      }
+      pendingCount = committee.status === "result_unknown" ? 1 : 0
     }
-    if (committee.summary?.text) {
-      const firstLine = committee.summary.text.split(/\r?\n/).find((line) => line.trim()) ?? ""
-      if (firstLine) lastMessage = `${t("list.conclusion")} · ${firstLine}`
+    if (taskGroup) {
+      fuse = taskGroup.reviewState === "decision_required"
+      pendingCount = Math.max(
+        pendingCount,
+        fuse ? 1 : taskGroup.candidates.filter((candidate) => candidate.phase === "pending").length,
+      )
+      if (!committee) {
+        const rawLast = taskGroupLastMessage(taskGroup)
+        lastMessage = rawLast === "merge blocked" ? t("list.fuse")
+          : rawLast === "preparing" ? t("list.preparing")
+          : rawLast === "ready" ? t("list.ready")
+          : rawLast.startsWith("pending ") ? t("list.pending", { count: Number(rawLast.split(" ")[1] ?? 0) })
+          : rawLast
+      }
     }
     entries.push({
-      key: encodeGroupKey("committee", committee.id),
-      kind: "committee",
-      id: committee.id,
-      name: committee.topic,
-      projectName: committee.projectId ? projectNames.get(committee.projectId) ?? committee.projectId : t("list.noProject"),
-      projectId: committee.projectId ?? null,
-      members,
-      fuse: false,
-      pendingCount: committee.status === "result_unknown" ? 1 : 0,
-      lastMessage,
-      lastActivityAt: null,
-    })
-  }
-
-  for (const group of taskGroups) {
-    const members = group.request.candidates.map((candidate) => ({
-      runtime: candidate.runtime,
-      runtimeId: candidate.runtimeId,
-      name: runtimeNames.get(candidate.runtimeId) ?? runtimeDisplayName(candidate.runtimeId, candidate.runtime),
-    }))
-    const fuse = group.reviewState === "decision_required"
-    const pending = fuse ? 1 : group.candidates.filter((candidate) => candidate.phase === "pending").length
-    const rawLast = taskGroupLastMessage(group)
-    const lastMessage = rawLast === "merge blocked" ? t("list.fuse")
-      : rawLast === "preparing" ? t("list.preparing")
-      : rawLast === "ready" ? t("list.ready")
-      : rawLast.startsWith("pending ") ? t("list.pending", { count: Number(rawLast.split(" ")[1] ?? 0) })
-      : rawLast
-    entries.push({
-      key: encodeGroupKey("task", group.id),
-      kind: "task",
-      id: group.id,
-      name: commitTitle(group),
-      projectName: projectNames.get(group.projectId) ?? group.projectId,
-      projectId: group.projectId,
+      key: entry.key,
+      kind: committee && taskGroup ? "group" : committee ? "committee" : "task",
+      id: entry.committeeId ?? entry.taskGroupId ?? entry.key,
+      name: committee?.topic || (taskGroup ? commitTitle(taskGroup) : entry.name) || entry.key,
+      projectName: entry.projectId ? projectNames.get(entry.projectId) ?? entry.projectId : t("list.noProject"),
+      projectId: entry.projectId,
       members,
       fuse,
-      pendingCount: pending,
+      pendingCount,
       lastMessage,
-      lastActivityAt: group.lastActivityAt ?? group.createdAt,
+      lastActivityAt: entry.lastActivityAt ?? (committee ? committeeActivityAt(committee) : taskGroup?.lastActivityAt ?? taskGroup?.createdAt ?? null),
     })
   }
-
   return sortTeamGroups(entries)
 }
 
@@ -115,13 +114,11 @@ export function TeamGroupsPage() {
   const { session } = useAuth()
   const { projects, runtimes, navigate } = useWorkspace()
   const token = session?.accessToken ?? ""
-  const [committees, setCommittees] = React.useState<Committee[]>([])
-  const [taskGroups, setTaskGroups] = React.useState<TaskGroup[]>([])
+  const [groups, setGroups] = React.useState<ServerGroupEntry[]>([])
   const [loading, setLoading] = React.useState(true)
   const [error, setError] = React.useState("")
   const projectNames = React.useMemo(() => new Map(projects.map((project) => [project.id, project.name])), [projects])
   const runtimeNames = React.useMemo(() => new Map(runtimes.map((runtime) => [runtime.runtimeId, runtime.name || runtime.displayName])), [runtimes])
-  const projectIds = React.useMemo(() => projects.map((project) => project.id), [projects])
 
   React.useEffect(() => {
     if (!token) {
@@ -131,28 +128,25 @@ export function TeamGroupsPage() {
     let cancelled = false
     setLoading(true)
     setError("")
-    void Promise.all([committeesApi.list(token), listAllTaskGroups(token, projectIds)])
-      .then(([committeeResult, groups]) => {
-        if (cancelled) return
-        setCommittees(Array.isArray(committeeResult.committees) ? committeeResult.committees : [])
-        setTaskGroups(groups)
+    void groupsApi.list(token)
+      .then((result) => {
+        if (!cancelled) setGroups(Array.isArray(result.groups) ? result.groups : [])
       })
       .catch((cause) => {
         if (!cancelled) setError(cause instanceof Error ? cause.message : String(cause))
       })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
-  }, [projectIds, token])
+  }, [token])
 
   const entries = React.useMemo(
-    () => teamEntriesFromData({
-      committees,
-      taskGroups,
+    () => teamEntriesFromGroups({
+      groups,
       projectNames,
       runtimeNames,
       t: (key, values) => t(key as never, values as never),
     }),
-    [committees, projectNames, runtimeNames, t, taskGroups],
+    [groups, projectNames, runtimeNames, t],
   )
 
   return (
@@ -203,9 +197,11 @@ export function TeamGroupsPage() {
                   </span>
                 </span>
                 <span className="flex shrink-0 flex-col items-end gap-1 text-right">
-                  <span className="text-[12px] text-[#a8a8a0]">
-                    {time ? relativeTimeText(time, (key, values) => t(key as never, values as never)) : "—"}
-                  </span>
+                  {time ? (
+                    <span className="text-[12px] text-[#a8a8a0]">
+                      {relativeTimeText(time, (key, values) => t(key as never, values as never))}
+                    </span>
+                  ) : null}
                   {entry.pendingCount > 0 ? (
                     <span data-slot="team-group-badge" className="inline-flex min-w-[17px] items-center justify-center rounded-full bg-[#d93b3b] px-1.5 text-[11px] leading-[17px] text-white">
                       {entry.pendingCount}

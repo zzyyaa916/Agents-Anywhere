@@ -1,17 +1,15 @@
 "use client"
 
 import * as React from "react"
-import { ArrowLeft, Settings2 } from "lucide-react"
+import { ArrowLeft, Loader2, Settings2 } from "lucide-react"
 import { useTranslations } from "next-intl"
 
 import { useAuth } from "@/components/auth/auth-context"
 import { useWorkspace } from "@/components/workspace-context"
-import { committeesApi, type Committee } from "@/features/team/api"
-import { taskGroupsApi, type TaskGroup } from "@/features/task-groups/api"
+import { committeesApi, groupsApi, type Committee, type ServerGroupEntry } from "@/features/team/api"
+import type { TaskGroup } from "@/features/task-groups/api"
 import {
   committeeSubtitle,
-  decodeGroupKey,
-  encodeGroupKey,
   runtimeDisplayName,
   type TeamConclusion,
 } from "@/features/team/model"
@@ -27,17 +25,26 @@ export function TeamGroupPage({ groupKey }: { groupKey: string }) {
   const { session } = useAuth()
   const { projects, runtimes, navigate } = useWorkspace()
   const token = session?.accessToken ?? ""
-  const [committee, setCommittee] = React.useState<Committee | null>(null)
-  const [taskGroup, setTaskGroup] = React.useState<TaskGroup | null>(null)
+  const [group, setGroup] = React.useState<ServerGroupEntry | null>(null)
   const [loading, setLoading] = React.useState(true)
   const [error, setError] = React.useState("")
   const [tab, setTab] = React.useState<Tab>("talk")
+  const [tabError, setTabError] = React.useState("")
+  const [provisioning, setProvisioning] = React.useState<"committee" | "task" | null>(null)
   const [membersOpen, setMembersOpen] = React.useState(false)
-  const decoded = React.useMemo(() => decodeGroupKey(groupKey), [groupKey])
+  const committee: Committee | null = group?.committee ?? null
+  const taskGroup: TaskGroup | null = group?.taskGroup ?? null
   const projectId = committee?.projectId ?? taskGroup?.projectId ?? null
   const project = projects.find((row) => row.id === projectId)
   const projectName = project?.name ?? t("list.noProject")
   const runtimeNames = React.useMemo(() => new Map(runtimes.map((runtime) => [runtime.runtimeId, runtime.name || runtime.displayName])), [runtimes])
+
+  const reload = React.useCallback(async () => {
+    if (!token || !groupKey) return null
+    const next = await groupsApi.get(token, groupKey)
+    setGroup(next)
+    return next
+  }, [groupKey, token])
 
   React.useEffect(() => {
     if (!token || !groupKey) {
@@ -47,61 +54,54 @@ export function TeamGroupPage({ groupKey }: { groupKey: string }) {
     let cancelled = false
     setLoading(true)
     setError("")
-    setCommittee(null)
-    setTaskGroup(null)
-    const load = async () => {
-      if (decoded?.kind === "committee") {
-        const result = await committeesApi.get(token, decoded.id)
-        if (!cancelled) setCommittee(result)
-        return
-      }
-      if (decoded?.kind === "task") {
-        const result = await taskGroupsApi.get(token, decoded.id)
-        if (!cancelled) setTaskGroup(result)
-        return
-      }
-      // Legacy #/joint/<group id> links point at task groups. Keep them working
-      // while also accepting a raw committee id.
-      try {
-        const result = await committeesApi.get(token, groupKey)
-        if (!cancelled) setCommittee(result)
-        return
-      } catch {
-        const result = await taskGroupsApi.get(token, groupKey)
-        if (!cancelled) setTaskGroup(result)
-      }
-    }
-    void load().catch((cause) => {
-      if (!cancelled) setError(cause instanceof Error ? cause.message : String(cause))
-    }).finally(() => {
-      if (!cancelled) setLoading(false)
-    })
+    setGroup(null)
+    void groupsApi.get(token, groupKey)
+      .then((result) => { if (!cancelled) setGroup(result) })
+      .catch((cause) => { if (!cancelled) setError(cause instanceof Error ? cause.message : String(cause)) })
+      .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
-  }, [decoded, groupKey, token])
+  }, [groupKey, token])
 
+  const provision = React.useCallback(async (kind: "committee" | "task") => {
+    if (!token || !group || provisioning) return
+    setProvisioning(kind)
+    setTabError("")
+    try {
+      if (kind === "committee") await groupsApi.ensureCommittee(token, group.key)
+      else await groupsApi.ensureTaskGroup(token, group.key)
+      await reload()
+    } catch (cause) {
+      setTabError(cause instanceof Error ? cause.message : String(cause))
+    } finally {
+      setProvisioning(null)
+    }
+  }, [group, provisioning, reload, token])
+
+  // Opening a legacy one-sided group creates its missing face through the
+  // server link API; no client-side link is fabricated.
   React.useEffect(() => {
-    if (!committee || committee.status !== "running" || !token) return
+    if (loading || !group || provisioning) return
+    if (tab === "talk" && !group.committee && group.taskGroupId && !tabError) {
+      void provision("committee")
+    }
+    if (tab === "work" && !group.taskGroup && group.committeeId && !tabError) {
+      void provision("task")
+    }
+  }, [group, loading, provision, provisioning, tab, tabError])
+
+  const tabStatus = committee?.status
+  React.useEffect(() => {
+    if (!token || !group || (!taskGroup && tabStatus !== "running")) return
     let cancelled = false
     const timer = window.setInterval(() => {
-      void committeesApi.get(token, committee.id).then((next) => {
-        if (!cancelled) setCommittee(next)
+      void groupsApi.get(token, group.key).then((next) => {
+        if (!cancelled) setGroup(next)
       }).catch(() => undefined)
-    }, 2500)
+    }, tabStatus === "running" ? 2500 : 5000)
     return () => { cancelled = true; window.clearInterval(timer) }
-  }, [committee, token])
+  }, [group, tabStatus, taskGroup, token])
 
-  React.useEffect(() => {
-    if (!taskGroup || !token) return
-    let cancelled = false
-    const timer = window.setInterval(() => {
-      void taskGroupsApi.get(token, taskGroup.id).then((next) => {
-        if (!cancelled) setTaskGroup(next)
-      }).catch(() => undefined)
-    }, 5000)
-    return () => { cancelled = true; window.clearInterval(timer) }
-  }, [taskGroup, token])
-
-  const title = committee?.topic ?? taskGroup?.request.content ?? groupKey
+  const title = committee?.topic ?? taskGroup?.request.content ?? group?.name ?? groupKey
   const subtitle = committee
     ? committeeSubtitle(projectName, committee.members, (key, values) => t(key as never, values as never))
     : taskGroup
@@ -111,34 +111,26 @@ export function TeamGroupPage({ groupKey }: { groupKey: string }) {
   async function patchMember(runtimeId: string, patch: { model?: string | null; effort?: string | null; speakMode?: "silent" | "mention_only" | "active" }) {
     if (!committee || !token) return null
     const updated = await committeesApi.patchMember(token, committee.id, runtimeId, patch)
-    setCommittee(updated)
+    setGroup((current) => current ? { ...current, committee: updated } : current)
     return updated.members.find((member) => member.runtimeId === runtimeId) ?? null
   }
 
-  async function convertToTask(conclusion: TeamConclusion) {
-    if (!committee || !committee.projectId || !token) {
-      throw new Error(t("discussion.convertNeedsProject"))
+  async function convertToTask(_conclusion: TeamConclusion) {
+    if (!group || !token) throw new Error(t("discussion.convertNeedsProject"))
+    if (group.taskGroupId) {
+      setTab("work")
+      return
     }
-    const created = await taskGroupsApi.create(token, {
-      operationId: crypto.randomUUID(),
-      projectId: committee.projectId,
-      content: conclusion.text,
-      candidates: committee.members.map((member) => ({
-        runtime: member.runtime,
-        runtimeId: member.runtimeId,
-        selections: {
-          ...(member.model ? { model: member.model } : {}),
-          ...(member.effort ? { effort: member.effort } : {}),
-        },
-      })),
-    })
-    navigate("team", encodeGroupKey("task", created.id))
+    if (!group.committeeId) throw new Error(t("discussion.convertNeedsProject"))
+    await groupsApi.ensureTaskGroup(token, group.key)
+    await reload()
+    setTab("work")
   }
 
   if (loading) {
     return <div className="flex h-full items-center justify-center bg-[#f7f7f5] text-xs text-[#85857e]" role="status">{t("common.loading")}</div>
   }
-  if (error || (!committee && !taskGroup)) {
+  if (error || !group) {
     return (
       <div className="flex h-full flex-col bg-[#f7f7f5] px-6 py-5">
         <button type="button" className="mb-4 inline-flex w-fit items-center gap-1 text-xs text-[#85857e] hover:text-[#1c1c1a]" onClick={() => navigate("joint")}>
@@ -176,7 +168,7 @@ export function TeamGroupPage({ groupKey }: { groupKey: string }) {
               type="button"
               data-slot={`team-tab-${item}`}
               className={cn("rounded-[7px] px-2.5 py-1 text-xs", tab === item ? "bg-white font-semibold text-[#1c1c1a] shadow-sm" : "text-[#85857e]")}
-              onClick={() => setTab(item)}
+              onClick={() => { setTab(item); setTabError("") }}
             >
               {item === "talk" ? t("tabs.talk") : t("tabs.work")}
             </button>
@@ -184,31 +176,45 @@ export function TeamGroupPage({ groupKey }: { groupKey: string }) {
         </div>
       </header>
 
+      {tabError || provisioning ? (
+        <div className={cn("mx-[18px] mt-2 flex items-center gap-2 rounded-lg px-3 py-2 text-xs max-[820px]:mx-3", tabError ? "border border-[#f3c9c9] bg-[#fdeeee] text-[#b42b2b]" : "border border-[#e6e6e1] bg-white text-[#85857e]")} data-slot="team-provision-state">
+          {provisioning ? <Loader2 className="size-3.5 animate-spin" /> : null}
+          <span className="min-w-0 flex-1">{tabError || (provisioning === "committee" ? t("group.linkingCommittee") : t("group.linkingTask"))}</span>
+          {tabError ? (
+            <button type="button" className="shrink-0 text-xs underline" onClick={() => void provision(tab === "talk" ? "committee" : "task")}>
+              {t("group.retryLink")}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+
       {tab === "talk" ? (
         committee ? (
           <TeamDiscussion
             token={token}
             committee={committee}
             projectId={committee.projectId ?? null}
-            onCommittee={setCommittee}
+            onCommittee={(next) => setGroup((current) => current ? { ...current, committee: next } : current)}
             onGenerateTask={convertToTask}
           />
         ) : (
-          <Blocker
+          <MissingFace
             title={t("group.noCommitteeTitle")}
-            body={t("group.noCommitteeBody")}
-            action={t("tabs.work")}
-            onAction={() => setTab("work")}
+            body={tabError || (group.taskGroupId ? t("group.linkingCommitteeHint") : t("group.noCommitteeBody"))}
+            busy={provisioning === "committee"}
+            onRetry={() => void provision("committee")}
+            retryLabel={t("group.retryLink")}
           />
         )
       ) : taskGroup ? (
-        <TeamWork token={token} group={taskGroup} projectName={projectName} runtimeNames={runtimeNames} onGroup={setTaskGroup} />
+        <TeamWork token={token} group={taskGroup} projectName={projectName} runtimeNames={runtimeNames} onGroup={(next) => setGroup((current) => current ? { ...current, taskGroup: next } : current)} />
       ) : (
-        <Blocker
+        <MissingFace
           title={t("group.noWorktreeTitle")}
-          body={t("group.noWorktreeBody")}
-          action={t("tabs.talk")}
-          onAction={() => setTab("talk")}
+          body={tabError || (group.committeeId ? t("group.linkingTaskHint") : t("group.noWorktreeBody"))}
+          busy={provisioning === "task"}
+          onRetry={() => void provision("task")}
+          retryLabel={t("group.retryLink")}
         />
       )}
 
@@ -223,7 +229,7 @@ export function TeamGroupPage({ groupKey }: { groupKey: string }) {
           onPatch={patchMember}
         />
       ) : null}
-      {taskGroup && membersOpen ? (
+      {taskGroup && !committee && membersOpen ? (
         <TeamMemberDrawerPlaceholder
           open={membersOpen}
           title={`${t("members.title")} · ${title}`}
@@ -243,13 +249,28 @@ export function TeamGroupPage({ groupKey }: { groupKey: string }) {
   )
 }
 
-function Blocker({ title, body, action, onAction }: { title: string; body: string; action: string; onAction: () => void }) {
+function MissingFace({
+  title,
+  body,
+  busy,
+  onRetry,
+  retryLabel,
+}: {
+  title: string
+  body: string
+  busy: boolean
+  onRetry: () => void
+  retryLabel: string
+}) {
   return (
-    <div className="flex min-h-0 flex-1 items-center justify-center bg-[#f0f0ec] p-6">
-      <div className="w-full max-w-md rounded-xl border border-[#f3c9c9] bg-white px-5 py-4">
-        <h2 className="text-sm font-semibold text-[#b42b2b]">{title}</h2>
+    <div className="flex min-h-0 flex-1 items-center justify-center bg-[#f0f0ec] p-6" data-slot="team-missing-face">
+      <div className="w-full max-w-md rounded-xl border border-[#e6e6e1] bg-white px-5 py-4">
+        <h2 className="text-sm font-semibold text-[#1c1c1a]">{title}</h2>
         <p className="mt-1 whitespace-pre-wrap text-xs text-[#85857e]">{body}</p>
-        <button type="button" className="mt-3 inline-flex h-7 items-center rounded-lg border border-[#d6d6cf] bg-white px-2.5 text-xs hover:bg-[#f2f2ef]" onClick={onAction}>{action}</button>
+        <button type="button" className="mt-3 inline-flex h-7 items-center gap-1 rounded-lg border border-[#d6d6cf] bg-white px-2.5 text-xs hover:bg-[#f2f2ef] disabled:opacity-40" disabled={busy} onClick={onRetry}>
+          {busy ? <Loader2 className="size-3 animate-spin" /> : null}
+          {retryLabel}
+        </button>
       </div>
     </div>
   )

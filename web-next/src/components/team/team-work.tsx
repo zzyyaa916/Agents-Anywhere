@@ -11,6 +11,7 @@ import { taskGroupsApi, candidateStopped, type CandidateDiff, type TaskGroup } f
 import {
   candidateRole,
   candidateStatusKey,
+  candidateTestsText,
   parseDiffStat,
   runtimeDisplayName,
 } from "@/features/team/model"
@@ -169,7 +170,21 @@ export function TeamWork({
                   <dd className="font-medium text-[#1c1c1a]" data-slot="team-work-stat">
                     {diff ? `+${stat.additions} −${stat.deletions} · ${stat.files} ${t("work.files")}` : t("work.noDiffYet")}                  </dd>
                   <dt className="text-[#85857e]">{t("work.tests")}</dt>
-                  <dd className="text-[#a8a8a0]" title={t("work.testsUnavailable")}>—</dd>
+                  <dd
+                    data-slot="team-work-tests"
+                    data-tests-status={candidate.tests?.status ?? "not_run"}
+                    className={cn(
+                      "font-medium",
+                      candidate.tests?.status === "failed"
+                        ? "text-[#b42b2b]"
+                        : candidate.tests?.status === "passed"
+                          ? "text-[#17794a]"
+                          : "text-[#a8a8a0]",
+                    )}
+                    title={candidate.tests?.summary ?? undefined}
+                  >
+                    {candidateTestsText(candidate.tests, (key, values) => t(key as never, values as never))}
+                  </dd>
                 </dl>
                 {diffErrors[slot] ? <p className="mt-1 text-[11px] text-[#b42b2b]">{diffErrors[slot]}</p> : null}
                 <div className="mt-2.5 flex flex-wrap gap-1.5">

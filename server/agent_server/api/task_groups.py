@@ -3,15 +3,16 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from agent_server.api.sessions import list_session_inventory
-from agent_server.services.task_board import task_board
 from agent_server.core.task_groups import (
     TaskGroupCreate,
     TaskGroupHandoff,
     TaskGroupMerge,
     TaskGroupSelection,
+    TaskGroupTestResult,
 )
 from agent_server.deps import (
     current_user_id,
+    get_group_service,
     get_rpc,
     get_session_run_service,
     get_store,
@@ -23,6 +24,7 @@ from agent_server.infra.connector_rpc import (
 )
 from agent_server.infra.repositories.facade import Store
 from agent_server.services.session_run import SessionRunService
+from agent_server.services.task_board import task_board
 from agent_server.services.task_groups import TaskGroupService
 
 router = APIRouter(prefix="/task-groups", tags=["task-groups"])
@@ -127,3 +129,33 @@ async def handoff_session(session_id: str, payload: TaskGroupHandoff, service: S
 @router.post("/{identifier}/merge")
 async def merge(identifier: str, payload: TaskGroupMerge, service: Service, user_id: User):
     return await invoke(service.merge(identifier, payload.operationId, user_id=user_id))
+
+
+@router.post("/{identifier}/committee")
+async def ensure_committee(
+    identifier: str,
+    user_id: User,
+    groups: Annotated[object, Depends(get_group_service)],
+):
+    resolved = await invoke(groups.resolve(identifier, user_id=user_id))
+    if not resolved["taskGroupId"]:
+        raise HTTPException(409, "This group has no work face")
+    committee = await invoke(
+        groups.ensure_committee(resolved["taskGroupId"], user_id=user_id)
+    )
+    return {
+        "taskGroupId": resolved["taskGroupId"],
+        "committee": committee,
+        "committeeId": committee["id"],
+    }
+
+
+@router.put("/{identifier}/candidates/{slot}/tests")
+async def record_tests(
+    identifier: str,
+    slot: int,
+    payload: TaskGroupTestResult,
+    service: Service,
+    user_id: User,
+):
+    return await invoke(service.record_tests(identifier, slot, payload, user_id=user_id))

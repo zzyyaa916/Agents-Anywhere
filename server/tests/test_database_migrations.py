@@ -1031,9 +1031,9 @@ def test_unversioned_runtime_schema_is_classified_by_actual_columns(tmp_path,
     )
 
 
-def test_current_schema_version_is_v2_68() -> None:
-    assert CURRENT_SCHEMA_REVISION == "v2_68"
-    assert CURRENT_SCHEMA_VERSION == "2.68"
+def test_current_schema_version_is_v2_69() -> None:
+    assert CURRENT_SCHEMA_REVISION == "v2_69"
+    assert CURRENT_SCHEMA_VERSION == "2.69"
 
 
 def test_v2_49_tracks_inventory_scans_without_rewriting_sessions(
@@ -2814,5 +2814,65 @@ def test_v2_66_feature_tables_upgrade_and_downgrade(fresh_database_url):
         assert set(tables) <= set(inspect(engine).get_table_names())
         command.downgrade(_alembic_config(url), "v2_65")
         assert not set(tables) & set(inspect(engine).get_table_names())
+    finally:
+        engine.dispose()
+
+def test_v2_69_links_groups_and_backfills_committee_message_times(fresh_database_url):
+    url = fresh_database_url
+    upgrade_database(db_url=url, revision="v2_68")
+    engine = create_engine(_sync_url(url))
+    try:
+        with engine.begin() as connection:
+            _insert_required(connection, "users", {"id": "alice"})
+            _insert_required(connection, "connectors", {"id": "conn", "user_id": "alice", "revoked": 0})
+            _insert_required(connection, "projects", {"id": "proj", "user_id": "alice", "connector_id": "conn"})
+            _insert_required(connection, "task_groups", {
+                "id": "tg1", "user_id": "alice", "project_id": "proj",
+                "request_json": "{}", "state_json": "{}",
+            })
+            connection.execute(
+                text(
+                    "INSERT INTO committees (id, user_id, payload, lease_until) "
+                    "VALUES ('cmt1', 'alice', :payload, 0)"
+                ),
+                {"payload": json.dumps({
+                    "id": "cmt1", "userId": "alice", "topic": "Old",
+                    "members": [{"runtimeId": "codex", "runtime": "codex", "name": "Codex", "activity": "mentioned"}],
+                    "messages": [{"sender": "codex", "content": "old message", "group": 1, "round": 0}],
+                })},
+            )
+    finally:
+        engine.dispose()
+
+    upgrade_database(db_url=url)
+
+    engine = create_engine(_sync_url(url))
+    try:
+        inspector = inspect(engine)
+        assert inspector.has_table("group_links")
+        assert inspector.has_table("committee_attachments")
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "INSERT INTO group_links (committee_id, task_group_id, user_id, created_at) "
+                    "VALUES ('cmt1', 'tg1', 'alice', '2026-12-05T00:00:00Z')"
+                )
+            )
+            payload = json.loads(
+                connection.execute(text("SELECT payload FROM committees WHERE id='cmt1'")).scalar_one()
+            )
+        assert payload["messages"][0]["createdAt"]
+        assert payload["createdAt"]
+        assert payload["messages"][0]["senderName"] == "Codex"
+    finally:
+        engine.dispose()
+
+    command.downgrade(_alembic_config(url), "v2_68")
+
+    engine = create_engine(_sync_url(url))
+    try:
+        inspector = inspect(engine)
+        assert not inspector.has_table("group_links")
+        assert not inspector.has_table("committee_attachments")
     finally:
         engine.dispose()

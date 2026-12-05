@@ -103,6 +103,7 @@ class TaskGroupService:
         row = await self.store.get_task_group(identifier, user_id=user_id)
         await self.store.get_project(row["projectId"], user_id=user_id)
         for candidate in row["candidates"]:
+            candidate["tests"] = candidate.get("tests") or None
             if candidate["phase"] == "discarded":
                 candidate["status"] = "discarded"
                 continue
@@ -166,6 +167,23 @@ class TaskGroupService:
             await self.store.change_task_group(
                 identifier, user_id=user_id, slot=slot, patch=patch
             )
+        return await self.get(identifier, user_id=user_id)
+
+    async def record_tests(
+        self, identifier: str, slot: int, result, *, user_id: str
+    ) -> dict:
+        row = await self.get(identifier, user_id=user_id)
+        if not 0 <= slot < len(row["candidates"]):
+            raise ValueError("Invalid candidate")
+        candidate = row["candidates"][slot]
+        if candidate["phase"] != "sent":
+            raise ValueError("Tests can only be recorded for a started candidate")
+        await self.store.change_task_group(
+            identifier,
+            user_id=user_id,
+            slot=slot,
+            patch={"tests": result.model_dump()},
+        )
         return await self.get(identifier, user_id=user_id)
 
     async def stopped(

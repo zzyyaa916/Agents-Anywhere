@@ -1,13 +1,12 @@
 from __future__ import annotations
 
-from types import SimpleNamespace
-
 import asyncio
 import os
 import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
+from types import SimpleNamespace
 
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request
@@ -25,6 +24,7 @@ from agent_server.api import (
     announcements,
     auth,
     auto_resume,
+    checkpoints,
     client_ws,
     connector_files,
     connector_ingress,
@@ -35,14 +35,13 @@ from agent_server.api import (
     cost_stats,
     dashboard_stream,
     error_handlers,
+    inline_comments,
     model_config,
     oauth,
     pairing,
     projects,
     review_loop,
     runtime_workflows,
-    checkpoints,
-    inline_comments,
     service,
     session_goals,
     session_planning,
@@ -441,14 +440,14 @@ def create_app(
                 "status": "ok",
                 "schemaVersion": app.state.database_schema_version,
             }
-        except Exception as exc:  # readiness must report dependency failures
+        except Exception as exc:  # noqa: BLE001 - readiness must report dependency failures
             ready = False
             checks["database"] = {"status": "error", "message": str(exc)}
         if app.state.redis.distributed:
             try:
                 await app.state.redis.ping(timeout_seconds=2)
                 checks["redis"] = {"status": "ok"}
-            except Exception as exc:  # readiness must report dependency failures
+            except Exception as exc:  # noqa: BLE001 - readiness must report dependency failures
                 ready = False
                 checks["redis"] = {"status": "error", "message": str(exc)}
         else:
@@ -474,6 +473,9 @@ def create_app(
     from agent_server.api import committee
 
     app.include_router(committee.router, prefix=API_V2_PREFIX)
+    from agent_server.api import groups
+
+    app.include_router(groups.router, prefix=API_V2_PREFIX)
     from agent_server.api import extensions
     app.include_router(extensions.router,prefix=API_V2_PREFIX)
     from agent_server.api import ui_settings

@@ -3,7 +3,7 @@
 
 export type SpeakMode = "silent" | "mention_only" | "active"
 
-export type TeamGroupKind = "committee" | "task"
+export type TeamGroupKind = "committee" | "task" | "group"
 
 export type TeamGroupMember = {
   runtime: string
@@ -63,13 +63,37 @@ export function speakModeLabel(mode: SpeakMode, translate: (key: string) => stri
 }
 
 export function encodeGroupKey(kind: TeamGroupKind, id: string): string {
-  return `${kind === "committee" ? "c" : "t"}:${id}`
+  const prefix = kind === "committee" ? "c" : kind === "task" ? "t" : "g"
+  return `${prefix}:${id}`
 }
 
 export function decodeGroupKey(key: string): { kind: TeamGroupKind; id: string } | null {
-  const match = /^(c|t):(.+)$/.exec(key)
+  const match = /^(c|t|g):(.+)$/.exec(key)
   if (!match) return null
-  return { kind: match[1] === "c" ? "committee" : "task", id: match[2]! }
+  return { kind: match[1] === "c" ? "committee" : match[1] === "t" ? "task" : "group", id: match[2]! }
+}
+
+/** Local clock time for a bubble; empty when the server sent no real time. */
+export function formatClockTime(iso: string | null | undefined, locale?: string): string {
+  if (!iso) return ""
+  const timestamp = Date.parse(iso)
+  if (!Number.isFinite(timestamp)) return ""
+  return new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hour12: false }).format(timestamp)
+}
+
+/** Newest real message timestamp, falling back to the committee's own clock. */
+export function committeeActivityAt(committee: {
+  createdAt?: string | null
+  lastActivityAt?: string | null
+  messages?: { createdAt?: string | null }[]
+}): string | null {
+  const stamps = [
+    committee.lastActivityAt,
+    ...(committee.messages ?? []).map((message) => message.createdAt),
+    committee.createdAt,
+  ].filter((value): value is string => typeof value === "string" && value.length > 0)
+  if (stamps.length === 0) return null
+  return stamps.reduce((latest, value) => (Date.parse(value) > Date.parse(latest) ? value : latest))
 }
 
 export function groupSortAt(entry: Pick<TeamGroupSummaryEntry, "lastActivityAt">): number {
@@ -254,4 +278,25 @@ export function candidateStatusKey(phase: string, status?: string | null): strin
   if (status === "error") return "work.status.error"
   if (status === "idle") return "work.status.idle"
   return "work.status.unknown"
+}
+
+export type CandidateTestStatus = "passed" | "failed" | "not_run"
+
+/**
+ * Human label for a candidate's real test record. A missing record is an
+ * explicit 未跑, never a fabricated pass and never an em dash.
+ */
+export function candidateTestsText(
+  tests: { status?: CandidateTestStatus | string | null; counts?: Record<string, number> } | null | undefined,
+  translate: (key: string, values?: Record<string, string | number>) => string,
+): string {
+  const status = tests?.status
+  const counts = tests?.counts ?? {}
+  const suffix = [
+    typeof counts.passed === "number" ? translate("work.testsPassedCount", { count: counts.passed }) : "",
+    typeof counts.failed === "number" ? translate("work.testsFailedCount", { count: counts.failed }) : "",
+  ].filter(Boolean).join(" · ")
+  if (status === "passed") return suffix ? `${translate("work.testsPassed")} · ${suffix}` : translate("work.testsPassed")
+  if (status === "failed") return suffix ? `${translate("work.testsFailed")} · ${suffix}` : translate("work.testsFailed")
+  return translate("work.testsNotRun")
 }
