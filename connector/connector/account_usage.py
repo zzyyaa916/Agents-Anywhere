@@ -459,6 +459,17 @@ class AccountUsageRpc:
             info = await self.collector.identify(runtime, executable)
             if not info.get("account_key") or info["account_key"] != params.get("accountKey"):
                 return unavailable
+            from connector.runtimes.codex.account_activity import running_executions
+
+            if method == "codexUsage.consume" and params.get("automatic") is True:
+                live = await running_executions(entry.runtime, info["account_key"])
+                expected = params.get("executions")
+                if not isinstance(expected, list) or not any(item in live for item in expected):
+                    return {"outcome": "unavailable"}
+            async def with_activity(reading):
+                if method == "codexUsage.read" and params.get("includeRunning") is True:
+                    return {**reading, "runningExecutions": await running_executions(entry.runtime, info["account_key"])}
+                return reading
             if broker_executable("codex"):
                 cached = self.codex_broker_read_cache
                 if method == "codexUsage.read" and cached and cached["accountKey"] == info["account_key"] and 0 <= time.monotonic() - cached["at"] < 60:
@@ -466,8 +477,8 @@ class AccountUsageRpc:
                     if "ageSeconds" in reading:
                         age = reading["ageSeconds"]
                         if type(age) in {int, float} and math.isfinite(age) and age >= 0:
-                            return {**reading, "ageSeconds": age + time.monotonic() - cached["at"]}
-                    return reading
+                            return await with_activity({**reading, "ageSeconds": age + time.monotonic() - cached["at"]})
+                    return await with_activity(reading)
                 if method == "codexUsage.consume":
                     self.codex_broker_read_cache = None
                 started = time.monotonic()
@@ -476,11 +487,11 @@ class AccountUsageRpc:
                     self.codex_broker_read_cache = {"accountKey": info["account_key"], "at": started, "reading": result}
                 elif result.get("outcome") in {"reset", "already_used", "no_credit"}:
                     self.collector.kv.delete("account-usage/codex/" + info["account_key"])
-                return result
+                return await with_activity(result)
             if self.codex_usage is None:
                 self.codex_usage = CodexUsage(getattr(self.host, "account_usage_kv", self.host.runtime_kv))
             if method == "codexUsage.read":
-                return await self.codex_usage.read()
+                return await with_activity(await self.codex_usage.read())
             result = await self.codex_usage.consume(
                 info["account_key"], params.get("creditId"), params.get("idempotencyKey")
             )

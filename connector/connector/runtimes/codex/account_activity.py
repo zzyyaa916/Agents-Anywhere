@@ -1,0 +1,53 @@
+"""Native execution-account proof for automatic credits; never forwards credentials."""
+
+import asyncio
+
+from pydantic import BaseModel, ConfigDict
+
+from connector.runtimes.codex.sdk.client import codex_low_level_client
+
+
+class AccountReply(BaseModel):
+    model_config = ConfigDict(extra="allow")
+    account: dict | None = None
+
+
+async def execution_account_key(client):
+    from connector.account_usage import identity
+
+    low = codex_low_level_client(getattr(client, "_client", None))
+    if low is None:
+        return None
+    try:
+        async with asyncio.timeout(2):
+            result = await low.request(
+                "account/read", {"refreshToken": False}, response_model=AccountReply
+            )
+        account = result.account or {}
+        return (
+            identity("codex", account.get("email"))["account_key"]
+            if account.get("type") == "chatgpt"
+            else None
+        )
+    except Exception:  # noqa: BLE001 -- unknown native identity disables automatic debit, not execution.
+        return None
+
+
+async def running_executions(runtime, account_key):
+    native = getattr(runtime, "native_runtime", runtime)
+    actions = getattr(getattr(native, "_turns", None), "actions", None)
+    bound = getattr(actions, "turn_accounts", {})
+    active = getattr(native, "_active_turn_ids", {})
+    states = getattr(native, "_session_states", None)
+    if (
+        not states
+        or await execution_account_key(getattr(native, "client", None)) != account_key
+    ):
+        return []
+    return [
+        {"sessionId": sid, "turnId": turn}
+        for sid, turn in active.copy().items()
+        if bound.get(sid) == (turn, account_key)
+        and (state := states.get(sid)) is not None
+        and state.status == "running"
+    ]

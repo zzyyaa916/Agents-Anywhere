@@ -24,9 +24,10 @@ def test_auto_reset_only_fresh_exhausted_weekly_at_least_three_days(
         "windows": [
             {
                 "kind": kind,
+                "resetTimeSource": "provider",
                 "remainingPercent": remaining,
                 "resetsAt": (now + days * 86400) * 1000,
             }
         ],
     }
-    assert auto_reset_due(reading, now) is expected
+    assert auto_reset_due(reading, now, weekly_threshold=0, min_hours=72) is expected

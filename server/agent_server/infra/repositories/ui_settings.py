@@ -1,7 +1,7 @@
 import json
 from uuid import uuid4
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 
 from agent_server.core.utc import utc_now
@@ -62,6 +62,8 @@ class UiSettingsRepositoryMixin:
             ).scalar_one_or_none()
         return {
             "autoConsumeResetCredit": False,
+            "autoResetWeeklyRemainingPercent": 1,
+            "autoResetMinHoursUntilWeeklyReset": 48,
             "autoResume": True,
             "defaultRuntime": None,
             "enterMode": "queue",
@@ -93,14 +95,52 @@ class UiSettingsRepositoryMixin:
             )
         return await self.ai_preferences(user_id)
 
-    async def begin_codex_reset(self, user_id, account_key, credit_id, key, *, automatic=False):
+    async def has_running_codex(self, user_id, account_key, connector_id, runtime_id, executions):
+        ids = [row.get("sessionId") for row in executions or [] if isinstance(row, dict)
+               and isinstance(row.get("sessionId"), str) and isinstance(row.get("turnId"), str)]
+        if not ids:
+            return False
+        async with self._engine.connect() as conn:
+            found = await conn.execute(select(db.sessions.c.id)
+                .join(db.connectors, db.connectors.c.id == db.sessions.c.connector_id)
+                .join(db.session_active_runs, db.session_active_runs.c.session_id == db.sessions.c.id)
+                .join(db.account_usage_sources, (db.account_usage_sources.c.connector_id == db.sessions.c.connector_id)
+                      & (db.account_usage_sources.c.runtime_id == db.sessions.c.runtime_id))
+                .where(db.connectors.c.user_id == user_id, db.connectors.c.revoked == 0,
+                       db.sessions.c.connector_id == connector_id, db.sessions.c.runtime_id == runtime_id,
+                       db.sessions.c.runtime == "codex", db.sessions.c.status == "running",
+                       db.session_active_runs.c.status == "running", db.session_active_runs.c.runtime_id == runtime_id,
+                       db.session_active_runs.c.external_session_id == db.sessions.c.external_session_id,
+                       db.account_usage_sources.c.account_key == account_key, db.sessions.c.id.in_(ids)).limit(1))
+            return found.first() is not None
+
+    async def begin_codex_reset(self, user_id, account_key, credit_id, key, *, automatic=False, expected_preferences=None):
         table = db.codex_reset_receipts
         async with self._engine.begin() as conn:
             if automatic:
                 value = (await conn.execute(select(db.ui_user_settings.c.payload).where(
                     db.ui_user_settings.c.user_id == user_id).with_for_update())).scalar_one_or_none()
-                if not value or not json.loads(value).get("autoConsumeResetCredit", False):
+                config = {"autoResetWeeklyRemainingPercent": 1, "autoResetMinHoursUntilWeeklyReset": 48,
+                          **(json.loads(value) if value else {})}
+                if config.get("autoConsumeResetCredit") is not True or (expected_preferences is not None
+                        and any(config.get(key) != value for key, value in expected_preferences.items())):
                     return {"outcome": "unavailable"}
+            await conn.execute(select(func.pg_advisory_xact_lock(func.hashtextextended(
+                f"codex-credit:{user_id}:{account_key}:{credit_id}", 0))))
+            receipt = (await conn.execute(select(table).where(
+                table.c.user_id == user_id, table.c.idempotency_key == key
+            ))).mappings().first()
+            if receipt is not None:
+                if receipt["account_key"] != account_key or receipt["credit_id"] != credit_id:
+                    raise ValueError("idempotency_conflict")
+                return {"outcome": receipt["outcome"]}
+            prior = (await conn.execute(select(table.c.outcome).where(
+                table.c.user_id == user_id, table.c.account_key == account_key,
+                table.c.credit_id == credit_id,
+                table.c.outcome.in_(["reset", "already_used", "result_unknown", "no_credit"])
+            ).limit(1))).scalar_one_or_none()
+            if prior is not None:
+                return {"outcome": "already_used" if prior == "reset" else prior}
             inserted = await conn.execute(
                 insert(table)
                 .values(

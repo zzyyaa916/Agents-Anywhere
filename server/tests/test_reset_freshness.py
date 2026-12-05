@@ -14,7 +14,7 @@ def test_clock_independent_sample_age(device_offset, age, expected):
     now = 1796464984.1246083
     reading = {'fetchedAt': (now + device_offset) * 1000,
                'freshness': {'receivedAt': now, 'sampleAgeSeconds': age},
-               'windows': [{'kind': 'weekly', 'remainingPercent': 0,
+               'windows': [{'kind': 'weekly', 'resetTimeSource': 'provider', 'remainingPercent': 0,
                             'resetsAt': (now + 4 * 86400) * 1000}]}
     assert auto_reset_due(reading, now) is expected
     if expected:
@@ -30,6 +30,8 @@ def test_real_pg_skew_cache_and_concurrent_auto_consume(device, age, expected, o
     async def run():
         d = device
         now = 1796464984.1246083
+        from auto_reset_support import running_codex
+        executions = await running_codex(d)
         calls = []
         async def sources(user):
             return {'a' * 64: {'connector_id': d.connector, 'runtime_id': 'codex'}}
@@ -38,11 +40,11 @@ def test_real_pg_skew_cache_and_concurrent_auto_consume(device, age, expected, o
             if method == 'codexUsage.consume':
                 await asyncio.sleep(0)
                 return {'outcome': 'reset'}
-            return {'status': 'available', 'fetchedAt': (now + offset) * 1000,
+            return {'status': 'available', 'runningExecutions': executions, 'fetchedAt': (now + offset) * 1000,
                     **({'ageSeconds': age} if age is not None else {}),
-                    'windows': [{'kind': 'weekly', 'remainingPercent': 0,
+                    'windows': [{'kind': 'weekly', 'resetTimeSource': 'provider', 'remainingPercent': 0,
                                  'resetsAt': (now + 4 * 86400) * 1000}],
-                    'resetCredits': {'available': 1, 'credits': [{'id': 'clock-card'}]}}
+                    'resetCredits': {'available': 1, 'credits': [{'id': 'clock-card', 'status': 'available'}]}}
         service = CodexCreditsService(d.store, SimpleNamespace(request=request), clock=lambda: now)
         service.sources = sources
         await d.store.set_ai_preferences(d.user, {'autoConsumeResetCredit': True})

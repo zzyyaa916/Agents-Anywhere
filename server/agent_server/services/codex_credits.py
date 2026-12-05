@@ -35,7 +35,7 @@ class CodexCreditsService:
                 reading = await self.rpc.request(
                     source["connector_id"],
                     "codexUsage.read",
-                    {"runtimeId": source["runtime_id"], "accountKey": key},
+                    {"runtimeId": source["runtime_id"], "accountKey": key, "includeRunning": True},
                     timeout=70,
                 )
             except Exception:  # noqa: BLE001 -- credentials/upstream errors stay on the device.
@@ -58,6 +58,7 @@ class CodexCreditsService:
                     "windows": reading.get("windows", []),
                     "fetchedAt": reading.get("fetchedAt"),
                     "plan": reading.get("plan"),
+                    "runningExecutions": reading.get("runningExecutions", []),
                     **freshness,
                     "available": (reading.get("resetCredits") or {}).get("available"),
                     "credits": (reading.get("resetCredits") or {}).get("credits", []),
@@ -65,7 +66,7 @@ class CodexCreditsService:
             )
         return rows
 
-    async def consume(self, user_id, account_key, credit_id, key, *, automatic=False):
+    async def consume(self, user_id, account_key, credit_id, key, *, automatic=False, context=None):
         saved = await self.store.codex_reset_receipt(
             user_id, key, account_key, credit_id
         )
@@ -74,8 +75,17 @@ class CodexCreditsService:
         source = (await self.sources(user_id)).get(account_key)
         if source is None:
             raise KeyError(account_key)
+        expected = None
+        if automatic:
+            if context is None or (source["connector_id"], source["runtime_id"]) != (context["connectorId"], context["runtimeId"]):
+                return {"outcome": "unavailable"}
+            expected = await self._automatic_config(user_id, context)
+            if expected is None:
+                return {"outcome": "unavailable"}
+            if not any(c.get("id") == credit_id for c in self._usable_credits(context, self.clock())):
+                return {"outcome": "unavailable"}
         existing = await self.store.begin_codex_reset(
-            user_id, account_key, credit_id, key, automatic=automatic
+            user_id, account_key, credit_id, key, automatic=automatic, expected_preferences=expected
         )
         if existing is not None:
             return existing
@@ -91,6 +101,7 @@ class CodexCreditsService:
                     "accountKey": account_key,
                     "creditId": credit_id,
                     "idempotencyKey": upstream_key,
+                    **({"automatic": True, "executions": context["runningExecutions"]} if automatic else {}),
                 },
                 timeout=60,
             )
@@ -110,30 +121,45 @@ class CodexCreditsService:
             logger.debug("Codex reset refresh/notification unavailable: {}", type(error).__name__)
         return {"outcome": outcome}
 
+    @staticmethod
+    def _usable_credits(reading, now):
+        available = reading.get("available")
+        if type(available) not in {int, float} or not math.isfinite(available) or available < 1:
+            return []
+        return [c for c in reading.get("credits", []) if isinstance(c, dict)
+                and isinstance(c.get("id"), str) and c["id"] and c.get("status") == "available"
+                and (c.get("expiresAt") is None or (type(c["expiresAt"]) in {int, float}
+                     and math.isfinite(c["expiresAt"]) and c["expiresAt"] > now * 1000))]
+
+    async def _automatic_config(self, user_id, reading):
+        prefs = await self.store.ai_preferences(user_id)
+        if prefs.get("autoConsumeResetCredit") is not True or reading.get("status") != "available":
+            return None
+        if not self._usable_credits(reading, self.clock()):
+            return None
+        if not await self.store.has_running_codex(user_id, reading["accountKey"], reading["connectorId"],
+                                                  reading["runtimeId"], reading.get("runningExecutions", [])):
+            return None
+        if not auto_reset_due(reading, self.clock(), prefs.get("autoResetWeeklyRemainingPercent"),
+                              prefs.get("autoResetMinHoursUntilWeeklyReset")):
+            return None
+        return {key: prefs[key] for key in ("autoConsumeResetCredit", "autoResetWeeklyRemainingPercent",
+                                           "autoResetMinHoursUntilWeeklyReset")}
+
     async def automatic(self, user_id):
-        if not (await self.store.ai_preferences(user_id))["autoConsumeResetCredit"]:
+        if (await self.store.ai_preferences(user_id)).get("autoConsumeResetCredit") is not True:
             return
         for reading in await self.readings(user_id):
-            now = self.clock()
-            if reading["status"] != "available" or not auto_reset_due(reading, now):
+            config = await self._automatic_config(user_id, reading)
+            if config is None:
                 continue
-            credits = [
-                c
-                for c in reading["credits"]
-                if c.get("id")
-                and (c.get("expiresAt") is None or c["expiresAt"] / 1000 > now)
-            ]
-            if not credits:
+            credits = self._usable_credits(reading, self.clock())
+            weekly = next((w for w in reading["windows"] if auto_reset_due(
+                {**reading, "windows": [w]}, self.clock(), config["autoResetWeeklyRemainingPercent"],
+                config["autoResetMinHoursUntilWeeklyReset"])), None)
+            if weekly is None:
                 continue
-            weekly = next(w for w in reading["windows"] if w["kind"] == "weekly")
-            key = (
-                "auto-"
-                + hashlib.sha256(
-                    f"{reading['accountKey']}:{int(weekly['resetsAt'])}".encode()
-                ).hexdigest()
-            )
+            key = "auto-" + hashlib.sha256(f"{reading['accountKey']}:{int(weekly['resetsAt'])}".encode()).hexdigest()
             if await self.store.codex_reset_receipt(user_id, key):
                 continue
-            await self.consume(
-                user_id, reading["accountKey"], credits[0]["id"], key, automatic=True
-            )
+            await self.consume(user_id, reading["accountKey"], credits[0]["id"], key, automatic=True, context=reading)

@@ -283,3 +283,9 @@ def test_cached_age_uses_monotonic_time_despite_device_clock_changes(local):
     renewed = asyncio.run(usage.read())
     assert renewed['ageSeconds'] == 0
     assert len(requests) > count
+
+
+@pytest.mark.parametrize('invalid', ['bad-date', float('nan'), float('inf'), True])
+def test_invalid_credit_expiry_is_not_repackaged_as_never_expiring(invalid):
+    reading=parse_reset_credits({'available_count':1,'credits':[{'id':'invalid-card','status':'available','expires_at':invalid}]})
+    assert not reading or not reading['credits']

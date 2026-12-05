@@ -12,13 +12,13 @@ import json
 import math
 import os
 import re
-import tomllib
-from datetime import datetime
-from pathlib import Path
 import sqlite3
 import sys
 import time
+import tomllib
 import urllib.request
+from datetime import datetime
+from pathlib import Path
 
 USAGE_URL = "https://chatgpt.com/backend-api/wham/usage"
 CREDITS_URL = "https://chatgpt.com/backend-api/wham/rate-limit-reset-credits"
@@ -85,6 +85,9 @@ def parse_reset_credits(body):
         return None
     listed = []
     for credit in available:
+        expires_at = timestamp(credit.get("expires_at"))
+        if credit.get("expires_at") is not None and expires_at is None:
+            continue
         listed.append(
             {
                 **(
@@ -92,7 +95,7 @@ def parse_reset_credits(body):
                     if isinstance(credit.get("id"), str) and credit["id"]
                     else {}
                 ),
-                "expiresAt": timestamp(credit.get("expires_at")),
+                "expiresAt": expires_at,
                 "label": credit["title"].strip() or None
                 if isinstance(credit.get("title"), str)
                 else None,
@@ -165,6 +168,7 @@ def parse_codex_usage(body):
                 "remainingPercent": 100 - used,
                 "windowDurationMins": duration,
                 "resetsAt": resets_at,
+                "resetTimeSource": "provider" if resets_at is not None else None,
             }
         )
     return result
@@ -280,7 +284,7 @@ def run(payload, *, home=None, fetch=fetch_usage_json):
         if credits is None or (credits["available"] > 0 and not credits["credits"]):
             try:
                 credits = parse_reset_credits(fetch(CREDITS_URL, tokens)) or credits
-            except Exception:  # noqa: BLE001 -- optional credits never hide a valid usage reading.
+            except Exception:  # noqa: BLE001, S110 -- Optional credits must not hide a valid usage reading.
                 pass
         return {**usage, "resetCredits": credits, "status": "available" if credits is not None else "unavailable",
             "fetchedAt": int(time.time() * 1000), "ageSeconds": time.monotonic() - started}
@@ -303,7 +307,7 @@ def run(payload, *, home=None, fetch=fetch_usage_json):
         outcome = "result_unknown"
         try:
             outcome = parse_consume_outcome(fetch(CREDITS_URL + "/consume", tokens, request))
-        except Exception:  # noqa: BLE001 -- keep the durable unknown receipt, never repeat a debit.
+        except Exception:  # noqa: BLE001, S110 -- Keep the durable unknown receipt; never repeat a debit.
             pass
         database.execute("UPDATE receipts SET outcome = ? WHERE request_id = ?", (outcome, payload["idempotencyKey"]))
     return {"outcome": outcome}

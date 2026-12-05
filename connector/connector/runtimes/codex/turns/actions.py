@@ -48,6 +48,7 @@ class CodexTurnActions:
     notices: CodexNoticeRegistry
     ensure_started: EnsureStarted
     pending_messages: PendingClientMessageRegistry
+    turn_accounts: dict[str, tuple[str, str]] = field(default_factory=dict)
     steered_ids: dict[str, tuple[str, set[str]]] = field(default_factory=dict)
     list_model_catalog: Callable[[str | None, int], Awaitable[Any]] | None = None
     list_permission_catalog: Callable[[str | None, int], Awaitable[Any]] | None = None
@@ -128,6 +129,9 @@ class CodexTurnActions:
                 attachments,
                 self.notices,
             )
+            from connector.runtimes.codex.account_activity import execution_account_key
+
+            account_before = await execution_account_key(self.client)
             result = await self.client.start_turn(
                 CodexStartTurnRequest(
                     thread_id=external_session_id,
@@ -171,6 +175,7 @@ class CodexTurnActions:
             )
             raise
         turn_id = result.turn_id
+        account_after = await execution_account_key(self.client) if turn_id is not None else None
         current_state = self.session_states.get(session_id)
         if turn_completed_before_start_returned(current_state):
             return RuntimeOperationResult(
@@ -185,7 +190,10 @@ class CodexTurnActions:
                     "completed": True,
                 },
             )
+        self.turn_accounts.pop(session_id, None)
         if turn_id is not None:
+            if account_before is not None and account_before == account_after:
+                self.turn_accounts[session_id] = (turn_id, account_before)
             self.active_turn_ids[session_id] = turn_id
             self.steered_ids[session_id] = (turn_id, set())
             self.pending_messages.bind_turn(

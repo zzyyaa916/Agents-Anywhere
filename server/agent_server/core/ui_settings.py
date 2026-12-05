@@ -1,12 +1,22 @@
 import math
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, model_validator
 
 
 class AiPreferencesPatch(BaseModel):
     model_config = ConfigDict(extra="forbid")
     autoConsumeResetCredit: StrictBool | None = None
+    autoResetWeeklyRemainingPercent: int | None = Field(default=None, strict=True, ge=0, le=10)
+    autoResetMinHoursUntilWeeklyReset: int | None = Field(default=None, strict=True, ge=0, le=120)
+
+    @model_validator(mode="after")
+    def valid_explicit_values(self):
+        for key in ("autoConsumeResetCredit", "autoResetWeeklyRemainingPercent", "autoResetMinHoursUntilWeeklyReset"):
+            if key in self.model_fields_set and getattr(self, key) is None:
+                raise ValueError(f"{key} cannot be null")
+        return self
+
     autoResume: StrictBool | None = None
     defaultRuntime: str | None = Field(default=None, min_length=1, max_length=128)
     enterMode: Literal["queue", "steer"] | None = None
@@ -33,7 +43,7 @@ class CreditOutcome(BaseModel):
     ]
 
 
-def auto_reset_due(reading, now):
+def auto_reset_due(reading, now, weekly_threshold=1, min_hours=48):
     def finite(value):
         return type(value) in {int, float} and math.isfinite(value)
 
@@ -47,12 +57,17 @@ def auto_reset_due(reading, now):
     else:
         # Legacy device wall clocks cannot prove the age of a retransmitted cache.
         return False
-    return any(
-        w.get("kind") == "weekly"
-        and type(w.get("remainingPercent")) in {int, float}
-        and w["remainingPercent"] == 0
-        and isinstance(w.get("resetsAt"), (int, float))
-        and not isinstance(w["resetsAt"], bool)
-        and w["resetsAt"] / 1000 - now >= 3 * 86400
-        for w in reading.get("windows", [])
-    )
+    if (type(weekly_threshold) is not int or not 0 <= weekly_threshold <= 10
+            or type(min_hours) is not int or not 0 <= min_hours <= 120):
+        return False
+    for window in reading.get("windows", []):
+        remaining = window.get("remainingPercent")
+        if window.get("kind") != "weekly" or not finite(remaining) or not 0 <= remaining <= weekly_threshold:
+            continue
+        # Provider reset_at is an absolute epoch, never derived from the device clock.
+        reset = window.get("resetsAt")
+        if window.get("resetTimeSource") != "provider" or not finite(reset) or reset <= now * 1000:
+            continue
+        if reset >= now * 1000 + min_hours * 3600000:
+            return True
+    return False

@@ -3,7 +3,10 @@ from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.exceptions import RequestValidationError
+from fastapi.routing import APIRoute
 from starlette.requests import HTTPConnection
+from starlette.responses import JSONResponse
 
 from agent_server.core.ui_settings import (
     AiPreferencesPatch,
@@ -12,7 +15,25 @@ from agent_server.core.ui_settings import (
 )
 from agent_server.deps import current_user_id
 
-router = APIRouter(tags=["ui-settings"])
+
+class SettingsRoute(APIRoute):
+    def get_route_handler(self):
+        handler = super().get_route_handler()
+
+        async def validated(request):
+            try:
+                return await handler(request)
+            except RequestValidationError as error:
+                # Illegal JSON NaN/Infinity must not break the error response itself.
+                return JSONResponse(status_code=422, content={"detail": [
+                    {key: item[key] for key in ("loc", "type", "msg")}
+                    for item in error.errors()
+                ]})
+
+        return validated
+
+
+router = APIRouter(tags=["ui-settings"], route_class=SettingsRoute)
 User = Annotated[str, Depends(current_user_id)]
 
 
@@ -40,7 +61,8 @@ def _iso_timestamp(value):
 
 def _reset_credit_account(account):
     return {
-        **{key: value for key, value in account.items() if key != "freshness"},
+        **{key: value for key, value in account.items() if key not in {"freshness", "runningExecutions"}},
+        "windows": [{key: value for key, value in w.items() if key != "resetTimeSource"} for w in account.get("windows", [])],
         "credits": [
             {**credit, "expiresAt": _iso_timestamp(credit.get("expiresAt"))}
             for credit in account.get("credits", [])

@@ -20,9 +20,16 @@ import httpx
 from connector.core.fork_profile import fork_enabled, validate_fork_environment
 from connector.native_cli import codex_command
 from connector.runtimes.codex.usage_protocol import (
-    CREDITS_URL, USAGE_URL, CodexUsageUnavailable, consume_request,
-    parse_codex_usage, parse_consume_outcome, parse_reset_credits, read_auth,
+    CREDITS_URL,
+    USAGE_URL,
+    CodexUsageUnavailable,
+    consume_request,
+    parse_codex_usage,
+    parse_consume_outcome,
+    parse_reset_credits,
+    read_auth,
 )
+
 
 async def broker_request(method, params):
     command, environment = await asyncio.to_thread(codex_command, ["--aa-codex-usage"])

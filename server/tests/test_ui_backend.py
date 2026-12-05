@@ -102,6 +102,8 @@ def test_auto_reset_default_off_weekly_gate_and_single_notification(device):
     async def run():
         d = device
         now = time.time()
+        from auto_reset_support import running_codex
+        executions = await running_codex(d)
         calls = []
         source = {
             "connector_id": d.connector,
@@ -120,9 +122,11 @@ def test_auto_reset_default_off_weekly_gate_and_single_notification(device):
                     "status": "available",
                     "fetchedAt": now * 1000,
                     "ageSeconds": 0,
+                    "runningExecutions": executions,
                     "windows": [
                         {
                             "kind": "weekly",
+                            "resetTimeSource": "provider",
                             "remainingPercent": 0,
                             "resetsAt": (now + 4 * 86400) * 1000,
                         }
@@ -130,7 +134,7 @@ def test_auto_reset_default_off_weekly_gate_and_single_notification(device):
                     "resetCredits": {
                         "available": 1,
                         "credits": [
-                            {"id": "fake-card", "expiresAt": (now + 5 * 86400) * 1000}
+                            {"id": "fake-card", "status": "available", "expiresAt": (now + 5 * 86400) * 1000}
                         ],
                     },
                 }
