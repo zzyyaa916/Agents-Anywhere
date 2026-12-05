@@ -1,0 +1,38 @@
+✔ every board state maps onto exactly one frozen column (1.80733ms)
+✔ board cards flatten and group by the four columns with counts (0.567564ms)
+✔ runtime filter uses provider types from instance IDs and keeps unknown AI unrouted (0.677884ms)
+✔ automatic progress moves both card kinds on each fresh server read (0.771644ms)
+✔ rapid file switches reuse the editor, keep old content read-only, and ignore stale reads (97.924502ms)
+✔ resolved file switches preserve the tree and split panels without listing directories again (253.66183ms)
+✔ a newly mounted preview inherits nested expansion from the fixed file tab (260.34971ms)
+✔ breadcrumb file navigation reveals the new branch while preserving old expansion (250.619692ms)
+✔ reused previews switch browsing roots and reject a stale directory response (119.426311ms)
+✔ twenty preview switches keep one editor and do not reload the directory (527.738381ms)
+ℹ Initial open + 20 switches: 1 directory list, 21 text reads, 1 editor, 1 live model
+✔ Windows file browser starts at the project instead of the drive list (26.226716ms)
+✔ a new preview collapses on the first click and preserves its tree and resized width (97.550301ms)
+✔ new file tabs share the tree and split while preserving drafts in existing editors (159.401389ms)
+✔ only fuse and real pending decisions earn the red group badge (2.530575ms)
+✔ common skills are the real top four by use count (12.693276ms)
+✔ skill search reads the name and the real description (0.353883ms)
+✔ the trailing slash token opens skills without mistaking absolute paths (0.555043ms)
+✔ member session lookup is exact and explains missing or archived sessions (0.326882ms)
+✔ board only accepts automatic business progress, ignoring retired manual fields (0.263642ms)
+✔ fuse and pending groups sort before normal groups, then by real activity time (5.162671ms)
+✔ groups without a server timestamp stay last and are never invented (0.455722ms)
+✔ speaking modes map to the server's activity values and translated labels (0.287681ms)
+✔ conclusion extraction only uses the real committee summary (0.376042ms)
+✔ group keys round-trip both real record types and legacy ids stay decodable (0.470122ms)
+✔ committee timestamps come from messages and never from the round number (24.357145ms)
+✔ candidate test labels distinguish passed, failed, not run and missing (1.54573ms)
+✔ diff stat parsing reads the real git --stat summary and ignores prose (0.867725ms)
+✔ @ mention and /skill tokens are highlighted without changing the text (1.574169ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3671.987616
+exit=0

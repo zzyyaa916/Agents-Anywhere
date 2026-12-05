@@ -1,0 +1,34 @@
+✔ opening only reads cache, windows show individual sources and server ages (145.787148ms)
+✔ only refresh posts; successful data starts at server age zero (34.153644ms)
+✔ Codex errors, parse warnings and inactive window reset are explicit (19.403996ms)
+✔ a disabled Claude probe does not disable the Codex refresh (26.90308ms)
+✔ transport failure keeps the exact prior values, source and age (26.248356ms)
+✔ retry disables refresh until server retry time without discarding data (15.858414ms)
+✔ offline disables refresh until server retry time without discarding data (15.359931ms)
+✔ circuit disables refresh until server retry time without discarding data (14.851928ms)
+✔ device wall-clock skew does not bypass server retry time or change data age (15.232051ms)
+✔ usage stays compact and shows each Claude window update (15.845494ms)
+✔ each Claude window preserves its own update source (20.401921ms)
+✔ inactive window and auth_expired preserve cached data (12.596235ms)
+✔ inactive window and parse_error preserve cached data (18.576511ms)
+✔ an in-flight manual refresh polls cache, survives a transient failure, then stops (24.917068ms)
+✔ the usage page refresh posts once and preserves each Claude source on failure (22.504254ms)
+✔ current usage page handles one-window without borrowing another sample (11.170386ms)
+✔ current usage page handles empty without borrowing another sample (8.023528ms)
+✔ current usage page handles missing-metadata without borrowing another sample (11.71895ms)
+✔ current usage page handles cross-date without borrowing another sample (11.573628ms)
+✔ current usage page handles codex without borrowing another sample (11.683669ms)
+✔ DSH balance only sums CNY and never applies the ¥10 rule to other currencies (1.985692ms)
+✔ quota gradients follow the design thresholds (0.303962ms)
+✔ cost formatting uses the response currency and never labels USD as ¥ (19.392996ms)
+✔ update source keeps the real probe/cache marker (0.301002ms)
+✔ AI display names and token formatting are stable (0.326082ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1963.499207
+exit=0

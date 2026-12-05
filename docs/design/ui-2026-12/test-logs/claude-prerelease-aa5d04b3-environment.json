@@ -1,0 +1,30 @@
+{
+  "author": "Claude Code (independent review of Codex pre-release fixes; not of Claude's own slider frontend)",
+  "reviewedCommit": "aa5d04b32db6741d3da94973e184c4e561ac3b3d",
+  "codexTakeover": "d3a9836b22b6884bc39b4d347aac2a66d7b6cb69", "codexProduct": "d041dc14f0f3ee31f959f826df99b39438a79b5c", "codexTestHarness": "9541d071fc7f4665fd85dda3f1d6707939c33123",
+  "sourceEquality": "9541d071..aa5d04b3 no change under server/ web-next/ connector/; d041dc14..9541d071 only connector/tests/test_review_loop.py",
+  "timezone": "Asia/Shanghai", "node": "v24.21.0", "python": "3.12.16", "pytest": "9.2.0", "postgresql": "16.16 (micromamba aa-testpg; pg_dump on PATH)", "ruff": "0.17.5", "playwright": "chromium_headless_shell-1255",
+  "venvs": {"server": "/var/lib/ai-agents/claude/tmp/rv5/sv", "connector": "/var/lib/ai-agents/claude/tmp/rv5/cv (first attempt with server venv hit an mcp/claude_agent_sdk version mismatch at collection; log kept)"},
+  "postgresCluster": {"temporaryClusterDirectory": "/dev/shm/claude-p1-test-pg", "host": "127.0.0.1", "port": 56453, "user": "p1_test", "auth": "trust",
+    "databases": {"aa_p1_full_test": "server full", "aa_p1_special_test": "239 board/migration/review + 87 protocol/recovery/R3", "aa_p1_d2_test": "D2 68 + boundaries 13 + precision repro", "aa_p1_browser_test": "real Server 127.0.0.1:18782 for D1/R2/D4/menus"},
+    "destroyed": "pg_ctl stop -m fast; data dir, temp dirs, credentials removed; ports 56453/18782/8772 free"},
+  "runs": {
+    "webTypecheck": {"exitCode": 0}, "webFull": {"summary": "tests 696 / pass 696 / fail 0 / skipped 0, duration_ms 48005.689062", "exitCode": 0},
+    "webBuild": {"summary": "Compiled successfully in 39.2s", "exitCode": 0}, "webProtocol": {"exitCode": 0},
+    "usageUTC": {"summary": "25/25", "exitCode": 0}, "usageShanghai": {"summary": "25/25", "exitCode": 0}, "webUiSpecial": {"summary": "28/28", "exitCode": 0},
+    "serverFull": {"command": "pytest server/tests server/unit_tests -q --tb=long --show-capture=no -rfs", "summary": "1781 passed, 14 skipped, 2 warnings, 9 subtests passed in 1283.86s (0:21:23)", "exitCode": 0},
+    "connectorFull": {"command": "pytest connector/tests -q --tb=short (HOME/TMPDIR isolated)", "summary": "2016 passed, 3 skipped, 1 warning in 96.88s (0:01:36)", "exitCode": 0},
+    "boardMigrationReview": {"summary": "239 passed, 1 warning in 190.46s (0:03:10)", "exitCode": 0},
+    "protocolRecoveryR3": {"summary": "87 passed, 1 warning in 53.60s", "exitCode": 0},
+    "d2Reset": {"summary": "68 passed, 1 warning in 27.54s", "exitCode": 0}, "d2Boundaries": {"summary": "13 passed, 1 warning in 9.62s", "exitCode": 0},
+    "d2PrecisionRepro": {"summary": "1 passed; ACTUAL_TIME_SAMPLE 1796480510.5015106 AGE_SECONDS -2.384185791015625e-07", "exitCode": 0},
+    "d2Probe": {"summary": "17/17 boundary cases as expected (ALL_OK)", "exitCode": 0},
+    "d1RealChain": {"note": "no API interception; real writers record_claude_usage_event / claim+finish_claude_probe; every reload check matched; 'load' rows marked BAD are a harness artifact (goto to the same hash does not reload)", "exitCode": 0},
+    "r2RealBrowser": {"note": "Codex board-browser-v2 adapted + 3 extra stages (sending, stale-generation, disabled-config); no API interception", "summary": "13/13 stages", "exitCode": 0},
+    "d4Browser": {"note": "only connector fs/list + fs/readText served from a local directory (no live connector); strict: fails if entry not found", "exitCode": 0},
+    "menusFiveViewports": {"note": "design-restoration measurement with intercepted fixture", "exitCode": 0},
+    "ruff": {"before": "claude-prerelease-aa5d04b3-ruff-d3a9836b.txt", "after": "claude-prerelease-aa5d04b3-ruff-aa5d04b3.txt"}
+  },
+  "limitations": ["Codex private raw logs (/home/.../.ui-release-defects-tools/private-raw, mode 700 owner ai-codex) not readable: raw SHA-256 and token-only redaction not independently verified", "real 2.8.0 desktop/mobile client connection not verified (out of scope)", "D4 used a local fs fixture, not a live connector RPC"],
+  "hashes": "claude-prerelease-aa5d04b3-SHA256SUMS (raw committed bytes)"
+}

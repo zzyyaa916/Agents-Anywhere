@@ -1,0 +1,114 @@
+[
+{
+"case": "age 0 just received",
+"expected": true,
+"got": true,
+"ok": true
+},
+{
+"case": "age 120 exact",
+"expected": true,
+"got": true,
+"ok": true
+},
+{
+"case": "age 120+1e-9",
+"expected": false,
+"got": false,
+"ok": true
+},
+{
+"case": "age 60 + 60 since receipt",
+"expected": true,
+"got": true,
+"ok": true
+},
+{
+"case": "age 60 + 61 since receipt",
+"expected": false,
+"got": false,
+"ok": true
+},
+{
+"case": "receivedAt in future",
+"expected": false,
+"got": false,
+"ok": true
+},
+{
+"case": "negative age",
+"expected": false,
+"got": false,
+"ok": true
+},
+{
+"case": "NaN age",
+"expected": false,
+"got": false,
+"ok": true
+},
+{
+"case": "inf age",
+"expected": false,
+"got": false,
+"ok": true
+},
+{
+"case": "bool age",
+"expected": false,
+"got": false,
+"ok": true
+},
+{
+"case": "None age (invalid upstream)",
+"expected": false,
+"got": false,
+"ok": true
+},
+{
+"case": "legacy: no freshness",
+"expected": false,
+"got": false,
+"ok": true
+},
+{
+"case": "weekly 1% (rule unchanged)",
+"expected": false,
+"got": false,
+"ok": true
+},
+{
+"case": "resets in 2.99d",
+"expected": false,
+"got": false,
+"ok": true
+},
+{
+"case": "forged freshness, no ageSeconds",
+"freshnessKept": false,
+"due": false,
+"expected": false,
+"ok": true
+},
+{
+"case": "valid ageSeconds 5",
+"freshness": {
+"receivedAt": 1800000000.0,
+"sampleAgeSeconds": 5.000001719919965
+},
+"due": true,
+"expected": true,
+"ok": true
+},
+{
+"case": "negative ageSeconds from device",
+"freshness": {
+"receivedAt": 1800000000.0,
+"sampleAgeSeconds": null
+},
+"due": false,
+"expected": false,
+"ok": true
+}
+]
+ALL_OK
