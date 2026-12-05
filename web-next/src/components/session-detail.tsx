@@ -373,6 +373,7 @@ export function SessionDetail({
     openSession,
     markOptimisticMessageFailed,
     replaceHome,
+    projects,
   } = useWorkspace()
   const quotaRecoveryRef = React.useRef<(() => Promise<boolean>) | null>(null)
   const recoverQuota = React.useCallback(() => quotaRecoveryRef.current?.(), [])
@@ -439,6 +440,17 @@ export function SessionDetail({
   const activeCommandRequestRef = React.useRef<number | null>(null)
 
   const session = state?.session ?? fallbackSession
+  const sessionProjectDirectory = React.useMemo(() => {
+    if (!session) return null
+    const linked = session.projectId ? projects.find((project) => project.id === session.projectId) : undefined
+    const workspacePath = linked?.workspacePath || session.cwd || ""
+    if (!workspacePath) return null
+    return {
+      name: linked?.name || workspacePath.replaceAll("\\", "/").split("/").filter(Boolean).at(-1) || session.title || session.id,
+      connectorId: linked?.connectorId || session.connectorId,
+      workspacePath,
+    }
+  }, [projects, session])
   const runtimeState = state?.state ?? null
   const runtimeStatus = effectiveRuntimeStatus(runtimeState, session)
   const turnInProgress = runtimeStatus === "waiting"
@@ -1936,6 +1948,7 @@ export function SessionDetail({
             skills={installedSkills}
             defaultSkills={defaultSkills}
             onDisableDefaultSkill={disableDefaultSkill}
+            projectDirectory={sessionProjectDirectory}
             onInterrupt={handleInterrupt}
             onCommand={handleSessionCommand}
           />

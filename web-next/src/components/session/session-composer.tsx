@@ -6,7 +6,7 @@ import { useAiPreferences, shouldSteer } from "@/features/ai-preferences"
 import { matchesSkillTarget, stripDeletedSkill, subscribeSkillChanges } from "@/features/skills/changes"
 import { useSessionMessageQueue } from "./use-session-message-queue"
 import { parsePlanningCommand } from "@/features/planning/commands"
-import { ArrowUp, Check, ChevronDown, Loader2, Plus, X, Zap } from "lucide-react"
+import { ArrowUp, Check, ChevronDown, Lightbulb, Loader2, X, Zap } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -21,12 +21,18 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import {
-  AttachmentButton,
   AttachmentPreviewList,
   DragOverlay,
   useAttachments,
   type AttachedFile,
 } from "@/components/attachment-input"
+import { MAX_ATTACHMENT_FILES, processAttachmentFiles } from "@/components/session/attachment-files"
+import {
+  ComposerPlusMenu,
+  ProjectFilesDialog,
+  SkillsPickerDialog,
+  type ProjectDirectory,
+} from "@/components/team/composer-plus-menu"
 import { cn } from "@/lib/utils"
 import type {
   ProtocolCapabilitySet,
@@ -85,7 +91,7 @@ export function SessionComposer({
   effectiveCapabilities,
   modelCatalog,
   permissionCatalog,
-  runtimeCommands,
+  runtimeCommands = [],
   commandsLoading = false,
   commandsError = false,
   onCommandQueryChange,
@@ -97,6 +103,7 @@ export function SessionComposer({
   skills = [],
   defaultSkills = [],
   onDisableDefaultSkill,
+  projectDirectory = null,
 }: {
   allowQueueDelivery?: boolean
   onQueueReady?: (enqueue: ((text: string) => boolean) | null) => void
@@ -123,6 +130,8 @@ export function SessionComposer({
   /** 设置里默认开启、且本会话没关掉的技能；发送时自动带上 */
   defaultSkills?: string[]
   onDisableDefaultSkill?: (name: string) => void
+  /** 会话所在项目/连接器目录；有它时「项目里的文件」才能读取真实目录 */
+  projectDirectory?: ProjectDirectory | null
   onSend: (
     content: string,
     attachments: AttachedFile[],
@@ -137,8 +146,13 @@ export function SessionComposer({
   const tPlanning = useTranslations("planning")
   const tGoal = useTranslations("goal")
   const [goalMode,setGoalMode]=React.useState(false)
+  const [plusOpen,setPlusOpen]=React.useState(false)
+  const [skillsOpen,setSkillsOpen]=React.useState(false)
+  const [skillQuery,setSkillQuery]=React.useState("")
+  const [projectFilesOpen,setProjectFilesOpen]=React.useState(false)
   const composerRef = React.useRef<HTMLDivElement | null>(null)
   const textareaRef = React.useRef<HTMLTextAreaElement | null>(null)
+  const fileInputRef = React.useRef<HTMLInputElement | null>(null)
   React.useEffect(() => subscribeSkillChanges((change) => {
     if (change.action === "deleted" && change.name && matchesSkillTarget(change, session.connectorId, session.runtimeId ?? session.runtime)) onValueChange(stripDeletedSkill(valueRef.current, change.name))
   }), [session.connectorId, session.runtimeId, session.runtime, onValueChange])
@@ -171,6 +185,9 @@ export function SessionComposer({
   const commandMenuId = React.useId()
   React.useEffect(() => {
     setGoalMode(false)
+    setPlusOpen(false)
+    setSkillsOpen(false)
+    setProjectFilesOpen(false)
     setCommandFeedback(null)
     setCommandInputError(null)
     setMenuDismissedFor(null)
@@ -381,6 +398,38 @@ export function SessionComposer({
   const mode = slashMode(slashIntent, runtimeCommands, { usable: catalogUsable, loading: commandsLoading, error: commandsError })
   // `/plan` is parsed by AA, not run by the runtime; offer it wherever planning is usable.
   const planningUsable = capabilityIsUsable(effectiveCapabilities, CAPABILITY.planning, runtimeScope) && connectorOnline
+  // The session send contract has no planMode field. The menu therefore drives the
+  // real native planning path by keeping `/plan` in the draft, exactly like the
+  // existing slash command; it is not a cosmetic flag.
+  const planActive = planningIntent !== null
+  const togglePlanMode = () => {
+    if (!planningUsable) return
+    const current = valueRef.current
+    const intent = parsePlanningCommand(current)
+    if (intent) {
+      updateValue(current.trimStart().slice(5).trimStart())
+      textareaRef.current?.focus()
+      return
+    }
+    setGoalMode(false)
+    updateValue(current.trim() ? `/plan ${current}` : "/plan ")
+    window.requestAnimationFrame(() => {
+      const target = textareaRef.current
+      target?.focus()
+      target?.setSelectionRange(target.value.length, target.value.length)
+    })
+  }
+  const toggleGoalMode = () => {
+    if (!goalUsable) return
+    if (goalMode) {
+      setGoalMode(false)
+      return
+    }
+    setGoalMode(true)
+    const intent = parsePlanningCommand(valueRef.current)
+    if (intent) updateValue(valueRef.current.trimStart().slice(5).trimStart())
+    textareaRef.current?.focus()
+  }
   const planCommand = React.useMemo<RuntimeCommand>(() => ({
     id: "plan", title: "/plan", description: tPlanning("commandDescription"), aliases: [], category: null, scope: "session",
     enabled: true, disabledReason: null, acceptsArgs: true, argsSchema: null,
@@ -458,6 +507,28 @@ export function SessionComposer({
     onValueChange(nextValue)
     setCommandInputError(null)
   }, [onValueChange])
+
+  const insertComposerText = React.useCallback((text: string) => {
+    const current = valueRef.current
+    const field = textareaRef.current
+    const start = field?.selectionStart ?? current.length
+    const end = field?.selectionEnd ?? current.length
+    const before = current.slice(0, start)
+    const separator = before.length > 0 && !/\s$/.test(before) ? " " : ""
+    const next = `${before}${separator}${text}${current.slice(end)}`
+    updateValue(next)
+    window.requestAnimationFrame(() => {
+      const target = textareaRef.current
+      if (!target) return
+      const caret = before.length + separator.length + text.length
+      target.focus()
+      target.setSelectionRange(caret, caret)
+    })
+  }, [updateValue])
+
+  const insertSkill = (name: string) => {
+    insertComposerText(`/${name} `)
+  }
 
   const chooseCommand = (command: RuntimeCommand) => {
     if(command.id==="goal" && goalUsable){setGoalMode(true);updateValue("");textareaRef.current?.focus();return}
@@ -768,14 +839,48 @@ export function SessionComposer({
           </div>
           <div className="flex flex-wrap items-center gap-1.5 px-1 pb-1 pt-1.5">
             <div data-slot="composer-controls" className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 max-[820px]:flex-nowrap max-[820px]:gap-1 max-[820px]:overflow-x-auto">
-            <AttachmentButton
-              attachments={attachments}
-              onAttach={add}
-              isDragging={isDragging}
-              icon={<Plus className="size-4" />}
-              className="size-[30px] shrink-0 rounded-full border border-[#d6d6cf] bg-card p-0 text-[#55554e] hover:bg-secondary"
-              allowedMimeTypes={allowedMimeTypes}
-              disabled={!canUseAttachments || sourceUnavailable || creatingSession}
+            <input
+              ref={fileInputRef}
+              type="file"
+              multiple
+              hidden
+              accept={allowedMimeTypes?.join(",") || undefined}
+              onChange={(event) => {
+                const files = [...(event.target.files ?? [])]
+                event.target.value = ""
+                if (files.length > 0) add(processAttachmentFiles(files))
+              }}
+            />
+            <ComposerPlusMenu
+              open={plusOpen}
+              onOpenChange={setPlusOpen}
+              triggerLabel={tNew("attach")}
+              triggerDataSlot="session-composer-plus"
+              triggerClassName="inline-flex size-[30px] shrink-0 items-center justify-center rounded-full border border-[#d6d6cf] bg-card p-0 text-[#55554e] hover:bg-secondary"
+              side="top"
+              filesDisabled={!canUseAttachments || sourceUnavailable || creatingSession || attachments.length >= MAX_ATTACHMENT_FILES}
+              filesDisabledReason={
+                !canUseAttachments
+                  ? tNew("attachmentsUnsupported")
+                  : attachments.length >= MAX_ATTACHMENT_FILES
+                    ? tNew("attachmentLimit", { count: MAX_ATTACHMENT_FILES })
+                    : undefined
+              }
+              onPickFiles={() => fileInputRef.current?.click()}
+              projectFilesDisabled={!projectDirectory}
+              projectFilesDisabledReason={tSession("projectFilesUnavailable")}
+              onOpenProjectFiles={() => setProjectFilesOpen(true)}
+              planMode={planActive}
+              planDisabled={!planningUsable}
+              planDisabledReason={tSession("commandUnsupported")}
+              onTogglePlanMode={togglePlanMode}
+              goalMode={goalMode}
+              goalDisabled={!goalUsable}
+              goalDisabledReason={tGoal("stateUnavailable")}
+              onToggleGoalMode={toggleGoalMode}
+              skills={skills}
+              onPickSkill={insertSkill}
+              onOpenAllSkills={() => { setSkillQuery(""); setSkillsOpen(true) }}
             />
             {hasSelectors ? (
               compactSelectors ? (
@@ -859,6 +964,20 @@ export function SessionComposer({
                 ) : null}
                 </>
               )
+            ) : null}
+            {planActive ? (
+              <span data-slot="session-plan-pill" className="inline-flex h-[26px] max-w-[180px] shrink-0 items-center gap-1 rounded-full bg-[#edf1fd] pl-2.5 pr-1 text-xs text-[#3b5bdb]">
+                <Lightbulb className="size-3" aria-hidden="true" />
+                <span className="truncate">{tSession("planMode")}</span>
+                <button
+                  type="button"
+                  aria-label={tSession("clearPlanMode")}
+                  className="flex size-[18px] shrink-0 items-center justify-center rounded-full hover:bg-[#3b5bdb]/10"
+                  onClick={togglePlanMode}
+                >
+                  <X className="size-3" aria-hidden="true" />
+                </button>
+              </span>
             ) : null}
             {goalMode ? (
               <span className="inline-flex h-[26px] max-w-[180px] shrink-0 items-center gap-1 rounded-full bg-[#edf1fd] pl-2.5 pr-1 text-xs text-[#3b5bdb]">
@@ -951,6 +1070,23 @@ export function SessionComposer({
           </div>
         </div>
       </div>
+      <SkillsPickerDialog
+        open={skillsOpen}
+        onOpenChange={setSkillsOpen}
+        skills={skills}
+        query={skillQuery}
+        onQuery={setSkillQuery}
+        onPick={(name) => { insertSkill(name); setSkillsOpen(false) }}
+      />
+      {projectDirectory ? (
+        <ProjectFilesDialog
+          open={projectFilesOpen}
+          onOpenChange={setProjectFilesOpen}
+          token={token}
+          project={projectDirectory}
+          onPick={(path) => { insertComposerText(`@${path} `); setProjectFilesOpen(false) }}
+        />
+      ) : null}
     </div>
   )
 }
