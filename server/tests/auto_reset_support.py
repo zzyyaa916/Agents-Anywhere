@@ -11,7 +11,7 @@ async def running_codex(device, account_key="a" * 64):
     project = await d.store.create_project(
         user_id=d.user,
         connector_id=d.connector,
-        name="Reset execution",
+        name=f"Reset execution {d.connector}",
         workspace_path="/isolated/reset",
         manually_created=True,
     )
