@@ -96,15 +96,15 @@ def menus(browser):
             assert measurement['scaleAttribute'] is None
             assert measurement['x'] >= 0 and measurement['x'] + measurement['width'] <= width + 1
             assert measurement['y'] >= 0 and measurement['y'] + measurement['height'] <= height + 1
-            capture(page, f'codex-block34-fixed-v2-{kind}-{width}x{height}.png')
+            capture(page, f'codex-block34-fixed-v3-{kind}-{width}x{height}.png')
             # Open the original design in its own fresh page (shared popover has inline widths).
             design = context.new_page()
             design.goto(DESIGN.as_uri())
-            design.click('#nav button[data-v="team"]')
+            design.locator('button[data-v="team"]:visible').first.click()
             design.click('#gList [data-g="g2"]')
             design.click('#gPlus' if kind == 'plus' else '#feed [data-av]')
             reference = geometry(design, '#pop')
-            capture(design, f'codex-block34-fixed-v2-design-{kind}-{width}x{height}.png')
+            capture(design, f'codex-block34-fixed-v3-design-{kind}-{width}x{height}.png')
             assert abs(measurement['height'] / reference['height'] - 1) < .001
             if kind == 'plus': assert abs(measurement['width'] / reference['width'] - 1) < .001
             result = dict(viewport=[width,height], menu=kind, actual=measurement, design=reference,
