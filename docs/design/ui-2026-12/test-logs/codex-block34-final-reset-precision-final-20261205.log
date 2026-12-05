@@ -1,0 +1,20 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_reset_at_real_precision_boundary _____________________
+/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/docs/design/ui-2026-12/test-logs/codex-block34-reset-precision-repro.py:original-test-body-with-edge-sample:54: in test_auto_reset_default_off_weekly_gate_and_single_notification
+    ???
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/docs/design/ui-2026-12/test-logs/codex-block34-reset-precision-repro.py:original-test-body-with-edge-sample:47: in run
+    ???
+E   AssertionError
+=========================== short test summary info ============================
+FAILED docs/design/ui-2026-12/test-logs/codex-block34-reset-precision-repro.py::test_reset_at_real_precision_boundary
+1 failed in 2.63s

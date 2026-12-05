@@ -1,0 +1,1764 @@
+{
+  "baseCommit": "0e3789da25a3628191c9b8266d53ae7f1288b062",
+  "targetBranch": "feat/web-ui-redesign-pr1",
+  "timezone": "Asia/Shanghai",
+  "serverSourceCommit": "087bc0cdf2c4c8be29a5129dd9400352175da376",
+  "webSourceCommit": "ec1a0279823325305a7df2f522ba7d6c74aef4fb",
+  "hashPolicy": "Text: repository LF; PNG/JSONL raw excerpts/.bin: original bytes. Original CRLF build bytes retained in .bin with separate hash.",
+  "runs": {
+    "audit-completion": {
+      "sourceCommit": "2cb5e2aaa2c6b5ea6dbb430e5794561dfba4aea9",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-block34-audit.py"
+      ],
+      "startedAtUTC": "2026-12-05T09:01:27.764361+00:00",
+      "finishedAtUTC": "2026-12-05T09:01:28.088317+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-block34-audit-completion-20261205.log",
+        "bytes": 829,
+        "sha256": "cbcabcf4b3f922cb4ac0c7ba2b0acc565803556b7a7fc376590f8411fd44d8fd",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": true,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": []
+    },
+    "audit-final": {
+      "sourceCommit": "d7f910af05137d0e1a08c40d8a04342a33c2b788",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-block34-audit.py"
+      ],
+      "startedAtUTC": "2026-12-05T08:58:18.351530+00:00",
+      "finishedAtUTC": "2026-12-05T08:58:18.681356+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-block34-audit-final-20261205.log",
+        "bytes": 886,
+        "sha256": "de3561244763f7ff4e98194b0c8d58ef8a9b74a1a7ab149ac060acbf16b5f81e",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": false,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": []
+    },
+    "audit": {
+      "sourceCommit": "0e46672f7336ab87595d2c69690b6e004d3cb629",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-block34-audit.py"
+      ],
+      "startedAtUTC": "2026-12-05T08:55:09.479107+00:00",
+      "finishedAtUTC": "2026-12-05T08:55:09.788532+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-block34-audit-20261205.log",
+        "bytes": 886,
+        "sha256": "de3561244763f7ff4e98194b0c8d58ef8a9b74a1a7ab149ac060acbf16b5f81e",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": false,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": []
+    },
+    "baseline-reset-precision-final": {
+      "sourceCommit": "0e3789da25a3628191c9b8266d53ae7f1288b062",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-block34-tools/baseline",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/docs/design/ui-2026-12/test-logs/codex-block34-reset-precision-repro.py",
+        "-q",
+        "--tb=short",
+        "--show-capture=no"
+      ],
+      "startedAtUTC": "2026-12-05T09:27:10.821047+00:00",
+      "finishedAtUTC": "2026-12-05T09:27:14.601588+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 1,
+      "log": {
+        "path": "codex-block34-baseline-reset-precision-final-20261205.log",
+        "bytes": 1550,
+        "sha256": "257999ebd3099c4a3ebed0742740b8ebe044a721cb7d4944ec9c5dab499f1587",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_baseline_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-block34-tools/baseline/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-block34-tools/baseline/connector"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": false,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": [
+        "1 failed in 2.64s"
+      ]
+    },
+    "baseline-reset-precision-stdout": {
+      "sourceCommit": "0e3789da25a3628191c9b8266d53ae7f1288b062",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-block34-tools/baseline",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/docs/design/ui-2026-12/test-logs/codex-block34-reset-precision-repro.py",
+        "-q",
+        "--tb=short",
+        "--show-capture=stdout"
+      ],
+      "startedAtUTC": "2026-12-05T09:27:53.984070+00:00",
+      "finishedAtUTC": "2026-12-05T09:27:57.705957+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 1,
+      "log": {
+        "path": "codex-block34-baseline-reset-precision-stdout-20261205.log",
+        "bytes": 1704,
+        "sha256": "c2677d7a22b079d2008c276d7a70631ab17e3722f194cafcecd6306e20a8d814",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_baseline_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-block34-tools/baseline/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-block34-tools/baseline/connector"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": true,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": [
+        "1 failed in 2.58s"
+      ],
+      "expectedDiagnosticFailure": true
+    },
+    "baseline-reset-precision": {
+      "sourceCommit": "0e3789da25a3628191c9b8266d53ae7f1288b062",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-block34-tools/baseline",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/docs/design/ui-2026-12/test-logs/codex-block34-reset-precision-repro.py",
+        "-q",
+        "--tb=short",
+        "--show-capture=no"
+      ],
+      "startedAtUTC": "2026-12-05T09:26:38.567017+00:00",
+      "finishedAtUTC": "2026-12-05T09:26:41.992509+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 1,
+      "log": {
+        "path": "codex-block34-baseline-reset-precision-20261205.log",
+        "bytes": 724,
+        "sha256": "8ba0d64e20925485ccc00385c9f7aadbabd51927477760f709230cd5b866046e",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_baseline_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-block34-tools/baseline/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-block34-tools/baseline/connector"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": false,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": []
+    },
+    "baseline-reset-processes": {
+      "sourceCommit": "0e3789da25a3628191c9b8266d53ae7f1288b062",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-block34-tools/baseline",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-pr0-tools/venv/bin/python",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/docs/design/ui-2026-12/test-logs/codex-block34-baseline-reset-repeat.py"
+      ],
+      "startedAtUTC": "2026-12-05T09:24:58.303838+00:00",
+      "finishedAtUTC": "2026-12-05T09:25:33.604533+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-block34-baseline-reset-processes-20261205.log",
+        "bytes": 1565,
+        "sha256": "5ae158091aca235c46db5a9c4c0dd6c352519317afcf92541eaebf47f7624a59",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_baseline_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-block34-tools/baseline/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-block34-tools/baseline/connector"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": true,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": [
+        "1 passed in 2.23s",
+        "1 passed in 2.17s",
+        "1 passed in 2.18s",
+        "1 passed in 2.13s",
+        "1 passed in 2.18s",
+        "1 passed in 2.19s",
+        "1 passed in 2.20s",
+        "1 passed in 2.14s",
+        "1 passed in 2.17s",
+        "1 passed in 2.17s"
+      ]
+    },
+    "baseline-reset-repeated": {
+      "sourceCommit": "0e3789da25a3628191c9b8266d53ae7f1288b062",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-block34-tools/baseline",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "server/tests/test_ui_backend.py::test_auto_reset_default_off_weekly_gate_and_single_notification",
+        "server/tests/test_ui_backend.py::test_auto_reset_default_off_weekly_gate_and_single_notification",
+        "server/tests/test_ui_backend.py::test_auto_reset_default_off_weekly_gate_and_single_notification",
+        "server/tests/test_ui_backend.py::test_auto_reset_default_off_weekly_gate_and_single_notification",
+        "server/tests/test_ui_backend.py::test_auto_reset_default_off_weekly_gate_and_single_notification",
+        "server/tests/test_ui_backend.py::test_auto_reset_default_off_weekly_gate_and_single_notification",
+        "server/tests/test_ui_backend.py::test_auto_reset_default_off_weekly_gate_and_single_notification",
+        "server/tests/test_ui_backend.py::test_auto_reset_default_off_weekly_gate_and_single_notification",
+        "server/tests/test_ui_backend.py::test_auto_reset_default_off_weekly_gate_and_single_notification",
+        "server/tests/test_ui_backend.py::test_auto_reset_default_off_weekly_gate_and_single_notification",
+        "-q",
+        "--tb=short",
+        "--show-capture=no"
+      ],
+      "startedAtUTC": "2026-12-05T09:23:53.951996+00:00",
+      "finishedAtUTC": "2026-12-05T09:23:59.364593+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-block34-baseline-reset-repeated-20261205.log",
+        "bytes": 98,
+        "sha256": "b593564d2c8d90853ea395e8794be535f02c70b58dbaaa3d1f773164b49ad468",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_baseline_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-block34-tools/baseline/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-block34-tools/baseline/connector"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": false,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": [
+        "1 passed in 3.99s"
+      ]
+    },
+    "board-browser-final": {
+      "sourceCommit": "d7f910af05137d0e1a08c40d8a04342a33c2b788",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-block34-board-browser.py",
+        "http://127.0.0.1:18768"
+      ],
+      "startedAtUTC": "2026-12-05T08:55:54.830328+00:00",
+      "finishedAtUTC": "2026-12-05T08:56:19.327822+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-block34-board-browser-final-20261205.log",
+        "bytes": 383,
+        "sha256": "829768fc58677e5344ec06030e0d700e1bc7a3ef9a9e8dc3c519b701c7dcebe5",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector",
+        "AGENT_SERVER_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_browser_test",
+        "AGENT_SERVER_DB_NULL_POOL": "1"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": true,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": [],
+      "playwright": "1.65.3",
+      "chromium": "159.0.8154.6",
+      "browserBackend": "real local HTTP Server + disposable PostgreSQL; no API interception",
+      "productionWebBuildSourceCommit": "ec1a0279823325305a7df2f522ba7d6c74aef4fb"
+    },
+    "board-browser": {
+      "sourceCommit": "b256a675d7fa3b5a8603e9c5d812b9b43e2b6c9e",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-block34-board-browser.py",
+        "http://127.0.0.1:18767"
+      ],
+      "startedAtUTC": "2026-12-05T08:48:54.571487+00:00",
+      "finishedAtUTC": "2026-12-05T08:49:19.515473+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-block34-board-browser-20261205.log",
+        "bytes": 383,
+        "sha256": "829768fc58677e5344ec06030e0d700e1bc7a3ef9a9e8dc3c519b701c7dcebe5",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector",
+        "AGENT_SERVER_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_browser_test",
+        "AGENT_SERVER_DB_NULL_POOL": "1"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": false,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": [],
+      "playwright": "1.65.3",
+      "chromium": "159.0.8154.6",
+      "browserBackend": "real local HTTP Server + disposable PostgreSQL; no API interception",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8"
+    },
+    "browser-versions": {
+      "sourceCommit": "d7f910af05137d0e1a08c40d8a04342a33c2b788",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-pr0-tools/venv/bin/python",
+        "-c",
+        "import importlib.metadata as m; from playwright.sync_api import sync_playwright; print('playwright',m.version('playwright')); print('pytest',m.version('pytest')); p=sync_playwright().start(); b=p.chromium.launch(args=['--no-sandbox']); print('chromium',b.version); b.close(); p.stop()"
+      ],
+      "startedAtUTC": "2026-12-05T08:59:49.457758+00:00",
+      "finishedAtUTC": "2026-12-05T08:59:50.100513+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-block34-browser-versions-20261205.log",
+        "bytes": 53,
+        "sha256": "8c04c12cd42cccd129735154ea57c2bca6cdcc85fca25a7f2ccbeb7741d96404",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": true,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": []
+    },
+    "final-reset-precision-final": {
+      "sourceCommit": "98b6d98909baea6a892b93200a80455a83f001cd",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "docs/design/ui-2026-12/test-logs/codex-block34-reset-precision-repro.py",
+        "-q",
+        "--tb=short",
+        "--show-capture=no"
+      ],
+      "startedAtUTC": "2026-12-05T09:27:11.931212+00:00",
+      "finishedAtUTC": "2026-12-05T09:27:15.664261+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 1,
+      "log": {
+        "path": "codex-block34-final-reset-precision-final-20261205.log",
+        "bytes": 1529,
+        "sha256": "765d028a76fe84582bda7a75ec3dea90da9b1269a666534c0db0c00b005431dc",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": false,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": [
+        "1 failed in 2.63s"
+      ]
+    },
+    "final-reset-precision-stdout": {
+      "sourceCommit": "98b6d98909baea6a892b93200a80455a83f001cd",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "docs/design/ui-2026-12/test-logs/codex-block34-reset-precision-repro.py",
+        "-q",
+        "--tb=short",
+        "--show-capture=stdout"
+      ],
+      "startedAtUTC": "2026-12-05T09:27:55.140023+00:00",
+      "finishedAtUTC": "2026-12-05T09:27:58.823458+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 1,
+      "log": {
+        "path": "codex-block34-final-reset-precision-stdout-20261205.log",
+        "bytes": 1683,
+        "sha256": "7b4be83574d58c3dec7e546e0da111da73698fdd5d1eca5f8124d03a09950f44",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": true,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": [
+        "1 failed in 2.59s"
+      ],
+      "expectedDiagnosticFailure": true
+    },
+    "final-reset-precision": {
+      "sourceCommit": "638d71105cc1e5bed1e1bebe08e001042d120048",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "docs/design/ui-2026-12/test-logs/codex-block34-reset-precision-repro.py",
+        "-q",
+        "--tb=short",
+        "--show-capture=no"
+      ],
+      "startedAtUTC": "2026-12-05T09:26:39.697189+00:00",
+      "finishedAtUTC": "2026-12-05T09:26:43.016628+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 1,
+      "log": {
+        "path": "codex-block34-final-reset-precision-20261205.log",
+        "bytes": 703,
+        "sha256": "4e3553ec4d1fd2bb6163cdfcef9659d01ffb7d5f4f49cb583585e3c9c361122c",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": false,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": []
+    },
+    "menus-final": {
+      "sourceCommit": "94f68014110e2b42c95d71380e30c3ad1859099a",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-block34-browser-check.py",
+        "http://127.0.0.1:18767",
+        "--menus"
+      ],
+      "startedAtUTC": "2026-12-05T08:48:08.646325+00:00",
+      "finishedAtUTC": "2026-12-05T08:48:15.436120+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 1,
+      "log": {
+        "path": "codex-block34-menus-final-20261205.log",
+        "bytes": 2411,
+        "sha256": "ddbc6b302d15da7275a7dc6e80ae6419bef5e92d11d255efa2e66326b48add88",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": false,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": [],
+      "playwright": "1.65.3",
+      "chromium": "159.0.8154.6",
+      "browserBackend": "isolated route fixtures for menu geometry; frozen HTML opened separately at each viewport",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8"
+    },
+    "menus-five-viewports": {
+      "sourceCommit": "aca983d45e8391c23a8cbb2dbe355be97b2ee45e",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-block34-browser-check.py",
+        "http://127.0.0.1:18767",
+        "--menus"
+      ],
+      "startedAtUTC": "2026-12-05T08:50:39.682585+00:00",
+      "finishedAtUTC": "2026-12-05T08:51:09.126944+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-block34-menus-five-viewports-20261205.log",
+        "bytes": 9506,
+        "sha256": "62eaa8eea83f5b23316d8c444288762dc070fc296850e3f53404a627b7bde94c",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": true,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": [],
+      "playwright": "1.65.3",
+      "chromium": "159.0.8154.6",
+      "browserBackend": "isolated route fixtures for menu geometry; frozen HTML opened separately at each viewport",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8"
+    },
+    "menus-verified": {
+      "sourceCommit": "25fbb119d7e8bf119f5a5dbf093a51ef2f9cab84",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-block34-browser-check.py",
+        "http://127.0.0.1:18767",
+        "--menus"
+      ],
+      "startedAtUTC": "2026-12-05T08:49:24.125078+00:00",
+      "finishedAtUTC": "2026-12-05T08:50:21.829171+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 1,
+      "log": {
+        "path": "codex-block34-menus-verified-20261205.log",
+        "bytes": 10196,
+        "sha256": "84c97829cbabecd600fe365d76c5f103b3f6481ca2743ef34868c6642a690b70",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": false,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": [],
+      "playwright": "1.65.3",
+      "chromium": "159.0.8154.6",
+      "browserBackend": "isolated route fixtures for menu geometry; frozen HTML opened separately at each viewport",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8"
+    },
+    "menus": {
+      "sourceCommit": "ea1b32d6ac5429ad021b5211fd98632aadb57d70",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-block34-browser-check.py",
+        "http://127.0.0.1:18767",
+        "--menus"
+      ],
+      "startedAtUTC": "2026-12-05T08:47:23.984720+00:00",
+      "finishedAtUTC": "2026-12-05T08:47:33.033425+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 1,
+      "log": {
+        "path": "codex-block34-menus-20261205.log",
+        "bytes": 1896,
+        "sha256": "929b62bdb41ec0d3a9803ad67b02d403ffad6e347ecbc2a3d2e3ab048d5d1d52",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": false,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": [],
+      "playwright": "1.65.3",
+      "chromium": "159.0.8154.6",
+      "browserBackend": "isolated route fixtures for menu geometry; frozen HTML opened separately at each viewport",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8"
+    },
+    "pg-runtime": {
+      "sourceCommit": "d7f910af05137d0e1a08c40d8a04342a33c2b788",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34",
+      "command": [
+        "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/psql",
+        "-h",
+        "127.0.0.1",
+        "-p",
+        "56443",
+        "-U",
+        "block34_test",
+        "-d",
+        "aa_block34_test",
+        "-X",
+        "-A",
+        "-t",
+        "-c",
+        "SELECT current_database(), current_setting('TimeZone'), inet_server_addr(), inet_server_port(), version();"
+      ],
+      "startedAtUTC": "2026-12-05T08:59:29.179914+00:00",
+      "finishedAtUTC": "2026-12-05T08:59:29.190344+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-block34-pg-runtime-20261205.log",
+        "bytes": 180,
+        "sha256": "cd6a66fb1b22239032bffc3936a620bfd64c1108e46b4d419c152770b9fe2352",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": true,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": []
+    },
+    "pg-stop": {
+      "sourceCommit": "98b6d98909baea6a892b93200a80455a83f001cd",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34",
+      "command": [
+        "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_ctl",
+        "-D",
+        "/dev/shm/aa-block34-pg",
+        "stop",
+        "-m",
+        "fast"
+      ],
+      "startedAtUTC": "2026-12-05T09:29:05.026913+00:00",
+      "finishedAtUTC": "2026-12-05T09:29:05.128519+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-block34-pg-stop-20261205.log",
+        "bytes": 56,
+        "sha256": "ca19178a35ab4153b75b494963b66ce8243e1b94c173107c87b44d09db23652d",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": false,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": []
+    },
+    "reset-gate-check": {
+      "sourceCommit": "2cb5e2aaa2c6b5ea6dbb430e5794561dfba4aea9",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "server/tests/test_ui_backend.py::test_auto_reset_default_off_weekly_gate_and_single_notification",
+        "-q",
+        "--tb=short",
+        "--show-capture=no"
+      ],
+      "startedAtUTC": "2026-12-05T09:22:18.455931+00:00",
+      "finishedAtUTC": "2026-12-05T09:22:22.278870+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-block34-reset-gate-check-20261205.log",
+        "bytes": 98,
+        "sha256": "c9a4802b1e58c1e28ee37828e22ea5a5bce4aadd9dff73452d51ac965fd37f94",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": true,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": [
+        "1 passed in 2.40s"
+      ]
+    },
+    "reset-timing-probe": {
+      "sourceCommit": "fb0a77c79454cb8d092e541c3a880ed317c12eb5",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-pr0-tools/venv/bin/python",
+        "-c",
+        "import time,json,subprocess; from agent_server.core.ui_settings import auto_reset_due; records=[]\nfor i in range(100000):\n now=time.time();age=now-(now*1000)/1000\n if age<0:\n  reading={'fetchedAt':now*1000,'windows':[{'kind':'weekly','remainingPercent':0,'resetsAt':(now+4*86400)*1000}]}; records.append({'actualTimeSample':now,'computedAgeSeconds':age,'autoResetDue':auto_reset_due(reading,now)}); break\nassert records and records[0]['autoResetDue'] is False\nprint(json.dumps(records))\ng=['git','-c','safe.directory=*','rev-parse']; a=subprocess.check_output(g+['0e3789da:server/agent_server/core/ui_settings.py'],text=True).strip(); b=subprocess.check_output(g+['HEAD:server/agent_server/core/ui_settings.py'],text=True).strip(); assert a==b; print('Baseline and final predicate source blobs identical:',a)"
+      ],
+      "startedAtUTC": "2026-12-05T09:25:22.227757+00:00",
+      "finishedAtUTC": "2026-12-05T09:25:22.407218+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-block34-reset-timing-probe-20261205.log",
+        "bytes": 206,
+        "sha256": "6ffc1b6697f9666433477bf5b61228bcce0d7d094c163926e60ed2d79081df70",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": true,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": []
+    },
+    "server-focused-final": {
+      "sourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "server/tests/test_task_board.py",
+        "server/tests/test_task_group_phase_integration.py",
+        "server/tests/test_session_phase_integration.py",
+        "server/tests/test_board_review_integration.py",
+        "server/tests/test_board_migration_compatibility.py",
+        "server/tests/test_database_migrations.py",
+        "-q",
+        "--tb=short",
+        "--show-capture=no"
+      ],
+      "startedAtUTC": "2026-12-05T08:46:08.126760+00:00",
+      "finishedAtUTC": "2026-12-05T08:48:56.031584+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-block34-server-focused-final-20261205.log",
+        "bytes": 272,
+        "sha256": "95d273476c685dea3532eca3dc7c56ce3276f7f7d8c63fd2ca91df2e6f78be39",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": true,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": [
+        "203 passed in 160.83s (0:02:40)"
+      ]
+    },
+    "server-focused": {
+      "sourceCommit": "8b3fda27fe837590c3b39e41effd57a2256ddd2e",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "server/tests/test_task_board.py",
+        "server/tests/test_task_group_phase_integration.py",
+        "server/tests/test_session_phase_integration.py",
+        "server/tests/test_board_review_integration.py",
+        "server/tests/test_board_migration_compatibility.py",
+        "server/tests/test_database_migrations.py",
+        "-q",
+        "--tb=short",
+        "--show-capture=no"
+      ],
+      "startedAtUTC": "2026-12-05T08:42:19.205777+00:00",
+      "finishedAtUTC": "2026-12-05T08:45:12.449810+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 1,
+      "log": {
+        "path": "codex-block34-server-focused-20261205.log",
+        "bytes": 875,
+        "sha256": "79dfb4d2dc2d59c263e15f3600fb1f9bd47382a6c1cfe418e7d87a1d05e3c495",
+        "capture": "complete combined stdout and stderr; unedited"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "primaryReviewEvidence": false,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": [
+        "1 failed, 190 passed in 168.09s (0:02:48)"
+      ]
+    },
+    "server-full-final": {
+      "sourceCommit": "ea1b32d6ac5429ad021b5211fd98632aadb57d70",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "server/tests",
+        "server/unit_tests",
+        "-q",
+        "--tb=short",
+        "--show-capture=no"
+      ],
+      "startedAtUTC": "2026-12-05T08:47:14.897404+00:00",
+      "finishedAtUTC": "2026-12-05T09:01:01.490491+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": -15,
+      "log": {
+        "path": "codex-block34-server-full-final-20261205.log",
+        "bytes": 1182,
+        "sha256": "4ce8cb3fc5432ae8cd40689dc6d507291a207fd4626ff41df262ab94c0dc047a",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_full_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": false,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": [],
+      "note": "Superseded by top-level-only JSON cleanup fix; intentionally SIGTERM-stopped. Partial output, not a passing full result."
+    },
+    "server-full-verified": {
+      "sourceCommit": "087bc0cdf2c4c8be29a5129dd9400352175da376",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "server/tests",
+        "server/unit_tests",
+        "-q",
+        "--tb=short",
+        "--show-capture=no"
+      ],
+      "startedAtUTC": "2026-12-05T09:00:38.223083+00:00",
+      "finishedAtUTC": "2026-12-05T09:22:55.955919+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 1,
+      "log": {
+        "path": "codex-block34-server-full-verified-20261205.log",
+        "bytes": 4643,
+        "sha256": "3a654c0711a109e087a4cd72bae6fc51e07ed274c935eeb3d4f98a8f38193452",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_verified_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": true,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": [
+        "1 failed, 1711 passed, 14 skipped, 2 warnings, 9 subtests passed in 1213.45s (0:20:13)"
+      ],
+      "knownFailure": "test_auto_reset_default_off_weekly_gate_and_single_notification: unchanged reset freshness precision boundary, reproduced against baseline and final code on real PG; full suite is not green."
+    },
+    "server-full": {
+      "sourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "server/tests",
+        "server/unit_tests",
+        "-q",
+        "--tb=short",
+        "--show-capture=no"
+      ],
+      "startedAtUTC": "2026-12-05T08:46:33.943600+00:00",
+      "finishedAtUTC": "2026-12-05T08:46:42.030514+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 2,
+      "log": {
+        "path": "codex-block34-server-full-20261205.log",
+        "bytes": 1200,
+        "sha256": "80cd64c3c7f899443a2de2611dcb1e90b1fadaca5aede571c0ab0fcbdfd39783",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_full_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": false,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": []
+    },
+    "server-json-final": {
+      "sourceCommit": "087bc0cdf2c4c8be29a5129dd9400352175da376",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "server/tests/test_task_group_phase_integration.py",
+        "server/tests/test_task_group_phase.py",
+        "-q",
+        "--tb=short",
+        "--show-capture=no"
+      ],
+      "startedAtUTC": "2026-12-05T09:01:01.198976+00:00",
+      "finishedAtUTC": "2026-12-05T09:01:22.525369+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-block34-server-json-final-20261205.log",
+        "bytes": 100,
+        "sha256": "b4bfb3432561ca9c66761ea327839714ea1b84e215461a6950c9ee92a31dce75",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": true,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": [
+        "36 passed in 18.10s"
+      ]
+    },
+    "web-baseline": {
+      "sourceCommit": "0e3789da25a3628191c9b8266d53ae7f1288b062",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-block34-tools/baseline/web-next",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-block34-tools/node-v24.21.0-linux-arm64/bin/corepack",
+        "yarn",
+        "test"
+      ],
+      "startedAtUTC": "2026-12-05T08:41:32.362493+00:00",
+      "finishedAtUTC": "2026-12-05T08:42:15.808080+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 1,
+      "log": {
+        "path": "codex-block34-web-baseline-20261205.log",
+        "bytes": 69967,
+        "sha256": "dfc0b0c23a1ff77d67978e5c6b9d4586030f0dec9ed125b4240ecdcdeddf64c3",
+        "capture": "complete combined stdout and stderr; unedited"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "primaryReviewEvidence": true,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": [
+        "ℹ tests 696",
+        "ℹ pass 690",
+        "ℹ fail 6",
+        "ℹ skipped 0"
+      ]
+    },
+    "web-build-final": {
+      "sourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/web-next",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-block34-tools/node-v24.21.0-linux-arm64/bin/corepack",
+        "yarn",
+        "build"
+      ],
+      "startedAtUTC": "2026-12-05T08:46:09.232930+00:00",
+      "finishedAtUTC": "2026-12-05T08:46:16.780500+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-block34-web-build-final-20261205.log",
+        "bytes": 909,
+        "sha256": "9013f231716865894b099e7b12f6857e549d912c188e1826ea78a69aa5883dbd",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "rawCapture": {
+        "path": "codex-block34-web-build-final-20261205.raw-output.bin",
+        "bytes": 912,
+        "sha256": "f7e8329d32e62c0e744a6d744468c2a11d2340b9866f1716e8607cfbd39daa28"
+      },
+      "primaryReviewEvidence": false,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": [
+        "✓ Compiled successfully in 408ms"
+      ]
+    },
+    "web-build-local-deps": {
+      "sourceCommit": "未留存",
+      "command": [
+        "corepack",
+        "yarn",
+        "build"
+      ],
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "3.12.16",
+      "postgresql": "18.6",
+      "exitCode": "未留存",
+      "wrapperExitCode": 1,
+      "note": "Intermediate build wrapper asserted on CRLF before saving metadata. Do not infer build exit code from successful compilation text. Final accepted build has a separate full receipt. Original bytes preserved, repository text normalized only for LF hashing.",
+      "log": {
+        "path": "codex-block34-web-build-local-deps-20261205.log",
+        "bytes": 910,
+        "sha256": "5d97011761df94b5f187eaed5c178dd0c8e1649efd56350838a530b31216c1d0"
+      },
+      "rawCapture": {
+        "path": "codex-block34-web-build-local-deps-20261205.raw-output.bin",
+        "bytes": 913,
+        "sha256": "040b036efae46fe5d7f7ab36963b5dffbcbc0ab48f564502d368b8eca2f64cc0"
+      },
+      "primaryReviewEvidence": false,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": [
+        "✓ Compiled successfully in 32.4s"
+      ]
+    },
+    "web-build-verified": {
+      "sourceCommit": "ec1a0279823325305a7df2f522ba7d6c74aef4fb",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/web-next",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-block34-tools/node-v24.21.0-linux-arm64/bin/corepack",
+        "yarn",
+        "build"
+      ],
+      "startedAtUTC": "2026-12-05T08:52:21.168307+00:00",
+      "finishedAtUTC": "2026-12-05T08:52:43.144046+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-block34-web-build-verified-20261205.log",
+        "bytes": 910,
+        "sha256": "801e7543df8e6b18def575757d4ea77147555f65e1db4e8396e9bf69169127fa",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "rawCapture": {
+        "path": "codex-block34-web-build-verified-20261205.raw-output.bin",
+        "bytes": 913,
+        "sha256": "0be0ece1d7c57c27fd335192809a286eda76c8571d04fb481d7d1c23cefd369f"
+      },
+      "primaryReviewEvidence": true,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": [
+        "✓ Compiled successfully in 3.9s"
+      ]
+    },
+    "web-build": {
+      "sourceCommit": "8b3fda27fe837590c3b39e41effd57a2256ddd2e",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/web-next",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-block34-tools/node-v24.21.0-linux-arm64/bin/corepack",
+        "yarn",
+        "build"
+      ],
+      "startedAtUTC": "2026-12-05T08:42:19.209596+00:00",
+      "finishedAtUTC": "2026-12-05T08:42:21.935542+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 1,
+      "log": {
+        "path": "codex-block34-web-build-20261205.log",
+        "bytes": 2410,
+        "sha256": "e22e25b40bfc55197f8e8c8d50e7bf20a015fef8bda1f661e16d5512058542c7",
+        "capture": "complete combined stdout and stderr; unedited"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "primaryReviewEvidence": false,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": []
+    },
+    "web-protocol": {
+      "sourceCommit": "d7f910af05137d0e1a08c40d8a04342a33c2b788",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/web-next",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-block34-tools/node-v24.21.0-linux-arm64/bin/corepack",
+        "yarn",
+        "protocol:check"
+      ],
+      "startedAtUTC": "2026-12-05T08:58:29.145254+00:00",
+      "finishedAtUTC": "2026-12-05T08:58:30.104426+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-block34-web-protocol-20261205.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": true,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": []
+    },
+    "web-test-final": {
+      "sourceCommit": "ec1a0279823325305a7df2f522ba7d6c74aef4fb",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/web-next",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-block34-tools/node-v24.21.0-linux-arm64/bin/corepack",
+        "yarn",
+        "test"
+      ],
+      "startedAtUTC": "2026-12-05T08:52:19.962724+00:00",
+      "finishedAtUTC": "2026-12-05T08:53:22.385655+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 1,
+      "log": {
+        "path": "codex-block34-web-test-final-20261205.log",
+        "bytes": 69533,
+        "sha256": "24dc4dd3f5eab1dfa6ea90df04c586e78b94fa2e150b1ea2abbc160dbf7ed3a7",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": true,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": [
+        "ℹ tests 691",
+        "ℹ pass 685",
+        "ℹ fail 6",
+        "ℹ skipped 0"
+      ]
+    },
+    "web-test": {
+      "sourceCommit": "8b3fda27fe837590c3b39e41effd57a2256ddd2e",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/web-next",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-block34-tools/node-v24.21.0-linux-arm64/bin/corepack",
+        "yarn",
+        "test"
+      ],
+      "startedAtUTC": "2026-12-05T08:42:19.219136+00:00",
+      "finishedAtUTC": "2026-12-05T08:43:10.259985+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 1,
+      "log": {
+        "path": "codex-block34-web-test-20261205.log",
+        "bytes": 69518,
+        "sha256": "dd14f587e3409cc31a70521645b99629816308366fddb7296996db56b9353bc4",
+        "capture": "complete combined stdout and stderr; unedited"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "primaryReviewEvidence": false,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": [
+        "ℹ tests 691",
+        "ℹ pass 685",
+        "ℹ fail 6",
+        "ℹ skipped 0"
+      ]
+    },
+    "web-typecheck-final": {
+      "sourceCommit": "ec1a0279823325305a7df2f522ba7d6c74aef4fb",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/web-next",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-block34-tools/node-v24.21.0-linux-arm64/bin/corepack",
+        "yarn",
+        "typecheck"
+      ],
+      "startedAtUTC": "2026-12-05T08:52:22.327378+00:00",
+      "finishedAtUTC": "2026-12-05T08:53:01.353957+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-block34-web-typecheck-final-20261205.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "capture": "complete combined stdout and stderr; repository LF line endings; original bytes retained separately when normalization was necessary"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "rawCapture": null,
+      "primaryReviewEvidence": true,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": []
+    },
+    "web-typecheck": {
+      "sourceCommit": "8b3fda27fe837590c3b39e41effd57a2256ddd2e",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/web-next",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/../.ui-block34-tools/node-v24.21.0-linux-arm64/bin/corepack",
+        "yarn",
+        "typecheck"
+      ],
+      "startedAtUTC": "2026-12-05T08:42:07.961601+00:00",
+      "finishedAtUTC": "2026-12-05T08:42:32.764129+00:00",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "postgresql": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "exitCode": 0,
+      "log": {
+        "path": "codex-block34-web-typecheck-20261205.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "capture": "complete combined stdout and stderr; unedited"
+      },
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "TMPDIR": "/var/tmp/aa-block34-tests",
+        "PY_COLORS": "0",
+        "AGENT_SERVER_TEST_DB_URL": "postgresql+asyncpg://block34_test@127.0.0.1:56443/aa_block34_test",
+        "AGENT_SERVER_PG_DUMP": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "AGENT_SERVER_TEST_PG_RESTORE": "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "PYTHONPATH": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/server:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/connector"
+      },
+      "primaryReviewEvidence": false,
+      "pytest": "9.2.0",
+      "yarn": "4.6.0",
+      "summaryLines": []
+    }
+  },
+  "screenshots": {
+    "codex-block34-fixed-v3-avatar-1280x720.png": {
+      "bytes": 95779,
+      "sha256": "e4312c197e4c2a2c414c5ebab1a3e4764c75e8bb8eae15ec40f380dbe233ba96",
+      "sourceCommit": "aca983d45e8391c23a8cbb2dbe355be97b2ee45e",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8"
+    },
+    "codex-block34-fixed-v3-avatar-1440x600.png": {
+      "bytes": 93953,
+      "sha256": "e54c1ffc1f94961c2040772c97a987ea4b437c760b9f06678bd02658b12fce96",
+      "sourceCommit": "aca983d45e8391c23a8cbb2dbe355be97b2ee45e",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8"
+    },
+    "codex-block34-fixed-v3-avatar-1440x768.png": {
+      "bytes": 97924,
+      "sha256": "941a73954759e3e137ea3056896187342e449a0e883f81b1afcc453f748bb36e",
+      "sourceCommit": "aca983d45e8391c23a8cbb2dbe355be97b2ee45e",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8"
+    },
+    "codex-block34-fixed-v3-avatar-1440x900.png": {
+      "bytes": 98828,
+      "sha256": "9fff96aa85370fc9d7037a7167b689719f3a5e9d6fe95e30ac9adeefc6d90c54",
+      "sourceCommit": "aca983d45e8391c23a8cbb2dbe355be97b2ee45e",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8"
+    },
+    "codex-block34-fixed-v3-avatar-390x844.png": {
+      "bytes": 71272,
+      "sha256": "2158cba094738039fbf7a23782bff48af4aa16035ca9f10713d0119cca82b2dc",
+      "sourceCommit": "aca983d45e8391c23a8cbb2dbe355be97b2ee45e",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8"
+    },
+    "codex-block34-fixed-v3-design-avatar-1280x720.png": {
+      "bytes": 95010,
+      "sha256": "3e8c6c2fe4ac5733c750240f1383359110c3dc659453b2a22ce0b639368f64ae",
+      "sourceCommit": "aca983d45e8391c23a8cbb2dbe355be97b2ee45e",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8",
+      "designSourceSHA256": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7"
+    },
+    "codex-block34-fixed-v3-design-avatar-1440x600.png": {
+      "bytes": 95117,
+      "sha256": "ae131005314dec6307be5a845e228eba5b6dd46f5e888b14a1f2bd6f8aae2389",
+      "sourceCommit": "aca983d45e8391c23a8cbb2dbe355be97b2ee45e",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8",
+      "designSourceSHA256": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7"
+    },
+    "codex-block34-fixed-v3-design-avatar-1440x768.png": {
+      "bytes": 96959,
+      "sha256": "4158ccf396514d0facb5c61a7614d4857dafa95f836f420206646cd6eecb86b3",
+      "sourceCommit": "aca983d45e8391c23a8cbb2dbe355be97b2ee45e",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8",
+      "designSourceSHA256": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7"
+    },
+    "codex-block34-fixed-v3-design-avatar-1440x900.png": {
+      "bytes": 97892,
+      "sha256": "211397adf757d578cfece23c413d58294aac9ec32deed208a89f00ba502dab40",
+      "sourceCommit": "aca983d45e8391c23a8cbb2dbe355be97b2ee45e",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8",
+      "designSourceSHA256": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7"
+    },
+    "codex-block34-fixed-v3-design-avatar-390x844.png": {
+      "bytes": 62616,
+      "sha256": "2e92ff2bd495373df2061073755917668dd4df834bdf0f061f52630a166be787",
+      "sourceCommit": "aca983d45e8391c23a8cbb2dbe355be97b2ee45e",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8",
+      "designSourceSHA256": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7"
+    },
+    "codex-block34-fixed-v3-design-plus-1280x720.png": {
+      "bytes": 91643,
+      "sha256": "9350d55d19276def490530241c350317dda0386f80804fd0065c831a49312ffd",
+      "sourceCommit": "aca983d45e8391c23a8cbb2dbe355be97b2ee45e",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8",
+      "designSourceSHA256": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7"
+    },
+    "codex-block34-fixed-v3-design-plus-1440x600.png": {
+      "bytes": 88658,
+      "sha256": "b84195d61546a61d4910341767b4d0e06a699c385b180ecb5df0ba1f9880b5be",
+      "sourceCommit": "aca983d45e8391c23a8cbb2dbe355be97b2ee45e",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8",
+      "designSourceSHA256": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7"
+    },
+    "codex-block34-fixed-v3-design-plus-1440x768.png": {
+      "bytes": 98228,
+      "sha256": "a8991202cb51744333047a9d61c91511d927806d782889c70ac9667f46122c17",
+      "sourceCommit": "aca983d45e8391c23a8cbb2dbe355be97b2ee45e",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8",
+      "designSourceSHA256": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7"
+    },
+    "codex-block34-fixed-v3-design-plus-1440x900.png": {
+      "bytes": 106046,
+      "sha256": "4daf1c6566ace826feb9aeb1630bf451a84bffb4b6820729db905615e2c3e70e",
+      "sourceCommit": "aca983d45e8391c23a8cbb2dbe355be97b2ee45e",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8",
+      "designSourceSHA256": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7"
+    },
+    "codex-block34-fixed-v3-design-plus-390x844.png": {
+      "bytes": 63739,
+      "sha256": "39163949db391def78aa8e585b4026f2acd14db28d449c0677e63a28e5d19cdc",
+      "sourceCommit": "aca983d45e8391c23a8cbb2dbe355be97b2ee45e",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8",
+      "designSourceSHA256": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7"
+    },
+    "codex-block34-fixed-v3-plus-1280x720.png": {
+      "bytes": 98450,
+      "sha256": "7b801f1888cf49f1ffd9728e117c15f444781cd808e48b013130db2182e0f3fa",
+      "sourceCommit": "aca983d45e8391c23a8cbb2dbe355be97b2ee45e",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8"
+    },
+    "codex-block34-fixed-v3-plus-1440x600.png": {
+      "bytes": 96000,
+      "sha256": "4c278f1fe426573665aefddc57f15d9b84c725402258c7108e1919e9e5ed2bb5",
+      "sourceCommit": "aca983d45e8391c23a8cbb2dbe355be97b2ee45e",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8"
+    },
+    "codex-block34-fixed-v3-plus-1440x768.png": {
+      "bytes": 106831,
+      "sha256": "dd875f2bee13776ebf12e59e2d6d51539fa28361375bd5c149ae9d87f9d357ac",
+      "sourceCommit": "aca983d45e8391c23a8cbb2dbe355be97b2ee45e",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8"
+    },
+    "codex-block34-fixed-v3-plus-1440x900.png": {
+      "bytes": 107983,
+      "sha256": "f354c22c53fccc0f5f33113a227c1cfdb733e280968ff4420d4d22b8f103ef71",
+      "sourceCommit": "aca983d45e8391c23a8cbb2dbe355be97b2ee45e",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8"
+    },
+    "codex-block34-fixed-v3-plus-390x844.png": {
+      "bytes": 69800,
+      "sha256": "db9939c2ba71e827277b7e4609aeafe0dd5e5903e2e6ea2c248d078afb714c34",
+      "sourceCommit": "aca983d45e8391c23a8cbb2dbe355be97b2ee45e",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8"
+    },
+    "codex-block34-real-pg-board-doing-1440.png": {
+      "bytes": 71877,
+      "sha256": "9a5a95ccd88e2dfb9f22e7eacd852a243c1cee8af42a9e7da860403a96f73adb",
+      "sourceCommit": "b256a675d7fa3b5a8603e9c5d812b9b43e2b6c9e",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8"
+    },
+    "codex-block34-real-pg-board-final-doing-1440.png": {
+      "bytes": 73700,
+      "sha256": "4f5f3a6b7647d7b9808709660d8e4c713f638aff887223e7ae09fb1725620db0",
+      "sourceCommit": "d7f910af05137d0e1a08c40d8a04342a33c2b788",
+      "productionWebBuildSourceCommit": "ec1a0279823325305a7df2f522ba7d6c74aef4fb"
+    },
+    "codex-block34-real-pg-board-final-review-1440.png": {
+      "bytes": 68795,
+      "sha256": "11efc5bcd66c524d9a3682f32382402ab6b7d295be0256de989165acee15c480",
+      "sourceCommit": "d7f910af05137d0e1a08c40d8a04342a33c2b788",
+      "productionWebBuildSourceCommit": "ec1a0279823325305a7df2f522ba7d6c74aef4fb"
+    },
+    "codex-block34-real-pg-board-final-review-390.png": {
+      "bytes": 24471,
+      "sha256": "ff1cdbad54f0eeb8692990fa45b92f943da116dcdfdfd1d9ceaf0e7f11b6144f",
+      "sourceCommit": "d7f910af05137d0e1a08c40d8a04342a33c2b788",
+      "productionWebBuildSourceCommit": "ec1a0279823325305a7df2f522ba7d6c74aef4fb"
+    },
+    "codex-block34-real-pg-board-final-todo-1440.png": {
+      "bytes": 54751,
+      "sha256": "5ae1396d6a495c3dc01c319c63e7f0dd36e5c23b19acfa2fca83bbde8bb66aaf",
+      "sourceCommit": "d7f910af05137d0e1a08c40d8a04342a33c2b788",
+      "productionWebBuildSourceCommit": "ec1a0279823325305a7df2f522ba7d6c74aef4fb"
+    },
+    "codex-block34-real-pg-board-review-1440.png": {
+      "bytes": 66959,
+      "sha256": "18ebf159dec9008586ab1a69f57699d1fb04c16bc352359b830de26b2c7d3652",
+      "sourceCommit": "b256a675d7fa3b5a8603e9c5d812b9b43e2b6c9e",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8"
+    },
+    "codex-block34-real-pg-board-review-390.png": {
+      "bytes": 22887,
+      "sha256": "3c7bf926a1e854b1d18e78d81c630bac42d61b78333e9f4915ee3ce64fa25c43",
+      "sourceCommit": "b256a675d7fa3b5a8603e9c5d812b9b43e2b6c9e",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8"
+    },
+    "codex-block34-real-pg-board-todo-1440.png": {
+      "bytes": 53204,
+      "sha256": "bdb2ebc5faa8d990a150ec8ee892aceceba8c6fca37ff8ee53d5f613b558af29",
+      "sourceCommit": "b256a675d7fa3b5a8603e9c5d812b9b43e2b6c9e",
+      "productionWebBuildSourceCommit": "e98b74850c05e9a5d1bf9f298d8f5bedfd3e05c8"
+    }
+  },
+  "clusterEvidence": "codex-block34-postgresql.environment.json",
+  "supportingLogs": {
+    "codex-block34-postgresql-initdb-20261205.log": {
+      "sourceCommit": "0e3789da25a3628191c9b8266d53ae7f1288b062",
+      "sourceState": "working tree under implementation before first commit; setup commands preserved in original session excerpt",
+      "command": [
+        "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/initdb",
+        "-D",
+        "/dev/shm/aa-block34-pg",
+        "-U",
+        "block34_test",
+        "--auth=trust",
+        "--no-locale",
+        "--encoding=UTF8"
+      ],
+      "exitCode": "未单独留存；原始会话保留后续 server started 回执",
+      "timezone": "Asia/Shanghai",
+      "node": "v24.21.0",
+      "python": "3.12.16",
+      "postgresql": "18.6",
+      "sha256": "0c6310940cb8edfc00490441dad2eb2f987d97de14ec33d48f1fe5abf51281e4"
+    }
+  },
+  "fullServerPassed": false,
+  "knownServerFailure": "test_auto_reset_default_off_weekly_gate_and_single_notification: unchanged reset freshness precision boundary, reproduced against baseline and final code on real PG; full suite is not green.",
+  "limitations": [
+    "Six historical Web failures unchanged by name.",
+    "Full Server run has one unchanged reset precision-boundary failure; original baseline and final real-PG reproducers fail identically; not presented as a green full run.",
+    "v2_72 deployment scope globally unconfirmed; historical migration/schema/classification retained per explicit instruction.",
+    "One intermediate build wrapper failed before recording source HEAD/build exit; both registered 未留存 and excluded from acceptance. Final successful build independently recorded.",
+    "Historic Claude build log hash matches original CRLF bytes; LF digest differs; original log/manifest unchanged.",
+    "No deployment, remote AI/OAuth/real installation or desktop execution."
+  ]
+}

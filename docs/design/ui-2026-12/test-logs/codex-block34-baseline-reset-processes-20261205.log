@@ -1,0 +1,41 @@
+BASELINE_REAL_PG_RUN 1/10
+.                                                                        [100%]
+1 passed in 2.23s
+BASELINE_REAL_PG_EXIT 1: 0
+BASELINE_REAL_PG_RUN 2/10
+.                                                                        [100%]
+1 passed in 2.17s
+BASELINE_REAL_PG_EXIT 2: 0
+BASELINE_REAL_PG_RUN 3/10
+.                                                                        [100%]
+1 passed in 2.18s
+BASELINE_REAL_PG_EXIT 3: 0
+BASELINE_REAL_PG_RUN 4/10
+.                                                                        [100%]
+1 passed in 2.13s
+BASELINE_REAL_PG_EXIT 4: 0
+BASELINE_REAL_PG_RUN 5/10
+.                                                                        [100%]
+1 passed in 2.18s
+BASELINE_REAL_PG_EXIT 5: 0
+BASELINE_REAL_PG_RUN 6/10
+.                                                                        [100%]
+1 passed in 2.19s
+BASELINE_REAL_PG_EXIT 6: 0
+BASELINE_REAL_PG_RUN 7/10
+.                                                                        [100%]
+1 passed in 2.20s
+BASELINE_REAL_PG_EXIT 7: 0
+BASELINE_REAL_PG_RUN 8/10
+.                                                                        [100%]
+1 passed in 2.14s
+BASELINE_REAL_PG_EXIT 8: 0
+BASELINE_REAL_PG_RUN 9/10
+.                                                                        [100%]
+1 passed in 2.17s
+BASELINE_REAL_PG_EXIT 9: 0
+BASELINE_REAL_PG_RUN 10/10
+.                                                                        [100%]
+1 passed in 2.17s
+BASELINE_REAL_PG_EXIT 10: 0
+BASELINE_REAL_PG_REPEATS total=10 passed=10 failed=0

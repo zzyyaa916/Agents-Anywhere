@@ -1,0 +1,12 @@
+.....................F.................................................. [ 37%]
+........................................................................ [ 75%]
+...............................................                          [100%]
+=================================== FAILURES ===================================
+______ test_real_review_pass_moves_session_but_group_still_requires_merge ______
+server/tests/test_board_review_integration.py:18: in test_real_review_pass_moves_session_but_group_still_requires_merge
+    assert row["outcome"] == "pass" and not row["enabled"]
+           ^^^^^^^^^^^^^^
+E   KeyError: 'outcome'
+=========================== short test summary info ============================
+FAILED server/tests/test_board_review_integration.py::test_real_review_pass_moves_session_but_group_still_requires_merge
+1 failed, 190 passed in 168.09s (0:02:48)

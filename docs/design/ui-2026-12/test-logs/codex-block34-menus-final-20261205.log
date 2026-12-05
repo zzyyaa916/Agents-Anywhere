@@ -1,0 +1,9 @@
+{"viewport": [1440, 900], "menu": "plus", "actual": {"x": 457, "y": 422, "width": 280, "height": 417.5625, "transform": "none", "scaleAttribute": null, "rows": ["文件和图片也可拖入或粘贴", "项目里的文件用 @ 引用", "计划模式先出方案，你同意再动手", "目标持续追到完成为止", "/code-review审一遍当前改动", "/ponytail用最小改动解决", "/simplify清理冗余代码", "/security-review做一次安全检查", "⋯全部技能6 个›"]}, "design": {"x": 457, "y": 418, "width": 280, "height": 417.5625, "transform": "none", "scaleAttribute": null, "rows": ["文件和图片也可拖入或粘贴", "项目里的文件用 @ 引用", "计划模式先出方案，你同意再动手", "目标持续追到完成为止", "/code-review审一遍当前改动", "/ponytail用最小改动解决", "/simplify清理冗余代码", "/security-review做一次安全检查", "⋯全部技能12 个›"]}, "widthRatio": 1.0, "heightRatio": 1.0, "viewportWidthPercent": 19.444444444444446, "viewportHeightPercent": 46.39583333333333}
+{"viewport": [1440, 900], "menu": "avatar", "actual": {"x": 446, "y": 270, "width": 260.046875, "height": 234, "transform": "none", "scaleAttribute": null, "rows": ["✓静默只听不说，点名也不回", "被 @ 才发言只有被 @ 点名才回复", "积极参与没有点名时也会参与", "模型与思考强度…", "查看他的会话"]}, "design": {"x": 175, "y": 244.765625, "width": 304.703125, "height": 234, "transform": "none", "scaleAttribute": null, "rows": ["DeepSeek Harness · DeepSeek V4 Pro · 中", "　静默只听不说，点名也不回", "✓ 被 @ 才发言只有被 @ 点名才回复", "　积极参与每条发言都会参与", "模型与思考强度…", "查看他的会话"]}, "widthRatio": 0.8534434131582995, "heightRatio": 1.0, "viewportWidthPercent": 18.05881076388889, "viewportHeightPercent": 26.0}
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/docs/design/ui-2026-12/test-logs/codex-block34-browser-check.py", line 127, in <module>
+    menus(browser)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-block34/docs/design/ui-2026-12/test-logs/codex-block34-browser-check.py", line 117, in menus
+    assert not unknown, sorted(unknown)
+           ^^^^^^^^^^^
+AssertionError: [('GET', '/account-usage'), ('GET', '/announcement')]

@@ -1,0 +1,11 @@
+E                                                                        [100%]
+==================================== ERRORS ====================================
+___________ ERROR at setup of test_reset_at_real_precision_boundary ____________
+server/tests/test_connector_deletion.py:46: in api
+    assert registered.status_code == 200, registered.text
+E   AssertionError: {"detail":"registration is closed"}
+E   assert 403 == 200
+E    +  where 403 = <Response [403 Forbidden]>.status_code
+=========================== short test summary info ============================
+ERROR docs/design/ui-2026-12/test-logs/codex-block34-reset-precision-repro.py::test_reset_at_real_precision_boundary
+1 error in 2.29s

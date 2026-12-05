@@ -1,0 +1,50 @@
+{
+  "sourceSessionId": "01a241a3-6dce-7400-b3e4-4a36492438e8",
+  "sourceSessionFile": "rollout-2026-12-04T15-19-19-01a241a3-6dce-7400-b3e4-4a36492438e8.jsonl",
+  "sourceLineNumbers": [
+    4687,
+    4689
+  ],
+  "callId": "call_e9983d755cb2460687445afc817dc870",
+  "setupStartedAtUTC": "2026-12-05T08:36:56.468Z",
+  "timezone": "Asia/Shanghai",
+  "baseCommit": "0e3789da25a3628191c9b8266d53ae7f1288b062",
+  "sourceContext": "setup during worktree edits before first implementation commit; original full tool records copied byte-for-byte",
+  "host": "127.0.0.1",
+  "port": 56443,
+  "user": "block34_test",
+  "temporaryClusterDirectory": "/dev/shm/aa-block34-pg",
+  "postgresql": "18.6",
+  "databases": {
+    "aa_block34_test": "focused and migration tests",
+    "aa_block34_full_test": "superseded full run, deliberately interrupted",
+    "aa_block34_browser_test": "live Server + browser; separate from pytest truncation",
+    "aa_block34_verified_test": "final full Server regression source 087bc0cd",
+    "aa_block34_baseline_test": "untouched remote baseline reset diagnostics with real PostgreSQL"
+  },
+  "records": {
+    "path": "codex-block34-postgresql-setup.session-records.jsonl",
+    "bytes": 6660,
+    "sha256": "30d89801cfbac03c9877da2ed9f3d2b66b412aa8bdf1033a6d721ed2043b7710"
+  },
+  "initdbLog": {
+    "path": "codex-block34-postgresql-initdb-20261205.log",
+    "bytes": 878,
+    "sha256": "0c6310940cb8edfc00490441dad2eb2f987d97de14ec33d48f1fe5abf51281e4"
+  },
+  "deployment": "none; disposable local cluster only",
+  "cleanup": {
+    "completedAtUTC": "2026-12-05T09:29:05.419210+00:00",
+    "postgresStopReceipt": "codex-block34-pg-stop-20261205.log",
+    "temporaryClusterRemoved": true,
+    "temporaryBrowserCredentialsRemoved": true,
+    "localBrowserServersStopped": true,
+    "removedTestFileStorageRoots": [
+      "agent-server-aa_block34_test.files",
+      "agent-server-aa_block34_full_test.files",
+      "agent-server-aa_block34_verified_test.files",
+      "../.ui-block34-tools/baseline/agent-server-aa_block34_baseline_test.files"
+    ],
+    "deployment": "none"
+  }
+}

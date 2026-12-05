@@ -1,0 +1,8 @@
+Frozen design, block 5 evidence, v2_72 migration/schema/classification: unchanged
+Menu runtime scaling and board manual controls: absent
+Both manual phase PATCH routes: absent
+{"manifest": "SHA256SUMS", "entries": 34, "LF_mismatches": []}
+{"manifest": "claude-8e614762-SHA256SUMS", "entries": 18, "LF_mismatches": [{"path": "claude-8e614762-web-build-20261205.log", "recorded": "9d1cd33cc90a7e8ca668f4a15792bb8926527e614199e0589c672f89399cccd2", "repositoryLF": "dd1a6560e86e7a1b3f4649188914da67f6b3c1681aaa2950df85ab95031bce8f", "originalBytes": "9d1cd33cc90a7e8ca668f4a15792bb8926527e614199e0589c672f89399cccd2"}]}
+Web full regression: same six failing names as freshly rerun remote baseline
+Server business logic equals full-run source ea1b32d6 after canonicalizing dict() literals; no behavior changes during run
+Changed Server files: no new ruff diagnostics versus remote baseline

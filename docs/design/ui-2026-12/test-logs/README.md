@@ -127,3 +127,17 @@ the same two fields to this table.
   metric for the same copy and structure.
 - Screenshots: `menu-plus-<viewport>.png`, `menu-avatar-<viewport>.png`,
   `session-plus-<viewport>.png`.
+
+## Codex 从 GitHub 远端接管块 3/4（2026-12-05）
+
+起点：`0e3789da25a3628191c9b8266d53ae7f1288b062`。本轮删除产品菜单动态缩放与手动看板位置，
+卡片依据真实业务进度自动换列。上面的缩放/手动 phase 描述保留为历史运行记录，不代表本轮产品行为。
+
+- [整改、五视口截图、完整状态映射及迁移裁定](../pr1-block34-codex-takeover.md)
+- [每次运行的源码、命令、版本、时区、退出码与原始日志登记](codex-block34.environment.json)
+- [本轮证据 SHA-256 清单](codex-block34-SHA256SUMS)
+- [集群初始化与启动的原始 Codex 会话记录](codex-block34-postgresql-setup.session-records.jsonl)
+
+原 `SHA256SUMS` 中 menu-measure-review.py 的登记已修正为本 README 原有的 LF 哈希，
+测量脚本未修改，34 项通过。另一个历史 Claude 清单的构建日志存在原始 CRLF 与 LF 哈希口径差异，
+本轮只记录差异，不覆盖旧日志或旧清单。详见本轮审计日志。
