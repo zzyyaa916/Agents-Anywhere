@@ -463,7 +463,7 @@ export function TeamDiscussion({
                   <Plus className="size-4" />
                 </button>
               </PopoverTrigger>
-              <PopoverContent align="start" side="top" className="w-[300px] rounded-xl border border-[#e6e6e1] bg-white p-1.5 shadow-[0_12px_36px_rgba(0,0,0,.14)]">
+              <PopoverContent align="start" side="top" className="w-[280px] rounded-xl border border-[#e6e6e1] bg-white p-1.5 shadow-[0_12px_36px_rgba(0,0,0,.14)]">
                 <button
                   type="button"
                   data-slot="team-attach"
