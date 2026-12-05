@@ -92,11 +92,17 @@ class Message(BaseModel):
     content: str = Field(default="", max_length=8000)
     skills: list[SkillName] = Field(default_factory=list, max_length=20)
     attachments: list[AttachmentRef] = Field(default_factory=list, max_length=10)
+    # Committee members are tool-less; these two fields change the real prompt
+    # for the bounded round group. They are stored on the user message so a
+    # reload keeps showing the mode the user chose.
+    planMode: bool = False
+    goal: str | None = Field(default=None, max_length=8000)
 
     @model_validator(mode="after")
     def has_payload(self):
         if not self.content.strip() and not self.attachments:
             raise ValueError("A message or at least one attachment is required")
+        self.goal = (self.goal or "").strip() or None
         return self
 
 
@@ -120,28 +126,38 @@ def prompt(state, member):
         {
             key: message[key]
             for key in ("sender", "mentions", "content", "group", "round")
+            if key in message
         }
         for message in state["messages"]
     ]
-    return (
+    instruction = (
         "你是委员会成员 "
         + member["name"]
         + "（"
         + member["runtimeId"]
         + "）。只议事，不能调用工具。"
         "仅依据以下带署名委员会记录发言，不推测任何成员的其他会话。"
-        '输出 JSON {"content":"观点","mentions":[],"agreements":[],"disagreements":[]}。mentions 使用成员 runtimeId。\n'
-        + json.dumps(
-            {
-                "topic": state["topic"],
-                "members": [
-                    {k: m[k] for k in ("runtimeId", "runtime", "name", "activity")}
-                    for m in state["members"]
-                ],
-                "records": records,
-            },
-            ensure_ascii=False,
+        '输出 JSON {"content":"观点","mentions":[],"agreements":[],"disagreements":[]}。mentions 使用成员 runtimeId。'
+    )
+    if state.get("planMode"):
+        instruction += (
+            "本轮用户选择了计划模式：给出可执行的分步计划、依赖与风险，"
+            "不要声称已经执行、修改文件或调用工具。"
         )
+    if state.get("goal"):
+        instruction += "本轮用户目标：" + state["goal"] + "。"
+    return instruction + "\n" + json.dumps(
+        {
+            "topic": state["topic"],
+            "planMode": bool(state.get("planMode")),
+            "goal": state.get("goal"),
+            "members": [
+                {k: m[k] for k in ("runtimeId", "runtime", "name", "activity")}
+                for m in state["members"]
+            ],
+            "records": records,
+        },
+        ensure_ascii=False,
     )
 
 

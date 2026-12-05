@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { X } from "lucide-react"
+import { Loader2, X } from "lucide-react"
 import { useTranslations } from "next-intl"
 
 import { TeamAvatar } from "@/components/team/team-avatar"
@@ -27,6 +27,7 @@ export function TeamMemberDrawerContent({
   members,
   connectorId,
   readOnly = false,
+  focusRuntimeId = null,
   onClose,
   onPatch,
 }: {
@@ -36,6 +37,7 @@ export function TeamMemberDrawerContent({
   members: CommitteeMember[]
   connectorId: string
   readOnly?: boolean
+  focusRuntimeId?: string | null
   onClose: () => void
   onPatch?: (runtimeId: string, patch: { model?: string | null; effort?: string | null; speakMode?: SpeakMode }) => Promise<CommitteeMember | null>
 }) {
@@ -47,6 +49,19 @@ export function TeamMemberDrawerContent({
   const requested = React.useRef(new Set<string>())
 
   React.useEffect(() => { setDrafts(members) }, [members])
+
+  React.useEffect(() => {
+    if (!open || !focusRuntimeId) return
+    const frame = window.requestAnimationFrame(() => {
+      const cards = document.querySelectorAll('[data-slot="team-member-card"]')
+      for (const card of cards) {
+        if (card.getAttribute("data-runtime-id") === focusRuntimeId) {
+          card.scrollIntoView({ block: "center", behavior: "smooth" })
+        }
+      }
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [focusRuntimeId, open, drafts.length])
 
   React.useEffect(() => {
     if (!open || !token) return
@@ -120,7 +135,15 @@ export function TeamMemberDrawerContent({
             const currentEffort = member.effort || reasoning.find((item) => item.default)?.id || reasoning[0]?.id || ""
             const busy = pending[member.runtimeId]
             return (
-              <section key={member.runtimeId} data-slot="team-member-card" className="mb-2 rounded-xl border border-[#e6e6e1] bg-white px-3 py-2.5">
+              <section
+                key={member.runtimeId}
+                data-slot="team-member-card"
+                data-runtime-id={member.runtimeId}
+                className={cn(
+                  "mb-2 rounded-xl border bg-white px-3 py-2.5",
+                  focusRuntimeId === member.runtimeId ? "border-[#3b5bdb]" : "border-[#e6e6e1]",
+                )}
+              >
                 <div className="mb-1.5 flex items-center gap-2">
                   <TeamAvatar member={member} size={24} />
                   <b className="min-w-0 truncate text-[13px] font-semibold">{member.name || member.runtimeId}</b>
@@ -206,35 +229,43 @@ export function TeamMemberDrawerContent({
   )
 }
 
-// Kept for callers that want the open/close wrapper without token plumbing.
-export function TeamMemberDrawerPlaceholder({ open, title, members, onClose }: {
-  open: boolean
+/**
+ * Work-only legacy groups have no committee yet. The drawer states that fact
+ * instead of inventing a default 被 @ 才发言 value; the group page creates the
+ * real discussion face before showing editable member settings.
+ */
+export function TeamMemberDrawerStatus({
+  title,
+  loading,
+  error,
+  onRetry,
+  onClose,
+}: {
   title: string
-  members: CommitteeMember[]
+  loading: boolean
+  error: string
+  onRetry?: () => void
   onClose: () => void
 }) {
   const t = useTranslations("team")
-  if (!open) return null
-  return <div className="fixed inset-0 z-[70]" data-slot="team-member-drawer">
-    <button type="button" aria-label={t("members.close")} className="absolute inset-0 bg-black/30" onClick={onClose} />
-    <aside className="absolute inset-y-0 right-0 flex w-[440px] max-w-full flex-col bg-white shadow-[-12px_0_40px_rgba(0,0,0,.12)]">
-      <header className="flex items-center gap-2.5 border-b border-[#e6e6e1] px-[18px] py-3.5">
-        <h2 className="min-w-0 flex-1 truncate text-[15px] font-semibold" title={title}>{title}</h2>
-        <button type="button" aria-label={t("members.close")} className="inline-flex size-8 items-center justify-center rounded-lg text-[#85857e] hover:bg-[#f2f2ef]" onClick={onClose}><X className="size-4" /></button>
-      </header>
-      <div className="flex-1 overflow-y-auto px-[18px] py-4">
-        <p className="mb-3 text-xs text-[#85857e]">{t("members.taskReadOnly")}</p>
-        {members.map((member) => (
-          <div key={member.runtimeId} className="mb-2 flex items-center gap-2 rounded-xl border border-[#e6e6e1] p-3">
-            <TeamAvatar member={member} size={24} />
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-[13px] font-semibold">{member.name || member.runtimeId}</div>
-              <div className="text-xs text-[#85857e]">{member.model || t("header.defaultModel")} · {member.effort || t("header.defaultEffort")}</div>
-            </div>
-            <span className="text-xs text-[#a8a8a0]">{speakModeLabel(member.speakMode ?? activityToSpeakMode(member.activity), (key) => t(key as never))}</span>
-          </div>
-        ))}
-      </div>
-    </aside>
-  </div>
+  return (
+    <div className="fixed inset-0 z-[70]" data-slot="team-member-drawer">
+      <button type="button" aria-label={t("members.close")} className="absolute inset-0 bg-black/30" onClick={onClose} />
+      <aside className="absolute inset-y-0 right-0 flex w-[440px] max-w-full flex-col bg-white shadow-[-12px_0_40px_rgba(0,0,0,.12)]" role="dialog" aria-modal="true" aria-label={title}>
+        <header className="flex items-center gap-2.5 border-b border-[#e6e6e1] px-[18px] py-3.5">
+          <h2 className="min-w-0 flex-1 truncate text-[15px] font-semibold" title={title}>{title}</h2>
+          <button type="button" aria-label={t("members.close")} className="inline-flex size-8 items-center justify-center rounded-lg text-[#85857e] hover:bg-[#f2f2ef]" onClick={onClose}><X className="size-4" /></button>
+        </header>
+        <div className="flex flex-1 flex-col items-center justify-center gap-2 px-[18px] py-4 text-center">
+          {loading ? <Loader2 className="size-4 animate-spin text-[#85857e]" /> : null}
+          <p className="text-xs text-[#85857e]" data-slot="team-member-drawer-status">
+            {error || (loading ? t("members.linking") : t("members.noCommittee"))}
+          </p>
+          {onRetry && error ? (
+            <button type="button" className="text-xs underline" onClick={onRetry}>{t("group.retryLink")}</button>
+          ) : null}
+        </div>
+      </aside>
+    </div>
+  )
 }

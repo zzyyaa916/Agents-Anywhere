@@ -13,6 +13,7 @@ import {
   runtimeDisplayName,
   sortTeamGroups,
   stripSkillPrefix,
+  teamGroupNeedsDecision,
   type TeamGroupSummaryEntry,
 } from "@/features/team/model"
 import type { TaskGroup } from "@/features/task-groups/api"
@@ -79,10 +80,9 @@ export function teamEntriesFromGroups(input: {
     }
     if (taskGroup) {
       fuse = taskGroup.reviewState === "decision_required"
-      pendingCount = Math.max(
-        pendingCount,
-        fuse ? 1 : taskGroup.candidates.filter((candidate) => candidate.phase === "pending").length,
-      )
+      // Only a real 熔断 decision earns the red badge. Candidates that have
+      // simply not started yet are ordinary work, not something to decide.
+      pendingCount = Math.max(pendingCount, fuse ? 1 : 0)
       if (!committee) {
         const rawLast = taskGroupLastMessage(taskGroup)
         lastMessage = rawLast === "merge blocked" ? t("list.fuse")
@@ -202,9 +202,9 @@ export function TeamGroupsPage() {
                       {relativeTimeText(time, (key, values) => t(key as never, values as never))}
                     </span>
                   ) : null}
-                  {entry.pendingCount > 0 ? (
+                  {teamGroupNeedsDecision(entry) ? (
                     <span data-slot="team-group-badge" className="inline-flex min-w-[17px] items-center justify-center rounded-full bg-[#d93b3b] px-1.5 text-[11px] leading-[17px] text-white">
-                      {entry.pendingCount}
+                      {Math.max(entry.pendingCount, 1)}
                     </span>
                   ) : null}
                 </span>

@@ -23,12 +23,14 @@ export function TeamWork({
   projectName,
   runtimeNames,
   onGroup,
+  onOpenSession,
 }: {
   token: string
   group: TaskGroup
   projectName: string
   runtimeNames: Map<string, string>
   onGroup: (group: TaskGroup) => void
+  onOpenSession: (sessionId: string) => void
 }) {
   const t = useTranslations("team")
   const [diffs, setDiffs] = React.useState<Record<number, CandidateDiff>>({})
@@ -140,13 +142,30 @@ export function TeamWork({
             const diff = diffs[slot]
             const stat = parseDiffStat(diff?.stat)
             const isWinner = selected === slot
+            const sessionId = group.candidates[slot]?.sessionId ?? null
+            const openSession = () => {
+              if (sessionId) onOpenSession(sessionId)
+            }
             return (
               <article
                 key={`${group.id}:${slot}`}
                 data-slot="team-work-card"
+                data-candidate-session={sessionId ?? undefined}
                 data-winner={isWinner ? "true" : undefined}
+                role={sessionId ? "button" : undefined}
+                tabIndex={sessionId ? 0 : undefined}
+                title={sessionId ? t("work.openSessionHint") : t("work.noSessionHint")}
+                onClick={openSession}
+                onKeyDown={(event) => {
+                  if (!sessionId) return
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault()
+                    openSession()
+                  }
+                }}
                 className={cn(
                   "rounded-xl border bg-white px-3.5 py-3.5",
+                  sessionId && "cursor-pointer hover:border-[#cfcfc8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b5bdb]",
                   isWinner ? "border-[#1f9d55] shadow-[0_0_0_1px_#1f9d55]" : "border-[#e6e6e1]",
                 )}
               >
@@ -193,7 +212,7 @@ export function TeamWork({
                     data-slot="team-work-diff"
                     className="inline-flex h-7 items-center rounded-lg border border-[#d6d6cf] bg-white px-2.5 text-xs hover:bg-[#f2f2ef] disabled:opacity-40"
                     disabled={loadingDiff[slot]}
-                    onClick={() => void loadDiff(slot, true)}
+                    onClick={(event) => { event.stopPropagation(); void loadDiff(slot, true) }}
                   >
                     {loadingDiff[slot] ? <Loader2 className="mr-1 size-3 animate-spin" /> : null}
                     {t("work.viewDiff")}
@@ -204,7 +223,7 @@ export function TeamWork({
                     className="inline-flex h-7 items-center rounded-lg border border-[#d6d6cf] bg-white px-2.5 text-xs hover:bg-[#f2f2ef] disabled:cursor-not-allowed disabled:opacity-40"
                     disabled={busy || isWinner || !canSelect(slot) || merged}
                     title={!canSelect(slot) ? t("work.waitStop") : undefined}
-                    onClick={() => void selectWinner(slot)}
+                    onClick={(event) => { event.stopPropagation(); void selectWinner(slot) }}
                   >
                     {t("work.selectWinner")}
                   </button>

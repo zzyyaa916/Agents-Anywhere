@@ -39,6 +39,8 @@ export type CommitteeMessage = {
   agreements?: string[]
   disagreements?: string[]
   attachments?: CommitteeAttachment[]
+  planMode?: boolean
+  goal?: string | null
   createdAt?: string | null
 }
 
@@ -107,7 +109,7 @@ export const committeesApi = {
   message: (
     token: string,
     id: string,
-    body: { operationId: string; content: string; skills?: string[]; attachments?: { fileId: string }[] },
+    body: { operationId: string; content: string; skills?: string[]; attachments?: { fileId: string }[]; planMode?: boolean; goal?: string },
   ) => apiClient.post<Committee>(`${committeePath(id)}/messages`, body, { token }),
   uploadAttachments: (token: string, id: string, files: File[]) => {
     const form = new FormData()

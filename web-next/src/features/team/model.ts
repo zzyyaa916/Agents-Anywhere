@@ -35,6 +35,66 @@ export type TeamConclusion = {
 
 export const SPEAK_MODES: SpeakMode[] = ["silent", "mention_only", "active"]
 
+export type SkillEntry = {
+  name: string
+  description?: string | null
+  isDefault?: boolean
+  useCount?: number | null
+}
+
+/** The four most-used installed skills; ties fall back to the real skill name. */
+export function commonSkillsByUse<T extends SkillEntry>(skills: readonly T[], limit = 4): T[] {
+  return [...skills]
+    .sort((left, right) => (right.useCount ?? 0) - (left.useCount ?? 0) || left.name.localeCompare(right.name))
+    .slice(0, limit)
+}
+
+/** Skill search matches the name and the real description returned by the device. */
+export function filterSkills<T extends SkillEntry>(skills: readonly T[], query: string): T[] {
+  const needle = query.trim().toLowerCase()
+  if (!needle) return [...skills]
+  return skills.filter((skill) =>
+    skill.name.toLowerCase().includes(needle)
+    || (skill.description ?? "").toLowerCase().includes(needle),
+  )
+}
+
+/** Locate the trailing `/query` token that should open the skill menu. */
+export function slashSkillQuery(value: string): { query: string; start: number } | null {
+  const match = /(?:^|\s)\/([\w.-]*)$/.exec(value)
+  if (!match) return null
+  const start = (match.index ?? 0) + match[0].lastIndexOf("/")
+  return { query: match[1] ?? "", start }
+}
+
+/** Replace the trailing `/query` token with the exact installed skill name. */
+export function replaceSlashSkill(value: string, start: number, name: string, end = value.length): string {
+  return `${value.slice(0, start)}/${name} ${value.slice(end)}`
+}
+
+/**
+ * A member's own runtime session. Missing/archived sessions have a precise
+ * reason so the avatar menu can disable the action instead of inventing one.
+ */
+export type MemberSessionLike = { id: string; runtimeId?: string | null; archived?: boolean | null }
+
+export function memberSessionLookup<T extends MemberSessionLike>(
+  member: { runtimeId?: string | null },
+  sessions: readonly T[],
+): { session: T | null; reason: "unknownRuntime" | "missing" | "archived" | null } {
+  const runtimeId = member.runtimeId?.trim()
+  if (!runtimeId) return { session: null, reason: "unknownRuntime" }
+  const live = sessions.find((session) => session.runtimeId === runtimeId && !session.archived)
+  if (live) return { session: live, reason: null }
+  const archived = sessions.some((session) => session.runtimeId === runtimeId && session.archived)
+  return { session: null, reason: archived ? "archived" : "missing" }
+}
+
+/** Red list badge: only 熔断/待拍板 decisions, never ordinary queued candidates. */
+export function teamGroupNeedsDecision(entry: Pick<TeamGroupSummaryEntry, "fuse" | "pendingCount">): boolean {
+  return entry.fuse || entry.pendingCount > 0
+}
+
 /** Map the server's legacy activity value to the 3-state speak mode. */
 export function activityToSpeakMode(activity: string | null | undefined): SpeakMode {
   if (activity === "silent") return "silent"

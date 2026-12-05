@@ -15,7 +15,7 @@ import {
 } from "@/features/team/model"
 import { TeamDiscussion } from "@/components/team/team-discussion"
 import { TeamWork } from "@/components/team/team-work"
-import { TeamMemberDrawerContent, TeamMemberDrawerPlaceholder } from "@/components/team/team-member-drawer"
+import { TeamMemberDrawerContent, TeamMemberDrawerStatus } from "@/components/team/team-member-drawer"
 import { cn } from "@/lib/utils"
 
 type Tab = "talk" | "work"
@@ -23,7 +23,7 @@ type Tab = "talk" | "work"
 export function TeamGroupPage({ groupKey }: { groupKey: string }) {
   const t = useTranslations("team")
   const { session } = useAuth()
-  const { projects, runtimes, navigate } = useWorkspace()
+  const { projects, runtimes, navigate, sessions, openSession } = useWorkspace()
   const token = session?.accessToken ?? ""
   const [group, setGroup] = React.useState<ServerGroupEntry | null>(null)
   const [loading, setLoading] = React.useState(true)
@@ -32,6 +32,7 @@ export function TeamGroupPage({ groupKey }: { groupKey: string }) {
   const [tabError, setTabError] = React.useState("")
   const [provisioning, setProvisioning] = React.useState<"committee" | "task" | null>(null)
   const [membersOpen, setMembersOpen] = React.useState(false)
+  const [membersFocus, setMembersFocus] = React.useState<string | null>(null)
   const committee: Committee | null = group?.committee ?? null
   const taskGroup: TaskGroup | null = group?.taskGroup ?? null
   const projectId = committee?.projectId ?? taskGroup?.projectId ?? null
@@ -77,6 +78,19 @@ export function TeamGroupPage({ groupKey }: { groupKey: string }) {
     }
   }, [group, provisioning, reload, token])
 
+  const openMembers = React.useCallback((runtimeId?: string) => {
+    setMembersFocus(runtimeId ?? null)
+    setMembersOpen(true)
+  }, [])
+
+  // Opening the member drawer on a work-only legacy group creates its real
+  // discussion face first, so the drawer reads speakMode from the committee
+  // API instead of inventing a default.
+  React.useEffect(() => {
+    if (!membersOpen || committee || !group?.taskGroupId || provisioning || tabError) return
+    void provision("committee")
+  }, [committee, group?.taskGroupId, membersOpen, provision, provisioning, tabError])
+
   // Opening a legacy one-sided group creates its missing face through the
   // server link API; no client-side link is fabricated.
   React.useEffect(() => {
@@ -110,9 +124,12 @@ export function TeamGroupPage({ groupKey }: { groupKey: string }) {
 
   async function patchMember(runtimeId: string, patch: { model?: string | null; effort?: string | null; speakMode?: "silent" | "mention_only" | "active" }) {
     if (!committee || !token) return null
-    const updated = await committeesApi.patchMember(token, committee.id, runtimeId, patch)
-    setGroup((current) => current ? { ...current, committee: updated } : current)
-    return updated.members.find((member) => member.runtimeId === runtimeId) ?? null
+    await committeesApi.patchMember(token, committee.id, runtimeId, patch)
+    // Re-read the group so the drawer always shows the persisted member data,
+    // not just the PATCH response or a local guess.
+    const next = await groupsApi.get(token, groupKey)
+    setGroup(next)
+    return next.committee?.members.find((member) => member.runtimeId === runtimeId) ?? null
   }
 
   async function convertToTask(_conclusion: TeamConclusion) {
@@ -156,7 +173,7 @@ export function TeamGroupPage({ groupKey }: { groupKey: string }) {
           type="button"
           data-slot="team-members-open"
           className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg border border-[#d6d6cf] bg-white px-2 text-xs text-[#1c1c1a] hover:bg-[#f2f2ef]"
-          onClick={() => setMembersOpen(true)}
+          onClick={() => openMembers()}
         >
           {memberButtonLabel}
         </button>
@@ -193,8 +210,13 @@ export function TeamGroupPage({ groupKey }: { groupKey: string }) {
             token={token}
             committee={committee}
             projectId={committee.projectId ?? null}
+            project={project ?? null}
+            sessions={sessions}
             onCommittee={(next) => setGroup((current) => current ? { ...current, committee: next } : current)}
             onGenerateTask={convertToTask}
+            onOpenSession={openSession}
+            onOpenMemberSettings={(runtimeId) => openMembers(runtimeId)}
+            onManageSkills={() => navigate("settings", "skills")}
           />
         ) : (
           <MissingFace
@@ -206,7 +228,7 @@ export function TeamGroupPage({ groupKey }: { groupKey: string }) {
           />
         )
       ) : taskGroup ? (
-        <TeamWork token={token} group={taskGroup} projectName={projectName} runtimeNames={runtimeNames} onGroup={(next) => setGroup((current) => current ? { ...current, taskGroup: next } : current)} />
+        <TeamWork token={token} group={taskGroup} projectName={projectName} runtimeNames={runtimeNames} onGroup={(next) => setGroup((current) => current ? { ...current, taskGroup: next } : current)} onOpenSession={openSession} />
       ) : (
         <MissingFace
           title={t("group.noWorktreeTitle")}
@@ -224,23 +246,17 @@ export function TeamGroupPage({ groupKey }: { groupKey: string }) {
           title={`${t("members.title")} · ${committee.topic}`}
           members={committee.members}
           connectorId={committee.connectorId}
-          onClose={() => setMembersOpen(false)}
+          focusRuntimeId={membersFocus}
+          onClose={() => { setMembersOpen(false); setMembersFocus(null) }}
           onPatch={patchMember}
         />
       ) : null}
-      {taskGroup && !committee && membersOpen ? (
-        <TeamMemberDrawerPlaceholder
-          open={membersOpen}
+      {membersOpen && !committee ? (
+        <TeamMemberDrawerStatus
           title={`${t("members.title")} · ${title}`}
-          members={taskGroup.request.candidates.map((candidate) => ({
-            runtime: candidate.runtime,
-            runtimeId: candidate.runtimeId,
-            name: runtimeNames.get(candidate.runtimeId) ?? runtimeDisplayName(candidate.runtimeId, candidate.runtime),
-            activity: "mentioned" as const,
-            model: candidate.selections.model ?? null,
-            effort: candidate.selections.effort ?? null,
-            speakMode: "mention_only" as const,
-          }))}
+          loading={provisioning === "committee"}
+          error={tabError}
+          onRetry={group.taskGroupId ? () => void provision("committee") : undefined}
           onClose={() => setMembersOpen(false)}
         />
       ) : null}

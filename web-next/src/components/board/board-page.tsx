@@ -11,8 +11,12 @@ import { useWorkspace } from "@/components/workspace-context"
 import {
   BOARD_COLUMNS,
   BOARD_FILTERS,
+  BOARD_PHASE_OPTIONS,
+  boardCardCanApprove,
+  boardCardColumn,
   boardCardKey,
   boardColumnForState,
+  boardPhaseEditable,
   filterBoardCards,
   flattenBoard,
   groupBoardCards,
@@ -202,6 +206,7 @@ function BoardDetail({
   runtimeNames,
   onClose,
   onOpenSession,
+  onPhaseChange,
 }: {
   card: BoardCard
   token: string
@@ -210,6 +215,7 @@ function BoardDetail({
   runtimeNames: ReadonlyMap<string, string>
   onClose: () => void
   onOpenSession: (sessionId: string) => void
+  onPhaseChange: (card: BoardCard, phase: BoardColumnKey) => Promise<void>
 }) {
   const t = useTranslations("board")
   const tr = React.useCallback(
@@ -234,6 +240,32 @@ function BoardDetail({
     .filter(Boolean)
     .join("、")
   const activity = formatMoment(card.lastActivityAt, locale)
+  const editable = boardPhaseEditable(card)
+  const canApprove = boardCardCanApprove(card)
+  const [phase, setPhase] = React.useState<BoardColumnKey>(() => boardCardColumn(card))
+  const [phaseBusy, setPhaseBusy] = React.useState(false)
+  const [phaseError, setPhaseError] = React.useState("")
+
+  React.useEffect(() => {
+    setPhase(boardCardColumn(card))
+    setPhaseError("")
+  }, [card])
+
+  async function changePhase(next: BoardColumnKey) {
+    if (!editable || phaseBusy || next === phase) return
+    const previous = phase
+    setPhase(next)
+    setPhaseBusy(true)
+    setPhaseError("")
+    try {
+      await onPhaseChange(card, next)
+    } catch (cause) {
+      setPhase(previous)
+      setPhaseError(cause instanceof Error ? cause.message : String(cause))
+    } finally {
+      setPhaseBusy(false)
+    }
+  }
 
   return (
     <>
@@ -282,13 +314,31 @@ function BoardDetail({
 
           <div className="mt-4">
             <div className="mb-1 text-[12px] text-[#85857e]">{t("detail.status")}</div>
-            <div
-              data-slot="board-detail-status"
-              className="flex min-h-[34px] items-center rounded-lg border border-[#e6e6e1] bg-[#f7f7f5] px-2.5 text-[13px] text-[#1c1c1a]"
-            >
-              {stateLabel}
-            </div>
-            <p className="mt-1.5 text-[12px] leading-[1.5] text-[#a8a8a0]">{t("detail.statusReadonly")}</p>
+            {editable ? (
+              <select
+                data-slot="board-detail-phase"
+                aria-label={t("detail.status")}
+                className="min-h-[34px] w-full rounded-lg border border-[#d6d6cf] bg-white px-2.5 text-[13px] text-[#1c1c1a] outline-none focus:border-[#3b5bdb] disabled:opacity-60"
+                value={phase}
+                disabled={phaseBusy}
+                onChange={(event) => void changePhase(event.target.value as BoardColumnKey)}
+              >
+                {BOARD_PHASE_OPTIONS.map((option) => (
+                  <option key={option} value={option}>{t(`columns.${option}` as never)}</option>
+                ))}
+              </select>
+            ) : (
+              <div
+                data-slot="board-detail-status"
+                className="flex min-h-[34px] items-center rounded-lg border border-[#e6e6e1] bg-[#f7f7f5] px-2.5 text-[13px] text-[#1c1c1a]"
+              >
+                {stateLabel}
+              </div>
+            )}
+            <p className="mt-1.5 text-[12px] leading-[1.5] text-[#a8a8a0]" data-slot="board-detail-phase-hint">
+              {editable ? t("detail.phaseEditable") : t("detail.sessionReadonlyReason")}
+            </p>
+            {phaseError ? <p role="alert" className="mt-1 text-[12px] text-[#b42b2b]">{phaseError}</p> : null}
           </div>
 
           <div className="mt-4 space-y-2.5 text-[13px]">
@@ -321,6 +371,17 @@ function BoardDetail({
             ) : (
               <p className="text-[12px] text-[#85857e]">{t("detail.noSession")}</p>
             )}
+            {canApprove ? (
+              <button
+                type="button"
+                data-slot="board-detail-approve"
+                className="inline-flex h-8 items-center justify-center rounded-lg bg-[#1c1c1a] px-3 text-[13px] font-medium text-white hover:bg-black disabled:opacity-40"
+                disabled={phaseBusy}
+                onClick={() => void changePhase("done")}
+              >
+                {phaseBusy ? t("detail.approving") : t("detail.approve")}
+              </button>
+            ) : null}
           </div>
 
           <div className="mt-5 border-t border-[#e6e6e1] pt-4">
@@ -450,6 +511,37 @@ export function BoardPage() {
     }
     setSelected(card)
   }
+
+  const updateCardPhase = React.useCallback(async (card: BoardCard, phase: BoardColumnKey) => {
+    if (card.kind !== "groups" || !token) throw new Error(t("drag.sessionBlocked"))
+    const paint = (value: BoardColumnKey | undefined) => {
+      setBoard((current) => current ? {
+        ...current,
+        columns: current.columns?.map((col) => ({
+          ...col,
+          cards: col.cards.map((row) => row.id === card.id && row.kind === card.kind
+            ? { ...row, boardColumn: value }
+            : row),
+        })),
+      } : current)
+      setSelected((current) => current && boardCardKey(current) === boardCardKey(card)
+        ? { ...current, boardColumn: value }
+        : current)
+    }
+    paint(phase)
+    try {
+      await taskGroupsApi.setPhase(token, card.id, phase)
+      // The server is authoritative: re-read the board after the PATCH.
+      const result = await apiClient.get<BoardApiResponse>("/task-groups/board", { token })
+      setBoard(result)
+      const fresh = flattenBoard(result).find((row) => boardCardKey(row) === boardCardKey(card))
+      setSelected(fresh ?? null)
+      toast.success(t("detail.phaseSaved"))
+    } catch (cause) {
+      paint(card.boardColumn)
+      throw cause instanceof Error ? cause : new Error(String(cause))
+    }
+  }, [t, token])
 
   return (
     <div
@@ -581,6 +673,7 @@ export function BoardPage() {
             setSelected(null)
             openSession(sessionId)
           }}
+          onPhaseChange={updateCardPhase}
         />
       ) : null}
     </div>

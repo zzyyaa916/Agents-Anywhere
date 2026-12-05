@@ -16,6 +16,10 @@
   显式 @ 的一组后续轮次仍受该目标集合限制，AI 不能自行唤醒集合外成员。
 - Connector `committee.turn` 增加可选 `model` / `effort`，每次派发重新验证实际
   catalog，按已配置的连接协议传递；不修改 runtime 的全局模型配置。
+- `POST /committees/{id}/messages` 额外接受可选 `planMode: boolean` 和
+  `goal: string|null`（最长 8000 字）。两者写入该条用户消息并进入下一轮 prompt：
+  `planMode` 要求成员只给可执行计划、不声称已执行；`goal` 作为本轮用户目标。
+  它们只改变委员会的无工具文本推理，不创建会话、不授予工具权限。
 
 讨论仍使用现有无工具模型连接；原生 OAuth 的讨论参与、讨论附件与技能执行尚不支持，
 不能把该路由当成普通 Runtime 会话。前端接入前必须显示实际 available/reason。

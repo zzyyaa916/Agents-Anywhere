@@ -116,12 +116,16 @@ class CommitteeService:
     def authorize(self, state, text, operation, attachments=None):
         state["group"] += 1
         created_at = utc_now()
+        plan_mode = bool(operation.get("planMode"))
+        goal = (operation.get("goal") or "").strip() or None
         state.update(
             round=1,
             status="running",
             summary=None,
             delivery=None,
             nextMentions=[],
+            planMode=plan_mode,
+            goal=goal,
             lastActivityAt=created_at,
         )
         explicit = mentions(text, state["members"])
@@ -138,6 +142,8 @@ class CommitteeService:
                 "round": 0,
                 "skills": state["currentSkills"],
                 "attachments": attachments or [],
+                "planMode": plan_mode,
+                "goal": goal,
                 "createdAt": created_at,
             }
         )
