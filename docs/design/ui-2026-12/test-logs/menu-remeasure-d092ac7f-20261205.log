@@ -1,0 +1,11 @@
+IMPL d092ac7f VIEWPORT {"width": 1440, "height": 900}
+IMPL d092ac7f PLUS {"x": 457, "y": 294, "width": 280, "height": 545.5156}
+IMPL d092ac7f PLUS_ROWS ["文件和图片 也可拖入或粘贴", "项目里的文件 用 @ 引用", "计划模式 先出方案，你同意再动手", "目标 持续追到完成为止", "常用技能（按实际使用次数）", "/code-review 审一遍当前改动", "/ponytail 用最小改动解决", "/simplify 清理冗余代码", "/security-review 做一次安全检查", "所有技能 6 个"]
+IMPL d092ac7f AVATAR {"x": 446, "y": 270, "width": 250, "height": 312.5625}
+IMPL d092ac7f AVATAR_ROWS ["静默 只听不说，点名也不回", "被 @ 才发言 只有被 @ 点名才回复", "积极参与 没有点名时也会参与", "模型与思考强度", "查看他的会话"]
+IMPL d092ac7f PAGEERRORS []
+IMPL d092ac7f UNMOCKED ["GET /scheduled-jobs", "GET /task-groups/board", "POST /ws-ticket"]
+DESIGN PLUS {"x": 457, "y": 418, "width": 280, "height": 417.5625}
+DESIGN PLUS_ROWS ["添加", "文件和图片 也可拖入或粘贴", "项目里的文件 用 @ 引用", "---", "模式", "计划模式 先出方案，你同意再动手", "目标 持续追到完成为止", "---", "常用技能", "/ code-review 审一遍当前改动", "/ ponytail 用最小改动解决", "/ simplify 清理冗余代码", "/ security-review 做一次安全检查", "⋯ 全部技能 12 个 ›"]
+DESIGN AVATAR {"x": 175, "y": 244.7656, "width": 304.7031, "height": 234}
+DESIGN AVATAR_ROWS ["DeepSeek Harness · DeepSeek V4 Pro · 中", "---", "静默 只听不说，点名也不回", "✓ 被 @ 才发言 只有被 @ 点名才回复", "积极参与 每条发言都会参与", "---", "模型与思考强度…", "查看他的会话"]

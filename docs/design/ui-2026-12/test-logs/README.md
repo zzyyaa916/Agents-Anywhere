@@ -39,6 +39,15 @@ the same two fields to this table.
 | `menu-measure-20261205.log` | `d787828e / ea5107b7` | `581b8489644a483235bc5d0fbdbda8b2f182e00e24079b3b887e033e09841080` |
 | `menu-plus-1440.png` | `d787828e` | `851384a9aa600cd6f4cb00ae6a521f5c9987d8110696eca75d28b7225b72b728` |
 | `menu-avatar-1440.png` | `ea5107b7` | `4ceb830f0c206aab063d33d730f1aa9cd89bce3781b46d02624c5127a1f2f7f5` |
+| `menu-remeasure-d092ac7f-20261205.log` | `d092ac7f` (Claude independent remeasure) | `759cf58e81b6b02845e48f20cb83cf33a85cc50e5034f8a8051f2d6c0017a040` |
+| `menu-plus-1440-d092ac7f.png` | `d092ac7f` | `c107546c4e7441e6371fb5313cb4623217e9e9ab84aa915ce561391fa70ce863` |
+| `menu-avatar-1440-d092ac7f.png` | `d092ac7f` | `18129bdfaffab6ce4ca148075045cd6ecc37e318faa2370b4283f53aa713b0f3` |
+| `menu-measure-775248b3-20261205.log` | `775248b3` (Claude design restoration) | `d7809cfe64b5f4aa57bba38967e27611f03b513a78529eda25d70b965d83cae2` |
+| `menu-plus-1440-775248b3.png` | `775248b3` | `9fefee664a6573709e93e774db5bad974367c8b1fb2354609466371ce7635e6e` |
+| `menu-avatar-1440-775248b3.png` | `775248b3` | `2dc72835b4ef58afea47becf9beffca6963c8397bc3e64587d2d5bcef6d5848f` |
+| `design-plus-1440.png` | frozen `aa-fork-ui-design.html` | `ce2f5b5b0ad2d72cf8eea19affe5c9c9d1b13db55b6c6e495e56a7dda7d9f1ed` |
+| `design-avatar-1440.png` | frozen `aa-fork-ui-design.html` | `3149c064b9f0cad94ed45a2f5b6b25f83c43aeaed4dff56bb114197200cc1cbe` |
+| `menu-measure-review.py` | measurement script | `47caba0ba7ed79bb35f0fb89a15c911e4248135ff83ee139892ea1fc09005b60` |
 
 ## Committee plan/goal unit tests
 
@@ -47,3 +56,14 @@ the same two fields to this table.
 - Result: `7 passed in 0.86s`.
 - Covered: field persistence/defaults/trim, prompt injection when set, prompt stays
   empty when unset, and the service path `authorize` → stored message → `prompt`.
+
+## Menu remeasure (Claude review of d092ac7f)
+
+- Playwright 1.x headless Chromium (chromium_headless_shell-1255), viewport 1440×900,
+  locale zh-CN, TZ Asia/Shanghai; `/api/v2` intercepted with test data, no real account.
+- Same script also opens the frozen design HTML (file://) and measures `#pop` for the
+  plus menu and the avatar menu in separate pages (the plus menu sets an inline 280px
+  width on the shared `#pop`, so the avatar is measured on a fresh page).
+- d092ac7f: plus 280×545.5156, avatar 250×312.5625 (matches DSH's log).
+- 775248b3: plus 280×417.5625, avatar 260.0469×234.
+- Design: plus 280×417.5625, avatar 304.7031×234 (content-fit; design data has longer names).
