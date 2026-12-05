@@ -17,10 +17,21 @@
 - The cluster was stopped with `pg_ctl stop -m fast` and its data directory deleted
   after the run; the local production PostgreSQL service was not touched.
 
+## Provenance (all logs)
+
+Every log is identified by the source commit it was produced from and its SHA-256.
+The hash is also stored in the adjacent `<log>.sha256` file; future logs must add
+the same two fields to this table.
+
+| Log | Source commit | SHA-256 |
+|---|---|---|
+| `server-phase-pg-20261205.log` | `0614c7e4` | `7488a53facda4711147c60dd9c91596d129844aed7de8be4675a040b0c9e072c` |
+| `server-committee-unit-20261205.log` | `b0079466` | `30a3f60fe07cd236240fe4dd30dd6959759d9e5edd451e7ccc8afac0301791ec` |
+
 ## Committee plan/goal unit tests
 
 - Raw log: `server-committee-unit-20261205.log`
 - Command: `python -m uv run pytest --noconftest tests/test_committee_models.py -q`
-- Result: `6 passed in 0.82s`.
+- Result: `7 passed in 0.86s`.
 - Covered: field persistence/defaults/trim, prompt injection when set, prompt stays
-  empty when unset.
+  empty when unset, and the service path `authorize` → stored message → `prompt`.
