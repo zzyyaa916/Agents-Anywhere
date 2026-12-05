@@ -1,0 +1,75 @@
+{"stage": "todo", "ui": {"session": "todo", "group": "todo"}, "api": {"groups": {"automaticColumn": "todo", "rawState": "ready"}, "sessions": {"automaticColumn": "todo", "rawState": "idle"}}, "db": {"sessionStatus": "idle", "sessionManualPhaseColumn": null, "groupPhase": "ready", "groupTopManualPhase": null, "groupMerge": null}, "afterReload": "same"}
+{"drawer": {"select": 0, "approve": 0, "text": "真实 PG 自动换列会话\nCodex\n·\n自动状态真实 PG 测试\n状态\n空闲\n项目\n自动状态真实 PG 测试\n运行时\nCodex\n最近活动\n暂无活动\n打开会话\n最近改动\n\n会话的改动请在会话页查看。"}}
+{"pageText": "看板\n\n状态随真实业务进度自动更新 · 点卡片看详情\n\n全部\nClaude\nCodex\nDeepSeek Harness\n＋ 新建\n待办\n2\n真实 PG 自动换列任务组\nCodex\n自动状态真实 PG 测试\n真实 PG 自动换列会话\nCodex\n自动状态真实 PG 测试\n进行中\n0\n待审核\n0\n已完成\n0"}
+{"stage": "legacy-manual", "ui": {"session": "todo", "group": "todo"}, "api": {"groups": {"automaticColumn": "todo", "rawState": "ready"}, "sessions": {"automaticColumn": "todo", "rawState": "idle"}}, "db": {"sessionStatus": "idle", "sessionManualPhaseColumn": "done", "groupPhase": "ready", "groupTopManualPhase": "done", "groupMerge": null}, "afterReload": "same"}
+{"stage": "running", "ui": {"session": "doing", "group": "doing"}, "api": {"groups": {"automaticColumn": "doing", "rawState": "ready"}, "sessions": {"automaticColumn": "doing", "rawState": "running"}}, "db": {"sessionStatus": "running", "sessionManualPhaseColumn": "done", "groupPhase": "ready", "groupTopManualPhase": null, "groupMerge": null}, "afterReload": "same"}
+{"stage": "finished", "ui": {"session": "review", "group": "review"}, "api": {"groups": {"automaticColumn": "review", "rawState": "ready"}, "sessions": {"automaticColumn": "review", "rawState": "idle"}}, "db": {"sessionStatus": "idle", "sessionManualPhaseColumn": "done", "groupPhase": "ready", "groupTopManualPhase": null, "groupMerge": null}, "afterReload": "same"}
+{"stage": "merged", "ui": {"session": "review", "group": "done"}, "api": {"groups": {"automaticColumn": "done", "rawState": "merged"}, "sessions": {"automaticColumn": "review", "rawState": "idle"}}, "db": {"sessionStatus": "idle", "sessionManualPhaseColumn": "done", "groupPhase": "ready", "groupTopManualPhase": null, "groupMerge": {"status": "merged", "message": "ok"}}, "afterReload": "same"}
+Traceback (most recent call last):
+  File "/var/lib/ai-agents/claude/tmp/rv5/sv/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1837, in _execute_context
+    context = constructor(
+              ^^^^^^^^^^^^
+  File "/var/lib/ai-agents/claude/tmp/rv5/sv/lib/python3.12/site-packages/sqlalchemy/engine/default.py", line 1670, in _init_compiled
+    compiled.construct_params(
+  File "/var/lib/ai-agents/claude/tmp/rv5/sv/lib/python3.12/site-packages/sqlalchemy/sql/compiler.py", line 2052, in construct_params
+    raise exc.InvalidRequestError(
+sqlalchemy.exc.InvalidRequestError: A value is required for bind parameter 'null' (Background on this error at: https://sqlalche.me/e/21/cd3x)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/var/lib/ai-agents/claude/work/m1-scripts/board_browser_m1.py", line 81, in <module>
+    if sys.argv[1]=='--advance': asyncio.run(advance(sys.argv[2],json.loads(CRED.read_text())))
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/claude/work/m1-scripts/board_browser_m1.py", line 29, in advance
+    await c.execute(text("UPDATE task_groups SET state_json=(state_json::jsonb || '{\"phase\":\"mystery-state\",\"merge\":null}')::text WHERE id=:i"),{'i':gid})
+  File "/var/lib/ai-agents/claude/tmp/rv5/sv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/engine.py", line 667, in execute
+    result = await greenlet_spawn(
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/claude/tmp/rv5/sv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py", line 203, in greenlet_spawn
+    result = context.switch(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/claude/tmp/rv5/sv/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1494, in execute
+    return meth(
+           ^^^^^
+  File "/var/lib/ai-agents/claude/tmp/rv5/sv/lib/python3.12/site-packages/sqlalchemy/sql/elements.py", line 534, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/claude/tmp/rv5/sv/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1714, in _execute_clauseelement
+    ret = self._execute_context(
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/claude/tmp/rv5/sv/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1843, in _execute_context
+    self._handle_dbapi_exception(
+  File "/var/lib/ai-agents/claude/tmp/rv5/sv/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 2351, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/var/lib/ai-agents/claude/tmp/rv5/sv/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1837, in _execute_context
+    context = constructor(
+              ^^^^^^^^^^^^
+  File "/var/lib/ai-agents/claude/tmp/rv5/sv/lib/python3.12/site-packages/sqlalchemy/engine/default.py", line 1670, in _init_compiled
+    compiled.construct_params(
+  File "/var/lib/ai-agents/claude/tmp/rv5/sv/lib/python3.12/site-packages/sqlalchemy/sql/compiler.py", line 2052, in construct_params
+    raise exc.InvalidRequestError(
+sqlalchemy.exc.StatementError: (sqlalchemy.exc.InvalidRequestError) A value is required for bind parameter 'null'
+[SQL: UPDATE task_groups SET state_json=(state_json::jsonb || '{"phase":"mystery-state","merge"$1}')::text WHERE id=$2]
+[parameters: [{'i': 'tg_browser_auto'}]]
+(Background on this error at: https://sqlalche.me/e/21/cd3x)
+Traceback (most recent call last):
+  File "/var/lib/ai-agents/claude/work/m1-scripts/board_browser_m1.py", line 83, in <module>
+    else: run(sys.argv[1])
+          ^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/claude/work/m1-scripts/board_browser_m1.py", line 76, in run
+    subprocess.run([SERVER_PY,__file__,'--advance',mode],check=True,env=os.environ.copy()); stage(mode,s,g)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/var/lib/ai-agents/claude/tmp/rv5/sv/bin/python', '/var/lib/ai-agents/claude/work/m1-scripts/board_browser_m1.py', '--advance', 'unknown']' returned non-zero exit status 1.
+exit=1

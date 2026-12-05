@@ -1,0 +1,32 @@
+{
+  "author": "Claude Code (independent review)",
+  "sourceCommit": "cad677686524040fe85aff20b009eec752c07fe6",
+  "productSourceCommit": "087bc0cdf2c4c8be29a5129dd9400352175da376",
+  "note": "087bc0cd..cad67768 changes no file under server/ or web-next/",
+  "timezone": "Asia/Shanghai",
+  "node": "v24.21.0",
+  "python": "3.12.16",
+  "pytest": "9.2.0",
+  "postgresql": "16.16 (micromamba env aa-testpg; pg_dump 16.16 on PATH for server runs)",
+  "playwright": "chromium_headless_shell-1255",
+  "postgresCluster": {
+    "temporaryClusterDirectory": "/dev/shm/claude-m1-test-pg", "host": "127.0.0.1", "port": 56451, "user": "m1_test", "auth": "trust",
+    "databases": {"aa_m1_full_test": "server full", "aa_m1_special_test": "203 board/migration + 36 JSON", "aa_m1_reset_test": "reset precision repro", "aa_m1_browser_test": "real Server (uvicorn 127.0.0.1:18780) for board + usage browser checks"},
+    "destroyed": "pg_ctl stop -m fast; data dir removed; ports 56451/18780/8769/8770 no listener afterwards"
+  },
+  "runs": {
+    "webTypecheck": {"log": "claude-cad67768-web-typecheck.log", "command": "node node_modules/typescript/bin/tsc --noEmit", "exitCode": 0},
+    "webTest": {"log": "claude-cad67768-web-test.log", "command": "node --test test/*.test.mjs", "summary": "tests 691 / pass 685 / fail 6, duration_ms 47158.43386", "exitCode": 1},
+    "webBuild": {"log": "claude-cad67768-web-build.log", "command": "next build", "summary": "Compiled successfully in 33.0s", "exitCode": 0},
+    "webProtocol": {"log": "claude-cad67768-web-protocol.log", "command": "node scripts/generate-protocol-types.mjs --check", "exitCode": 0},
+    "usagePreviewTZ": {"logs": ["claude-cad67768-web-usage-preview-TZ-UTC.log", "claude-cad67768-web-usage-preview-TZ-Shanghai.log"], "command": "node --test test/account-usage.test.mjs test/file-preview-lifecycle.test.mjs", "summary": {"UTC": "24 / 23 pass / 1 fail (file-preview only)", "Asia/Shanghai": "24 / 18 pass / 6 fail"}, "exitCode": {"UTC": 1, "Asia/Shanghai": 1}},
+    "serverFull": {"log": "claude-cad67768-server-full-pg.log", "command": "pytest server/tests server/unit_tests -q --tb=long --show-capture=no -rfs", "summary": "1712 passed, 14 skipped, 3 warnings, 9 subtests passed in 1290.62s (0:21:30)", "exitCode": 0},
+    "special203": {"log": "claude-cad67768-board-migration-special-203-pg.log", "command": "pytest server/tests/test_task_board.py server/tests/test_task_group_phase_integration.py server/tests/test_session_phase_integration.py server/tests/test_board_review_integration.py server/tests/test_board_migration_compatibility.py server/tests/test_database_migrations.py -q --tb=short --show-capture=no", "summary": "203 passed, 1 warning in 159.03s (0:02:39)", "exitCode": 0},
+    "jsonCleanup36": {"log": "claude-cad67768-json-cleanup-36-pg.log", "command": "pytest server/tests/test_task_group_phase_integration.py server/tests/test_task_group_phase.py -q --tb=short --show-capture=no", "summary": "36 passed, 1 warning in 18.24s", "exitCode": 0},
+    "resetPrecisionRepro": {"log": "claude-cad67768-reset-precision-repro-pg.log", "script": "codex-block34-reset-precision-repro.py (unmodified copy)", "summary": "1 failed, 1 warning in 3.31s; ACTUAL_TIME_SAMPLE 1796464984.1246083 AGE_SECONDS -2.384185791015625e-07", "exitCode": 1},
+    "menusFiveViewports": {"log": "claude-cad67768-menus-five-viewports.log", "script": "claude-cad67768-menus-five-viewports.py", "note": "API intercepted fixture (design-restoration measurement only)"},
+    "boardRealPg": {"logs": ["claude-cad67768-board-real-pg-browser.log", "claude-cad67768-board-real-pg-browser-unknown.log"], "script": "claude-cad67768-board-real-pg-browser.py", "seed": "claude-cad67768-board-seed.py (codex seed, paths changed only)", "note": "no API interception; Web dev proxy AGENTS_ANYWHERE_API=http://127.0.0.1:18780; unknown stage rerun after fixing my own SQL bind bug", "exitCode": {"main": "1 (my script SQL error at last stage, after 5 stages passed)", "unknownRerun": 0}},
+    "usageRealBackend": {"logs": ["claude-cad67768-usage-seed.log", "claude-cad67768-usage-real-api.json", "claude-cad67768-usage-real-browser.log"], "scripts": ["claude-cad67768-usage-seed.py", "claude-cad67768-usage-real-browser.py"], "note": "windows written through the real _merge_claude_windows path; no API interception", "exitCode": 0}
+  },
+  "hashes": "claude-cad67768-SHA256SUMS (raw committed bytes)"
+}

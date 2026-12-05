@@ -1,0 +1,16 @@
+cad67768 1440x900 PLUS {"x": 457, "y": 422, "width": 280, "height": 417.5625, "transform": "none", "dataMenuScale": null} HEIGHT_PCT 46.4 WIDTH_PCT 19.44
+cad67768 1440x900 AVATAR {"x": 446, "y": 270, "width": 260.0469, "height": 234, "transform": "none", "dataMenuScale": null} HEIGHT_PCT 26.0
+cad67768 1440x900 PAGEERRORS []
+cad67768 1440x768 PLUS {"x": 457, "y": 290, "width": 280, "height": 417.5625, "transform": "none", "dataMenuScale": null} HEIGHT_PCT 54.37 WIDTH_PCT 19.44
+cad67768 1440x768 AVATAR {"x": 446, "y": 270, "width": 260.0469, "height": 234, "transform": "none", "dataMenuScale": null} HEIGHT_PCT 30.47
+cad67768 1440x768 PAGEERRORS []
+cad67768 1280x720 PLUS {"x": 377, "y": 242, "width": 280, "height": 417.5625, "transform": "none", "dataMenuScale": null} HEIGHT_PCT 57.99 WIDTH_PCT 21.88
+cad67768 1280x720 AVATAR {"x": 366, "y": 270, "width": 260.0469, "height": 234, "transform": "none", "dataMenuScale": null} HEIGHT_PCT 32.5
+cad67768 1280x720 PAGEERRORS []
+cad67768 1440x600 PLUS {"x": 457, "y": 122, "width": 280, "height": 417.5625, "transform": "none", "dataMenuScale": null} HEIGHT_PCT 69.59 WIDTH_PCT 19.44
+cad67768 1440x600 AVATAR {"x": 446, "y": 270, "width": 260.0469, "height": 234, "transform": "none", "dataMenuScale": null} HEIGHT_PCT 39.0
+cad67768 1440x600 PAGEERRORS []
+cad67768 390x844 PLUS {"x": 21, "y": 213, "width": 280, "height": 417.5625, "transform": "none", "dataMenuScale": null} HEIGHT_PCT 49.47 WIDTH_PCT 71.79
+cad67768 390x844 AVATAR {"x": 12, "y": 264, "width": 260.0469, "height": 234, "transform": "none", "dataMenuScale": null} HEIGHT_PCT 27.73
+cad67768 390x844 PAGEERRORS []
+cad67768 UNMOCKED ["GET /scheduled-jobs", "GET /task-groups/board", "POST /ws-ticket"]

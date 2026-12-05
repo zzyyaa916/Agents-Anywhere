@@ -1,0 +1,1 @@
+{"five_hour": {"remaining": 29, "source": "event(缓存)", "receivedAtUTC": "2026-12-05T09:02:08.356575+00:00", "expectShanghai": "12/05 17:02 更新 · 缓存", "resetsShanghai": "12/05 22:02"}, "seven_day": {"remaining": 72, "source": "probe(探针)", "receivedAtUTC": "2026-12-05T08:32:08.356575+00:00", "expectShanghai": "12/05 16:32 更新 · 探针", "resetsShanghai": "12/10 18:02"}}
