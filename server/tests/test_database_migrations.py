@@ -2907,3 +2907,68 @@ def test_pr1_skillsmp_device_migration_chain_round_trip(fresh_database_url):
             assert connection.execute(text("SELECT id FROM users WHERE id='migration-owner'")).scalar_one() == "migration-owner"
     finally:
         engine.dispose()
+
+
+@pytest.mark.parametrize(
+    "source_revision,missing_tables,expected_revision",
+    [
+        pytest.param("v2_70", (), "v2_70", id="complete-v70"),
+        pytest.param("v2_71", (), "v2_71", id="complete-v71"),
+        pytest.param(
+            "v2_71",
+            ("device_system_cache", "server_backups", "session_ui_defaults"),
+            "v2_70",
+            id="no-device-tables-is-v70",
+        ),
+        pytest.param(
+            "v2_70", ("group_links", "committee_attachments"), None,
+            id="cache-without-v69-predecessor",
+        ),
+        pytest.param("v2_71", ("skillsmp_cache",), None, id="devices-without-v70-cache"),
+        *[
+            pytest.param("v2_71", missing, None, id="partial-devices-missing-" + "-".join(missing))
+            for missing in (
+                ("device_system_cache",),
+                ("server_backups",),
+                ("session_ui_defaults",),
+                ("device_system_cache", "server_backups"),
+                ("device_system_cache", "session_ui_defaults"),
+                ("server_backups", "session_ui_defaults"),
+            )
+        ],
+    ],
+)
+def test_unversioned_v70_v71_schema_recognition(
+    fresh_database_url, source_revision, missing_tables, expected_revision
+):
+    url = fresh_database_url
+    upgrade_database(db_url=url, revision=source_revision)
+    engine = create_engine(_sync_url(url))
+    try:
+        with engine.begin() as connection:
+            connection.execute(text("DROP TABLE alembic_version"))
+            for table in missing_tables:
+                connection.execute(text(f"DROP TABLE {table}"))
+            if "skillsmp_cache" not in missing_tables:
+                connection.execute(text(
+                    "INSERT INTO skillsmp_cache (key, payload, fetched_at) "
+                    "VALUES ('recognition-sentinel', :payload, 0)"
+                ), {"payload": '{"kept":true}'})
+        expected = (
+            UnversionedDatabase("v2", expected_revision)
+            if expected_revision else UnversionedDatabase("unknown")
+        )
+        assert asyncio.run(classify_database(url)) == expected
+        if expected_revision is None:
+            with pytest.raises(DatabaseMigrationError, match="does not match"):
+                upgrade_database(db_url=url)
+            assert "alembic_version" not in inspect(engine).get_table_names()
+        else:
+            upgrade_database(db_url=url)
+            with engine.connect() as connection:
+                assert connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == CURRENT_SCHEMA_REVISION
+                assert connection.execute(text(
+                    "SELECT payload FROM skillsmp_cache WHERE key='recognition-sentinel'"
+                )).scalar_one() == '{"kept":true}'
+    finally:
+        engine.dispose()
