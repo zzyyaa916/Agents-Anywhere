@@ -54,15 +54,15 @@ def test_usd_prices_convert_only_with_an_explicit_rate(monkeypatch):
     assert cost * table.factor == Decimal("0.013845")
 
 
-def test_without_a_rate_the_currency_stays_usd(monkeypatch):
+def test_without_an_explicit_rate_the_fixed_6_67_rate_is_used(monkeypatch):
     monkeypatch.setenv(
         "AGENT_SERVER_TOKEN_PRICE_TABLE",
         json.dumps({"currency": "USD", "rates": {}}),
     )
     table = price_table()
-    assert table.output_currency == "USD"
-    assert table.factor is None
-    assert table.exchange_rate_source is None
+    assert table.output_currency == "CNY"
+    assert table.factor == Decimal("6.67")
+    assert table.exchange_rate_source == "固定汇率 6.67（运维配置）"
 
 
 def test_cny_price_table_needs_no_conversion(monkeypatch):

@@ -6,6 +6,10 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 
+# Fixed operations rate: the only place to change the CNY conversion.
+DEFAULT_CNY_PER_USD = Decimal("6.67")
+DEFAULT_CNY_PER_USD_SOURCE = "固定汇率 6.67（运维配置）"
+
 FIELDS = ("inputTokens", "outputTokens", "cachedInputTokens", "cacheWriteTokens")
 
 
@@ -73,13 +77,19 @@ def price_table() -> PriceTable:
             cny_per_usd = Decimal(str(raw_rate))
             if not cny_per_usd.is_finite() or cny_per_usd <= 0:
                 raise ValueError("cnyPerUsd")
+        elif currency == "USD":
+            cny_per_usd = DEFAULT_CNY_PER_USD
         source = table.get("cnyPerUsdSource")
         if source is not None and (
             not isinstance(source, str) or not source.strip() or len(source) > 200
         ):
             raise ValueError("cnyPerUsdSource")
         if cny_per_usd is not None and not source:
-            source = "AGENT_SERVER_TOKEN_PRICE_TABLE cnyPerUsd"
+            source = (
+                "AGENT_SERVER_TOKEN_PRICE_TABLE cnyPerUsd"
+                if raw_rate is not None
+                else DEFAULT_CNY_PER_USD_SOURCE
+            )
         return PriceTable(
             currency=currency,
             rates=rates,

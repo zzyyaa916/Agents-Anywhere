@@ -104,12 +104,13 @@ export function TeamEffortSlider({
           />
         ))}
         <span
-          className="absolute top-1/2 size-[22px] -translate-y-1/2 rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,.25)]"
+          className="absolute size-[22px] rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,.25)]"
           style={{
-            left: `calc(11px + ${fraction} * (100% - 22px))`,
-            marginLeft: -11,
+            left: `calc(${fraction} * (100% - 22px))`,
+            top: "calc(50% - 11px)",
             transition: dragging ? "none" : undefined,
-            transform: dragging ? "translateY(-50%) scale(1.12)" : "translateY(-50%)",
+            transform: dragging ? "scale(1.12)" : undefined,
+            transformOrigin: "center",
             boxShadow: isMax ? "0 1px 6px rgba(91,79,240,.35)" : undefined,
           }}
         />
