@@ -67,3 +67,30 @@ the same two fields to this table.
 - d092ac7f: plus 280×545.5156, avatar 250×312.5625 (matches DSH's log).
 - 775248b3: plus 280×417.5625, avatar 260.0469×234.
 - Design: plus 280×417.5625, avatar 304.7031×234 (content-fit; design data has longer names).
+
+## Proportional menu scaling (2026-12-05)
+
+- Formula: `scale = clamp(viewportHeight / 900, 0.71, 1.0)`; both popovers scale
+  with `transform: scale(...)`, plus origin `bottom left`, avatar origin `top left`.
+  The avatar keeps its content-fit width and 184px pre-scale minimum.
+- Playwright Chrome (installed Chrome channel, headless), `/api/v2` mocked, locale
+  zh-CN, TZ Asia/Shanghai. Session `＋` uses the same shared `ComposerPlusMenu` as
+  discussion. All rows stayed inside the menu (`9` plus buttons, `3` avatar modes +
+  `2` actions), no page errors, no unmocked requests. Session slash menu, file upload,
+  drag/drop and paste upload were exercised too.
+- Raw output: `menu-scale-20261205.log` (SHA-256
+  `6be86c6d6f40b2a3134b372cf9171dfc7256389eb3bc91973f03f0be8888d53f`).
+
+| Viewport | Scale | Plus `W×H` (width%/height%) | Avatar `W×H` | Session plus `W×H` |
+|---|---|---|---|---|
+| 1440×900 | 1 | 280×417.5625 (19.44/46.4) | 240.5938×234 | 280×417.5625 |
+| 1440×768 | 0.8533 | 238.9333×356.32 (16.59/46.4) | 205.3066×199.68 | 238.9333×356.32 |
+| 1280×720 | 0.8 | 224×334.05 (17.5/46.4) | 192.475×187.2 | 224×334.05 |
+| 1440×600 | 0.71 | 198.8×296.4694 (13.81/49.41) | 170.8215×166.14 | 198.8×296.4694 |
+| 390×844 | 0.9378 | 262.5778×391.5808 (67.33/46.4) | 225.6235×219.44 | 262.5778×391.5808 |
+
+- Avatar width is content-fit (header string + descriptions). 240.5938 is this
+  fixture's width; the earlier 260.0469 baseline used a different browser/font
+  metric for the same copy and structure.
+- Screenshots: `menu-plus-<viewport>.png`, `menu-avatar-<viewport>.png`,
+  `session-plus-<viewport>.png`.
