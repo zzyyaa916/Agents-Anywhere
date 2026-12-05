@@ -173,6 +173,8 @@ test('skipping requires confirmation, and continuing the guide restores the skip
   assert.match(document.querySelector('[role="dialog"]').textContent, /你还没有添加任何 Agent/)
   await click(document.querySelector('[role="dialog"]'), '继续引导')
   assert.ok(container.querySelector('[data-slide="welcome"]'))
+  // Dialog unmount restores focus asynchronously.
+  await until(() => document.activeElement.textContent === '跳过引导')
   assert.equal(document.activeElement.textContent, '跳过引导')
   assert.equal(window.sessionStorage.getItem('agents-anywhere.onboarding:user1:conn_demo:abcdefghijklmnop'), null)
   await click(container, '跳过引导')
