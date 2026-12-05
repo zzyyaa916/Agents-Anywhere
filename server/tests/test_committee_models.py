@@ -3,6 +3,7 @@ from pydantic import ValidationError
 
 from agent_server.core.committee import Message, prompt
 from agent_server.core.task_groups import TaskGroupTestResult
+from agent_server.services.committee import CommitteeService
 from agent_server.services.attachments import (
     UnsupportedAttachmentType,
     committee_media_type,
@@ -58,6 +59,40 @@ def test_committee_prompt_injects_plan_and_goal_only_when_set():
     assert "本轮用户目标" not in plain
     assert '"planMode": false' in plain
     assert '"goal": null' in plain
+
+
+def test_committee_authorize_persists_and_prompts_plan_and_goal():
+    service = CommitteeService(None, None)
+    state = {
+        "topic": "Board fix",
+        "members": [
+            {
+                "runtimeId": "codex",
+                "runtime": "codex",
+                "name": "Codex",
+                "activity": "active",
+                "speakMode": "active",
+            }
+        ],
+        "messages": [],
+        "group": 0,
+        "round": 0,
+        "currentSkills": [],
+        "operations": [],
+    }
+    service.authorize(
+        state,
+        "请先出计划",
+        {"operationId": "service-plan-001", "planMode": True, "goal": "ship the board fix", "skills": []},
+    )
+    stored = state["messages"][-1]
+    assert stored["planMode"] is True
+    assert stored["goal"] == "ship the board fix"
+    text = prompt(state, state["members"][0])
+    assert "本轮用户选择了计划模式" in text
+    assert "本轮用户目标：ship the board fix。" in text
+    assert '"planMode": true' in text
+    assert '"goal": "ship the board fix"' in text
 
 
 def test_committee_attachment_type_policy_allows_docs_and_images_only():
