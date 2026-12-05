@@ -268,7 +268,6 @@ export function TeamDiscussion({
                     member={member}
                     sessions={sessions}
                     onCommittee={onCommittee}
-                    onMention={insertAtMention}
                     onOpenSession={onOpenSession}
                     onOpenMemberSettings={onOpenMemberSettings}
                   />
@@ -653,7 +652,6 @@ function MemberAvatarMenu({
   member,
   sessions,
   onCommittee,
-  onMention,
   onOpenSession,
   onOpenMemberSettings,
 }: {
@@ -662,7 +660,6 @@ function MemberAvatarMenu({
   member: Committee["members"][number]
   sessions: MemberSessions
   onCommittee: (committee: Committee) => void
-  onMention: (name: string) => void
   onOpenSession: (sessionId: string) => void
   onOpenMemberSettings: (runtimeId: string) => void
 }) {
@@ -707,16 +704,16 @@ function MemberAvatarMenu({
           <TeamAvatar member={member} size={34} />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" side="bottom" className="w-[300px] rounded-xl border border-[#e6e6e1] bg-white p-1.5 shadow-[0_12px_36px_rgba(0,0,0,.14)]">
-        <div className="px-2.5 py-1.5">
-          <div className="truncate text-[13px] font-semibold" data-slot="team-avatar-name">{name}</div>
-          <div className="truncate text-xs text-[#85857e]">
-            {member.model || t("header.defaultModel")} · {member.effort || t("header.defaultEffort")}
-          </div>
+      <PopoverContent align="start" side="bottom" className="w-[250px] rounded-xl border border-[#e6e6e1] bg-white p-1.5 shadow-[0_12px_36px_rgba(0,0,0,.14)]">
+        <div className="flex min-w-0 items-center gap-1 px-2.5 py-1.5 text-[13px]">
+          <b className="truncate" data-slot="team-avatar-name">{name}</b>
+          <span className="shrink-0 text-[#a8a8a0]">·</span>
+          <span className="truncate text-[#55554e]">{member.model || t("header.defaultModel")}</span>
+          <span className="shrink-0 text-[#a8a8a0]">·</span>
+          <span className="shrink-0 text-[#85857e]">{member.effort || t("header.defaultEffort")}</span>
         </div>
         <div className="mx-2.5 my-1 h-px bg-[#e6e6e1]" />
-        <div className="px-2.5 pb-1 pt-0.5 text-[11px] text-[#a8a8a0]">{t("avatar.activity")}</div>
-        <div className="grid grid-cols-3 gap-1 px-1" role="group" aria-label={t("avatar.activity")}>
+        <div role="group" aria-label={t("avatar.activity")}>
           {SPEAK_MODES.map((mode) => (
             <button
               key={mode}
@@ -725,30 +722,31 @@ function MemberAvatarMenu({
               data-mode={mode}
               aria-pressed={currentMode === mode}
               disabled={pending}
-              className={currentMode === mode
-                ? "rounded-lg border border-[#3b5bdb] bg-[#edf1fd] px-1 py-1 text-xs font-medium text-[#3b5bdb]"
-                : "rounded-lg border border-[#e6e6e1] bg-white px-1 py-1 text-xs text-[#55554e] hover:bg-[#f2f2ef] disabled:opacity-50"}
+              className="flex h-[34px] w-full items-center gap-2 rounded-lg px-2.5 text-left text-[13px] hover:bg-[#f2f2ef] disabled:opacity-50"
               onClick={() => void chooseMode(mode)}
             >
-              {speakModeLabel(mode, (key) => t(key as never))}
+              <span className="flex w-3.5 shrink-0 items-center justify-center text-[#3b5bdb]">
+                {currentMode === mode ? <Check className="size-3.5" aria-hidden="true" /> : null}
+              </span>
+              <span className={currentMode === mode ? "shrink-0 text-[#3b5bdb]" : "shrink-0"}>{speakModeLabel(mode, (key) => t(key as never))}</span>
+              <span className="min-w-0 truncate text-xs text-[#a8a8a0]">{t(speakModeDescriptionKey(mode) as never)}</span>
             </button>
           ))}
         </div>
-        <p className="px-2.5 pb-1 pt-1 text-[11px] text-[#a8a8a0]">{t(speakModeDescriptionKey(currentMode) as never)}</p>
         <div className="mx-2.5 my-1 h-px bg-[#e6e6e1]" />
         <button
           type="button"
-          data-slot="team-avatar-mention"
-          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] hover:bg-[#f2f2ef]"
-          onClick={() => { onMention(name); setOpen(false) }}
+          data-slot="team-avatar-settings"
+          className="flex h-[34px] w-full items-center gap-2 rounded-lg px-2.5 text-left text-[13px] hover:bg-[#f2f2ef]"
+          onClick={() => { onOpenMemberSettings(member.runtimeId); setOpen(false) }}
         >
-          <span className="w-4 shrink-0 text-center text-[#85857e]">@</span>
-          {t("avatar.mention")}
+          <Settings2 className="size-4 shrink-0 text-[#85857e]" />
+          {t("avatar.modelSettings")}
         </button>
         <button
           type="button"
           data-slot="team-avatar-session"
-          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] hover:bg-[#f2f2ef] disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex h-[34px] w-full items-center gap-2 rounded-lg px-2.5 text-left text-[13px] hover:bg-[#f2f2ef] disabled:cursor-not-allowed disabled:opacity-50"
           disabled={!lookup.session}
           title={lookup.session ? undefined : noSessionReason}
           onClick={() => {
@@ -763,16 +761,6 @@ function MemberAvatarMenu({
         {!lookup.session ? (
           <p className="px-2.5 pb-1 text-[11px] text-[#a8a8a0]" data-slot="team-avatar-session-reason">{noSessionReason}</p>
         ) : null}
-        <button
-          type="button"
-          data-slot="team-avatar-settings"
-          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] hover:bg-[#f2f2ef]"
-          onClick={() => { onOpenMemberSettings(member.runtimeId); setOpen(false) }}
-        >
-          <Settings2 className="size-4 shrink-0 text-[#85857e]" />
-          <span className="min-w-0 flex-1 truncate">{t("avatar.modelSettings")}</span>
-          <span className="shrink-0 text-xs text-[#a8a8a0]">{member.model || t("header.defaultModel")} · {member.effort || t("header.defaultEffort")}</span>
-        </button>
         {error ? <p role="alert" className="px-2.5 py-1 text-xs text-[#b42b2b]">{error}</p> : null}
       </PopoverContent>
     </Popover>
