@@ -110,7 +110,8 @@ def test_ledger_aggregation_prices_review_and_replay(api, monkeypatch):
         == 150
     )
     assert len(result["byAI"]) == 3 and len(result["byProject"]) == 2
-    assert result["totals"]["cost"] == "0.00045"
+    assert result["currency"] == "CNY" and result["exchangeRate"] == "6.67"
+    assert result["totals"]["cost"] == "0.0030015"
     for group in ["byDay", "byAI", "byProject", "categories"]:
         assert sum(r["tokens"] for r in result[group]) == 450
     assert {r["key"]: r["tokens"] for r in result["categories"]} == {
@@ -122,7 +123,7 @@ def test_ledger_aggregation_prices_review_and_replay(api, monkeypatch):
         client.get("/api/v2/cost-stats?range=7d", headers=headers).json()["totals"][
             "cost"
         ]
-        == "0.0009"
+        == "0.006003"
     )
     assert (
         client.get("/api/v2/cost-stats?range=today", headers=headers).json()["totals"][
@@ -401,7 +402,8 @@ def test_codex_same_turn_native_totals_reconcile_sql_prices_and_review(
     report = client.get("/api/v2/cost-stats?range=7d", headers=headers).json()
     assert report["totals"]["tokens"] == 22800
     assert report["totals"]["units"] == 2
-    assert report["totals"]["cost"] == "0.0234"
+    assert report["currency"] == "CNY" and report["exchangeRate"] == "6.67"
+    assert report["totals"]["cost"] == "0.156078"
     assert report["totals"]["unpricedTokens"] == 0
     assert next(r for r in report["byAI"] if r["key"] == "codex")["tokens"] == 22800
     assert report["totals"]["cacheWriteTokens"] == 300
