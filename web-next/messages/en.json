@@ -3234,7 +3234,7 @@
       "close": "Close",
       "status": "Status",
       "statusReadonly": "Status is advanced by the session or task group. The backend has no update route, so this field is read-only.",
-      "phaseEditable": "Changing this calls the task-group phase route immediately and re-reads the board.",
+      "phaseEditable": "Changes are written to the card phase and the board is read back.",
       "sessionReadonlyReason": "Session status comes from the session and review flow; the server only exposes the task-group phase route, not a session-card status route, so this field is read-only.",
       "phaseSaved": "Status saved",
       "approve": "Approve",
