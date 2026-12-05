@@ -22,14 +22,12 @@ import {
   ComposerPlusMenu,
   ProjectFilesDialog,
   SkillsPickerDialog,
-  useMenuScale,
 } from "@/components/team/composer-plus-menu"
 import type { Committee, CommitteeAttachment, CommitteeMessage } from "@/features/team/api"
 import { committeeAttachmentOpenUrl, committeesApi } from "@/features/team/api"
 import type { ProjectView } from "@/features/dashboard/types"
 import { useInstalledSkills } from "@/features/skills/use-installed-skills"
 import { leadingSkill } from "@/features/skills/model"
-import { menuTransformOrigin } from "@/features/team/menu-scale"
 import {
   activityToSpeakMode,
   extractConclusion,
@@ -593,7 +591,6 @@ function MemberAvatarMenu({
   onOpenMemberSettings: (runtimeId: string) => void
 }) {
   const t = useTranslations("team")
-  const menuScale = useMenuScale()
   const [open, setOpen] = React.useState(false)
   const [pending, setPending] = React.useState(false)
   const [error, setError] = React.useState("")
@@ -638,8 +635,6 @@ function MemberAvatarMenu({
         align="start"
         side="bottom"
         data-slot="member-avatar-menu"
-        data-menu-scale={menuScale}
-        style={{ transform: `scale(${menuScale})`, transformOrigin: menuTransformOrigin("bottom") }}
         className="w-max min-w-[184px] max-w-[calc(100vw-16px)] gap-0 rounded-xl border border-[#e6e6e1] bg-white p-[5px] shadow-[0_12px_36px_rgba(0,0,0,.14)]"
       >
         <div className="flex h-[34px] min-w-0 items-center px-2.5 text-[13px]">

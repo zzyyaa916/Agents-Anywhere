@@ -3224,21 +3224,10 @@
       "unknownAi": "AI",
       "noProject": "未关联项目"
     },
-    "drag": {
-      "blocked": "暂时不能拖动改状态：服务端只提供看板读取接口，没有卡片状态更新接口。卡片已保持在原列。",
-      "sessionBlocked": "会话卡片暂不支持拖动；任务组卡片可以改变状态。",
-      "moved": "已更新任务组状态",
-      "failed": "状态更新失败：{message}"
-    },
     "detail": {
       "close": "关闭",
       "status": "状态",
       "statusReadonly": "状态随会话或任务组推进，后端没有提供会话卡片状态更新接口，因此这里只读。",
-      "phaseEditable": "修改会立即写入卡片阶段并重新读取看板。",
-      "sessionReadonlyReason": "会话状态来自会话与审核流程；服务端只提供任务组的阶段接口，没有会话卡片状态更新接口，所以这里只读。",
-      "phaseSaved": "状态已保存",
-      "approve": "审核通过",
-      "approving": "通过中…",
       "approved": "已通过，移到「已完成」",
       "project": "项目",
       "runtimes": "运行时",
@@ -3249,7 +3238,8 @@
       "recentDiff": "最近改动",
       "diffLoading": "正在读取改动…",
       "noDiff": "没有可用的最近改动。",
-      "diffSessionHint": "会话的改动请在会话页查看。"
+      "diffSessionHint": "会话的改动请在会话页查看。",
+      "openGroup": "选胜出与合并"
     },
     "states": {
       "merged": "已合并",

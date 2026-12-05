@@ -58,7 +58,6 @@ from agent_server.core.models import (
     SessionCreateAndStartRequest,
     SessionCreateRequest,
     SessionPatchRequest,
-    SessionPhasePatchRequest,
     SessionResponse,
     SessionRuntimeState,
     SessionRuntimeStateResponse,
@@ -586,36 +585,6 @@ async def patch_session_meta(
     )
 
 
-@router.patch("/{session_id}/phase", response_model=SessionResponse)
-async def patch_session_phase(
-    session_id: str,
-    payload: SessionPhasePatchRequest,
-    user_id: str = Depends(current_user_id),
-    db: Store = Depends(get_store),
-    manager: ConnectorRpcManager = Depends(get_rpc),
-    broker: TimelineBroker = Depends(get_timeline_broker),
-) -> SessionResponse:
-    try:
-        session = await db.set_session_phase(
-            session_id,
-            payload.phase,
-            user_id=user_id,
-        )
-    except KeyError:
-        raise HTTPException(status_code=404, detail="session not found") from None
-
-    await publish_dashboard_changed(
-        db,
-        broker,
-        user_id=user_id,
-        connector_id=session.connectorId,
-        session_id=session.id,
-        reason="session.phase",
-    )
-    return SessionResponse(
-        session=await with_effective_session_connector_status(manager, session),
-        serverTime=utc_now(),
-    )
 
 
 # Removed migration route:

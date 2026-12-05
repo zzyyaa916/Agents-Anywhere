@@ -3224,21 +3224,10 @@
       "unknownAi": "AI",
       "noProject": "No project"
     },
-    "drag": {
-      "blocked": "Status cannot be changed by dragging: the server exposes board reads but no card status update route. The card stayed in its original column.",
-      "sessionBlocked": "Session cards cannot be dragged yet; task-group cards can change state.",
-      "moved": "Task group state updated",
-      "failed": "Could not update the state: {message}"
-    },
     "detail": {
       "close": "Close",
       "status": "Status",
       "statusReadonly": "Status is advanced by the session or task group. The backend has no update route, so this field is read-only.",
-      "phaseEditable": "Changes are written to the card phase and the board is read back.",
-      "sessionReadonlyReason": "Session status comes from the session and review flow; the server only exposes the task-group phase route, not a session-card status route, so this field is read-only.",
-      "phaseSaved": "Status saved",
-      "approve": "Approve",
-      "approving": "Approving…",
       "approved": "Approved and moved to Done",
       "project": "Project",
       "runtimes": "Runtimes",
@@ -3249,7 +3238,8 @@
       "recentDiff": "Recent changes",
       "diffLoading": "Loading changes…",
       "noDiff": "No recent changes are available.",
-      "diffSessionHint": "Open the session to review its changes."
+      "diffSessionHint": "Open the session to review its changes.",
+      "openGroup": "Select winner and merge"
     },
     "states": {
       "merged": "Merged",

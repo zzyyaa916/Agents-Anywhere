@@ -3,7 +3,6 @@
 import * as React from "react"
 import { X } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
-import { toast } from "sonner"
 
 import { AiMark } from "@/components/ai-mark"
 import { useAuth } from "@/components/auth/auth-context"
@@ -11,12 +10,7 @@ import { useWorkspace } from "@/components/workspace-context"
 import {
   BOARD_COLUMNS,
   BOARD_FILTERS,
-  BOARD_PHASE_OPTIONS,
-  boardCardCanApprove,
-  boardCardColumn,
   boardCardKey,
-  boardColumnForState,
-  boardPhaseEditable,
   filterBoardCards,
   flattenBoard,
   groupBoardCards,
@@ -25,7 +19,6 @@ import {
   runtimeTypeFor,
   type BoardApiResponse,
   type BoardCard,
-  type BoardColumnKey,
   type BoardFilter,
 } from "@/features/board/model"
 import { taskGroupsApi, type CandidateDiff } from "@/features/task-groups/api"
@@ -55,14 +48,10 @@ function boardCardLabel(
 function BoardCardView({
   card,
   runtimeTypes,
-  onDragStart,
-  onDragEnd,
   onClick,
 }: {
   card: BoardCard
   runtimeTypes: ReadonlyMap<string, string>
-  onDragStart: (event: React.DragEvent<HTMLButtonElement>, card: BoardCard) => void
-  onDragEnd: () => void
   onClick: (card: BoardCard) => void
 }) {
   const t = useTranslations("board")
@@ -73,15 +62,12 @@ function BoardCardView({
   return (
     <button
       type="button"
-      draggable
       data-slot="board-card"
       data-card-id={card.id}
       data-card-kind={card.kind}
       data-card-state={card.state}
-      onDragStart={(event) => onDragStart(event, card)}
-      onDragEnd={onDragEnd}
       onClick={() => onClick(card)}
-      className="mb-2 block w-full cursor-grab rounded-[10px] border border-[#e6e6e1] bg-white p-[10px_11px] text-left hover:border-[#d6d6cf] active:cursor-grabbing"
+      className="mb-2 block w-full cursor-pointer rounded-[10px] border border-[#e6e6e1] bg-white p-[10px_11px] text-left hover:border-[#d6d6cf]"
       title={card.title}
     >
       <div className="mb-1.5 line-clamp-2 text-[13px] font-medium leading-[1.45] text-[#1c1c1a]">{card.title}</div>
@@ -206,7 +192,7 @@ function BoardDetail({
   runtimeNames,
   onClose,
   onOpenSession,
-  onPhaseChange,
+  onOpenGroup,
 }: {
   card: BoardCard
   token: string
@@ -215,7 +201,7 @@ function BoardDetail({
   runtimeNames: ReadonlyMap<string, string>
   onClose: () => void
   onOpenSession: (sessionId: string) => void
-  onPhaseChange: (card: BoardCard, phase: BoardColumnKey) => Promise<void>
+  onOpenGroup: (groupId: string) => void
 }) {
   const t = useTranslations("board")
   const tr = React.useCallback(
@@ -240,32 +226,6 @@ function BoardDetail({
     .filter(Boolean)
     .join("、")
   const activity = formatMoment(card.lastActivityAt, locale)
-  const editable = boardPhaseEditable(card)
-  const canApprove = boardCardCanApprove(card)
-  const [phase, setPhase] = React.useState<BoardColumnKey>(() => boardCardColumn(card))
-  const [phaseBusy, setPhaseBusy] = React.useState(false)
-  const [phaseError, setPhaseError] = React.useState("")
-
-  React.useEffect(() => {
-    setPhase(boardCardColumn(card))
-    setPhaseError("")
-  }, [card])
-
-  async function changePhase(next: BoardColumnKey) {
-    if (!editable || phaseBusy || next === phase) return
-    const previous = phase
-    setPhase(next)
-    setPhaseBusy(true)
-    setPhaseError("")
-    try {
-      await onPhaseChange(card, next)
-    } catch (cause) {
-      setPhase(previous)
-      setPhaseError(cause instanceof Error ? cause.message : String(cause))
-    } finally {
-      setPhaseBusy(false)
-    }
-  }
 
   return (
     <>
@@ -314,31 +274,9 @@ function BoardDetail({
 
           <div className="mt-4">
             <div className="mb-1 text-[12px] text-[#85857e]">{t("detail.status")}</div>
-            {editable ? (
-              <select
-                data-slot="board-detail-phase"
-                aria-label={t("detail.status")}
-                className="min-h-[34px] w-full rounded-lg border border-[#d6d6cf] bg-white px-2.5 text-[13px] text-[#1c1c1a] outline-none focus:border-[#3b5bdb] disabled:opacity-60"
-                value={phase}
-                disabled={phaseBusy}
-                onChange={(event) => void changePhase(event.target.value as BoardColumnKey)}
-              >
-                {BOARD_PHASE_OPTIONS.map((option) => (
-                  <option key={option} value={option}>{t(`columns.${option}` as never)}</option>
-                ))}
-              </select>
-            ) : (
-              <div
-                data-slot="board-detail-status"
-                className="flex min-h-[34px] items-center rounded-lg border border-[#e6e6e1] bg-[#f7f7f5] px-2.5 text-[13px] text-[#1c1c1a]"
-              >
-                {stateLabel}
-              </div>
-            )}
-            <p className="mt-1.5 text-[12px] leading-[1.5] text-[#a8a8a0]" data-slot="board-detail-phase-hint">
-              {editable ? t("detail.phaseEditable") : t("detail.sessionReadonlyReason")}
-            </p>
-            {phaseError ? <p role="alert" className="mt-1 text-[12px] text-[#b42b2b]">{phaseError}</p> : null}
+            <div data-slot="board-detail-status" className="flex min-h-[34px] items-center rounded-lg border border-[#e6e6e1] bg-[#f7f7f5] px-2.5 text-[13px] text-[#1c1c1a]">
+              {stateLabel}
+            </div>
           </div>
 
           <div className="mt-4 space-y-2.5 text-[13px]">
@@ -371,15 +309,9 @@ function BoardDetail({
             ) : (
               <p className="text-[12px] text-[#85857e]">{t("detail.noSession")}</p>
             )}
-            {canApprove ? (
-              <button
-                type="button"
-                data-slot="board-detail-approve"
-                className="inline-flex h-8 items-center justify-center rounded-lg bg-[#1c1c1a] px-3 text-[13px] font-medium text-white hover:bg-black disabled:opacity-40"
-                disabled={phaseBusy}
-                onClick={() => void changePhase("done")}
-              >
-                {phaseBusy ? t("detail.approving") : t("detail.approve")}
+            {card.kind === "groups" ? (
+              <button type="button" data-slot="board-detail-open-group" className="inline-flex h-8 items-center justify-center rounded-lg bg-[#1c1c1a] px-3 text-[13px] font-medium text-white hover:bg-black" onClick={() => onOpenGroup(card.id)}>
+                {t("detail.openGroup")}
               </button>
             ) : null}
           </div>
@@ -403,11 +335,7 @@ export function BoardPage() {
   const [loading, setLoading] = React.useState(true)
   const [error, setError] = React.useState("")
   const [filter, setFilter] = React.useState<BoardFilter>("all")
-  const [dragOver, setDragOver] = React.useState<BoardColumnKey | null>(null)
-  const [dragBlocker, setDragBlocker] = React.useState("")
   const [selected, setSelected] = React.useState<BoardCard | null>(null)
-  const draggingRef = React.useRef<BoardCard | null>(null)
-  const suppressClickRef = React.useRef(false)
 
   React.useEffect(() => {
     if (!token) {
@@ -455,95 +383,10 @@ export function BoardPage() {
   )
   const cards = React.useMemo(() => filterBoardCards(flattenBoard(board), filter, runtimeTypes), [board, filter, runtimeTypes])
   const grouped = React.useMemo(() => groupBoardCards(cards), [cards])
+  React.useEffect(() => {
+    setSelected((current) => current ? flattenBoard(board).find((row) => boardCardKey(row) === boardCardKey(current)) ?? null : null)
+  }, [board])
 
-  const handleDragStart = (event: React.DragEvent<HTMLButtonElement>, card: BoardCard) => {
-    draggingRef.current = card
-    suppressClickRef.current = true
-    event.dataTransfer.effectAllowed = "move"
-    event.dataTransfer.setData("text/plain", boardCardKey(card))
-  }
-
-  const handleDragEnd = () => {
-    draggingRef.current = null
-    setDragOver(null)
-    window.setTimeout(() => {
-      suppressClickRef.current = false
-    }, 0)
-  }
-
-  const handleDrop = async (event: React.DragEvent<HTMLElement>, column: BoardColumnKey) => {
-    event.preventDefault()
-    setDragOver(null)
-    const card = draggingRef.current
-    draggingRef.current = null
-    suppressClickRef.current = false
-    if (!card) return
-    const current = card.boardColumn ?? boardColumnForState(card.state)
-    if (current === column) return
-    if (!token) {
-      const message = t("drag.sessionBlocked")
-      setDragBlocker(message)
-      toast.message(message)
-      return
-    }
-    setDragBlocker("")
-    const previous = card.boardColumn
-    const paint = (value: BoardColumnKey | undefined) => setBoard((current) => current ? {
-      ...current,
-      columns: current.columns?.map((col) => ({ ...col, cards: col.cards.map((row) => row.id === card.id && row.kind === card.kind ? { ...row, boardColumn: value } : row) })),
-    } : current)
-    paint(column)
-    try {
-      if (card.kind === "groups") await taskGroupsApi.setPhase(token, card.id, column)
-      else await apiClient.patch(`/sessions/${encodeURIComponent(card.id)}/phase`, { phase: column }, { token })
-      toast.success(t("drag.moved"))
-    } catch (cause) {
-      paint(previous)
-      const message = errorText(cause)
-      setDragBlocker(t("drag.failed", { message }))
-      toast.error(message)
-    }
-  }
-
-  const handleCardClick = (card: BoardCard) => {
-    if (suppressClickRef.current) {
-      suppressClickRef.current = false
-      return
-    }
-    setSelected(card)
-  }
-
-  const updateCardPhase = React.useCallback(async (card: BoardCard, phase: BoardColumnKey) => {
-    if (!token) throw new Error(t("drag.sessionBlocked"))
-    const paint = (value: BoardColumnKey | undefined) => {
-      setBoard((current) => current ? {
-        ...current,
-        columns: current.columns?.map((col) => ({
-          ...col,
-          cards: col.cards.map((row) => row.id === card.id && row.kind === card.kind
-            ? { ...row, boardColumn: value }
-            : row),
-        })),
-      } : current)
-      setSelected((current) => current && boardCardKey(current) === boardCardKey(card)
-        ? { ...current, boardColumn: value }
-        : current)
-    }
-    paint(phase)
-    try {
-      if (card.kind === "groups") await taskGroupsApi.setPhase(token, card.id, phase)
-      else await apiClient.patch(`/sessions/${encodeURIComponent(card.id)}/phase`, { phase }, { token })
-      // The server is authoritative: re-read the board after the PATCH.
-      const result = await apiClient.get<BoardApiResponse>("/task-groups/board", { token })
-      setBoard(result)
-      const fresh = flattenBoard(result).find((row) => boardCardKey(row) === boardCardKey(card))
-      setSelected(fresh ?? null)
-      toast.success(t("detail.phaseSaved"))
-    } catch (cause) {
-      paint(card.boardColumn)
-      throw cause instanceof Error ? cause : new Error(String(cause))
-    }
-  }, [t, token])
 
   return (
     <div
@@ -595,15 +438,7 @@ export function BoardPage() {
             {error}
           </p>
         ) : null}
-        {dragBlocker ? (
-          <p
-            role="status"
-            data-slot="board-drag-blocker"
-            className="mb-3 rounded-lg border border-[#f1d9a8] bg-[#fdf5e4] px-3 py-2 text-[12px] text-[#9a6a08]"
-          >
-            {dragBlocker}
-          </p>
-        ) : null}
+
 
         <div
           data-slot="board-columns"
@@ -616,22 +451,7 @@ export function BoardPage() {
                 key={column.key}
                 data-slot="board-column"
                 data-column={column.key}
-                className={
-                  dragOver === column.key
-                    ? "min-h-[300px] rounded-xl bg-[#f2f2ef] p-2.5 outline-2 outline-dashed outline-offset-[-2px] outline-[#3b5bdb]"
-                    : "min-h-[300px] rounded-xl bg-[#f2f2ef] p-2.5"
-                }
-                onDragOver={(event) => {
-                  event.preventDefault()
-                  event.dataTransfer.dropEffect = "move"
-                  if (dragOver !== column.key) setDragOver(column.key)
-                }}
-                onDragLeave={(event) => {
-                  if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-                    setDragOver((current) => (current === column.key ? null : current))
-                  }
-                }}
-                onDrop={(event) => handleDrop(event, column.key)}
+                className="min-h-[300px] rounded-xl bg-[#f2f2ef] p-2.5"
               >
                 <h2 className="mb-2 flex items-center gap-1.5 px-0.5 text-[13px] font-semibold text-[#1c1c1a]">
                   {t(column.labelKey as never)}
@@ -645,9 +465,7 @@ export function BoardPage() {
                       key={boardCardKey(card)}
                       card={card}
                       runtimeTypes={runtimeTypes}
-                      onDragStart={handleDragStart}
-                      onDragEnd={handleDragEnd}
-                      onClick={handleCardClick}
+                      onClick={setSelected}
                     />
                   ))}
                 </div>
@@ -675,7 +493,7 @@ export function BoardPage() {
             setSelected(null)
             openSession(sessionId)
           }}
-          onPhaseChange={updateCardPhase}
+          onOpenGroup={(id) => { setSelected(null); navigate("team", id) }}
         />
       ) : null}
     </div>

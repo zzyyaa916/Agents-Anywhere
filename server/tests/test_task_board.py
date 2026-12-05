@@ -118,6 +118,7 @@ def test_http_counts_match_list_and_respect_archiving_and_runtime_projection():
         list_owned_session_ids=AsyncMock(return_value=[]),
         list_session_inventory=AsyncMock(return_value=records),
         board_task_groups=AsyncMock(return_value=[]),
+        board_session_progress=AsyncMock(return_value={}),
         list_projects=AsyncMock(return_value=[]),
     )
     app.dependency_overrides.update(
@@ -149,20 +150,6 @@ def test_http_counts_match_list_and_respect_archiving_and_runtime_projection():
             assert col["sessions"] == len(expected)
 
 
-def test_manual_session_phase_overrides_automatic_column():
-    row = session("manual", "running")
-    assert "boardColumn" not in columns([row])["running"]["cards"][0]
-    row.manualPhase = "todo"
-    card = columns([row])["running"]["cards"][0]
-    assert card["boardColumn"] == "todo"
-    row.manualPhase = "done"
-    assert columns([row])["running"]["cards"][0]["boardColumn"] == "done"
-    row.reviewState = "pending_review"
-    row.manualPhase = "todo"
-    card = columns([row])["pending_review"]["cards"][0]
-    assert card["boardColumn"] == "todo"
-
-
 def test_merge_blocked_is_separate_from_blocked_session_and_filters():
     task = group("ready")
     task["merge"] = {"status": "blocked"}
@@ -174,3 +161,24 @@ def test_merge_blocked_is_separate_from_blocked_session_and_filters():
     assert board["blocked"]["groups"] == 0
     filtered = columns([session("blocked-session", "blocked")], [task], project_id="other")
     assert all(not c["cards"] for c in filtered.values())
+
+
+def test_unknown_and_empty_states_never_complete_or_crash():
+    for status in ("future-status", "", None):
+        row = session("unknown", status)
+        card = columns([row])["unknown"]["cards"][0]
+        assert card["automaticColumn"] == "todo"
+    for status in ("", None, "future-status"):
+        task = group(status)
+        task["manualPhase"] = "done"
+        assert columns([], [task])["unknown"]["cards"][0]["automaticColumn"] == "todo"
+
+
+def test_idle_requires_work_and_review_completion_evidence():
+    from agent_server.services.task_board import automatic_column
+    assert automatic_column("idle") == "todo"
+    assert automatic_column("idle", has_work=True) == "review"
+    assert automatic_column("pending_review", has_work=True, review_passed=True) == "done"
+    assert automatic_column("running", review_passed=True) == "doing"
+    for state in REVIEW:
+        assert automatic_column(state) == "review"

@@ -371,14 +371,6 @@ class ConnectorNotificationRepository(
         user_id: str | None = None,
     ) -> SessionView: ...
 
-    async def set_session_phase(
-        self,
-        session_id: str,
-        phase: str,
-        *,
-        user_id: str | None = None,
-    ) -> SessionView: ...
-
     async def move_session(
         self,
         session_id: str,

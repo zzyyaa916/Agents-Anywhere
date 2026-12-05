@@ -22,22 +22,6 @@ import { dashboardApi } from "@/features/dashboard/api"
 import type { FsEntry } from "@/features/dashboard/types"
 import type { InstalledSkill } from "@/features/skills/model"
 import { commonSkillsByUse, filterSkills } from "@/features/team/model"
-import {
-  menuScaleForViewportHeight,
-  menuTransformOrigin,
-  type MenuScaleSide,
-} from "@/features/team/menu-scale"
-
-export function useMenuScale(): number {
-  const [scale, setScale] = React.useState(1)
-  React.useEffect(() => {
-    const update = () => setScale(menuScaleForViewportHeight(window.innerHeight))
-    update()
-    window.addEventListener("resize", update)
-    return () => window.removeEventListener("resize", update)
-  }, [])
-  return scale
-}
 
 export type ComposerPlusMenuProps = {
   open: boolean
@@ -45,7 +29,7 @@ export type ComposerPlusMenuProps = {
   triggerLabel: string
   triggerDataSlot?: string
   triggerClassName?: string
-  side?: MenuScaleSide
+  side?: "top" | "bottom"
   filesDisabled?: boolean
   filesDisabledReason?: string
   onPickFiles: () => void
@@ -68,7 +52,7 @@ export type ComposerPlusMenuProps = {
 
 /**
  * The single ＋ menu shared by the team discussion composer and the session
- * composer. It owns the frozen markup, the proportional scale and the
+ * composer. It owns the frozen markup, the
  * close-before-action behaviour; every item is wired to a real parent handler.
  */
 export function ComposerPlusMenu({
@@ -98,7 +82,6 @@ export function ComposerPlusMenu({
   allSkillsDisabled = false,
 }: ComposerPlusMenuProps) {
   const t = useTranslations("team")
-  const scale = useMenuScale()
   const commonSkills = React.useMemo(() => commonSkillsByUse(skills, 4), [skills])
 
   function choose(action: () => void) {
@@ -122,12 +105,7 @@ export function ComposerPlusMenu({
         align="start"
         side={side}
         data-slot="composer-plus-menu"
-        data-menu-scale={scale}
         className="w-[280px] gap-0 rounded-xl border border-[#e6e6e1] bg-white p-[5px] shadow-[0_12px_36px_rgba(0,0,0,.14)]"
-        style={{
-          transform: `scale(${scale})`,
-          transformOrigin: menuTransformOrigin(side),
-        }}
       >
         <div className="px-2.5 pb-0.5 pt-1.5 text-xs leading-[1.6] text-[#a8a8a0]">{t("discussion.addSection")}</div>
         <button

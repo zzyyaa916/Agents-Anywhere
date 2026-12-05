@@ -33,7 +33,7 @@ function card(id, state, runtimes, extra = {}) {
 
 test("every board state maps onto exactly one frozen column", () => {
   const cases = {
-    todo: ["pending", "waiting", "preparing"],
+    todo: ["idle", "ready", "pending", "waiting", "preparing", "some-future-state", "", null, undefined],
     doing: [
       "running",
       "stopping",
@@ -42,8 +42,6 @@ test("every board state maps onto exactly one frozen column", () => {
       "limited",
       "blocked",
       "merging",
-      "ready",
-      "some-future-state",
     ],
     review: [
       "pending_review",
@@ -53,7 +51,7 @@ test("every board state maps onto exactly one frozen column", () => {
       "conflict",
       "merge_blocked",
     ],
-    done: ["idle", "merged"],
+    done: ["merged"],
   }
   for (const [column, states] of Object.entries(cases)) {
     for (const state of states) assert.equal(boardColumnForState(state), column, state)
@@ -81,7 +79,7 @@ test("board cards flatten and group by the four columns with counts", () => {
         groups: 1,
         cards: [card("g1", "decision_required", ["rti_codex_1"], { kind: "groups" })],
       },
-      { state: "idle", label: "空闲", sessions: 1, groups: 0, cards: [card("s2", "idle", ["dsh"])] },
+      { state: "idle", label: "空闲", sessions: 1, groups: 0, cards: [card("s2", "idle", ["dsh"], { automaticColumn: "done" })] },
     ],
   }
   const cards = flattenBoard(board)
@@ -133,10 +131,13 @@ test("runtime filter uses provider types from instance IDs and keeps unknown AI 
 })
 
 
-test("manual board placement overrides the derived state column", () => {
-  const grouped = groupBoardCards([
-    { id: "g1", kind: "groups", title: "g", project: "p", runtimes: [], lastActivityAt: null, state: "ready", stateLabel: "ready", boardColumn: "todo" },
-  ])
-  assert.deepEqual(grouped.todo.map((card) => card.id), ["g1"])
-  assert.deepEqual(grouped.doing, [])
+test("automatic progress moves both card kinds on each fresh server read", () => {
+  for (const kind of ["groups", "sessions"]) {
+    for (const phase of ["todo", "doing", "review", "done", "doing", "review"]) {
+      const response = { columns: [{state: "idle", label: "空闲", cards: [card("a", "idle", [], {kind, automaticColumn: phase, boardColumn: "done", manualPhase: "done"})]}] }
+      const grouped = groupBoardCards(flattenBoard(JSON.parse(JSON.stringify(response))))
+      assert.deepEqual(grouped[phase].map((c) => c.id), ["a"])
+      assert.equal(Object.values(grouped).flat().length, 1)
+    }
+  }
 })

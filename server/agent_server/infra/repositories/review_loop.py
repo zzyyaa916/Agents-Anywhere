@@ -15,6 +15,45 @@ from agent_server.infra.db.schema import (
 
 
 class ReviewLoopRepositoryMixin:
+    async def board_session_progress(self, *, user_id):
+        """Read durable work and completed review receipts, without changing review state."""
+        from sqlalchemy import func
+        from agent_server.infra.db.schema import connectors
+
+        async with self._engine.connect() as conn:
+            work = dict((await conn.execute(
+                select(timeline_items.c.session_id, func.max(timeline_items.c.updated_seq))
+                .join(sessions, sessions.c.id == timeline_items.c.session_id)
+                .join(connectors, connectors.c.id == sessions.c.connector_id)
+                .where(connectors.c.user_id == user_id,
+                       timeline_items.c.type.in_(["message", "tool"]))
+                .group_by(timeline_items.c.session_id)
+            )).all())
+            loops = (await conn.execute(
+                select(review_loops.c.payload).where(review_loops.c.user_id == user_id)
+            )).scalars().all()
+            passed = {}
+            for payload in loops:
+                loop = json.loads(payload)
+                if (not loop.get("supersededBy") and not loop.get("enabled")
+                        and loop.get("outcome") == "pass" and loop.get("history")):
+                    passed[loop["authorSessionId"]] = (
+                        f"review-consensus-{loop['id']}-{loop['history'][-1]['round']}"
+                    )
+            markers = dict((await conn.execute(
+                select(timeline_items.c.session_id, timeline_items.c.updated_seq)
+                .join(sessions, sessions.c.id == timeline_items.c.session_id)
+                .join(connectors, connectors.c.id == sessions.c.connector_id)
+                .where(connectors.c.user_id == user_id,
+                       timeline_items.c.id.in_(list(passed.values())))
+            )).all()) if passed else {}
+        return {
+            sid: {"hasWork": sid in work,
+                  "reviewPassed": sid in passed and sid in markers
+                  and work.get(sid, 0) <= markers[sid]}
+            for sid in work.keys() | passed.keys()
+        }
+
     async def create_review_loop(self, state):
         async with self._engine.begin() as conn:
             # One enabled loop per source session; serialize enable calls.

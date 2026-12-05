@@ -844,12 +844,8 @@ class SessionCreateAndStartRequest(BaseModel):
         return self
 
 
-BoardPhase = Literal["todo", "doing", "review", "done"]
-
-
 class SessionView(BaseModel):
     reviewState: ReviewState | None = None
-    manualPhase: BoardPhase | None = None
     quotaLimit: dict[str, Any] | None = None
     id: str
     connectorId: str
@@ -979,10 +975,6 @@ class SessionPatchRequest(BaseModel):
     # Moves the session into another project on the same connector. The project
     # must exist, be owned by the caller and not be pending deletion.
     projectId: str | None = Field(default=None, min_length=1, max_length=128)
-
-
-class SessionPhasePatchRequest(BaseModel):
-    phase: BoardPhase
 
 
 class BulkArchiveRequest(BaseModel):

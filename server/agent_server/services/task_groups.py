@@ -219,15 +219,6 @@ class TaskGroupService:
             timeout=180,
         )
 
-    async def set_board_phase(self, identifier: str, phase: str, *, user_id: str) -> dict:
-        await self.store.get_task_group(identifier, user_id=user_id)
-        await self.store.change_task_group(
-            identifier,
-            user_id=user_id,
-            patch={"manualPhase": phase},
-        )
-        return await self.get(identifier, user_id=user_id)
-
     async def select(self, identifier: str, slot: int, *, user_id: str) -> dict:
         row, _ = await self.stopped(identifier, slot, user_id=user_id)
         if row.get("merge", {}).get("status") == "merged":

@@ -18,7 +18,7 @@ def decode(row) -> dict[str, Any]:
         "projectId": row["project_id"],
         "createdAt": row["created_at"],
         "request": json.loads(row["request_json"]),
-        **json.loads(row["state_json"]),
+        **{key: value for key, value in json.loads(row["state_json"]).items() if key != "manualPhase"},
     }
 
 
@@ -85,6 +85,7 @@ class TaskGroupRepositoryMixin:
     async def put_task_group(
         self, identifier: str, *, user_id: str, request: dict, state: dict
     ) -> dict:
+        state = {key: value for key, value in state.items() if key != "manualPhase"}
         text = json.dumps(request, sort_keys=True, ensure_ascii=False)
         async with self._engine.begin() as conn:
             await conn.execute(
@@ -179,7 +180,8 @@ class TaskGroupRepositoryMixin:
             target = state if slot is None else state["candidates"][slot]
             if expected is not None and target["phase"] != expected:
                 return False
-            target.update(patch)
+            state.pop("manualPhase", None)
+            target.update({key: value for key, value in patch.items() if key != "manualPhase"})
             state["lastActivityAt"] = utc_now()
             await conn.execute(
                 update(task_groups)

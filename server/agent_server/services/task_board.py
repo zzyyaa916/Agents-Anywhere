@@ -12,11 +12,13 @@ COLUMNS = (
     "merged",
     "conflict",
     "merge_blocked",
+    "unknown",
     *get_args(SessionStatus),
 )
 
 
 LABELS = {
+    "unknown": "未知",
     "merging": "合并中",
     "merged": "已合并",
     "conflict": "合并冲突",
@@ -39,7 +41,53 @@ LABELS = {
 }
 
 
-def task_board(sessions, groups, projects, project_id=None, runtime_id=None):
+# Unknown and empty states stay in todo; only durable completion evidence yields done.
+ACTIVE = {"running", "stopping", "waiting_approval", "error", "limited", "blocked", "merging"}
+
+
+def automatic_column(state, *, has_work=False, review_passed=False):
+    if state in ACTIVE:
+        return "doing"
+    if review_passed and state in {"idle", *REVIEW}:
+        return "done"
+    if state in {*REVIEW, "conflict", "merge_blocked"}:
+        return "review"
+    if state == "merged":
+        return "done"
+    if state == "idle" and has_work:
+        return "review"
+    return "todo"
+
+
+def group_column(group, sessions_by_id):
+    phase = group.get("phase")
+    merge = (group.get("merge") or {}).get("status")
+    if phase == "merging":
+        return "doing"
+    if phase == "ready" and merge == "merged":
+        return "done"
+    if phase == "ready" and merge in {"conflict", "blocked"}:
+        return "review"
+    if phase != "ready":
+        return automatic_column(phase)
+    candidates = [c for c in group.get("candidates", []) if c.get("phase") != "discarded"]
+    statuses = [getattr(sessions_by_id.get(c.get("sessionId")), "status", c.get("status")) for c in candidates]
+    if any(status in ACTIVE for status in statuses):
+        return "doing"
+    if group.get("reviewState") in REVIEW:
+        return "review"
+    if any(c.get("phase") in {"dispatching", "unknown"} for c in candidates):
+        return "doing"
+    if not candidates or any(c.get("phase") != "sent" or status in {"pending", "waiting"}
+                             for c, status in zip(candidates, statuses)):
+        return "todo"
+    # A stopped candidate is awaiting selection/review/merge, never automatically done.
+    return "review" if all(status == "idle" for status in statuses) else "todo"
+
+
+def task_board(sessions, groups, projects, project_id=None, runtime_id=None, progress=None):
+    progress = progress or {}
+    sessions_by_id = {session.id: session for session in sessions}
     columns = {
         key: {
             "state": key,
@@ -65,7 +113,7 @@ def task_board(sessions, groups, projects, project_id=None, runtime_id=None):
         runtimes,
         activity,
         session_id,
-        board_column=None,
+        automatic=None,
     ):
         project_options[project or ""] = project_names.get(project, project or "—")
         runtime_options.update(runtimes)
@@ -73,7 +121,7 @@ def task_board(sessions, groups, projects, project_id=None, runtime_id=None):
             return
         if runtime_id is not None and runtime_id not in runtimes:
             return
-        column = columns[state]
+        column = columns.get(state, columns["unknown"])
         column[kind] += 1
         column["cards"].append(
             dict(
@@ -84,7 +132,7 @@ def task_board(sessions, groups, projects, project_id=None, runtime_id=None):
                 project=project_options[project or ""],
                 runtimes=runtimes,
                 lastActivityAt=activity,
-                **({"boardColumn": board_column} if board_column else {}),
+                automaticColumn=automatic,
             )
         )
 
@@ -100,7 +148,11 @@ def task_board(sessions, groups, projects, project_id=None, runtime_id=None):
                 [session.runtimeId or session.runtime],
                 session.lastActivityAt,
                 session.id,
-                board_column=getattr(session, "manualPhase", None),
+                automatic=automatic_column(
+                    session.status if session.status in ACTIVE else (review if review in REVIEW else session.status),
+                    has_work=progress.get(session.id, {}).get("hasWork", False),
+                    review_passed=progress.get(session.id, {}).get("reviewPassed", False),
+                ),
             )
     for group in groups:
         candidates = group["candidates"]
@@ -123,7 +175,7 @@ def task_board(sessions, groups, projects, project_id=None, runtime_id=None):
             ]
         )
         review = group.get("reviewState")
-        phase = group["phase"]
+        phase = group.get("phase")
         outcome = (group.get("merge") or {}).get("status")
         if phase == "ready" and outcome in {"merged", "conflict", "blocked"}:
             phase = "merge_blocked" if outcome == "blocked" else outcome
@@ -136,7 +188,7 @@ def task_board(sessions, groups, projects, project_id=None, runtime_id=None):
             sorted({target["runtimeId"] for target in group["request"]["candidates"]}),
             activity,
             destination,
-            board_column=group.get("manualPhase"),
+            automatic=group_column(group, sessions_by_id),
         )
     return {
         "columns": list(columns.values()),

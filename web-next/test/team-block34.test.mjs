@@ -9,12 +9,7 @@ import {
   slashSkillQuery,
   teamGroupNeedsDecision,
 } from "../src/features/team/model.ts"
-import {
-  BOARD_PHASE_OPTIONS,
-  boardCardCanApprove,
-  boardCardColumn,
-  boardPhaseEditable,
-} from "../src/features/board/model.ts"
+import { boardCardColumn } from "../src/features/board/model.ts"
 
 test("only fuse and real pending decisions earn the red group badge", () => {
   assert.equal(teamGroupNeedsDecision({ fuse: false, pendingCount: 0 }), false)
@@ -66,16 +61,10 @@ test("member session lookup is exact and explains missing or archived sessions",
   assert.equal(memberSessionLookup({ runtimeId: "" }, sessions).reason, "unknownRuntime")
 })
 
-test("board detail phase is editable for both card kinds", () => {
-  assert.equal(boardPhaseEditable({ kind: "groups" }), true)
-  assert.equal(boardPhaseEditable({ kind: "sessions" }), true)
-  assert.deepEqual(BOARD_PHASE_OPTIONS, ["todo", "doing", "review", "done"])
-  assert.equal(boardCardColumn({ state: "ready", boardColumn: "done" }), "done")
-  assert.equal(boardCardColumn({ state: "pending_review" }), "review")
-})
-
-test("审核通过 is offered only for group cards shown in the review column", () => {
-  assert.equal(boardCardCanApprove({ kind: "groups", state: "ready", boardColumn: "review" }), true)
-  assert.equal(boardCardCanApprove({ kind: "groups", state: "ready", boardColumn: "doing" }), false)
-  assert.equal(boardCardCanApprove({ kind: "sessions", state: "pending_review" }), true)
+test("board only accepts automatic business progress, ignoring retired manual fields", () => {
+  for (const kind of ["groups", "sessions"]) {
+    assert.equal(boardCardColumn({ kind, state: "ready", boardColumn: "done", manualPhase: "done" }), "todo")
+    assert.equal(boardCardColumn({ kind, state: "idle", automaticColumn: "review" }), "review")
+    assert.equal(boardCardColumn({ kind, state: "pending_review", automaticColumn: "done" }), "done")
+  }
 })
