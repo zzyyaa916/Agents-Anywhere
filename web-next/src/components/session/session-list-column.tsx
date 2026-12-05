@@ -6,6 +6,7 @@ import {
   ArchiveRestore,
   Folder,
   FolderInput,
+  List,
   MoreHorizontal,
   Pencil,
   Pin,
@@ -362,7 +363,14 @@ export function SessionListColumn({
                   </button>
                   <ProjectMenu
                     group={group}
-                    onPin={() => group.project ? void patchProject(group.project, { pinned: !group.project.pinned }) : undefined}
+                    onPin={() => {
+                      const project = group.project
+                      if (!project) return
+                      const pinned = !project.pinned
+                      void patchProject(project, { pinned }).then((updated) => {
+                        if (updated) toast.success(pinned ? t("projectPinned") : t("projectUnpinned"))
+                      })
+                    }}
                     onNew={() => group.project ? startProjectSession(group.project.id) : navigate("new")}
                     onRename={() => group.project ? setDialog({ kind: "rename-project", project: group.project, value: group.project.name }) : undefined}
                     onArchived={() => group.project ? setDialog({ kind: "archived", project: group.project }) : undefined}
@@ -523,15 +531,15 @@ function ProjectMenu({
             </MenuRow>
             <MenuRow icon={<Plus className="size-4" />} onSelect={onNew}>{labels.new}</MenuRow>
             <MenuRow icon={<Pencil className="size-4" />} onSelect={onRename}>{labels.rename}</MenuRow>
-            <MenuRow icon={<Archive className="size-4" />} onSelect={onArchived}>{labels.archived}</MenuRow>
-            <DropdownMenuSeparator className="mx-1.5 my-1" />
+            <MenuRow icon={<List className="size-4" />} onSelect={onArchived}>{labels.archived}</MenuRow>
             <MenuRow icon={<Archive className="size-4" />} onSelect={onArchive}>{labels.archive}</MenuRow>
+            <DropdownMenuSeparator className="mx-1.5 my-1" />
             <MenuRow danger icon={<Trash2 className="size-4" />} onSelect={onDelete}>{labels.delete}</MenuRow>
           </>
         ) : (
           <>
             <MenuRow icon={<Plus className="size-4" />} onSelect={onNew}>{labels.new}</MenuRow>
-            <MenuRow icon={<Archive className="size-4" />} onSelect={onArchived}>{labels.archived}</MenuRow>
+            <MenuRow icon={<List className="size-4" />} onSelect={onArchived}>{labels.archived}</MenuRow>
           </>
         )}
       </DropdownMenuContent>
@@ -809,7 +817,7 @@ function ListDialog({
       case "move": return t("moveToProject")
       case "delete-session": return t("deleteSessionTitle")
       case "delete-project": return t("deleteProjectTitle")
-      case "archive-project": return t("archiveProjectTitle")
+      case "archive-project": return t("archiveProjectTitle", { name: state.project.name })
       case "archived": return `${t("archivedList")} · ${state.project.name}`
       default: return ""
     }
@@ -863,7 +871,7 @@ function DialogBody({ state }: { state: NonNullable<DialogState> }) {
     case "delete-session":
       return (
         <>
-          <div className="mt-1.5 line-clamp-3 border-l-[3px] border-[#d6d6cf] bg-secondary py-2 pl-3 pr-3 text-[13px] text-[#55554e]">
+          <div className="mt-1.5 truncate text-xs text-muted-foreground" title={state.session.title ?? ""}>
             {t("quote", { title: state.session.title ?? "" })}
           </div>
           <div className="mt-1 text-xs text-[#a8a8a0]">{t("deleteSessionNote")}</div>
@@ -871,7 +879,7 @@ function DialogBody({ state }: { state: NonNullable<DialogState> }) {
       )
     case "delete-project":
       return (
-        <div className="mt-1.5 text-xs text-muted-foreground">
+        <div className="mt-1.5 truncate text-xs text-muted-foreground" title={state.project.name}>
           {t("deleteProjectNote", { name: state.project.name, count: state.count ?? "…" })}
         </div>
       )

@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { ArrowLeft, Loader2, Settings2 } from "lucide-react"
+import { ArrowLeft, Loader2 } from "lucide-react"
 import { useTranslations } from "next-intl"
 
 import { useAuth } from "@/components/auth/auth-context"
@@ -158,7 +158,6 @@ export function TeamGroupPage({ groupKey }: { groupKey: string }) {
           className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg border border-[#d6d6cf] bg-white px-2 text-xs text-[#1c1c1a] hover:bg-[#f2f2ef]"
           onClick={() => setMembersOpen(true)}
         >
-          <Settings2 className="size-3.5" />
           {memberButtonLabel}
         </button>
         <div className="inline-flex shrink-0 gap-0.5 rounded-[9px] bg-[#f2f2ef] p-[3px]" data-slot="team-tabs">
