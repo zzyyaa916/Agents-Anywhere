@@ -25,7 +25,14 @@ async def advance(mode, auth):
     store = Store()
     try:
         sid, gid = auth['sessionId'], auth['groupId']
-        if mode == 'running':
+        if mode == 'reset':
+            from sqlalchemy import delete
+            from agent_server.infra.db.schema import timeline_items
+            async with store._engine.begin() as conn:
+                await conn.execute(delete(timeline_items).where(timeline_items.c.session_id == sid))
+            await store.set_session_status(sid, 'idle')
+            await store.change_task_group(gid, user_id=auth['userId'], patch={'candidates': [{'phase': 'pending', 'sessionId': None}]})
+        elif mode == 'running':
             await store.set_session_status(sid, 'running')
             await store.change_task_group(gid, user_id=auth['userId'], patch={'candidates': [{'phase': 'sent', 'sessionId': sid}]})
         else:
@@ -55,10 +62,11 @@ def run(base):
                 expect(page.locator(f'[data-column="{column}"] [data-card-id="{identifier}"]')).to_be_visible(timeout=20000)
             expect(page.locator('[data-slot="board-card"][draggable]')).to_have_count(0)
         def capture(stage):
-            target = OUT/f'codex-block34-real-pg-board-{stage}-1440.png'
+            target = OUT/f'codex-block34-real-pg-board-final-{stage}-1440.png'
             assert not target.exists()
             page.screenshot(path=str(target))
         assert_cards('todo')
+        assert '拖动卡片' not in page.locator('[data-slot="board-page"]').inner_text()
         capture('todo')
         page.locator(f'[data-card-id="{auth["sessionId"]}"]').click()
         expect(page.locator('[data-slot="board-detail"]')).to_be_visible()
@@ -81,7 +89,7 @@ def run(base):
         page.keyboard.press('Escape')
         page.set_viewport_size({'width': 390, 'height': 844})
         expect(page.locator('[data-slot="board-page"]')).to_be_visible()
-        target=OUT/'codex-block34-real-pg-board-review-390.png'
+        target=OUT/'codex-block34-real-pg-board-final-review-390.png'
         assert not target.exists()
         page.screenshot(path=str(target))
         assert not errors, errors
