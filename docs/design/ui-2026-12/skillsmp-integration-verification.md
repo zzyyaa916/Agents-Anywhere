@@ -1,4 +1,4 @@
-# 块 6 与 Server 集成验证（2026-12-04）
+# 块 6 与 Server 集成验证（2026-12-05 原始证据补核）
 
 基线：远端 `feat/web-ui-redesign-pr1` 的 `d547a57d`。
 施工分支：`feat/be/skillsmp-integration`。只改 Server、测试及文档，未修改任何前端或设计稿。
@@ -33,38 +33,37 @@
 前者为 SkillsMP + 来源解析专项；后者为开发期间 SkillsMP + 来源解析 + 数据库迁移组合。
 新增与修改的功能文件定向 ruff 通过。Server 全目录 ruff：基线和当前均 574 项，新增诊断签名 0。
 
-## 一次性 PostgreSQL
+## 一次性 PostgreSQL 与完整原始证据
 
-独立数据目录 `/dev/shm/aa-skillsmp-test-pg`，仅监听 127.0.0.1:56439，数据库
-`aa_skillsmp_test`。`AGENT_SERVER_TEST_DB_URL` 显式指向该库；Connector 从本工作树导入。
-/tmp 已满，最终完整运行使用 `TMPDIR=/var/tmp/aa-skillsmp-tests`（位于任何 Git 仓库之外）。
-没有读取或连接广州生产库。
+本轮复跑源码为 `0266a966492e0f4fce4d734bf06b6074a8acbb8d`，没有合入后续 pr1 或块 5 的代码。
+产品 2.9.0；Python 3.12.16；pytest 9.2.0；PostgreSQL 18.6；显式 `TZ=Asia/Shanghai`。
+独立临时数据目录 `/dev/shm/aa-review-test-pg`，仅监听 127.0.0.1:56441，测试库
+`aa_review_skillsmp_test`。同一临时 cluster 的 pr1 补核使用另一测试库，不共享数据。
+`AGENT_SERVER_TEST_DB_URL` 显式指向该一次性库，Connector 由本工作树导入；
+`TMPDIR=/var/tmp/aa-review-skillsmp` 位于任何 Git 仓库之外，没有读取或连接生产库。
 
-首轮临时目录位于外层 Git 仓库内，两个普通文件夹检查点用例因此误探测到外层仓库并触发
-Git dubious ownership；在基线同样复现，已中止该轮并更正临时目录后重新全跑。
+从仓库根目录执行，完整 stdout 与 stderr 直接重定向到文件，未截取、过滤或改写：
 
-R2 首次补跑暴露的是测试客户端未给 `/quota` 补 `/api/v2` 前缀，导致路由 404；
-已在测试客户端公共路径映射修正，保留 R2 的 ISO 时间戳断言。
-
-定向 HTTP 验证输出原文（含 R2 和以下九条接口）：
-
-```text
-54 passed in 14.72s
+```sh
+TZ=Asia/Shanghai PY_COLORS=0 python -m pytest server/tests server/unit_tests -q --tb=short --show-capture=no
 ```
 
-完整 Server 套件（从 server 目录执行 pytest -q，同时收集 tests 与 unit_tests）输出原文：
+- [完整 pytest 原始日志](evidence/skillsmp-server-pytest-20261205.log)
+- [源码、命令、环境、退出码与文件 SHA-256](evidence/skillsmp-server-pytest-20261205.environment.json)
+- [完整收集清单](evidence/skillsmp-server-collection-20261205.txt)
+
+日志末尾汇总行原文：
 
 ```text
-1600 passed, 14 skipped, 5 warnings, 9 subtests passed in 1172.33s (0:19:32)
+1600 passed, 14 skipped, 1 warning, 9 subtests passed in 1514.69s (0:25:14)
 ```
 
-共收集 1614 项，含 R2 `test_reset_credits_http_returns_iso_timestamps`。没有失败。
-5 条 warning 为 4 条 SQLAlchemy 连接回收提示及 1 条大图片测试的 Pillow 警告；
-14 项均为 `test_backend_mvp.py` 已显式标记跳过的旧持久化 notice 行为（已迁为 Runtime 实时事实），
-保留原有 skip，未冒充通过。进程最终正常退出，exit code 0。
+共收集 1614 项，含 R2 `test_reset_credits_http_returns_iso_timestamps`；1600 通过、14 跳过，退出码 0。
+唯一 warning 是大图片测试的 Pillow DecompressionBombWarning；14 项均为已显式跳过的旧持久 notice 行为。
+元数据中的日志字节数、SHA-256 及 summary 均直接从已结束进程的原始文件读取，保留完整输出供 Claude 核对。
 
-补跑后已停止 PostgreSQL，销毁整个独立数据目录及其中两座测试库；测试临时目录一并删除。
-用于对照的临时 baseline worktree 已移除，保留施工分支与验证日志。
+两轮补核结束后统一销毁临时 cluster、测试库与测试临时目录；仅保留本节证据文件。
+原独立分支迁移仍是 `v2_69`；并入 pr1 后因组关联迁移占号，SkillsMP 改为 `v2_70`。
 
 ## 预览 404 逐条核查
 
