@@ -56,7 +56,17 @@ def task_board(sessions, groups, projects, project_id=None, runtime_id=None):
     project_options = {}
     runtime_options = set()
 
-    def add(state, kind, identifier, title, project, runtimes, activity, session_id):
+    def add(
+        state,
+        kind,
+        identifier,
+        title,
+        project,
+        runtimes,
+        activity,
+        session_id,
+        board_column=None,
+    ):
         project_options[project or ""] = project_names.get(project, project or "—")
         runtime_options.update(runtimes)
         if project_id is not None and project_id != (project or ""):
@@ -74,6 +84,7 @@ def task_board(sessions, groups, projects, project_id=None, runtime_id=None):
                 project=project_options[project or ""],
                 runtimes=runtimes,
                 lastActivityAt=activity,
+                **({"boardColumn": board_column} if board_column else {}),
             )
         )
 
@@ -124,9 +135,10 @@ def task_board(sessions, groups, projects, project_id=None, runtime_id=None):
             sorted({target["runtimeId"] for target in group["request"]["candidates"]}),
             activity,
             destination,
+            board_column=group.get("manualPhase"),
         )
-    return dict(
-        columns=list(columns.values()),
-        projects=project_options,
-        runtimes=sorted(runtime_options),
-    )
+    return {
+        "columns": list(columns.values()),
+        "projects": project_options,
+        "runtimes": sorted(runtime_options),
+    }

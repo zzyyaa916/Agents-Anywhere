@@ -131,3 +131,12 @@ test("runtime filter uses provider types from instance IDs and keeps unknown AI 
   assert.equal(runtimeDisplayLabel("rti_dsh_1", runtimeTypes), "DeepSeek Harness")
   assert.equal(runtimeDisplayLabel("legacy-codex", new Map()), "Codex")
 })
+
+
+test("manual board placement overrides the derived state column", () => {
+  const grouped = groupBoardCards([
+    { id: "g1", kind: "groups", title: "g", project: "p", runtimes: [], lastActivityAt: null, state: "ready", stateLabel: "ready", boardColumn: "todo" },
+  ])
+  assert.deepEqual(grouped.todo.map((card) => card.id), ["g1"])
+  assert.deepEqual(grouped.doing, [])
+})

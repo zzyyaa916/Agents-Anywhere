@@ -410,19 +410,37 @@ export function BoardPage() {
     }, 0)
   }
 
-  const handleDrop = (event: React.DragEvent<HTMLElement>, column: BoardColumnKey) => {
+  const handleDrop = async (event: React.DragEvent<HTMLElement>, column: BoardColumnKey) => {
     event.preventDefault()
     setDragOver(null)
     const card = draggingRef.current
     draggingRef.current = null
     suppressClickRef.current = false
     if (!card) return
-    if (boardColumnForState(card.state) === column) return
-    // The server publishes board state but exposes no status-update route.
-    // Never move the card locally: explain the exact blocker instead.
-    const message = t("drag.blocked")
-    setDragBlocker(message)
-    toast.message(message)
+    const current = card.boardColumn ?? boardColumnForState(card.state)
+    if (current === column) return
+    if (card.kind !== "groups" || !token) {
+      const message = t("drag.sessionBlocked")
+      setDragBlocker(message)
+      toast.message(message)
+      return
+    }
+    setDragBlocker("")
+    const previous = card.boardColumn
+    const paint = (value: BoardColumnKey | undefined) => setBoard((current) => current ? {
+      ...current,
+      columns: current.columns?.map((col) => ({ ...col, cards: col.cards.map((row) => row.id === card.id && row.kind === card.kind ? { ...row, boardColumn: value } : row) })),
+    } : current)
+    paint(column)
+    try {
+      await taskGroupsApi.setPhase(token, card.id, column)
+      toast.success(t("drag.moved"))
+    } catch (cause) {
+      paint(previous)
+      const message = errorText(cause)
+      setDragBlocker(t("drag.failed", { message }))
+      toast.error(message)
+    }
   }
 
   const handleCardClick = (card: BoardCard) => {

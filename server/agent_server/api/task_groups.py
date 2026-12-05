@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from agent_server.api.sessions import list_session_inventory
 from agent_server.core.task_groups import (
+    TaskGroupBoardPhase,
     TaskGroupCreate,
     TaskGroupHandoff,
     TaskGroupMerge,
@@ -95,6 +96,11 @@ async def board(service: Service, user_id: User, inventory: Annotated[dict, Depe
 @router.get("/{identifier}")
 async def get(identifier: str, service: Service, user_id: User):
     return await invoke(service.get(identifier, user_id=user_id))
+
+
+@router.patch("/{identifier}/phase")
+async def set_phase(identifier: str, payload: TaskGroupBoardPhase, service: Service, user_id: User):
+    return await invoke(service.set_board_phase(identifier, payload.phase, user_id=user_id))
 
 
 @router.post("/{identifier}/candidates/{slot}/start")

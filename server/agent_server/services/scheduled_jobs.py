@@ -88,8 +88,7 @@ class ScheduledJobsService:
         occurrence, so the UI never fakes a local run.
         """
         job = await self.store.get_scheduled_job(identifier, user_id)
-        if not job.get("enabled"):
-            raise ValueError("Enable this task before running it now")
+        # A paused task may still be run once manually; enabling stays a separate action.
         return await self.store.create_manual_scheduled_occurrence(job, self.clock())
 
     async def marker(self, item, text):

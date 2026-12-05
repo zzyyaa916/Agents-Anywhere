@@ -46,6 +46,13 @@ class TaskGroupMerge(BaseModel):
     operationId: str = Field(pattern=r"^[a-zA-Z0-9-]{8,80}$")
 
 
+class TaskGroupBoardPhase(BaseModel):
+    """Manual board placement chosen by the user; never derives from a run."""
+
+    model_config = ConfigDict(extra="forbid")
+    phase: Literal["todo", "doing", "review", "done"]
+
+
 class TaskGroupTestResult(BaseModel):
     """A real test outcome reported by a connector/runner.
 

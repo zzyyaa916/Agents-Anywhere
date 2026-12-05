@@ -270,7 +270,7 @@ class ScheduledJobsRepositoryMixin:
             return {
                 **payload,
                 "state": row["state"],
-                "disabled": not row["enabled"] or row["deleted"],
+                "disabled": row["deleted"] or (not row["enabled"] and not payload.get("manual")),
             }
 
     async def reserve_scheduled_dispatch(self, item, now):

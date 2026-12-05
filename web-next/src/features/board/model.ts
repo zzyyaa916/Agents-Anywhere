@@ -23,6 +23,7 @@ export type BoardApiCard = {
   project: string
   runtimes: string[]
   lastActivityAt: string | null
+  boardColumn?: BoardColumnKey
 }
 
 export type BoardApiColumn = {
@@ -147,7 +148,7 @@ export function groupBoardCards(
     review: [],
     done: [],
   }
-  for (const card of cards) grouped[boardColumnForState(card.state)].push(card)
+  for (const card of cards) grouped[card.boardColumn ?? boardColumnForState(card.state)].push(card)
   return grouped
 }
 

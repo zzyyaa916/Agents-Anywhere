@@ -8,7 +8,7 @@ export type CandidateTestResult = {
   counts?: Record<string, number>
 }
 export type TaskGroup = {
-  reviewState?: string | null;
+  reviewState?: string | null; manualPhase?: "todo" | "doing" | "review" | "done" | null;
   id: string; projectId: string; createdAt: string; lastActivityAt?: string; phase: "preparing" | "ready" | "merging"; selected: number | null
   base?: string; baseBranch?: string | null; paths?: string[]; handoffBrief?: string
   mergeOperationId?: string; merge?: MergeResult
@@ -25,6 +25,7 @@ export const taskGroupsApi = {
   start: (token: string, id: string, slot: number) => apiClient.post<TaskGroup>(`${path(id)}/candidates/${slot}/start`, {}, { token }),
   diff: (token: string, id: string, slot: number) => apiClient.get<CandidateDiff>(`${path(id)}/candidates/${slot}/diff`, { token }),
   select: (token: string, id: string, slot: number) => apiClient.post<TaskGroup>(`${path(id)}/select`, { slot }, { token }),
+  setPhase: (token: string, id: string, phase: "todo" | "doing" | "review" | "done") => apiClient.patch<TaskGroup>(`${path(id)}/phase`, { phase }, { token }),
   merge: (token: string, id: string, operationId: string) => apiClient.post<TaskGroup>(`${path(id)}/merge`, { operationId }, { token, signal: AbortSignal.timeout(190000) }),
   handoff: (token: string, id: string, body: { operationId: string; slot: number; mode: "review" | "continue"; target: CandidateTarget; instructions?: string; attachments?: { fileId: string }[] }) => apiClient.post<TaskGroup>(`${path(id)}/handoffs`, body, { token }),
   handoffSession: (token: string, id: string, body: { operationId: string; slot: number; mode: "review" | "continue"; target: CandidateTarget; instructions?: string; attachments?: { fileId: string }[] }) => apiClient.post<TaskGroup>(`/task-groups/from-session/${encodeURIComponent(id)}/handoffs`, body, { token }),
