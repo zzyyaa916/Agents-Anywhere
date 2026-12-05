@@ -1,0 +1,30 @@
+✔ field contract, ranges and defaults are the ruled values (2.082212ms)
+✔ old config without thresholds keeps the switch and uses 1% / 48h (0.367802ms)
+✔ legal boundary values including 0 are kept, never replaced by defaults (0.421523ms)
+✔ illegal thresholds from the server fall back to defaults and are reported (0.484243ms)
+✔ patch body only carries changed fields with contract names, including 0 (0.275362ms)
+✔ ticks follow the in-bounds thumb geometry at both ends (0.226961ms)
+✔ save queue keeps one request in flight and sends the newest value last (14.304965ms)
+✔ a failed save reports the merged unsaved change and drops queued ones (1.592369ms)
+✔ default: switch off, sliders disabled, defaults shown, rules dimmed with the off footer (123.519815ms)
+✔ existing switch state and saved thresholds are read from the server, 0 included (30.732423ms)
+✔ keyboard adjusts within limits, updates text live and saves the committed value (112.103347ms)
+✔ legal 0 values are saved and read back after a reload (80.875761ms)
+✔ turning the switch off and on keeps the saved thresholds (51.721107ms)
+✔ a failed save restores the last server-confirmed value, says so and allows retry (58.325427ms)
+✔ rapid changes while a save is pending end with the newest value on the server (54.366564ms)
+✔ other preferences in the response are left untouched (44.693026ms)
+✔ groups usable credits by expiry date, skips expired/used/no-id (2.939577ms)
+✔ accepts epoch milliseconds from the connector, not just ISO strings (0.371083ms)
+✔ expiry date uses Asia/Shanghai, so Beijing midnight keeps its own day (0.298242ms)
+✔ state: unavailable when no readable account, empty when no usable card (0.276442ms)
+✔ outcomes map to i18n keys and only reset is success (0.316202ms)
+✔ idempotency keys are unique (0.881405ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1693.717833

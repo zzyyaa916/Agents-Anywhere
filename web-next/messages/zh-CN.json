@@ -1469,11 +1469,6 @@
         "expiresInline": "这张卡有效期至 {date}。",
         "cancel": "取消",
         "confirm": "确认使用",
-        "autoLabel": "额度用完时自动使用重置卡",
-        "autoHint": "只看周额度：周额度用完，且离周额度重置还有 3 天及以上，才自动使用",
-        "autoOn": "已开启：周额度用完且离重置 ≥3 天时自动使用",
-        "autoOff": "已关闭自动使用重置卡",
-        "autoSaveFailed": "保存失败，请重试",
         "outcomes": {
           "reset": "已使用重置卡，额度已重置",
           "alreadyUsed": "这张卡已经用过了",
@@ -1481,6 +1476,26 @@
           "noCredit": "这张卡已失效或不存在",
           "unavailable": "暂时读不到 Codex 账号，请稍后再试",
           "resultUnknown": "结果未知，请稍后刷新查看，不要重复点击"
+        },
+        "autoRules": {
+          "title": "自动使用 Codex 重置卡",
+          "hint": "满足设定条件时，自动使用可用的重置卡。",
+          "weeklyLabel": "周额度剩余阈值",
+          "weeklyDescription": "当周额度剩余不超过 {value}% 时，满足额度条件。",
+          "hoursLabel": "距离周额度重置时间",
+          "hoursValue": "{value} 小时",
+          "hoursDescription": "距离周额度重置至少 {value} 小时时，满足时间条件。",
+          "rulesTitle": "当前自动使用规则",
+          "ruleCard": "账号拥有可用重置卡。",
+          "ruleRunning": "Codex 正在运行。",
+          "ruleWeekly": "周额度剩余 ≤ {value}%。",
+          "ruleHours": "距离周额度重置 ≥ {value} 小时。",
+          "rulesFooterOn": "以上条件全部满足时，自动使用一张重置卡。",
+          "rulesFooterOff": "自动使用已关闭，系统不会自动消耗重置卡。",
+          "saving": "保存中…",
+          "saveFailed": "保存失败，设置未生效，已恢复为上次保存的配置。",
+          "retry": "重新保存",
+          "loadFailed": "读取自动使用设置失败。"
         }
       }
     }

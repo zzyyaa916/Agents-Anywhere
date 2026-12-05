@@ -1,0 +1,20 @@
+{
+  "author": "Claude Code (frontend implementer; not an independent review)",
+  "productSourceCommit": "c69b6847d890af7143e28c4a9b32f04f52e27afb",
+  "branch": "feat/fe/auto-reset-sliders (not merged into feat/web-ui-redesign-pr1)",
+  "baseCommit": "aa5d04b32db6741d3da94973e184c4e561ac3b3d (remote HEAD of feat/web-ui-redesign-pr1 when work started)",
+  "timezone": "Asia/Shanghai", "node": "v24.21.0", "python": "3.12.16", "postgresql": "16.16", "playwright": "chromium_headless_shell-1255",
+  "realServer": {"server": "uvicorn agent_server.app:create_app on 127.0.0.1:18781 (server code = aa5d04b3, unchanged)", "web": "next dev 127.0.0.1:8771 with AGENTS_ANYWHERE_API=http://127.0.0.1:18781",
+    "postgres": {"temporaryClusterDirectory": "/dev/shm/claude-ar1-test-pg", "host": "127.0.0.1", "port": 56452, "user": "ar1_test", "database": "aa_ar1_browser_test", "destroyed": "pg_ctl stop -m fast, data dir removed, port free"},
+    "interception": "only GET /quota/codex/reset-credits (manual reset-card reading; test env has no Codex account); /preferences/ai NOT intercepted"},
+  "runs": {
+    "typecheck": {"log": "claude-autoreset-c69b6847-web-typecheck.log", "command": "node node_modules/typescript/bin/tsc --noEmit", "exitCode": 0},
+    "special": {"log": "claude-autoreset-c69b6847-web-special.log", "command": "node --test test/codex-auto-reset.test.mjs test/codex-credits.test.mjs", "summary": "tests 22 / pass 22 / fail 0", "exitCode": 0},
+    "webFull": {"log": "claude-autoreset-c69b6847-web-test.log", "command": "node --test test/*.test.mjs", "summary": "tests 712 / pass 712 / fail 0, duration_ms 42018.898661", "exitCode": 0},
+    "build": {"log": "claude-autoreset-c69b6847-web-build.log (CR removed only)", "rawOutput": "claude-autoreset-c69b6847-web-build.raw-output.bin", "command": "next build", "summary": "Compiled successfully in 26.6s", "exitCode": 0},
+    "protocol": {"log": "claude-autoreset-c69b6847-web-protocol.log", "command": "node scripts/generate-protocol-types.mjs --check", "exitCode": 0},
+    "realServerChain": {"log": "claude-autoreset-c69b6847-real-server-chain.log", "scripts": ["claude-autoreset-c69b6847-real-server-seed.py", "claude-autoreset-c69b6847-real-server-chain.py", "claude-autoreset-c69b6847-real-server-relogin.py"], "exitCode": {"chain": 0, "relogin": 0}},
+    "designFiveViewports": {"log": "claude-autoreset-c69b6847-design-five-viewports.log", "script": "claude-autoreset-c69b6847-design-five-viewports.py", "note": "DESIGN ACCEPTANCE ONLY, NOT a real business chain: /preferences/ai and /quota/codex/reset-credits served by an in-memory stub following the draft contract", "result": "25 combinations (5 states x 5 viewports), 0 overlap / overflow / truncation / page errors", "exitCode": 0}
+  },
+  "hashes": "claude-autoreset-c69b6847-SHA256SUMS (raw committed bytes; text files are LF)"
+}
