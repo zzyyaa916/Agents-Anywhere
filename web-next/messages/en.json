@@ -2550,7 +2550,11 @@
       "balanceLow": "Insufficient balance; new tasks may not start",
       "balanceUnknown": "Balance is temporarily unreadable",
       "reread": "Read again",
-      "reading": "Reading…"
+      "reading": "Reading…",
+      "circuitBlocked": "Probe circuit open until tomorrow",
+      "retryLater": "Retry later",
+      "refreshFailed": "Refresh failed; previous data kept",
+      "blockedUntil": "Retry after {time}"
     },
     "devices": {
       "title": "Devices",
@@ -2616,7 +2620,11 @@
       "create": "Create",
       "creating": "Creating…",
       "createFailed": "Could not create the session",
-      "noFolders": "No project folder on this device"
+      "noFolders": "No project folder on this device",
+      "changeLocation": "Change location",
+      "projectDeviceOffline": "The project's device is offline, so a session cannot start. Bring it online or change location.",
+      "projectDeviceRemoved": "The project's device was removed. Add the device again or change location.",
+      "projectMissingConnector": "The project has no connector. Change location and choose a usable folder."
     }
   },
   "preview": {

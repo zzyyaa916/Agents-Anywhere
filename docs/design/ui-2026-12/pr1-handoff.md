@@ -44,3 +44,57 @@
 
 ## 下一块
 导航 7 项（用量统计独立成页，重置卡迁入并撤掉左下角旧入口；手机端底部导航）+ 新建会话整页流程，然后补验挂账 1。
+
+---
+
+## 2026-12-05 · 块 1 返修与缺陷清单（DSH 交接）
+
+分支 `feat/web-ui-redesign-pr1`。相关提交：`3b2b5d4b`（新建页/用量页/导航 12 条）、`24d244a9`（滑杆两端内缩＋固定汇率 6.67）、`本提交（HEAD）`（刷新失败/冷却状态）、`ad1621c3`（Claude：项目入口「换位置」）。
+
+### 一、块 1 返修 12 条（逐条，未合并）
+
+| # | 原文条目 | 处理 | 证据 |
+|---|---|---|---|
+| 1 | 新建页只能单选一个 AI；要求 1 个普通、2–3 个联立；讨论页进来默认三家全选，每个 AI 可设发言方式 | 已改：AI 卡片多选 1–3；2–3 走真实 `POST /committees`；讨论入口默认全选，发言方式静默/被 @ 才发言/积极参与 | `new-session-page.tsx`；`screenshots/block1/new-session-multi-1440.png`、`screenshots/block1/new-session-multi-390.png` |
+| 2 | 只有模型下拉，没有思考强度滑块；应选完 AI 立刻出现，且含最高档特效 | 已改：第 1 步每家 AI 独立「模型＋思考强度」；滑杆最高档紫渐变＋星点；第 4 步只留首条消息 | `team-effort-slider.tsx`；`screenshots/block1/slider-min-zoom.png`、`screenshots/block1/slider-max-zoom.png` |
+| 3 | 项目「＋」进来 projectId 只应预选，仍走 4 步；点 AI 会清空预选 | 已改：项目入口固定项目、两步（选 AI → 第一条消息）；点击 AI 不再清空 projectId。标题旁提供「换位置」回四步流程（Claude `ad1621c3`） | `new-session-page.tsx`；`screenshots/block1/new-session-project-1440.png`、`screenshots/block1/new-session-project-390.png` |
+| 4 | 选文件夹只列已有项目，没有分层浏览、没有 Git 识别 | 已改：真实 `fs/list` 逐层浏览、面包屑、单击选中/双击进入、`.git` 识别并显示 Git/普通文件夹说明；无项目时真实创建项目 | `new-session-page.tsx`；`screenshots/block1/new-session-git-list-1440.png`、`screenshots/block1/new-session-folder-1440.png`、`screenshots/block1/new-session-folder-390.png` |
+| 5 | 「近 30 天」实际请求 `range=month`（本月），标签与数据不符 | 已改：后端支持滚动 `range=30d`，前端使用 30d | `server/agent_server/api/cost_stats.py`、`core/cost_stats.py` |
+| 6 | 标「人民币」却原样显示 USD cost，无换算/币种 | 已定版：固定运维汇率 **6.67 CNY/USD**（唯一常量 `DEFAULT_CNY_PER_USD`），成本统一 ¥ 并标注来源「固定汇率 6.67（运维配置）」；不接汇率 API | `core/cost_stats.py`；`screenshots/block1/usage-cost-1440.png`、`screenshots/block1/usage-cost-390.png` |
+| 7 | 按 AI 无 logo；缺「按 AI 的 token 用量」块 | 已加真实品牌 logo；新增 token 用量块（logo＋名＋tokens＋条） | `usage-page.tsx`；`screenshots/block1/usage-cost-1440.png` |
+| 8 | DSH 无人民币时混币种求和、挂 ¥、按 ¥10 判定 | 已改：只汇总 CNY；无 CNY 显示未知，不套 ¥10 规则 | `features/usage/model.ts`；`screenshots/block1/usage-quota-1440.png`、`screenshots/block1/usage-quota-390.png` |
+| 9 | 额度条纯色；「剩余」硬编码 | 已改：按余量三档渐变；「剩余」走 next-intl 中英 | `usage-page.tsx`、`messages/*.json` |
+| 10 | 导航文字写死 #46463f；看板/定时任务/联立无角标 | 已改：主题 token；看板/定时任务灰角标、联立红角标，数字来自真实接口，0/失败不显示 | `app-nav.tsx`；`screenshots/block1/usage-cost-1440.png` 左侧导航 |
+| 11 | 剩余额度卡缺「刷新」；更新时间缺缓存/探针来源 | 已加回刷新按钮；每家用真实 source 显示「更新 · 缓存」/「更新 · 探针」；并补失败提示与服务器冷却/熔断禁用 | `usage-page.tsx`；`screenshots/block1/usage-quota-1440.png` |
+| 12 | 重置卡「有效期至」按 UTC 取日期 | 已改 Asia/Shanghai；北京零点到期显示当天 | `features/codex-credits/model.ts`；单测 `codex-credits.test.mjs` |
+
+### 二、缺陷清单（本轮关闭情况）
+
+| 编号 | 缺陷 | 裁决 | 状态 |
+|---|---|---|---|
+| D1 | 新建页单选 AI、无法组联立、无发言方式 | 要改 | 已修（#1） |
+| D2 | 思考强度滑块缺失/位置错误 | 要改 | 已修（#2） |
+| D3 | 项目入口仍四步且清空预选 | 要改 | 已修（#3）；「换位置」由 Claude `ad1621c3` 补齐 |
+| D4 | 文件夹无分层浏览/Git 识别 | 要改 | 已修（#4） |
+| D5 | 近 30 天实际取本月 | 要改 | 已修（#5） |
+| D6 | 成本币种/换算缺失 | 要改 | 已修（#6，固定 6.67） |
+| D7 | 按 AI 无 logo、缺 token 用量 | 要改 | 已修（#7） |
+| D8 | DSH 混币种求和与 ¥10 判定错误 | 要改 | 已修（#8） |
+| D9 | 额度条纯色、「剩余」硬编码 | 非阻断 | 已修（#9） |
+| D10 | 导航颜色深色不可读、缺角标 | 非阻断 | 已修（#10） |
+| D11 | 刷新按钮/来源标记缺失 | 缺陷第 1 条 | 已修（#11） |
+| D12 | 重置卡有效期按 UTC | 缺陷第 2 条 | 已修（#12） |
+| D13 | 刷新失败无提示、冷却/熔断期按钮未禁用 | Claude 增量审核 | 已修（本文件提交） |
+
+### 三、验证
+
+- `web-next`：Node v24.21.0、Asia/Shanghai；`yarn typecheck` 通过；`yarn test` 660 / 653 过 / 7 挂（7 挂为既有基线，按测试名逐条相同）。
+- `server`：Node 无关；CPython 3.12 + Asia/Shanghai；`unit_tests` 41 passed；ruff 通过；DB 集成仍待一次性 PostgreSQL。
+- 浏览器：Playwright Chrome 1440＋390，`/api/v2` 拦截，Node v24.21.0 + Asia/Shanghai，无 pageerror、无 404。
+
+### 四、遗留
+
+- Server DB 集成（含 v2_69 迁移）需一次性 PostgreSQL 补跑。
+- 成本汇率固定 6.67，后续只改 `DEFAULT_CNY_PER_USD` 一处。
+- 终端入口/接管/导出按用户裁定维持移除，不恢复顶栏入口。
+

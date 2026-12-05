@@ -3,7 +3,6 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
-import { RefreshCw } from "lucide-react"
 import { usageRefreshState } from "@/features/usage-refresh"
 import { useAccountUsage } from "@/components/account-usage"
 import { CodexResetCredits } from "@/components/codex-reset-credits"
@@ -113,6 +112,16 @@ export function UsagePage() {
   const [cost, setCost] = React.useState<CostReport | null>(null)
   const [costFailed, setCostFailed] = React.useState(false)
 
+  const refreshStatus = data?.refresh?.status ?? "idle"
+  const { blocked: refreshBlocked, pending: refreshPending, retry: refreshRetry } = refreshState
+  const refreshLabel = refreshPending
+    ? t("refreshing")
+    : refreshStatus === "circuit" && refreshBlocked
+      ? t("circuitBlocked")
+      : refreshRetry
+        ? t("retryLater")
+        : t("refresh")
+
   const [balanceBusy, setBalanceBusy] = React.useState(false)
   const loadBalances = React.useCallback(async () => {
     if (!token) return
@@ -195,10 +204,21 @@ export function UsagePage() {
       {tab === "quota" ? (
         <div className="space-y-3">
           <section className="rounded-xl border bg-card p-4">
-            <div className="mb-1 flex items-center gap-2">
-              <h2 className="text-sm font-semibold">{t("remainingTitle")}</h2><button type="button" data-slot="usage-refresh" aria-label="刷新额度" disabled={refreshState.disabled} onClick={() => void refresh()} className="ml-auto flex items-center gap-1 rounded-lg border px-2 py-1 text-xs disabled:opacity-40"><RefreshCw className={`size-3 ${refreshState.pending ? "animate-spin" : ""}`} />{refreshState.label}</button>
+            <div className="mb-1 flex items-center justify-between gap-3">
+              <h2 className="text-sm font-semibold">{t("remainingTitle")}</h2>
+              <button
+                type="button"
+                data-slot="usage-refresh"
+                aria-label="刷新额度"
+                className="rounded-lg border px-2.5 py-1 text-xs disabled:opacity-40"
+                disabled={refreshPending || refreshBlocked}
+                onClick={() => void refresh()}
+              >
+                {refreshLabel}
+              </button>
             </div>
-            {failed ? <p role="status" className="text-xs text-destructive">刷新失败，原有数据保留</p> : null}
+            {failed ? <p role="status" className="mb-2 text-xs text-[#b42b2b]">{t("refreshFailed")}</p> : null}
+            {refreshBlocked ? <p role="status" className="mb-2 text-xs text-muted-foreground">{t("blockedUntil", { time: clock(data?.refresh?.nextAllowedAt) })}</p> : null}
             {snapshots.length === 0 ? <p className="mt-2 text-xs text-muted-foreground">{t("noData")}</p> : (
               <div className="divide-y">
                 {snapshots.map((snapshot) => {

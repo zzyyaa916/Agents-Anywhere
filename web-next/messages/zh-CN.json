@@ -2550,7 +2550,11 @@
       "balanceLow": "余额不足 · 新任务可能派不出去",
       "balanceUnknown": "暂时读不到余额",
       "reread": "重新读取",
-      "reading": "读取中…"
+      "reading": "读取中…",
+      "circuitBlocked": "今日探针已熔断，明日恢复",
+      "retryLater": "稍后重试",
+      "refreshFailed": "刷新失败，原有数据保留",
+      "blockedUntil": "可重试时间：{time}"
     },
     "devices": {
       "title": "设备",
@@ -2616,7 +2620,11 @@
       "create": "创建",
       "creating": "创建中…",
       "createFailed": "创建失败",
-      "noFolders": "这台设备还没有项目文件夹"
+      "noFolders": "这台设备还没有项目文件夹",
+      "changeLocation": "换位置",
+      "projectDeviceOffline": "项目所在设备当前离线，无法开始会话。请先让设备上线，或换位置。",
+      "projectDeviceRemoved": "项目所在设备已被移除，无法开始会话。请重新添加设备，或换位置。",
+      "projectMissingConnector": "项目缺少连接器，无法开始会话。请换位置选择可用文件夹。"
     }
   },
   "preview": {

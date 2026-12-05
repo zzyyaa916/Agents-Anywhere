@@ -22,5 +22,5 @@ export function usageRefreshState(
       : retry
         ? "稍后重试"
         : "刷新"
-  return { blocked, pending, label, disabled: pending || blocked }
+  return { blocked, pending, retry, label, disabled: pending || blocked }
 }
