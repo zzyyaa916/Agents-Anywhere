@@ -231,3 +231,19 @@ async def approve(key: str, payload: Approval, conn: HTTPConnection, user: User)
         return await conn.app.state.store.approve_extension_request(key, user, action)
     except (KeyError, ValueError) as error:
         raise HTTPException(409, str(error)) from error
+
+
+from pydantic import BaseModel, ConfigDict, StrictBool
+
+
+class McpEnabled(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    enabled: StrictBool
+
+
+@router.patch("/extensions/mcp/{key}")
+async def enable_config(key: str, payload: McpEnabled, conn: HTTPConnection, user: User):
+    try:
+        return public_config(await conn.app.state.store.set_extension_enabled(key, user, payload.enabled))
+    except KeyError:
+        raise HTTPException(404, "MCP configuration not found") from None

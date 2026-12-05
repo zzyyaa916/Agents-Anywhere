@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+import { useSessionNotifications } from "@/features/local-notifications"
+import { useFontSize } from "@/features/settings-appearance"
 import type { PanelImperativeHandle } from "react-resizable-panels"
 
 import { SidebarProvider, SidebarInset, useSidebar } from "@/components/ui/sidebar"
@@ -15,10 +17,10 @@ import { SessionView } from "@/components/session-view"
 import { SettingsPage } from "@/components/pages/settings-page"
 import { SettingsSidebar } from "@/components/settings/settings-sidebar"
 import { SidebarSwitch } from "@/components/sidebar-switch"
-import { AdminPage } from "@/components/admin/admin-page"
 import { AdminSidebar } from "@/components/admin/admin-sidebar"
 import { DevicePage } from "@/components/pages/device-page"
 import { UsagePage } from "@/components/pages/usage-page"
+import { PageTopbar } from "@/components/pages/page-topbar"
 import { DevicesPage } from "@/components/pages/devices-page"
 import { BoardPage, TasksPage } from "@/components/pages/board-page"
 import { NewSessionPage } from "@/components/pages/new-session-page"
@@ -113,11 +115,16 @@ function WorkspaceNavigation({ contained = false }: { contained?: boolean }) {
 }
 
 function DashboardShell() {
+  useFontSize()
   const isMobile = useIsMobile()
-  const { page } = useWorkspace()
-  // Every top-level section lives directly under the 212px AppNav. Only
-  // settings and administration keep their own secondary sidebar. The session
-  // list is part of the 会话 view itself (288px column).
+  const { page, sessions } = useWorkspace()
+  const { session } = useAuth()
+  useSessionNotifications(session?.userId ?? "", sessions)
+  // Top-level sections live directly under the main rail; only sessions keep the
+  // workspace inventory sidebar.
+  if (["devices", "settings", "admin"].includes(page)) {
+    return <SidebarInset className="block5-shell flex h-svh min-h-0 flex-col overflow-hidden bg-background"><PageTopbar title={page === "devices" ? "设备" : "设置"} /><div className="min-h-0 flex-1 overflow-auto"><WorkspaceMain /></div></SidebarInset>
+  }
   if (["usage", "board", "tasks", "devices", "new", "home", "session", "joint", "team", "device", "tokens-anywhere", "mobile-connections"].includes(page)) {
     return (
       <SidebarInset className="h-full min-h-0 overflow-auto bg-background">
@@ -348,7 +355,7 @@ function WorkspaceMain() {
   const content =
     page === "joint" || page === "team" ? <TeamPortal /> :
     page === "settings" ? <SettingsPage /> :
-    page === "admin" ? <AdminPage /> :
+    page === "admin" ? <SettingsPage /> :
     page === "tokens-anywhere" ? <TokensAnywherePage /> :
     page === "mobile-connections" ? <MobileConnectionsPage /> :
     page === "session" ? <SessionView /> :

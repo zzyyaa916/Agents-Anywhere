@@ -6,11 +6,13 @@
 
 ### 升级须知
 
-- UI 改版后端接口需配套更新 Server 和 Connector 到 2.9.0，并先将数据库迁移到 2.68。
-- 新增技能、重置卡、设备 enrollment、转发和界面偏好相关数据表，升级前请先备份数据库。
+- UI 改版后端接口需配套更新 Server 和 Connector 到 2.9.0，并先将数据库迁移到 2.71。（[f90f634e](https://github.com/zzyyaa916/Agents-Anywhere/commit/f90f634e43c234c40a0fe9b7b80718e0996444b3)）
+- 新增技能、重置卡、设备 enrollment、转发、界面偏好、设备资源缓存与备份记录相关数据表，升级前请先备份数据库。（[f90f634e](https://github.com/zzyyaa916/Agents-Anywhere/commit/f90f634e43c234c40a0fe9b7b80718e0996444b3)）
+- 中枢数据库备份需要可写的备份目录与匹配数据库版本的 `pg_dump`；官方 Server 镜像已包含客户端。（[f90f634e](https://github.com/zzyyaa916/Agents-Anywhere/commit/f90f634e43c234c40a0fe9b7b80718e0996444b3)）
 
 ### 会话创建与消息交付
 
+- 技能支持 SkillsMP 关键词搜索与分类热门榜，结果缓存在服务器；额度用完时明确提示，单关键词识别进入搜索流程。
 - 讨论成员可以保存各自的模型、思考强度和发言方式；静默成员被点名后也不再发言，未点名时仅积极参与的成员发言。
 - 发送、插队和排队消息都可以带技能；技能使用次数按消息去重统计。
 
@@ -21,13 +23,17 @@
 
 ### 本机连接
 
-- 添加设备可以生成 10 分钟有效的一次性安装命令，设备连上后自动注册，再由用户改名。
+- 设备页支持一次性安装命令、注册后改名、资源占用与连接器版本、Runtime 重启、手机扫码确认；离线资源明确显示历史读取时间。（[f90f634e](https://github.com/zzyyaa916/Agents-Anywhere/commit/f90f634e43c234c40a0fe9b7b80718e0996444b3)）
+- 日志页可以读取并下载现有连接器日志，日志级别保存后直接影响日志采集。（[f90f634e](https://github.com/zzyyaa916/Agents-Anywhere/commit/f90f634e43c234c40a0fe9b7b80718e0996444b3)）
 
 ### Web 与 Desktop 界面
 
-- 新增界面偏好：是否自动使用重置卡、新会话是否默认自动续跑。
 - Web 的「联立/讨论」改为组列表与组内「讨论/干活」两页，可查看成员设置、讨论结论和候选合并结果。
 - Web 的「看板」可按 AI 过滤并查看卡片详情；「定时任务」对齐新设计，可新建、编辑、启停、立即运行和删除。
+- 设置按个人、AI、管理三区排列，技能管理从右侧抽屉打开，删除后已打开会话的草稿、默认技能和斜杠菜单同步清除。（[f90f634e](https://github.com/zzyyaa916/Agents-Anywhere/commit/f90f634e43c234c40a0fe9b7b80718e0996444b3)）
+- AI 设置支持默认成员、Enter 排队或插队、全局讨论熔断阈值和新会话审核闭环默认值，保存后由对应功能读取。（[f90f634e](https://github.com/zzyyaa916/Agents-Anywhere/commit/f90f634e43c234c40a0fe9b7b80718e0996444b3)）
+- 启动与通知使用本机系统能力，桌面端复用现有开机启动设置；中枢服务卡支持真实健康检查与管理员数据库备份。（[f90f634e](https://github.com/zzyyaa916/Agents-Anywhere/commit/f90f634e43c234c40a0fe9b7b80718e0996444b3)）
+- 用量页增加刷新按钮及 Claude 各窗口的「缓存／探针」来源，刷新遵守服务端退避，失败时保留已有用量。（[f90f634e](https://github.com/zzyyaa916/Agents-Anywhere/commit/f90f634e43c234c40a0fe9b7b80718e0996444b3)）
 
 ### 文档
 

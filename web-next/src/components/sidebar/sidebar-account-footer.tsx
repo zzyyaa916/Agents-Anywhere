@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { LayoutDashboard, LogOut, Settings } from "lucide-react"
+import { LogOut, Settings } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import {
@@ -38,7 +38,6 @@ export function SidebarAccountFooter({
 }: SidebarAccountFooterProps) {
   const t = useTranslations("dashboard")
   const tCommon = useTranslations("common")
-  const tAdmin = useTranslations("admin")
   const { setOpenMobile } = useSidebar()
   const [signOutOpen, setSignOutOpen] = React.useState(false)
   const go = (page: "settings" | "admin", sub?: string) => {
@@ -48,7 +47,6 @@ export function SidebarAccountFooter({
   const userId = me ? accountDisplayName(me) : "Unknown"
   const userRole = me?.role ? me.role.replace(/^\w/, (char) => char.toUpperCase()) : ""
   const userInitials = userId.slice(0, 2).toUpperCase()
-  const isAdmin = me?.role === "admin"
 
   return (
     <>
@@ -84,12 +82,6 @@ export function SidebarAccountFooter({
               <Settings className="size-4 text-muted-foreground" />
               {t("nav.settings")}
             </DropdownMenuItem>
-            {isAdmin ? (
-              <DropdownMenuItem className="gap-3 py-2.5" onClick={() => go("admin")}>
-                <LayoutDashboard className="size-4 text-muted-foreground" />
-                {tAdmin("title")}
-              </DropdownMenuItem>
-            ) : null}
             <DropdownMenuSeparator />
             <DropdownMenuItem className="gap-3 py-2.5" onClick={() => setSignOutOpen(true)}>
               <LogOut className="size-4 text-muted-foreground" />

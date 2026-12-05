@@ -209,6 +209,9 @@ class TimelineBroker:
         return len(self._subs.get(session_id, ()))
 
     async def publish_dashboard(self, user_id: str, payload: dict) -> None:
+        payload = dict(payload)
+        if payload.get("type") == "skills.changed":
+            payload["skillsChanged"] = True
         if self._dashboard_debounce_seconds <= 0:
             message = json.dumps(
                 {
@@ -229,6 +232,7 @@ class TimelineBroker:
         async with self._lock:
             self._dashboard_pending[user_id] = {
                 **payload,
+                "skillsChanged": bool(payload.get("skillsChanged") or self._dashboard_pending.get(user_id, {}).get("skillsChanged")),
                 "type": "dashboard.changed",
             }
             if user_id not in self._dashboard_tasks:
@@ -265,6 +269,9 @@ class TimelineBroker:
             if not queues:
                 return
             if user_id in self._dashboard_throttle_tasks:
+                previous = json.loads(self._dashboard_throttled[user_id])
+                if previous.get("skillsChanged"):
+                    message = json.dumps({**json.loads(message), "skillsChanged": True}, separators=(",", ":"))
                 self._dashboard_throttled[user_id] = message
                 return
             now = loop.time()

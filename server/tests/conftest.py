@@ -88,6 +88,7 @@ _API_ROOTS = (
     "/oauth",
     "/pairing",
     "/projects",
+    "/quota",
     "/sessions",
     "/ws-ticket",
 )

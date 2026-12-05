@@ -235,7 +235,7 @@ export function CommitteePanel({
               ? "议事中"
               : row.status === "finished"
                 ? "已结束"
-                : "执行结果待核查"}
+                : row.status === "decision_required" ? "熔断待拍板" : "执行结果待核查"}
           </p>
           <p>
             {row.members

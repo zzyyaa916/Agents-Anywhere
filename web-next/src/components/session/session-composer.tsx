@@ -2,6 +2,8 @@
 
 import { currentCatalogId } from "./catalog-selection"
 import * as React from "react"
+import { useAiPreferences, shouldSteer } from "@/features/ai-preferences"
+import { matchesSkillTarget, stripDeletedSkill, subscribeSkillChanges } from "@/features/skills/changes"
 import { useSessionMessageQueue } from "./use-session-message-queue"
 import { parsePlanningCommand } from "@/features/planning/commands"
 import { ArrowUp, Check, ChevronDown, Loader2, Plus, X, Zap } from "lucide-react"
@@ -129,6 +131,7 @@ export function SessionComposer({
   onInterrupt: () => void
   onCommand: (command: string, options: { args: string[]; raw: string }) => Promise<CommandOutcome>
 }) {
+  const { preferences: aiPreferences } = useAiPreferences(token)
   const tSession = useTranslations("dashboard.session")
   const tNew = useTranslations("dashboard.new")
   const tPlanning = useTranslations("planning")
@@ -136,6 +139,19 @@ export function SessionComposer({
   const [goalMode,setGoalMode]=React.useState(false)
   const composerRef = React.useRef<HTMLDivElement | null>(null)
   const textareaRef = React.useRef<HTMLTextAreaElement | null>(null)
+  React.useEffect(() => subscribeSkillChanges((change) => {
+    if (change.action === "deleted" && change.name && matchesSkillTarget(change, session.connectorId, session.runtimeId ?? session.runtime)) onValueChange(stripDeletedSkill(valueRef.current, change.name))
+  }), [session.connectorId, session.runtimeId, session.runtime, onValueChange])
+  const previousSkillNames = React.useRef<{ key: string; names: string[] }>({ key: "", names: [] })
+  React.useEffect(() => {
+    const key = `${session.connectorId}|${session.runtimeId ?? session.runtime}`
+    if (previousSkillNames.current.key === key) {
+      let next = valueRef.current
+      for (const name of previousSkillNames.current.names) if (!skills.some((skill) => skill.name === name)) next = stripDeletedSkill(next, name)
+      if (next !== valueRef.current) onValueChange(next)
+    }
+    previousSkillNames.current = { key, names: skills.map((skill) => skill.name) }
+  }, [skills, session.connectorId, session.runtimeId, session.runtime, onValueChange])
   const valueRef = React.useRef(value)
   valueRef.current = value
   const pendingCommandRef = React.useRef(false)
@@ -517,7 +533,7 @@ export function SessionComposer({
     }
   }
 
-  const submit = async () => {
+  const submit = async (steer = false) => {
     if(goalIntent && !value.trimStart().slice(5).trim() && goalUsable){setGoalMode(true);updateValue("");return}
     if((goalMode || goalIntent) && goalUsable && !sending && !interrupting && attachmentsReady && session.takeover){
       const text=value,files=attachments,currentVisit=sessionVisitRef.current
@@ -550,6 +566,15 @@ export function SessionComposer({
         if (valueRef.current === text) updateValue("")
         files.forEach(file => remove(file.id))
       }
+      return
+    }
+    if (steer && canSteer) {
+      const sent = await onSend(text, files, {
+        ...(selectedModelSelection ? { model: selectedModelSelection } : {}),
+        ...(selectedPermissionSelection ? { permission: selectedPermissionSelection } : {}),
+        clientMessageId: crypto.randomUUID(), steer: true,
+      })
+      if (sent && valueRef.current === text) { updateValue(""); files.forEach((file) => remove(file.id)) }
       return
     }
     if (canQueue || messageQueue.items.length) {
@@ -590,6 +615,7 @@ export function SessionComposer({
       onDrop={onDrop}
     >
       <DragOverlay isDragging={isDragging} />
+      {isRunning ? <div className="mx-auto mb-1 w-full max-w-3xl text-[11px] text-muted-foreground">{canSteer ? `● AI 正在工作 · Enter ${aiPreferences.enterMode === "steer" ? "插队" : "排队"} · Ctrl+Enter ${aiPreferences.enterMode === "steer" ? "排队" : "插队"}` : "AI 正在工作 · 新消息会排队，这一轮结束后自动发出"}</div> : null}
       <div className="mx-auto flex w-full max-w-[760px] flex-col gap-2">
         {messageQueue.syncing && messageQueue.items.length>0 && <p role="status" className="text-sm">本地队列正在同步，确认前不参与自动投递。</p>}
         {messageQueue.error && <p role="alert" className="text-sm text-destructive">{messageQueue.error==="sync"?"队列未同步，自动投递暂停；等待同步恢复。":tSession("queueStorageError")}</p>}
@@ -724,7 +750,7 @@ export function SessionComposer({
                     completeCommand(highlightedCommand)
                     return
                   }
-                  if (event.key === "Enter" && !event.shiftKey) {
+                  if (event.key === "Enter" && !event.shiftKey && !event.ctrlKey && !event.metaKey) {
                     event.preventDefault()
                     chooseCommand(highlightedCommand)
                     return
@@ -732,7 +758,7 @@ export function SessionComposer({
                 }
                 if (event.key === "Enter" && !event.shiftKey) {
                   event.preventDefault()
-                  if (!showInterruptAction) void submit()
+                  if (!showInterruptAction) void submit(shouldSteer(aiPreferences.enterMode, event.ctrlKey || event.metaKey, canSteer))
                 }
               }}
               placeholder={tSession("inputPlaceholder")}

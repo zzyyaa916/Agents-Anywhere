@@ -3,6 +3,8 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
+import { RefreshCw } from "lucide-react"
+import { usageRefreshState } from "@/features/usage-refresh"
 import { useAccountUsage } from "@/components/account-usage"
 import { CodexResetCredits } from "@/components/codex-reset-credits"
 import { costCsv, type CostReport } from "@/components/usage-pages"
@@ -29,8 +31,8 @@ type UsageWindow = {
   remainingPercent: number
   resetsAt: string | null
   windowDurationMins: number
-  receivedAt?: string | null
   source?: "event" | "probe" | null
+  receivedAt?: string | null
 }
 type Snapshot = {
   runtime: string
@@ -102,7 +104,8 @@ export function UsagePage() {
   const t = useTranslations("pages.usage")
   const { session } = useAuth()
   const token = session?.accessToken
-  const { refresh, data, busy } = useAccountUsage()
+  const { refresh, data, busy, failed, elapsed } = useAccountUsage()
+  const refreshState = usageRefreshState(data, busy, failed, elapsed)
   const [tab, setTab] = React.useState<"quota" | "cost">("quota")
   // 近 30 天 is a real rolling window, not the current calendar month.
   const [range, setRange] = React.useState<"7d" | "30d">("30d")
@@ -192,18 +195,10 @@ export function UsagePage() {
       {tab === "quota" ? (
         <div className="space-y-3">
           <section className="rounded-xl border bg-card p-4">
-            <div className="mb-1 flex items-center justify-between gap-3">
-              <h2 className="text-sm font-semibold">{t("remainingTitle")}</h2>
-              <button
-                type="button"
-                data-slot="usage-refresh"
-                className="rounded-lg border px-2.5 py-1 text-xs disabled:opacity-40"
-                disabled={busy}
-                onClick={() => void refresh()}
-              >
-                {busy ? t("refreshing") : t("refresh")}
-              </button>
+            <div className="mb-1 flex items-center gap-2">
+              <h2 className="text-sm font-semibold">{t("remainingTitle")}</h2><button type="button" data-slot="usage-refresh" aria-label="刷新额度" disabled={refreshState.disabled} onClick={() => void refresh()} className="ml-auto flex items-center gap-1 rounded-lg border px-2 py-1 text-xs disabled:opacity-40"><RefreshCw className={`size-3 ${refreshState.pending ? "animate-spin" : ""}`} />{refreshState.label}</button>
             </div>
+            {failed ? <p role="status" className="text-xs text-destructive">刷新失败，原有数据保留</p> : null}
             {snapshots.length === 0 ? <p className="mt-2 text-xs text-muted-foreground">{t("noData")}</p> : (
               <div className="divide-y">
                 {snapshots.map((snapshot) => {
@@ -230,7 +225,7 @@ export function UsagePage() {
                             <span className="text-right tabular-nums">{t("remainingPercent", { value: Math.round(window.remainingPercent) })}</span>
                           </div>
                           <div className="pl-[100px] text-[11px] text-muted-foreground sm:pl-[162px]">
-                            {t("resetTime", { time: clock(window.resetsAt) })}
+                            {t("resetTime", { time: clock(window.resetsAt) })}{snapshot.runtime === "claude_code" ? ` · ${window.source === "probe" ? "探针" : "缓存"}` : ""}
                           </div>
                         </div>
                       ))}

@@ -12,6 +12,7 @@ from agent_server.infra.repositories.channel_reconciliation import (
 )
 from agent_server.infra.repositories.connectors import ConnectorRepositoryMixin
 from agent_server.infra.repositories.device_runtimes import DeviceRuntimeRepositoryMixin
+from agent_server.infra.repositories.device_system import DeviceSystemRepositoryMixin
 from agent_server.infra.repositories.enrollment import EnrollmentRepositoryMixin
 from agent_server.infra.repositories.instance_settings_facade import (
     InstanceSettingsRepositoryMixin,
@@ -23,6 +24,7 @@ from agent_server.infra.repositories.protocol_catalogs import (
 )
 from agent_server.infra.repositories.sessions import SessionRepositoryMixin
 from agent_server.infra.repositories.shares import SessionShareRepositoryMixin
+from agent_server.infra.repositories.skillsmp import SkillsMpCacheRepositoryMixin
 from agent_server.infra.repositories.store_support import *
 from agent_server.infra.repositories.timeline import TimelineRepositoryMixin
 from agent_server.infra.repositories.ui_settings import UiSettingsRepositoryMixin
@@ -57,7 +59,9 @@ from agent_server.infra.repositories.tokens_links import TokensLinkRepositoryMix
 
 
 class Store(
+    DeviceSystemRepositoryMixin,
     EnrollmentRepositoryMixin,
+    SkillsMpCacheRepositoryMixin,
     UiSettingsRepositoryMixin,
     ReviewLoopRepositoryMixin,
     InlineCommentRepositoryMixin,

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { readFileSync } from 'node:fs'
 import { registerHooks } from 'node:module'
 import { JSDOM } from 'jsdom'
 import { registerSource } from './helpers/onboarding-source.mjs'
@@ -17,7 +18,7 @@ function initial() {
       { kind: 'seven_day', remainingPercent: 72, resetsAt: '2033-05-25T14:30:00Z', windowDurationMins: 10080, source: 'probe', receivedAt: '2033-05-18T02:43:20Z', ageSeconds: 3000 }
     ] }], unavailable: [] }
 }
-globalThis.usageTestRequest = async (method, path) => { requests.push([method, path]); if (fail) throw Error('offline'); return structuredClone(body) }
+globalThis.usageTestRequest = async (method, path) => { requests.push([method, path]); if (fail) throw Error('offline'); if (path === '/quota/codex/reset-credits') return {accounts:[],autoConsumeResetCredit:false}; if (path === '/dsh-balances') return {balances:[]}; if (path === '/cost-stats') return {totals:{tokens:0,cost:'0'},byAI:[],byProject:[],byDay:[],categories:[]}; return structuredClone(body) }
 const hook = registerHooks({ load(url, context, next) {
   if (url.endsWith('/components/auth/auth-context.tsx')) return { format: 'module', shortCircuit: true, source: 'export const useAuth = () => ({session:{accessToken:"synthetic-app-session"}})' }
   if (url.endsWith('/lib/api/index.ts')) return { format: 'module', shortCircuit: true, source: 'export const apiClient={get:p=>globalThis.usageTestRequest("GET",p),post:p=>globalThis.usageTestRequest("POST",p)}' }
@@ -25,6 +26,7 @@ const hook = registerHooks({ load(url, context, next) {
 }})
 const { AccountUsageProvider, AccountUsagePanel } = await import('../src/components/account-usage.tsx')
 const { NextIntlClientProvider } = await import('next-intl')
+const { UsagePage } = await import('../src/components/pages/usage-page.tsx')
 hook.deregister(); source.deregister()
 const messages = { dashboard: { accountUsage: { resetCredits: {
   title: '额度卡', unavailableTitle: 'Codex 重置卡', unavailableHint: '读不到', noCards: '暂无重置卡',
@@ -146,3 +148,39 @@ for (const [code, label] of [["auth_expired", "登录令牌已过期"], ["parse_
     assert.doesNotMatch(panel.textContent, /Invalid Date|1970/)
   })
 }
+
+
+test('an in-flight manual refresh polls cache, survives a transient failure, then stops', async t => {
+  t.mock.timers.enable({apis:['setInterval']})
+  await render(t,()=>{body.refresh={status:'running',nextAllowedAt:'2033-05-18T03:35:20Z'}})
+  const initialReads=requests.filter(([,path])=>path==='/account-usage').length
+  fail=true
+  await act(async()=>t.mock.timers.tick(1500))
+  fail=false;body.refresh={status:'success'}
+  await act(async()=>t.mock.timers.tick(1500))
+  const count=requests.length
+  await act(async()=>t.mock.timers.tick(4500))
+  assert.equal(requests.length,count)
+  assert.equal(requests.filter(([,path])=>path==='/account-usage').length,initialReads+2)
+  assert.ok(requests.every(([method])=>method==='GET'))
+  assert.equal(refresh().disabled,false)
+})
+
+test('the usage page refresh posts once and preserves each Claude source on failure', async t => {
+  body=initial();fail=false;requests=[]
+  const container=document.createElement('div');document.body.append(container)
+  const root=createRoot(container)
+  t.after(async()=>{await act(async()=>root.unmount());container.remove()})
+  const allMessages=JSON.parse(readFileSync(new URL('../messages/zh-CN.json',import.meta.url),'utf8'))
+  await act(async()=>root.render(h(NextIntlClientProvider,{locale:'zh-CN',messages:allMessages,timeZone:'UTC'},h(AccountUsageProvider,{},h(UsagePage)))))
+  const button=container.querySelector('button[aria-label="刷新额度"]')
+  assert.ok(button)
+  assert.match(container.textContent,/· 缓存/)
+  assert.match(container.textContent,/· 探针/)
+  fail=true
+  await act(async()=>button.click())
+  assert.deepEqual(requests.filter(([method])=>method==='POST'),[['POST','/account-usage/refresh']])
+  assert.match(container.textContent,/· 缓存/)
+  assert.match(container.textContent,/· 探针/)
+  assert.match(button.textContent,/稍后重试/)
+})

@@ -96,6 +96,15 @@ class ReviewLoopService:
             runtime=first["runtimeType"], runtimeId=first["runtimeId"]
         )
 
+    async def apply_session_default(self, session_id, *, user_id):
+        # Reuse the existing loop, reviewer selection, and test-scope gate.
+        if await self.get(session_id, user_id=user_id):
+            return
+        author = await self.author(session_id, user_id)
+        reviewer = await self.reviewer(author)
+        preferences = await self.store.ai_preferences(user_id)
+        return await self.enable(session_id, Enable(operationId="default-" + hashlib.sha256(session_id.encode()).hexdigest()[:40], reviewer=reviewer, maxExchanges=preferences["committeeMaxRounds"], tests=[]), user_id=user_id, user_intent=("settings", "新会话继承用户开启的审核闭环默认值；请确认测试范围"))
+
     async def user_message(self, session_id, message, *, user_id):
         intent = review_instruction(message.content)
         if not intent:

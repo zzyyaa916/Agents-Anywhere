@@ -34,7 +34,7 @@ class Enable(Strict):
     authorization: Literal["button"] | None = None
     reviewer: CandidateTarget | None = None
     maxRounds: int = Field(default=3, ge=1, le=10)
-    maxExchanges: int = Field(default=10, ge=1, le=10)
+    maxExchanges: int = Field(default=10, ge=1, le=20)
     tests: list[TestCommand] = Field(max_length=20)
 
 

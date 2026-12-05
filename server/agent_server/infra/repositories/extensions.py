@@ -50,6 +50,15 @@ class ExtensionsRepositoryMixin:
             if not result.rowcount:
                 raise KeyError(key)
 
+    async def set_extension_enabled(self, key, user_id, enabled):
+        async with self._engine.begin() as conn:
+            value = (await conn.execute(select(configs.c.payload).where(configs.c.id == key, configs.c.user_id == user_id).with_for_update())).scalar_one_or_none()
+            if value is None:
+                raise KeyError(key)
+            payload = json.loads(value) | {"enabled": enabled}
+            await conn.execute(update(configs).where(configs.c.id == key, configs.c.user_id == user_id).values(payload=json.dumps(payload)))
+        return payload
+
     async def runtime_mcp_entries(self, connector, runtime):
         async with self._engine.connect() as conn:
             rows = [
@@ -64,7 +73,7 @@ class ExtensionsRepositoryMixin:
             ]
         merged = {r["id"]: r for r in rows if r.get("runtimeId") is None}
         merged.update({r["id"]: r for r in rows if r.get("runtimeId") == runtime})
-        return list(merged.values())
+        return [r for r in merged.values() if r.get("enabled", True)]
 
     async def create_extension_token(self, digest, user_id):
         async with self._engine.begin() as conn:

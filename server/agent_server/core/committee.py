@@ -75,7 +75,7 @@ class Create(BaseModel):
     skills: list[SkillName] = Field(default_factory=list, max_length=20)
     topic: str = Field(min_length=1, max_length=8000)
     members: list[Member] = Field(min_length=2, max_length=3)
-    maxRounds: int = Field(default=2, ge=1, le=5)
+    maxRounds: int = Field(default=2, ge=1, le=20)
 
     @model_validator(mode="after")
     def valid(self):

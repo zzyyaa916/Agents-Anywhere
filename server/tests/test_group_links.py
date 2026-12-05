@@ -3,6 +3,7 @@ import json
 
 import pytest
 from test_task_groups import api as api_fixture
+from test_task_groups import setup as task_setup_fixture
 
 from agent_server.core.committee import Create, Message
 from agent_server.deps import get_group_service
@@ -10,6 +11,7 @@ from agent_server.services.committee import CommitteeService
 from agent_server.services.groups import GroupLinkService
 
 api = api_fixture
+task_setup = task_setup_fixture
 
 
 class CommitteeRpc:

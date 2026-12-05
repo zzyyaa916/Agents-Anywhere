@@ -30,6 +30,8 @@ class CommitteeService:
             project = await self.store.get_project(payload.projectId, user_id=user_id)
             if project.connectorId != payload.connectorId:
                 raise ValueError("Discussion project and device must match")
+        if "maxRounds" not in payload.model_fields_set and hasattr(self.store, "ai_preferences"):
+            payload.maxRounds = (await self.store.ai_preferences(user_id))["committeeMaxRounds"]
         members = []
         for selected in payload.members:
             connector = selected.connectorId or payload.connectorId
@@ -218,6 +220,11 @@ class CommitteeService:
                 )
                 if state["explicitGroup"]:
                     targets = [m for m in targets if m in state["nextMentions"]]
+                if hasattr(self.store, "ai_preferences"):
+                    threshold = (await self.store.ai_preferences(state["userId"]))["committeeMaxRounds"]
+                    if state["round"] >= threshold and targets:
+                        state.update(status="decision_required", summary=summary(state))
+                        return
                 if state["round"] >= state["maxRounds"] or not targets:
                     state.update(status="finished", summary=summary(state))
                     return

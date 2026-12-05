@@ -121,7 +121,7 @@ def test_bounded_mentions_and_new_user_group(setup):
     row = tick(s, user(s, row, "@all new authorization"), 20)
     assert row["group"] == 2 and len(s.calls) == 8
     with pytest.raises(ValueError):
-        create(s, max_rounds=6)
+        create(s, max_rounds=21)
 
 
 def test_prompt_is_committee_only_summary_is_signed_and_costs_linked(setup):

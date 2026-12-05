@@ -19,6 +19,9 @@ const { dashboardApi } = await import('../src/features/dashboard/api.ts')
 const { autoResumeApi } = await import('../src/features/auto-resume/api.ts')
 autoResumeApi.queue=async()=>({queue:[]})
 const { toast } = await import('sonner')
+const { useInstalledSkills } = await import('../src/features/skills/use-installed-skills.ts')
+const { publishSkillChange } = await import('../src/features/skills/changes.ts')
+const { apiClient } = await import('../src/lib/api/index.ts')
 hook.deregister()
 // Successful command feedback is a transient toast; collect it instead of rendering a Toaster.
 const toasts=[]
@@ -494,4 +497,47 @@ test('queued messages in an error state require and permit a manual retry',async
  assert.ok(retry)
  await act(async()=>retry.click())
  assert.deepEqual(calls,[{text:'continue',options:{clientMessageId:'stable-retry',steer:false}}])
+})
+
+
+test('deleting a skill clears a mounted composer draft, defaults and slash menu', async t => {
+  let skills = [{name:'pdf',isDefault:true,useCount:1}]
+  t.mock.method(apiClient,'get',async path => path.startsWith('/skills') ? {skills} : {})
+  function Host() {
+    const [value,setValue]=useState('/pdf combine documents')
+    const installed=useInstalledSkills('test','device','codex')
+    return h(SessionComposer,{token:'test',session:{...session,connectorId:'device'},runtimeState:{status:'idle',metadata:{},selections:{}},pendingInteractionCount:0,sending:false,interrupting:false,takeoverBusy:false,value,effectiveCapabilities:capability,modelCatalog:null,permissionCatalog:null,runtimeCommands:[],skills:installed,defaultSkills:installed.filter(x=>x.isDefault).map(x=>x.name),onCommandQueryChange(){},onValueChange:setValue,onSelectionChange:async()=>true,onSend:async()=>true,onInterrupt(){},onToggleTakeover(){},onCommand:async()=>({ok:true})})
+  }
+  const host=await mount(t,h(Host))
+  const input=host.querySelector('textarea')
+  assert.equal(input.value,'/pdf combine documents')
+  assert.match(host.textContent,/pdf/)
+  skills=[]
+  await act(async()=>publishSkillChange({connectorId:'device',runtimeId:null,name:'pdf',action:'deleted'}))
+  assert.equal(input.value,'combine documents')
+  assert.doesNotMatch(host.textContent,/pdf/)
+  await type(input,'/')
+  assert.doesNotMatch(host.textContent,/pdf/)
+})
+
+test('saved Enter=steer dispatches a real supplement while Ctrl+Enter queues', async t => {
+  window.localStorage.clear()
+  t.mock.method(apiClient,'get',async path=>path==='/preferences/ai'?{enterMode:'steer'}:{})
+  const sent=[]
+  const caps={...capability,capabilities:[...capability.capabilities.map(c=>c.capabilityId==='session.send_message'?{...c,available:false}:c),{...capability.capabilities[0],capabilityId:'session.steer'}]}
+  function Host(){
+    const [value,setValue]=useState('first supplement')
+    return h(SessionComposer,{token:'test',session:{...session,status:'running'},runtimeState:{status:'running',metadata:{},selections:{}},pendingInteractionCount:0,sending:false,interrupting:false,takeoverBusy:false,value,effectiveCapabilities:caps,modelCatalog:null,permissionCatalog:null,runtimeCommands:[],onCommandQueryChange(){},onValueChange:setValue,onSelectionChange:async()=>true,onSend:async(text,attachments,options)=>{sent.push({text,options});return true},onInterrupt(){},onToggleTakeover(){},onCommand:async()=>({ok:false})})
+  }
+  const host=await mount(t,h(Host));const input=host.querySelector('textarea')
+  await act(async()=>input.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Enter',bubbles:true})))
+  assert.equal(sent.length,1)
+  assert.equal(sent[0].text,'first supplement')
+  assert.equal(sent[0].options.steer,true)
+  assert.ok(sent[0].options.clientMessageId)
+  await type(input,'queued change')
+  await act(async()=>input.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Enter',ctrlKey:true,bubbles:true})))
+  assert.equal(sent.length,1)
+  assert.equal(input.value,'')
+  assert.match(host.textContent,/queued change/)
 })

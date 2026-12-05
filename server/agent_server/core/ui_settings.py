@@ -7,6 +7,10 @@ class AiPreferencesPatch(BaseModel):
     model_config = ConfigDict(extra="forbid")
     autoConsumeResetCredit: StrictBool | None = None
     autoResume: StrictBool | None = None
+    defaultRuntime: str | None = Field(default=None, min_length=1, max_length=128)
+    enterMode: Literal["queue", "steer"] | None = None
+    committeeMaxRounds: Literal[5, 10, 20] | None = None
+    reviewLoopDefault: StrictBool | None = None
 
 
 class ConsumeCredit(BaseModel):

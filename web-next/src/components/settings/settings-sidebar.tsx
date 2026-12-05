@@ -23,7 +23,7 @@ export function SettingsSidebar({ contained = false }: { contained?: boolean }) 
       onNavigate={(tab) => navigate("settings", tab)}
       groups={settingsNavigationGroups.map((group) => ({
         id: group,
-        label: group === "models" ? t("modelsGroup") : undefined,
+        label: t(group === "personal" ? "personalGroup" : "aiGroup"),
         items: settingsNavigation
           .filter((item) => item.group === group)
           .map((item) => ({ id: item.id, label: t(item.labelKey), icon: item.icon })),

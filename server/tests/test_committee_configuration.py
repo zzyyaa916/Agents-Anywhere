@@ -18,6 +18,7 @@ class MemoryStore:
 
     async def create_committee(self, state):
         self.state = deepcopy(state)
+        return deepcopy(self.state)
 
     async def get_committee(self, identifier, user_id):
         if user_id != "owner" or identifier != self.state["id"]:

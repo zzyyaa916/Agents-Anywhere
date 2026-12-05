@@ -52,7 +52,7 @@ test("administration routes are app routes that keep the login session", async (
   for (const hash of [
     "#/admin/overview", "#/admin/users", "#/admin/usage", "#/admin/devices", "#/admin/quality",
     "#/admin/team", "#/admin/announcements", "#/admin/service-general", "#/admin/service-auth", "#/admin",
-    "#/dashboard", "#/team", "#/service", "#/settings/account", "#/",
+    "#/dashboard", "#/team", "#/service", "#/settings/account", "#/usage", "#/board", "#/tasks", "#/devices", "#/",
   ]) {
     await navigate(hash)
     assert.equal(current().screen, "app", hash)

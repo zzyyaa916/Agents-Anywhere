@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
+import { publishSkillChange } from "@/features/skills/changes"
 import { apiClient } from "@/lib/api"
 import type { DeviceRuntimeListResponse, DeviceRuntimeView } from "@/features/dashboard/types"
 
@@ -99,14 +100,20 @@ export function SkillsTab({
   }, [token, connectorId])
 
   const target = `connectorId=${enc(connectorId)}&runtimeId=${enc(runtimeId)}`
+  const activeTarget = React.useRef("")
+  activeTarget.current = `${token}|${target}|${projectId ?? ""}`
+  React.useEffect(() => () => { activeTarget.current = "" }, [])
 
   const loadSkills = React.useCallback(async () => {
     if (!token || !connectorId || !runtimeId) { setSkills(null); return }
+    const requestTarget = activeTarget.current
     try {
       const data = await apiClient.get<SkillListResponse>(`/skills?${target}`, { token })
+      if (activeTarget.current !== requestTarget) return
       setSkills(Array.isArray(data.skills) ? data.skills : [])
       setListError(null)
     } catch (error) {
+      if (activeTarget.current !== requestTarget) return
       setSkills(null)
       setListError(errorText(error))
     }
@@ -114,11 +121,14 @@ export function SkillsTab({
 
   const loadRecs = React.useCallback(async () => {
     if (!token || !connectorId || !runtimeId) { setRecs(null); return }
+    const requestTarget = activeTarget.current
     const query = projectId ? `${target}&projectId=${enc(projectId)}` : target
     try {
       const data = await apiClient.get<{ recommendations: SkillCandidate[] }>(`/skills/recommendations?${query}`, { token })
+      if (activeTarget.current !== requestTarget) return
       setRecs(Array.isArray(data.recommendations) ? data.recommendations : [])
     } catch {
+      if (activeTarget.current !== requestTarget) return
       setRecs([])
     }
   }, [token, connectorId, runtimeId, target, projectId])
@@ -160,6 +170,7 @@ export function SkillsTab({
         setResolved(null)
         setChoices(null)
         setText("")
+        publishSkillChange({ connectorId, runtimeId, action: "installed" })
         await Promise.all([loadSkills(), loadRecs()])
       }
     } catch (error) {
@@ -173,6 +184,7 @@ export function SkillsTab({
     setSkills((list) => list?.map((s) => (s.name === skill.name ? { ...s, isDefault } : s)) ?? list)
     try {
       await apiClient.patch(`/skills/${enc(skill.name)}`, { connectorId, runtimeId, isDefault }, { token })
+      publishSkillChange({ connectorId, runtimeId, name: skill.name, action: "default_changed" })
       toast.success(t(isDefault ? "defaultOnToast" : "defaultOffToast", { name: skill.name }))
     } catch (error) {
       setSkills((list) => list?.map((s) => (s.name === skill.name ? { ...s, isDefault: !isDefault } : s)) ?? list)
@@ -183,7 +195,9 @@ export function SkillsTab({
   const remove = async (skill: InstalledSkill) => {
     setBusy(skill.name)
     try {
-      await apiClient.delete(`/skills/${enc(skill.name)}?${target}`, { token })
+      const result = await apiClient.delete<{ scope?: string }>(`/skills/${enc(skill.name)}?${target}`, { token })
+      setSkills((list) => list?.filter((item) => item.name !== skill.name) ?? list)
+      publishSkillChange({ connectorId, runtimeId: result?.scope === "device" ? null : runtimeId, name: skill.name, action: "deleted" })
       toast.success(t("deletedToast", { name: skill.name }))
       await Promise.all([loadSkills(), loadRecs()])
     } catch (error) {
@@ -201,10 +215,10 @@ export function SkillsTab({
       <p className="text-muted-foreground">{t("intro")}</p>
 
       <div className="flex flex-wrap gap-2">
-        <select aria-label={t("device")} className="h-9 rounded-lg border bg-background px-2" value={connectorId} onChange={(e) => setConnectorId(e.target.value)}>
+        <select aria-label={t("device")} className="h-9 rounded-lg border bg-background px-2" value={connectorId} disabled={busy !== null} onChange={(e) => setConnectorId(e.target.value)}>
           {deviceList.map((c) => <option key={c.id} value={c.id}>{c.name}{c.status === "online" ? "" : t("offline")}</option>)}
         </select>
-        <select aria-label={t("runtime")} className="h-9 rounded-lg border bg-background px-2" value={runtimeId} onChange={(e) => setRuntimeId(e.target.value)} disabled={!runtimes.length}>
+        <select aria-label={t("runtime")} className="h-9 rounded-lg border bg-background px-2" value={runtimeId} onChange={(e) => setRuntimeId(e.target.value)} disabled={busy !== null || !runtimes.length}>
           {runtimes.length ? runtimes.map((r) => <option key={r.runtimeId} value={r.runtimeId}>{r.displayName}</option>) : <option value="">{t("noRuntime")}</option>}
         </select>
       </div>
@@ -296,7 +310,7 @@ export function SkillsTab({
       </section>
 
       <AlertDialog open={toDelete !== null} onOpenChange={(open) => { if (!open) setToDelete(null) }}>
-        <AlertDialogContent>
+        <AlertDialogContent className="block5-dialog z-[81]" overlayClassName="block5-dialog-overlay z-[80]">
           <AlertDialogHeader>
             <AlertDialogTitle>{t("deleteTitle", { name: toDelete?.name ?? "" })}</AlertDialogTitle>
             <AlertDialogDescription>{t("deleteDescription")}</AlertDialogDescription>

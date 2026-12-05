@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl"
 import { ArrowUp, Check, ChevronRight, Folder, FolderGit2, Loader2 } from "lucide-react"
 import { toast } from "sonner"
 
+import { useAiPreferences } from "@/features/ai-preferences"
 import { useAuth } from "@/components/auth/auth-context"
 import { SessionAgentIcon } from "@/components/sidebar/session-agent-icon"
 import { TeamEffortSlider } from "@/components/team/team-effort-slider"
@@ -80,6 +81,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
   const { session: authSession } = useAuth()
   const token = authSession?.accessToken ?? ""
 
+  const { preferences } = useAiPreferences(token)
   const [step, setStep] = React.useState<Step>(1)
   const [selectedTypes, setSelectedTypes] = React.useState<string[]>([])
   const [connectorId, setConnectorId] = React.useState<string | null>(null)
@@ -164,6 +166,14 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
       }))
       .filter((candidate) => candidate.instances.length > 0)
   }, [candidates, fixedConnectorId])
+
+  const defaultPrefilled = React.useRef(false)
+  React.useEffect(() => {
+    if (fromTeam || defaultPrefilled.current || !preferences.defaultRuntime) return
+    if (!visibleCandidates.some((candidate) => candidate.type === preferences.defaultRuntime)) return
+    defaultPrefilled.current = true
+    setSelectedTypes((current) => current.length ? current : [preferences.defaultRuntime!])
+  }, [fromTeam, preferences.defaultRuntime, visibleCandidates])
 
   // The discussion entry starts with all available AIs selected (the design's
   // "默认全选"), capped at the 3-AI committee limit.
@@ -250,6 +260,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
   }, [candidates, effectiveConnectorId, selectedTypes, t, token])
 
   const toggleType = (type: string) => {
+    defaultPrefilled.current = true
     setSelectedTypes((current) => {
       if (current.includes(type)) return current.filter((item) => item !== type)
       if (current.length >= MAX_AI) return current

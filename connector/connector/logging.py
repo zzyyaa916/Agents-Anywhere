@@ -20,8 +20,37 @@ DEFAULT_LOG_FORMAT = (
 )
 
 
+_LOG_LEVEL = "INFO"
+
+
+def get_logging_level():
+    return _LOG_LEVEL
+
+
+def set_logging_level(level):
+    global _LOG_LEVEL
+    if level not in {"DEBUG", "INFO", "WARNING"}:
+        raise ValueError("invalid_log_level")
+    from connector.core.json_kv import JsonKeyValueStore
+    JsonKeyValueStore.default().set("ui.logLevel", {"level": level})
+    _LOG_LEVEL = level
+
+
+def load_logging_level(default_level="INFO"):
+    global _LOG_LEVEL
+    from connector.core.json_kv import JsonKeyValueStore
+    _LOG_LEVEL = default_level
+    try:
+        saved = JsonKeyValueStore.default(read_only=True).get("ui.logLevel")
+    except (OSError, ValueError):
+        return
+    if saved and saved.get("level") in {"DEBUG", "INFO", "WARNING"}:
+        _LOG_LEVEL = saved["level"]
+
+
 def configure_connector_logging(*, debug: bool = False) -> None:
-    level = "DEBUG" if debug else "INFO"
+    load_logging_level("DEBUG" if debug else "INFO")
+    level = get_logging_level()
     logger.remove()
     logger.add(sys.stderr, level=level, format=DEFAULT_LOG_FORMAT, diagnose=False)
 
@@ -40,8 +69,9 @@ class RpcLogSink:
     ) -> RpcLogSink:
         if remove_default_sink:
             logger.remove()
-        self._sink_id = logger.add(self._write, level=level, format="{message}", diagnose=False,
-                                   filter=lambda record: record["extra"].get("meshcall_service") != "aa.local.v2.Logs"
+        load_logging_level(level)
+        self._sink_id = logger.add(self._write, level="DEBUG", format="{message}", diagnose=False,
+                                   filter=lambda record: record["level"].no >= logger.level(get_logging_level()).no and record["extra"].get("meshcall_service") != "aa.local.v2.Logs"
                                    and not record["message"].startswith("RPC call aa.local.v2.Logs."))
         return self
 

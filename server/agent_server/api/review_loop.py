@@ -54,6 +54,7 @@ async def get(session_id: str, svc: Service, user_id: User):
         )
     return {
         "loop": loop,
+        "default": await svc.store.review_default(session_id),
         "states": STATES,
         "reviewers": [
             {

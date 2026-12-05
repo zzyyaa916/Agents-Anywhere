@@ -126,4 +126,6 @@ def resolve_skill(text):
         candidate = source_candidate(value)
     if candidate:
         return {"kind": "one", "candidates": [candidate], **original}
+    if len(value) <= 200 and re.fullmatch(r"[\w-]+", value) and any(c.isalnum() for c in value):
+        return {"kind": "search", "candidates": [], **original}
     return {"kind": "none", "candidates": [], **original}

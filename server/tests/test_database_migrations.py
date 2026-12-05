@@ -1031,9 +1031,9 @@ def test_unversioned_runtime_schema_is_classified_by_actual_columns(tmp_path,
     )
 
 
-def test_current_schema_version_is_v2_69() -> None:
-    assert CURRENT_SCHEMA_REVISION == "v2_69"
-    assert CURRENT_SCHEMA_VERSION == "2.69"
+def test_current_schema_version_is_v2_71() -> None:
+    assert CURRENT_SCHEMA_REVISION == "v2_71"
+    assert CURRENT_SCHEMA_VERSION == "2.71"
 
 
 def test_v2_49_tracks_inventory_scans_without_rewriting_sessions(
@@ -2874,5 +2874,36 @@ def test_v2_69_links_groups_and_backfills_committee_message_times(fresh_database
         inspector = inspect(engine)
         assert not inspector.has_table("group_links")
         assert not inspector.has_table("committee_attachments")
+    finally:
+        engine.dispose()
+
+
+def test_pr1_skillsmp_device_migration_chain_round_trip(fresh_database_url):
+    url = fresh_database_url
+    upgrade_database(db_url=url)
+    engine = create_engine(_sync_url(url))
+    additions = {"skillsmp_cache", "device_system_cache", "server_backups", "session_ui_defaults"}
+    try:
+        assert additions | {"group_links", "committee_attachments"} <= set(inspect(engine).get_table_names())
+        with engine.begin() as connection:
+            assert connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "v2_71"
+            _insert_required(connection, "users", {"id": "migration-owner"})
+        command.downgrade(_alembic_config(url), "v2_69")
+        assert not additions & set(inspect(engine).get_table_names())
+        assert {"group_links", "committee_attachments"} <= set(inspect(engine).get_table_names())
+        upgrade_database(db_url=url, revision="v2_70")
+        with engine.begin() as connection:
+            connection.execute(text("INSERT INTO skillsmp_cache (key,payload,fetched_at) VALUES ('roundtrip','{}',1)"))
+        upgrade_database(db_url=url)
+        with engine.connect() as connection:
+            assert connection.execute(text("SELECT payload FROM skillsmp_cache WHERE key='roundtrip'")).scalar_one() == "{}"
+        command.downgrade(_alembic_config(url), "v2_70")
+        assert "skillsmp_cache" in inspect(engine).get_table_names()
+        assert not (additions - {"skillsmp_cache"}) & set(inspect(engine).get_table_names())
+        command.downgrade(_alembic_config(url), "v2_68")
+        assert not {"group_links", "committee_attachments"} & set(inspect(engine).get_table_names())
+        upgrade_database(db_url=url)
+        with engine.connect() as connection:
+            assert connection.execute(text("SELECT id FROM users WHERE id='migration-owner'")).scalar_one() == "migration-owner"
     finally:
         engine.dispose()

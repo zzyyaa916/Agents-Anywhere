@@ -145,16 +145,24 @@ async def dashboard_ws(
                 continue
             # A Dashboard invalidation requests a full current snapshot. Retain
             # only the newest queued request while a previous build/send ran.
-            while not queue.empty():
+            skills_changed = False
+            while True:
+                try:
+                    invalidation = json.loads(message)
+                except json.JSONDecodeError:
+                    invalidation = {}
+                if isinstance(invalidation, dict):
+                    skills_changed = skills_changed or bool(invalidation.get("skillsChanged"))
+                if queue.empty():
+                    break
                 message = queue.get_nowait()
-            try:
-                invalidation = json.loads(message)
-            except json.JSONDecodeError:
-                continue
             if not isinstance(invalidation, dict):
                 continue
             if invalidation.get("type") != "dashboard.changed":
                 continue
+
+            if skills_changed:
+                await websocket.send_json({"type": "skills.changed"})
 
             async def build_snapshot() -> str:
                 snapshot = await _dashboard_snapshot(

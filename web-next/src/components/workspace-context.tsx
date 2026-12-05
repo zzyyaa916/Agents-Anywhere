@@ -1,4 +1,5 @@
 "use client"
+import { dispatchSkillChange } from "@/features/skills/changes"
 
 import * as React from "react"
 import { AccountUsageProvider } from "@/components/account-usage"
@@ -68,6 +69,7 @@ export type AppPage = "joint" | "team" | "home" | "new" | "session" | "settings"
 export type WorkspaceSessionView = DemoSessionView & {
   projectId?: string | null
   reviewState?: string | null
+  quotaLimit?: { state?: string } | null
 }
 
 type SessionView = WorkspaceSessionView
@@ -209,6 +211,7 @@ function mapSession(session: RealSessionView): SessionView {
     runtimeTypeDisplayName: session.runtimeTypeDisplayName,
     externalSessionId: session.externalSessionId,
     title: session.title || "Untitled session",
+    quotaLimit: session.quotaLimit,
     cwd: session.cwd,
     status: session.status,
     reviewState: session.reviewState ?? null,
@@ -605,13 +608,11 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   // Derive page state from hash — start at "home" for safe SSR, correct on mount.
   const [route, setRoute] = React.useState<ParsedRoute>({ page: "home" })
   const [routeReady, setRouteReady] = React.useState(false)
-  // Model configuration follows Tokens authorization and setup progress in
-  // dashboard snapshots; the account channel follows the same shared state;
-  // archived sessions also need the shared inventory.
-  // Other settings and administration do not keep the dashboard socket open.
+  // Personal settings retain shared inventory and live skill invalidations.
+  // Administration loads its own data.
   const workspaceDataEnabled = routeReady
     && route.page !== "admin"
-    && (route.page !== "settings" || route.tab === "archived-sessions" || route.tab === "model-configs" || route.tab === "channel-switch" || route.tab === "service-models")
+    && (route.page !== "settings" || !route.tab.startsWith("admin-"))
   const workspaceDataEnabledRef = React.useRef(workspaceDataEnabled)
   workspaceDataEnabledRef.current = workspaceDataEnabled
 
@@ -868,10 +869,12 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         )
         if (cancelled) return
         socket = new WebSocket(dashboardApi.dashboardWebSocketUrl(ticket.ticket))
+        socket.onopen = () => dispatchSkillChange({})
         socket.onmessage = (event) => {
           if (cancelled || typeof event.data !== "string") return
           try {
             const message = JSON.parse(event.data) as unknown
+            if (message && typeof message === "object" && "type" in message && (message.type === "dashboard.changed" || message.type === "skills.changed")) dispatchSkillChange(message as { connectorId?: string; runtimeId?: string; name?: string; action?: string })
             const snapshot = parseDashboardSnapshotMessage(message)
             if (!snapshot) return
             if (fallbackTimer !== null) {

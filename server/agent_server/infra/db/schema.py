@@ -72,6 +72,13 @@ connector_enrollments = Table(
     Column("user_id", Text, ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
     Column("expires_at", Float, nullable=False), Column("connector_id", Text),
 )
+skillsmp_cache = Table(
+    "skillsmp_cache", metadata,
+    Column("key", Text, primary_key=True),
+    Column("payload", Text, nullable=False),
+    Column("fetched_at", Float, nullable=False),
+)
+
 session_forwards = Table(
     "session_forwards", metadata,
     Column("user_id", Text, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
@@ -1082,3 +1089,17 @@ extension_tokens = Table("extension_tokens",metadata,
 extension_review_requests = Table("extension_review_requests",metadata,
     Column("id",Text,primary_key=True),Column("user_id",Text,ForeignKey("users.id",ondelete="CASCADE"),nullable=False),
     Column("session_id",Text,ForeignKey("sessions.id",ondelete="CASCADE"),nullable=False),Column("payload",Text,nullable=False))
+
+
+device_system_cache = Table("device_system_cache", metadata,
+    Column("connector_id", Text, ForeignKey("connectors.id", ondelete="CASCADE"), primary_key=True),
+    Column("payload", Text, nullable=False))
+server_backups = Table("server_backups", metadata,
+    Column("id", Text, primary_key=True), Column("completed_at", Text, nullable=False),
+    Column("size_bytes", BigInteger, nullable=False))
+
+session_ui_defaults = Table("session_ui_defaults", metadata,
+    Column("session_id", Text, ForeignKey("sessions.id", ondelete="CASCADE"), primary_key=True),
+    Column("review_default", Boolean, nullable=False),
+    Column("attempted_at", Float, nullable=False, server_default="0"),
+    Column("error", Text))

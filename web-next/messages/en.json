@@ -2145,7 +2145,15 @@
         "defaultOffToast": "/{name} is no longer on by default",
         "deletedToast": "Deleted /{name}; it is gone from every session",
         "defaultOnAria": "/{name} on by default"
-      }
+      },
+      "notificationsTitle": "Startup & notifications",
+      "logsTitle": "Logs",
+      "aiBehaviorTitle": "AI behavior",
+      "mcpTitle": "MCP servers",
+      "extensionsTitle": "Skills & extensions",
+      "personalGroup": "Personal",
+      "aiGroup": "AI",
+      "thisDeviceTitle": "This device"
     },
     "team": {
       "title": "Team",
@@ -2607,7 +2615,8 @@
       "next": "Next",
       "create": "Create",
       "creating": "Creating…",
-      "createFailed": "Could not create the session"
+      "createFailed": "Could not create the session",
+      "noFolders": "No project folder on this device"
     }
   },
   "preview": {
@@ -2975,7 +2984,9 @@
     "settings": "Settings",
     "sections": "Main navigation",
     "more": "More",
-    "closeMore": "Close more"
+    "closeMore": "Close more",
+    "usageShort": "Usage",
+    "teamShort": "Team"
   },
   "team": {
     "common": {

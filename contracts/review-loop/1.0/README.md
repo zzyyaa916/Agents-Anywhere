@@ -6,7 +6,7 @@ ARM 权限硬闸门：用户确认 Claude Code 已在 ARM 以 aa-fork 属主、�
 
 Server 是状态定义唯一来源：`pending_review` 待审、`reviewing` 审中、`needs_changes` 待改、`decision_required` 熔断待拍板。会话/任务通过 reviewState 投影同一状态；完成仍为 pending_review，outcome=pass 且 enabled=false，不自动合并。用户从会话或任务候选开启，实际绑定作者原会话。作者/审核方按 runtime 家族比较（codex/claude/dsh），同家拒绝；用户必须明确选择同设备非作者、可用的运行时实例，不能由默认候选自行开审。用户可指定 selections。
 
-`POST /sessions/{id}/review-loop` `{operationId,authorization:"button",reviewer,maxRounds?:3(1..10),maxExchanges?:10(1..10),tests:[{command,timeoutSeconds:1..600}]}`。测试凭据既可传原生工具 itemId，也可传完整 command，由 Server 从可信工具时间线匹配实际执行条目，审核 AI 不必猜测 AA 条目 ID。测试由用户在开启时确定为受影响范围，按钮开审至少一个；用户消息授权缺少测试范围时进入 awaiting_tests，确认前不启动审核。Reviewer 必须通过原生工具执行 `timeout -k 5s <n>s sh -c <quoted command>`。缺少真实工具时间线凭据的报告拒收，不信任 AI 自报“已测”。
+`POST /sessions/{id}/review-loop` `{operationId,authorization:"button",reviewer,maxRounds?:3(1..10),maxExchanges?:10(1..20),tests:[{command,timeoutSeconds:1..600}]}`。测试凭据既可传原生工具 itemId，也可传完整 command，由 Server 从可信工具时间线匹配实际执行条目，审核 AI 不必猜测 AA 条目 ID。测试由用户在开启时确定为受影响范围，按钮开审至少一个；用户消息授权缺少测试范围时进入 awaiting_tests，确认前不启动审核。Reviewer 必须通过原生工具执行 `timeout -k 5s <n>s sh -c <quoted command>`。缺少真实工具时间线凭据的报告拒收，不信任 AI 自报“已测”。
 
 `GET /sessions/{id}/review-loop` 返回当前 loop（或 null）、rounds/history、共识/争议、usageLinks、error、状态、计数。`POST .../control` `{operationId,action:stop|resume|decide|upgrade|replace|confirm_tests,reviewer?,tests?:[{command,timeoutSeconds}],decision?}`。upgrade 仅允许当前 DSH 审核者换成可用的 Codex/Claude 非作者家族；同家换模型及 modelRank 字段拒绝。decide 将争议汇总的一个问题交用户答复再续跑；到顶不自动增加轮数，用户明确继续才开启下一段预算，轮次历史编号不重置。
 
