@@ -6,7 +6,7 @@
 
 ### 升级须知
 
-- 旧连接器仍可连接、读取用量和手动使用重置卡；无法提供可靠采集年龄时，自动使用重置卡暂停。（[d041dc14](https://github.com/zzyyaa916/Agents-Anywhere/commit/d041dc14f0f3ee31f959f826df99b39438a79b5c)）
+- 旧连接器仍可连接、读取用量和手动使用重置卡；无法提供可靠采集年龄、重置时刻来源或同账号正在执行的证明时，自动使用重置卡暂停。（[d041dc14](https://github.com/zzyyaa916/Agents-Anywhere/commit/d041dc14f0f3ee31f959f826df99b39438a79b5c)）
 
 - UI 改版后端接口需配套更新 Server 和 Connector 到 2.9.0，并先将数据库迁移到 2.71。（[f90f634e](https://github.com/zzyyaa916/Agents-Anywhere/commit/f90f634e43c234c40a0fe9b7b80718e0996444b3)）
 - 新增技能、重置卡、设备 enrollment、转发、界面偏好、设备资源缓存与备份记录相关数据表，升级前请先备份数据库。（[f90f634e](https://github.com/zzyyaa916/Agents-Anywhere/commit/f90f634e43c234c40a0fe9b7b80718e0996444b3)）
@@ -22,7 +22,7 @@
 
 - 修复设备时钟偏差导致自动重置卡被跳过的问题，旧缓存重新传输不会被视为新鲜读数。（[d041dc14](https://github.com/zzyyaa916/Agents-Anywhere/commit/d041dc14f0f3ee31f959f826df99b39438a79b5c)）
 
-- 额度页可以查看 Codex 重置卡，二次确认后使用；额度用完时可以按设置自动使用一张。
+- 网页额度页可保存自动使用重置卡的周剩余额度和重置时间阈值；只有同账号 Codex 真正运行且全部安全条件满足时才自动使用一张。（[3b5f9cb1](https://github.com/zzyyaa916/Agents-Anywhere/commit/3b5f9cb141a86887e0f4cc796c0a7696728b7e5c)）
 - 用 API key 登录 Codex 时重置卡显示为不可用，不会显示成有卡。
 
 ### 本机连接
@@ -33,7 +33,7 @@
 ### Web 与 Desktop 界面
 
 - 网页用量窗口分别显示自己的更新时间与来源，时间按本地时区显示。（[32e70409](https://github.com/zzyyaa916/Agents-Anywhere/commit/32e7040972c47e877e56f0bedb06ede0f275685f)）
-- 已停止的错误会话自动归入待审核，有效自动恢复中的错误会话保持进行中。（[32e70409](https://github.com/zzyyaa916/Agents-Anywhere/commit/32e7040972c47e877e56f0bedb06ede0f275685f)）
+- 已停止的错误会话和任务组候选自动归入待审核，有效自动恢复或其他候选仍运行时保持进行中。（[5f722bef](https://github.com/zzyyaa916/Agents-Anywhere/commit/5f722bef7bfdae4b25282d47de6cea40ec2d5f03)）
 
 - 新增界面偏好：是否自动使用重置卡、新会话是否默认自动续跑。（[51e44be9](https://github.com/zzyyaa916/Agents-Anywhere/commit/51e44be9)）
 - Web 的「联立/讨论」改为组列表与组内「讨论/干活」两页，可查看成员设置、讨论结论和候选合并结果。

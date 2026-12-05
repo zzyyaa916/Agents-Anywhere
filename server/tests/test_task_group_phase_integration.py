@@ -103,8 +103,8 @@ def test_real_group_state_and_review_projection(setup, phase, review, merge, exp
     (['idle','idle'],None,'review'),
 ])
 def test_group_stopped_errors_and_real_recovery_preserve_aggregation(setup,statuses,recovery,expected):
-    from sqlalchemy import insert
     from agent_server.infra.db.schema import session_auto_resumes
+    from sqlalchemy import insert
     s=setup
     row=create(s)
     for slot in range(len(statuses)):

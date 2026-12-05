@@ -5,7 +5,6 @@ from types import SimpleNamespace
 import pytest
 from agent_server.core.ui_settings import auto_reset_due
 from agent_server.services.codex_credits import CodexCreditsService
-from test_ui_backend import device, api
 
 
 @pytest.mark.parametrize('device_offset', [-1000000, -5, 0, 5, 1000000])
