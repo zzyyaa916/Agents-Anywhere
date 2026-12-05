@@ -36,6 +36,15 @@ def test_retired_group_phase_and_safe_legacy_json_cleanup(setup):
     saved = asyncio.run(raw())
     assert "manualPhase" not in saved
     assert saved["retained"] == {"nested": {"manualPhase": "business-data"}}
+    # Only the top-level retired field is removed, including on subsequent writes.
+    asyncio.run(s.store.change_task_group(row["id"], user_id=s.user_id,
+                                         patch={"manualPhase": "done"}))
+    asyncio.run(s.store.change_task_group(row["id"], user_id=s.user_id, slot=0,
+                                         patch={"manualPhase": "nested-business-data"}))
+    cleaned = asyncio.run(raw())
+    assert "manualPhase" not in cleaned
+    assert cleaned["candidates"][0]["manualPhase"] == "nested-business-data"
+    assert cleaned["retained"] == saved["retained"]
     assert saved["candidates"] == [{k: v for k, v in c.items() if k != "tests"} for c in reread["candidates"]]
 
 

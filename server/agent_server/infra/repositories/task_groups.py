@@ -180,8 +180,8 @@ class TaskGroupRepositoryMixin:
             target = state if slot is None else state["candidates"][slot]
             if expected is not None and target["phase"] != expected:
                 return False
+            target.update(patch)
             state.pop("manualPhase", None)
-            target.update({key: value for key, value in patch.items() if key != "manualPhase"})
             state["lastActivityAt"] = utc_now()
             await conn.execute(
                 update(task_groups)
