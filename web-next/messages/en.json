@@ -3073,7 +3073,9 @@
       "planBadge": "Plan mode",
       "clearPlanMode": "Exit plan mode",
       "clearGoalMode": "Clear goal",
-      "commonSkills": "Common skills (by real usage)",
+      "addSection": "Add",
+      "modeSection": "Mode",
+      "commonSkills": "Common skills",
       "usedTimes": "used {count}×",
       "allSkills": "All skills",
       "allSkillsHint": "Read from the skills installed on this device",
@@ -3095,7 +3097,7 @@
       "noSession": "{name} has no session yet; create one for this AI from New session first.",
       "sessionArchived": "{name}'s session is archived; restore it in Settings · Archived sessions first.",
       "unknownRuntime": "This message has no runtimeId, so their session cannot be located.",
-      "modelSettings": "Model and effort"
+      "modelSettings": "Model and effort…"
     },
     "header": {
       "defaultModel": "default model",

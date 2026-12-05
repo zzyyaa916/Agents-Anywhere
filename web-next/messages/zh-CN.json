@@ -3073,9 +3073,11 @@
       "planBadge": "计划模式",
       "clearPlanMode": "退出计划模式",
       "clearGoalMode": "清除目标",
-      "commonSkills": "常用技能（按实际使用次数）",
+      "addSection": "添加",
+      "modeSection": "模式",
+      "commonSkills": "常用技能",
       "usedTimes": "用过 {count} 次",
-      "allSkills": "所有技能",
+      "allSkills": "全部技能",
       "allSkillsHint": "来自当前设备实际安装的技能目录",
       "skillSearch": "搜索技能名称或说明",
       "skillFallback": "技能",
@@ -3095,7 +3097,7 @@
       "noSession": "{name} 还没有自己的会话；先在「新建会话」里给这个 AI 建一个。",
       "sessionArchived": "{name} 的会话已归档；到「设置 · 已归档会话」恢复后再打开。",
       "unknownRuntime": "这条发言没有可用的 runtimeId，无法定位他的会话。",
-      "modelSettings": "模型与思考强度"
+      "modelSettings": "模型与思考强度…"
     },
     "header": {
       "defaultModel": "默认模型",
