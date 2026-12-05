@@ -26,7 +26,19 @@ export function expiresAtMs(value: string | number | null | undefined): number {
   return Number.NaN
 }
 
-const day = (ms: number) => new Date(ms).toISOString().slice(0, 10)
+const BEIJING_DAY = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Shanghai",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+})
+
+/** 到期日按北京时间（Asia/Shanghai）取日期，UTC 午夜不会显示成前一天。 */
+const day = (ms: number) => {
+  const parts = BEIJING_DAY.formatToParts(new Date(ms))
+  const value = (type: string) => parts.find((part) => part.type === type)?.value ?? ""
+  return `${value("year")}-${value("month")}-${value("day")}`
+}
 
 /** 可用 = 状态 available、有 id、未过期。同账号同到期日合成一组，按日期升序。 */
 export function groupUsableCredits(accounts: ResetCreditAccount[], now: number = Date.now()): CreditGroup[] {

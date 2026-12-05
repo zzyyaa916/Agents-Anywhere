@@ -23,6 +23,12 @@ test('accepts epoch milliseconds from the connector, not just ISO strings', () =
   ])], now)
   assert.deepEqual(g.map(x => [x.date, x.count]), [['2026-12-26', 2]])
 })
+test('expiry date uses Asia/Shanghai, so Beijing midnight keeps its own day', () => {
+  const g = m.groupUsableCredits([acct([
+    { id: 'bj', expiresAt: '2026-12-26T00:00:00+08:00', status: 'available' },
+  ])], now)
+  assert.deepEqual(g.map(x => x.date), ['2026-12-26'])
+})
 test('state: unavailable when no readable account, empty when no usable card', () => {
   assert.equal(m.creditsState(null), 'unavailable')
   assert.equal(m.creditsState({ accounts: [acct([], 'unavailable')], autoConsumeResetCredit: false }), 'unavailable')

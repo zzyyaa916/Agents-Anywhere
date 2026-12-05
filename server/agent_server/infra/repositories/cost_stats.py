@@ -158,7 +158,8 @@ class CostStatsRepositoryMixin:
                     )
                 )
             }
-        currency, rates = price_table()
+        table = price_table()
+        rates = table.rates
 
         def empty():
             return {
@@ -196,6 +197,8 @@ class CostStatsRepositoryMixin:
                 continue
             usage = json.loads(row["usage_json"])
             cost = estimate(usage, row["runtime"], row["model"], rates)
+            if cost is not None and table.factor is not None:
+                cost *= table.factor
             add(total, usage, cost)
             keys = {
                 "byDay": row["occurred_at"][:10],
@@ -215,7 +218,12 @@ class CostStatsRepositoryMixin:
             }
 
         return {
-            "currency": currency,
+            "currency": table.output_currency,
+            "priceCurrency": table.currency,
+            "exchangeRate": (
+                str(table.factor) if table.factor is not None else None
+            ),
+            "exchangeRateSource": table.exchange_rate_source,
             "estimated": True,
             "range": period,
             "totals": wire(total),

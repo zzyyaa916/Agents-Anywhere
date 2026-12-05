@@ -161,7 +161,7 @@ export function TeamGroupsPage() {
             type="button"
             data-slot="team-new-group"
             className="inline-flex h-8 items-center justify-center rounded-lg border border-[#1c1c1a] bg-[#1c1c1a] px-3 text-[13px] font-medium text-white hover:bg-black"
-            onClick={() => navigate("home")}
+            onClick={() => navigate("new", undefined, { from: "team" })}
           >
             {t("list.newGroup")}
           </button>

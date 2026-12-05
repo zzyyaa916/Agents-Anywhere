@@ -24,7 +24,7 @@ async def report(conn, user_id, period, session_id, project_id):
 async def stats(
     conn: HTTPConnection,
     user_id: User,
-    range: Literal["today", "7d", "month"] = "7d",
+    range: Literal["today", "7d", "30d", "month"] = "7d",
     sessionId: str | None = None,
     projectId: str | None = None,
 ):
@@ -35,7 +35,7 @@ async def stats(
 async def export(
     conn: HTTPConnection,
     user_id: User,
-    range: Literal["today", "7d", "month"] = "7d",
+    range: Literal["today", "7d", "30d", "month"] = "7d",
     sessionId: str | None = None,
     projectId: str | None = None,
 ):

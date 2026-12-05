@@ -91,7 +91,7 @@ export type OptimisticSessionMessage = {
 
 type ParsedRoute =
   | { page: "home"; projectId?: string }
-  | { page: "new"; projectId?: string }
+  | { page: "new"; projectId?: string; from?: "team" }
   | { page: "session"; sessionId: string }
   | { page: "joint"; groupId?: string }
   | { page: "team"; groupId?: string }
@@ -109,7 +109,9 @@ function parseHash(hash: string): ParsedRoute {
   const path = hash.replace(/^#\/?/, "")
   if (!path || path === "/") return { page: "home" }
 
-  const parts = path.split("/")
+  const [pathname, search = ""] = path.split("?")
+  const query = new URLSearchParams(search)
+  const parts = (pathname ?? "").split("/")
   switch (parts[0]) {
     case "joint":
       return { page: "joint", groupId: parts[1] ? decodeURIComponent(parts[1]) : undefined }
@@ -121,10 +123,14 @@ function parseHash(hash: string): ParsedRoute {
         : { page: "admin", section: legacyAdminRoutes.team ?? DEFAULT_ADMIN_SECTION }
     case "new":
       return { page: "new" }
-    case "new-session":
-      return parts[1]
-        ? { page: "new", projectId: decodeURIComponent(parts[1]) }
-        : { page: "new" }
+    case "new-session": {
+      const from = query.get("from") === "team" ? "team" as const : undefined
+      return {
+        page: "new",
+        ...(parts[1] ? { projectId: decodeURIComponent(parts[1]) } : {}),
+        ...(from ? { from } : {}),
+      }
+    }
     case "session":
       return parts[1] ? { page: "session", sessionId: parts[1] } : { page: "home" }
     case "settings":
@@ -162,7 +168,10 @@ function buildHash(route: ParsedRoute): string {
     case "joint": return route.groupId ? `#/joint/${encodeURIComponent(route.groupId)}` : "#/joint"
     case "team":      return route.groupId ? `#/team/${encodeURIComponent(route.groupId)}` : "#/team"
     case "home":      return "#/"
-    case "new":       return route.projectId ? `#/new-session/${encodeURIComponent(route.projectId)}` : "#/new-session"
+    case "new": {
+      const base = route.projectId ? `#/new-session/${encodeURIComponent(route.projectId)}` : "#/new-session"
+      return route.from === "team" ? `${base}?from=team` : base
+    }
     case "session":   return `#/session/${route.sessionId}`
     case "settings":  return `#/settings/${route.tab}`
     case "admin":     return `#/admin/${route.section}`
@@ -330,6 +339,8 @@ export type WorkspaceState = ReturnType<typeof useSessionCreation> & {
   activeConnectorId: string | null
   newSessionProjectId: string | null
   newSessionProject: ProjectView | null
+  /** The discussion page opens the new-session flow with every AI preselected. */
+  newSessionFrom: "team" | null
   settingsTab: string
   adminSection: AdminSection
 
@@ -353,7 +364,7 @@ export type WorkspaceState = ReturnType<typeof useSessionCreation> & {
   openSession: (id: string) => void
   goHome: () => void
   replaceHome: () => void
-  navigate: (page: AppPage, sub?: string) => void
+  navigate: (page: AppPage, sub?: string, options?: { from?: "team" }) => void
   navigateToDevice: (connectorId: string) => void
   startProjectSession: (projectId: string) => void
   setFilter: (f: FilterValue) => void
@@ -981,11 +992,11 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const replaceHome = React.useCallback(() => replaceRoute({ page: "home" }), [replaceRoute])
 
   const navigate = React.useCallback(
-    (page: AppPage, sub?: string) => {
+    (page: AppPage, sub?: string, options?: { from?: "team" }) => {
       if (page === "joint") pushRoute({ page: "joint", groupId: sub })
       else if (page === "team") pushRoute({ page: "team", groupId: sub })
       else if (page === "home") pushRoute({ page: "home" })
-      else if (page === "new") pushRoute({ page: "new", projectId: sub })
+      else if (page === "new") pushRoute({ page: "new", projectId: sub, ...(options?.from ? { from: options.from } : {}) })
       else if (page === "session") pushRoute({ page: "session", sessionId: sub ?? "" })
       else if (page === "settings") pushRoute({ page: "settings", tab: sub ?? "account" })
       else if (page === "admin") pushRoute({ page: "admin", section: parseAdminSection(sub) })
@@ -1530,6 +1541,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const newSessionProject = newSessionProjectId
     ? projects.find((project) => project.id === newSessionProjectId) ?? null
     : null
+  const newSessionFrom = route.page === "new" ? route.from ?? null : null
   const settingsTab = route.page === "settings" ? route.tab : "account"
   const adminSection: AdminSection = route.page === "admin" ? route.section : DEFAULT_ADMIN_SECTION
 
@@ -1552,6 +1564,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     activeConnectorId,
     newSessionProjectId,
     newSessionProject,
+    newSessionFrom,
     settingsTab,
     adminSection,
     filter,

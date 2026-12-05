@@ -81,7 +81,11 @@ export function TeamEffortSlider({
       >
         <span
           className="absolute inset-y-0 left-0 overflow-hidden rounded-full bg-gradient-to-r from-[#8aa6f5] to-[#3b5bdb]"
-          style={{ width: `calc(${fraction} * (100% - 22px) + 22px)`, transition: dragging ? "none" : undefined }}
+          style={{
+            width: `calc(${fraction} * (100% - 22px) + 22px)`,
+            transition: dragging ? "none" : undefined,
+            ...(isMax ? { background: "linear-gradient(90deg, #2f3fd6, #5b4ff0 45%, #9b6cf7 75%, #c9b6fb)" } : {}),
+          }}
         >
           {isMax ? Array.from({ length: 10 }, (_, spark) => (
             <i

@@ -321,6 +321,7 @@ function WorkspaceMain() {
   const {
     page,
     newSessionProjectId,
+    newSessionFrom,
     isLoading,
     routeReady,
     firstDevicePromptOpen,
@@ -356,7 +357,7 @@ function WorkspaceMain() {
     page === "devices" ? <DevicesPage /> :
     page === "board" ? <BoardPage /> :
     page === "tasks" ? <TasksPage /> :
-    page === "new" ? <NewSessionPage projectId={newSessionProjectId ?? undefined} /> :
+    page === "new" ? <NewSessionPage projectId={newSessionProjectId ?? undefined} fromTeam={newSessionFrom === "team"} /> :
     <TaskComposer />
   return (
     <>

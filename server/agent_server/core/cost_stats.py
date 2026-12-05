@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 
@@ -21,7 +22,40 @@ def tokens(value):
     return result
 
 
-def price_table():
+@dataclass(frozen=True)
+class PriceTable:
+    """Parsed server price table plus its explicit CNY conversion source.
+
+    Cost figures are only labelled CNY when the table is already in CNY or the
+    operator configured an explicit CNY-per-USD rate. Without that rate we keep
+    the table currency and never invent a conversion.
+    """
+
+    currency: str
+    rates: dict
+    cny_per_usd: Decimal | None
+    rate_source: str | None
+
+    @property
+    def output_currency(self) -> str:
+        if self.currency == "CNY":
+            return "CNY"
+        return "CNY" if self.cny_per_usd is not None else self.currency
+
+    @property
+    def factor(self) -> Decimal | None:
+        if self.currency == "CNY":
+            return Decimal(1)
+        return self.cny_per_usd
+
+    @property
+    def exchange_rate_source(self) -> str | None:
+        if self.currency == "CNY":
+            return "server token price table (CNY)"
+        return self.rate_source if self.cny_per_usd is not None else None
+
+
+def price_table() -> PriceTable:
     try:
         table = json.loads(os.environ.get("AGENT_SERVER_TOKEN_PRICE_TABLE", "{}"))
         currency = table.get("currency", "USD")
@@ -33,7 +67,25 @@ def price_table():
             if any(not v.is_finite() or v < 0 for v in values.values()):
                 raise ValueError("price")
             rates[key] = values
-        return currency, rates
+        raw_rate = table.get("cnyPerUsd")
+        cny_per_usd = None
+        if raw_rate is not None:
+            cny_per_usd = Decimal(str(raw_rate))
+            if not cny_per_usd.is_finite() or cny_per_usd <= 0:
+                raise ValueError("cnyPerUsd")
+        source = table.get("cnyPerUsdSource")
+        if source is not None and (
+            not isinstance(source, str) or not source.strip() or len(source) > 200
+        ):
+            raise ValueError("cnyPerUsdSource")
+        if cny_per_usd is not None and not source:
+            source = "AGENT_SERVER_TOKEN_PRICE_TABLE cnyPerUsd"
+        return PriceTable(
+            currency=currency,
+            rates=rates,
+            cny_per_usd=cny_per_usd,
+            rate_source=source.strip() if isinstance(source, str) else None,
+        )
     except (ValueError, TypeError, KeyError, InvalidOperation, AttributeError) as exc:
         raise ValueError("invalid server token price table") from exc
 
@@ -59,6 +111,8 @@ def start_date(period, now=None):
         return now.date().isoformat()
     if period == "7d":
         return (now.date() - timedelta(days=6)).isoformat()
+    if period == "30d":
+        return (now.date() - timedelta(days=29)).isoformat()
     if period == "month":
         return now.replace(day=1).date().isoformat()
     raise ValueError("invalid range")

@@ -8,20 +8,20 @@ import { CodexResetCredits } from "@/components/codex-reset-credits"
 import { costCsv, type CostReport } from "@/components/usage-pages"
 import { SessionAgentIcon } from "@/components/sidebar/session-agent-icon"
 import { useAuth } from "@/components/auth/auth-context"
+import {
+  aiDisplayName,
+  aiRuntimeForIcon,
+  costCurrencySymbol,
+  dshBalanceSummary,
+  formatCost,
+  formatTokens,
+  parseAmount,
+  quotaBarGradient,
+  usageSource,
+} from "@/features/usage/model"
 import { apiClient } from "@/lib/api"
 
-type BalanceRow = {
-  connectorId: string
-  runtimeId: string
-  status: string
-  balances: { currency: string; total: string }[]
-}
-
-const money = (value: string | null | undefined) => {
-  if (value == null || value === "") return null
-  const numeric = Number(String(value).replace(/[^\d.-]/g, ""))
-  return Number.isFinite(numeric) ? numeric : null
-}
+const money = parseAmount
 
 type UsageWindow = {
   kind: string
@@ -30,6 +30,7 @@ type UsageWindow = {
   resetsAt: string | null
   windowDurationMins: number
   receivedAt?: string | null
+  source?: "event" | "probe" | null
 }
 type Snapshot = {
   runtime: string
@@ -41,11 +42,9 @@ type Snapshot = {
   windows: UsageWindow[]
 }
 
-const aiName = (runtime: string) => runtime === "codex" ? "Codex" : runtime === "claude_code" ? "Claude Code" : runtime
-const aiRuntime = (runtime: string) => runtime === "claude_code" ? "claude" : runtime
-const barColor = (value: number) => value < 10 ? "#d93b3b" : value < 30 ? "#d9930d" : "#1f9d55"
+const CLOCK_TIME_ZONE = "Asia/Shanghai"
 const clock = (value: string | null | undefined) => value
-  ? new Date(value).toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
+  ? new Date(value).toLocaleString("zh-CN", { timeZone: CLOCK_TIME_ZONE, month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
   : "—"
 const windowName = (window: UsageWindow) => ({
   five_hour: "5 小时",
@@ -54,24 +53,47 @@ const windowName = (window: UsageWindow) => ({
   weekly_scoped: `周 · ${window.modelScope ?? "模型"}`,
 }[window.kind] ?? `${window.windowDurationMins} 分钟`)
 
-function Bars({ rows, empty }: { rows: { key: string; label?: string; cost: string | null; tokens: number }[]; empty: string }) {
+const COST_SHADES = [
+  "linear-gradient(90deg, #6d8ef0, #3b5bdb)",
+  "linear-gradient(90deg, #a9c0f7, #6d8ef0)",
+  "linear-gradient(90deg, #cbd8fa, #9fb6f4)",
+  "linear-gradient(90deg, #dcdcd6, #c4c4bc)",
+] as const
+
+type BarRow = {
+  key: string
+  label: string
+  value: number
+  display: string
+  /** Real runtime id when the row should show the brand mark. */
+  runtime?: string
+}
+
+function Bars({ rows, empty, showLogo = false }: { rows: BarRow[]; empty: string; showLogo?: boolean }) {
   if (!rows.length) return <p className="text-xs text-muted-foreground">{empty}</p>
-  const values = rows.map((row) => money(row.cost) ?? 0)
-  const max = Math.max(...values, 1)
+  const sorted = [...rows].sort((left, right) => right.value - left.value)
+  const max = Math.max(...sorted.map((row) => row.value), 1)
   return (
     <div className="space-y-2">
-      {rows.map((row, index) => {
-        const value = values[index] ?? 0
-        return (
-          <div key={row.key} className="grid grid-cols-[minmax(0,1fr)_2fr_auto] items-center gap-3 text-[13px]">
-            <span className="truncate" title={row.label ?? row.key}>{row.label ?? row.key}</span>
-            <span className="h-2 overflow-hidden rounded-full bg-muted">
-              <i className="block h-full rounded-full bg-[#3b5bdb]" style={{ width: `${Math.max(2, (value / max) * 100)}%`, opacity: Math.max(0.35, 1 - index * 0.18) }} />
-            </span>
-            <span className="tabular-nums text-muted-foreground">{row.cost ?? `${row.tokens} tokens`}</span>
-          </div>
-        )
-      })}
+      {sorted.map((row, index) => (
+        <div key={row.key} className="grid grid-cols-[minmax(0,1fr)_2fr_auto] items-center gap-3 text-[13px]">
+          <span className="flex min-w-0 items-center gap-1.5" title={row.label}>
+            {showLogo && row.runtime ? (
+              <span className="flex size-5 shrink-0 items-center justify-center rounded-full border bg-background [&>svg]:size-3.5">
+                <SessionAgentIcon runtime={aiRuntimeForIcon(row.runtime)} runtimeType={row.runtime} colored />
+              </span>
+            ) : null}
+            <span className="truncate">{row.label}</span>
+          </span>
+          <span className="h-2 overflow-hidden rounded-full bg-muted">
+            <i
+              className="block h-full rounded-full"
+              style={{ width: `${Math.max(2, (row.value / max) * 100)}%`, background: COST_SHADES[Math.min(index, COST_SHADES.length - 1)] }}
+            />
+          </span>
+          <span className="tabular-nums text-muted-foreground">{row.display}</span>
+        </div>
+      ))}
     </div>
   )
 }
@@ -80,10 +102,11 @@ export function UsagePage() {
   const t = useTranslations("pages.usage")
   const { session } = useAuth()
   const token = session?.accessToken
-  const { refresh, data } = useAccountUsage()
+  const { refresh, data, busy } = useAccountUsage()
   const [tab, setTab] = React.useState<"quota" | "cost">("quota")
-  const [range, setRange] = React.useState<"7d" | "month">("month")
-  const [balances, setBalances] = React.useState<BalanceRow[] | null>(null)
+  // 近 30 天 is a real rolling window, not the current calendar month.
+  const [range, setRange] = React.useState<"7d" | "30d">("30d")
+  const [balances, setBalances] = React.useState<Parameters<typeof dshBalanceSummary>[0]>(null)
   const [cost, setCost] = React.useState<CostReport | null>(null)
   const [costFailed, setCostFailed] = React.useState(false)
 
@@ -92,7 +115,7 @@ export function UsagePage() {
     if (!token) return
     setBalanceBusy(true)
     try {
-      const data = await apiClient.get<{ balances: BalanceRow[] }>("/dsh-balances", { token })
+      const data = await apiClient.get<{ balances: Parameters<typeof dshBalanceSummary>[0] }>("/dsh-balances", { token })
       setBalances(Array.isArray(data.balances) ? data.balances : [])
     } catch {
       setBalances([])
@@ -103,16 +126,7 @@ export function UsagePage() {
 
   React.useEffect(() => { void loadBalances() }, [loadBalances])
 
-  const balance = React.useMemo(() => {
-    const rows = balances ?? []
-    const all = rows.flatMap((row) => row.balances ?? [])
-    const cny = all.filter((item) => item.currency === "CNY" || item.currency === "¥")
-    const picked = cny.length ? cny : all
-    const amounts = picked.map((item) => money(item.total)).filter((value): value is number => value !== null)
-    if (!rows.length || !amounts.length) return { state: "unknown" as const, amount: null }
-    const total = amounts.reduce((sum, value) => sum + value, 0)
-    return { state: total < 10 ? "insufficient" as const : "normal" as const, amount: total }
-  }, [balances])
+  const balance = React.useMemo(() => dshBalanceSummary(balances), [balances])
 
   const snapshots = (data?.snapshots ?? []) as Snapshot[]
 
@@ -138,6 +152,29 @@ export function UsagePage() {
   }
 
   const review = cost?.categories.find((row) => row.key === "review")
+  const currency = cost?.currency ?? "CNY"
+  const estimatedLabel = currency === "CNY" ? t("estimated") : currency === "USD" ? t("estimatedUsd") : t("estimatedOther", { currency })
+
+  const costRows: BarRow[] = (cost?.byAI ?? []).map((row) => ({
+    key: row.key,
+    label: aiDisplayName(row.key),
+    value: money(row.cost) ?? 0,
+    display: formatCost(row.cost, currency),
+    runtime: aiRuntimeForIcon(row.key),
+  }))
+  const projectRows: BarRow[] = (cost?.byProject ?? []).map((row) => ({
+    key: row.key,
+    label: row.label ?? row.key,
+    value: money(row.cost) ?? 0,
+    display: formatCost(row.cost, currency),
+  }))
+  const tokenRows: BarRow[] = (cost?.byAI ?? []).map((row) => ({
+    key: row.key,
+    label: aiDisplayName(row.key),
+    value: row.tokens,
+    display: formatTokens(row.tokens),
+    runtime: aiRuntimeForIcon(row.key),
+  }))
 
   return (
     <div className="mx-auto w-full max-w-[1080px] px-6 py-5 pb-20">
@@ -155,20 +192,30 @@ export function UsagePage() {
       {tab === "quota" ? (
         <div className="space-y-3">
           <section className="rounded-xl border bg-card p-4">
-            <div className="mb-1">
+            <div className="mb-1 flex items-center justify-between gap-3">
               <h2 className="text-sm font-semibold">{t("remainingTitle")}</h2>
+              <button
+                type="button"
+                data-slot="usage-refresh"
+                className="rounded-lg border px-2.5 py-1 text-xs disabled:opacity-40"
+                disabled={busy}
+                onClick={() => void refresh()}
+              >
+                {busy ? t("refreshing") : t("refresh")}
+              </button>
             </div>
             {snapshots.length === 0 ? <p className="mt-2 text-xs text-muted-foreground">{t("noData")}</p> : (
               <div className="divide-y">
                 {snapshots.map((snapshot) => {
                   const updated = snapshot.fetchedAt ?? snapshot.windows.map((w) => w.receivedAt).filter(Boolean).sort().pop() ?? null
+                  const source = usageSource(snapshot)
                   return (
                     <div key={`${snapshot.runtime}|${snapshot.accountKey}`} className="py-3 first:pt-2 last:pb-1">
                       <div className="mb-1 flex items-center gap-2">
                         <span className="flex size-6 items-center justify-center rounded-full border bg-background">
-                          <SessionAgentIcon runtime={aiRuntime(snapshot.runtime)} runtimeType={snapshot.runtime} colored />
+                          <SessionAgentIcon runtime={aiRuntimeForIcon(snapshot.runtime)} runtimeType={snapshot.runtime} colored />
                         </span>
-                        <span className="text-[13px] font-semibold">{aiName(snapshot.runtime)}</span>
+                        <span className="text-[13px] font-semibold">{aiDisplayName(snapshot.runtime)}</span>
                         <span className="min-w-0 truncate text-xs text-muted-foreground">
                           · {snapshot.accountLabel}{snapshot.planType ? ` · ${snapshot.planType}` : ""}
                         </span>
@@ -178,9 +225,9 @@ export function UsagePage() {
                           <div className="grid grid-cols-[92px_minmax(0,1fr)_64px] items-center gap-2 text-[13px] sm:grid-cols-[150px_minmax(0,1fr)_96px] sm:gap-3">
                             <span className="truncate">{windowName(window)}</span>
                             <span className="h-[9px] overflow-hidden rounded-full bg-muted">
-                              <i className="block h-full rounded-full" style={{ width: `${Math.max(0, Math.min(100, window.remainingPercent))}%`, background: barColor(window.remainingPercent) }} />
+                              <i className="block h-full rounded-full" style={{ width: `${Math.max(0, Math.min(100, window.remainingPercent))}%`, background: quotaBarGradient(window.remainingPercent) }} />
                             </span>
-                            <span className="text-right tabular-nums">剩余 {Math.round(window.remainingPercent)}%</span>
+                            <span className="text-right tabular-nums">{t("remainingPercent", { value: Math.round(window.remainingPercent) })}</span>
                           </div>
                           <div className="pl-[100px] text-[11px] text-muted-foreground sm:pl-[162px]">
                             {t("resetTime", { time: clock(window.resetsAt) })}
@@ -188,7 +235,8 @@ export function UsagePage() {
                         </div>
                       ))}
                       <div className="mt-1 text-[11px] text-muted-foreground">
-                        {snapshot.stale ? t("stale") : ""}{t("updatedAt", { time: clock(updated) })}
+                        {snapshot.stale ? t("stale") : ""}
+                        {updated ? t(source === "probe" ? "updatedProbe" : "updatedCache", { time: clock(updated) }) : t("updatedUnknown")}
                       </div>
                     </div>
                   )
@@ -208,13 +256,13 @@ export function UsagePage() {
                   {balance.state === "normal" ? t("balanceHealthy") : balance.state === "insufficient" ? t("balanceLow") : t("balanceUnknown")}
                 </div>
               </div>
-              <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-xs ${balance.state === "normal" ? "bg-emerald-50 text-emerald-700" : balance.state === "insufficient" ? "bg-red-50 text-red-700" : "bg-muted text-muted-foreground"}`}>
+              <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-xs ${balance.state === "normal" ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-100" : balance.state === "insufficient" ? "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-100" : "bg-muted text-muted-foreground"}`}>
                 <span className={`size-1.5 rounded-full ${balance.state === "normal" ? "bg-emerald-600" : balance.state === "insufficient" ? "bg-red-600" : "bg-muted-foreground/50"}`} />
                 {t(balance.state === "normal" ? "normal" : balance.state === "insufficient" ? "insufficient" : "unknown")}
               </span>
             </div>
-            <div className="mt-2 text-[26px] font-semibold tabular-nums leading-none">
-              {balance.amount === null ? "¥—" : `¥${balance.amount.toFixed(2)}`}
+            <div className="mt-2 text-[26px] font-semibold tabular-nums leading-none" data-slot="dsh-balance">
+              {balance.amount === null ? t("unknown") : `${costCurrencySymbol("CNY")}${balance.amount.toFixed(2)}`}
             </div>
             <div className="mt-2 text-[11px] text-muted-foreground">
               {t("dshAuto")} ·{" "}
@@ -231,7 +279,7 @@ export function UsagePage() {
           <div className="flex items-center gap-2">
             <div className="inline-flex rounded-[9px] bg-muted p-[3px]">
               <button className={`rounded-[7px] px-3 py-1 text-[12px] ${range === "7d" ? "bg-background font-semibold shadow-sm" : "text-muted-foreground"}`} onClick={() => setRange("7d")}>{t("range7")}</button>
-              <button className={`rounded-[7px] px-3 py-1 text-[12px] ${range === "month" ? "bg-background font-semibold shadow-sm" : "text-muted-foreground"}`} onClick={() => setRange("month")}>{t("range30")}</button>
+              <button className={`rounded-[7px] px-3 py-1 text-[12px] ${range === "30d" ? "bg-background font-semibold shadow-sm" : "text-muted-foreground"}`} onClick={() => setRange("30d")}>{t("range30")}</button>
             </div>
             <span className="flex-1" />
             <button className="rounded-lg border px-3 py-1.5 text-[12px] disabled:opacity-40" disabled={!cost} onClick={download}>{t("export")}</button>
@@ -240,14 +288,26 @@ export function UsagePage() {
           {costFailed ? <p className="rounded-xl border bg-card p-4 text-xs text-destructive">{t("costFailed")}</p> : !cost ? <p className="rounded-xl border bg-card p-4 text-xs text-muted-foreground">{t("loading")}</p> : (
             <>
               <div className="grid gap-3 sm:grid-cols-3">
-                <div className="rounded-xl border bg-card p-4"><div className="text-xs text-muted-foreground">{t("estimated")}</div><div className="mt-1 text-2xl font-semibold tabular-nums">{cost.totals.cost ?? "—"}</div></div>
-                <div className="rounded-xl border bg-card p-4"><div className="text-xs text-muted-foreground">{t("review")}</div><div className="mt-1 text-2xl font-semibold tabular-nums">{review?.cost ?? "—"}</div></div>
-                <div className="rounded-xl border bg-card p-4"><div className="text-xs text-muted-foreground">{t("tokens")}</div><div className="mt-1 text-2xl font-semibold tabular-nums">{cost.totals.tokens.toLocaleString()}</div></div>
+                <div className="rounded-xl border bg-card p-4"><div className="text-xs text-muted-foreground">{estimatedLabel}</div><div className="mt-1 text-2xl font-semibold tabular-nums">{formatCost(cost.totals.cost, currency)}</div></div>
+                <div className="rounded-xl border bg-card p-4"><div className="text-xs text-muted-foreground">{t("review")}</div><div className="mt-1 text-2xl font-semibold tabular-nums">{formatCost(review?.cost, currency)}</div></div>
+                <div className="rounded-xl border bg-card p-4"><div className="text-xs text-muted-foreground">{t("tokens")}</div><div className="mt-1 text-2xl font-semibold tabular-nums">{formatTokens(cost.totals.tokens)}</div></div>
               </div>
+              {cost.priceCurrency && cost.priceCurrency !== currency && cost.exchangeRate ? (
+                <p className="text-[11px] text-muted-foreground" data-slot="cost-exchange-rate">
+                  {t("exchangeRate", { rate: cost.exchangeRate, source: cost.exchangeRateSource ?? t("exchangeRateConfigured") })}
+                </p>
+              ) : null}
+              {currency === "USD" ? (
+                <p className="text-[11px] text-muted-foreground" data-slot="cost-currency-note">{t("usdNoRate")}</p>
+              ) : null}
               <div className="grid gap-3 sm:grid-cols-2">
-                <section className="rounded-xl border bg-card p-4"><h2 className="mb-2 text-sm font-semibold">{t("byAI")}</h2><Bars rows={cost.byAI} empty={t("noData")} /></section>
-                <section className="rounded-xl border bg-card p-4"><h2 className="mb-2 text-sm font-semibold">{t("byProject")}</h2><Bars rows={cost.byProject} empty={t("noData")} /></section>
+                <section className="rounded-xl border bg-card p-4"><h2 className="mb-2 text-sm font-semibold">{t("byAI")}</h2><Bars rows={costRows} empty={t("noData")} showLogo /></section>
+                <section className="rounded-xl border bg-card p-4"><h2 className="mb-2 text-sm font-semibold">{t("byProject")}</h2><Bars rows={projectRows} empty={t("noData")} /></section>
               </div>
+              <section className="rounded-xl border bg-card p-4" data-slot="token-by-ai">
+                <h2 className="mb-2 text-sm font-semibold">{t("tokenByAI")}</h2>
+                <Bars rows={tokenRows} empty={t("noData")} showLogo />
+              </section>
             </>
           )}
         </div>

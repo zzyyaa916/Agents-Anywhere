@@ -11,6 +11,9 @@ export type CostRow = {
 };
 export type CostReport = {
   currency: string;
+  priceCurrency?: string | null;
+  exchangeRate?: string | null;
+  exchangeRateSource?: string | null;
   totals: Omit<CostRow, "key"> & { units: number };
   byDay: CostRow[];
   byAI: CostRow[];
