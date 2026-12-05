@@ -3203,7 +3203,7 @@
   },
   "board": {
     "title": "看板",
-    "description": "拖动卡片改变状态 · 点卡片看详情",
+    "description": "状态随真实业务进度自动更新 · 点卡片看详情",
     "new": "＋ 新建",
     "loading": "加载中…",
     "filters": {

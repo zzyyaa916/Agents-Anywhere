@@ -3203,7 +3203,7 @@
   },
   "board": {
     "title": "Board",
-    "description": "Drag cards to change status · Click a card for details",
+    "description": "Status follows actual business progress · Click a card for details",
     "new": "＋ New",
     "loading": "Loading…",
     "filters": {
