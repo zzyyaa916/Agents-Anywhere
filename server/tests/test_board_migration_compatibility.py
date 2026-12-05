@@ -2,12 +2,14 @@
 import asyncio
 
 import pytest
+from agent_server.infra.db.migrations import (
+    DatabaseMigrationError,
+    UnversionedDatabase,
+    classify_database,
+    upgrade_database,
+)
 from sqlalchemy import create_engine, inspect, text
 from test_database_migrations import _sync_url
-
-from agent_server.infra.db.migrations import (
-    DatabaseMigrationError, UnversionedDatabase, classify_database, upgrade_database,
-)
 
 
 @pytest.mark.parametrize('missing,expected', [

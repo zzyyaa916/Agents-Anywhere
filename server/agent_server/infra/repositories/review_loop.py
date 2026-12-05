@@ -18,6 +18,7 @@ class ReviewLoopRepositoryMixin:
     async def board_session_progress(self, *, user_id):
         """Read durable work and completed review receipts, without changing review state."""
         from sqlalchemy import func
+
         from agent_server.infra.db.schema import connectors
 
         async with self._engine.connect() as conn:

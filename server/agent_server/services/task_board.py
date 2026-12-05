@@ -123,18 +123,16 @@ def task_board(sessions, groups, projects, project_id=None, runtime_id=None, pro
             return
         column = columns.get(state, columns["unknown"])
         column[kind] += 1
-        column["cards"].append(
-            dict(
-                id=identifier,
-                sessionId=session_id,
-                kind=kind,
-                title=title,
-                project=project_options[project or ""],
-                runtimes=runtimes,
-                lastActivityAt=activity,
-                automaticColumn=automatic,
-            )
-        )
+        column["cards"].append({
+            "id": identifier,
+            "sessionId": session_id,
+            "kind": kind,
+            "title": title,
+            "project": project_options[project or ""],
+            "runtimes": runtimes,
+            "lastActivityAt": activity,
+            "automaticColumn": automatic,
+        })
 
     for session in sessions:
         if session.id in visible:

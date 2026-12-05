@@ -3,9 +3,8 @@ import asyncio
 import json
 
 import pytest
-
-from sqlalchemy import select, update
 from agent_server.infra.db.schema import task_groups
+from sqlalchemy import select, update
 from test_task_groups import api, create, setup
 
 __all__ = ["api", "setup"]

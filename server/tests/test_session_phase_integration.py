@@ -5,7 +5,8 @@ from types import SimpleNamespace
 import pytest
 from alembic import command
 from sqlalchemy import create_engine, inspect
-from test_connector_deletion import api as api_fixture, create_device, create_project
+from test_connector_deletion import api as api_fixture
+from test_connector_deletion import create_device, create_project
 from test_database_migrations import _alembic_config, _sync_url
 
 api = api_fixture
@@ -48,8 +49,8 @@ def test_real_session_status_projects_after_refresh(session_setup, status, expec
 
 
 def test_retired_session_phase_endpoint_and_legacy_value(session_setup):
-    from sqlalchemy import update
     from agent_server.infra.db.schema import sessions
+    from sqlalchemy import update
     s = session_setup
     async def legacy():
         async with s.store._engine.begin() as conn:
