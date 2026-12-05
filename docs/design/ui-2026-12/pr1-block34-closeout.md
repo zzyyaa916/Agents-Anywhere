@@ -3,9 +3,9 @@
 分支：`feat/web-ui-redesign-pr1`
 本轮源码提交（rebase 到远端 `2ece1a7b` 后）：
 
-- `451233c4` server：会话手动 phase、v2_72、PG 测试
-- `fdcc4afe` web：会话/讨论共用＋号菜单、菜单比例缩放
-- `16efbc94` web：会话卡在抽屉、拖动和审核通过中可改 phase
+- `805c7b58` server：会话手动 phase、v2_72、PG 测试
+- `ab3031ba` web：会话/讨论共用＋号菜单、菜单比例缩放
+- `13a5c494` web：会话卡在抽屉、拖动和审核通过中可改 phase
 - 证据提交：本轮 docs/test-logs 提交
 
 ## 菜单比例缩放
