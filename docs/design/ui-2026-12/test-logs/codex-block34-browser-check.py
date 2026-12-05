@@ -40,7 +40,7 @@ def fixtures(route, unknown):
         '/connectors': dict(connectors=[connector], serverTime=NOW),
         '/connectors/c1/runtimes': dict(runtimes=[dict(connectorId='c1', runtimeId=m['runtimeId'], runtimeType=m['runtime'], displayName=m['name'], typeDisplayName=m['name'], present=True, available=True, configured=True, active=True, status='running', discovery={}, metadata={}, schema=None, uiSchema={}, config={}, error=None, lastDiscoveredAt=NOW, updatedAt=NOW) for m in MEMBERS], serverTime=NOW),
         '/projects': dict(projects=[dict(id='p1', connectorId='c1', name='Agents-Anywhere', workspacePath='/work/project', createdAt=NOW, updatedAt=NOW)], serverTime=NOW),
-        '/sessions/list': dict(sessions=[], serverTime=NOW, hasMore=False, nextCursor=None),
+        '/sessions/list': dict(sessions=[dict(id='s-'+m['runtime'], connectorId='c1', projectId='p1', connectorStatus='online', runtime=m['runtime'], runtimeId=m['runtime'], title=m['name'], status='idle', takeover=True, archived=False, pinned=False, updatedSeq=1, lastActivityAt=NOW, lastItemAt=NOW, createdAt=NOW, lastSyncedAt=NOW) for m in MEMBERS], serverTime=NOW, hasMore=False, nextCursor=None),
         '/groups': dict(groups=[GROUP]), '/groups/g1': GROUP, '/committees/cm1': COMMITTEE,
         '/skills': dict(skills=SKILLS, capabilities=dict(list=True)),
         '/task-groups/board': dict(columns=[]), '/scheduled-jobs': dict(jobs=[]),
@@ -95,7 +95,7 @@ def menus(browser):
             assert measurement['scaleAttribute'] is None
             assert measurement['x'] >= 0 and measurement['x'] + measurement['width'] <= width + 1
             assert measurement['y'] >= 0 and measurement['y'] + measurement['height'] <= height + 1
-            capture(page, f'codex-block34-{kind}-{width}x{height}.png')
+            capture(page, f'codex-block34-fixed-{kind}-{width}x{height}.png')
             # Open the original design in its own fresh page (shared popover has inline widths).
             design = context.new_page()
             design.goto(DESIGN.as_uri())
@@ -103,7 +103,7 @@ def menus(browser):
             design.click('#gList [data-g="g2"]')
             design.click('#gPlus' if kind == 'plus' else '#feed [data-av]')
             reference = geometry(design, '#pop')
-            capture(design, f'codex-block34-design-{kind}-{width}x{height}.png')
+            capture(design, f'codex-block34-fixed-design-{kind}-{width}x{height}.png')
             assert abs(measurement['height'] / reference['height'] - 1) < .001
             if kind == 'plus': assert abs(measurement['width'] / reference['width'] - 1) < .001
             result = dict(viewport=[width,height], menu=kind, actual=measurement, design=reference,
