@@ -1,0 +1,22 @@
+{
+  "command": [
+    "../.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "scripts/fork/test_build_preview.py",
+    "scripts/fork/test_versions.py",
+    "scripts/fork/test_upgrade_legacy_connector.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+  "sourceCommit": "94b0f412c95734fd6ae3ce36acd719fd8db65e46",
+  "diffSHA256": "99e12e84005da0e649341b28fd35c71328f67272205cd709345431370f1efcf0",
+  "startedUTC": "2026-12-06T16:00:37.954578+00:00",
+  "finishedUTC": "2026-12-06T16:01:09.072715+00:00",
+  "exitCode": 0,
+  "log": "codex-final-connector-build-guard-v1.log",
+  "SHA256": "98a02958ba58c0e11ac1eb4e388ddcc7848469e12f538c8a8b211fa819175863",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit"
+}

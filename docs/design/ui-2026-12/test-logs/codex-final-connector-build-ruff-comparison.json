@@ -1,0 +1,21 @@
+{
+  "baselineCommit": "94b0f412",
+  "baselineCommand": [
+    "../.ui-pr0-tools/venv/bin/ruff",
+    "check",
+    "--output-format",
+    "json",
+    "--stdin-filename",
+    "scripts/fork/build-preview.py",
+    "-"
+  ],
+  "baselineExitCode": 1,
+  "currentExitCode": 1,
+  "newFindings": [],
+  "remaining": [
+    [
+      "EXE001",
+      "Shebang is present but file is not executable"
+    ]
+  ]
+}

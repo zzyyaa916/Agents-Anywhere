@@ -1,0 +1,19 @@
+{
+  "command": [
+    "../.ui-pr0-tools/venv/bin/ruff",
+    "check",
+    "scripts/fork/build-preview.py",
+    "scripts/fork/test_build_preview.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+  "sourceCommit": "94b0f412c95734fd6ae3ce36acd719fd8db65e46",
+  "diffSHA256": "6f2062671469fdd03f23809efdd311d7657a0453ba4cde6a7be48521f94c2e52",
+  "startedUTC": "2026-12-06T16:02:45.917100+00:00",
+  "finishedUTC": "2026-12-06T16:02:45.939756+00:00",
+  "exitCode": 1,
+  "log": "codex-final-connector-build-ruff-v1.log",
+  "SHA256": "55605bce5366b65549de0355f21d54674b9321532582a2929276bf46f31a82bf",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit"
+}
