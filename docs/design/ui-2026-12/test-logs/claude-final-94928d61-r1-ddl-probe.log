@@ -1,0 +1,25 @@
+--- T1 合法：同任务 receipt
+--- T2 应拒绝：指向其他任务的 receipt
+psql:/var/lib/ai-agents/claude/work/q1-scripts/r1_ddl_probe.sql:26: ERROR:  insert or update on table "session_tasks" violates foreign key constraint "completed_receipt_fk"
+DETAIL:  Key (completed_event_id, task_id, completed_kind)=(e1, t2, receipt) is not present in table "task_completion_events".
+--- T3 应拒绝：指向同任务的非 receipt 事件
+psql:/var/lib/ai-agents/claude/work/q1-scripts/r1_ddl_probe.sql:29: ERROR:  insert or update on table "session_tasks" violates foreign key constraint "completed_receipt_fk"
+DETAIL:  Key (completed_event_id, task_id, completed_kind)=(e2, t2, receipt) is not present in table "task_completion_events".
+--- T4 应拒绝：同任务第二个 receipt
+psql:/var/lib/ai-agents/claude/work/q1-scripts/r1_ddl_probe.sql:31: ERROR:  duplicate key value violates unique constraint "one_receipt_per_task"
+DETAIL:  Key (task_id)=(t1) already exists.
+--- T5 应拒绝：非法 kind
+psql:/var/lib/ai-agents/claude/work/q1-scripts/r1_ddl_probe.sql:33: ERROR:  new row for relation "task_completion_events" violates check constraint "task_completion_events_kind_check"
+DETAIL:  Failing row contains (e4, t2, 2, 1, done, 0, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, p1, dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd).
+--- T6 会话删除级联（循环外键下）
+ tasks_left | events_left 
+------------+-------------
+          0 |           0
+(1 row)
+
+--- T7 局限：外键不能证明 receipt 的 generation/contract 与任务当前值一致（需应用事务或触发器）
+ task_id | completed_event_id 
+---------+--------------------
+ t7      | e7
+(1 row)
+

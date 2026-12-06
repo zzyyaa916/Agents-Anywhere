@@ -1,0 +1,28 @@
+{
+  "author": "Claude Code (independent review: Task A of Codex-authored parts; Task B architecture review). Co-authored slider component excluded from source review.",
+  "reviewedHead": "94928d614a1de8332618b9d44e6780f07708f544", "productSource": "cfe8234b93e6d7d678c3949d6f3cbaf42440a35e",
+  "sourceEquality": "cfe8234b..94928d61: no change under server/ web-next/ connector/",
+  "timezone": "Asia/Shanghai", "node": "v24.21.0", "python": "3.12.16", "pytest": "9.2.0", "postgresql": "16.16", "ruff": "0.17.5", "playwright": "chromium_headless_shell-1255",
+  "venvs": {"server": "/var/lib/ai-agents/claude/tmp/rv5/sv", "connector": "/var/lib/ai-agents/claude/tmp/rv5/cv"},
+  "postgresCluster": {"temporaryClusterDirectory": "/dev/shm/claude-q1-test-pg", "host": "127.0.0.1", "port": 56454, "user": "q1_test",
+    "databases": {"aa_q1_full_test": "server full", "aa_q1_special_test": "283 + 87", "aa_q1_d2_test": "191", "aa_q1_browser_test": "real Server 127.0.0.1:18783 (only reset-credit inventory reading substituted server-side; no debit)", "aa_q1_r1_test": "R1 DDL draft probe only"},
+    "destroyed": "pg_ctl stop -m fast; data dir and temp/credential files removed; ports 56454/18783/8773 free; pre-existing /var/tmp/aa-review-* untouched"},
+  "runs": {
+    "webFull": {"summary": "tests 712 / pass 712 / fail 0 / skipped 0, duration_ms 52411.846446", "exitCode": 0},
+    "webTypecheck": {"exitCode": 0}, "webBuild": {"summary": "Compiled successfully in 45s", "exitCode": 0}, "webProtocol": {"exitCode": 0},
+    "scopeUTC": {"summary": "50/50", "exitCode": 0}, "scopeShanghai": {"summary": "50/50", "exitCode": 0},
+    "serverFull": {"summary": "1866 passed, 14 skipped, 2 warnings, 9 subtests passed in 1430.62s (0:23:50)", "exitCode": 0},
+    "connectorFull": {"summary": "2033 passed, 3 skipped, 1 warning in 116.91s (0:01:56)", "exitCode": 0},
+    "boardMigrationReview283": {"exitCode": 0}, "protocolRecoveryR3_87": {"exitCode": 0}, "d2aPr1_191": {"exitCode": 0},
+    "d2aProbe": {"summary": "54/54", "exitCode": 0},
+    "ruff": {"projectConfigProductFiles": "All checks passed (exit 0)", "projectConfigIncludingTests": "I001 in test files (exit 1)", "repoRootDefault": "All checks passed (exit 0)"},
+    "pr2PreviewPositive": {"exitCode": 0}, "pr2PreviewNegative": {"exitCode": 1, "expected": true},
+    "pr1GroupExtended": {"summary": "9/9 modes + 5 viewports", "exitCode": 0}, "pr1GroupCodexModes": {"summary": "4 modes x 5 viewports", "exitCode": 0},
+    "sliderIntegration": {"note": "integration only, not source review", "summary": "7/7 steps", "exitCode": 0},
+    "d1RealChain": {"summary": "10/10 reload checks", "exitCode": 0},
+    "r2Browser": {"attempt1": "exit 1 — test-order artifact (my slider step set autoResume=false)", "final": "13/13", "exitCode": 0},
+    "menusFiveViewports": {"exitCode": 0},
+    "r1DdlProbe": {"note": "disposable DB only; not a product migration"}
+  },
+  "hashes": "claude-final-94928d61-SHA256SUMS (raw committed bytes)"
+}

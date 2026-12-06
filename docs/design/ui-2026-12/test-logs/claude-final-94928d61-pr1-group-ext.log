@@ -1,0 +1,14 @@
+{"group": "claude-pr1-single", "mode": "single-error", "expected": "review", "api": "review", "apiOk": true, "uiAfterReload": true}
+{"group": "claude-pr1-pair", "mode": "all-stopped-idle", "expected": "review", "api": "review", "apiOk": true, "uiAfterReload": true}
+{"group": "claude-pr1-pair", "mode": "stale-generation", "expected": "review", "api": "review", "apiOk": true, "uiAfterReload": true}
+{"group": "claude-pr1-pair", "mode": "recovery-disabled", "expected": "review", "api": "review", "apiOk": true, "uiAfterReload": true}
+{"group": "claude-pr1-pair", "mode": "merge-conflict", "expected": "review", "api": "review", "apiOk": true, "uiAfterReload": true}
+{"group": "claude-pr1-pair", "mode": "merge-blocked", "expected": "review", "api": "review", "apiOk": true, "uiAfterReload": true}
+{"group": "claude-pr1-pair", "mode": "merged", "expected": "done", "api": "done", "apiOk": true, "uiAfterReload": true}
+{"group": "claude-pr1-pair", "mode": "merged-then-new-work", "expected": "done", "api": "done", "apiOk": true, "uiAfterReload": true}
+{"group": "claude-pr1-pair", "mode": "manualPhase-ignored", "expected": "review", "api": "review", "apiOk": true, "uiAfterReload": true}
+{"viewport": [1440, 900], "noHorizontalOverflow": true}
+{"viewport": [1440, 768], "noHorizontalOverflow": true}
+{"viewport": [1280, 720], "noHorizontalOverflow": true}
+{"viewport": [1440, 600], "noHorizontalOverflow": true}
+{"viewport": [390, 844], "noHorizontalOverflow": true}

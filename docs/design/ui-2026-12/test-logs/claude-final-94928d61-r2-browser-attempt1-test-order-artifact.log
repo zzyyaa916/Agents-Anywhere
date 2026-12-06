@@ -1,0 +1,6 @@
+{"state": "stopped", "column": "review", "card": {"id": "sess_Ntk153HWripn6w", "sessionId": "sess_Ntk153HWripn6w", "kind": "sessions", "title": "R2 真实恢复状态验证", "project": "发版前真实 PG 验证", "runtimes": ["codex"], "lastActivityAt": null, "automaticColumn": "review"}, "reloadVerified": true}
+Traceback (most recent call last):
+  File "/var/lib/ai-agents/claude/work/q1-scripts/r2_browser.py", line 66, in <module>
+    assert card['automaticColumn']==column,(state,card)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('waiting', {'id': 'sess_Ntk153HWripn6w', 'sessionId': 'sess_Ntk153HWripn6w', 'kind': 'sessions', 'title': 'R2 真实恢复状态验证', 'project': '发版前真实 PG 验证', 'runtimes': ['codex'], 'lastActivityAt': None, 'automaticColumn': 'review'})

@@ -1,0 +1,202 @@
+I001 [*] Import block is un-sorted or un-formatted
+ --> tests/auto_reset_support.py:3:1
+  |
+1 |   """Real PG running execution and account binding for reset integration tests."""
+2 |
+3 | / from agent_server.infra.db import schema as db
+4 | | from sqlalchemy import insert
+5 | | from test_account_usage import seed
+  | |___________________________________^
+help: Organize imports
+  |
+2 |
+  - from agent_server.infra.db import schema as db
+3 | from sqlalchemy import insert
+4 | from test_account_usage import seed
+5 |
+6 + from agent_server.infra.db import schema as db
+7 +
+8 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> tests/test_auto_reset_settings.py:3:1
+   |
+ 1 |   """Official slider contract, provider absolute deadlines and real PG consumption gates."""
+ 2 |
+ 3 | / import asyncio
+ 4 | | from types import SimpleNamespace
+ 5 | |
+ 6 | | import pytest
+ 7 | | from agent_server.core.ui_settings import auto_reset_due
+ 8 | | from agent_server.services.codex_credits import CodexCreditsService
+ 9 | | from auto_reset_support import running_codex
+10 | | from test_ui_backend import api, device
+   | |_______________________________________^
+11 |
+12 |   __all__ = ["api", "device"]
+   |
+help: Organize imports
+   |
+6  | import pytest
+   - from agent_server.core.ui_settings import auto_reset_due
+   - from agent_server.services.codex_credits import CodexCreditsService
+7  | from auto_reset_support import running_codex
+8  | from test_ui_backend import api, device
+9  |
+10 + from agent_server.core.ui_settings import auto_reset_due
+11 + from agent_server.services.codex_credits import CodexCreditsService
+12 +
+13 | __all__ = ["api", "device"]
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+   --> tests/test_auto_reset_settings.py:235:13
+    |
+234 |           if scenario == "other_account":
+235 | /             from agent_server.infra.db import schema as db
+236 | |             from sqlalchemy import update
+    | |_________________________________________^
+237 |
+238 |               async with d.store._engine.begin() as conn:
+    |
+help: Organize imports
+    |
+234 |         if scenario == "other_account":
+    -             from agent_server.infra.db import schema as db
+235 |             from sqlalchemy import update
+236 |
+237 +             from agent_server.infra.db import schema as db
+238 +
+239 |             async with d.store._engine.begin() as conn:
+    |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> tests/test_codex_credit_policy.py:1:1
+  |
+1 | / import pytest
+2 | | from agent_server.core.ui_settings import auto_reset_due
+  | |________________________________________________________^
+help: Organize imports
+  |
+1 | import pytest
+2 +
+3 | from agent_server.core.ui_settings import auto_reset_due
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> tests/test_reset_freshness.py:2:1
+   |
+ 1 |   """Clock skew and retransmission regression; service tests use the real PG fixture."""
+ 2 | / import asyncio
+ 3 | | from types import SimpleNamespace
+ 4 | |
+ 5 | | import pytest
+ 6 | | from agent_server.core.ui_settings import auto_reset_due
+ 7 | | from agent_server.services.codex_credits import CodexCreditsService
+ 8 | | from test_ui_backend import api, device
+   | |_______________________________________^
+ 9 |
+10 |   __all__ = ["api", "device"]
+   |
+help: Organize imports
+   |
+5  | import pytest
+6  + from test_ui_backend import api, device
+7  +
+8  | from agent_server.core.ui_settings import auto_reset_due
+9  | from agent_server.services.codex_credits import CodexCreditsService
+   - from test_ui_backend import api, device
+10 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> tests/test_task_group_phase_integration.py:2:1
+   |
+ 1 |   """Real PG: automatic group columns and safe handling of historical JSON."""
+ 2 | / import asyncio
+ 3 | | import json
+ 4 | |
+ 5 | | import pytest
+ 6 | | from agent_server.infra.db.schema import task_groups
+ 7 | | from sqlalchemy import select, update
+ 8 | | from test_task_groups import api, create, setup
+   | |_______________________________________________^
+ 9 |
+10 |   __all__ = ["api", "setup"]
+   |
+help: Organize imports
+   |
+5  | import pytest
+   - from agent_server.infra.db.schema import task_groups
+6  | from sqlalchemy import select, update
+7  | from test_task_groups import api, create, setup
+8  |
+9  + from agent_server.infra.db.schema import task_groups
+10 +
+11 | __all__ = ["api", "setup"]
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+   --> tests/test_task_group_phase_integration.py:106:5
+    |
+104 |   ])
+105 |   def test_group_stopped_errors_and_real_recovery_preserve_aggregation(setup,statuses,recovery,expected):
+106 | /     from agent_server.infra.db.schema import session_auto_resumes
+107 | |     from sqlalchemy import insert
+    | |_________________________________^
+108 |       s=setup
+109 |       row=create(s)
+    |
+help: Organize imports
+    |
+105 | def test_group_stopped_errors_and_real_recovery_preserve_aggregation(setup,statuses,recovery,expected):
+    -     from agent_server.infra.db.schema import session_auto_resumes
+106 |     from sqlalchemy import insert
+107 +
+108 +     from agent_server.infra.db.schema import session_auto_resumes
+109 |     s=setup
+    |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> tests/test_ui_backend.py:1:1
+   |
+ 1 | / import asyncio
+ 2 | | import time
+ 3 | | from types import SimpleNamespace
+ 4 | | from uuid import uuid4
+ 5 | |
+ 6 | | import pytest
+ 7 | | from agent_server.core.auto_resume import QueueSync
+ 8 | | from agent_server.core.forwarding import ForwardMessage
+ 9 | | from agent_server.infra.db import schema as db
+10 | | from agent_server.services.codex_credits import CodexCreditsService
+11 | | from agent_server.services.forwarding import ForwardingService
+12 | | from sqlalchemy import select
+13 | | from test_connector_deletion import add_session, create_device, create_project
+14 | | from test_connector_deletion import api as api_fixture
+15 | | from test_task_groups import Runs
+   | |_________________________________^
+16 |
+17 |   api = api_fixture
+   |
+help: Organize imports
+   |
+6  | import pytest
+7  + from sqlalchemy import select
+8  + from test_connector_deletion import add_session, create_device, create_project
+9  + from test_connector_deletion import api as api_fixture
+10 + from test_task_groups import Runs
+11 +
+12 | from agent_server.core.auto_resume import QueueSync
+--------------------------------------------------------------------------------
+16 | from agent_server.services.forwarding import ForwardingService
+   - from sqlalchemy import select
+   - from test_connector_deletion import add_session, create_device, create_project
+   - from test_connector_deletion import api as api_fixture
+   - from test_task_groups import Runs
+17 |
+   |
+
+Found 8 errors.
+[*] 8 fixable with `--fix`.
