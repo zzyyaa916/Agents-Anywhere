@@ -106,7 +106,10 @@ def test_other_candidate_durable_queue_beats_review_but_review_blocks_its_own_qu
     queue(sibling, 0, [message.model_dump()])
     result = columns()
     assert result[s.sid] == "review"
-    assert result[sibling] == result[s.group_id] == "doing"
+    # A-9 (P2-A9): a queued mirror row with no Server-side dispatcher (paused
+    # queue, closed browser) is not running work; it only blocks completion.
+    assert result[sibling] != "doing" and result[sibling] != "done"
+    assert result[s.group_id] == "review"
     assert sibling not in asyncio.run(s.store.board_session_progress(user_id="not-the-owner"))
     assert asyncio.run(s.store.claim_manual_resume_queue(sibling, message.message())) == "claimed"
     # A sending marker alone is not proof of valid dispatch.

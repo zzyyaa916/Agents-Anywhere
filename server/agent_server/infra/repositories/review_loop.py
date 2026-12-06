@@ -68,20 +68,28 @@ class ReviewLoopRepositoryMixin:
                         and event.get("externalSessionId") == external_id
                         and event.get("runtimeId") == runtime_id):
                     recovering.add(sid)
-            pending = set((await conn.execute(
-                select(session_resume_queue.c.session_id)
+            # A-9: a queued mirror row is not executable by itself. It is real
+            # pending work only with a Server-side dispatcher: a running
+            # activeRun claiming it, or a valid-generation recovery event.
+            queue_rows = (await conn.execute(
+                select(session_resume_queue.c.session_id, session_resume_queue.c.state,
+                       session_active_runs.c.status, session_active_runs.c.runtime,
+                       session_active_runs.c.runtime_id, session_active_runs.c.external_session_id,
+                       sessions.c.runtime, sessions.c.runtime_id, sessions.c.external_session_id)
                 .join(sessions, sessions.c.id == session_resume_queue.c.session_id)
                 .join(connectors, connectors.c.id == sessions.c.connector_id)
                 .outerjoin(session_active_runs, session_active_runs.c.session_id == sessions.c.id)
                 .where(connectors.c.user_id == user_id, connectors.c.revoked == 0,
                        sessions.c.archived == 0,
-                       or_(session_resume_queue.c.state == "queued",
-                           and_(session_resume_queue.c.state == "sending",
-                                session_active_runs.c.status == "running",
-                                session_active_runs.c.runtime == sessions.c.runtime,
-                                session_active_runs.c.runtime_id == sessions.c.runtime_id,
-                                session_active_runs.c.external_session_id == sessions.c.external_session_id)))
-            )).scalars().all())
+                       session_resume_queue.c.state.in_(["queued", "sending"]))
+            )).all()
+            pending, queued = set(), set()
+            for sid, state, run_status, run_rt, run_rid, run_ext, rt, rid, ext in queue_rows:
+                dispatching = state == "sending" and run_status == "running" and (run_rt, run_rid, run_ext) == (rt, rid, ext)
+                if dispatching or (state == "queued" and sid in recovering):
+                    pending.add(sid)
+                elif state == "queued":
+                    queued.add(sid)
             work = dict((await conn.execute(
                 select(timeline_items.c.session_id, func.max(timeline_items.c.updated_seq))
                 .join(sessions, sessions.c.id == timeline_items.c.session_id)
@@ -125,8 +133,9 @@ class ReviewLoopRepositoryMixin:
                   "reviewPassed": sid in passed and sid in markers
                   and work.get(sid, 0) <= markers[sid],
                   "goalOpen": sid in open_goals,
+                  "queuedWork": sid in queued,
                   **lifecycle_facts(sid)}
-            for sid in work.keys() | passed.keys() | recovering | pending | lifecycles.keys() | open_goals
+            for sid in work.keys() | passed.keys() | recovering | pending | queued | lifecycles.keys() | open_goals
         }
 
     async def create_review_loop(self, state):

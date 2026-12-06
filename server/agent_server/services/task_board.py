@@ -47,7 +47,7 @@ ACTIVE = {"running", "stopping", "waiting_approval", "error", "limited", "blocke
 
 def automatic_column(state, *, has_work=False, review_passed=False, recovering=False, pending_work=False,
                      execution_finished=False, execution_stopped=False, review_required=False,
-                     goal_open=False):
+                     goal_open=False, queued_work=False):
     if pending_work and state not in {"error", *REVIEW}:
         return "doing"
     if state == "error":
@@ -56,6 +56,9 @@ def automatic_column(state, *, has_work=False, review_passed=False, recovering=F
         return "doing"
     if recovering:
         return "doing"
+    if queued_work and state not in REVIEW:
+        # A-9: undispatched queued work blocks completion but is not "doing".
+        return "review" if has_work or execution_stopped or execution_finished else "todo"
     if goal_open:
         # An unfinished Goal is an outstanding execution obligation.
         return "review" if state in REVIEW or execution_stopped or has_work else "todo"
@@ -188,6 +191,7 @@ def task_board(sessions, groups, projects, project_id=None, runtime_id=None, pro
                     execution_stopped=progress.get(session.id, {}).get("executionStopped", False),
                     review_required=progress.get(session.id, {}).get("reviewRequired", False),
                     goal_open=progress.get(session.id, {}).get("goalOpen", False),
+                    queued_work=progress.get(session.id, {}).get("queuedWork", False),
                 ),
             )
     for group in groups:
