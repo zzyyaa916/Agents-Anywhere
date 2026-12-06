@@ -56,7 +56,7 @@ async def test_normal_timeout_late_reply_and_recovery():
 
 
 @pytest.mark.anyio
-async def test_100_concurrent_sessions_no_queue_or_default_executor_use(monkeypatch, tmp_path):
+async def test_100_concurrent_sessions_bounded_admission_and_no_default_executor_use(monkeypatch, tmp_path):
     transport = Transport()
     transport.reply = False
     loop = asyncio.get_running_loop()
@@ -108,7 +108,7 @@ async def test_cancel_on_task_end_releases_waiter_and_worker():
 
 
 @pytest.mark.anyio
-async def test_stuck_write_is_globally_bounded_across_host_restarts():
+async def test_stuck_host_is_bounded_and_other_hosts_remain_usable():
     transport = Transport()
     entered = threading.Event()
     release = threading.Event()
@@ -123,7 +123,7 @@ async def test_stuck_write_is_globally_bounded_across_host_restarts():
     try:
         assert await transport.read(0.01) is None
         assert entered.is_set()
-        assert await asyncio.gather(*(Transport().read(0.01) for _ in range(100))) == [None] * 100
+        assert all(result is not None for result in await asyncio.gather(*(Transport().read(0.05) for _ in range(3))))
         assert sum(t.name == "codex-account-query" for t in threading.enumerate()) == 1
     finally:
         release.set()
@@ -156,3 +156,76 @@ async def test_unknown_sdk_fails_closed_without_falling_back_to_unbounded_reques
         raise AssertionError("unsafe SDK fallback")
 
     assert await read_account(SimpleNamespace(request=forbidden), AccountReply, 0.01) is None
+
+
+@pytest.mark.anyio
+async def test_healthy_concurrent_queries_all_succeed_and_each_gets_a_fresh_response():
+    import time
+
+    transport = Transport()
+    original = transport._write_message
+
+    def slow(message):
+        time.sleep(0.005)
+        original(message)
+
+    transport._write_message = slow
+    results = await asyncio.gather(*(transport.read(0.05) for _ in range(5)))
+    assert all(result is not None for result in results)
+    assert len(transport.writes) == 5, "no shared or cached identity sample"
+    assert len({message["id"] for message in transport.writes}) == 5
+    await workers_released()
+    assert transport._router._response_waiters == {}
+
+
+@pytest.mark.anyio
+async def test_multiple_blocked_hosts_cannot_exceed_global_worker_limit():
+    transports = [Transport() for _ in range(100)]
+    for transport in transports:
+        transport.reply = False
+    tasks = [asyncio.create_task(transport.read(0.03)) for transport in transports]
+    await asyncio.sleep(0.005)
+    assert sum(t.name == "codex-account-query" for t in threading.enumerate()) <= 8
+    assert sum(len(transport._router._response_waiters) for transport in transports) <= 8
+    assert await asyncio.gather(*tasks) == [None] * 100
+    await workers_released()
+    assert all(not transport._router._response_waiters for transport in transports)
+    assert await Transport().read() is not None
+    await workers_released()
+
+
+@pytest.mark.anyio
+async def test_cancelled_waiting_caller_does_not_send_or_receive_an_old_query():
+    transport = Transport()
+    transport.reply = False
+    first = asyncio.create_task(transport.read(0.05))
+    await asyncio.sleep(0.005)
+    waiting = asyncio.create_task(transport.read(0.05))
+    await asyncio.sleep(0.005)
+    waiting.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await waiting
+    assert await first is None
+    await workers_released()
+    assert len(transport.writes) == 1
+    transport.respond(transport.writes[0]["id"])
+    transport.reply = True
+    assert await transport.read() is not None
+    assert len(transport.writes) == 2
+    await workers_released()
+
+
+@pytest.mark.anyio
+async def test_worker_creation_failure_releases_both_limits(monkeypatch):
+    transport = Transport()
+    original = threading.Thread
+
+    def fail(*args, **kwargs):
+        raise RuntimeError("synthetic thread creation failure")
+
+    monkeypatch.setattr(threading, "Thread", fail)
+    with pytest.raises(RuntimeError, match="synthetic thread creation failure"):
+        await transport.read()
+    monkeypatch.setattr(threading, "Thread", original)
+    assert await transport.read() is not None
+    await workers_released()

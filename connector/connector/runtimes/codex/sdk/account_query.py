@@ -6,9 +6,10 @@ import threading
 import time
 import uuid
 
-# No queue, and at most one identity worker across all runtime generations.
-# A stuck transport write must not accumulate workers after reconnects.
-_slot = threading.BoundedSemaphore(1)
+# One worker per transport, eight globally; callers also have finite admission.
+_workers = threading.BoundedSemaphore(8)
+_callers = threading.BoundedSemaphore(64)
+_state_lock = threading.Lock()
 
 
 async def read_account(low, response_model, timeout):
@@ -18,10 +19,22 @@ async def read_account(low, response_model, timeout):
         getattr(sync, "_write_message", None),
         getattr(router, "create_response_waiter", None),
         getattr(router, "discard_response_waiter", None),
-    )) or timeout <= 0 or not _slot.acquire(blocking=False):
+    )) or timeout <= 0:
         return None
 
     deadline = time.monotonic() + timeout
+    with _state_lock:
+        slots = getattr(sync, "_aa_account_query_slots", None)
+        if slots is None:
+            slots = (threading.BoundedSemaphore(1), threading.BoundedSemaphore(16))
+            sync._aa_account_query_slots = slots
+    transport_worker, transport_callers = slots
+    if not _callers.acquire(blocking=False):
+        return None
+    if not transport_callers.acquire(blocking=False):
+        _callers.release()
+        return None
+
     request_id = str(uuid.uuid4())
     cancelled = threading.Event()
     output = queue.Queue(maxsize=1)
@@ -47,26 +60,43 @@ async def read_account(low, response_model, timeout):
         except Exception as exc:  # noqa: BLE001 -- a failed identity read never stops dispatch.
             output.put_nowait(exc)
         finally:
-            router.discard_response_waiter(request_id)
-            _slot.release()
+            try:
+                router.discard_response_waiter(request_id)
+            finally:
+                transport_worker.release()
+                _workers.release()
 
-    worker = threading.Thread(target=query, name="codex-account-query", daemon=True)
     try:
-        worker.start()
-    except BaseException:
-        _slot.release()
-        raise
-    try:
+        # Each admitted caller gets a fresh RPC; never share a sample taken before it arrived.
+        while time.monotonic() < deadline:
+            if transport_worker.acquire(blocking=False):
+                if _workers.acquire(blocking=False):
+                    break
+                transport_worker.release()
+            await asyncio.sleep(min(0.001, max(0, deadline - time.monotonic())))
+        else:
+            return None
+        try:
+            worker = threading.Thread(target=query, name="codex-account-query", daemon=True)
+            worker.start()
+        except BaseException:
+            transport_worker.release()
+            _workers.release()
+            raise
         while time.monotonic() < deadline:
             try:
                 result = output.get_nowait()
             except queue.Empty:
                 await asyncio.sleep(min(0.001, max(0, deadline - time.monotonic())))
                 continue
-            if isinstance(result, BaseException):
+            if isinstance(result, BaseException) or not isinstance(result, dict):
                 return None
             return response_model.model_validate(result)
         return None
     finally:
         cancelled.set()
-        router.discard_response_waiter(request_id)
+        try:
+            router.discard_response_waiter(request_id)
+        finally:
+            transport_callers.release()
+            _callers.release()
