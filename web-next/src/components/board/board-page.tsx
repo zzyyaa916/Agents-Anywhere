@@ -15,6 +15,7 @@ import {
   flattenBoard,
   groupBoardCards,
   isBoardFuse,
+  mergeBoardSnapshot,
   runtimeDisplayLabel,
   runtimeTypeFor,
   type BoardApiResponse,
@@ -349,7 +350,7 @@ export function BoardPage() {
       try {
         const result = await apiClient.get<BoardApiResponse>("/task-groups/board", { token })
         if (cancelled) return
-        setBoard(result)
+        setBoard((previous) => mergeBoardSnapshot(previous, result))
         setError("")
       } catch (cause) {
         if (!cancelled) setError(errorText(cause))

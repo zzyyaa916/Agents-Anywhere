@@ -11,6 +11,7 @@ const {
   flattenBoard,
   groupBoardCards,
   isBoardFuse,
+  mergeBoardSnapshot,
   runtimeFamily,
   runtimeDisplayLabel,
 } = await import("../src/features/board/model.ts")
@@ -140,4 +141,18 @@ test("automatic progress moves both card kinds on each fresh server read", () =>
       assert.equal(Object.values(grouped).flat().length, 1)
     }
   }
+})
+
+test("R1: an older snapshot cannot regress a card to stale completion", () => {
+  const snap = (state, rev) => ({ columns: [{ state, label: state, sessions: 1, groups: 0,
+    cards: [{ id: "s1", sessionId: "s1", kind: "sessions", title: "s1", project: "p", runtimes: ["codex"],
+      lastActivityAt: null, automaticColumn: state === "idle" ? "done" : "doing", workRevision: rev }] }] })
+  const newer = snap("running", 5)
+  const merged = mergeBoardSnapshot(newer, snap("idle", 4))
+  const flat = merged.columns.flatMap((c) => c.cards)
+  assert.equal(flat.length, 1)
+  assert.equal(flat[0].workRevision, 5)
+  assert.equal(flat[0].automaticColumn, "doing")
+  assert.equal(mergeBoardSnapshot(newer, snap("idle", 6)).columns[0].cards[0].automaticColumn, "done")
+  assert.equal(mergeBoardSnapshot(null, snap("idle", 1)).columns[0].cards[0].workRevision, 1)
 })
