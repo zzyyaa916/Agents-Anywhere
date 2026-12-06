@@ -6,6 +6,7 @@ from typing import Any
 from connector.local.skills import message_content
 from connector.logging import logger
 from connector.runtime_protocol import AgentRuntime
+from connector.runtimes.codex.account_activity import account_binding_scope
 from connector.server.runtime_rpc_params import (
     CommandExecuteParams,
     InteractionRespondParams,
@@ -51,16 +52,17 @@ async def dispatch_session_create(
         if runtime.planning is None:
             raise ValueError("Native planning is unavailable")
         runtime.planning.state(parsed.session_id).requested_mode = "plan"
-    result = await runtime.create_and_start_session(
-        parsed.session_id,
-        message_content(runtime, parsed.content, params.get("skills", []), session_id=parsed.session_id, client_message_id=parsed.client_message_id),
-        parsed.title,
-        parsed.cwd,
-        parsed.selections,
-        parsed.attachments,
-        parsed.client_message_id,
-        **({"runtime_options": parsed.runtime_options} if parsed.runtime_options else {}),
-    )
+    with account_binding_scope(params.get("autoResetAccountBinding")):
+        result = await runtime.create_and_start_session(
+            parsed.session_id,
+            message_content(runtime, parsed.content, params.get("skills", []), session_id=parsed.session_id, client_message_id=parsed.client_message_id),
+            parsed.title,
+            parsed.cwd,
+            parsed.selections,
+            parsed.attachments,
+            parsed.client_message_id,
+            **({"runtime_options": parsed.runtime_options} if parsed.runtime_options else {}),
+        )
     return operation_result_payload(result)
 
 
@@ -82,15 +84,16 @@ async def dispatch_session_send_message(
     params: dict[str, Any],
 ) -> dict[str, Any]:
     parsed = TurnStartParams.parse(params)
-    result = await runtime.start_turn(
-        parsed.session_id,
-        parsed.external_session_id,
-        message_content(runtime, parsed.content, params.get("skills", []), session_id=parsed.session_id, client_message_id=parsed.client_message_id),
-        parsed.selections,
-        parsed.attachments,
-        parsed.client_message_id,
-        cwd=parsed.cwd,
-    )
+    with account_binding_scope(params.get("autoResetAccountBinding")):
+        result = await runtime.start_turn(
+            parsed.session_id,
+            parsed.external_session_id,
+            message_content(runtime, parsed.content, params.get("skills", []), session_id=parsed.session_id, client_message_id=parsed.client_message_id),
+            parsed.selections,
+            parsed.attachments,
+            parsed.client_message_id,
+            cwd=parsed.cwd,
+        )
     return operation_result_payload(result)
 
 

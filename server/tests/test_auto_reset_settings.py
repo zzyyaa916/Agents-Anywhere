@@ -4,10 +4,11 @@ import asyncio
 from types import SimpleNamespace
 
 import pytest
-from agent_server.core.ui_settings import auto_reset_due
-from agent_server.services.codex_credits import CodexCreditsService
 from auto_reset_support import running_codex
 from test_ui_backend import api, device
+
+from agent_server.core.ui_settings import auto_reset_due
+from agent_server.services.codex_credits import CodexCreditsService
 
 __all__ = ["api", "device"]
 NOW = 1796464984.1246083
@@ -232,8 +233,9 @@ def test_real_pg_runtime_account_and_all_gates(device, scenario, expected):
             }
 
         if scenario == "other_account":
-            from agent_server.infra.db import schema as db
             from sqlalchemy import update
+
+            from agent_server.infra.db import schema as db
 
             async with d.store._engine.begin() as conn:
                 await conn.execute(

@@ -342,6 +342,10 @@ class SessionRunService:
             "sessionId": session.id,
             "content": payload.content,
         }
+        if payload.runtime == "codex":
+            params["autoResetAccountBinding"] = (
+                await self._store.ai_preferences(user_id)
+            ).get("autoConsumeResetCredit") is True
         if payload.skills:
             params["skills"] = payload.skills
         if payload.goalIntent is not None:
@@ -730,6 +734,10 @@ class SessionRunService:
             "runtimeId": _session_runtime_id(session),
             "content": payload.content,
         }
+        if session.runtime == "codex":
+            params["autoResetAccountBinding"] = (
+                await self._store.ai_preferences(user_id)
+            ).get("autoConsumeResetCredit") is True
         if payload.skills:
             params["skills"] = payload.skills
         if session.cwd:

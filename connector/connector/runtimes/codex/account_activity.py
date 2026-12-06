@@ -1,10 +1,27 @@
 """Native execution-account proof for automatic credits; never forwards credentials."""
 
 import asyncio
+from contextlib import contextmanager
+from contextvars import ContextVar
 
 from pydantic import BaseModel, ConfigDict
 
 from connector.runtimes.codex.sdk.client import codex_low_level_client
+
+_account_binding_enabled = ContextVar("auto_reset_account_binding", default=False)
+
+
+@contextmanager
+def account_binding_scope(enabled):
+    token = _account_binding_enabled.set(enabled is True)
+    try:
+        yield
+    finally:
+        _account_binding_enabled.reset(token)
+
+
+def account_binding_enabled():
+    return _account_binding_enabled.get()
 
 
 class AccountReply(BaseModel):

@@ -212,6 +212,7 @@ class CodexRuntime(AgentRuntime):
             await self.goals.recover()
 
     async def stop(self) -> None:
+        await self._turns.actions.close_account_bindings()
         if self.goals is not None:
             await self.goals.close()
         if self.ipc_owner is not None:

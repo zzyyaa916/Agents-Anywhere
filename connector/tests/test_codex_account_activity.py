@@ -4,6 +4,7 @@ import asyncio
 from types import SimpleNamespace
 
 import pytest
+
 from connector.account_usage import identity
 from connector.runtimes.codex.account_activity import (
     execution_account_key,
@@ -122,3 +123,69 @@ async def test_rpc_revalidates_activity_before_automatic_debit_and_preserves_leg
     await rpc.dispatch('codexUsage.consume',{k:v for k,v in params.items() if k not in {'automatic','executions'}})
     assert broker.await_count==2, 'manual legacy requests must remain usable'
     assert (await rpc.dispatch('codexUsage.read',{'runtimeId':'codex','accountKey':key,'includeRunning':True}))['runningExecutions']==[]
+
+
+def test_binding_scope_is_strict_and_restored():
+    from connector.runtimes.codex.account_activity import (
+        account_binding_enabled,
+        account_binding_scope,
+    )
+
+    assert not account_binding_enabled()
+    for invalid in (None, False, 1, 'true'):
+        with account_binding_scope(invalid):
+            assert not account_binding_enabled()
+    with account_binding_scope(True):
+        assert account_binding_enabled()
+        with account_binding_scope(False):
+            assert not account_binding_enabled()
+        assert account_binding_enabled()
+    assert not account_binding_enabled()
+
+
+@pytest.mark.anyio
+async def test_delayed_binding_requires_current_running_turn(monkeypatch):
+    from unittest.mock import AsyncMock
+
+    import connector.runtimes.codex.account_activity as activity
+    from connector.runtimes.codex.turns.actions import CodexTurnActions
+
+    gate = asyncio.Event()
+    async def read(_):
+        await gate.wait()
+        return 'account'
+    monkeypatch.setattr(activity, 'execution_account_key', read)
+    actions = CodexTurnActions(host=None, client=None, session_states={'sid': SimpleNamespace(status='running')},
+        source_states=None, active_turn_ids={'sid': 'turn'}, notices=None, ensure_started=AsyncMock(), pending_messages=None)
+    task = asyncio.create_task(actions._bind_account('sid', 'turn', 'account'))
+    actions.active_turn_ids['sid'] = 'new-turn'
+    gate.set()
+    await task
+    assert actions.turn_accounts == {}, 'old account replies cannot bind new work'
+    await actions._bind_account('sid', 'new-turn', 'account')
+    assert actions.turn_accounts == {'sid': ('new-turn', 'account')}
+    actions.turn_accounts.clear()
+    actions.session_states['sid'].status = 'idle'
+    await actions._bind_account('sid', 'new-turn', 'account')
+    assert actions.turn_accounts == {}
+    actions.session_states['sid'].status = 'running'
+    await actions._bind_account('sid', 'new-turn', 'different-account')
+    assert actions.turn_accounts == {}
+    pending = asyncio.create_task(asyncio.sleep(60))
+    actions.account_binding_tasks.add(pending)
+    await actions.close_account_bindings()
+    assert pending.cancelled()
+
+
+@pytest.mark.anyio
+async def test_binding_contexts_are_isolated():
+    from connector.runtimes.codex.account_activity import (
+        account_binding_enabled,
+        account_binding_scope,
+    )
+
+    async def read(enabled):
+        with account_binding_scope(enabled):
+            await asyncio.sleep(0)
+            return account_binding_enabled()
+    assert await asyncio.gather(read(True), read(False), read(None)) == [True, False, False]

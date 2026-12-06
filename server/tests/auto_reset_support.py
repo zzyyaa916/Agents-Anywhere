@@ -1,8 +1,9 @@
 """Real PG running execution and account binding for reset integration tests."""
 
-from agent_server.infra.db import schema as db
 from sqlalchemy import insert
 from test_account_usage import seed
+
+from agent_server.infra.db import schema as db
 
 
 async def running_codex(device, account_key="a" * 64):

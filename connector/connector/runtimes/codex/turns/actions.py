@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
@@ -49,9 +50,27 @@ class CodexTurnActions:
     ensure_started: EnsureStarted
     pending_messages: PendingClientMessageRegistry
     turn_accounts: dict[str, tuple[str, str]] = field(default_factory=dict)
+    account_binding_tasks: set[asyncio.Task] = field(default_factory=set)
     steered_ids: dict[str, tuple[str, set[str]]] = field(default_factory=dict)
     list_model_catalog: Callable[[str | None, int], Awaitable[Any]] | None = None
     list_permission_catalog: Callable[[str | None, int], Awaitable[Any]] | None = None
+
+    async def _bind_account(self, session_id, turn_id, account_before):
+        from connector.runtimes.codex.account_activity import execution_account_key
+
+        account_after = await execution_account_key(self.client)
+        state = self.session_states.get(session_id)
+        if (account_after == account_before
+                and self.active_turn_ids.get(session_id) == turn_id
+                and state is not None and state.status == "running"):
+            self.turn_accounts[session_id] = (turn_id, account_before)
+
+    async def close_account_bindings(self):
+        tasks = tuple(self.account_binding_tasks)
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        self.turn_accounts.clear()
 
     async def start_turn(
         self,
@@ -129,9 +148,14 @@ class CodexTurnActions:
                 attachments,
                 self.notices,
             )
-            from connector.runtimes.codex.account_activity import execution_account_key
+            from connector.runtimes.codex.account_activity import (
+                account_binding_enabled,
+                execution_account_key,
+            )
 
-            account_before = await execution_account_key(self.client)
+            account_before = (
+                await execution_account_key(self.client) if account_binding_enabled() else None
+            )
             result = await self.client.start_turn(
                 CodexStartTurnRequest(
                     thread_id=external_session_id,
@@ -175,7 +199,6 @@ class CodexTurnActions:
             )
             raise
         turn_id = result.turn_id
-        account_after = await execution_account_key(self.client) if turn_id is not None else None
         current_state = self.session_states.get(session_id)
         if turn_completed_before_start_returned(current_state):
             return RuntimeOperationResult(
@@ -192,8 +215,6 @@ class CodexTurnActions:
             )
         self.turn_accounts.pop(session_id, None)
         if turn_id is not None:
-            if account_before is not None and account_before == account_after:
-                self.turn_accounts[session_id] = (turn_id, account_before)
             self.active_turn_ids[session_id] = turn_id
             self.steered_ids[session_id] = (turn_id, set())
             self.pending_messages.bind_turn(
@@ -211,6 +232,10 @@ class CodexTurnActions:
                 **({"turn_id": turn_id} if turn_id else {}),
             },
         )
+        if turn_id is not None and account_before is not None:
+            task = asyncio.create_task(self._bind_account(session_id, turn_id, account_before))
+            self.account_binding_tasks.add(task)
+            task.add_done_callback(self.account_binding_tasks.discard)
         return RuntimeOperationResult(
             ok=True,
             result={
