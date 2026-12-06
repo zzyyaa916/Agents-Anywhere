@@ -1,0 +1,33 @@
+▲ Next.js 16.5.0 (webpack)
+✓ Running next.config.ts took 40ms
+- Experiments (use with caution):
+  · proxyClientMaxBodySize: 104857600
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 46s
+  Running TypeScript ...
+  Finished TypeScript in 9.8s ...
+  Collecting page data using 10 workers ...
+  Generating static pages using 10 workers (0/9) ...
+  Generating static pages using 10 workers (2/9) 
+  Generating static pages using 10 workers (4/9) 
+  Generating static pages using 10 workers (6/9) 
+✓ Generating static pages using 10 workers (9/9) in 588ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /bootstrap
+├ ○ /login
+├ ○ /preview
+├ ○ /privacy
+├ ○ /register
+└   /share/[[...shareId]]
+  └ ● /share
+
+
+○  (Static)  prerendered as static content
+●  (SSG)     prerendered as static HTML (uses generateStaticParams)
+

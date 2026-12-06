@@ -1,0 +1,41 @@
+✔ late success preserves uncommitted drag; alternating sliders persist the final values in order (119.855ms)
+✔ old failed save cannot erase either newer uncommitted draft (38.9633ms)
+✔ failed save without newer draft rolls back and can be retried (27.4257ms)
+✔ switch saves serialize behind dragging; zero values survive disable and enable (33.1064ms)
+✔ late GET for an old token cannot replace a newer loaded config and draft (23.0402ms)
+✔ a newer draft equal to the failed submitted value is still a newer edit (28.1151ms)
+✔ review: old-token PATCH response must not overwrite the new account (17.1673ms)
+✔ old PATCH rejection and finally cannot roll back a new draft or end its saving (22.0172ms)
+✔ A to B to A creates a new lifecycle even when the token string is reused (21.1726ms)
+✔ disposing old queue drops unsent patches and never sends them with new authentication (22.825ms)
+✔ unsubmitted drag is not shown as a network save (16.9834ms)
+✔ late GET failure from a disposed authentication lifecycle cannot hide current settings (7.9405ms)
+✔ authentication lifecycle isolates late success and failure after refresh (18.3951ms)
+✔ authentication lifecycle isolates late success and failure after identity (15.4733ms)
+✔ authentication lifecycle isolates late success and failure after logout (15.1328ms)
+✔ unmount disposes pending queue after in-flight resolve (10.9347ms)
+✔ unmount disposes pending queue after in-flight reject (11.0278ms)
+✔ field contract, ranges and defaults are the ruled values (1.5993ms)
+✔ old config without thresholds keeps the switch and uses 1% / 48h (0.2426ms)
+✔ legal boundary values including 0 are kept, never replaced by defaults (0.2534ms)
+✔ illegal thresholds from the server fall back to defaults and are reported (0.3179ms)
+✔ patch body only carries changed fields with contract names, including 0 (0.1755ms)
+✔ ticks follow the in-bounds thumb geometry at both ends (0.1637ms)
+✔ save queue keeps one request in flight and sends the newest value last (5.8117ms)
+✔ a failed save reports the merged unsaved change and drops queued ones (0.9618ms)
+✔ default: switch off, sliders disabled, defaults shown, rules dimmed with the off footer (88.423ms)
+✔ existing switch state and saved thresholds are read from the server, 0 included (22.4984ms)
+✔ keyboard adjusts within limits, updates text live and saves the committed value (92.7884ms)
+✔ legal 0 values are saved and read back after a reload (61.8229ms)
+✔ turning the switch off and on keeps the saved thresholds (40.2829ms)
+✔ a failed save restores the last server-confirmed value, says so and allows retry (40.6699ms)
+✔ rapid changes while a save is pending end with the newest value on the server (34.5839ms)
+✔ other preferences in the response are left untouched (29.164ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1487.6285
