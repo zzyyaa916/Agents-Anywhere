@@ -200,3 +200,14 @@ def test_candidate_review_is_not_hidden_by_historical_dispatch_marker():
         task["candidates"].pop()
     task["merge"] = {"status": "merged"}
     assert group_column(task, {"author": author}) == "done"
+
+
+
+def test_durable_queue_prevents_completion_without_bypassing_review_or_stopped_error():
+    from agent_server.services.task_board import automatic_column
+
+    assert automatic_column("idle", review_passed=True, pending_work=True) == "doing"
+    assert automatic_column("pending_review", review_passed=True, pending_work=True) == "review"
+    assert automatic_column("error", pending_work=True) == "review"
+    assert automatic_column("error", pending_work=True, recovering=True) == "doing"
+    assert automatic_column("waiting_approval", pending_work=True) == "doing"

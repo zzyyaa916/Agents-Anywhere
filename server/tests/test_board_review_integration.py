@@ -77,3 +77,50 @@ def test_candidate_review_without_group_review_overrides_stale_dispatch(setup):
     assert columns()[s.group_id] == "doing"
     asyncio.run(s.store.set_session_status(s.sid, "idle"))
     assert columns()[s.group_id] == "review"
+
+
+
+def test_other_candidate_durable_queue_beats_review_but_review_blocks_its_own_queue(setup):
+    from agent_server.core.auto_resume import Queued
+
+    s = setup
+    enabled(s)
+    asyncio.run(s.store.change_task_group(s.group_id, user_id=s.user_id, patch={"reviewState": None}))
+    row = asyncio.run(s.svc.start(s.group_id, 1, user_id=s.user_id))
+    sibling = row["candidates"][1]["sessionId"]
+
+    def columns():
+        response = s.client.get("/api/v2/task-groups/board", headers=s.headers)
+        assert response.status_code == 200, response.text
+        return {card["id"]: card["automaticColumn"]
+                for column in response.json()["columns"] for card in column["cards"]}
+
+    def queue(sid, revision, items):
+        response = s.client.put(f"/sessions/{sid}/auto-resume/queue", headers=s.headers,
+                               json={"origin": "r6-board-queue", "revision": revision, "items": items})
+        assert response.status_code == 200, response.text
+
+    queue(s.sid, 0, [{"id": "blocked-by-review", "content": "review must finish first"}])
+    assert columns()[s.sid] == columns()[s.group_id] == "review"
+    message = Queued(id="other-candidate-work", content="queued actual work")
+    queue(sibling, 0, [message.model_dump()])
+    result = columns()
+    assert result[s.sid] == "review"
+    assert result[sibling] == result[s.group_id] == "doing"
+    assert sibling not in asyncio.run(s.store.board_session_progress(user_id="not-the-owner"))
+    assert asyncio.run(s.store.claim_manual_resume_queue(sibling, message.message())) == "claimed"
+    # A sending marker alone is not proof of valid dispatch.
+    assert columns()[s.group_id] == "review"
+    session = asyncio.run(s.store.get_session(sibling))
+    asyncio.run(s.store.start_active_run(session_id=sibling, runtime=session.runtime,
+                                       runtime_id=session.runtimeId, external_session_id=session.externalSessionId))
+    assert columns()[sibling] == columns()[s.group_id] == "doing"
+    asyncio.run(s.store.clear_active_run(sibling))
+    assert columns()[s.group_id] == "review"
+
+    for runtime_id, external_id in [("rti_other", session.externalSessionId),
+                                     (session.runtimeId, "old-native-execution")]:
+        asyncio.run(s.store.start_active_run(session_id=sibling, runtime=session.runtime,
+                                           runtime_id=runtime_id, external_session_id=external_id))
+        assert columns()[s.group_id] == "review"
+        asyncio.run(s.store.clear_active_run(sibling))
