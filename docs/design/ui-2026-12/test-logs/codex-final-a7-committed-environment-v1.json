@@ -1,0 +1,18 @@
+{
+  "command": [
+    "../.ui-pr0-tools/venv/bin/python",
+    "-c",
+    "import sys,platform,importlib.metadata,subprocess;print(platform.platform());print(sys.version);print(\"openai-codex\",importlib.metadata.version(\"openai-codex\"));subprocess.run([\"/opt/node24/bin/node\",\"--version\"],check=True);subprocess.run([\"/opt/ai-runtimes/codex\",\"--version\"],check=True)"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+  "sourceCommit": "fad9aa228ec4e94397f2ce13e2ab15982580a9f6",
+  "diffSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "startedUTC": "2026-12-06T15:55:18.993637+00:00",
+  "finishedUTC": "2026-12-06T15:55:19.089646+00:00",
+  "exitCode": 0,
+  "log": "codex-final-a7-committed-environment-v1.log",
+  "SHA256": "bec08ee0a8ac49e3d252cd7d8e7078155e3b3ee2a230a61e13f2fe3f78e21d0f",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit"
+}

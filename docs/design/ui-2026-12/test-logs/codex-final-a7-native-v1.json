@@ -1,0 +1,17 @@
+{
+  "command": [
+    "../.ui-pr0-tools/venv/bin/python",
+    "docs/design/ui-2026-12/test-logs/codex-final-a7-native-probe.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+  "sourceCommit": "ee5ba0ea830d3186abaad0cf1b5dda160d612c45",
+  "diffSHA256": "a1926f404b3c5841a3962de8e7b91e155c65adc6875520831ea6c4519ee42ae8",
+  "startedUTC": "2026-12-06T15:54:06.907430+00:00",
+  "finishedUTC": "2026-12-06T15:54:09.139243+00:00",
+  "exitCode": 0,
+  "log": "codex-final-a7-native-v1.log",
+  "SHA256": "28ae66be205bf788fdc29b39e6f5d7a87f501a0921902a70c79694af6d25c581",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit"
+}

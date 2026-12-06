@@ -1,0 +1,20 @@
+{
+  "command": [
+    "../../.ui-pr0-tools/venv/bin/ruff",
+    "check",
+    "connector/runtimes/codex/account_activity.py",
+    "connector/runtimes/codex/sdk/account_query.py",
+    "tests/test_codex_account_query.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex/connector",
+  "sourceCommit": "ee5ba0ea830d3186abaad0cf1b5dda160d612c45",
+  "diffSHA256": "a1926f404b3c5841a3962de8e7b91e155c65adc6875520831ea6c4519ee42ae8",
+  "startedUTC": "2026-12-06T15:54:59.065445+00:00",
+  "finishedUTC": "2026-12-06T15:54:59.085450+00:00",
+  "exitCode": 0,
+  "log": "codex-final-a7-ruff-v1.log",
+  "SHA256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit"
+}

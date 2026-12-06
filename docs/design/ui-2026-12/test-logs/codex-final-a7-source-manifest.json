@@ -1,0 +1,10 @@
+{
+  "sourceCommit": "fad9aa228ec4e94397f2ce13e2ab15982580a9f6",
+  "files": {
+    "CHANGELOG.md": "9f59ec75df5c817cf4d8236244a3f315e6a626e5adaf3982103d67933cff9acf",
+    "connector/connector/runtimes/codex/account_activity.py": "1511212fbedfe663e235719754ea427f5e003465795e254070594d40c1210636",
+    "connector/connector/runtimes/codex/sdk/account_query.py": "45b92132d74c4cd1b87bb1360c59d2b5eef68819704c30d2d985cc0c55452005",
+    "connector/tests/test_codex_account_activity.py": "7c62045b6663ae5b4caa70e758f5f9ddc1dc71270cc388d232a60c790d54f42f",
+    "connector/tests/test_codex_account_query.py": "93de194d4dfb1c457b25e153384b13af8dc986cd1ef9fd6db6ef84e3f6d1bb10"
+  }
+}
