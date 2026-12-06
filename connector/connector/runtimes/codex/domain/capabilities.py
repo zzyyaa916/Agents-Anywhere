@@ -111,6 +111,11 @@ def codex_session_capabilities(context: CodexCapabilityContext) -> RuntimeCapabi
             ),
             session_capability(
                 context,
+                capability_id="executionLifecycleV1",
+                available=True,
+            ),
+            session_capability(
+                context,
                 capability_id=CAPABILITY_SESSION_INTERACTION_APPROVAL,
                 available=session_loaded(context),
                 unavailable_reason=session_unloaded_reason(context),

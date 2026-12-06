@@ -45,14 +45,26 @@ LABELS = {
 ACTIVE = {"running", "stopping", "waiting_approval", "error", "limited", "blocked", "merging"}
 
 
-def automatic_column(state, *, has_work=False, review_passed=False, recovering=False, pending_work=False):
+def automatic_column(state, *, has_work=False, review_passed=False, recovering=False, pending_work=False,
+                     execution_finished=False, execution_stopped=False, review_required=False,
+                     goal_open=False):
     if pending_work and state not in {"error", *REVIEW}:
         return "doing"
     if state == "error":
         return "doing" if recovering else "review"
     if state in ACTIVE:
         return "doing"
+    if recovering:
+        return "doing"
+    if goal_open:
+        # An unfinished Goal is an outstanding execution obligation.
+        return "review" if state in REVIEW or execution_stopped or has_work else "todo"
+    if execution_stopped and state in {"idle", *REVIEW}:
+        return "review"
     if review_passed and not pending_work and state in {"idle", *REVIEW}:
+        return "done"
+    # R1: native normal end + host drain + no obligation; review only if required.
+    if execution_finished and state == "idle" and not review_required:
         return "done"
     if state in {*REVIEW, "conflict", "merge_blocked"}:
         return "review"
@@ -151,6 +163,7 @@ def task_board(sessions, groups, projects, project_id=None, runtime_id=None, pro
             "runtimes": runtimes,
             "lastActivityAt": activity,
             "automaticColumn": automatic,
+            "workRevision": progress.get(session_id, {}).get("workRevision") if kind == "sessions" else None,
         })
 
     for session in sessions:
@@ -171,6 +184,10 @@ def task_board(sessions, groups, projects, project_id=None, runtime_id=None, pro
                     has_work=progress.get(session.id, {}).get("hasWork", False),
                     pending_work=progress.get(session.id, {}).get("pendingWork", False),
                     review_passed=progress.get(session.id, {}).get("reviewPassed", False),
+                    execution_finished=progress.get(session.id, {}).get("executionFinished", False),
+                    execution_stopped=progress.get(session.id, {}).get("executionStopped", False),
+                    review_required=progress.get(session.id, {}).get("reviewRequired", False),
+                    goal_open=progress.get(session.id, {}).get("goalOpen", False),
                 ),
             )
     for group in groups:

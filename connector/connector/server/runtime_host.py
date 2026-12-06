@@ -27,6 +27,7 @@ from connector.runtime_protocol import (
     SessionSourceObservation,
 )
 from connector.runtime_protocol.errors import RuntimeNoticePublishError
+from connector.runtime_protocol.execution_lifecycle import ExecutionLifecycleReporter
 from connector.runtime_protocol.host import RuntimeHostClient, UploadProgress
 from connector.server.errors import ConnectorIngestClosedError, ConnectorNetworkError
 from connector.server.runtime_rpc_payloads import (
@@ -69,6 +70,7 @@ class ConnectorRuntimeHost(RuntimeHostClient):
     ) -> None:
         self._connector_id = connector_id
         self._notifier = notifier
+        self.execution_lifecycle = ExecutionLifecycleReporter(self._notify_server)
         self._attachment_downloader = attachment_downloader
         self._sync_state_store = sync_state_store
         self._memory_sync_state: dict[str, Mapping[str, Any]] = {}

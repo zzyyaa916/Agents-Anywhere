@@ -1,0 +1,263 @@
+"""R1 execution lifecycle on real PostgreSQL: migration, CAS, notifications, board."""
+
+import asyncio
+
+import pytest
+from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import create_async_engine
+from test_connector_deletion import add_session, create_device, create_project
+from test_connector_deletion import api as api_fixture
+
+from agent_server.core import execution_lifecycle as lc
+from agent_server.services.connector_notifications import (
+    ExecutionLifecycleNotificationHandler,
+)
+
+api = api_fixture
+
+
+@pytest.fixture
+def r1(api):
+    client, headers = api
+    device = create_device(client, headers)
+    project = create_project(client, headers, device, "R1")
+    sid = add_session(client, device, project, "native-r1")
+    store = client.app.state.store
+    asyncio.run(store.set_session_status(sid, "idle"))
+    return client, headers, store, device, sid
+
+
+def column(client, headers, sid):
+    response = client.get("/api/v2/task-groups/board", headers=headers)
+    assert response.status_code == 200, response.text
+    card = next(c for col in response.json()["columns"] for c in col["cards"] if c["id"] == sid)
+    return card["automaticColumn"], card["workRevision"]
+
+
+def notify(store, device, sid, event, binding=None, *, seq, native="turn-1", epoch="epoch-1", **extra):
+    params = {"sessionId": sid, "runtime": "codex", "runtimeId": "codex", "event": event,
+              "instanceId": "host-1", "hostEpoch": epoch, "nativeExecutionId": native,
+              "observationSeq": seq, **extra}
+    if binding:
+        params["executionBinding"] = {"version": 1, **binding}
+    return asyncio.run(ExecutionLifecycleNotificationHandler(store).apply(
+        connector_id=device, method="session.executionLifecycle", params=params))
+
+
+def accept(store, sid):
+    reg = asyncio.run(store.transition_execution_lifecycle(
+        sid, lambda cur: lc.accept_work(cur, source="user", accepted_at=1.0, attempt_id=lc.new_id()),
+        repair_invalid=True))
+    return {"workId": reg["work"]["workId"], "attemptId": reg["work"]["attemptId"]}
+
+
+def finish(store, device, sid, binding, *, base=1, native="turn-1"):
+    notify(store, device, sid, "started", binding, seq=base, native=native)
+    notify(store, device, sid, "terminal", binding, seq=base + 1, native=native,
+           outcome="normal", normalSource="codex.turn.completed")
+    notify(store, device, sid, "drained", binding, seq=base + 2, native=native)
+
+
+def test_legacy_session_without_lifecycle_never_auto_completes(r1):
+    client, headers, _store, _device, sid = r1
+    assert column(client, headers, sid) == ("todo", None)
+
+
+def test_native_normal_end_and_drain_complete_then_new_work_reopens(r1):
+    client, headers, store, device, sid = r1
+    binding = accept(store, sid)
+    assert column(client, headers, sid)[0] != "done"
+    notify(store, device, sid, "started", binding, seq=1)
+    notify(store, device, sid, "terminal", binding, seq=2, outcome="normal", normalSource="codex.turn.completed")
+    assert column(client, headers, sid)[0] != "done"  # terminal is not drain
+    notify(store, device, sid, "drained", binding, seq=3)
+    done, revision = column(client, headers, sid)
+    assert done == "done" and revision == 4
+    nxt = accept(store, sid)
+    assert column(client, headers, sid)[0] != "done"
+    # Late duplicate/old-binding events cannot restore completion.
+    notify(store, device, sid, "drained", binding, seq=9)
+    notify(store, device, sid, "terminal", binding, seq=10, outcome="normal", normalSource="codex.turn.completed")
+    assert column(client, headers, sid)[0] != "done"
+    finish(store, device, sid, nxt, base=11, native="turn-2")
+    assert column(client, headers, sid)[0] == "done"
+
+
+@pytest.mark.parametrize("outcome", ["failed", "cancelled", "interrupted", "unknown"])
+def test_stopping_outcomes_go_to_review(r1, outcome):
+    client, headers, store, device, sid = r1
+    binding = accept(store, sid)
+    notify(store, device, sid, "started", binding, seq=1)
+    notify(store, device, sid, "terminal", binding, seq=2, outcome=outcome)
+    notify(store, device, sid, "drained", binding, seq=3)
+    assert column(client, headers, sid)[0] == "review"
+
+
+def test_running_status_beats_completion_and_native_autonomous_start_reopens(r1):
+    client, headers, store, device, sid = r1
+    finish(store, device, sid, accept(store, sid))
+    asyncio.run(store.set_session_status(sid, "running"))
+    assert column(client, headers, sid)[0] == "doing"
+    asyncio.run(store.set_session_status(sid, "idle"))
+    assert column(client, headers, sid)[0] == "done"
+    notify(store, device, sid, "nativeStarted", seq=20, native="goal-turn-2", source="goal")
+    assert column(client, headers, sid)[0] != "done"
+
+
+def test_other_connector_cannot_write_lifecycle(r1):
+    client, headers, store, _device, sid = r1
+    other = create_device(client, headers, name="Other")
+    binding = accept(store, sid)
+    from agent_server.services.connector_notifications import (
+        NotificationValidationError,
+    )
+    with pytest.raises(NotificationValidationError):
+        notify(store, other, sid, "started", binding, seq=1)
+    reg, ok = asyncio.run(store.read_execution_lifecycle(sid))
+    assert ok and reg["execution"] is None
+
+
+def test_concurrent_cas_serialises_every_transition(r1):
+    _client, _headers, store, _device, sid = r1
+
+    async def race():
+        async def one(_):
+            await store.transition_execution_lifecycle(
+                sid, lambda cur: lc.accept_work(cur, source="user", accepted_at=1.0), repair_invalid=True)
+        await asyncio.gather(*(one(i) for i in range(6)))
+        return await store.read_execution_lifecycle(sid)
+
+    reg, ok = asyncio.run(race())
+    assert ok and reg["serverRevision"] == 6
+
+
+def test_stale_writer_cas_updates_zero_rows(r1):
+    _client, _headers, store, _device, sid = r1
+    accept(store, sid)
+
+    async def run():
+        async with store._engine.connect() as conn:
+            raw = (await conn.execute(text("SELECT execution_lifecycle_json FROM sessions WHERE id=:s"),
+                                      {"s": sid})).scalar_one()
+        await store.transition_execution_lifecycle(
+            sid, lambda cur: lc.accept_work(cur, source="user", accepted_at=2.0), repair_invalid=True)
+        async with store._engine.begin() as conn:
+            result = await conn.execute(text(
+                "UPDATE sessions SET execution_lifecycle_json=:n WHERE id=:s "
+                "AND execution_lifecycle_json IS NOT DISTINCT FROM :e"), {"n": raw, "s": sid, "e": raw})
+            return result.rowcount
+
+    assert asyncio.run(run()) == 0
+
+
+def test_unreadable_register_is_not_completed_and_new_work_repairs(r1):
+    client, headers, store, device, sid = r1
+
+    async def corrupt():
+        async with store._engine.begin() as conn:
+            await conn.execute(text("UPDATE sessions SET execution_lifecycle_json=:v WHERE id=:s"),
+                               {"v": '{"version":99}', "s": sid})
+    asyncio.run(corrupt())
+    assert column(client, headers, sid)[0] != "done"
+    with pytest.raises(lc.LifecycleRejected):
+        asyncio.run(store.transition_execution_lifecycle(sid, lambda cur: lc.require_review(cur)))
+    finish(store, device, sid, accept(store, sid))
+    assert column(client, headers, sid)[0] == "done"
+
+
+def test_database_constraints_reject_invalid_and_oversize(r1):
+    _client, _headers, store, _device, sid = r1
+
+    async def write(value):
+        async with store._engine.begin() as conn:
+            await conn.execute(text("UPDATE sessions SET execution_lifecycle_json=:v WHERE id=:s"),
+                               {"v": value, "s": sid})
+
+    for bad in ("not json", "[]", '{"a":"' + "x" * 8200 + '"}'):
+        with pytest.raises(IntegrityError) as err:
+            asyncio.run(write(bad))
+        assert getattr(err.value.orig, "sqlstate", None) == "23514" or "23514" in str(err.value)
+
+
+def test_v2_73_migration_round_trip(fresh_database_url):
+    from alembic import command
+
+    from agent_server.infra.db.migrations import _alembic_config, upgrade_database
+
+    upgrade_database(db_url=fresh_database_url, revision="head")
+
+    async def columns():
+        engine = create_async_engine(fresh_database_url)
+        try:
+            async with engine.connect() as conn:
+                col = (await conn.execute(text(
+                    "SELECT count(*) FROM information_schema.columns WHERE table_name='sessions' "
+                    "AND column_name='execution_lifecycle_json'"))).scalar_one()
+                cons = (await conn.execute(text(
+                    "SELECT count(*) FROM pg_constraint WHERE conrelid='sessions'::regclass "
+                    "AND conname LIKE 'ck_sessions_execution_lifecycle_%' AND convalidated"))).scalar_one()
+                ver = (await conn.execute(text("SELECT version_num FROM alembic_version"))).scalar_one()
+                return col, cons, ver
+        finally:
+            await engine.dispose()
+
+    assert asyncio.run(columns()) == (1, 2, "v2_73")
+    command.downgrade(_alembic_config(fresh_database_url), "v2_72")
+    assert asyncio.run(columns()) == (0, 0, "v2_72")
+    command.upgrade(_alembic_config(fresh_database_url), "head")
+    assert asyncio.run(columns()) == (1, 2, "v2_73")
+
+
+def test_http_create_and_send_accept_work_before_dispatch_and_bind(api, monkeypatch):
+    """Real API path: PG acceptance precedes RPC; binding is sent; failure records control."""
+    from test_backend_mvp import seed_codex_model_catalog, seed_runtime_capabilities
+
+    client, headers = api
+    connector = create_device(client, headers)
+    project = create_project(client, headers, connector, "bind")
+    seed_codex_model_catalog(client.app, connector)
+    seed_runtime_capabilities(client.app, connector, "codex", "catalog.model", "session.send_message")
+    store = client.app.state.store
+    seen = []
+    fail = {"on": False}
+
+    async def is_online(cid):
+        return cid == connector
+
+    async def request(cid, method, params, *, timeout=30):
+        if method == "session.capabilities":
+            return {"capabilitySet": {"revision": 1, "capabilities": [{
+                "capabilityId": "session.send_message", "scope": "session", "runtime": "codex",
+                "sessionId": params["sessionId"], "supported": True, "available": True, "allowed": True}]}}
+        if method not in {"session.create", "session.send_message"}:
+            return {"ok": True}
+        reg, _ = await store.read_execution_lifecycle(params["sessionId"])
+        seen.append((method, dict(params), reg))
+        if fail["on"]:
+            return {"ok": False, "code": "boom", "message": "boom"}
+        return {"sessionId": params["sessionId"], "externalSessionId": "native-" + params["sessionId"], "turnId": "t"}
+
+    monkeypatch.setattr(client.app.state.rpc, "is_online", is_online)
+    monkeypatch.setattr(client.app.state.rpc, "request", request)
+    response = client.post("/api/v2/sessions/create-and-start", headers=headers, json={
+        "connectorId": connector, "projectId": project, "runtime": "codex", "content": "go", "cwd": "/work/bind"})
+    assert response.status_code == 200, response.text
+    sid = response.json()["session"]["id"]
+    method, params, reg = seen[-1]
+    assert method == "session.create"
+    # Accepted in PG before the RPC was issued, and the RPC carries the same binding.
+    assert reg is not None and params["executionBinding"] == {
+        "version": 1, "workId": reg["work"]["workId"], "attemptId": reg["work"]["attemptId"]}
+    asyncio.run(store.clear_active_run(sid))
+    asyncio.run(store.set_session_status(sid, "idle"))
+    response = client.post(f"/api/v2/sessions/{sid}/runtime/messages", headers=headers, json={"content": "next"})
+    assert response.status_code == 200, response.text
+    method, params, reg2 = seen[-1]
+    assert method == "session.send_message" and reg2["work"]["workId"] != reg["work"]["workId"]
+    assert params["executionBinding"]["workId"] == reg2["work"]["workId"]
+    fail["on"] = True
+    response = client.post(f"/api/v2/sessions/{sid}/runtime/messages", headers=headers, json={"content": "again"})
+    assert response.status_code == 409, response.text
+    final, ok = asyncio.run(store.read_execution_lifecycle(sid))
+    assert ok and final["control"]["kind"] == "failed"

@@ -1031,8 +1031,8 @@ def test_unversioned_runtime_schema_is_classified_by_actual_columns(tmp_path,
     )
 
 
-def test_current_schema_version_is_v2_72() -> None:
-    assert CURRENT_SCHEMA_REVISION == "v2_72"
+def test_current_schema_version_is_v2_73() -> None:
+    assert CURRENT_SCHEMA_REVISION == "v2_73"
     assert CURRENT_SCHEMA_VERSION == "2.72"
 
 

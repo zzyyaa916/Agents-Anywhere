@@ -499,6 +499,8 @@ sessions = Table(
     metadata,
     Column("review_state", Text, nullable=True),
     Column("manual_phase", Text, nullable=True),
+    # R1: bounded current-generation lifecycle facts; written only via lifecycle CAS.
+    Column("execution_lifecycle_json", Text, nullable=True),
     Column("id", Text, primary_key=True),
     Column("connector_id", Text, ForeignKey("connectors.id"), nullable=False),
     Column(

@@ -19,14 +19,37 @@ class ReviewLoopRepositoryMixin:
         """Read durable work and completed review receipts, without changing review state."""
         from sqlalchemy import and_, func, or_
 
+        from agent_server.core import execution_lifecycle as lc
         from agent_server.infra.db.schema import (
             connectors,
             session_active_runs,
             session_auto_resumes,
+            session_goal_state,
+            session_goals,
             session_resume_queue,
         )
 
         async with self._engine.connect() as conn:
+            # R1: every fact and obligation comes from one consistent snapshot.
+            await conn.execution_options(isolation_level="REPEATABLE READ", postgresql_readonly=True)
+            await conn.begin()
+            lifecycles = {}
+            for sid, raw in (await conn.execute(
+                select(sessions.c.id, sessions.c.execution_lifecycle_json)
+                .join(connectors, connectors.c.id == sessions.c.connector_id)
+                .where(connectors.c.user_id == user_id, connectors.c.revoked == 0,
+                       sessions.c.execution_lifecycle_json.is_not(None))
+            )).all():
+                lifecycles[sid] = lc.parse_or_unknown(raw)[0]
+            open_goals = set((await conn.execute(
+                select(session_goal_state.c.session_id)
+                .join(session_goals, and_(session_goals.c.session_id == session_goal_state.c.session_id,
+                                          session_goals.c.goal_id == session_goal_state.c.current_goal_id))
+                .join(sessions, sessions.c.id == session_goal_state.c.session_id)
+                .join(connectors, connectors.c.id == sessions.c.connector_id)
+                .where(connectors.c.user_id == user_id,
+                       session_goals.c.status.not_in(["complete", "failed", "cleared", "replaced"]))
+            )).scalars().all())
             # A configured switch is not evidence of scheduled recovery.
             recoveries = (await conn.execute(
                 select(session_auto_resumes.c.session_id, session_auto_resumes.c.payload,
@@ -85,13 +108,25 @@ class ReviewLoopRepositoryMixin:
                 .where(connectors.c.user_id == user_id,
                        timeline_items.c.id.in_(list(passed.values())))
             )).all()) if passed else {}
+            await conn.rollback()
+        def lifecycle_facts(sid):
+            reg = lifecycles.get(sid)
+            return {
+                "executionFinished": lc.execution_finished_normally(reg),
+                "executionStopped": lc.stopped_abnormally(reg),
+                "reviewRequired": bool(reg and reg["work"]["reviewRequired"]),
+                "workRevision": reg["serverRevision"] if reg else None,
+                "workId": reg["work"]["workId"] if reg else None,
+            }
         return {
             sid: {"hasWork": sid in work,
                   "recovering": sid in recovering,
                   "pendingWork": sid in pending,
                   "reviewPassed": sid in passed and sid in markers
-                  and work.get(sid, 0) <= markers[sid]}
-            for sid in work.keys() | passed.keys() | recovering | pending
+                  and work.get(sid, 0) <= markers[sid],
+                  "goalOpen": sid in open_goals,
+                  **lifecycle_facts(sid)}
+            for sid in work.keys() | passed.keys() | recovering | pending | lifecycles.keys() | open_goals
         }
 
     async def create_review_loop(self, state):

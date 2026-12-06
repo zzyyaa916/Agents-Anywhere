@@ -5,12 +5,14 @@ import binascii
 import hashlib
 import json
 import re
+import time
 from collections.abc import Awaitable, Callable
 from contextlib import AbstractAsyncContextManager, nullcontext
 from dataclasses import dataclass
 from typing import Any
 from uuid import uuid4
 
+from agent_server.core import execution_lifecycle as lc
 from agent_server.core.api_namespace import api_v2_path
 from agent_server.core.capabilities import (
     CATALOG_MODEL,
@@ -400,6 +402,9 @@ class SessionRunService:
             await self._store.mark_goal_dispatched(
                 session.id, payload.goalIntent.operationId
             )
+        binding = await self._accept_execution_work(session.id, source="user")
+        if binding:
+            params["executionBinding"] = binding
         await self._store.start_active_run(
             session_id=session.id,
             runtime=payload.runtime,
@@ -761,6 +766,11 @@ class SessionRunService:
             params["attachments"] = attachment_payloads
             params["timelineAttachments"] = [_timeline_attachment_payload(item) for item in attachment_payloads]
 
+        # R1: the new work is durably accepted in PG before dispatch or ACK.
+        binding = await self._accept_execution_work(session_id, source="user")
+        if binding:
+            # Older Connectors ignore unknown params; they never report bound facts.
+            params["executionBinding"] = binding
         try:
             await self._store.start_active_run(
                 session_id=session_id,
@@ -780,12 +790,15 @@ class SessionRunService:
             )
         except ConnectorOfflineError as exc:
             await self._store.clear_active_run(session_id)
+            await self._control_execution_work(session_id, binding, "failed")
             raise SessionRunConflictError(str(exc)) from exc
         except ConnectorRpcError as exc:
             await self._store.clear_active_run(session_id)
+            await self._control_execution_work(session_id, binding, "unknown")
             raise SessionRunUpstreamError(exc.message or exc.code) from exc
         if isinstance(result, dict) and result.get("ok") is False:
             await self._store.clear_active_run(session_id)
+            await self._control_execution_work(session_id, binding, "failed")
             await self._persist_operation_source_state(session, result)
             code = result.get("code")
             message = result.get("message")
@@ -811,6 +824,28 @@ class SessionRunService:
             )
         )
         return RpcResponsePayload(ok=True, result=result)
+
+    async def _accept_execution_work(self, session_id: str, *, source: str) -> dict[str, Any] | None:
+        """Accept new effective work: new workId+attemptId, completion invalidated."""
+        transition = getattr(self._store, "transition_execution_lifecycle", None)
+        if transition is None:
+            return None
+        reg = await transition(
+            session_id,
+            lambda cur: lc.accept_work(cur, source=source, accepted_at=time.time(),
+                                       attempt_id=lc.new_id()),
+            repair_invalid=True,
+        )
+        return {"version": 1, "workId": reg["work"]["workId"], "attemptId": reg["work"]["attemptId"]}
+
+    async def _control_execution_work(self, session_id: str, binding, kind: str) -> None:
+        transition = getattr(self._store, "transition_execution_lifecycle", None)
+        if transition is None or not binding:
+            return
+        try:
+            await transition(session_id, lambda cur: lc.record_control(cur, kind=kind, work_id=binding.get("workId")))
+        except (lc.LifecycleRejected, KeyError):
+            pass  # superseded by newer work; nothing to mark
 
     async def _persist_operation_source_state(
         self,
@@ -1355,6 +1390,9 @@ class SessionRunService:
             "runtime": session.runtime,
             "runtimeId": _session_runtime_id(session),
         }
+        # A user stop is a server-accepted control on the current work: a late
+        # native "completed" for it can no longer yield automatic completion.
+        await self._control_execution_work(session_id, {"workId": None}, "interrupted")
         try:
             result = await self._manager.request(
                 session.connectorId,
