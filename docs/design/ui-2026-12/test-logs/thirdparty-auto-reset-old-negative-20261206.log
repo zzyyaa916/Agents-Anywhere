@@ -1,0 +1,16 @@
+✖ late success preserves uncommitted drag; alternating sliders persist the final values in order (95.9964ms)
+✖ old failed save cannot erase either newer uncommitted draft (26.5753ms)
+✔ failed save without newer draft rolls back and can be retried (25.0104ms)
+✔ switch saves serialize behind dragging; zero values survive disable and enable (33.5128ms)
+✖ late GET for an old token cannot replace a newer loaded config and draft (12.8239ms)
+✖ a newer draft equal to the failed submitted value is still a newer edit (16.4077ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 2
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1244.6745
+
+✖ failing tests:

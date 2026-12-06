@@ -1,0 +1,34 @@
+✔ late success preserves uncommitted drag; alternating sliders persist the final values in order (95.193ms)
+✔ old failed save cannot erase either newer uncommitted draft (29.7463ms)
+✔ failed save without newer draft rolls back and can be retried (21.6942ms)
+✔ switch saves serialize behind dragging; zero values survive disable and enable (35.9965ms)
+✔ late GET for an old token cannot replace a newer loaded config and draft (18.0371ms)
+✔ a newer draft equal to the failed submitted value is still a newer edit (28.4382ms)
+✖ review: old-token PATCH response must not overwrite the new account (18.8376ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1195.5054
+
+✖ failing tests:
+
+test at test\review-token-race.test.mjs:131:1
+✖ review: old-token PATCH response must not overwrite the new account (18.8376ms)
+  AssertionError [ERR_ASSERTION]: new account draft must survive the old PATCH success
+  
+  2 !== 8
+  
+      at TestContext.<anonymous> (file:///F:/Codex%E9%A1%B9%E7%9B%AE/aa-auto-reset-review/web-next/test/review-token-race.test.mjs:140:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 8,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
