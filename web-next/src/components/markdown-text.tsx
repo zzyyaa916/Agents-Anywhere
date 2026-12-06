@@ -157,10 +157,7 @@ function MarkdownBody({
             )
           },
           a({ href, children, node: _node, ...props }) {
-            const childText = textFromReactChildren(children)
-            const path = href && isMarkdownFilePath(href)
-              ? stripLineSuffix(decodeMarkdownFilePath(href))
-              : parseInlineFileRef(childText)
+            const path = href ? markdownFilePath(href) : null
             if (!path || !token || !session) {
               return (
                 <a href={href} target="_blank" rel="noreferrer" {...props}>
@@ -576,12 +573,14 @@ function MarkdownCodeBlock({ code, language }: { code: string; language: string 
   )
 }
 
-function decodeMarkdownFilePath(href: string) {
-  // Markdown hrefs are URI-escaped; filesystem and inline-code paths are not.
+function markdownFilePath(href: string): string | null {
+  // URI metadata is removed before one decoding pass: encoded ?/# remain filename characters.
+  if (!isMarkdownFilePath(href)) return null
   try {
-    return decodeURIComponent(href)
+    const path = decodeURIComponent(href.split(/[?#]/, 1)[0] ?? "")
+    return path && !path.includes("\0") && isMarkdownFilePath(path) ? stripLineSuffix(path) : null
   } catch {
-    return href
+    return null
   }
 }
 
@@ -590,30 +589,17 @@ function stripLineSuffix(path: string) {
 }
 
 function parseInlineFileRef(text: string): string | null {
-  if (!text || text.includes(" ") || text.includes("://")) return null
+  if (!text || text.includes(" ") || text.includes("://") || !isMarkdownFilePath(text)) return null
   if (!text.includes("/")) return null
   if (!/\.[a-zA-Z0-9]+(?::\d+(?::\d+)?)?$/.test(text)) return null
   return stripLineSuffix(text)
 }
 
-function textFromReactChildren(children: React.ReactNode): string {
-  if (typeof children === "string" || typeof children === "number") return String(children)
-  if (Array.isArray(children)) return children.map(textFromReactChildren).join("")
-  return ""
-}
-
 function isMarkdownFilePath(href: string): boolean {
-  if (!href) return false
-  if (
-    href.startsWith("http://") ||
-    href.startsWith("https://") ||
-    href.startsWith("mailto:") ||
-    href.startsWith("#") ||
-    href.startsWith("//")
-  ) {
-    return false
-  }
-  return true
+  if (!href || href.startsWith("#") || href.startsWith("//") || href.startsWith("\\\\")) return false
+  // A drive path is a filesystem path; other schemes (including file:) require
+  // a separate authorized URI implementation and must never enter file RPC here.
+  return /^[a-z]:[\\\\/]/i.test(href) || !/^[a-z][a-z0-9+.-]*:/i.test(href)
 }
 
 export function openSessionFilePreview(

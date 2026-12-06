@@ -85,21 +85,24 @@ export function createSaveQueue(
     onBusy?: (busy: boolean) => void
   },
 ) {
+  let disposed = false
   let inFlight = false
   let pending: AutoResetPatch | null = null
 
   const flush = () => {
-    if (inFlight || !pending) return
+    if (disposed || inFlight || !pending) return
     const patch = pending
     pending = null
     inFlight = true
     handlers.onBusy?.(true)
     send(patchBody(patch))
       .then((raw) => {
+        if (disposed) return
         inFlight = false
         handlers.onConfirmed(raw, pending === null)
       })
       .catch(() => {
+        if (disposed) return
         inFlight = false
         // 失败时丢弃排在后面的修改：界面回到 Server 最后确认的配置，用户可整体重试。
         const failed = { ...patch, ...(pending ?? {}) }
@@ -107,6 +110,7 @@ export function createSaveQueue(
         handlers.onFailed(failed)
       })
       .finally(() => {
+        if (disposed) return
         if (pending) flush()
         else handlers.onBusy?.(false)
       })
@@ -114,11 +118,16 @@ export function createSaveQueue(
 
   return {
     save(patch: AutoResetPatch) {
+      if (disposed) return
       pending = { ...(pending ?? {}), ...patch }
       flush()
     },
+    dispose() {
+      disposed = true
+      pending = null
+    },
     get busy() {
-      return inFlight || pending !== null
+      return !disposed && (inFlight || pending !== null)
     },
   }
 }

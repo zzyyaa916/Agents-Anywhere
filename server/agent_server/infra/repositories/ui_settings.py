@@ -100,17 +100,15 @@ class UiSettingsRepositoryMixin:
                and isinstance(row.get("sessionId"), str) and isinstance(row.get("turnId"), str)]
         if not ids:
             return False
+        # Native live/account proof is required independently of who dispatched the task.
         async with self._engine.connect() as conn:
             found = await conn.execute(select(db.sessions.c.id)
                 .join(db.connectors, db.connectors.c.id == db.sessions.c.connector_id)
-                .join(db.session_active_runs, db.session_active_runs.c.session_id == db.sessions.c.id)
                 .join(db.account_usage_sources, (db.account_usage_sources.c.connector_id == db.sessions.c.connector_id)
                       & (db.account_usage_sources.c.runtime_id == db.sessions.c.runtime_id))
                 .where(db.connectors.c.user_id == user_id, db.connectors.c.revoked == 0,
                        db.sessions.c.connector_id == connector_id, db.sessions.c.runtime_id == runtime_id,
                        db.sessions.c.runtime == "codex", db.sessions.c.status == "running",
-                       db.session_active_runs.c.status == "running", db.session_active_runs.c.runtime_id == runtime_id,
-                       db.session_active_runs.c.external_session_id == db.sessions.c.external_session_id,
                        db.account_usage_sources.c.account_key == account_key, db.sessions.c.id.in_(ids)).limit(1))
             return found.first() is not None
 

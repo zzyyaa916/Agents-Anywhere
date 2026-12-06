@@ -108,7 +108,7 @@ export function CodexResetCredits({ onReset }: { onReset?: () => void }) {
           ))}
         </div>
       )}
-      {state !== "unavailable" && token ? <CodexAutoResetSettings token={token} /> : null}
+      {state !== "unavailable" && token ? <CodexAutoResetSettings token={token} identity={session?.userId} /> : null}
 
       <AlertDialog open={confirm !== null} onOpenChange={(open) => { if (!open) setConfirm(null) }}>
         <AlertDialogContent>

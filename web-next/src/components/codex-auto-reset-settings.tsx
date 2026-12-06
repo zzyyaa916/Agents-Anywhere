@@ -15,7 +15,6 @@ import {
   WEEKLY,
   createSaveQueue,
   parseAutoReset,
-  sameConfig,
   tickLeft,
   type AutoResetConfig,
   type AutoResetPatch,
@@ -25,16 +24,19 @@ import {
  * 自动使用 Codex 重置卡：开关 + 两个阈值滑块 + 当前规则说明。
  * 只负责展示与保存配置（GET/PATCH /preferences/ai）；自动消费由 Server 判断执行。
  */
-export function CodexAutoResetSettings({ token }: { token: string }) {
+export function CodexAutoResetSettings({ token, identity }: { token: string; identity?: string }) {
+  // A new mounted lifecycle, including A→B→A and same-account token refresh.
+  return <AutoResetLifecycle key={JSON.stringify([identity ?? null, token])} token={token} />
+}
+
+function AutoResetLifecycle({ token }: { token: string }) {
   const t = useTranslations("dashboard.accountUsage.resetCredits.autoRules")
   const [loaded, setLoaded] = React.useState(false)
   const [loadFailed, setLoadFailed] = React.useState(false)
   // confirmed：Server 最后一次确认的配置；draft：界面当前显示（拖动中、保存中）的配置。
-  const [confirmed, setConfirmedState] = React.useState<AutoResetConfig>(DEFAULT_CONFIG)
   const confirmedRef = React.useRef<AutoResetConfig>(DEFAULT_CONFIG)
   const setConfirmed = React.useCallback((config: AutoResetConfig) => {
     confirmedRef.current = config
-    setConfirmedState(config)
   }, [])
   const [draft, setDraftState] = React.useState<AutoResetConfig>(DEFAULT_CONFIG)
   const draftRef = React.useRef<AutoResetConfig>(DEFAULT_CONFIG)
@@ -47,58 +49,69 @@ export function CodexAutoResetSettings({ token }: { token: string }) {
   const [saving, setSaving] = React.useState(false)
   const [failed, setFailed] = React.useState<AutoResetPatch | null>(null)
 
-  const loadVersion = React.useRef(0)
-  const load = React.useCallback(async () => {
-    const version = ++loadVersion.current
-    try {
-      const raw = await apiClient.get<unknown>("/preferences/ai", { token })
-      if (version !== loadVersion.current) return
-      const { config } = parseAutoReset(raw)
-      setConfirmed(config)
-      setDraft(config)
-      setLoadFailed(false)
-    } catch {
-      if (version === loadVersion.current) setLoadFailed(true)
-    } finally {
-      if (version === loadVersion.current) setLoaded(true)
-    }
-  }, [token, setConfirmed, setDraft])
+  const [reload, setReload] = React.useState(0)
+  const queueRef = React.useRef<ReturnType<typeof createSaveQueue> | null>(null)
+  const feedback = React.useRef(t)
+  React.useEffect(() => { feedback.current = t }, [t])
 
-  React.useEffect(() => {
-    void load()
-    return () => { ++loadVersion.current }
-  }, [load])
-
-  const queue = React.useMemo(
-    () =>
-      createSaveQueue((body) => apiClient.patch<unknown>("/preferences/ai", body, { token }), {
-        onBusy: setSaving,
+  React.useLayoutEffect(() => {
+    // Invalidate at commit, before another account can become visible.
+    // This closure is the lifetime authority, not the token value. StrictMode
+    // cleanup and a later lifecycle with the same token cannot revive it.
+    let active = true
+    setLoaded(false)
+    setLoadFailed(false)
+    setSaving(false)
+    setFailed(null)
+    unsubmitted.current.clear()
+    setConfirmed(DEFAULT_CONFIG)
+    setDraft(DEFAULT_CONFIG)
+    const queue = createSaveQueue(
+      (body) => apiClient.patch<unknown>("/preferences/ai", body, { token }),
+      {
+        onBusy: (busy) => { if (active) setSaving(busy) },
         onConfirmed: (raw, idle) => {
+          if (!active) return
           const { config } = parseAutoReset(raw)
           setConfirmed(config)
           setFailed(null)
-          // A drag is not queued until release; an older response must preserve it.
           if (idle && unsubmitted.current.size === 0) setDraft(config)
         },
         onFailed: (patch) => {
+          if (!active) return
           setFailed(patch)
           setDraft((current) => ({
             ...confirmedRef.current,
             ...(unsubmitted.current.has("weekly") ? { weekly: current.weekly } : {}),
             ...(unsubmitted.current.has("hours") ? { hours: current.hours } : {}),
           }))
-          toast.error(t("saveFailed"))
+          toast.error(feedback.current("saveFailed"))
         },
-      }),
-    [token, t, setConfirmed, setDraft],
-  )
+      },
+    )
+    queueRef.current = queue
+    void apiClient.get<unknown>("/preferences/ai", { token })
+      .then((raw) => {
+        if (!active) return
+        const { config } = parseAutoReset(raw)
+        setConfirmed(config)
+        setDraft(config)
+      })
+      .catch(() => { if (active) setLoadFailed(true) })
+      .finally(() => { if (active) setLoaded(true) })
+    return () => {
+      active = false
+      queue.dispose()
+      if (queueRef.current === queue) queueRef.current = null
+    }
+  }, [token, reload, setConfirmed, setDraft])
 
   const commit = (patch: AutoResetPatch) => {
     if (patch.weekly !== undefined) unsubmitted.current.delete("weekly")
     if (patch.hours !== undefined) unsubmitted.current.delete("hours")
     setFailed(null)
     setDraft((current) => ({ ...current, ...patch }))
-    queue.save(patch)
+    queueRef.current?.save(patch)
   }
 
   if (!loaded) return null
@@ -106,13 +119,13 @@ export function CodexAutoResetSettings({ token }: { token: string }) {
     return (
       <div role="alert" className="mt-3 flex items-center justify-between gap-3 rounded-xl border bg-card p-4 text-xs text-muted-foreground">
         <span>{t("loadFailed")}</span>
-        <Button size="sm" variant="outline" onClick={() => { setLoaded(false); void load() }}>{t("retry")}</Button>
+        <Button size="sm" variant="outline" onClick={() => { setReload((version) => version + 1) }}>{t("retry")}</Button>
       </div>
     )
   }
 
   const enabled = draft.enabled
-  const pendingSave = saving || !sameConfig(draft, confirmed)
+  const pendingSave = saving
 
   return (
     <div data-slot="auto-reset-settings" className="mt-3 rounded-xl border bg-card p-4 text-[13px]">

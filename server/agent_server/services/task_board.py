@@ -85,6 +85,8 @@ def group_column(group, sessions_by_id, progress=None):
            for c, status in zip(candidates, statuses)):
         return "doing"
     if (group.get("reviewState") in REVIEW or "error" in statuses
+            or any(getattr(sessions_by_id.get(c.get("sessionId")), "reviewState", None) in REVIEW
+                   for c in candidates)
             or any(c.get("phase") == "unknown" for c in candidates)):
         return "review"
     if not candidates or any(c.get("phase") != "sent" or status in {"pending", "waiting"}

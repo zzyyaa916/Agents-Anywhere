@@ -154,7 +154,9 @@ class CodexTurnActions:
             )
 
             account_before = (
-                await execution_account_key(self.client) if account_binding_enabled() else None
+                # A missing proof disables debit for this execution, not normal dispatch.
+                await execution_account_key(self.client, timeout=0.05)
+                if account_binding_enabled() else None
             )
             result = await self.client.start_turn(
                 CodexStartTurnRequest(

@@ -29,14 +29,14 @@ class AccountReply(BaseModel):
     account: dict | None = None
 
 
-async def execution_account_key(client):
+async def execution_account_key(client, *, timeout=2):
     from connector.account_usage import identity
 
     low = codex_low_level_client(getattr(client, "_client", None))
     if low is None:
         return None
     try:
-        async with asyncio.timeout(2):
+        async with asyncio.timeout(timeout):
             result = await low.request(
                 "account/read", {"refreshToken": False}, response_model=AccountReply
             )
