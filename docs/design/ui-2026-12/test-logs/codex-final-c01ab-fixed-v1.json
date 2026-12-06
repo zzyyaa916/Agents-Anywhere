@@ -1,0 +1,23 @@
+{
+  "command": [
+    "../.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "scripts/fork/test_wheel_boundaries.py",
+    "scripts/fork/test_build_preview.py",
+    "scripts/fork/test_versions.py",
+    "scripts/fork/test_upgrade_legacy_connector.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+  "sourceCommit": "563abd308c74e31e96665db4da3b7bb77f3df329",
+  "diffSHA256": "605cbdd6d87aac2b49d1df7e5d426136036852830a76ff4451ab5e139897dc91",
+  "startedUTC": "2026-12-06T23:55:23.825809+00:00",
+  "finishedUTC": "2026-12-06T23:55:24.447897+00:00",
+  "exitCode": 0,
+  "log": "codex-final-c01ab-fixed-v1.log",
+  "SHA256": "0491fec5d00be0b5f9545a257861bb2198d3c1b387dfe5c233979f9f2f9091c4",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit"
+}

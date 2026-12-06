@@ -1,0 +1,205 @@
+F..                                                          [100%]
+=================================== FAILURES ===================================
+_ WheelBoundaryTests.test_changed_missing_and_extra_entrypoints_are_rejected (entry='[console_scripts]\nanywhere-cli=connector.old:main\nagent-connector=connector.cli:main\n') _
+
+self = <test_wheel_boundaries.WheelBoundaryTests testMethod=test_changed_missing_and_extra_entrypoints_are_rejected>
+
+    def test_changed_missing_and_extra_entrypoints_are_rejected(self):
+        key = 'anywhere_cli-2.9.0.dist-info/entry_points.txt'
+        for entry in ['[console_scripts]\nanywhere-cli=connector.old:main\nagent-connector=connector.cli:main\n',
+                      '[console_scripts]\nanywhere-cli=connector.cli:main\n',
+                      '[console_scripts]\nanywhere-cli=connector.cli:main\nagent-connector=connector.cli:main\nevil=connector.cli:main\n',
+                      '[console_scripts]\nanywhere-cli=connector.cli:main\nagent-connector=connector.cli:main\n[gui_scripts]\nevil=connector.cli:main\n',
+                      'invalid ini', '[console_scripts]\nanywhere-cli=connector.cli:main\nanywhere-cli=connector.old:main\n']:
+>           with self.subTest(entry=entry), self.assertRaises(ValueError):
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: ValueError not raised
+
+scripts/fork/test_wheel_boundaries.py:61: AssertionError
+_ WheelBoundaryTests.test_changed_missing_and_extra_entrypoints_are_rejected (entry='[console_scripts]\nanywhere-cli=connector.cli:main\n') _
+
+self = <test_wheel_boundaries.WheelBoundaryTests testMethod=test_changed_missing_and_extra_entrypoints_are_rejected>
+
+    def test_changed_missing_and_extra_entrypoints_are_rejected(self):
+        key = 'anywhere_cli-2.9.0.dist-info/entry_points.txt'
+        for entry in ['[console_scripts]\nanywhere-cli=connector.old:main\nagent-connector=connector.cli:main\n',
+                      '[console_scripts]\nanywhere-cli=connector.cli:main\n',
+                      '[console_scripts]\nanywhere-cli=connector.cli:main\nagent-connector=connector.cli:main\nevil=connector.cli:main\n',
+                      '[console_scripts]\nanywhere-cli=connector.cli:main\nagent-connector=connector.cli:main\n[gui_scripts]\nevil=connector.cli:main\n',
+                      'invalid ini', '[console_scripts]\nanywhere-cli=connector.cli:main\nanywhere-cli=connector.old:main\n']:
+>           with self.subTest(entry=entry), self.assertRaises(ValueError):
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: ValueError not raised
+
+scripts/fork/test_wheel_boundaries.py:61: AssertionError
+_ WheelBoundaryTests.test_changed_missing_and_extra_entrypoints_are_rejected (entry='[console_scripts]\nanywhere-cli=connector.cli:main\nagent-connector=connector.cli:main\nevil=connector.cli:main\n') _
+
+self = <test_wheel_boundaries.WheelBoundaryTests testMethod=test_changed_missing_and_extra_entrypoints_are_rejected>
+
+    def test_changed_missing_and_extra_entrypoints_are_rejected(self):
+        key = 'anywhere_cli-2.9.0.dist-info/entry_points.txt'
+        for entry in ['[console_scripts]\nanywhere-cli=connector.old:main\nagent-connector=connector.cli:main\n',
+                      '[console_scripts]\nanywhere-cli=connector.cli:main\n',
+                      '[console_scripts]\nanywhere-cli=connector.cli:main\nagent-connector=connector.cli:main\nevil=connector.cli:main\n',
+                      '[console_scripts]\nanywhere-cli=connector.cli:main\nagent-connector=connector.cli:main\n[gui_scripts]\nevil=connector.cli:main\n',
+                      'invalid ini', '[console_scripts]\nanywhere-cli=connector.cli:main\nanywhere-cli=connector.old:main\n']:
+>           with self.subTest(entry=entry), self.assertRaises(ValueError):
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: ValueError not raised
+
+scripts/fork/test_wheel_boundaries.py:61: AssertionError
+_ WheelBoundaryTests.test_changed_missing_and_extra_entrypoints_are_rejected (entry='[console_scripts]\nanywhere-cli=connector.cli:main\nagent-connector=connector.cli:main\n[gui_scripts]\nevil=connector.cli:main\n') _
+
+self = <test_wheel_boundaries.WheelBoundaryTests testMethod=test_changed_missing_and_extra_entrypoints_are_rejected>
+
+    def test_changed_missing_and_extra_entrypoints_are_rejected(self):
+        key = 'anywhere_cli-2.9.0.dist-info/entry_points.txt'
+        for entry in ['[console_scripts]\nanywhere-cli=connector.old:main\nagent-connector=connector.cli:main\n',
+                      '[console_scripts]\nanywhere-cli=connector.cli:main\n',
+                      '[console_scripts]\nanywhere-cli=connector.cli:main\nagent-connector=connector.cli:main\nevil=connector.cli:main\n',
+                      '[console_scripts]\nanywhere-cli=connector.cli:main\nagent-connector=connector.cli:main\n[gui_scripts]\nevil=connector.cli:main\n',
+                      'invalid ini', '[console_scripts]\nanywhere-cli=connector.cli:main\nanywhere-cli=connector.old:main\n']:
+>           with self.subTest(entry=entry), self.assertRaises(ValueError):
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: ValueError not raised
+
+scripts/fork/test_wheel_boundaries.py:61: AssertionError
+_ WheelBoundaryTests.test_changed_missing_and_extra_entrypoints_are_rejected (entry='invalid ini') _
+
+self = <test_wheel_boundaries.WheelBoundaryTests testMethod=test_changed_missing_and_extra_entrypoints_are_rejected>
+
+    def test_changed_missing_and_extra_entrypoints_are_rejected(self):
+        key = 'anywhere_cli-2.9.0.dist-info/entry_points.txt'
+        for entry in ['[console_scripts]\nanywhere-cli=connector.old:main\nagent-connector=connector.cli:main\n',
+                      '[console_scripts]\nanywhere-cli=connector.cli:main\n',
+                      '[console_scripts]\nanywhere-cli=connector.cli:main\nagent-connector=connector.cli:main\nevil=connector.cli:main\n',
+                      '[console_scripts]\nanywhere-cli=connector.cli:main\nagent-connector=connector.cli:main\n[gui_scripts]\nevil=connector.cli:main\n',
+                      'invalid ini', '[console_scripts]\nanywhere-cli=connector.cli:main\nanywhere-cli=connector.old:main\n']:
+>           with self.subTest(entry=entry), self.assertRaises(ValueError):
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: ValueError not raised
+
+scripts/fork/test_wheel_boundaries.py:61: AssertionError
+_ WheelBoundaryTests.test_changed_missing_and_extra_entrypoints_are_rejected (entry='[console_scripts]\nanywhere-cli=connector.cli:main\nanywhere-cli=connector.old:main\n') _
+
+self = <test_wheel_boundaries.WheelBoundaryTests testMethod=test_changed_missing_and_extra_entrypoints_are_rejected>
+
+    def test_changed_missing_and_extra_entrypoints_are_rejected(self):
+        key = 'anywhere_cli-2.9.0.dist-info/entry_points.txt'
+        for entry in ['[console_scripts]\nanywhere-cli=connector.old:main\nagent-connector=connector.cli:main\n',
+                      '[console_scripts]\nanywhere-cli=connector.cli:main\n',
+                      '[console_scripts]\nanywhere-cli=connector.cli:main\nagent-connector=connector.cli:main\nevil=connector.cli:main\n',
+                      '[console_scripts]\nanywhere-cli=connector.cli:main\nagent-connector=connector.cli:main\n[gui_scripts]\nevil=connector.cli:main\n',
+                      'invalid ini', '[console_scripts]\nanywhere-cli=connector.cli:main\nanywhere-cli=connector.old:main\n']:
+>           with self.subTest(entry=entry), self.assertRaises(ValueError):
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: ValueError not raised
+
+scripts/fork/test_wheel_boundaries.py:61: AssertionError
+__ WheelBoundaryTests.test_changed_missing_and_extra_entrypoints_are_rejected __
+
+self = <test_wheel_boundaries.WheelBoundaryTests testMethod=test_changed_missing_and_extra_entrypoints_are_rejected>
+
+    def test_changed_missing_and_extra_entrypoints_are_rejected(self):
+        key = 'anywhere_cli-2.9.0.dist-info/entry_points.txt'
+        for entry in ['[console_scripts]\nanywhere-cli=connector.old:main\nagent-connector=connector.cli:main\n',
+                      '[console_scripts]\nanywhere-cli=connector.cli:main\n',
+                      '[console_scripts]\nanywhere-cli=connector.cli:main\nagent-connector=connector.cli:main\nevil=connector.cli:main\n',
+                      '[console_scripts]\nanywhere-cli=connector.cli:main\nagent-connector=connector.cli:main\n[gui_scripts]\nevil=connector.cli:main\n',
+                      'invalid ini', '[console_scripts]\nanywhere-cli=connector.cli:main\nanywhere-cli=connector.old:main\n']:
+            with self.subTest(entry=entry), self.assertRaises(ValueError):
+                self.verify(self.wheel({key: entry}), '2.9.0')
+>       with self.assertRaises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: ValueError not raised
+
+scripts/fork/test_wheel_boundaries.py:63: AssertionError
+----------------------------- Captured stdout call -----------------------------
+uuuuuu
+_ WheelBoundaryTests.test_unexpected_members_are_rejected (member='evil.pth') __
+
+self = <test_wheel_boundaries.WheelBoundaryTests testMethod=test_unexpected_members_are_rejected>
+
+    def test_unexpected_members_are_rejected(self):
+        for name in ['evil.pth', 'connector_old/x.py', 'anywhere_cli-2.9.0.dist-info/evil.pth',
+                     '../escape.py', 'unexpected.data/scripts/injected', 'anywhere_cli-9.0.0.dist-info/RECORD']:
+>           with self.subTest(member=name), self.assertRaises(ValueError):
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: ValueError not raised
+
+scripts/fork/test_wheel_boundaries.py:51: AssertionError
+_ WheelBoundaryTests.test_unexpected_members_are_rejected (member='connector_old/x.py') _
+
+self = <test_wheel_boundaries.WheelBoundaryTests testMethod=test_unexpected_members_are_rejected>
+
+    def test_unexpected_members_are_rejected(self):
+        for name in ['evil.pth', 'connector_old/x.py', 'anywhere_cli-2.9.0.dist-info/evil.pth',
+                     '../escape.py', 'unexpected.data/scripts/injected', 'anywhere_cli-9.0.0.dist-info/RECORD']:
+>           with self.subTest(member=name), self.assertRaises(ValueError):
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: ValueError not raised
+
+scripts/fork/test_wheel_boundaries.py:51: AssertionError
+_ WheelBoundaryTests.test_unexpected_members_are_rejected (member='anywhere_cli-2.9.0.dist-info/evil.pth') _
+
+self = <test_wheel_boundaries.WheelBoundaryTests testMethod=test_unexpected_members_are_rejected>
+
+    def test_unexpected_members_are_rejected(self):
+        for name in ['evil.pth', 'connector_old/x.py', 'anywhere_cli-2.9.0.dist-info/evil.pth',
+                     '../escape.py', 'unexpected.data/scripts/injected', 'anywhere_cli-9.0.0.dist-info/RECORD']:
+>           with self.subTest(member=name), self.assertRaises(ValueError):
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: ValueError not raised
+
+scripts/fork/test_wheel_boundaries.py:51: AssertionError
+_ WheelBoundaryTests.test_unexpected_members_are_rejected (member='../escape.py') _
+
+self = <test_wheel_boundaries.WheelBoundaryTests testMethod=test_unexpected_members_are_rejected>
+
+    def test_unexpected_members_are_rejected(self):
+        for name in ['evil.pth', 'connector_old/x.py', 'anywhere_cli-2.9.0.dist-info/evil.pth',
+                     '../escape.py', 'unexpected.data/scripts/injected', 'anywhere_cli-9.0.0.dist-info/RECORD']:
+>           with self.subTest(member=name), self.assertRaises(ValueError):
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: ValueError not raised
+
+scripts/fork/test_wheel_boundaries.py:51: AssertionError
+_ WheelBoundaryTests.test_unexpected_members_are_rejected (member='unexpected.data/scripts/injected') _
+
+self = <test_wheel_boundaries.WheelBoundaryTests testMethod=test_unexpected_members_are_rejected>
+
+    def test_unexpected_members_are_rejected(self):
+        for name in ['evil.pth', 'connector_old/x.py', 'anywhere_cli-2.9.0.dist-info/evil.pth',
+                     '../escape.py', 'unexpected.data/scripts/injected', 'anywhere_cli-9.0.0.dist-info/RECORD']:
+>           with self.subTest(member=name), self.assertRaises(ValueError):
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: ValueError not raised
+
+scripts/fork/test_wheel_boundaries.py:51: AssertionError
+_ WheelBoundaryTests.test_unexpected_members_are_rejected (member='anywhere_cli-9.0.0.dist-info/RECORD') _
+
+self = <test_wheel_boundaries.WheelBoundaryTests testMethod=test_unexpected_members_are_rejected>
+
+    def test_unexpected_members_are_rejected(self):
+        for name in ['evil.pth', 'connector_old/x.py', 'anywhere_cli-2.9.0.dist-info/evil.pth',
+                     '../escape.py', 'unexpected.data/scripts/injected', 'anywhere_cli-9.0.0.dist-info/RECORD']:
+>           with self.subTest(member=name), self.assertRaises(ValueError):
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: ValueError not raised
+
+scripts/fork/test_wheel_boundaries.py:51: AssertionError
+=========================== short test summary info ============================
+SUBFAILED(entry='[console_scripts]\nanywhere-cli=connector.old:main\nagent-connector=connector.cli:main\n') scripts/fork/test_wheel_boundaries.py::WheelBoundaryTests::test_changed_missing_and_extra_entrypoints_are_rejected
+SUBFAILED(entry='[console_scripts]\nanywhere-cli=connector.cli:main\n') scripts/fork/test_wheel_boundaries.py::WheelBoundaryTests::test_changed_missing_and_extra_entrypoints_are_rejected
+SUBFAILED(entry='[console_scripts]\nanywhere-cli=connector.cli:main\nagent-connector=connector.cli:main\nevil=connector.cli:main\n') scripts/fork/test_wheel_boundaries.py::WheelBoundaryTests::test_changed_missing_and_extra_entrypoints_are_rejected
+SUBFAILED(entry='[console_scripts]\nanywhere-cli=connector.cli:main\nagent-connector=connector.cli:main\n[gui_scripts]\nevil=connector.cli:main\n') scripts/fork/test_wheel_boundaries.py::WheelBoundaryTests::test_changed_missing_and_extra_entrypoints_are_rejected
+SUBFAILED(entry='invalid ini') scripts/fork/test_wheel_boundaries.py::WheelBoundaryTests::test_changed_missing_and_extra_entrypoints_are_rejected
+SUBFAILED(entry='[console_scripts]\nanywhere-cli=connector.cli:main\nanywhere-cli=connector.old:main\n') scripts/fork/test_wheel_boundaries.py::WheelBoundaryTests::test_changed_missing_and_extra_entrypoints_are_rejected
+FAILED scripts/fork/test_wheel_boundaries.py::WheelBoundaryTests::test_changed_missing_and_extra_entrypoints_are_rejected
+SUBFAILED(member='evil.pth') scripts/fork/test_wheel_boundaries.py::WheelBoundaryTests::test_unexpected_members_are_rejected
+SUBFAILED(member='connector_old/x.py') scripts/fork/test_wheel_boundaries.py::WheelBoundaryTests::test_unexpected_members_are_rejected
+SUBFAILED(member='anywhere_cli-2.9.0.dist-info/evil.pth') scripts/fork/test_wheel_boundaries.py::WheelBoundaryTests::test_unexpected_members_are_rejected
+SUBFAILED(member='../escape.py') scripts/fork/test_wheel_boundaries.py::WheelBoundaryTests::test_unexpected_members_are_rejected
+SUBFAILED(member='unexpected.data/scripts/injected') scripts/fork/test_wheel_boundaries.py::WheelBoundaryTests::test_unexpected_members_are_rejected
+SUBFAILED(member='anywhere_cli-9.0.0.dist-info/RECORD') scripts/fork/test_wheel_boundaries.py::WheelBoundaryTests::test_unexpected_members_are_rejected
+13 failed, 2 passed in 0.14s

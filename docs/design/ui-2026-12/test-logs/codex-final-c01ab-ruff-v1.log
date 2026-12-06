@@ -1,0 +1,10 @@
+EXE001 Shebang is present but file is not executable
+ --> scripts/fork/build-preview.py:1:1
+  |
+1 | #!/usr/bin/env python3
+  | ^^^^^^^^^^^^^^^^^^^^^^
+2 | """Package committed Fork Server/Connector sources and the freshly exported Web build."""
+3 | import configparser
+  |
+
+Found 1 error.

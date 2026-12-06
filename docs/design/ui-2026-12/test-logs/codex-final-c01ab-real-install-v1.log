@@ -1,0 +1,42 @@
+Processing /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-codex-tools/c01ab-install-v1/anywhere_cli-2.9.0-py3-none-any.whl
+Installing collected packages: anywhere-cli
+Successfully installed anywhere-cli-2.9.0
+Installed module: /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-codex-tools/c01ab-install-v1/install-venv/lib/python3.12/site-packages/connector/__init__.py
+Installed version: 2.9.0
+usage: anywhere-cli [-h] {start,pair,configure,rpc,prepare-pi,fork-login} ...
+
+Agent Server Codex connector CLI
+
+positional arguments:
+  {start,pair,configure,rpc,prepare-pi,fork-login}
+    fork-login          log in to an isolated Fork native account locally
+    enroll              register using a one-time enrollment token
+    start               start the connector
+    pair                pair with a backend, save credentials, and start the
+                        connector
+    configure           save connector credentials to local JSON
+    rpc                 serve the local control API (MeshCall) for the desktop
+                        app and plugins
+    prepare-pi          prepare the Pi ACP adapter and dependencies
+
+options:
+  -h, --help            show this help message and exit
+usage: anywhere-cli [-h] {start,pair,configure,rpc,prepare-pi,fork-login} ...
+
+Agent Server Codex connector CLI
+
+positional arguments:
+  {start,pair,configure,rpc,prepare-pi,fork-login}
+    fork-login          log in to an isolated Fork native account locally
+    enroll              register using a one-time enrollment token
+    start               start the connector
+    pair                pair with a backend, save credentials, and start the
+                        connector
+    configure           save connector credentials to local JSON
+    rpc                 serve the local control API (MeshCall) for the desktop
+                        app and plugins
+    prepare-pi          prepare the Pi ACP adapter and dependencies
+
+options:
+  -h, --help            show this help message and exit
+{"developmentOnly": true, "wheelSHA256": "031ae54a52ec2a2e7f79a6959a4417e82f3f46aaa57d59fe2b32f97474cb7e97", "linuxInstall": "passed", "consoleEntrypoints": "both invoked successfully", "existingConnectorChanged": false, "officialNativeFilesChanged": false}

@@ -1,0 +1,19 @@
+{
+  "command": [
+    "../.ui-pr0-tools/venv/bin/python",
+    "docs/design/ui-2026-12/test-logs/codex-next-c01ab-install-v1.py",
+    "../.ui-final-codex-tools/build-deps",
+    "../.ui-final-codex-tools/c01ab-install-v1"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+  "sourceCommit": "563abd308c74e31e96665db4da3b7bb77f3df329",
+  "diffSHA256": "605cbdd6d87aac2b49d1df7e5d426136036852830a76ff4451ab5e139897dc91",
+  "startedUTC": "2026-12-06T23:56:15.987577+00:00",
+  "finishedUTC": "2026-12-06T23:56:23.861197+00:00",
+  "exitCode": 0,
+  "log": "codex-final-c01ab-real-install-v1.log",
+  "SHA256": "914898f8d88f608db9fb777a829af4c1d291157b74f55df663b7628e7b059747",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit"
+}
