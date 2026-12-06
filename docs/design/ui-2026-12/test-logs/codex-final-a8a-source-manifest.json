@@ -1,0 +1,14 @@
+{
+  "sourceCommit": "67e476dc61f6c3532468cf67c6a004bb4117887f",
+  "files": {
+    "CHANGELOG.md": "a327f31676d309cd39d33548cb178891977d04f53d70d7de77e1801a9fa42340",
+    "connector/connector/account_usage.py": "097b03a8b633cbfcaaef6d457f0e963fe05d6efe82be184d445542914d74f87c",
+    "connector/connector/runtimes/codex/usage.py": "e21e0eeac79c26e72ae0e584cf2455994b8dceb20f83ff07a3bec4e00fc012fa",
+    "connector/connector/runtimes/codex/usage_protocol.py": "1a8efdb679fcf2f26c02b404c7916035db3ad5902fe5c7072ae9e030ca83aff9",
+    "connector/tests/test_codex_consumption_identity.py": "630fcce7744f61d6b7783ed1421b95ffd1991cad5c4fb262664052df60346f38",
+    "docs/api/codex-auto-reset-settings.md": "59a1de5aa9b186d702c02567f3956c4b5b566271f2993b1a83ebb2b89eb9937b",
+    "server/agent_server/api/ui_settings.py": "2ed0868cbe05a38dbe47ed5a178733fc549008aa820379be626476786eac2d83",
+    "server/agent_server/services/codex_credits.py": "c0cfe107ca7d02f8aeb63ab6957e209afdf0d823518b4c838633ffcfab8b55a2",
+    "server/tests/test_auto_reset_settings.py": "632a46e953c1ca34d75c7d7bb24579f4f43bde0382afa0daac76ee922edb7a29"
+  }
+}

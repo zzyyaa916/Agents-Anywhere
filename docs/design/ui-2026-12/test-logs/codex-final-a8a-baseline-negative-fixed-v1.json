@@ -1,0 +1,17 @@
+{
+  "command": [
+    "../.ui-pr0-tools/venv/bin/python",
+    "docs/design/ui-2026-12/test-logs/codex-final-a8-broker-negative.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+  "sourceCommit": "fc7f9129cb398e3e69463dcc872568a2865f1377",
+  "diffSHA256": "5be31d1952c1d653fef5f711c0746ca919379798a03fa45263083a9b690cec3f",
+  "startedUTC": "2026-12-06T16:16:30.138296+00:00",
+  "finishedUTC": "2026-12-06T16:16:32.261426+00:00",
+  "exitCode": 0,
+  "log": "codex-final-a8a-baseline-negative-fixed-v1.log",
+  "SHA256": "b05f2f8fc9a4f2c4af1690f084bbdf301cdb89597a7eee8fe6ddeff496f262a7",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit"
+}

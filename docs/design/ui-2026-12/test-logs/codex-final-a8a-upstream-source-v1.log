@@ -1,0 +1,52 @@
+{
+  "upstream": "https://github.com/openai/codex",
+  "tag": "rust-v0.166.0",
+  "commit": "6ff1e1ca3b30fc8b914720681fcf5fe62e95f856",
+  "binarySourceEquivalence": "tag/version alignment only; not a reproducible-binary assertion",
+  "files": {
+    "codex-rs/backend-client/src/client/rate_limit_resets.rs": {
+      "SHA256": "434eacc050fd1838f149455f8f0d6ffdb23588993e71323ee2d5d1cbf3237c9d",
+      "excerpts": {
+        "15-20": "15: #[derive(Serialize)]\n16: struct ConsumeRateLimitResetCreditRequest<'a> {\n17:     redeem_request_id: &'a str,\n18:     #[serde(skip_serializing_if = \"Option::is_none\")]\n19:     credit_id: Option<&'a str>,\n20: }",
+        "106-123": "106:     async fn consume_rate_limit_reset_credit_request(\n107:         &self,\n108:         redeem_request_id: &str,\n109:         credit_id: Option<&str>,\n110:     ) -> Result<ConsumeRateLimitResetCreditResponse> {\n111:         let url = self.consume_rate_limit_reset_credit_url();\n112:         let req = self\n113:             .request(Method::POST, &url)\n114:             .headers(self.headers()?)\n115:             .header(CONTENT_TYPE, HeaderValue::from_static(\"application/json\"))\n116:             .json(&ConsumeRateLimitResetCreditRequest {\n117:                 redeem_request_id,\n118:                 credit_id,\n119:             });\n120:         let (body, ct) = self.exec_request(req, \"POST\", &url).await?;\n121:         self.decode_json(&url, &ct, &body)\n122:     }\n123: "
+      }
+    },
+    "codex-rs/backend-client/src/types.rs": {
+      "SHA256": "7229112d0d8ee7d1ff3f23457ccd13868cbba024d3a7b4fca74aa3e288ea0eac",
+      "excerpts": {
+        "45-65": "45: pub struct RateLimitsWithResetCredits {\n46:     pub rate_limits: Vec<RateLimitSnapshot>,\n47:     /// Backend decision for ordinary included usage; absence is not permission to recover.\n48:     pub ordinary_usage_allowed: Option<bool>,\n49:     pub rate_limit_reset_credits: Option<RateLimitResetCreditsSummary>,\n50:     pub account_id: Option<String>,\n51:     pub user_id: Option<String>,\n52:     pub rate_limit_upsell: Option<Value>,\n53: }\n54: \n55: #[derive(Clone, Debug, Deserialize, PartialEq)]\n56: pub(crate) struct RateLimitStatusWithResetCredits {\n57:     #[serde(flatten)]\n58:     pub rate_limits: RateLimitStatusPayload,\n59:     // Capture the new optional metadata alongside the generated quota fields until the\n60:     // backend OpenAPI export includes it. This field owns additional_rate_limits on the wire.\n61:     pub additional_rate_limits: Option<Vec<AdditionalRateLimitWithNormalModel>>,\n62:     pub rate_limit_reset_credits: Option<RateLimitResetCreditsSummary>,\n63:     pub account_id: Option<String>,\n64:     pub user_id: Option<String>,\n65:     // Preserve the backend-owned banner contract without making optional UI data break usage."
+      }
+    },
+    "codex-rs/backend-client/src/client.rs": {
+      "SHA256": "6dbf760c5461b687815f46ea2d02ec4be3d3ae82bba288df1f7aa5caa2f68319",
+      "excerpts": {
+        "294-306": "294:     fn headers(&self) -> Result<HeaderMap> {\n295:         let mut h = HeaderMap::new();\n296:         if let Some(ua) = &self.user_agent {\n297:             h.insert(USER_AGENT, ua.clone());\n298:         } else {\n299:             h.insert(USER_AGENT, HeaderValue::from_static(\"codex-cli\"));\n300:         }\n301:         self.auth_provider.add_auth_headers(&mut h)?;\n302:         if let Some(acc) = &self.chatgpt_account_id\n303:             && let Ok(hv) = HeaderValue::from_str(acc)\n304:         {\n305:             h.insert(CHATGPT_ACCOUNT_ID_HEADER, hv);\n306:         }"
+      }
+    },
+    "codex-rs/login/src/token_data.rs": {
+      "SHA256": "ca59ca56d607a602bf512603eeb1f60a8f9bbe6ef9f1bbc8555de499800b32ff",
+      "excerpts": {
+        "90-123": "90:     #[serde(rename = \"https://api.openai.com/profile\", default)]\n91:     profile: Option<ProfileClaims>,\n92:     #[serde(rename = \"https://api.openai.com/auth\", default)]\n93:     auth: Option<AuthClaims>,\n94: }\n95: \n96: #[derive(Deserialize)]\n97: struct ProfileClaims {\n98:     #[serde(default)]\n99:     email: Option<String>,\n100: }\n101: \n102: #[derive(Deserialize)]\n103: struct AuthClaims {\n104:     #[serde(default)]\n105:     chatgpt_plan_type: Option<PlanType>,\n106:     #[serde(default)]\n107:     chatgpt_user_id: Option<String>,\n108:     #[serde(default)]\n109:     user_id: Option<String>,\n110:     #[serde(default)]\n111:     chatgpt_account_id: Option<String>,\n112:     #[serde(default)]\n113:     chatgpt_account_is_fedramp: bool,\n114: }\n115: \n116: #[derive(Deserialize)]\n117: struct StandardJwtClaims {\n118:     #[serde(default)]\n119:     exp: Option<i64>,\n120: }\n121: \n122: #[derive(Deserialize)]\n123: struct AccountUserClaims {",
+        "188-206": "188: \n189: pub fn parse_chatgpt_jwt_claims(jwt: &str) -> Result<IdTokenInfo, IdTokenInfoError> {\n190:     let claims: IdClaims = decode_jwt_payload(jwt)?;\n191:     let email = claims\n192:         .email\n193:         .or_else(|| claims.profile.and_then(|profile| profile.email));\n194: \n195:     match claims.auth {\n196:         Some(auth) => Ok(IdTokenInfo {\n197:             email,\n198:             raw_jwt: jwt.to_string(),\n199:             chatgpt_plan_type: auth.chatgpt_plan_type,\n200:             chatgpt_user_id: auth.chatgpt_user_id.or(auth.user_id),\n201:             chatgpt_account_id: auth.chatgpt_account_id,\n202:             chatgpt_account_is_fedramp: auth.chatgpt_account_is_fedramp,\n203:         }),\n204:         None => Ok(IdTokenInfo {\n205:             email,\n206:             raw_jwt: jwt.to_string(),"
+      }
+    },
+    "codex-rs/login/src/auth/change_state.rs": {
+      "SHA256": "3e40a7c39b3bc92ff1752f9b33adf2557af1129dde863cf8b50e5d92c42710b7",
+      "excerpts": {
+        "1-22": "1: //! Tracks credential changes separately from ownership changes, before notifications coalesce.\n2: \n3: use super::CodexAuth;\n4: \n5: /// Opaque revisions local to one auth manager. Consumers must reset on reconnect.\n6: #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\n7: pub struct AuthChangeState {\n8:     /// Advances on cached credential changes and explicit invalidation of pending reads.\n9:     pub generation: u64,\n10:     /// Advances on login, logout, or changes of user, workspace, or auth mode.\n11:     /// A verified legacy-to-OAuth credential migration preserves the same owner.\n12:     /// Credential changes with incomplete owner identity also advance this revision.\n13:     /// Losing login metadata alone preserves the account owner.\n14:     pub owner_generation: u64,\n15:     /// Advances on an underlying actor credential/source change, including a new OAuth login.\n16:     /// Ordinary refresh within an identifiable OAuth session preserves this revision.\n17:     pub source_generation: u64,\n18:     /// Preserves strict login ownership for EMA, including loss of login metadata.\n19:     pub login_generation: u64,\n20: }\n21: \n22: pub(super) fn same_owner(previous: Option<&CodexAuth>, current: Option<&CodexAuth>) -> bool {"
+      }
+    },
+    "codex-rs/core/src/client.rs": {
+      "SHA256": "6a2e95e2b7014c480f5c543b95f112d79c23551c281050cffaad85d32a9847db",
+      "excerpts": {
+        "236-247": "236: /// Resolved API client setup for a single request attempt.\n237: ///\n238: /// Keeping this as a single bundle ensures prewarm and normal request paths\n239: /// share the same auth/provider setup flow.\n240: struct CurrentClientSetup {\n241:     auth: Option<CodexAuth>,\n242:     auth_owner_generation: Option<u64>,\n243:     auth_revision: Option<u64>,\n244:     api_provider: ApiProvider,\n245:     http_client_factory: HttpClientFactory,\n246:     redirect_policy: ClientRedirectPolicy,\n247:     api_auth: SharedAuthProvider,"
+      }
+    },
+    "codex-rs/app-server/src/request_processors/account_processor.rs": {
+      "SHA256": "76d7f41221f74291f03bda83dba9cd0166c943245cdde66cd44b01f63c497915",
+      "excerpts": {
+        "250-268": "250:         self.workspace_routing_shutdown.cancel();\n251:         self.auth_manager.clear_external_auth();\n252:     }\n253: \n254:     fn current_account_updated_notification(&self) -> AccountUpdatedNotification {\n255:         let auth = self.auth_manager.auth_cached();\n256:         AccountUpdatedNotification {\n257:             auth_mode: auth\n258:                 .as_ref()\n259:                 .map(CodexAuth::api_auth_mode)\n260:                 .map(auth_mode_to_api),\n261:             plan_type: auth.as_ref().and_then(CodexAuth::account_plan_type),\n262:         }\n263:     }\n264: \n265:     async fn load_latest_config(&self) -> Config {\n266:         match self\n267:             .config_manager\n268:             .load_latest_config(/*fallback_cwd*/ None)"
+      }
+    }
+  }
+}

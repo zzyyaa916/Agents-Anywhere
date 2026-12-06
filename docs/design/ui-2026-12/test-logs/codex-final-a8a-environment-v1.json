@@ -1,0 +1,18 @@
+{
+  "command": [
+    "../.ui-pr0-tools/venv/bin/python",
+    "-c",
+    "import platform,shutil,subprocess; print(platform.platform()); print({name:shutil.which(name) for name in [\"powershell\",\"pwsh\",\"wine\",\"wine64\"]}); subprocess.run([\"/opt/node24/bin/node\",\"--version\"],check=True); subprocess.run([\"/opt/ai-runtimes/codex\",\"--version\"],check=True); print(\"No production credentials or reset-credit interface used in this evidence run\")"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+  "sourceCommit": "67e476dc61f6c3532468cf67c6a004bb4117887f",
+  "diffSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "startedUTC": "2026-12-06T16:19:50.059077+00:00",
+  "finishedUTC": "2026-12-06T16:19:50.116775+00:00",
+  "exitCode": 0,
+  "log": "codex-final-a8a-environment-v1.log",
+  "SHA256": "74dbc349c80e08c0a8467717720d5b80a6d3c57ca0e6d0db0db43be3eb53a733",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit"
+}

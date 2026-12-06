@@ -1,0 +1,23 @@
+{
+  "command": [
+    "../../.ui-pr0-tools/venv/bin/ruff",
+    "check",
+    "agent_server/services/codex_credits.py",
+    "agent_server/api/ui_settings.py",
+    "tests/test_auto_reset_settings.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex/server",
+  "sourceCommit": "fc7f9129cb398e3e69463dcc872568a2865f1377",
+  "diffSHA256": "c5d0cb12379c596c8026db97c56832723a50305941dcbdb223f8cc9cdc61f838",
+  "startedUTC": "2026-12-06T16:18:17.389924+00:00",
+  "finishedUTC": "2026-12-06T16:18:17.416471+00:00",
+  "exitCode": 0,
+  "log": "codex-final-a8a-server-ruff-v1.log",
+  "SHA256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit",
+  "database": "aa_final_a8a_test",
+  "postgresPort": 56561,
+  "clusterDirectory": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/a8a-pg"
+}
