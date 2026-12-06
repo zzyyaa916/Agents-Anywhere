@@ -1,0 +1,21 @@
+{"successes": 1, "elapsedMs": 2.5530150160193443}
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "docs/design/ui-2026-12/test-logs/codex-final-a7c-native-concurrency.py", line 39, in <module>
+    asyncio.run(main())
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "docs/design/ui-2026-12/test-logs/codex-final-a7c-native-concurrency.py", line 32, in main
+    assert row["successes"] == 5, "healthy concurrent identity reads were dropped"
+           ^^^^^^^^^^^^^^^^^^^^^
+AssertionError: healthy concurrent identity reads were dropped

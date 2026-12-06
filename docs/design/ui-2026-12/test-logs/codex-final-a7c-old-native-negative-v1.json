@@ -1,0 +1,18 @@
+{
+  "command": [
+    "../.ui-pr0-tools/venv/bin/python",
+    "-c",
+    "import runpy; import connector.runtimes.codex.sdk.account_query as query; query.read_account=runpy.run_path(\"../.ui-final-codex-tools/a7c-old-query.py\")[\"read_account\"]; runpy.run_path(\"docs/design/ui-2026-12/test-logs/codex-final-a7c-native-concurrency.py\",run_name=\"__main__\")"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+  "sourceCommit": "ad0adc00156ba497e74cf5b5d1f869530b957e99",
+  "diffSHA256": "9e8a6da5730c536070dd14fc213f38da807c2a0599257f4db3006013383867f9",
+  "startedUTC": "2026-12-06T16:25:11.106208+00:00",
+  "finishedUTC": "2026-12-06T16:25:13.455728+00:00",
+  "exitCode": 1,
+  "log": "codex-final-a7c-old-native-negative-v1.log",
+  "SHA256": "10307a5edd246a49bd8e16e1a225a7e132fc72652c5161a335138935ebd4cd60",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit"
+}

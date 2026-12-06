@@ -1,0 +1,7 @@
+{"successes": 5, "elapsedMs": 10.514862136915326}
+{"successes": 5, "elapsedMs": 10.299301007762551}
+{"successes": 5, "elapsedMs": 9.121253155171871}
+{"successes": 5, "elapsedMs": 6.828600075095892}
+{"successes": 5, "elapsedMs": 10.320940054953098}
+{"unresponsiveNativeConnection": 1, "otherNativeConnectionSuccesses": 5}
+{"rounds": [{"successes": 5, "elapsedMs": 10.514862136915326}, {"successes": 5, "elapsedMs": 10.299301007762551}, {"successes": 5, "elapsedMs": 9.121253155171871}, {"successes": 5, "elapsedMs": 6.828600075095892}, {"successes": 5, "elapsedMs": 10.320940054953098}], "realNative": true, "realAccount": false, "supplierDebit": false}

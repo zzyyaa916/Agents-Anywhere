@@ -1,0 +1,26 @@
+{
+  "command": [
+    "../../.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/test_codex_account_query.py",
+    "tests/test_codex_account_activity.py",
+    "tests/test_codex_runtime.py",
+    "tests/test_codex_sdk_client.py",
+    "tests/test_codex_transport_recovery.py",
+    "tests/test_codex_reset_credits.py",
+    "tests/test_codex_consumption_identity.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex/connector",
+  "sourceCommit": "ad0adc00156ba497e74cf5b5d1f869530b957e99",
+  "diffSHA256": "9284958b385211a82e5293a56b5a0e97373b286502874b1bfbcf88cc7c08a3d4",
+  "startedUTC": "2026-12-06T16:23:36.194444+00:00",
+  "finishedUTC": "2026-12-06T16:23:40.895592+00:00",
+  "exitCode": 0,
+  "log": "codex-final-a7c-resource-v1.log",
+  "SHA256": "f05a116d4dc6e1d58ee9a7ec67540daa0e9638b4ad0b6004b65bf1731e22b247",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit"
+}

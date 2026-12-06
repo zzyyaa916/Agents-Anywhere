@@ -1,0 +1,6 @@
+{"successes": 5, "elapsedMs": 10.284540010616183}
+{"successes": 5, "elapsedMs": 8.12748703174293}
+{"successes": 5, "elapsedMs": 9.126973105594516}
+{"successes": 5, "elapsedMs": 9.2140540946275}
+{"successes": 5, "elapsedMs": 6.751640001311898}
+{"rounds": [{"successes": 5, "elapsedMs": 10.284540010616183}, {"successes": 5, "elapsedMs": 8.12748703174293}, {"successes": 5, "elapsedMs": 9.126973105594516}, {"successes": 5, "elapsedMs": 9.2140540946275}, {"successes": 5, "elapsedMs": 6.751640001311898}], "realNative": true, "realAccount": false, "supplierDebit": false}

@@ -1,0 +1,8 @@
+{
+  "sourceCommit": "335b744ed3263029ffd9c2b9ae1f111d6dab435f",
+  "files": {
+    "CHANGELOG.md": "38a742b960d18d5ea5e763520175118b5f7a76d2d465e38caa3b5b9d20abdce5",
+    "connector/connector/runtimes/codex/sdk/account_query.py": "75ef0beed61bf88b8934dd33cca391a14914ef0c7899636d740c15daa16b3715",
+    "connector/tests/test_codex_account_query.py": "89e3b1812614c9571fa655b6b06e7e98bb0eddd3980d34a39856b74e11e8d2be"
+  }
+}

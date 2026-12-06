@@ -1,0 +1,17 @@
+{
+  "command": [
+    "../.ui-pr0-tools/venv/bin/python",
+    "../.ui-final-codex-tools/stop-a8a-pg.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+  "sourceCommit": "335b744ed3263029ffd9c2b9ae1f111d6dab435f",
+  "diffSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "startedUTC": "2026-12-06T16:27:11.294570+00:00",
+  "finishedUTC": "2026-12-06T16:27:11.447360+00:00",
+  "exitCode": 0,
+  "log": "codex-final-a7c-task-pg-cleanup-v1.log",
+  "SHA256": "15225e26a252464a78eee32473e4dc94dab4d5e6b08e921a1b7558d1654c8378",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit"
+}

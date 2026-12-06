@@ -1,0 +1,17 @@
+{
+  "command": [
+    "../.ui-pr0-tools/venv/bin/python",
+    "docs/design/ui-2026-12/test-logs/codex-final-a7c-native-concurrency.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+  "sourceCommit": "ad0adc00156ba497e74cf5b5d1f869530b957e99",
+  "diffSHA256": "9284958b385211a82e5293a56b5a0e97373b286502874b1bfbcf88cc7c08a3d4",
+  "startedUTC": "2026-12-06T16:24:19.753390+00:00",
+  "finishedUTC": "2026-12-06T16:24:22.078415+00:00",
+  "exitCode": 0,
+  "log": "codex-final-a7c-native-v1.log",
+  "SHA256": "3649461edd4a739ac07133aef14f05a29b1b487066c39d65cbf8216ba202574a",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit"
+}
