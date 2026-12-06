@@ -1,0 +1,9 @@
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+2026-12-05 15:38:27.465 +00:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3739623 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+2026-12-05 15:38:27.819 +00:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+Actual _merge_claude_windows writes committed on disposable PG; credentials retained outside Git

@@ -1,0 +1,26 @@
+{"step": "configuration", "viewport": [1440, 900], "enabled": true, "weekly": 1, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [1440, 900], "enabled": true, "weekly": 8, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [1440, 900], "enabled": true, "weekly": 0, "hours": 0, "realServer": true}
+{"step": "configuration", "viewport": [1440, 900], "enabled": true, "weekly": 10, "hours": 120, "realServer": true}
+{"step": "reload-disable-preservation-mouse-touch-save-failure", "viewport": [1440, 900], "pageErrors": [], "saveQueue": {"active": 0, "max": 1, "requests": 127}}
+{"step": "configuration", "viewport": [1440, 768], "enabled": true, "weekly": 1, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [1440, 768], "enabled": true, "weekly": 8, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [1440, 768], "enabled": true, "weekly": 0, "hours": 0, "realServer": true}
+{"step": "configuration", "viewport": [1440, 768], "enabled": true, "weekly": 10, "hours": 120, "realServer": true}
+{"step": "reload-disable-preservation-mouse-touch-save-failure", "viewport": [1440, 768], "pageErrors": [], "saveQueue": {"active": 0, "max": 1, "requests": 118}}
+{"step": "configuration", "viewport": [1280, 720], "enabled": true, "weekly": 1, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [1280, 720], "enabled": true, "weekly": 8, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [1280, 720], "enabled": true, "weekly": 0, "hours": 0, "realServer": true}
+{"step": "configuration", "viewport": [1280, 720], "enabled": true, "weekly": 10, "hours": 120, "realServer": true}
+{"step": "reload-disable-preservation-mouse-touch-save-failure", "viewport": [1280, 720], "pageErrors": [], "saveQueue": {"active": 0, "max": 1, "requests": 121}}
+{"step": "configuration", "viewport": [1440, 600], "enabled": true, "weekly": 1, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [1440, 600], "enabled": true, "weekly": 8, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [1440, 600], "enabled": true, "weekly": 0, "hours": 0, "realServer": true}
+{"step": "configuration", "viewport": [1440, 600], "enabled": true, "weekly": 10, "hours": 120, "realServer": true}
+{"step": "reload-disable-preservation-mouse-touch-save-failure", "viewport": [1440, 600], "pageErrors": [], "saveQueue": {"active": 0, "max": 1, "requests": 119}}
+{"step": "configuration", "viewport": [390, 844], "enabled": true, "weekly": 1, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [390, 844], "enabled": true, "weekly": 8, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [390, 844], "enabled": true, "weekly": 0, "hours": 0, "realServer": true}
+{"step": "configuration", "viewport": [390, 844], "enabled": true, "weekly": 10, "hours": 120, "realServer": true}
+{"step": "reload-disable-preservation-mouse-touch-save-failure", "viewport": [390, 844], "pageErrors": [], "saveQueue": {"active": 0, "max": 1, "requests": 129}}
+{"step": "real-login-new-context", "weekly": "5", "hours": "60"}

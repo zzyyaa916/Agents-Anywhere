@@ -1,0 +1,22 @@
+I001 [*] Import block is un-sorted or un-formatted
+ --> server/tests/auto_reset_support.py:3:1
+  |
+1 |   """Real PG running execution and account binding for reset integration tests."""
+2 |
+3 | / from sqlalchemy import insert
+4 | |
+5 | | from agent_server.infra.db import schema as db
+6 | | from test_account_usage import seed
+  | |___________________________________^
+help: Organize imports
+  |
+2 |
+  - from sqlalchemy import insert
+  -
+3 | from agent_server.infra.db import schema as db
+4 + from sqlalchemy import insert
+5 | from test_account_usage import seed
+  |
+
+Found 1 error.
+[*] 1 fixable with `--fix`.

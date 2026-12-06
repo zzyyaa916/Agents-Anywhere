@@ -1,0 +1,60 @@
+{"step": "configuration", "viewport": [1440, 900], "enabled": true, "weekly": 1, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [1440, 900], "enabled": true, "weekly": 8, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [1440, 900], "enabled": true, "weekly": 0, "hours": 0, "realServer": true}
+{"step": "configuration", "viewport": [1440, 900], "enabled": true, "weekly": 10, "hours": 120, "realServer": true}
+{"step": "reload-disable-preservation-mouse-touch-save-failure", "viewport": [1440, 900], "pageErrors": []}
+{"step": "configuration", "viewport": [1440, 768], "enabled": true, "weekly": 1, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [1440, 768], "enabled": true, "weekly": 8, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [1440, 768], "enabled": true, "weekly": 0, "hours": 0, "realServer": true}
+{"step": "configuration", "viewport": [1440, 768], "enabled": true, "weekly": 10, "hours": 120, "realServer": true}
+{"step": "reload-disable-preservation-mouse-touch-save-failure", "viewport": [1440, 768], "pageErrors": []}
+{"step": "configuration", "viewport": [1280, 720], "enabled": true, "weekly": 1, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [1280, 720], "enabled": true, "weekly": 8, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [1280, 720], "enabled": true, "weekly": 0, "hours": 0, "realServer": true}
+{"step": "configuration", "viewport": [1280, 720], "enabled": true, "weekly": 10, "hours": 120, "realServer": true}
+{"step": "reload-disable-preservation-mouse-touch-save-failure", "viewport": [1280, 720], "pageErrors": []}
+{"step": "configuration", "viewport": [1440, 600], "enabled": true, "weekly": 1, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [1440, 600], "enabled": true, "weekly": 8, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [1440, 600], "enabled": true, "weekly": 0, "hours": 0, "realServer": true}
+{"step": "configuration", "viewport": [1440, 600], "enabled": true, "weekly": 10, "hours": 120, "realServer": true}
+{"step": "reload-disable-preservation-mouse-touch-save-failure", "viewport": [1440, 600], "pageErrors": []}
+{"step": "configuration", "viewport": [390, 844], "enabled": true, "weekly": 1, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [390, 844], "enabled": true, "weekly": 8, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [390, 844], "enabled": true, "weekly": 0, "hours": 0, "realServer": true}
+{"step": "configuration", "viewport": [390, 844], "enabled": true, "weekly": 10, "hours": 120, "realServer": true}
+{"step": "reload-disable-preservation-mouse-touch-save-failure", "viewport": [390, 844], "pageErrors": []}
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-pre-release-final-sliders-browser.py", line 90, in <module>
+    page.goto(BASE+'/#/usage');expect(page.locator('[data-slot=auto-reset-settings]')).to_be_visible()
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 14844, in to_be_visible
+    self._sync(
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/playwright/_impl/assertions.py", line 869, in to_be_visible
+    await self._expect_impl(
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/playwright/_impl/assertions.py", line 122, in _expect_impl
+    _record_soft_or_raise(
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/playwright/_impl/_assertions.py", line 50, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to be visible
+Actual value: None
+Error: element(s) not found 
+Call log:
+  - Expect "to_be_visible" locator("[data-slot=auto-reset-settings]") with timeout 5000ms
+  - waiting for locator("[data-slot=auto-reset-settings]")
+
+Aria snapshot:
+- main:
+  - heading "接下来要构建什么？" [level=1]
+- region "Notifications alt+T"
+- dialog "添加 Agent 后开始使用":
+  - heading "添加 Agent 后开始使用" [level=2]
+  - paragraph: 你还没有添加任何 Agent，添加后才能开始会话。也可以稍后在设备页面配置。
+  - paragraph: 请连接设备后添加 Agent。
+  - button "稍后添加"
+  - button "前往设备"
+  - button "Close":
+    - img
+    - text: Close

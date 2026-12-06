@@ -1,0 +1,17 @@
+{"duringDragBeforeResponse": "8", "duringDragAfterOldResponse": "1", "realServerPATCH": true}
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-pre-release-final-slider-draft-race.py", line 33, in <module>
+    asyncio.run(main())
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-pre-release-final-slider-draft-race.py", line 31, in main
+    assert after=='8','an older save response overwrote the newer unsent drag value'
+           ^^^^^^^^^^
+AssertionError: an older save response overwrote the newer unsent drag value

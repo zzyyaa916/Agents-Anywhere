@@ -1,0 +1,1281 @@
+............................FFFFFFFFFFFFFFFFFFFFFFFFF................... [ 45%]
+........................................................................ [ 91%]
+..............                                                           [100%]
+=================================== FAILURES ===================================
+_ test_http_rejects_invalid_values_without_saving[autoResetWeeklyRemainingPercent--1] _
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe6186c3db8f0>, headers={'Authorization': 'Bearer [REDACTED_TEST_AUTHORIZATION]'conn_aj77Jn-_azhNHQ', user='usr_ac389bb72a0bcae0072e807c')
+field = 'autoResetWeeklyRemainingPercent', invalid = -1
+
+    @pytest.mark.parametrize('field,invalid', [
+        ('autoResetWeeklyRemainingPercent', -1), ('autoResetWeeklyRemainingPercent', 11),
+        ('autoResetMinHoursUntilWeeklyReset', -1), ('autoResetMinHoursUntilWeeklyReset', 121),
+        *[(f,v) for f in ('autoResetWeeklyRemainingPercent','autoResetMinHoursUntilWeeklyReset')
+          for v in (None,True,False,1.5,'1',[],{},float('inf'),float('nan'))],
+        ('autoConsumeResetCredit', None), ('autoConsumeResetCredit', 1),
+    ])
+    def test_http_rejects_invalid_values_without_saving(device, field, invalid):
+        d = device
+        before = d.client.get('/preferences/ai', headers=d.headers).json()
+        # JSON cannot encode NaN/Infinity; raw request verifies the server's boundary too.
+        import json
+        response = d.client.patch('/preferences/ai', headers={**d.headers, 'Content-Type':'application/json'},
+                                  content=json.dumps({field:invalid}))
+>       assert response.status_code == 422, response.text
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_auto_reset_settings.py:59: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 23:33:21.125 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3720596 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-05T15:48:21.217828Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-05 23:33:21.316 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-05
+2026-12-05 23:33:21.343 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_ test_http_rejects_invalid_values_without_saving[autoResetWeeklyRemainingPercent-11] _
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe6186c3cb620>, headers={'Authorization': 'Bearer [REDACTED_TEST_AUTHORIZATION]'conn_d9xdFr29OQuv4Q', user='usr_1fa54f9badcf36dbbb71d753')
+field = 'autoResetWeeklyRemainingPercent', invalid = 11
+
+    @pytest.mark.parametrize('field,invalid', [
+        ('autoResetWeeklyRemainingPercent', -1), ('autoResetWeeklyRemainingPercent', 11),
+        ('autoResetMinHoursUntilWeeklyReset', -1), ('autoResetMinHoursUntilWeeklyReset', 121),
+        *[(f,v) for f in ('autoResetWeeklyRemainingPercent','autoResetMinHoursUntilWeeklyReset')
+          for v in (None,True,False,1.5,'1',[],{},float('inf'),float('nan'))],
+        ('autoConsumeResetCredit', None), ('autoConsumeResetCredit', 1),
+    ])
+    def test_http_rejects_invalid_values_without_saving(device, field, invalid):
+        d = device
+        before = d.client.get('/preferences/ai', headers=d.headers).json()
+        # JSON cannot encode NaN/Infinity; raw request verifies the server's boundary too.
+        import json
+        response = d.client.patch('/preferences/ai', headers={**d.headers, 'Content-Type':'application/json'},
+                                  content=json.dumps({field:invalid}))
+>       assert response.status_code == 422, response.text
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_auto_reset_settings.py:59: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 23:33:21.863 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3720596 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-05T15:48:21.954020Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-05 23:33:22.036 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-05
+2026-12-05 23:33:22.068 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_ test_http_rejects_invalid_values_without_saving[autoResetMinHoursUntilWeeklyReset--1] _
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe61866bd8a40>, headers={'Authorization': 'Bearer [REDACTED_TEST_AUTHORIZATION]'conn_xjJBCGbTi-qURQ', user='usr_cf58a2df625f602ed251defc')
+field = 'autoResetMinHoursUntilWeeklyReset', invalid = -1
+
+    @pytest.mark.parametrize('field,invalid', [
+        ('autoResetWeeklyRemainingPercent', -1), ('autoResetWeeklyRemainingPercent', 11),
+        ('autoResetMinHoursUntilWeeklyReset', -1), ('autoResetMinHoursUntilWeeklyReset', 121),
+        *[(f,v) for f in ('autoResetWeeklyRemainingPercent','autoResetMinHoursUntilWeeklyReset')
+          for v in (None,True,False,1.5,'1',[],{},float('inf'),float('nan'))],
+        ('autoConsumeResetCredit', None), ('autoConsumeResetCredit', 1),
+    ])
+    def test_http_rejects_invalid_values_without_saving(device, field, invalid):
+        d = device
+        before = d.client.get('/preferences/ai', headers=d.headers).json()
+        # JSON cannot encode NaN/Infinity; raw request verifies the server's boundary too.
+        import json
+        response = d.client.patch('/preferences/ai', headers={**d.headers, 'Content-Type':'application/json'},
+                                  content=json.dumps({field:invalid}))
+>       assert response.status_code == 422, response.text
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_auto_reset_settings.py:59: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 23:33:22.637 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3720596 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-05T15:48:22.729894Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-05 23:33:22.818 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-05
+2026-12-05 23:33:22.841 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_ test_http_rejects_invalid_values_without_saving[autoResetMinHoursUntilWeeklyReset-121] _
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe618667b7e00>, headers={'Authorization': 'Bearer [REDACTED_TEST_AUTHORIZATION]'conn_AxoSrcuXuP53Pw', user='usr_87aba99568785121a7f7db53')
+field = 'autoResetMinHoursUntilWeeklyReset', invalid = 121
+
+    @pytest.mark.parametrize('field,invalid', [
+        ('autoResetWeeklyRemainingPercent', -1), ('autoResetWeeklyRemainingPercent', 11),
+        ('autoResetMinHoursUntilWeeklyReset', -1), ('autoResetMinHoursUntilWeeklyReset', 121),
+        *[(f,v) for f in ('autoResetWeeklyRemainingPercent','autoResetMinHoursUntilWeeklyReset')
+          for v in (None,True,False,1.5,'1',[],{},float('inf'),float('nan'))],
+        ('autoConsumeResetCredit', None), ('autoConsumeResetCredit', 1),
+    ])
+    def test_http_rejects_invalid_values_without_saving(device, field, invalid):
+        d = device
+        before = d.client.get('/preferences/ai', headers=d.headers).json()
+        # JSON cannot encode NaN/Infinity; raw request verifies the server's boundary too.
+        import json
+        response = d.client.patch('/preferences/ai', headers={**d.headers, 'Content-Type':'application/json'},
+                                  content=json.dumps({field:invalid}))
+>       assert response.status_code == 422, response.text
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_auto_reset_settings.py:59: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 23:33:23.264 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3720596 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-05T15:48:23.348624Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-05 23:33:23.439 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-05
+2026-12-05 23:33:23.461 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_ test_http_rejects_invalid_values_without_saving[autoResetWeeklyRemainingPercent-None] _
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe618662de840>, headers={'Authorization': 'Bearer [REDACTED_TEST_AUTHORIZATION]'conn_PpmQsfKdGMScSA', user='usr_a68e794171a7433f046d2b8a')
+field = 'autoResetWeeklyRemainingPercent', invalid = None
+
+    @pytest.mark.parametrize('field,invalid', [
+        ('autoResetWeeklyRemainingPercent', -1), ('autoResetWeeklyRemainingPercent', 11),
+        ('autoResetMinHoursUntilWeeklyReset', -1), ('autoResetMinHoursUntilWeeklyReset', 121),
+        *[(f,v) for f in ('autoResetWeeklyRemainingPercent','autoResetMinHoursUntilWeeklyReset')
+          for v in (None,True,False,1.5,'1',[],{},float('inf'),float('nan'))],
+        ('autoConsumeResetCredit', None), ('autoConsumeResetCredit', 1),
+    ])
+    def test_http_rejects_invalid_values_without_saving(device, field, invalid):
+        d = device
+        before = d.client.get('/preferences/ai', headers=d.headers).json()
+        # JSON cannot encode NaN/Infinity; raw request verifies the server's boundary too.
+        import json
+        response = d.client.patch('/preferences/ai', headers={**d.headers, 'Content-Type':'application/json'},
+                                  content=json.dumps({field:invalid}))
+>       assert response.status_code == 422, response.text
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_auto_reset_settings.py:59: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 23:33:24.063 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3720596 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-05T15:48:24.150877Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-05 23:33:24.236 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-05
+2026-12-05 23:33:24.259 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_ test_http_rejects_invalid_values_without_saving[autoResetWeeklyRemainingPercent-True] _
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe61865d75e20>, headers={'Authorization': 'Bearer [REDACTED_TEST_AUTHORIZATION]'conn_PZ0cLSReoC9Adg', user='usr_a3f00f341b595a2c5257da39')
+field = 'autoResetWeeklyRemainingPercent', invalid = True
+
+    @pytest.mark.parametrize('field,invalid', [
+        ('autoResetWeeklyRemainingPercent', -1), ('autoResetWeeklyRemainingPercent', 11),
+        ('autoResetMinHoursUntilWeeklyReset', -1), ('autoResetMinHoursUntilWeeklyReset', 121),
+        *[(f,v) for f in ('autoResetWeeklyRemainingPercent','autoResetMinHoursUntilWeeklyReset')
+          for v in (None,True,False,1.5,'1',[],{},float('inf'),float('nan'))],
+        ('autoConsumeResetCredit', None), ('autoConsumeResetCredit', 1),
+    ])
+    def test_http_rejects_invalid_values_without_saving(device, field, invalid):
+        d = device
+        before = d.client.get('/preferences/ai', headers=d.headers).json()
+        # JSON cannot encode NaN/Infinity; raw request verifies the server's boundary too.
+        import json
+        response = d.client.patch('/preferences/ai', headers={**d.headers, 'Content-Type':'application/json'},
+                                  content=json.dumps({field:invalid}))
+>       assert response.status_code == 422, response.text
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_auto_reset_settings.py:59: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 23:33:24.684 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3720596 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-05T15:48:24.773108Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-05 23:33:24.858 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-05
+2026-12-05 23:33:24.883 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_ test_http_rejects_invalid_values_without_saving[autoResetWeeklyRemainingPercent-False] _
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe61865798a40>, headers={'Authorization': 'Bearer [REDACTED_TEST_AUTHORIZATION]'conn_6EkIpAQ5fYoKKw', user='usr_392c772f423797d42f918a2b')
+field = 'autoResetWeeklyRemainingPercent', invalid = False
+
+    @pytest.mark.parametrize('field,invalid', [
+        ('autoResetWeeklyRemainingPercent', -1), ('autoResetWeeklyRemainingPercent', 11),
+        ('autoResetMinHoursUntilWeeklyReset', -1), ('autoResetMinHoursUntilWeeklyReset', 121),
+        *[(f,v) for f in ('autoResetWeeklyRemainingPercent','autoResetMinHoursUntilWeeklyReset')
+          for v in (None,True,False,1.5,'1',[],{},float('inf'),float('nan'))],
+        ('autoConsumeResetCredit', None), ('autoConsumeResetCredit', 1),
+    ])
+    def test_http_rejects_invalid_values_without_saving(device, field, invalid):
+        d = device
+        before = d.client.get('/preferences/ai', headers=d.headers).json()
+        # JSON cannot encode NaN/Infinity; raw request verifies the server's boundary too.
+        import json
+        response = d.client.patch('/preferences/ai', headers={**d.headers, 'Content-Type':'application/json'},
+                                  content=json.dumps({field:invalid}))
+>       assert response.status_code == 422, response.text
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_auto_reset_settings.py:59: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 23:33:25.533 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3720596 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-05T15:48:25.619456Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-05 23:33:25.703 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-05
+2026-12-05 23:33:25.728 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_ test_http_rejects_invalid_values_without_saving[autoResetWeeklyRemainingPercent-1.5] _
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe61865327e60>, headers={'Authorization': 'Bearer [REDACTED_TEST_AUTHORIZATION]'conn_u8JSt-zv3gVpAw', user='usr_5bcc6d578a7fc9e601e10425')
+field = 'autoResetWeeklyRemainingPercent', invalid = 1.5
+
+    @pytest.mark.parametrize('field,invalid', [
+        ('autoResetWeeklyRemainingPercent', -1), ('autoResetWeeklyRemainingPercent', 11),
+        ('autoResetMinHoursUntilWeeklyReset', -1), ('autoResetMinHoursUntilWeeklyReset', 121),
+        *[(f,v) for f in ('autoResetWeeklyRemainingPercent','autoResetMinHoursUntilWeeklyReset')
+          for v in (None,True,False,1.5,'1',[],{},float('inf'),float('nan'))],
+        ('autoConsumeResetCredit', None), ('autoConsumeResetCredit', 1),
+    ])
+    def test_http_rejects_invalid_values_without_saving(device, field, invalid):
+        d = device
+        before = d.client.get('/preferences/ai', headers=d.headers).json()
+        # JSON cannot encode NaN/Infinity; raw request verifies the server's boundary too.
+        import json
+        response = d.client.patch('/preferences/ai', headers={**d.headers, 'Content-Type':'application/json'},
+                                  content=json.dumps({field:invalid}))
+>       assert response.status_code == 422, response.text
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_auto_reset_settings.py:59: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 23:33:26.146 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3720596 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-05T15:48:26.236138Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-05 23:33:26.323 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-05
+2026-12-05 23:33:26.346 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_ test_http_rejects_invalid_values_without_saving[autoResetWeeklyRemainingPercent-1] _
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe61864cedc70>, headers={'Authorization': 'Bearer [REDACTED_TEST_AUTHORIZATION]'conn_fJFzg7LWAUh1Mg', user='usr_381eb20747e8477d316e1edf')
+field = 'autoResetWeeklyRemainingPercent', invalid = '1'
+
+    @pytest.mark.parametrize('field,invalid', [
+        ('autoResetWeeklyRemainingPercent', -1), ('autoResetWeeklyRemainingPercent', 11),
+        ('autoResetMinHoursUntilWeeklyReset', -1), ('autoResetMinHoursUntilWeeklyReset', 121),
+        *[(f,v) for f in ('autoResetWeeklyRemainingPercent','autoResetMinHoursUntilWeeklyReset')
+          for v in (None,True,False,1.5,'1',[],{},float('inf'),float('nan'))],
+        ('autoConsumeResetCredit', None), ('autoConsumeResetCredit', 1),
+    ])
+    def test_http_rejects_invalid_values_without_saving(device, field, invalid):
+        d = device
+        before = d.client.get('/preferences/ai', headers=d.headers).json()
+        # JSON cannot encode NaN/Infinity; raw request verifies the server's boundary too.
+        import json
+        response = d.client.patch('/preferences/ai', headers={**d.headers, 'Content-Type':'application/json'},
+                                  content=json.dumps({field:invalid}))
+>       assert response.status_code == 422, response.text
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_auto_reset_settings.py:59: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 23:33:26.777 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3720596 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-05T15:48:26.868242Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-05 23:33:26.953 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-05
+2026-12-05 23:33:26.976 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_ test_http_rejects_invalid_values_without_saving[autoResetWeeklyRemainingPercent-invalid9] _
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe61864820560>, headers={'Authorization': 'Bearer [REDACTED_TEST_AUTHORIZATION]'conn_dIJW89EpO4e3Qg', user='usr_49c2ff347e1dc0a6c1bf4ff8')
+field = 'autoResetWeeklyRemainingPercent', invalid = []
+
+    @pytest.mark.parametrize('field,invalid', [
+        ('autoResetWeeklyRemainingPercent', -1), ('autoResetWeeklyRemainingPercent', 11),
+        ('autoResetMinHoursUntilWeeklyReset', -1), ('autoResetMinHoursUntilWeeklyReset', 121),
+        *[(f,v) for f in ('autoResetWeeklyRemainingPercent','autoResetMinHoursUntilWeeklyReset')
+          for v in (None,True,False,1.5,'1',[],{},float('inf'),float('nan'))],
+        ('autoConsumeResetCredit', None), ('autoConsumeResetCredit', 1),
+    ])
+    def test_http_rejects_invalid_values_without_saving(device, field, invalid):
+        d = device
+        before = d.client.get('/preferences/ai', headers=d.headers).json()
+        # JSON cannot encode NaN/Infinity; raw request verifies the server's boundary too.
+        import json
+        response = d.client.patch('/preferences/ai', headers={**d.headers, 'Content-Type':'application/json'},
+                                  content=json.dumps({field:invalid}))
+>       assert response.status_code == 422, response.text
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_auto_reset_settings.py:59: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 23:33:27.690 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3720596 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-05T15:48:27.783463Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-05 23:33:27.872 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-05
+2026-12-05 23:33:27.897 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_ test_http_rejects_invalid_values_without_saving[autoResetWeeklyRemainingPercent-invalid10] _
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe6186441a2d0>, headers={'Authorization': 'Bearer [REDACTED_TEST_AUTHORIZATION]'conn_pcA6DmBfV8iKxQ', user='usr_3a6ffb76b164129f330ccae0')
+field = 'autoResetWeeklyRemainingPercent', invalid = {}
+
+    @pytest.mark.parametrize('field,invalid', [
+        ('autoResetWeeklyRemainingPercent', -1), ('autoResetWeeklyRemainingPercent', 11),
+        ('autoResetMinHoursUntilWeeklyReset', -1), ('autoResetMinHoursUntilWeeklyReset', 121),
+        *[(f,v) for f in ('autoResetWeeklyRemainingPercent','autoResetMinHoursUntilWeeklyReset')
+          for v in (None,True,False,1.5,'1',[],{},float('inf'),float('nan'))],
+        ('autoConsumeResetCredit', None), ('autoConsumeResetCredit', 1),
+    ])
+    def test_http_rejects_invalid_values_without_saving(device, field, invalid):
+        d = device
+        before = d.client.get('/preferences/ai', headers=d.headers).json()
+        # JSON cannot encode NaN/Infinity; raw request verifies the server's boundary too.
+        import json
+        response = d.client.patch('/preferences/ai', headers={**d.headers, 'Content-Type':'application/json'},
+                                  content=json.dumps({field:invalid}))
+>       assert response.status_code == 422, response.text
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_auto_reset_settings.py:59: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 23:33:28.317 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3720596 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-05T15:48:28.405022Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-05 23:33:28.489 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-05
+2026-12-05 23:33:28.513 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_ test_http_rejects_invalid_values_without_saving[autoResetWeeklyRemainingPercent-inf] _
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe6185fd54200>, headers={'Authorization': 'Bearer [REDACTED_TEST_AUTHORIZATION]'conn_Zl4hLCjOnA6JMw', user='usr_1b3158b625f0d4ffd28563a4')
+field = 'autoResetWeeklyRemainingPercent', invalid = inf
+
+    @pytest.mark.parametrize('field,invalid', [
+        ('autoResetWeeklyRemainingPercent', -1), ('autoResetWeeklyRemainingPercent', 11),
+        ('autoResetMinHoursUntilWeeklyReset', -1), ('autoResetMinHoursUntilWeeklyReset', 121),
+        *[(f,v) for f in ('autoResetWeeklyRemainingPercent','autoResetMinHoursUntilWeeklyReset')
+          for v in (None,True,False,1.5,'1',[],{},float('inf'),float('nan'))],
+        ('autoConsumeResetCredit', None), ('autoConsumeResetCredit', 1),
+    ])
+    def test_http_rejects_invalid_values_without_saving(device, field, invalid):
+        d = device
+        before = d.client.get('/preferences/ai', headers=d.headers).json()
+        # JSON cannot encode NaN/Infinity; raw request verifies the server's boundary too.
+        import json
+        response = d.client.patch('/preferences/ai', headers={**d.headers, 'Content-Type':'application/json'},
+                                  content=json.dumps({field:invalid}))
+>       assert response.status_code == 422, response.text
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_auto_reset_settings.py:59: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 23:33:28.931 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3720596 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-05T15:48:29.026471Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-05 23:33:29.118 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-05
+2026-12-05 23:33:29.136 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_ test_http_rejects_invalid_values_without_saving[autoResetWeeklyRemainingPercent-nan] _
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe6185fab0920>, headers={'Authorization': 'Bearer [REDACTED_TEST_AUTHORIZATION]'conn_YvLm_1JsgOCbCQ', user='usr_6ab5c2c824109af72b301b3f')
+field = 'autoResetWeeklyRemainingPercent', invalid = nan
+
+        ('autoResetWeeklyRemainingPercent', -1), ('autoResetWeeklyRemainingPercent', 11),
+        ('autoResetMinHoursUntilWeeklyReset', -1), ('autoResetMinHoursUntilWeeklyReset', 121),
+        *[(f,v) for f in ('autoResetWeeklyRemainingPercent','autoResetMinHoursUntilWeeklyReset')
+          for v in (None,True,False,1.5,'1',[],{},float('inf'),float('nan'))],
+        ('autoConsumeResetCredit', None), ('autoConsumeResetCredit', 1),
+    ])
+    def test_http_rejects_invalid_values_without_saving(device, field, invalid):
+        d = device
+        before = d.client.get('/preferences/ai', headers=d.headers).json()
+        # JSON cannot encode NaN/Infinity; raw request verifies the server's boundary too.
+        import json
+        response = d.client.patch('/preferences/ai', headers={**d.headers, 'Content-Type':'application/json'},
+                                  content=json.dumps({field:invalid}))
+        assert response.status_code == 422, response.text
+>       assert d.client.get('/preferences/ai', headers=d.headers).json() == before
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_auto_reset_settings.py:59: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 23:33:29.559 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3720596 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-05T15:48:29.662489Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-05 23:33:30.129 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-05
+2026-12-05 23:33:30.149 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_ test_http_rejects_invalid_values_without_saving[autoResetMinHoursUntilWeeklyReset-None] _
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe6185f93dbe0>, headers={'Authorization': 'Bearer [REDACTED_TEST_AUTHORIZATION]'conn_8GmhCkDbNPaaXA', user='usr_6a17443aade9b0ba540650eb')
+field = 'autoResetMinHoursUntilWeeklyReset', invalid = None
+
+        ('autoResetWeeklyRemainingPercent', -1), ('autoResetWeeklyRemainingPercent', 11),
+        ('autoResetMinHoursUntilWeeklyReset', -1), ('autoResetMinHoursUntilWeeklyReset', 121),
+        *[(f,v) for f in ('autoResetWeeklyRemainingPercent','autoResetMinHoursUntilWeeklyReset')
+          for v in (None,True,False,1.5,'1',[],{},float('inf'),float('nan'))],
+        ('autoConsumeResetCredit', None), ('autoConsumeResetCredit', 1),
+    ])
+    def test_http_rejects_invalid_values_without_saving(device, field, invalid):
+        d = device
+        before = d.client.get('/preferences/ai', headers=d.headers).json()
+        # JSON cannot encode NaN/Infinity; raw request verifies the server's boundary too.
+        import json
+        response = d.client.patch('/preferences/ai', headers={**d.headers, 'Content-Type':'application/json'},
+                                  content=json.dumps({field:invalid}))
+        assert response.status_code == 422, response.text
+>       assert d.client.get('/preferences/ai', headers=d.headers).json() == before
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_auto_reset_settings.py:59: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 23:33:30.573 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3720596 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-05T15:48:30.669385Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-05 23:33:30.755 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-05
+2026-12-05 23:33:30.778 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_ test_http_rejects_invalid_values_without_saving[autoResetMinHoursUntilWeeklyReset-True] _
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe6185f04db20>, headers={'Authorization': 'Bearer [REDACTED_TEST_AUTHORIZATION]'conn_-URF0zxRWPySUg', user='usr_a6c727ed52d1c005ffb37c75')
+field = 'autoResetMinHoursUntilWeeklyReset', invalid = True
+
+        ('autoResetWeeklyRemainingPercent', -1), ('autoResetWeeklyRemainingPercent', 11),
+        ('autoResetMinHoursUntilWeeklyReset', -1), ('autoResetMinHoursUntilWeeklyReset', 121),
+        *[(f,v) for f in ('autoResetWeeklyRemainingPercent','autoResetMinHoursUntilWeeklyReset')
+          for v in (None,True,False,1.5,'1',[],{},float('inf'),float('nan'))],
+        ('autoConsumeResetCredit', None), ('autoConsumeResetCredit', 1),
+    ])
+    def test_http_rejects_invalid_values_without_saving(device, field, invalid):
+        d = device
+        before = d.client.get('/preferences/ai', headers=d.headers).json()
+        # JSON cannot encode NaN/Infinity; raw request verifies the server's boundary too.
+        import json
+        response = d.client.patch('/preferences/ai', headers={**d.headers, 'Content-Type':'application/json'},
+                                  content=json.dumps({field:invalid}))
+        assert response.status_code == 422, response.text
+>       assert d.client.get('/preferences/ai', headers=d.headers).json() == before
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_auto_reset_settings.py:59: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 23:33:31.206 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3720596 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-05T15:48:31.295013Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-05 23:33:31.382 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-05
+2026-12-05 23:33:31.413 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_ test_http_rejects_invalid_values_without_saving[autoResetMinHoursUntilWeeklyReset-False] _
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe6185ea53860>, headers={'Authorization': 'Bearer [REDACTED_TEST_AUTHORIZATION]'conn_DIeyl7FlXAMu9w', user='usr_401688ef5f1e75be864b34a1')
+field = 'autoResetMinHoursUntilWeeklyReset', invalid = False
+
+        ('autoResetWeeklyRemainingPercent', -1), ('autoResetWeeklyRemainingPercent', 11),
+        ('autoResetMinHoursUntilWeeklyReset', -1), ('autoResetMinHoursUntilWeeklyReset', 121),
+        *[(f,v) for f in ('autoResetWeeklyRemainingPercent','autoResetMinHoursUntilWeeklyReset')
+          for v in (None,True,False,1.5,'1',[],{},float('inf'),float('nan'))],
+        ('autoConsumeResetCredit', None), ('autoConsumeResetCredit', 1),
+    ])
+    def test_http_rejects_invalid_values_without_saving(device, field, invalid):
+        d = device
+        before = d.client.get('/preferences/ai', headers=d.headers).json()
+        # JSON cannot encode NaN/Infinity; raw request verifies the server's boundary too.
+        import json
+        response = d.client.patch('/preferences/ai', headers={**d.headers, 'Content-Type':'application/json'},
+                                  content=json.dumps({field:invalid}))
+        assert response.status_code == 422, response.text
+>       assert d.client.get('/preferences/ai', headers=d.headers).json() == before
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_auto_reset_settings.py:59: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 23:33:31.847 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3720596 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-05T15:48:31.941717Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-05 23:33:32.033 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-05
+2026-12-05 23:33:32.058 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_ test_http_rejects_invalid_values_without_saving[autoResetMinHoursUntilWeeklyReset-1.5] _
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe6185e4795b0>, headers={'Authorization': 'Bearer [REDACTED_TEST_AUTHORIZATION]'conn_QS4AW4brUwzCrg', user='usr_508ad6dc2b26a7564dedad27')
+field = 'autoResetMinHoursUntilWeeklyReset', invalid = 1.5
+
+        ('autoResetWeeklyRemainingPercent', -1), ('autoResetWeeklyRemainingPercent', 11),
+        ('autoResetMinHoursUntilWeeklyReset', -1), ('autoResetMinHoursUntilWeeklyReset', 121),
+        *[(f,v) for f in ('autoResetWeeklyRemainingPercent','autoResetMinHoursUntilWeeklyReset')
+          for v in (None,True,False,1.5,'1',[],{},float('inf'),float('nan'))],
+        ('autoConsumeResetCredit', None), ('autoConsumeResetCredit', 1),
+    ])
+    def test_http_rejects_invalid_values_without_saving(device, field, invalid):
+        d = device
+        before = d.client.get('/preferences/ai', headers=d.headers).json()
+        # JSON cannot encode NaN/Infinity; raw request verifies the server's boundary too.
+        import json
+        response = d.client.patch('/preferences/ai', headers={**d.headers, 'Content-Type':'application/json'},
+                                  content=json.dumps({field:invalid}))
+        assert response.status_code == 422, response.text
+>       assert d.client.get('/preferences/ai', headers=d.headers).json() == before
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_auto_reset_settings.py:59: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 23:33:32.490 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3720596 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-05T15:48:32.579804Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-05 23:33:32.670 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-05
+2026-12-05 23:33:32.694 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_ test_http_rejects_invalid_values_without_saving[autoResetMinHoursUntilWeeklyReset-1] _
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe6185e15e600>, headers={'Authorization': 'Bearer [REDACTED_TEST_AUTHORIZATION]'conn_J0G-p06lGqEUgQ', user='usr_e3034e2fb43872aef356ee09')
+field = 'autoResetMinHoursUntilWeeklyReset', invalid = '1'
+
+        ('autoResetWeeklyRemainingPercent', -1), ('autoResetWeeklyRemainingPercent', 11),
+        ('autoResetMinHoursUntilWeeklyReset', -1), ('autoResetMinHoursUntilWeeklyReset', 121),
+        *[(f,v) for f in ('autoResetWeeklyRemainingPercent','autoResetMinHoursUntilWeeklyReset')
+          for v in (None,True,False,1.5,'1',[],{},float('inf'),float('nan'))],
+        ('autoConsumeResetCredit', None), ('autoConsumeResetCredit', 1),
+    ])
+    def test_http_rejects_invalid_values_without_saving(device, field, invalid):
+        d = device
+        before = d.client.get('/preferences/ai', headers=d.headers).json()
+        # JSON cannot encode NaN/Infinity; raw request verifies the server's boundary too.
+        import json
+        response = d.client.patch('/preferences/ai', headers={**d.headers, 'Content-Type':'application/json'},
+                                  content=json.dumps({field:invalid}))
+        assert response.status_code == 422, response.text
+>       assert d.client.get('/preferences/ai', headers=d.headers).json() == before
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_auto_reset_settings.py:59: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 23:33:33.614 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3720596 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-05T15:48:33.707597Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-05 23:33:33.793 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-05
+2026-12-05 23:33:33.817 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_ test_http_rejects_invalid_values_without_saving[autoResetMinHoursUntilWeeklyReset-invalid18] _
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe6185dde22d0>, headers={'Authorization': 'Bearer [REDACTED_TEST_AUTHORIZATION]'conn_mfvQxmqNXPJubA', user='usr_93dd4ef88563e64ef1f1322d')
+field = 'autoResetMinHoursUntilWeeklyReset', invalid = []
+
+        ('autoResetWeeklyRemainingPercent', -1), ('autoResetWeeklyRemainingPercent', 11),
+        ('autoResetMinHoursUntilWeeklyReset', -1), ('autoResetMinHoursUntilWeeklyReset', 121),
+        *[(f,v) for f in ('autoResetWeeklyRemainingPercent','autoResetMinHoursUntilWeeklyReset')
+          for v in (None,True,False,1.5,'1',[],{},float('inf'),float('nan'))],
+        ('autoConsumeResetCredit', None), ('autoConsumeResetCredit', 1),
+    ])
+    def test_http_rejects_invalid_values_without_saving(device, field, invalid):
+        d = device
+        before = d.client.get('/preferences/ai', headers=d.headers).json()
+        # JSON cannot encode NaN/Infinity; raw request verifies the server's boundary too.
+        import json
+        response = d.client.patch('/preferences/ai', headers={**d.headers, 'Content-Type':'application/json'},
+                                  content=json.dumps({field:invalid}))
+        assert response.status_code == 422, response.text
+>       assert d.client.get('/preferences/ai', headers=d.headers).json() == before
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_auto_reset_settings.py:59: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 23:33:34.245 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3720596 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-05T15:48:34.333198Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-05 23:33:34.418 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-05
+2026-12-05 23:33:34.441 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_ test_http_rejects_invalid_values_without_saving[autoResetMinHoursUntilWeeklyReset-invalid19] _
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe6185d716930>, headers={'Authorization': 'Bearer [REDACTED_TEST_AUTHORIZATION]'conn_JlerPoX0PgZnxw', user='usr_05334f7f5c0395f5cc2f53ab')
+field = 'autoResetMinHoursUntilWeeklyReset', invalid = {}
+
+        ('autoResetWeeklyRemainingPercent', -1), ('autoResetWeeklyRemainingPercent', 11),
+        ('autoResetMinHoursUntilWeeklyReset', -1), ('autoResetMinHoursUntilWeeklyReset', 121),
+        *[(f,v) for f in ('autoResetWeeklyRemainingPercent','autoResetMinHoursUntilWeeklyReset')
+          for v in (None,True,False,1.5,'1',[],{},float('inf'),float('nan'))],
+        ('autoConsumeResetCredit', None), ('autoConsumeResetCredit', 1),
+    ])
+    def test_http_rejects_invalid_values_without_saving(device, field, invalid):
+        d = device
+        before = d.client.get('/preferences/ai', headers=d.headers).json()
+        # JSON cannot encode NaN/Infinity; raw request verifies the server's boundary too.
+        import json
+        response = d.client.patch('/preferences/ai', headers={**d.headers, 'Content-Type':'application/json'},
+                                  content=json.dumps({field:invalid}))
+        assert response.status_code == 422, response.text
+>       assert d.client.get('/preferences/ai', headers=d.headers).json() == before
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_auto_reset_settings.py:59: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 23:33:34.870 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3720596 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-05T15:48:34.958945Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-05 23:33:35.045 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-05
+2026-12-05 23:33:35.069 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_ test_http_rejects_invalid_values_without_saving[autoResetMinHoursUntilWeeklyReset-inf] _
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe6185d27fd40>, headers={'Authorization': 'Bearer [REDACTED_TEST_AUTHORIZATION]'conn_694rkQNyP1B2-A', user='usr_32fcf8a218565664e805caa2')
+field = 'autoResetMinHoursUntilWeeklyReset', invalid = inf
+
+        ('autoResetWeeklyRemainingPercent', -1), ('autoResetWeeklyRemainingPercent', 11),
+        ('autoResetMinHoursUntilWeeklyReset', -1), ('autoResetMinHoursUntilWeeklyReset', 121),
+        *[(f,v) for f in ('autoResetWeeklyRemainingPercent','autoResetMinHoursUntilWeeklyReset')
+          for v in (None,True,False,1.5,'1',[],{},float('inf'),float('nan'))],
+        ('autoConsumeResetCredit', None), ('autoConsumeResetCredit', 1),
+    ])
+    def test_http_rejects_invalid_values_without_saving(device, field, invalid):
+        d = device
+        before = d.client.get('/preferences/ai', headers=d.headers).json()
+        # JSON cannot encode NaN/Infinity; raw request verifies the server's boundary too.
+        import json
+        response = d.client.patch('/preferences/ai', headers={**d.headers, 'Content-Type':'application/json'},
+                                  content=json.dumps({field:invalid}))
+        assert response.status_code == 422, response.text
+>       assert d.client.get('/preferences/ai', headers=d.headers).json() == before
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_auto_reset_settings.py:59: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 23:33:35.487 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3720596 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-05T15:48:35.573742Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-05 23:33:35.663 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-05
+2026-12-05 23:33:35.688 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_ test_http_rejects_invalid_values_without_saving[autoResetMinHoursUntilWeeklyReset-nan] _
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe6185cd63980>, headers={'Authorization': 'Bearer [REDACTED_TEST_AUTHORIZATION]'conn_gG7-VFrQ6zGMuQ', user='usr_ef99d64371b57350598f4839')
+field = 'autoResetMinHoursUntilWeeklyReset', invalid = nan
+
+        ('autoResetWeeklyRemainingPercent', -1), ('autoResetWeeklyRemainingPercent', 11),
+        ('autoResetMinHoursUntilWeeklyReset', -1), ('autoResetMinHoursUntilWeeklyReset', 121),
+        *[(f,v) for f in ('autoResetWeeklyRemainingPercent','autoResetMinHoursUntilWeeklyReset')
+          for v in (None,True,False,1.5,'1',[],{},float('inf'),float('nan'))],
+        ('autoConsumeResetCredit', None), ('autoConsumeResetCredit', 1),
+    ])
+    def test_http_rejects_invalid_values_without_saving(device, field, invalid):
+        d = device
+        before = d.client.get('/preferences/ai', headers=d.headers).json()
+        # JSON cannot encode NaN/Infinity; raw request verifies the server's boundary too.
+        import json
+        response = d.client.patch('/preferences/ai', headers={**d.headers, 'Content-Type':'application/json'},
+                                  content=json.dumps({field:invalid}))
+        assert response.status_code == 422, response.text
+>       assert d.client.get('/preferences/ai', headers=d.headers).json() == before
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_auto_reset_settings.py:59: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 23:33:36.108 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3720596 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-05T15:48:36.199754Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-05 23:33:36.283 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-05
+2026-12-05 23:33:36.304 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_ test_http_rejects_invalid_values_without_saving[autoConsumeResetCredit-None] _
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe6185c9293d0>, headers={'Authorization': 'Bearer [REDACTED_TEST_AUTHORIZATION]'conn__4bPl188wQNYhA', user='usr_2263adf5fed76325ff48128d')
+field = 'autoConsumeResetCredit', invalid = None
+
+        ('autoResetWeeklyRemainingPercent', -1), ('autoResetWeeklyRemainingPercent', 11),
+        ('autoResetMinHoursUntilWeeklyReset', -1), ('autoResetMinHoursUntilWeeklyReset', 121),
+        *[(f,v) for f in ('autoResetWeeklyRemainingPercent','autoResetMinHoursUntilWeeklyReset')
+          for v in (None,True,False,1.5,'1',[],{},float('inf'),float('nan'))],
+        ('autoConsumeResetCredit', None), ('autoConsumeResetCredit', 1),
+    ])
+    def test_http_rejects_invalid_values_without_saving(device, field, invalid):
+        d = device
+        before = d.client.get('/preferences/ai', headers=d.headers).json()
+        # JSON cannot encode NaN/Infinity; raw request verifies the server's boundary too.
+        import json
+        response = d.client.patch('/preferences/ai', headers={**d.headers, 'Content-Type':'application/json'},
+                                  content=json.dumps({field:invalid}))
+        assert response.status_code == 422, response.text
+>       assert d.client.get('/preferences/ai', headers=d.headers).json() == before
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_auto_reset_settings.py:59: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 23:33:37.301 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3720596 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-05T15:48:37.391501Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-05 23:33:37.481 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-05
+2026-12-05 23:33:37.501 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+__ test_http_rejects_invalid_values_without_saving[autoConsumeResetCredit-1] ___
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe6185c5e5ca0>, headers={'Authorization': 'Bearer [REDACTED_TEST_AUTHORIZATION]'conn_iPPZuRaMyxjpQA', user='usr_265c94d7363751218c59136c')
+field = 'autoConsumeResetCredit', invalid = 1
+
+        ('autoResetWeeklyRemainingPercent', -1), ('autoResetWeeklyRemainingPercent', 11),
+        ('autoResetMinHoursUntilWeeklyReset', -1), ('autoResetMinHoursUntilWeeklyReset', 121),
+        *[(f,v) for f in ('autoResetWeeklyRemainingPercent','autoResetMinHoursUntilWeeklyReset')
+          for v in (None,True,False,1.5,'1',[],{},float('inf'),float('nan'))],
+        ('autoConsumeResetCredit', None), ('autoConsumeResetCredit', 1),
+    ])
+    def test_http_rejects_invalid_values_without_saving(device, field, invalid):
+        d = device
+        before = d.client.get('/preferences/ai', headers=d.headers).json()
+        # JSON cannot encode NaN/Infinity; raw request verifies the server's boundary too.
+        import json
+        response = d.client.patch('/preferences/ai', headers={**d.headers, 'Content-Type':'application/json'},
+                                  content=json.dumps({field:invalid}))
+        assert response.status_code == 422, response.text
+>       assert d.client.get('/preferences/ai', headers=d.headers).json() == before
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_auto_reset_settings.py:59: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 23:33:37.931 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3720596 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-05T15:48:38.020817Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-05 23:33:38.112 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-05
+2026-12-05 23:33:38.134 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+______________ test_real_pg_settings_merge_zero_close_and_reopen _______________
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe6185c922810>, headers={'Authorization': 'Bearer [REDACTED_TEST_AUTHORIZATION]'conn_cvxTBqfv-gttQQ', user='usr_11c58a2082a0babef8465a89')
+
+    d = device
+    path = '/preferences/ai'
+    original = d.client.get(path,headers=d.headers).json()
+    assert original['autoConsumeResetCredit'] is False
+>   assert original['autoResetWeeklyRemainingPercent'] == 1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'autoConsumeResetCredit'
+
+tests/test_auto_reset_settings.py:67: KeyError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 23:33:38.558 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3720596 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-05T15:48:38.651145Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-05 23:33:38.735 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-05
+2026-12-05 23:33:38.765 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+=========================== short test summary info ============================
+FAILED tests/test_auto_reset_settings.py::test_http_rejects_invalid_values_without_saving[autoResetWeeklyRemainingPercent--1]
+FAILED tests/test_auto_reset_settings.py::test_http_rejects_invalid_values_without_saving[autoResetWeeklyRemainingPercent-11]
+FAILED tests/test_auto_reset_settings.py::test_http_rejects_invalid_values_without_saving[autoResetMinHoursUntilWeeklyReset--1]
+FAILED tests/test_auto_reset_settings.py::test_http_rejects_invalid_values_without_saving[autoResetMinHoursUntilWeeklyReset-121]
+FAILED tests/test_auto_reset_settings.py::test_http_rejects_invalid_values_without_saving[autoResetWeeklyRemainingPercent-None]
+FAILED tests/test_auto_reset_settings.py::test_http_rejects_invalid_values_without_saving[autoResetWeeklyRemainingPercent-True]
+FAILED tests/test_auto_reset_settings.py::test_http_rejects_invalid_values_without_saving[autoResetWeeklyRemainingPercent-False]
+FAILED tests/test_auto_reset_settings.py::test_http_rejects_invalid_values_without_saving[autoResetWeeklyRemainingPercent-1.5]
+FAILED tests/test_auto_reset_settings.py::test_http_rejects_invalid_values_without_saving[autoResetWeeklyRemainingPercent-1]
+FAILED tests/test_auto_reset_settings.py::test_http_rejects_invalid_values_without_saving[autoResetWeeklyRemainingPercent-invalid9]
+FAILED tests/test_auto_reset_settings.py::test_http_rejects_invalid_values_without_saving[autoResetWeeklyRemainingPercent-invalid10]
+FAILED tests/test_auto_reset_settings.py::test_http_rejects_invalid_values_without_saving[autoResetWeeklyRemainingPercent-inf]
+FAILED tests/test_auto_reset_settings.py::test_http_rejects_invalid_values_without_saving[autoResetWeeklyRemainingPercent-nan]
+FAILED tests/test_auto_reset_settings.py::test_http_rejects_invalid_values_without_saving[autoResetMinHoursUntilWeeklyReset-None]
+FAILED tests/test_auto_reset_settings.py::test_http_rejects_invalid_values_without_saving[autoResetMinHoursUntilWeeklyReset-True]
+FAILED tests/test_auto_reset_settings.py::test_http_rejects_invalid_values_without_saving[autoResetMinHoursUntilWeeklyReset-False]
+FAILED tests/test_auto_reset_settings.py::test_http_rejects_invalid_values_without_saving[autoResetMinHoursUntilWeeklyReset-1.5]
+FAILED tests/test_auto_reset_settings.py::test_http_rejects_invalid_values_without_saving[autoResetMinHoursUntilWeeklyReset-1]
+FAILED tests/test_auto_reset_settings.py::test_http_rejects_invalid_values_without_saving[autoResetMinHoursUntilWeeklyReset-invalid18]
+FAILED tests/test_auto_reset_settings.py::test_http_rejects_invalid_values_without_saving[autoResetMinHoursUntilWeeklyReset-invalid19]
+FAILED tests/test_auto_reset_settings.py::test_http_rejects_invalid_values_without_saving[autoResetMinHoursUntilWeeklyReset-inf]
+FAILED tests/test_auto_reset_settings.py::test_http_rejects_invalid_values_without_saving[autoResetMinHoursUntilWeeklyReset-nan]
+FAILED tests/test_auto_reset_settings.py::test_http_rejects_invalid_values_without_saving[autoConsumeResetCredit-None]
+FAILED tests/test_auto_reset_settings.py::test_http_rejects_invalid_values_without_saving[autoConsumeResetCredit-1]
+FAILED tests/test_auto_reset_settings.py::test_real_pg_settings_merge_zero_close_and_reopen
+25 failed, 133 passed in 87.36s (0:01:27)

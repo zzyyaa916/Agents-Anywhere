@@ -1,0 +1,136 @@
+{
+  "codex-pre-release-final-checkpoint-two-account.log": {
+    "originalSHA256": "b13dd2743622377126673fde9a3c9380ae1822c1f44baf0ae4fdd7429b5dfb99",
+    "committedSHA256": "1e7e97e625cd60dd9decd5c4df6a268ba030c9090bdf393efe4ffb411341bfa9",
+    "counts": {
+      "setup-token": 1,
+      "Authorization": 1
+    },
+    "privateRawPath": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pre-release-final-tools/codex-pre-release-final-checkpoint-two-account.log.raw",
+    "setupExpiryUTC": [
+      "2026-12-05T16:04:26.247962Z"
+    ],
+    "authorizationWasTruncated": true,
+    "resultBytesOtherwiseUnchanged": true
+  },
+  "codex-pre-release-final-interim-d2a-settings-v1.log": {
+    "originalSHA256": "7a332e01cec103fa615ae88e26cf7a19f8b51e0e89578bed318a388b6dbfcd24",
+    "committedSHA256": "82ee0d84dad8713ebc70aabf751d94ae1f5c4aba4b99dbaf4f4675bdcc2f6e0e",
+    "counts": {
+      "setup-token": 25,
+      "Authorization": 25
+    },
+    "privateRawPath": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pre-release-final-tools/codex-pre-release-final-interim-d2a-settings-v1.log.raw",
+    "setupExpiryUTC": [
+      "2026-12-05T15:46:58.388641Z",
+      "2026-12-05T15:46:59.124480Z",
+      "2026-12-05T15:46:59.893448Z",
+      "2026-12-05T15:47:00.538587Z",
+      "2026-12-05T15:47:01.389095Z",
+      "2026-12-05T15:47:02.036050Z",
+      "2026-12-05T15:47:02.904675Z",
+      "2026-12-05T15:47:03.554637Z",
+      "2026-12-05T15:47:04.242159Z",
+      "2026-12-05T15:47:05.190543Z",
+      "2026-12-05T15:47:05.819537Z",
+      "2026-12-05T15:47:06.450699Z",
+      "2026-12-05T15:47:07.089703Z",
+      "2026-12-05T15:47:08.089595Z",
+      "2026-12-05T15:47:08.718756Z",
+      "2026-12-05T15:47:09.349121Z",
+      "2026-12-05T15:47:09.971672Z",
+      "2026-12-05T15:47:11.073412Z",
+      "2026-12-05T15:47:11.715493Z",
+      "2026-12-05T15:47:12.340592Z",
+      "2026-12-05T15:47:12.970874Z",
+      "2026-12-05T15:47:13.596833Z",
+      "2026-12-05T15:47:14.225826Z",
+      "2026-12-05T15:47:15.441574Z",
+      "2026-12-05T15:47:16.062008Z"
+    ],
+    "authorizationWasTruncated": true,
+    "resultBytesOtherwiseUnchanged": true
+  },
+  "codex-pre-release-final-interim-d2a-pr1-v2.log": {
+    "originalSHA256": "ebae2516202fbfe0ce00447691ce97ba34e4f2760b397dc951de6600140cf05c",
+    "committedSHA256": "c9537d230a03bd38431276a5ba92b0fa2ea8d36d7de893df73e069e80d57a9eb",
+    "counts": {
+      "setup-token": 25,
+      "Authorization": 25
+    },
+    "privateRawPath": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pre-release-final-tools/codex-pre-release-final-interim-d2a-pr1-v2.log.raw",
+    "setupExpiryUTC": [
+      "2026-12-05T15:48:21.217828Z",
+      "2026-12-05T15:48:21.954020Z",
+      "2026-12-05T15:48:22.729894Z",
+      "2026-12-05T15:48:23.348624Z",
+      "2026-12-05T15:48:24.150877Z",
+      "2026-12-05T15:48:24.773108Z",
+      "2026-12-05T15:48:25.619456Z",
+      "2026-12-05T15:48:26.236138Z",
+      "2026-12-05T15:48:26.868242Z",
+      "2026-12-05T15:48:27.783463Z",
+      "2026-12-05T15:48:28.405022Z",
+      "2026-12-05T15:48:29.026471Z",
+      "2026-12-05T15:48:29.662489Z",
+      "2026-12-05T15:48:30.669385Z",
+      "2026-12-05T15:48:31.295013Z",
+      "2026-12-05T15:48:31.941717Z",
+      "2026-12-05T15:48:32.579804Z",
+      "2026-12-05T15:48:33.707597Z",
+      "2026-12-05T15:48:34.333198Z",
+      "2026-12-05T15:48:34.958945Z",
+      "2026-12-05T15:48:35.573742Z",
+      "2026-12-05T15:48:36.199754Z",
+      "2026-12-05T15:48:37.391501Z",
+      "2026-12-05T15:48:38.020817Z",
+      "2026-12-05T15:48:38.651145Z"
+    ],
+    "authorizationWasTruncated": true,
+    "resultBytesOtherwiseUnchanged": true
+  },
+  "codex-pre-release-final-checkpoint-pg-specific-v2.log": {
+    "originalSHA256": "3060df612dae30737ef5778b830bfb1f1f9a03cb4dd696686636ab7aca600101",
+    "committedSHA256": "db75d38151527741735adaec24979c05e9123dfcc4064ca658876459515b9601",
+    "counts": {
+      "setup-token": 1,
+      "Authorization": 1
+    },
+    "privateRawPath": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pre-release-final-tools/codex-pre-release-final-checkpoint-pg-specific-v2.log.raw",
+    "setupExpiryUTC": [
+      "2026-12-05T16:05:13.478500Z"
+    ],
+    "authorizationWasTruncated": true,
+    "resultBytesOtherwiseUnchanged": true
+  },
+  "codex-pre-release-final-checkpoint-original-precision.log": {
+    "originalSHA256": "12b74b7525a9d17726477f554836e33fc96c0b3d7413cce789dd0769b9385231",
+    "committedSHA256": "85780daff3e2d86baec1e45b44b1628d29c1b391f383535f4fff16343f5854b4",
+    "counts": {
+      "setup-token": 1
+    },
+    "privateRawPath": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pre-release-final-tools/codex-pre-release-final-checkpoint-original-precision.log.raw",
+    "setupExpiryUTC": [
+      "2026-12-05T16:08:19.352313Z"
+    ],
+    "authorizationWasTruncated": false,
+    "resultBytesOtherwiseUnchanged": true
+  },
+  "codex-pre-release-final-interim-d2a-settings-v3.log": {
+    "originalSHA256": "42c5334fc0745932f419fc70a4af8680a5c79789861e0ffc80c6f4d9db524283",
+    "committedSHA256": "3285321839ee4f03f7ece62ba8b84d7a595bf508a36a02cec8ac355ada2b0cd0",
+    "counts": {
+      "setup-token": 4,
+      "Authorization": 4
+    },
+    "privateRawPath": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pre-release-final-tools/codex-pre-release-final-interim-d2a-settings-v3.log.raw",
+    "setupExpiryUTC": [
+      "2026-12-05T15:50:26.707795Z",
+      "2026-12-05T15:50:27.692037Z",
+      "2026-12-05T15:50:31.638487Z",
+      "2026-12-05T15:50:32.632508Z"
+    ],
+    "authorizationWasTruncated": true,
+    "resultBytesOtherwiseUnchanged": true
+  }
+}

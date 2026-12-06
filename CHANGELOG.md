@@ -22,7 +22,7 @@
 
 - 修复设备时钟偏差导致自动重置卡被跳过的问题，旧缓存重新传输不会被视为新鲜读数。（[d041dc14](https://github.com/zzyyaa916/Agents-Anywhere/commit/d041dc14f0f3ee31f959f826df99b39438a79b5c)）
 
-- 网页额度页可保存自动使用重置卡的周剩余额度和重置时间阈值；只有同账号 Codex 真正运行且全部安全条件满足时才自动使用一张。（[3b5f9cb1](https://github.com/zzyyaa916/Agents-Anywhere/commit/3b5f9cb141a86887e0f4cc796c0a7696728b7e5c)）
+- 网页额度页可保存自动使用重置卡的周剩余额度和重置时间阈值，连续拖动时旧保存响应不会覆盖新草稿；只有同账号 Codex 真正运行且全部安全条件满足时才自动使用一张。（[3b5f9cb1](https://github.com/zzyyaa916/Agents-Anywhere/commit/3b5f9cb141a86887e0f4cc796c0a7696728b7e5c)、[cfe8234b](https://github.com/zzyyaa916/Agents-Anywhere/commit/cfe8234b93e6d7d678c3949d6f3cbaf42440a35e)）
 - 用 API key 登录 Codex 时重置卡显示为不可用，不会显示成有卡。
 
 ### 本机连接

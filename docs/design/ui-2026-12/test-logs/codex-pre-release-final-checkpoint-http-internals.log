@@ -1,0 +1,7 @@
+2026-12-06 00:08:05.373 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3839707 workers=1 event_workers=0
+{
+  "httpStatus": 200,
+  "internalFieldsAbsent": true,
+  "realPG": "aa_final_browser_test",
+  "providerReading": "synthetic; no debit"
+}

@@ -1,0 +1,27 @@
+{
+  "productCommit": "3b5f9cb141a86887e0f4cc796c0a7696728b7e5c",
+  "currentHarnessCommit": "538fa89bda490299602e2fd237e31b24dbaec48f",
+  "identicalProductTrees": {
+    "server/agent_server": {
+      "3b5f9cb1": "2f753eb501fed5164786f80ef8a78387121c35c3",
+      "HEAD": "2f753eb501fed5164786f80ef8a78387121c35c3"
+    },
+    "connector/connector": {
+      "3b5f9cb1": "f379338296595fc4a05c4955a0c386e7901a7229",
+      "HEAD": "f379338296595fc4a05c4955a0c386e7901a7229"
+    },
+    "web-next/src": {
+      "3b5f9cb1": "5220a6479c28e7ecf88e2bb23ad74b0f136712e1",
+      "HEAD": "5220a6479c28e7ecf88e2bb23ad74b0f136712e1"
+    },
+    "web-next/messages": {
+      "3b5f9cb1": "774d53e88745bcdd1aa3a2a9c67ef91629d2ed0c",
+      "HEAD": "774d53e88745bcdd1aa3a2a9c67ef91629d2ed0c"
+    },
+    "web-next/test": {
+      "3b5f9cb1": "9cc781f46a00f5299ddb365354b450a62a12ee26",
+      "HEAD": "9cc781f46a00f5299ddb365354b450a62a12ee26"
+    }
+  },
+  "scope": "current integrated approved work; R1 not implemented"
+}

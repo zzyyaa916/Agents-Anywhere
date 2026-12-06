@@ -1,0 +1,46 @@
+[
+  {
+    "attempt": "v1",
+    "exitCode": 1,
+    "log": "codex-pre-release-final-browser-bootstrap-v1.log",
+    "sha256": "7d2761655e61ea08d434021c2014240b289c3c963365437c6909d229396183fa",
+    "originalSHA256": "7d2761655e61ea08d434021c2014240b289c3c963365437c6909d229396183fa",
+    "redactedSetupTokens": 0,
+    "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pre-release-final-tools/browser-seed.private.log",
+    "eligibleForAcceptance": false,
+    "sourceVersion": "interim uncommitted fixture; exact earlier helper snapshots unavailable, full original trace preserved"
+  },
+  {
+    "attempt": "v2",
+    "exitCode": 1,
+    "log": "codex-pre-release-final-browser-bootstrap-v2.log",
+    "sha256": "9c03785bf93702c7cbc7e4d63269c709017cd5e7e28c64266008e0dc46d47628",
+    "originalSHA256": "c451386219f78356744dbfa6fd47c4ef2a7a2b664dcfe36064fa234314b28317",
+    "redactedSetupTokens": 1,
+    "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pre-release-final-tools/browser-seed-v2.private.log",
+    "eligibleForAcceptance": false,
+    "sourceVersion": "interim uncommitted fixture; exact earlier helper snapshots unavailable, full original trace preserved"
+  },
+  {
+    "attempt": "v3",
+    "exitCode": 1,
+    "log": "codex-pre-release-final-browser-bootstrap-v3.log",
+    "sha256": "8836b5fe2cd925d63b71a1ac82d8f5dc09c9c3836c755a285199d635d932c24a",
+    "originalSHA256": "8836b5fe2cd925d63b71a1ac82d8f5dc09c9c3836c755a285199d635d932c24a",
+    "redactedSetupTokens": 0,
+    "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pre-release-final-tools/browser-seed-v3.private.log",
+    "eligibleForAcceptance": false,
+    "sourceVersion": "interim uncommitted fixture; exact earlier helper snapshots unavailable, full original trace preserved"
+  },
+  {
+    "attempt": "v4",
+    "exitCode": 0,
+    "log": "codex-pre-release-final-browser-bootstrap-v4.log",
+    "sha256": "2c64d58c61afbe1abfaef9dd9a3103c188e0d4266d79292a38b9e5caa7ec4463",
+    "originalSHA256": "2c64d58c61afbe1abfaef9dd9a3103c188e0d4266d79292a38b9e5caa7ec4463",
+    "redactedSetupTokens": 0,
+    "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pre-release-final-tools/browser-seed-v4.private.log",
+    "eligibleForAcceptance": false,
+    "sourceVersion": "interim uncommitted fixture; exact earlier helper snapshots unavailable, full original trace preserved"
+  }
+]

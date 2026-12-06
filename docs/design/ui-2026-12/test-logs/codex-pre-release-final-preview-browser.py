@@ -41,7 +41,7 @@ with sync_playwright() as p:
     for _ in range(60): h.press('ArrowRight')
     pg.wait_for_timeout(250); tmin=tree()
     P('limits',{'group':group,'max':tmax,'maxRatio':round(tmax/group,4),'min':tmin}); assert tmax<=group*0.65+2 and tmax>t3, 'max limit'; assert tmin<2 or 158<=tmin<=162, 'min limit'
-    pg.screenshot(path=str(OUT/'codex-pre-release-final-preview-limits-1440.png'))
+    pg.screenshot(path=str(OUT/'codex-pre-release-final-preview-prod-limits-1440.png'))
     toggle=pg.locator('.aa-fs-tree-toggle')
     if toggle.get_attribute('aria-expanded')=='false': toggle.click(); pg.wait_for_timeout(250)
     h.focus(); [h.press('ArrowLeft') for _ in range(5)]; pg.wait_for_timeout(250); keep=tree()
@@ -49,7 +49,7 @@ with sync_playwright() as p:
     P('collapseReopen',{'before':keep,'collapsed':collapsed,'restored':restored}); assert collapsed<2 and abs(restored-keep)<2
     pg.set_viewport_size({'width':390,'height':844}); pg.wait_for_timeout(600)
     ov=pg.evaluate("({sw:document.body.scrollWidth,iw:innerWidth})"); P('narrow390',ov); assert ov['sw']<=ov['iw']
-    pg.screenshot(path=str(OUT/'codex-pre-release-final-preview-narrow-390.png'))
+    pg.screenshot(path=str(OUT/'codex-pre-release-final-preview-prod-narrow-390.png'))
     pg.set_viewport_size({'width':1440,'height':900}); pg.wait_for_timeout(400)
     pg.get_by_role('button',name='退出全屏',exact=True).click(); pg.wait_for_timeout(300)
     pg.get_by_role('button',name='关闭“example.ts”',exact=True).click(); pg.wait_for_timeout(300)
@@ -57,7 +57,7 @@ with sync_playwright() as p:
     h=pg.locator('.aa-fs-tree-resize-handle').first; h.focus(); r0=tree(); h.press('ArrowLeft'); pg.wait_for_timeout(250); r1=tree()
     P('afterCloseReopenKeyboard',{'before':r0,'after':r1}); assert r1>r0
     assert pg.locator('.monaco-editor').count()>=1
-    pg.screenshot(path=str(OUT/'codex-pre-release-final-preview-reopened-1440.png'))
+    pg.screenshot(path=str(OUT/'codex-pre-release-final-preview-prod-reopened-1440.png'))
     P('fsCalls',sorted(set(fsCalls))); P('pageErrors',errs); assert not errs
     print('D4 ALL CHECKS PASSED',flush=True); b.close()
-(OUT/'codex-pre-release-final-preview-steps.jsonl').write_text('\n'.join(log)+'\n')
+(OUT/'codex-pre-release-final-preview-prod-steps.jsonl').write_text('\n'.join(log)+'\n')

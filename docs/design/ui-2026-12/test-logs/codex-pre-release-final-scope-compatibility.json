@@ -1,0 +1,73 @@
+{
+  "scope": "current implemented scope only; not an R1-integrated final run",
+  "components": {
+    "server": {
+      "testedCommit": "538fa89bda490299602e2fd237e31b24dbaec48f",
+      "deliveredProductCommit": "cfe8234b93e6d7d678c3949d6f3cbaf42440a35e",
+      "trees": {
+        "server/agent_server": {
+          "tested": "2f753eb501fed5164786f80ef8a78387121c35c3",
+          "delivered": "2f753eb501fed5164786f80ef8a78387121c35c3",
+          "equal": true
+        },
+        "server/tests": {
+          "tested": "b0428d8e9a417b564678586d19c0472de6c65bce",
+          "delivered": "b0428d8e9a417b564678586d19c0472de6c65bce",
+          "equal": true
+        },
+        "server/migrations": {
+          "tested": "d9f9aab23631906bed523fc34b74bf7ceb2a4593",
+          "delivered": "d9f9aab23631906bed523fc34b74bf7ceb2a4593",
+          "equal": true
+        }
+      }
+    },
+    "connector": {
+      "testedCommit": "538fa89bda490299602e2fd237e31b24dbaec48f",
+      "deliveredProductCommit": "cfe8234b93e6d7d678c3949d6f3cbaf42440a35e",
+      "trees": {
+        "connector/connector": {
+          "tested": "f379338296595fc4a05c4955a0c386e7901a7229",
+          "delivered": "f379338296595fc4a05c4955a0c386e7901a7229",
+          "equal": true
+        },
+        "connector/tests": {
+          "tested": "99d1ba902eb7ad14337ee89341227f2ab9dcce33",
+          "delivered": "99d1ba902eb7ad14337ee89341227f2ab9dcce33",
+          "equal": true
+        }
+      }
+    },
+    "web": {
+      "testedCommit": "cfe8234b93e6d7d678c3949d6f3cbaf42440a35e",
+      "deliveredProductCommit": "cfe8234b93e6d7d678c3949d6f3cbaf42440a35e",
+      "trees": {
+        "web-next/src": {
+          "tested": "c5036bdaa7ee68304c3b77244f7a405778422a4c",
+          "delivered": "c5036bdaa7ee68304c3b77244f7a405778422a4c",
+          "equal": true
+        },
+        "web-next/messages": {
+          "tested": "774d53e88745bcdd1aa3a2a9c67ef91629d2ed0c",
+          "delivered": "774d53e88745bcdd1aa3a2a9c67ef91629d2ed0c",
+          "equal": true
+        },
+        "web-next/test": {
+          "tested": "9cc781f46a00f5299ddb365354b450a62a12ee26",
+          "delivered": "9cc781f46a00f5299ddb365354b450a62a12ee26",
+          "equal": true
+        },
+        "web-next/package.json": {
+          "tested": "65029c501ab32373b7f351040c0b042603c2cc95",
+          "delivered": "65029c501ab32373b7f351040c0b042603c2cc95",
+          "equal": true
+        },
+        "web-next/next.config.ts": {
+          "tested": "8ded4a467e1d1466e0d5ee73d5c43335673368ba",
+          "delivered": "8ded4a467e1d1466e0d5ee73d5c43335673368ba",
+          "equal": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+✔ field contract, ranges and defaults are the ruled values (2.146133ms)
+✔ old config without thresholds keeps the switch and uses 1% / 48h (0.362562ms)
+✔ legal boundary values including 0 are kept, never replaced by defaults (0.441363ms)
+✔ illegal thresholds from the server fall back to defaults and are reported (0.445003ms)
+✔ patch body only carries changed fields with contract names, including 0 (0.293762ms)
+✔ ticks follow the in-bounds thumb geometry at both ends (0.276242ms)
+✔ save queue keeps one request in flight and sends the newest value last (8.236329ms)
+✔ a failed save reports the merged unsaved change and drops queued ones (1.218807ms)
+✔ default: switch off, sliders disabled, defaults shown, rules dimmed with the off footer (129.174053ms)
+✔ existing switch state and saved thresholds are read from the server, 0 included (30.710023ms)
+✔ keyboard adjusts within limits, updates text live and saves the committed value (117.05174ms)
+✔ legal 0 values are saved and read back after a reload (94.569605ms)
+✔ turning the switch off and on keeps the saved thresholds (53.734241ms)
+✔ a failed save restores the last server-confirmed value, says so and allows retry (54.198404ms)
+✔ rapid changes while a save is pending end with the newest value on the server (51.245347ms)
+✔ other preferences in the response are left untouched (45.444432ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1740.031166

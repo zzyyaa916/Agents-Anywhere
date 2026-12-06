@@ -1,0 +1,32 @@
+{
+  "verifiedBy": "current process user; not a claim of independent review",
+  "logs": [
+    {
+      "file": "codex-pre-release-fixes-precision-original-repro-20261205.log",
+      "originalSHA256": "ae21b703ec363d53eb814c95490003d2a45bec6915ff782ae49dc169762358e9",
+      "redactedSHA256": "94f37c664d23b68e39bbbe13535e2fd45cc7d4f6266e54eeb33afd15526e06c9",
+      "exactOnlyTokenReplacement": true,
+      "replacements": 1,
+      "expiredAtUTC": "2026-12-05T13:11:54.358504Z",
+      "testResultBytesPreserved": true
+    },
+    {
+      "file": "codex-pre-release-fixes-recovered-seed-before.log",
+      "originalSHA256": "63ce2c927485637007cf2158a221d6fd3603e003a17e2bddb724ca08b5d7640e",
+      "redactedSHA256": "1c75ca4a6253d67f8036aa79ad4324efb8810369bd549e9df339d2310a5dbd54",
+      "exactOnlyTokenReplacement": true,
+      "replacements": 1,
+      "expiredAtUTC": "2026-12-05T10:59:48.483352Z",
+      "testResultBytesPreserved": true
+    },
+    {
+      "file": "codex-pre-release-fixes-browser-bootstrap-20261205.log",
+      "originalSHA256": "a7238d6bed69157b2012a077a73e39520cc46629fc6bfa5ee1ad8dbaa1b99ba8",
+      "redactedSHA256": "8855cb20dd0882e3f3d179a1d59e0c954d76459d3d36c0e756127beb0af26a22",
+      "exactOnlyTokenReplacement": true,
+      "replacements": 1,
+      "expiredAtUTC": "2026-12-05T13:30:17.448406Z",
+      "testResultBytesPreserved": true
+    }
+  ]
+}

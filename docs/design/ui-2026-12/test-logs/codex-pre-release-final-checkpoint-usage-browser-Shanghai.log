@@ -1,0 +1,8 @@
+same-time real PG/HTTP/browser verified 2
+different-time-source real PG/HTTP/browser verified 2
+one-window real PG/HTTP/browser verified 1
+empty real PG/HTTP/browser verified 0
+probe-only real PG/HTTP/browser verified 2
+cache-retransmission real PG/HTTP/browser verified 1
+cross-date real PG/HTTP/browser verified 2
+refresh-new-event real PG/HTTP/browser verified 2

@@ -1,0 +1,175 @@
+........................................................................ [ 37%]
+.F...................................................................... [ 75%]
+...............................................                          [100%]
+=================================== FAILURES ===================================
+___ test_real_pg_two_accounts_can_consume_their_own_identically_named_cards ____
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xfd9524472390>, headers={'Authorization': 'Bearer [REDACTED_TEST_AUTHORIZATION]'conn_eGPUcT_MRjAEBg', user='usr_067d1ca915aed98b78345298')
+
+    def test_real_pg_two_accounts_can_consume_their_own_identically_named_cards(device):
+        from test_connector_deletion import create_device
+    
+        async def run():
+            d = device
+            second = SimpleNamespace(
+                store=d.store,
+                user=d.user,
+                connector=create_device(d.client, d.headers, "Second isolated Codex"),
+            )
+            first_runs = await running_codex(d, "a" * 64)
+            second_runs = await running_codex(second, "b" * 64)
+            identities = {
+                d.connector: ("a" * 64, first_runs),
+                second.connector: ("b" * 64, second_runs),
+            }
+            calls = []
+    
+            async def sources(user):
+                return {
+                    key: {"connector_id": connector, "runtime_id": "codex"}
+                    for connector, (key, _) in identities.items()
+                }
+    
+            async def request(connector, method, params, **kwargs):
+                key, executions = identities[connector]
+                assert params["accountKey"] == key
+                if method == "codexUsage.consume":
+                    assert params["executions"] == executions
+                    calls.append((connector, key))
+                    return {"outcome": "reset"}
+                return {
+                    "status": "available",
+                    "ageSeconds": 0,
+                    "runningExecutions": executions,
+                    "windows": reading(0, 120)["windows"],
+                    "resetCredits": {
+                        "available": 1,
+                        "credits": [{"id": "same-provider-card-id", "status": "available"}],
+                    },
+                }
+    
+            svc = CodexCreditsService(
+                d.store, SimpleNamespace(request=request), clock=lambda: NOW
+            )
+            svc.sources = sources
+            await d.store.set_ai_preferences(d.user, {"autoConsumeResetCredit": True})
+            await asyncio.gather(svc.automatic(d.user), svc.automatic(d.user))
+            assert sorted(calls) == sorted(
+                (connector, key) for connector, (key, _) in identities.items()
+            )
+            assert len(await d.store.notifications(d.user)) == 2
+    
+>       asyncio.run(run())
+
+tests/test_auto_reset_settings.py:362: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_auto_reset_settings.py:320: in run
+    second_runs = await running_codex(second, "b" * 64)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/auto_reset_support.py:11: in running_codex
+    project = await d.store.create_project(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <agent_server.infra.repositories.facade.Store object at 0xfd9524473b90>
+user_id = 'usr_067d1ca915aed98b78345298', connector_id = 'conn_deRwHHrPeAJ5rg'
+name = 'Reset execution', workspace_path = '/isolated/reset'
+manually_created = True
+
+    async def create_project(
+        self,
+        *,
+        user_id: str,
+        connector_id: str,
+        name: str,
+        workspace_path: str,
+        manually_created: bool = True,
+    ) -> ProjectView:
+        cleaned_name = name.strip()
+        if not cleaned_name:
+            raise ValueError("name must not be empty")
+        project_id = f"proj_{secrets.token_urlsafe(10)}"
+        now = utc_now()
+        try:
+            async with self._engine.begin() as conn:
+                connector = (
+                    await conn.execute(
+                        select(connectors_t.c.device_os).where(
+                            connectors_t.c.id == connector_id,
+                            connectors_t.c.user_id == user_id,
+                            connectors_t.c.revoked == 0,
+                        ).with_for_update(read=True)
+                    )
+                ).first()
+                if connector is None:
+                    raise KeyError(connector_id)
+                cleaned_path, workspace_key = _clean_workspace_path(
+                    workspace_path,
+                    connector.device_os,
+                )
+                await self.require_workspace_not_deleting(conn, connector_id, cleaned_path)
+                existing_workspace = (
+                    await conn.execute(
+                        select(projects_t.c.id).where(
+                            projects_t.c.user_id == user_id,
+                            projects_t.c.connector_id == connector_id,
+                            projects_t.c.workspace_key == workspace_key,
+                        )
+                    )
+                ).first()
+                existing_project_id = (
+                    str(existing_workspace.id)
+                    if existing_workspace is not None
+                    else None
+                )
+                if manually_created or existing_project_id is None:
+                    name_conflict = (
+                        await conn.execute(
+                            select(projects_t.c.id).where(
+                                projects_t.c.user_id == user_id,
+                                projects_t.c.name == cleaned_name,
+                                projects_t.c.id != (existing_project_id or ""),
+                            )
+                        )
+                    ).first()
+                    if name_conflict is not None:
+>                       raise ProjectNameConflictError(cleaned_name)
+E                       agent_server.core.project_directories.ProjectNameConflictError: project name already exists: "Reset execution"
+
+agent_server/infra/repositories/projects.py:359: ProjectNameConflictError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 23:50:13.387 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3755094 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-05T16:05:13.478500Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-05 23:50:13.565 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-05
+2026-12-05 23:50:13.590 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+=========================== short test summary info ============================
+FAILED tests/test_auto_reset_settings.py::test_real_pg_two_accounts_can_consume_their_own_identically_named_cards
+1 failed, 190 passed in 104.30s (0:01:44)

@@ -1,0 +1,14 @@
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+2026-12-05 15:37:57.077 +00:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=3736443 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/../.ui-pre-release-final-tools/seed_browser.py", line 41, in <module>
+    main()
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/../.ui-pre-release-final-tools/seed_browser.py", line 20, in main
+    r=client.post('/api/v2/auth/register',json={'email':'release-final@example.invalid','displayName':'发版缺陷验证','password':'disposable-test-password','setupToken':app.state.setup_token.peek()});assert r.status_code==200,r.text
+                                                                                                                                                                                                              ^^^^^^^^^^^^^^^^^^
+AssertionError: {"detail":"registration is closed"}

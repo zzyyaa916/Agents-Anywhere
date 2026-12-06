@@ -1,0 +1,16 @@
+{
+  "serverRestartVerified": true,
+  "beforeEqualsAfter": true,
+  "realHTTP": true,
+  "realPG": "aa_final_browser_test",
+  "preferences": {
+    "autoConsumeResetCredit": true,
+    "autoResetWeeklyRemainingPercent": 5,
+    "autoResetMinHoursUntilWeeklyReset": 60,
+    "autoResume": true,
+    "defaultRuntime": null,
+    "enterMode": "queue",
+    "committeeMaxRounds": 10,
+    "reviewLoopDefault": false
+  }
+}

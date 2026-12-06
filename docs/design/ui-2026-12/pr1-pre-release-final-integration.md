@@ -4,10 +4,10 @@
 
 目标接管75daca22afbd47c958e8fc73a27041fb821395a7；共同祖先aa5d04b32db6741d3da94973e184c4e561ac3b3d。
 Claude前端c69b6847d890af7143e28c4a9b32f04f52e27afb、设计/证据7df6c83c及72571b56，完整merge于852b6b04707dd2ee81ad345659141d65fca8bb39。无冲突，未使用ours/theirs，未删除前端分支。
-逐项检查两个语言文件：差异仅移除旧自动重置五项固定阈值文案、增加autoRules；D1窗口更新时间/来源字段保留。前端产品6个文件与Claude分支逐字一致。
+逐项检查两个语言文件：差异仅移除旧自动重置五项固定阈值文案、增加autoRules；D1窗口更新时间/来源字段保留。合入时前端产品6个文件与Claude分支逐字一致；后续仅草稿处理组件有Codex补修。
 
 Codex未参与原始前端产品文件编写，可审核c69b6847的6个文件：字段与批准契约一致、0值正确、滑块范围/步长正确、单通道保存队列防请求乱序、失败回滚、文案只描述配置条件、手动消费保留。真实联调是自测，不冒充第三方对Codex后端的独立审核。
-Claude应复审Codex后端/Connector/测试及PR-1～PR-5；双方共同编写的任何后续文件须另找非作者。本次尚无Codex修改的前端产品代码。Git Author保留原zzyyaa916及Co-Authored-By Claude标记。
+Claude应复审Codex后端/Connector/测试及PR-1～PR-5；双方共同编写的任何后续文件须另找非作者。后续联调发现D2A-FE-1并由Codex最小补修，codex-auto-reset-settings.tsx已成为共同作者文件，须交其他非作者AI审查。原始审查发现项及边界以pr1-auto-reset-sliders-codex-review.md为准。Git Author保留原zzyyaa916及Co-Authored-By Claude标记。
 
 ## 审查批准状态
 

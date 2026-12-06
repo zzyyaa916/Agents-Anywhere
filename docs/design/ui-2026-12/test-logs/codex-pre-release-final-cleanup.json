@@ -1,0 +1,60 @@
+{
+  "startedAtUTC": "2026-12-05T16:29:24.210187+00:00",
+  "processes": [
+    {
+      "pid": 3775770,
+      "kind": "browser-api-18772",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "signal": "SIGTERM"
+    },
+    {
+      "pid": 3913866,
+      "kind": "web-production-18773",
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next",
+      "signal": "SIGTERM"
+    }
+  ],
+  "removed": [
+    "/dev/shm/aa-pre-release-final-pg",
+    "/dev/shm/aa-pre-release-final-pg.log",
+    "/var/tmp/aa-pre-release-final-tests",
+    "/var/tmp/aa-pre-release-final-browser-project",
+    "/var/tmp/aa-pre-release-final-browser-files",
+    "/var/tmp/aa-pre-release-final-browser-credentials.json",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/agent-server-aa_final_browser_test.files",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/agent-server-aa_final_test.files",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/agent-server-aa_final_test.files",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/agent-server-aa_final_migrations_test.files"
+  ],
+  "preserved": [
+    "other projects and worktrees",
+    "/var/tmp/aa-review-997",
+    "private raw evidence",
+    "specific ACL read-only expired raw captures until independent review"
+  ],
+  "databasesBeforeCleanup": [
+    {
+      "datname": "aa_final_browser_test"
+    },
+    {
+      "datname": "aa_final_migrations_test"
+    },
+    {
+      "datname": "aa_final_test"
+    },
+    {
+      "datname": "postgres"
+    }
+  ],
+  "postgresStop": {
+    "exitCode": 0,
+    "stdout": "waiting for server to shut down.... done\nserver stopped\n",
+    "stderr": ""
+  },
+  "ports": {
+    "18772": false,
+    "18773": false,
+    "56445": false
+  },
+  "finishedAtUTC": "2026-12-05T16:29:24.676864+00:00"
+}

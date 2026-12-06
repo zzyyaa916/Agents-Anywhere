@@ -1,0 +1,130 @@
+............F........................................................... [ 30%]
+........................................................................ [ 60%]
+........................................................................ [ 91%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+_ test_rpc_revalidates_activity_before_automatic_debit_and_preserves_legacy_manual[asyncio] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xec6b0a3ba3f0>
+
+    @pytest.mark.anyio
+    async def test_rpc_revalidates_activity_before_automatic_debit_and_preserves_legacy_manual(monkeypatch):
+        from unittest.mock import AsyncMock
+    
+        import connector.account_usage as module
+        import connector.runtimes.codex.account_activity as activity
+        from connector.runtimes.codex import usage
+        key='a'*64
+        native=object()
+        rpc=module.AccountUsageRpc(SimpleNamespace(entry_or_none=lambda _:SimpleNamespace(
+            runtime_type='codex',requested_values={},runtime=native)),None)
+        rpc.collector=SimpleNamespace(identify=AsyncMock(return_value={'account_key':key}))
+        monkeypatch.setattr(module,'broker_executable',lambda _: '/isolated/broker')
+        broker=AsyncMock(return_value={'outcome':'reset','status':'available','ageSeconds':0})
+        monkeypatch.setattr(usage,'broker_request',broker)
+        live=AsyncMock(return_value=[])
+        monkeypatch.setattr(activity,'running_executions',live)
+        params={'runtimeId':'codex','accountKey':key,'creditId':'isolated-card','idempotencyKey':'isolated-key',
+                'automatic':True,'executions':[{'sessionId':'sid','turnId':'turn'}]}
+        assert await rpc.dispatch('codexUsage.consume',params)=={'outcome':'unavailable'}
+        broker.assert_not_awaited()
+        live.return_value=[{'sessionId':'sid','turnId':'turn'}]
+>       assert (await rpc.dispatch('codexUsage.consume',params))['outcome']=='reset'
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_codex_account_activity.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <connector.account_usage.AccountUsageRpc object at 0xec6b0a3e0c80>
+method = 'codexUsage.consume'
+params = {'runtimeId': 'codex', 'accountKey': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'creditId': 'isolated-card', 'idempotencyKey': 'isolated-key', ...}
+
+    async def dispatch(self, method, params):
+        if method == "accountUsage.balance":
+            entry = self.supervisor.entry_or_none(params.get("runtimeId"))
+            if entry is None or entry.runtime_type != "dsh" or entry.runtime is None:
+                return {"status": "unknown", "balances": [], "accountKey": None}
+            native = getattr(entry.runtime, "native_runtime", entry.runtime)
+            try:
+                await asyncio.wait_for(native._ensure_client(), 2)
+                return await native._client.request("getAccountBalance", {k: params[k] for k in ("externalSessionId", "sessionId") if k in params}, timeout=8)
+            except Exception:  # noqa: BLE001 - credentials and upstream errors stay local
+                return {"status": "unknown", "balances": [], "accountKey": None}
+        runtime_id = params.get("runtimeId")
+        entry = self.supervisor.entry_or_none(runtime_id)
+        if entry is None or entry.runtime_type not in {"codex", "claude"}:
+            return {
+                "runtime": "codex",
+                "errorCode": "unsupported_auth",
+                "accountKey": None,
+            }
+        values = entry.requested_values or {}
+        runtime = "claude_code" if entry.runtime_type == "claude" else "codex"
+        if (
+            values.get("modelGateway")
+            or values.get("environment")
+            or (values.get("codexHome") and (not fork_enabled()
+                or Path(values["codexHome"]).resolve() != Path(os.environ["CODEX_HOME"]).resolve()))
+        ):
+            # Custom credential environments need explicit profile support; never read a different account.
+            return {
+                "runtime": runtime,
+                "errorCode": "unsupported_auth",
+                "accountKey": None,
+            }
+        if self.collector is None:
+            self.collector = LocalAccountUsage(getattr(self.host, "account_usage_kv", self.host.runtime_kv))
+        executable = values.get(
+            "codexExecutablePath" if runtime == "codex" else "executablePath"
+        )
+        if method in {"codexUsage.read", "codexUsage.consume"}:
+            from connector.runtimes.codex.usage import CodexUsage, broker_request
+    
+            unavailable = {"status": "unavailable", "outcome": "unavailable"}
+            if runtime != "codex":
+                return unavailable
+            info = await self.collector.identify(runtime, executable)
+            if not info.get("account_key") or info["account_key"] != params.get("accountKey"):
+                return unavailable
+            from connector.runtimes.codex.account_activity import running_executions
+    
+            if method == "codexUsage.consume" and params.get("automatic") is True:
+                live = await running_executions(entry.runtime, info["account_key"])
+                expected = params.get("executions")
+                if not isinstance(expected, list) or not any(item in live for item in expected):
+                    return {"outcome": "unavailable"}
+            async def with_activity(reading):
+                if method == "codexUsage.read" and params.get("includeRunning") is True:
+                    return {**reading, "runningExecutions": await running_executions(entry.runtime, info["account_key"])}
+                return reading
+            if broker_executable("codex"):
+                cached = self.codex_broker_read_cache
+                if method == "codexUsage.read" and cached and cached["accountKey"] == info["account_key"] and 0 <= time.monotonic() - cached["at"] < 60:
+                    reading = cached["reading"]
+                    if "ageSeconds" in reading:
+                        age = reading["ageSeconds"]
+                        if type(age) in {int, float} and math.isfinite(age) and age >= 0:
+                            return await with_activity({**reading, "ageSeconds": age + time.monotonic() - cached["at"]})
+                    return await with_activity(reading)
+                if method == "codexUsage.consume":
+                    self.codex_broker_read_cache = None
+                started = time.monotonic()
+                result = await broker_request(method, params)
+                if method == "codexUsage.read":
+                    self.codex_broker_read_cache = {"accountKey": info["account_key"], "at": started, "reading": result}
+                elif result.get("outcome") in {"reset", "already_used", "no_credit"}:
+>                   self.collector.kv.delete("account-usage/codex/" + info["account_key"])
+                    ^^^^^^^^^^^^^^^^^
+E                   AttributeError: 'types.SimpleNamespace' object has no attribute 'kv'
+
+connector/account_usage.py:489: AttributeError
+=============================== warnings summary ===============================
+tests/test_codex_runtime.py::test_codex_runtime_reads_raw_snapshot_from_turn_pages
+  /home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/pydantic/main.py:520: UserWarning: Pydantic serializer warnings:
+    PydanticSerializationUnexpectedValue(Expected `enum` - serialized value may not be as expected [field_name='history_mode', input_value='legacy', input_type=str])
+    return self.__pydantic_serializer__.to_python(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_codex_account_activity.py::test_rpc_revalidates_activity_before_automatic_debit_and_preserves_legacy_manual[asyncio]
+1 failed, 236 passed, 1 warning in 2.72s

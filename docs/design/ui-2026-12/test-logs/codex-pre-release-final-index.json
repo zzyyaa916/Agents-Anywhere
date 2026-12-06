@@ -1,0 +1,523 @@
+{
+  "scope": "stage delivery; R1 storage approval pending; no release signoff",
+  "productCommit": "cfe8234b93e6d7d678c3949d6f3cbaf42440a35e",
+  "testHarness": "538fa89bda490299602e2fd237e31b24dbaec48f",
+  "fileList": "codex-pre-release-final-files.txt",
+  "sha256Manifest": "codex-pre-release-final-SHA256SUMS",
+  "primaryRuns": {
+    "final-scope-web-suite": {
+      "sourceCommit": "cfe8234b93e6d7d678c3949d6f3cbaf42440a35e",
+      "command": [
+        "/opt/node24/bin/corepack",
+        "yarn",
+        "test"
+      ],
+      "timezone": "Asia/Shanghai",
+      "database": null,
+      "exitCode": 0,
+      "log": "codex-pre-release-final-final-scope-web-suite.log",
+      "sha256": "87088056f23bf88af2acb05b18298687fbe39b177663cdf41bcbc5a8f509788b",
+      "rawSummaryLines": [
+        "ℹ tests 712",
+        "ℹ pass 712",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 46044.02115"
+      ],
+      "expectedExitCode": 0
+    },
+    "final-scope-web-typecheck": {
+      "sourceCommit": "cfe8234b93e6d7d678c3949d6f3cbaf42440a35e",
+      "command": [
+        "/opt/node24/bin/corepack",
+        "yarn",
+        "typecheck"
+      ],
+      "timezone": "Asia/Shanghai",
+      "database": null,
+      "exitCode": 0,
+      "log": "codex-pre-release-final-final-scope-web-typecheck.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rawSummaryLines": [],
+      "expectedExitCode": 0
+    },
+    "final-scope-web-build": {
+      "sourceCommit": "cfe8234b93e6d7d678c3949d6f3cbaf42440a35e",
+      "command": [
+        "/opt/node24/bin/corepack",
+        "yarn",
+        "build"
+      ],
+      "timezone": "Asia/Shanghai",
+      "database": null,
+      "exitCode": 0,
+      "log": "codex-pre-release-final-final-scope-web-build.log",
+      "sha256": "0cca9585990f4cefe15bd0e416cb8988b1134551d6c291ab86371bc59271ff8a",
+      "rawSummaryLines": [],
+      "expectedExitCode": 0
+    },
+    "final-scope-web-protocol": {
+      "sourceCommit": "cfe8234b93e6d7d678c3949d6f3cbaf42440a35e",
+      "command": [
+        "/opt/node24/bin/corepack",
+        "yarn",
+        "protocol:check"
+      ],
+      "timezone": "Asia/Shanghai",
+      "database": null,
+      "exitCode": 0,
+      "log": "codex-pre-release-final-final-scope-web-protocol.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rawSummaryLines": [],
+      "expectedExitCode": 0
+    },
+    "checkpoint-server-full": {
+      "sourceCommit": "538fa89bda490299602e2fd237e31b24dbaec48f",
+      "command": [
+        "../../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "timezone": "Asia/Shanghai",
+      "database": "aa_final_test",
+      "exitCode": 0,
+      "log": "codex-pre-release-final-checkpoint-server-full.log",
+      "sha256": "810594cef313e2f6a329e21202da550577da3f07af39684192dd299ace8acfb6",
+      "rawSummaryLines": [
+        "1866 passed, 14 skipped, 1 warning, 9 subtests passed in 1299.30s (0:21:39)"
+      ],
+      "expectedExitCode": 0
+    },
+    "checkpoint-connector-full": {
+      "sourceCommit": "538fa89bda490299602e2fd237e31b24dbaec48f",
+      "command": [
+        "../../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "timezone": "Asia/Shanghai",
+      "database": null,
+      "exitCode": 0,
+      "log": "codex-pre-release-final-checkpoint-connector-full.log",
+      "sha256": "4c9efaf030aaa87572eccd11486a2e2f310037f638bafc10b1a532ea2f7e267d",
+      "rawSummaryLines": [
+        "2033 passed, 3 skipped, 1 warning in 80.39s (0:01:20)"
+      ],
+      "expectedExitCode": 0
+    },
+    "checkpoint-board-migration-review": {
+      "sourceCommit": "538fa89bda490299602e2fd237e31b24dbaec48f",
+      "command": [
+        "env",
+        "AGENT_SERVER_TEST_DB_URL=postgresql+asyncpg://final_test@127.0.0.1:56445/aa_final_migrations_test",
+        "../../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_task_board.py",
+        "tests/test_task_group_phase_integration.py",
+        "tests/test_session_phase_integration.py",
+        "tests/test_board_review_integration.py",
+        "tests/test_board_migration_compatibility.py",
+        "tests/test_database_migrations.py",
+        "tests/test_task_group_phase.py",
+        "tests/test_review_loop.py",
+        "--tb=short",
+        "--show-capture=no"
+      ],
+      "timezone": "Asia/Shanghai",
+      "database": "aa_final_migrations_test",
+      "exitCode": 0,
+      "log": "codex-pre-release-final-checkpoint-board-migration-review.log",
+      "sha256": "ea8329b0cba31767e8dae600613b90c6f8e2afafd6b2ab5462c29d90b2dadb31",
+      "rawSummaryLines": [
+        "283 passed in 282.10s (0:04:42)"
+      ],
+      "expectedExitCode": 0
+    },
+    "checkpoint-protocol-recovery-R3": {
+      "sourceCommit": "538fa89bda490299602e2fd237e31b24dbaec48f",
+      "command": [
+        "env",
+        "AGENT_SERVER_TEST_DB_URL=postgresql+asyncpg://final_test@127.0.0.1:56445/aa_final_migrations_test",
+        "../../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_protocol_models.py",
+        "tests/test_protocol_contracts.py",
+        "tests/test_connector_pipeline.py",
+        "tests/test_auto_resume.py",
+        "tests/test_committee.py",
+        "tests/test_committee_configuration.py",
+        "--tb=short",
+        "--show-capture=no"
+      ],
+      "timezone": "Asia/Shanghai",
+      "database": "aa_final_migrations_test",
+      "exitCode": 0,
+      "log": "codex-pre-release-final-checkpoint-protocol-recovery-R3.log",
+      "sha256": "75ce6367655c7a44a4c864fffd3a65dbff334019a4ccd6f6003193d5cc597c4f",
+      "rawSummaryLines": [
+        "87 passed in 48.83s"
+      ],
+      "expectedExitCode": 0
+    },
+    "checkpoint-pg-specific-v3": {
+      "sourceCommit": "538fa89bda490299602e2fd237e31b24dbaec48f",
+      "command": [
+        "env",
+        "AGENT_SERVER_TEST_DB_URL=postgresql+asyncpg://final_test@127.0.0.1:56445/aa_final_migrations_test",
+        "../../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_auto_reset_settings.py",
+        "tests/test_reset_freshness.py",
+        "tests/test_codex_credit_policy.py",
+        "tests/test_ui_backend.py",
+        "tests/test_task_group_phase_integration.py",
+        "tests/test_session_phase_integration.py",
+        "--tb=short",
+        "--show-capture=no"
+      ],
+      "timezone": "Asia/Shanghai",
+      "database": "aa_final_migrations_test",
+      "exitCode": 0,
+      "log": "codex-pre-release-final-checkpoint-pg-specific-v3.log",
+      "sha256": "f41361c6e13e622e54712d552a5cb37aabf055b922775551dc6b27513f4631bd",
+      "rawSummaryLines": [
+        "191 passed in 106.06s (0:01:46)"
+      ],
+      "expectedExitCode": 0
+    },
+    "final-scope-usage-Shanghai": {
+      "sourceCommit": "cfe8234b93e6d7d678c3949d6f3cbaf42440a35e",
+      "command": [
+        "/opt/node24/bin/node",
+        "--test",
+        "test/account-usage.test.mjs",
+        "test/usage-model.test.mjs",
+        "test/codex-auto-reset.test.mjs",
+        "test/file-preview-lifecycle.test.mjs"
+      ],
+      "timezone": "Asia/Shanghai",
+      "database": null,
+      "exitCode": 0,
+      "log": "codex-pre-release-final-final-scope-usage-Shanghai.log",
+      "sha256": "5851f59686f0f57389d3720d81bbe437afc023bdae8c3a812bfbca6ebe23a352",
+      "rawSummaryLines": [
+        "ℹ tests 50",
+        "ℹ pass 50",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 3910.646386"
+      ],
+      "expectedExitCode": 0
+    },
+    "final-scope-usage-UTC": {
+      "sourceCommit": "cfe8234b93e6d7d678c3949d6f3cbaf42440a35e",
+      "command": [
+        "/opt/node24/bin/node",
+        "--test",
+        "test/account-usage.test.mjs",
+        "test/usage-model.test.mjs",
+        "test/codex-auto-reset.test.mjs",
+        "test/file-preview-lifecycle.test.mjs"
+      ],
+      "timezone": "UTC",
+      "database": null,
+      "exitCode": 0,
+      "log": "codex-pre-release-final-final-scope-usage-UTC.log",
+      "sha256": "68109dca1284d484f436cd94c0e78492ba6ce93e67579c64e5f1435668d3c2f7",
+      "rawSummaryLines": [
+        "ℹ tests 50",
+        "ℹ pass 50",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 3839.683402"
+      ],
+      "expectedExitCode": 0
+    },
+    "final-scope-slider-draft-race-after": {
+      "sourceCommit": "cfe8234b93e6d7d678c3949d6f3cbaf42440a35e",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-final-slider-draft-race.py"
+      ],
+      "timezone": "Asia/Shanghai",
+      "database": "aa_final_browser_test",
+      "exitCode": 0,
+      "log": "codex-pre-release-final-final-scope-slider-draft-race-after.log",
+      "sha256": "9693d820152be40b163921a22b3127d1b24558e0ba71b564b9cca8dd4b4f357a",
+      "rawSummaryLines": [],
+      "expectedExitCode": 0
+    },
+    "final-scope-sliders-five-viewports": {
+      "sourceCommit": "cfe8234b93e6d7d678c3949d6f3cbaf42440a35e",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-final-sliders-browser.py"
+      ],
+      "timezone": "Asia/Shanghai",
+      "database": "aa_final_browser_test",
+      "exitCode": 0,
+      "log": "codex-pre-release-final-final-scope-sliders-five-viewports.log",
+      "sha256": "edf968cb9541cb192a9b9217754f5557f7bd4392ce5c39ce4ba22346645410ec",
+      "rawSummaryLines": [],
+      "expectedExitCode": 0
+    },
+    "checkpoint-preview-production": {
+      "sourceCommit": "538fa89bda490299602e2fd237e31b24dbaec48f",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-final-preview-browser.py",
+        "http://127.0.0.1:18773",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs"
+      ],
+      "timezone": "Asia/Shanghai",
+      "database": "aa_final_browser_test",
+      "exitCode": 0,
+      "log": "codex-pre-release-final-checkpoint-preview-production.log",
+      "sha256": "2acce3ea54c50f355e315db674b4b68bb3b161ac23482db1308670af6dbec118",
+      "rawSummaryLines": [],
+      "expectedExitCode": 0
+    },
+    "interim-preview-negative": {
+      "sourceCommit": "852b6b04707dd2ee81ad345659141d65fca8bb39",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-final-preview-browser.py",
+        "http://127.0.0.1:18773",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs"
+      ],
+      "timezone": "Asia/Shanghai",
+      "database": "aa_final_browser_test",
+      "exitCode": 1,
+      "log": "codex-pre-release-final-interim-preview-negative.log",
+      "sha256": "6d33aee6ded7e92d00672c9e772b3c7ca32cd32c190bc68c7c681fe0ed624c1c",
+      "rawSummaryLines": [],
+      "expectedExitCode": 1
+    },
+    "checkpoint-group-browser-v2": {
+      "sourceCommit": "ae46b4bba6881cd00ffd44e999ab460de3f79424",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-final-group-browser.py"
+      ],
+      "timezone": "Asia/Shanghai",
+      "database": "aa_final_browser_test",
+      "exitCode": 0,
+      "log": "codex-pre-release-final-checkpoint-group-browser-v2.log",
+      "sha256": "bf97bb9003b7934d52cb132fccd7ebcff032a6a4c3a9bd7499cf2a1d9ba027ea",
+      "rawSummaryLines": [],
+      "expectedExitCode": 0
+    },
+    "checkpoint-usage-browser-Shanghai": {
+      "sourceCommit": "538fa89bda490299602e2fd237e31b24dbaec48f",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-final-usage-matrix-browser.py"
+      ],
+      "timezone": "Asia/Shanghai",
+      "database": "aa_final_browser_test",
+      "exitCode": 0,
+      "log": "codex-pre-release-final-checkpoint-usage-browser-Shanghai.log",
+      "sha256": "b22b6c5d1628d7d32aa45aaf24c8ae96651641ddc40c374ff8c92a295480f39b",
+      "rawSummaryLines": [],
+      "expectedExitCode": 0
+    },
+    "checkpoint-usage-browser-UTC": {
+      "sourceCommit": "538fa89bda490299602e2fd237e31b24dbaec48f",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-final-usage-matrix-browser.py"
+      ],
+      "timezone": "UTC",
+      "database": "aa_final_browser_test",
+      "exitCode": 0,
+      "log": "codex-pre-release-final-checkpoint-usage-browser-UTC.log",
+      "sha256": "b22b6c5d1628d7d32aa45aaf24c8ae96651641ddc40c374ff8c92a295480f39b",
+      "rawSummaryLines": [],
+      "expectedExitCode": 0
+    },
+    "checkpoint-menus-browser": {
+      "sourceCommit": "ae46b4bba6881cd00ffd44e999ab460de3f79424",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-final-menus-browser.py",
+        "http://127.0.0.1:18773",
+        "--menus"
+      ],
+      "timezone": "Asia/Shanghai",
+      "database": null,
+      "exitCode": 0,
+      "log": "codex-pre-release-final-checkpoint-menus-browser.log",
+      "sha256": "62eaa8eea83f5b23316d8c444288762dc070fc296850e3f53404a627b7bde94c",
+      "rawSummaryLines": [],
+      "expectedExitCode": 0
+    },
+    "checkpoint-original-precision": {
+      "sourceCommit": "538fa89bda490299602e2fd237e31b24dbaec48f",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "-s",
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-final-reset-precision.py"
+      ],
+      "timezone": "Asia/Shanghai",
+      "database": "aa_final_test",
+      "exitCode": 0,
+      "log": "codex-pre-release-final-checkpoint-original-precision.log",
+      "sha256": "85780daff3e2d86baec1e45b44b1628d29c1b391f383535f4fff16343f5854b4",
+      "rawSummaryLines": [
+        "1 passed in 2.88s"
+      ],
+      "expectedExitCode": 0
+    },
+    "checkpoint-http-internals": {
+      "sourceCommit": "538fa89bda490299602e2fd237e31b24dbaec48f",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-pre-release-final-http-internals.py"
+      ],
+      "timezone": "Asia/Shanghai",
+      "database": "aa_final_browser_test",
+      "exitCode": 0,
+      "log": "codex-pre-release-final-checkpoint-http-internals.log",
+      "sha256": "21a7a6662a1141b197d05ce579e4ebc0d89845313463d664d7f533c7dc780505",
+      "rawSummaryLines": [],
+      "expectedExitCode": 0
+    },
+    "checkpoint-ruff-changed": {
+      "sourceCommit": "538fa89bda490299602e2fd237e31b24dbaec48f",
+      "command": [
+        "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "ruff",
+        "check",
+        "connector/connector/account_usage.py",
+        "connector/connector/runtimes/codex/account_activity.py",
+        "connector/connector/runtimes/codex/turns/actions.py",
+        "connector/connector/runtimes/codex/usage.py",
+        "connector/connector/runtimes/codex/usage_protocol.py",
+        "connector/tests/test_codex_account_activity.py",
+        "connector/tests/test_codex_reset_credits.py",
+        "server/agent_server/api/ui_settings.py",
+        "server/agent_server/core/ui_settings.py",
+        "server/agent_server/infra/repositories/ui_settings.py",
+        "server/agent_server/services/codex_credits.py",
+        "server/agent_server/services/task_board.py",
+        "server/tests/auto_reset_support.py",
+        "server/tests/test_auto_reset_settings.py",
+        "server/tests/test_codex_credit_policy.py",
+        "server/tests/test_reset_freshness.py",
+        "server/tests/test_task_group_phase_integration.py",
+        "server/tests/test_ui_backend.py"
+      ],
+      "timezone": "Asia/Shanghai",
+      "database": null,
+      "exitCode": 0,
+      "log": "codex-pre-release-final-checkpoint-ruff-changed.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "rawSummaryLines": [],
+      "expectedExitCode": 0
+    }
+  },
+  "retainedFailedRuns": {
+    "checkpoint-group-browser": {
+      "exitCode": 1,
+      "log": "codex-pre-release-final-checkpoint-group-browser.log",
+      "role": "historical failure retained; superseded by corrected same-scope checks"
+    },
+    "checkpoint-pg-specific-v2": {
+      "exitCode": 1,
+      "log": "codex-pre-release-final-checkpoint-pg-specific-v2.log",
+      "role": "historical failure retained; superseded by corrected same-scope checks"
+    },
+    "checkpoint-pg-specific": {
+      "exitCode": 1,
+      "log": "codex-pre-release-final-checkpoint-pg-specific.log",
+      "role": "historical failure retained; superseded by corrected same-scope checks"
+    },
+    "checkpoint-slider-draft-race-before": {
+      "exitCode": 1,
+      "log": "codex-pre-release-final-checkpoint-slider-draft-race-before.log",
+      "role": "historical failure retained; superseded by corrected same-scope checks"
+    },
+    "checkpoint-two-account": {
+      "exitCode": 1,
+      "log": "codex-pre-release-final-checkpoint-two-account.log",
+      "role": "historical failure retained; superseded by corrected same-scope checks"
+    },
+    "interim-d2a-pr1-v2": {
+      "exitCode": 1,
+      "log": "codex-pre-release-final-interim-d2a-pr1-v2.log",
+      "role": "historical failure retained; superseded by corrected same-scope checks"
+    },
+    "interim-d2a-settings-v1": {
+      "exitCode": 1,
+      "log": "codex-pre-release-final-interim-d2a-settings-v1.log",
+      "role": "historical failure retained; superseded by corrected same-scope checks"
+    },
+    "interim-d2a-settings-v3": {
+      "exitCode": 1,
+      "log": "codex-pre-release-final-interim-d2a-settings-v3.log",
+      "role": "historical failure retained; superseded by corrected same-scope checks"
+    },
+    "interim-native-gates-v3": {
+      "exitCode": 1,
+      "log": "codex-pre-release-final-interim-native-gates-v3.log",
+      "role": "historical failure retained; superseded by corrected same-scope checks"
+    },
+    "interim-preview-positive-v1": {
+      "exitCode": 1,
+      "log": "codex-pre-release-final-interim-preview-positive-v1.log",
+      "role": "historical failure retained; superseded by corrected same-scope checks"
+    },
+    "interim-preview-positive-v2": {
+      "exitCode": 1,
+      "log": "codex-pre-release-final-interim-preview-positive-v2.log",
+      "role": "historical failure retained; superseded by corrected same-scope checks"
+    },
+    "interim-ruff-all-touched": {
+      "exitCode": 1,
+      "log": "codex-pre-release-final-interim-ruff-all-touched.log",
+      "role": "historical failure retained; superseded by corrected same-scope checks"
+    },
+    "interim-sliders-browser-v1": {
+      "exitCode": 1,
+      "log": "codex-pre-release-final-interim-sliders-browser-v1.log",
+      "role": "historical failure retained; superseded by corrected same-scope checks"
+    },
+    "interim-sliders-browser-v2": {
+      "exitCode": 1,
+      "log": "codex-pre-release-final-interim-sliders-browser-v2.log",
+      "role": "historical failure retained; superseded by corrected same-scope checks"
+    }
+  },
+  "newFrontendFinding": {
+    "id": "D2A-FE-1",
+    "severity": "P3",
+    "before": "checkpoint-slider-draft-race-before",
+    "after": "final-scope-slider-draft-race-after",
+    "fixedCommit": "cfe8234b93e6d7d678c3949d6f3cbaf42440a35e",
+    "independentReview": "jointly authored component needs another non-author AI; not closed"
+  },
+  "historyProtection": "417 original files byte-identical; 411 previous manifest entries verified",
+  "cleanup": "codex-pre-release-final-cleanup.json",
+  "sourceIdentity": "codex-pre-release-final-scope-compatibility.json",
+  "bootstrapFailures": "codex-pre-release-final-bootstrap-attempts.json",
+  "reviewBoundaries": "../pr1-auto-reset-sliders-codex-review.md",
+  "frozenDesignSHA256": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7"
+}

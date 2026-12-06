@@ -1,0 +1,435 @@
+[
+  {
+    "stage": "same-time",
+    "http": 200,
+    "api": {
+      "snapshots": [
+        {
+          "parseWarnings": [],
+          "runtime": "claude_code",
+          "accountKey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "bindings": [
+            {
+              "connectorId": "conn_Nn1VEiS5o__YYQ",
+              "runtimeId": "claude"
+            }
+          ],
+          "accountLabel": "bbbbbbbb",
+          "planType": null,
+          "windows": [
+            {
+              "kind": "five_hour",
+              "modelScope": null,
+              "usedPercent": 71.0,
+              "remainingPercent": 29.0,
+              "resetsAt": "2026-12-05T19:52:25.505969Z",
+              "windowDurationMins": 300,
+              "source": "event",
+              "receivedAt": "2026-12-05T15:47:25.505969Z",
+              "ageSeconds": 301.69933319091797
+            },
+            {
+              "kind": "seven_day",
+              "modelScope": null,
+              "usedPercent": 28.0,
+              "remainingPercent": 72.0,
+              "resetsAt": "2026-12-10T15:52:25.505969Z",
+              "windowDurationMins": 10080,
+              "source": "event",
+              "receivedAt": "2026-12-05T15:47:25.505969Z",
+              "ageSeconds": 301.69933319091797
+            }
+          ],
+          "fetchedAt": "2026-12-05T15:47:25.505969Z",
+          "stale": false,
+          "errorCode": null,
+          "nextAttemptAt": 0.0
+        }
+      ],
+      "unavailable": [
+        "codex"
+      ],
+      "serverTime": "2026-12-05T15:52:27.205302+00:00",
+      "refresh": {
+        "parseWarnings": [],
+        "detail": null,
+        "status": "disabled",
+        "nextAllowedAt": null,
+        "completedAt": null,
+        "errorCode": "probe_not_configured"
+      }
+    },
+    "browserWindows": 2
+  },
+  {
+    "stage": "different-time-source",
+    "http": 200,
+    "api": {
+      "snapshots": [
+        {
+          "parseWarnings": [],
+          "runtime": "claude_code",
+          "accountKey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "bindings": [
+            {
+              "connectorId": "conn_Nn1VEiS5o__YYQ",
+              "runtimeId": "claude"
+            }
+          ],
+          "accountLabel": "bbbbbbbb",
+          "planType": null,
+          "windows": [
+            {
+              "kind": "five_hour",
+              "modelScope": null,
+              "usedPercent": 71.0,
+              "remainingPercent": 29.0,
+              "resetsAt": "2026-12-05T19:52:27.307104Z",
+              "windowDurationMins": 300,
+              "source": "event",
+              "receivedAt": "2026-12-05T15:47:27.307104Z",
+              "ageSeconds": 300.84972882270813
+            },
+            {
+              "kind": "seven_day",
+              "modelScope": null,
+              "usedPercent": 28.0,
+              "remainingPercent": 72.0,
+              "resetsAt": "2026-12-10T15:52:27.307104Z",
+              "windowDurationMins": 10080,
+              "source": "probe",
+              "receivedAt": "2026-12-05T15:22:27.307104Z",
+              "ageSeconds": 1800.8497288227081
+            }
+          ],
+          "fetchedAt": "2026-12-05T15:47:27.307104Z",
+          "stale": false,
+          "errorCode": null,
+          "nextAttemptAt": 0.0
+        }
+      ],
+      "unavailable": [
+        "codex"
+      ],
+      "serverTime": "2026-12-05T15:52:28.156833+00:00",
+      "refresh": {
+        "parseWarnings": [],
+        "detail": null,
+        "status": "disabled",
+        "nextAllowedAt": null,
+        "completedAt": null,
+        "errorCode": "probe_not_configured"
+      }
+    },
+    "browserWindows": 2
+  },
+  {
+    "stage": "one-window",
+    "http": 200,
+    "api": {
+      "snapshots": [
+        {
+          "parseWarnings": [],
+          "runtime": "claude_code",
+          "accountKey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "bindings": [
+            {
+              "connectorId": "conn_Nn1VEiS5o__YYQ",
+              "runtimeId": "claude"
+            }
+          ],
+          "accountLabel": "bbbbbbbb",
+          "planType": null,
+          "windows": [
+            {
+              "kind": "five_hour",
+              "modelScope": null,
+              "usedPercent": 71.0,
+              "remainingPercent": 29.0,
+              "resetsAt": "2026-12-05T19:52:28.309349Z",
+              "windowDurationMins": 300,
+              "source": "event",
+              "receivedAt": "2026-12-05T15:47:28.309349Z",
+              "ageSeconds": 300.74577593803406
+            }
+          ],
+          "fetchedAt": "2026-12-05T15:47:28.309349Z",
+          "stale": false,
+          "errorCode": null,
+          "nextAttemptAt": 0.0
+        }
+      ],
+      "unavailable": [
+        "codex"
+      ],
+      "serverTime": "2026-12-05T15:52:29.055125+00:00",
+      "refresh": {
+        "parseWarnings": [],
+        "detail": null,
+        "status": "disabled",
+        "nextAllowedAt": null,
+        "completedAt": null,
+        "errorCode": "probe_not_configured"
+      }
+    },
+    "browserWindows": 1
+  },
+  {
+    "stage": "empty",
+    "http": 200,
+    "api": {
+      "snapshots": [],
+      "unavailable": [
+        "codex",
+        "claude_code"
+      ],
+      "serverTime": "2026-12-05T15:52:29.997734+00:00",
+      "refresh": {
+        "parseWarnings": [],
+        "detail": null,
+        "status": "disabled",
+        "nextAllowedAt": null,
+        "completedAt": null,
+        "errorCode": "probe_not_configured"
+      }
+    },
+    "browserWindows": 0
+  },
+  {
+    "stage": "probe-only",
+    "http": 200,
+    "api": {
+      "snapshots": [
+        {
+          "parseWarnings": [],
+          "runtime": "claude_code",
+          "accountKey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "bindings": [
+            {
+              "connectorId": "conn_Nn1VEiS5o__YYQ",
+              "runtimeId": "claude"
+            }
+          ],
+          "accountLabel": "bbbbbbbb",
+          "planType": null,
+          "windows": [
+            {
+              "kind": "five_hour",
+              "modelScope": null,
+              "usedPercent": 71.0,
+              "remainingPercent": 29.0,
+              "resetsAt": "2026-12-05T19:52:30.123747Z",
+              "windowDurationMins": 300,
+              "source": "probe",
+              "receivedAt": "2026-12-05T15:42:30.123747Z",
+              "ageSeconds": 600.7576732635498
+            },
+            {
+              "kind": "seven_day",
+              "modelScope": null,
+              "usedPercent": 28.0,
+              "remainingPercent": 72.0,
+              "resetsAt": "2026-12-10T15:52:30.123747Z",
+              "windowDurationMins": 10080,
+              "source": "probe",
+              "receivedAt": "2026-12-05T15:42:30.123747Z",
+              "ageSeconds": 600.7576732635498
+            }
+          ],
+          "fetchedAt": "2026-12-05T15:42:30.123747Z",
+          "stale": false,
+          "errorCode": null,
+          "nextAttemptAt": 0.0
+        }
+      ],
+      "unavailable": [
+        "codex"
+      ],
+      "serverTime": "2026-12-05T15:52:30.881420+00:00",
+      "refresh": {
+        "parseWarnings": [],
+        "detail": null,
+        "status": "disabled",
+        "nextAllowedAt": null,
+        "completedAt": null,
+        "errorCode": "probe_not_configured"
+      }
+    },
+    "browserWindows": 2
+  },
+  {
+    "stage": "cache-retransmission",
+    "http": 200,
+    "api": {
+      "snapshots": [
+        {
+          "parseWarnings": [],
+          "runtime": "claude_code",
+          "accountKey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "bindings": [
+            {
+              "connectorId": "conn_Nn1VEiS5o__YYQ",
+              "runtimeId": "claude"
+            }
+          ],
+          "accountLabel": "bbbbbbbb",
+          "planType": null,
+          "windows": [
+            {
+              "kind": "five_hour",
+              "modelScope": null,
+              "usedPercent": 71.0,
+              "remainingPercent": 29.0,
+              "resetsAt": "2026-12-05T19:52:31.024907Z",
+              "windowDurationMins": 300,
+              "source": "event",
+              "receivedAt": "2026-12-05T14:52:31.024907Z",
+              "ageSeconds": 3600.630519628525
+            }
+          ],
+          "fetchedAt": "2026-12-05T14:52:31.024907Z",
+          "stale": false,
+          "errorCode": null,
+          "nextAttemptAt": 0.0
+        }
+      ],
+      "unavailable": [
+        "codex"
+      ],
+      "serverTime": "2026-12-05T15:52:31.655427+00:00",
+      "refresh": {
+        "parseWarnings": [],
+        "detail": null,
+        "status": "disabled",
+        "nextAllowedAt": null,
+        "completedAt": null,
+        "errorCode": "probe_not_configured"
+      }
+    },
+    "browserWindows": 1
+  },
+  {
+    "stage": "cross-date",
+    "http": 200,
+    "api": {
+      "snapshots": [
+        {
+          "parseWarnings": [],
+          "runtime": "claude_code",
+          "accountKey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "bindings": [
+            {
+              "connectorId": "conn_Nn1VEiS5o__YYQ",
+              "runtimeId": "claude"
+            }
+          ],
+          "accountLabel": "bbbbbbbb",
+          "planType": null,
+          "windows": [
+            {
+              "kind": "five_hour",
+              "modelScope": null,
+              "usedPercent": 71.0,
+              "remainingPercent": 29.0,
+              "resetsAt": "2026-12-05T19:52:31.790507Z",
+              "windowDurationMins": 300,
+              "source": "event",
+              "receivedAt": "2026-12-04T23:59:00Z",
+              "ageSeconds": 57212.49404501915
+            },
+            {
+              "kind": "seven_day",
+              "modelScope": null,
+              "usedPercent": 28.0,
+              "remainingPercent": 72.0,
+              "resetsAt": "2026-12-10T15:52:31.790507Z",
+              "windowDurationMins": 10080,
+              "source": "probe",
+              "receivedAt": "2026-12-05T00:01:00Z",
+              "ageSeconds": 57092.49404501915
+            }
+          ],
+          "fetchedAt": "2026-12-05T00:01:00Z",
+          "stale": false,
+          "errorCode": null,
+          "nextAttemptAt": 0.0
+        }
+      ],
+      "unavailable": [
+        "codex"
+      ],
+      "serverTime": "2026-12-05T15:52:32.494045+00:00",
+      "refresh": {
+        "parseWarnings": [],
+        "detail": null,
+        "status": "disabled",
+        "nextAllowedAt": null,
+        "completedAt": null,
+        "errorCode": "probe_not_configured"
+      }
+    },
+    "browserWindows": 2
+  },
+  {
+    "stage": "refresh-new-event",
+    "http": 200,
+    "api": {
+      "snapshots": [
+        {
+          "parseWarnings": [],
+          "runtime": "claude_code",
+          "accountKey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "bindings": [
+            {
+              "connectorId": "conn_Nn1VEiS5o__YYQ",
+              "runtimeId": "claude"
+            }
+          ],
+          "accountLabel": "bbbbbbbb",
+          "planType": null,
+          "windows": [
+            {
+              "kind": "five_hour",
+              "modelScope": null,
+              "usedPercent": 71.0,
+              "remainingPercent": 29.0,
+              "resetsAt": "2026-12-05T19:52:32.641723Z",
+              "windowDurationMins": 300,
+              "source": "event",
+              "receivedAt": "2026-12-05T15:52:22.641723Z",
+              "ageSeconds": 10.81508755683899
+            },
+            {
+              "kind": "seven_day",
+              "modelScope": null,
+              "usedPercent": 28.0,
+              "remainingPercent": 72.0,
+              "resetsAt": "2026-12-10T15:52:32.641723Z",
+              "windowDurationMins": 10080,
+              "source": "event",
+              "receivedAt": "2026-12-05T15:52:22.641723Z",
+              "ageSeconds": 10.81508755683899
+            }
+          ],
+          "fetchedAt": "2026-12-05T15:52:22.641723Z",
+          "stale": false,
+          "errorCode": null,
+          "nextAttemptAt": 0.0
+        }
+      ],
+      "unavailable": [
+        "codex"
+      ],
+      "serverTime": "2026-12-05T15:52:33.456810+00:00",
+      "refresh": {
+        "parseWarnings": [],
+        "detail": null,
+        "status": "disabled",
+        "nextAllowedAt": null,
+        "completedAt": null,
+        "errorCode": "probe_not_configured"
+      }
+    },
+    "browserWindows": 2
+  }
+]

@@ -1,0 +1,35 @@
+{
+  "frozenSHA256": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7",
+  "unchangedBaselineDesignAndEvidenceFiles": 417,
+  "historicalManifests": [
+    {
+      "manifest": "SHA256SUMS",
+      "verifiedOriginalByteEntries": 34
+    },
+    {
+      "manifest": "claude-8e614762-SHA256SUMS",
+      "verifiedOriginalByteEntries": 18
+    },
+    {
+      "manifest": "claude-autoreset-c69b6847-SHA256SUMS",
+      "verifiedOriginalByteEntries": 42
+    },
+    {
+      "manifest": "claude-cad67768-SHA256SUMS",
+      "verifiedOriginalByteEntries": 37
+    },
+    {
+      "manifest": "claude-prerelease-aa5d04b3-SHA256SUMS",
+      "verifiedOriginalByteEntries": 48
+    },
+    {
+      "manifest": "codex-block34-SHA256SUMS",
+      "verifiedOriginalByteEntries": 84
+    },
+    {
+      "manifest": "codex-pre-release-fixes-SHA256SUMS",
+      "verifiedOriginalByteEntries": 148
+    }
+  ],
+  "historicalRegisteredEntries": 411
+}
