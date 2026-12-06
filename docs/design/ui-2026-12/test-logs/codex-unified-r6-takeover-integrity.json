@@ -1,0 +1,22 @@
+{
+  "start": "c4acdbcc",
+  "frozenSHA256": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7",
+  "protectedFiles": 1348,
+  "manifests": [
+    {
+      "manifest": "codex-post-review-SHA256SUMS",
+      "count": 434,
+      "errors": []
+    },
+    {
+      "manifest": "claude-postreview-24b1458e-SHA256SUMS",
+      "count": 91,
+      "errors": []
+    },
+    {
+      "manifest": "thirdparty-auto-reset-SHA256SUMS",
+      "count": 6,
+      "errors": []
+    }
+  ]
+}

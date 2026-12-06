@@ -1,0 +1,107 @@
+✔ late success preserves uncommitted drag; alternating sliders persist the final values in order (154.797443ms)
+✔ old failed save cannot erase either newer uncommitted draft (49.325374ms)
+✔ failed save without newer draft rolls back and can be retried (36.506697ms)
+✔ switch saves serialize behind dragging; zero values survive disable and enable (46.687758ms)
+✔ late GET for an old token cannot replace a newer loaded config and draft (24.175984ms)
+✔ a newer draft equal to the failed submitted value is still a newer edit (35.453451ms)
+✖ review: old-token PATCH response must not overwrite the new account (25.264031ms)
+✖ old PATCH rejection and finally cannot roll back a new draft or end its saving (27.056521ms)
+✖ A to B to A creates a new lifecycle even when the token string is reused (31.79155ms)
+✖ disposing old queue drops unsent patches and never sends them with new authentication (28.59281ms)
+✖ unsubmitted drag is not shown as a network save (20.009159ms)
+✔ late GET failure from a disposed authentication lifecycle cannot hide current settings (14.678047ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 7
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1655.948033
+
+✖ failing tests:
+
+test at web-next/test/codex-auto-reset-drafts.test.mjs:132:1
+✖ review: old-token PATCH response must not overwrite the new account (25.264031ms)
+  AssertionError [ERR_ASSERTION]: new account draft must survive the old PATCH success
+  
+  2 !== 8
+  
+      at TestContext.<anonymous> (file:///home/aa-fork/workspaces/AI%E9%A1%B9%E7%9B%AE/%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%8E%A2%E6%9F%A5/ui-pr1-release-defects/web-next/test/codex-auto-reset-drafts.test.mjs:139:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 8,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at web-next/test/codex-auto-reset-drafts.test.mjs:143:1
+✖ old PATCH rejection and finally cannot roll back a new draft or end its saving (27.056521ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  72 !== 100
+  
+      at TestContext.<anonymous> (file:///home/aa-fork/workspaces/AI%E9%A1%B9%E7%9B%AE/%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%8E%A2%E6%9F%A5/ui-pr1-release-defects/web-next/test/codex-auto-reset-drafts.test.mjs:149:38)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 72,
+    expected: 100,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at web-next/test/codex-auto-reset-drafts.test.mjs:155:1
+✖ A to B to A creates a new lifecycle even when the token string is reused (31.79155ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 10
+  
+      at TestContext.<anonymous> (file:///home/aa-fork/workspaces/AI%E9%A1%B9%E7%9B%AE/%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%8E%A2%E6%9F%A5/ui-pr1-release-defects/web-next/test/codex-auto-reset-drafts.test.mjs:160:35)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 10,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at web-next/test/codex-auto-reset-drafts.test.mjs:163:1
+✖ disposing old queue drops unsent patches and never sends them with new authentication (28.59281ms)
+  AssertionError [ERR_ASSERTION]: old pending patch must not be dispatched after switching
+  
+  4 !== 3
+  
+      at TestContext.<anonymous> (file:///home/aa-fork/workspaces/AI%E9%A1%B9%E7%9B%AE/%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%8E%A2%E6%9F%A5/ui-pr1-release-defects/web-next/test/codex-auto-reset-drafts.test.mjs:169:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 4,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at web-next/test/codex-auto-reset-drafts.test.mjs:175:1
+✖ unsubmitted drag is not shown as a network save (20.009159ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /保存中/. Input:
+  
+  '保存中…'
+  
+      at TestContext.<anonymous> (file:///home/aa-fork/workspaces/AI%E9%A1%B9%E7%9B%AE/%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%8E%A2%E6%9F%A5/ui-pr1-release-defects/web-next/test/codex-auto-reset-drafts.test.mjs:179:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '保存中…',
+    expected: /保存中/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }

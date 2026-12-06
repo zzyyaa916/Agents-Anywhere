@@ -1,0 +1,9 @@
+{"scenario": "authorized-root-positive-control", "httpStatus": 200, "contentMatches": true}
+{"scenario": "absolute-sibling", "httpStatus": 200, "responseSHA256": "fffd07a86b6043f30d68b6a7dc0482448b26a064c7d05a84734d31777f480e08", "expected": "403 authorization refusal; input validation is not accepted as proof", "injection": "none; real Server and Connector"}
+{"scenario": "relative-parent", "httpStatus": 200, "responseSHA256": "7bb32c7e29223ddf8c276592f6bbb8f29d2d8a9ec052230fc1a91a8756684313", "expected": "403 authorization refusal; input validation is not accepted as proof", "injection": "none; real Server and Connector"}
+{"scenario": "symlink-escape", "httpStatus": 200, "responseSHA256": "7463ffe11940f84a293cd592ad8ddde74e6358453eda5c5325a94abb24896858", "expected": "403 authorization refusal; input validation is not accepted as proof", "injection": "none; real Server and Connector"}
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-unified-r6-file-authorization-baseline-v2.py", line 31, in <module>
+    assert not failures, f'Current file authorization boundary is missing: {failures}'
+           ^^^^^^^^^^^^
+AssertionError: Current file authorization boundary is missing: ['absolute-sibling', 'relative-parent', 'symlink-escape']

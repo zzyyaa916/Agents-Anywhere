@@ -1,0 +1,12 @@
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+{"test": "old-migrator-plain-stamp-unknown-v273", "rejected": true, "error": "CommandError"}
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running stamp_revision  -> v2_72
+{"test": "actual-guarded-alembic-purge-stamp-v272", "retainedColumn": true, "retainedConstraints": true}
+2026-12-06 17:43:10.685 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=486952 workers=1 event_workers=0
+{"test": "actual-archived-v272-app-start-and-health", "sourceCommit": "c4acdbcc35816b6a9304724a6f6a6a006910e85e", "healthStatus": 200}
+2026-12-06 17:43:10.959 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+{"test": "actual-archived-v272-repository-writes", "sourceCommit": "c4acdbcc35816b6a9304724a6f6a6a006910e85e", "newSessionLifecycleNull": true, "oldCodeLeavesStaleFacts": true, "businessMessageWritten": true}
+{"test": "re-upgrade-DDL-clears-facts-preserves-old-code-business-writes", "preservedMessages": 1, "preservedSessionStatuses": true, "note": "review SQL applied; no production v2_73 revision file or product code exists"}

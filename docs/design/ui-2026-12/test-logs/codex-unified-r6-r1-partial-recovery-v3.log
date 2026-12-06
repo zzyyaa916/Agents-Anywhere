@@ -1,0 +1,11 @@
+{"test": "stop-after-committed-phase-one", "constraintsNotValidated": 2, "invalidAndOversizeFactsCleared": true}
+{"test": "partial-phase-restart", "allConstraintsValidated": true, "businessRowsUnchanged": true}
+{"test": "empty-version-table-refused-at-startup", "kind": "versioned", "revision": null}
+{"test": "actual-no-version-table-observation", "kind": "v2", "revision": "v2_72"}
+{"test": "existing-v272-unversioned-recognition", "kind": "v2", "revision": "v2_72", "note": "Existing recognizer unchanged. Future v273 recognizer must additionally verify full new column/constraints before reset-and-upgrade; not implemented."}
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running stamp_revision  -> v2_72
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+{"test": "unknown-database-revision-rejected", "error": "DatabaseMigrationError", "ok": true}

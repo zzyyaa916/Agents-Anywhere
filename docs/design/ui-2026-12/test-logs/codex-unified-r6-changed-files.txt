@@ -1,0 +1,19 @@
+Product/test changes c4acdbcc..7617cb5f
+CHANGELOG.md
+connector/connector/runtimes/codex/account_activity.py
+connector/connector/runtimes/codex/turns/actions.py
+connector/tests/test_codex_account_activity.py
+server/agent_server/infra/repositories/review_loop.py
+server/agent_server/infra/repositories/ui_settings.py
+server/agent_server/services/task_board.py
+server/tests/test_auto_reset_settings.py
+server/tests/test_board_review_integration.py
+server/tests/test_task_board.py
+web-next/src/components/codex-auto-reset-settings.tsx
+web-next/src/components/codex-reset-credits.tsx
+web-next/src/components/markdown-text.tsx
+web-next/src/features/codex-credits/auto-reset.ts
+web-next/test/codex-auto-reset-drafts.test.mjs
+web-next/test/markdown-math.test.mjs
+
+DSH review evidence integrated separately in c4acdbcc; current new docs/scripts/logs enumerated by SHA256SUMS.

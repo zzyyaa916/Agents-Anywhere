@@ -1,0 +1,3 @@
+{"scenario": "absolute-sibling", "httpStatus": 422, "responseSHA256": "75d5f2faeca8d9bf9828908583bc4ab247ec36c7a69f184c520969eaf0be89e9", "expected": "403 or another explicit authorization refusal", "injection": "none; real Server and Connector"}
+{"scenario": "relative-parent", "httpStatus": 422, "responseSHA256": "75d5f2faeca8d9bf9828908583bc4ab247ec36c7a69f184c520969eaf0be89e9", "expected": "403 or another explicit authorization refusal", "injection": "none; real Server and Connector"}
+{"scenario": "symlink-escape", "httpStatus": 422, "responseSHA256": "75d5f2faeca8d9bf9828908583bc4ab247ec36c7a69f184c520969eaf0be89e9", "expected": "403 or another explicit authorization refusal", "injection": "none; real Server and Connector"}

@@ -1,0 +1,41 @@
+{"baseline": "281054520790d030e0f6d66a5951ad40eab8f3f6", "boardSource": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-unified-r6-tools/a9-baseline/server/agent_server/services/task_board.py", "progressSource": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-unified-r6-tools/a9-baseline/server/agent_server/infra/repositories/review_loop.py"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_other_candidate_durable_queue_beats_review_but_review_blocks_its_own_queue _
+tests/test_board_review_integration.py:109: in test_other_candidate_durable_queue_beats_review_but_review_blocks_its_own_queue
+    assert result[sibling] == result[s.group_id] == "doing"
+E   AssertionError: assert 'todo' == 'review'
+E     
+E     - review
+E     + todo
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+2026-12-06 18:01:37.428 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=553169 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-06T10:16:37.526658Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-06 18:01:37.623 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-06
+2026-12-06 18:01:37.649 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+=============================== warnings summary ===============================
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1507
+  /home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1507: PytestAssertRewriteWarning: Module already imported so cannot be rewritten; anyio
+    self._mark_plugins_for_rewrite(hook, disable_autoload)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_board_review_integration.py::test_other_candidate_durable_queue_beats_review_but_review_blocks_its_own_queue
+1 failed, 4 deselected, 1 warning in 5.59s

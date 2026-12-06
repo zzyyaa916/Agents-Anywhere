@@ -1,0 +1,30 @@
+{"step": "configuration", "viewport": [1440, 900], "enabled": true, "weekly": 1, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [1440, 900], "enabled": true, "weekly": 8, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [1440, 900], "enabled": true, "weekly": 0, "hours": 0, "realServer": true}
+{"step": "configuration", "viewport": [1440, 900], "enabled": true, "weekly": 10, "hours": 120, "realServer": true}
+{"step": "reload-disable-preservation-mouse-touch-save-failure", "viewport": [1440, 900], "pageErrors": [], "saveQueue": {"active": 0, "max": 1, "requests": 197}}
+{"step": "configuration", "viewport": [1440, 768], "enabled": true, "weekly": 1, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [1440, 768], "enabled": true, "weekly": 8, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [1440, 768], "enabled": true, "weekly": 0, "hours": 0, "realServer": true}
+{"step": "configuration", "viewport": [1440, 768], "enabled": true, "weekly": 10, "hours": 120, "realServer": true}
+{"step": "reload-disable-preservation-mouse-touch-save-failure", "viewport": [1440, 768], "pageErrors": [], "saveQueue": {"active": 0, "max": 1, "requests": 187}}
+{"step": "configuration", "viewport": [1280, 720], "enabled": true, "weekly": 1, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [1280, 720], "enabled": true, "weekly": 8, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [1280, 720], "enabled": true, "weekly": 0, "hours": 0, "realServer": true}
+{"step": "configuration", "viewport": [1280, 720], "enabled": true, "weekly": 10, "hours": 120, "realServer": true}
+{"step": "reload-disable-preservation-mouse-touch-save-failure", "viewport": [1280, 720], "pageErrors": [], "saveQueue": {"active": 0, "max": 1, "requests": 184}}
+{"step": "configuration", "viewport": [1440, 600], "enabled": true, "weekly": 1, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [1440, 600], "enabled": true, "weekly": 8, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [1440, 600], "enabled": true, "weekly": 0, "hours": 0, "realServer": true}
+{"step": "configuration", "viewport": [1440, 600], "enabled": true, "weekly": 10, "hours": 120, "realServer": true}
+{"step": "reload-disable-preservation-mouse-touch-save-failure", "viewport": [1440, 600], "pageErrors": [], "saveQueue": {"active": 0, "max": 1, "requests": 196}}
+{"step": "configuration", "viewport": [390, 844], "enabled": true, "weekly": 1, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [390, 844], "enabled": true, "weekly": 8, "hours": 48, "realServer": true}
+{"step": "configuration", "viewport": [390, 844], "enabled": true, "weekly": 0, "hours": 0, "realServer": true}
+{"step": "configuration", "viewport": [390, 844], "enabled": true, "weekly": 10, "hours": 120, "realServer": true}
+{"step": "reload-disable-preservation-mouse-touch-save-failure", "viewport": [390, 844], "pageErrors": [], "saveQueue": {"active": 0, "max": 1, "requests": 185}}
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-browser.py", line 103, in <module>
+    page.get_by_placeholder('name@example.com').fill(AUTH['loginEmail'])
+                                                     ~~~~^^^^^^^^^^^^^^
+KeyError: 'loginEmail'

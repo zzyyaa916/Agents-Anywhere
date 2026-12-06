@@ -1,0 +1,25 @@
+2026-12-06 16:01:46.746 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=399283 workers=1 event_workers=0
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-06T08:16:46.856162Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-06 16:01:46.946 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-06
+2026-12-06 16:01:46.972 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+{"test": "database", "version": "PostgreSQL 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1) on aarch64-unknown-linux-gnu, compiled by gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 64-bit", "revision": "v2_72"}
+{"test": "invalid-or-oversize", "bytes": 4, "sqlstate": "23514", "ok": true}
+{"test": "invalid-or-oversize", "bytes": 2, "sqlstate": "23514", "ok": true}
+{"test": "invalid-or-oversize", "bytes": 8208, "sqlstate": "23514", "ok": true}
+{"test": "real-two-connection-CAS", "results": ["UPDATE 1", "UPDATE 0"], "ok": true}
+{"test": "v272-rejects-v273-revision", "error": "DatabaseMigrationError", "ok": true}
+{"test": "v272-start-and-real-repository-update-with-retained-column", "ok": true}
+{"test": "re-upgrade-clears-stale-facts-preserves-business-status", "ok": true}
+{"test": "constraints-validated", "rows": [{"conname": "ck_sessions_execution_lifecycle_object", "convalidated": true}, {"conname": "ck_sessions_execution_lifecycle_size", "convalidated": true}]}
+{"test": "v272-real-repository-create-session", "ok": true}

@@ -1,0 +1,36 @@
+✔ late success preserves uncommitted drag; alternating sliders persist the final values in order (154.2696ms)
+✔ old failed save cannot erase either newer uncommitted draft (48.772491ms)
+✔ failed save without newer draft rolls back and can be retried (37.321423ms)
+✔ switch saves serialize behind dragging; zero values survive disable and enable (44.559105ms)
+✔ late GET for an old token cannot replace a newer loaded config and draft (25.668553ms)
+✔ a newer draft equal to the failed submitted value is still a newer edit (36.764299ms)
+✔ review: old-token PATCH response must not overwrite the new account (24.332505ms)
+✔ old PATCH rejection and finally cannot roll back a new draft or end its saving (31.759869ms)
+✔ A to B to A creates a new lifecycle even when the token string is reused (34.906688ms)
+✔ disposing old queue drops unsent patches and never sends them with new authentication (38.000067ms)
+✔ unsubmitted drag is not shown as a network save (25.452591ms)
+✔ late GET failure from a disposed authentication lifecycle cannot hide current settings (14.030724ms)
+✔ field contract, ranges and defaults are the ruled values (2.166893ms)
+✔ old config without thresholds keeps the switch and uses 1% / 48h (0.360842ms)
+✔ legal boundary values including 0 are kept, never replaced by defaults (0.468083ms)
+✔ illegal thresholds from the server fall back to defaults and are reported (0.478042ms)
+✔ patch body only carries changed fields with contract names, including 0 (0.325442ms)
+✔ ticks follow the in-bounds thumb geometry at both ends (0.252361ms)
+✔ save queue keeps one request in flight and sends the newest value last (14.710368ms)
+✔ a failed save reports the merged unsaved change and drops queued ones (1.048526ms)
+✔ default: switch off, sliders disabled, defaults shown, rules dimmed with the off footer (123.238935ms)
+✔ existing switch state and saved thresholds are read from the server, 0 included (31.073585ms)
+✔ keyboard adjusts within limits, updates text live and saves the committed value (132.257028ms)
+✔ legal 0 values are saved and read back after a reload (102.25485ms)
+✔ turning the switch off and on keeps the saved thresholds (55.686252ms)
+✔ a failed save restores the last server-confirmed value, says so and allows retry (55.200449ms)
+✔ rapid changes while a save is pending end with the newest value on the server (50.052738ms)
+✔ other preferences in the response are left untouched (35.718293ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1832.208964

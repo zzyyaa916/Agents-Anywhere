@@ -1,0 +1,25 @@
+{"entryFound": true}
+{"initial": {"group": 1227, "tree": 205.609375, "ariaNow": "83.23", "ariaMin": "35", "ariaMax": "100"}}
+{"keyboard": {"before": 205.609375, "afterArrowLeft": 266.90625, "afterArrowRight": 205.609375}}
+{"mouseDragLeft120": {"before": 205.609375, "after": 326.109375}}
+{"limits": {"group": 1227, "max": 796.90625, "maxRatio": 0.6495, "min": 0}}
+{"collapseReopen": {"before": 466.375, "collapsed": 0, "restored": 466.375}}
+{"narrow390": {"sw": 390, "iw": 390}}
+{"afterCloseReopenKeyboard": {"before": 205.59375, "after": 231.296875}}
+{"responsiveAxis": {"viewport": [1440, 900], "dimension": "width", "growKey": "ArrowLeft", "shrinkKey": "ArrowRight"}}
+{"viewportKeyboardAndLimits": {"viewport": [1440, 900], "before": 282.703125, "smaller": 257, "larger": 282.703125, "group": 515, "maximum": 334.09375, "minimum": 0}}
+{"realContentAndViewport": {"viewport": [1440, 900], "fileContentVisible": true}}
+{"responsiveAxis": {"viewport": [1440, 768], "dimension": "width", "growKey": "ArrowLeft", "shrinkKey": "ArrowRight"}}
+{"viewportKeyboardAndLimits": {"viewport": [1440, 768], "before": 211.390625, "smaller": 185.703125, "larger": 211.390625, "group": 515, "maximum": 334.09375, "minimum": 0}}
+{"realContentAndViewport": {"viewport": [1440, 768], "fileContentVisible": true}}
+{"responsiveAxis": {"viewport": [1280, 720], "dimension": "height", "growKey": "ArrowUp", "shrinkKey": "ArrowDown"}}
+{"viewportKeyboardAndLimits": {"viewport": [1280, 720], "before": 222.703125, "smaller": 191.34375, "larger": 222.703125, "group": 628, "maximum": 407.546875, "minimum": 0}}
+{"realContentAndViewport": {"viewport": [1280, 720], "fileContentVisible": true}}
+{"responsiveAxis": {"viewport": [1440, 600], "dimension": "width", "growKey": "ArrowLeft", "shrinkKey": "ArrowRight"}}
+{"viewportKeyboardAndLimits": {"viewport": [1440, 600], "before": 211.390625, "smaller": 185.703125, "larger": 211.390625, "group": 515, "maximum": 334.09375, "minimum": 0}}
+{"realContentAndViewport": {"viewport": [1440, 600], "fileContentVisible": true}}
+{"responsiveAxis": {"viewport": [390, 844], "dimension": "height", "growKey": "ArrowUp", "shrinkKey": "ArrowDown"}}
+{"viewportKeyboardAndLimits": {"viewport": [390, 844], "before": 235.09375, "smaller": 197.546875, "larger": 235.09375, "group": 752, "maximum": 488.15625, "minimum": 0}}
+{"realContentAndViewport": {"viewport": [390, 844], "fileContentVisible": true}}
+{"fsCalls": ["/api/v2/connectors/conn_75gw8unX-R_TZA/fs/list", "/api/v2/connectors/conn_75gw8unX-R_TZA/fs/readText"]}
+{"pageErrors": []}

@@ -1,0 +1,20 @@
+{
+  "finalRegressionSource": "7617cb5f00f793b2cd35dcaaa14fc05a2f083bbf",
+  "finalProductCommit": "5a3438337d2f9886a95b6572094a889ed8ee2899",
+  "inProductTestFixtureCommit": "7617cb5f00f793b2cd35dcaaa14fc05a2f083bbf",
+  "additionalExternalEvidenceFixtureCommit": "246b5e821ef6eef676576c70d63b93aa476dea16",
+  "productTreesUnchangedSinceFinalRegression": true,
+  "targetBranch": "feat/web-ui-redesign-pr1",
+  "lastObservedRemote": "acd6c53bf2835f38c4db5a24c08e11dceef284c7",
+  "stage": "Authorized fixes and approval-package handoff; R1 implementation and A12 authorization not completed.",
+  "independentReviewRequired": [
+    "DSH: slider source and browser integration",
+    "Claude: backend, files, account proof, R1 design and evidence"
+  ],
+  "blocked": [
+    "R1 formal migration and protocol approval; actual production PostgreSQL version",
+    "File preview authorization architecture approval",
+    "Native Goal/desktop IPC execution account proof; real provider debit evidence",
+    "Real2.8.0 desktop/mobile and Windows junction environment"
+  ]
+}

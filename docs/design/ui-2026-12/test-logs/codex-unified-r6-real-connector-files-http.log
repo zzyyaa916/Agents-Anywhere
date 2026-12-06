@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/../.ui-unified-r6-tools/fs_probe.py", line 4, in <module>
+    r=c.post('/api/v2/connectors/'+a['connectorId']+'/fs/'+action,json={'path':path,'root':a['root']},params={'root':a['root']});r.raise_for_status();data=r.json()
+                                                                                                                                 ^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/httpx/_models.py", line 829, in raise_for_status
+    raise HTTPStatusError(message, request=request, response=self)
+httpx.HTTPStatusError: Client error '409 Conflict' for url 'http://127.0.0.1:18776/api/v2/connectors/conn_75gw8unX-R_TZA/fs/list?root=%2Fhome%2Faa-fork%2Fworkspaces%2FAI%E9%A1%B9%E7%9B%AE%2F%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%8E%A2%E6%9F%A5%2F.ui-unified-r6-tools%2Fconnector-project'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/409

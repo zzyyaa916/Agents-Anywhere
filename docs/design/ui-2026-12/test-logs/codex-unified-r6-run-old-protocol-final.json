@@ -1,0 +1,34 @@
+{
+  "sourceCommit": "7617cb5f00f793b2cd35dcaaa14fc05a2f083bbf",
+  "trackedDiffSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "endCommit": "7617cb5f00f793b2cd35dcaaa14fc05a2f083bbf",
+  "command": [
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/../.ui-pr0-tools/venv/bin/python",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-unified-r6-old-protocol.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+  "startedAtUTC": "2026-12-06T13:12:27.101488+00:00",
+  "finishedAtUTC": "2026-12-06T13:12:29.312002+00:00",
+  "timezone": "Asia/Shanghai",
+  "exitCode": 0,
+  "log": "codex-unified-r6-old-protocol-final.log",
+  "sha256": "7214fc16ea6058e64750d6de54ee2e76d04aceed78dcbeb9242ae9a854b8b8e6",
+  "database": "aa_unified_r6_test",
+  "clusterDirectory": "/dev/shm/aa-unified-r6-pg",
+  "postgresPort": 56447,
+  "runnerSHA256": "455e90aa7ceb421cdd628562216a856d82907d7876b4c559e51aab3a27caba38",
+  "scriptSHA256": {
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-unified-r6-old-protocol.py": "e07f236b617fb2af4d7ee4e91e3f6ac6e74f1d110998ea01cca32601e2e11a0a"
+  },
+  "sourceTrees": {
+    "server": "9f184dc91f5d8a18ed969e82b918eb338a88f1f9",
+    "connector": "9ea0135e59b6a5a1c8d917bbc79832794738a631",
+    "web-next/src": "f1d0c78c1b5e9785a6bbcf6a35e269d952311e35",
+    "web-next/test": "4e429270662d0b440536432c16d1ec1efb8c5722"
+  },
+  "scenarioEnvironment": {
+    "HOME": "/var/lib/ai-agents/codex"
+  },
+  "redaction": null,
+  "validationStatus": "final A-series regression; R1 architecture remains unapproved/unimplemented"
+}

@@ -1,0 +1,38 @@
+{
+  "sourceCommit": "281054520790d030e0f6d66a5951ad40eab8f3f6",
+  "trackedDiffSHA256": "faf52bd1f05c1163f05be42a29dc63b1b5da0175e40a6fc9fabb7551b2b66462",
+  "endCommit": "281054520790d030e0f6d66a5951ad40eab8f3f6",
+  "command": [
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/../.ui-pr0-tools/venv/bin/python",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-unified-r6-a9-negative-runner.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server",
+  "startedAtUTC": "2026-12-06T10:01:34.670527+00:00",
+  "finishedAtUTC": "2026-12-06T10:01:42.687680+00:00",
+  "timezone": "Asia/Shanghai",
+  "exitCode": 1,
+  "log": "codex-unified-r6-a9-old-source-pg-http-negative.log",
+  "sha256": "8daa1d61819805f39a607b93350dc7f7a4f647e5b105de99cb34773fd19865e8",
+  "database": "aa_unified_r6_test",
+  "clusterDirectory": "/dev/shm/aa-unified-r6-pg",
+  "postgresPort": 56447,
+  "runnerSHA256": "455e90aa7ceb421cdd628562216a856d82907d7876b4c559e51aab3a27caba38",
+  "scriptSHA256": {
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-unified-r6-a9-negative-runner.py": "fd14763fc1f6c9b6c7c8fa64145d83f1e5b46fa55454882bb264d3ac7a658f78"
+  },
+  "sourceTrees": {
+    "server": "f13421f1a345661c099df1f69b82c24105d5fb0f",
+    "connector": "9ea0135e59b6a5a1c8d917bbc79832794738a631",
+    "web-next/src": "f1d0c78c1b5e9785a6bbcf6a35e269d952311e35",
+    "web-next/test": "4e429270662d0b440536432c16d1ec1efb8c5722"
+  },
+  "scenarioEnvironment": {
+    "HOME": "/var/lib/ai-agents/codex"
+  },
+  "redaction": {
+    "originalSHA256": "4210bcbc90e678f8eefdddeff49ac2d6b5814344d7982cf6c1f6cc66922c1905",
+    "replacements": 1,
+    "privateRawPath": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-unified-r6-tools/codex-unified-r6-a9-old-source-pg-http-negative.log.raw"
+  },
+  "validationStatus": "interim working-tree run; not final integrated acceptance"
+}

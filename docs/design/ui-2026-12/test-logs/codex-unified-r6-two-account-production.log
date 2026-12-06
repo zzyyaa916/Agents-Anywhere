@@ -1,0 +1,30 @@
+{"step": "A-patch-committed-held", "viewport": [1440, 900], "outcome": "success"}
+{"step": "B-login-completed", "hash": "#/"}
+{"viewport": [1440, 900], "outcome": "success", "realHTTP": true, "realPG": true, "A": {"weekly": 3, "hours": 48}, "B": {"weekly": 8, "hours": 72}, "oldAccountPATCHRequests": 1, "pageErrors": [], "injection": "response delivery held after actual A commit; optional response-only 503", "authTransition": "real login form in same SPA; unit suite separately tests prop lifecycle A-B-A/token refresh"}
+{"step": "A-patch-committed-held", "viewport": [1440, 900], "outcome": "failure"}
+{"step": "B-login-completed", "hash": "#/"}
+{"viewport": [1440, 900], "outcome": "failure", "realHTTP": true, "realPG": true, "A": {"weekly": 3, "hours": 48}, "B": {"weekly": 8, "hours": 72}, "oldAccountPATCHRequests": 1, "pageErrors": [], "injection": "response delivery held after actual A commit; optional response-only 503", "authTransition": "real login form in same SPA; unit suite separately tests prop lifecycle A-B-A/token refresh"}
+{"step": "A-patch-committed-held", "viewport": [1440, 768], "outcome": "success"}
+{"step": "B-login-completed", "hash": "#/"}
+{"viewport": [1440, 768], "outcome": "success", "realHTTP": true, "realPG": true, "A": {"weekly": 3, "hours": 48}, "B": {"weekly": 8, "hours": 72}, "oldAccountPATCHRequests": 1, "pageErrors": [], "injection": "response delivery held after actual A commit; optional response-only 503", "authTransition": "real login form in same SPA; unit suite separately tests prop lifecycle A-B-A/token refresh"}
+{"step": "A-patch-committed-held", "viewport": [1440, 768], "outcome": "failure"}
+{"step": "B-login-completed", "hash": "#/"}
+{"viewport": [1440, 768], "outcome": "failure", "realHTTP": true, "realPG": true, "A": {"weekly": 3, "hours": 48}, "B": {"weekly": 8, "hours": 72}, "oldAccountPATCHRequests": 1, "pageErrors": [], "injection": "response delivery held after actual A commit; optional response-only 503", "authTransition": "real login form in same SPA; unit suite separately tests prop lifecycle A-B-A/token refresh"}
+{"step": "A-patch-committed-held", "viewport": [1280, 720], "outcome": "success"}
+{"step": "B-login-completed", "hash": "#/"}
+{"viewport": [1280, 720], "outcome": "success", "realHTTP": true, "realPG": true, "A": {"weekly": 3, "hours": 48}, "B": {"weekly": 8, "hours": 72}, "oldAccountPATCHRequests": 1, "pageErrors": [], "injection": "response delivery held after actual A commit; optional response-only 503", "authTransition": "real login form in same SPA; unit suite separately tests prop lifecycle A-B-A/token refresh"}
+{"step": "A-patch-committed-held", "viewport": [1280, 720], "outcome": "failure"}
+{"step": "B-login-completed", "hash": "#/"}
+{"viewport": [1280, 720], "outcome": "failure", "realHTTP": true, "realPG": true, "A": {"weekly": 3, "hours": 48}, "B": {"weekly": 8, "hours": 72}, "oldAccountPATCHRequests": 1, "pageErrors": [], "injection": "response delivery held after actual A commit; optional response-only 503", "authTransition": "real login form in same SPA; unit suite separately tests prop lifecycle A-B-A/token refresh"}
+{"step": "A-patch-committed-held", "viewport": [1440, 600], "outcome": "success"}
+{"step": "B-login-completed", "hash": "#/"}
+{"viewport": [1440, 600], "outcome": "success", "realHTTP": true, "realPG": true, "A": {"weekly": 3, "hours": 48}, "B": {"weekly": 8, "hours": 72}, "oldAccountPATCHRequests": 1, "pageErrors": [], "injection": "response delivery held after actual A commit; optional response-only 503", "authTransition": "real login form in same SPA; unit suite separately tests prop lifecycle A-B-A/token refresh"}
+{"step": "A-patch-committed-held", "viewport": [1440, 600], "outcome": "failure"}
+{"step": "B-login-completed", "hash": "#/"}
+{"viewport": [1440, 600], "outcome": "failure", "realHTTP": true, "realPG": true, "A": {"weekly": 3, "hours": 48}, "B": {"weekly": 8, "hours": 72}, "oldAccountPATCHRequests": 1, "pageErrors": [], "injection": "response delivery held after actual A commit; optional response-only 503", "authTransition": "real login form in same SPA; unit suite separately tests prop lifecycle A-B-A/token refresh"}
+{"step": "A-patch-committed-held", "viewport": [390, 844], "outcome": "success"}
+{"step": "B-login-completed", "hash": "#/"}
+{"viewport": [390, 844], "outcome": "success", "realHTTP": true, "realPG": true, "A": {"weekly": 3, "hours": 48}, "B": {"weekly": 8, "hours": 72}, "oldAccountPATCHRequests": 1, "pageErrors": [], "injection": "response delivery held after actual A commit; optional response-only 503", "authTransition": "real login form in same SPA; unit suite separately tests prop lifecycle A-B-A/token refresh"}
+{"step": "A-patch-committed-held", "viewport": [390, 844], "outcome": "failure"}
+{"step": "B-login-completed", "hash": "#/"}
+{"viewport": [390, 844], "outcome": "failure", "realHTTP": true, "realPG": true, "A": {"weekly": 3, "hours": 48}, "B": {"weekly": 8, "hours": 72}, "oldAccountPATCHRequests": 1, "pageErrors": [], "injection": "response delivery held after actual A commit; optional response-only 503", "authTransition": "real login form in same SPA; unit suite separately tests prop lifecycle A-B-A/token refresh"}

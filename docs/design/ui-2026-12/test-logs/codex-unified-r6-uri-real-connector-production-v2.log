@@ -1,0 +1,6 @@
+{"scenario": "r6-query", "actualReadPath": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-unified-r6-tools/connector-project/example.ts", "contentVerified": true, "realConnectorRPC": true, "lineNavigationSupported": false}
+{"scenario": "r6-encoded-name", "actualReadPath": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-unified-r6-tools/connector-project/r6-question?hash#.ts", "contentVerified": true, "realConnectorRPC": true, "lineNavigationSupported": false}
+{"scenario": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-unified-r6-tools/connector-project/r6-literal%20.ts", "actualReadPath": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-unified-r6-tools/connector-project/r6-literal%20.ts", "contentVerified": true, "realConnectorRPC": true, "lineNavigationSupported": false}
+{"scenario": "./r6-danger.ts", "filePreviewEntry": false, "additionalFileRPCs": 0, "scriptExecuted": false}
+{"scenario": "./r6-file-uri.ts", "filePreviewEntry": false, "additionalFileRPCs": 0, "scriptExecuted": false}
+{"pageErrors": []}

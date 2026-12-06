@@ -1,0 +1,43 @@
+{
+  "sourceCommit": "7617cb5f00f793b2cd35dcaaa14fc05a2f083bbf",
+  "trackedDiffSHA256": "a9b03089cf01692812cdacb7cb9871616cd8be919a28c8c3f47eb943668c592e",
+  "endCommit": "7617cb5f00f793b2cd35dcaaa14fc05a2f083bbf",
+  "command": [
+    "/opt/node24/bin/node",
+    "--test",
+    "test/account-usage.test.mjs",
+    "test/codex-auto-reset.test.mjs",
+    "test/codex-auto-reset-drafts.test.mjs",
+    "test/file-preview-lifecycle.test.mjs",
+    "test/markdown-math.test.mjs"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next",
+  "startedAtUTC": "2026-12-06T10:12:44.251617+00:00",
+  "finishedAtUTC": "2026-12-06T10:12:54.421180+00:00",
+  "timezone": "Asia/Shanghai",
+  "exitCode": 0,
+  "log": "codex-unified-r6-web-usage-Shanghai-stage-v2.log",
+  "sha256": "709d20fd6af7172ee44e3cc56dac98a452076287c56a7df3665e0b215e219180",
+  "database": "aa_unified_r6_test",
+  "clusterDirectory": "/dev/shm/aa-unified-r6-pg",
+  "postgresPort": 56447,
+  "runnerSHA256": "455e90aa7ceb421cdd628562216a856d82907d7876b4c559e51aab3a27caba38",
+  "scriptSHA256": {
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/test/account-usage.test.mjs": "2f51bb6d32c915bda4947c2be7f6a3ad43e364554911b4b63ab8f772bf25e4d6",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/test/codex-auto-reset.test.mjs": "ae25cc34e18cbd20f257f47b1ec2370a3f735c1d4137f4f202076a3312b9dfb9",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/test/codex-auto-reset-drafts.test.mjs": "dfced4dbb81148c2a04d7f099a23d6a8a2382044db33a5ddb0d9853e342da8c7",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/test/file-preview-lifecycle.test.mjs": "e6ecbe99fd3bcf4f0e5063d2a1c2374cd298c4d7917f68906b0695990cd48a26",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/test/markdown-math.test.mjs": "503362edce315b26619e1708363aad6ebd3d5b7806dc21bb56c2fa530eaa225d"
+  },
+  "sourceTrees": {
+    "server": "9f184dc91f5d8a18ed969e82b918eb338a88f1f9",
+    "connector": "9ea0135e59b6a5a1c8d917bbc79832794738a631",
+    "web-next/src": "f1d0c78c1b5e9785a6bbcf6a35e269d952311e35",
+    "web-next/test": "4e429270662d0b440536432c16d1ec1efb8c5722"
+  },
+  "scenarioEnvironment": {
+    "HOME": "/var/lib/ai-agents/codex"
+  },
+  "redaction": null,
+  "validationStatus": "interim working-tree run; not final integrated acceptance"
+}

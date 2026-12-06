@@ -1,0 +1,37 @@
+[
+  {
+    "file": "codex-unified-r6-two-account-browser-v2.py",
+    "originalSHA256": "58edb91a334d4a5944b4151ff2d437a739798f155273259b0218b316028cea53",
+    "gitCopySHA256": "d4bc3347e13723f69921b042f85e70fef7b3e47df7cfcda437e415e30cab33f7",
+    "replacement": "isolated test account B literal password replaced by AA_TEST_ACCOUNT_B_PASSWORD environment lookup; no assertions/results changed",
+    "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-unified-r6-tools/codex-unified-r6-two-account-browser-v2.py.unredacted"
+  },
+  {
+    "file": "codex-unified-r6-two-account-browser-v3.py",
+    "originalSHA256": "3ba5c86faf07d4fcbc5a52f1c23baeebcd49f0aab06997591bdbf00dd97045fa",
+    "gitCopySHA256": "135eec29a0f7bd7aae0ffde444e4df55231466a4242e1303158cbc0977bfc80a",
+    "replacement": "isolated test account B literal password replaced by AA_TEST_ACCOUNT_B_PASSWORD environment lookup; no assertions/results changed",
+    "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-unified-r6-tools/codex-unified-r6-two-account-browser-v3.py.unredacted"
+  },
+  {
+    "file": "codex-unified-r6-two-account-production.py",
+    "originalSHA256": "e97544052432876cefb7e92eb230ac8324a157637678e70815baf9cbe4af4c87",
+    "gitCopySHA256": "1ece8d8c54cc2714b76b1402901f4719c28c9714a5d4db8ffabc7ea12b36f4f4",
+    "replacement": "isolated test account B literal password replaced by AA_TEST_ACCOUNT_B_PASSWORD environment lookup; no assertions/results changed",
+    "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-unified-r6-tools/codex-unified-r6-two-account-production.py.unredacted"
+  },
+  {
+    "file": "codex-unified-r6-two-account-production-v2.py",
+    "originalSHA256": "5ce89228c3190ece007c5dc93351a4fd88525efc55da05b09c9d1b2b2d9bf743",
+    "gitCopySHA256": "9ce3736c30d25dac94f753289ee4f849f76bc85fe3da55d6bb9279b1b0ad75eb",
+    "replacement": "isolated test account B literal password replaced by AA_TEST_ACCOUNT_B_PASSWORD environment lookup; no assertions/results changed",
+    "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-unified-r6-tools/codex-unified-r6-two-account-production-v2.py.unredacted"
+  },
+  {
+    "file": "codex-unified-r6-two-account-browser.py",
+    "originalSHA256": "337148d63888f1cc600bb0fdf3a9f7587fb8f43eb029a7eeb2d04e4947baa1ff",
+    "gitCopySHA256": "d09a44a629d1841c111ffc77a9bf3694ee5dbba4e300528fe8fa2d95bc6da0cb",
+    "replacement": "isolated test account B literal password replaced by AA_TEST_ACCOUNT_B_PASSWORD environment lookup; no assertions/results changed",
+    "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-unified-r6-tools/codex-unified-r6-two-account-browser.py.unredacted"
+  }
+]

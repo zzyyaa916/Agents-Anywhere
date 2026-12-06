@@ -1,0 +1,37 @@
+{
+  "sourceCommit": "7617cb5f00f793b2cd35dcaaa14fc05a2f083bbf",
+  "trackedDiffSHA256": "a9b03089cf01692812cdacb7cb9871616cd8be919a28c8c3f47eb943668c592e",
+  "endCommit": "7617cb5f00f793b2cd35dcaaa14fc05a2f083bbf",
+  "command": [
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/../.ui-pr0-tools/venv/bin/python",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-unified-r6-disposable-driver.py",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-pg-redis-prototype.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+  "startedAtUTC": "2026-12-06T10:16:00.261674+00:00",
+  "finishedAtUTC": "2026-12-06T10:16:00.296369+00:00",
+  "timezone": "Asia/Shanghai",
+  "exitCode": 1,
+  "log": "codex-unified-r6-r1-disposable-guard-negative.log",
+  "sha256": "8b2f9be8ff336d6afe28971b0fcac5b550fd61f7cf4cf428f2e5de35a26c9f90",
+  "database": "production",
+  "clusterDirectory": "/dev/shm/aa-unified-r6-pg",
+  "postgresPort": 56447,
+  "runnerSHA256": "455e90aa7ceb421cdd628562216a856d82907d7876b4c559e51aab3a27caba38",
+  "scriptSHA256": {
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-unified-r6-disposable-driver.py": "476785a91dd5e1f227fc0996d2c6e5a6ca90b51e510710767cf7761794c68e92",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-pg-redis-prototype.py": "c9746e2d3b4fb53d7aba55584b7fc440f07d50e7a39c2f4d256ebfae5a5e5a98"
+  },
+  "sourceTrees": {
+    "server": "9f184dc91f5d8a18ed969e82b918eb338a88f1f9",
+    "connector": "9ea0135e59b6a5a1c8d917bbc79832794738a631",
+    "web-next/src": "f1d0c78c1b5e9785a6bbcf6a35e269d952311e35",
+    "web-next/test": "4e429270662d0b440536432c16d1ec1efb8c5722"
+  },
+  "scenarioEnvironment": {
+    "AA_EVIDENCE_DATABASE": "production",
+    "HOME": "/var/lib/ai-agents/codex"
+  },
+  "redaction": null,
+  "validationStatus": "interim working-tree run; not final integrated acceptance"
+}

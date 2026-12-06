@@ -1,0 +1,75 @@
+{"step": "A-patch-committed-held", "viewport": [1440, 900], "outcome": "success"}
+{"step": "B-login-completed", "hash": "#/login"}
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-browser-v2.py", line 80, in main
+    await expect(weekly).to_have_attribute('aria-valuenow','8',timeout=30000)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/playwright/async_api/_generated.py", line 15039, in to_have_attribute
+    await self._impl_obj.to_have_attribute(
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/playwright/_impl/assertions.py", line 357, in to_have_attribute
+    await self._expect_impl(
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/playwright/_impl/assertions.py", line 122, in _expect_impl
+    _record_soft_or_raise(
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/playwright/_impl/_assertions.py", line 50, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to have attribute '8'
+Actual value: None
+Error: element(s) not found 
+Call log:
+  - Expect "to_have_attribute" locator("[data-slot=auto-reset-weekly] [role=slider]") with timeout 30000ms
+  - waiting for locator("[data-slot=auto-reset-weekly] [role=slider]")
+
+Aria snapshot:
+- main:
+  - heading "Agent 应该从哪里开始？" [level=1]
+- region "Notifications alt+T"
+- dialog "添加 Agent 后开始使用":
+  - heading "添加 Agent 后开始使用" [level=2]
+  - paragraph: 你还没有添加任何 Agent，添加后才能开始会话。也可以稍后在设备页面配置。
+  - paragraph: 请连接设备后添加 Agent。
+  - button "稍后添加"
+  - button "前往设备"
+  - button "Close":
+    - img
+    - text: Close
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-browser-v2.py", line 103, in <module>
+    asyncio.run(main())
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-browser-v2.py", line 80, in main
+    await expect(weekly).to_have_attribute('aria-valuenow','8',timeout=30000)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/playwright/async_api/_generated.py", line 15039, in to_have_attribute
+    await self._impl_obj.to_have_attribute(
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/playwright/_impl/assertions.py", line 357, in to_have_attribute
+    await self._expect_impl(
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/playwright/_impl/assertions.py", line 122, in _expect_impl
+    _record_soft_or_raise(
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/playwright/_impl/_assertions.py", line 50, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to have attribute '8'
+Actual value: None
+Error: element(s) not found 
+Call log:
+  - Expect "to_have_attribute" locator("[data-slot=auto-reset-weekly] [role=slider]") with timeout 30000ms
+  - waiting for locator("[data-slot=auto-reset-weekly] [role=slider]")
+
+Aria snapshot:
+- main:
+  - heading "Agent 应该从哪里开始？" [level=1]
+- region "Notifications alt+T"
+- dialog "添加 Agent 后开始使用":
+  - heading "添加 Agent 后开始使用" [level=2]
+  - paragraph: 你还没有添加任何 Agent，添加后才能开始会话。也可以稍后在设备页面配置。
+  - paragraph: 请连接设备后添加 Agent。
+  - button "稍后添加"
+  - button "前往设备"
+  - button "Close":
+    - img
+    - text: Close

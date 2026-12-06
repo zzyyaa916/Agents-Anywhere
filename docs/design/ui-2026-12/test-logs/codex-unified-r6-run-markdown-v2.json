@@ -1,0 +1,33 @@
+{
+  "sourceCommit": "c4acdbcc35816b6a9304724a6f6a6a006910e85e",
+  "trackedDiffSHA256": "20e2054e63821704663e62596583d51be6ce08a884f875ea2e41ad7da98afe39",
+  "endCommit": "c4acdbcc35816b6a9304724a6f6a6a006910e85e",
+  "command": [
+    "/opt/node24/bin/node",
+    "--test",
+    "test/markdown-math.test.mjs"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next",
+  "startedAtUTC": "2026-12-06T09:15:22.673862+00:00",
+  "finishedAtUTC": "2026-12-06T09:15:24.849566+00:00",
+  "timezone": "Asia/Shanghai",
+  "exitCode": 0,
+  "log": "codex-unified-r6-markdown-v2.log",
+  "sha256": "c8df70c274447320850497f4b8fa152ae136ba028ac33850bf0dba67a33d01a9",
+  "database": "aa_unified_r6_test",
+  "clusterDirectory": "/dev/shm/aa-unified-r6-pg",
+  "postgresPort": 56447,
+  "runnerSHA256": "3ef0a21bc08103769c1b0072abf75b4567e7dbcc8c97966a48e11eb61c958647",
+  "scriptSHA256": {
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/test/markdown-math.test.mjs": "503362edce315b26619e1708363aad6ebd3d5b7806dc21bb56c2fa530eaa225d"
+  },
+  "sourceTrees": {
+    "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+    "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+    "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+    "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+  },
+  "scenarioEnvironment": {},
+  "redaction": null,
+  "validationStatus": "interim working-tree run; not final integrated acceptance"
+}

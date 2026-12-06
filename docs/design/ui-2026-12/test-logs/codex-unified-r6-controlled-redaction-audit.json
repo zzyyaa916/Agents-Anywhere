@@ -1,0 +1,68 @@
+{
+  "atUTC": "2026-12-06T13:18:14.270177+00:00",
+  "credentialsInvalidated": "Own API stopped, signing key removed, entire ephemeral PG cluster destroyed; original tokens/passwords no longer valid in an active test environment. No production credentials used.",
+  "access": "Only owner and named ai-claude read/traverse ACL; original private directory remains700. This prepares evidence access; does not assert independent reviewer has read it.",
+  "files": [
+    {
+      "privateOriginalName": "codex-unified-r6-a9-durable-queue-v2-pg-http.log.raw",
+      "originalSHA256": "ba04858a40c56d8bff3e762996eee44fb5996f53c089b5802c68de94baba9a13",
+      "controlledReadOnlyCopy": "/var/tmp/aa-unified-r6-controlled-raw-review/codex-unified-r6-a9-durable-queue-v2-pg-http.log.raw",
+      "redactedFile": "codex-unified-r6-a9-durable-queue-v2-pg-http.log",
+      "redactedSHA256": "94dff2a346b53be3a2d32806170e5258ed29a858be96943d9c8e07ca450f30f7",
+      "setupTokenOnlyReplacementCount": 1,
+      "exactTransformVerifiedByCodex": true
+    },
+    {
+      "privateOriginalName": "codex-unified-r6-a9-old-source-pg-http-negative.log.raw",
+      "originalSHA256": "4210bcbc90e678f8eefdddeff49ac2d6b5814344d7982cf6c1f6cc66922c1905",
+      "controlledReadOnlyCopy": "/var/tmp/aa-unified-r6-controlled-raw-review/codex-unified-r6-a9-old-source-pg-http-negative.log.raw",
+      "redactedFile": "codex-unified-r6-a9-old-source-pg-http-negative.log",
+      "redactedSHA256": "8daa1d61819805f39a607b93350dc7f7a4f647e5b105de99cb34773fd19865e8",
+      "setupTokenOnlyReplacementCount": 1,
+      "exactTransformVerifiedByCodex": true
+    },
+    {
+      "privateOriginalName": "codex-unified-r6-r1-disposable-ddl-probe-v3.log.raw",
+      "originalSHA256": "aa07837105f5b200b5ccac62a56cb5fbafdc3b77c0bcfee85276785b6c62e577",
+      "controlledReadOnlyCopy": "/var/tmp/aa-unified-r6-controlled-raw-review/codex-unified-r6-r1-disposable-ddl-probe-v3.log.raw",
+      "redactedFile": "codex-unified-r6-r1-disposable-ddl-probe-v3.log",
+      "redactedSHA256": "ab82ca22faef83ccc4b733fb367ef155c292c95c7aeb0445ec16fb93799a4e67",
+      "setupTokenOnlyReplacementCount": 1,
+      "exactTransformVerifiedByCodex": true
+    },
+    {
+      "privateOriginalName": "codex-unified-r6-r1-disposable-ddl-probe.log.raw",
+      "originalSHA256": "5cf237c5f1b31acc94b30aeeceb42af355372963e8086135cb8ca51f60bd1c60",
+      "controlledReadOnlyCopy": "/var/tmp/aa-unified-r6-controlled-raw-review/codex-unified-r6-r1-disposable-ddl-probe.log.raw",
+      "redactedFile": "codex-unified-r6-r1-disposable-ddl-probe.log",
+      "redactedSHA256": "50c012b73d9f0952169e41d62d1c2e5b1aa04a514b8fdcc048056d3bd40e20a3",
+      "setupTokenOnlyReplacementCount": 1,
+      "exactTransformVerifiedByCodex": true
+    },
+    {
+      "privateOriginalName": "codex-unified-r6-two-account-browser-v2.py.unredacted",
+      "originalSHA256": "58edb91a334d4a5944b4151ff2d437a739798f155273259b0218b316028cea53",
+      "controlledReadOnlyCopy": "/var/tmp/aa-unified-r6-controlled-raw-review/codex-unified-r6-two-account-browser-v2.py.unredacted"
+    },
+    {
+      "privateOriginalName": "codex-unified-r6-two-account-browser-v3.py.unredacted",
+      "originalSHA256": "3ba5c86faf07d4fcbc5a52f1c23baeebcd49f0aab06997591bdbf00dd97045fa",
+      "controlledReadOnlyCopy": "/var/tmp/aa-unified-r6-controlled-raw-review/codex-unified-r6-two-account-browser-v3.py.unredacted"
+    },
+    {
+      "privateOriginalName": "codex-unified-r6-two-account-browser.py.unredacted",
+      "originalSHA256": "337148d63888f1cc600bb0fdf3a9f7587fb8f43eb029a7eeb2d04e4947baa1ff",
+      "controlledReadOnlyCopy": "/var/tmp/aa-unified-r6-controlled-raw-review/codex-unified-r6-two-account-browser.py.unredacted"
+    },
+    {
+      "privateOriginalName": "codex-unified-r6-two-account-production-v2.py.unredacted",
+      "originalSHA256": "5ce89228c3190ece007c5dc93351a4fd88525efc55da05b09c9d1b2b2d9bf743",
+      "controlledReadOnlyCopy": "/var/tmp/aa-unified-r6-controlled-raw-review/codex-unified-r6-two-account-production-v2.py.unredacted"
+    },
+    {
+      "privateOriginalName": "codex-unified-r6-two-account-production.py.unredacted",
+      "originalSHA256": "e97544052432876cefb7e92eb230ac8324a157637678e70815baf9cbe4af4c87",
+      "controlledReadOnlyCopy": "/var/tmp/aa-unified-r6-controlled-raw-review/codex-unified-r6-two-account-production.py.unredacted"
+    }
+  ]
+}

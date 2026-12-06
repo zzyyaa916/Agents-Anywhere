@@ -1,0 +1,458 @@
+[
+  {
+    "run": "a7-baseline-committed-stage",
+    "enabled": false,
+    "mode": "normal",
+    "n": 10,
+    "accountRequestCounts": [
+      0
+    ],
+    "dispatchReturnMs": {
+      "median": 15.775914071127772,
+      "p95": 29.70445598475635,
+      "maximum": 29.70445598475635
+    },
+    "nativeExecutionStartMs": {
+      "median": 16.233416507020593,
+      "p95": 24.379544891417027,
+      "maximum": 24.379544891417027
+    }
+  },
+  {
+    "run": "a7-baseline-committed-stage",
+    "enabled": false,
+    "mode": "slow",
+    "n": 10,
+    "accountRequestCounts": [
+      0
+    ],
+    "dispatchReturnMs": {
+      "median": 14.640806941315532,
+      "p95": 24.735946906730533,
+      "maximum": 24.735946906730533
+    },
+    "nativeExecutionStartMs": {
+      "median": 15.897393925115466,
+      "p95": 22.07589102908969,
+      "maximum": 22.07589102908969
+    }
+  },
+  {
+    "run": "a7-baseline-committed-stage",
+    "enabled": false,
+    "mode": "timeout",
+    "n": 10,
+    "accountRequestCounts": [
+      0
+    ],
+    "dispatchReturnMs": {
+      "median": 13.740061549469829,
+      "p95": 26.525238063186407,
+      "maximum": 26.525238063186407
+    },
+    "nativeExecutionStartMs": {
+      "median": 13.604040956124663,
+      "p95": 26.077914983034134,
+      "maximum": 26.077914983034134
+    }
+  },
+  {
+    "run": "a7-baseline-committed-stage",
+    "enabled": false,
+    "mode": "failure",
+    "n": 10,
+    "accountRequestCounts": [
+      0
+    ],
+    "dispatchReturnMs": {
+      "median": 13.853222015313804,
+      "p95": 26.045114966109395,
+      "maximum": 26.045114966109395
+    },
+    "nativeExecutionStartMs": {
+      "median": 14.413685421459377,
+      "p95": 26.285155909135938,
+      "maximum": 26.285155909135938
+    }
+  },
+  {
+    "run": "a7-baseline-committed-stage",
+    "enabled": true,
+    "mode": "normal",
+    "n": 10,
+    "accountRequestCounts": [
+      1
+    ],
+    "dispatchReturnMs": {
+      "median": 15.40405151899904,
+      "p95": 20.592601969838142,
+      "maximum": 20.592601969838142
+    },
+    "nativeExecutionStartMs": {
+      "median": 16.098416061140597,
+      "p95": 23.18717702291906,
+      "maximum": 23.18717702291906
+    }
+  },
+  {
+    "run": "a7-baseline-committed-stage",
+    "enabled": true,
+    "mode": "slow",
+    "n": 10,
+    "accountRequestCounts": [
+      1
+    ],
+    "dispatchReturnMs": {
+      "median": 161.7602420737967,
+      "p95": 165.57706496678293,
+      "maximum": 165.57706496678293
+    },
+    "nativeExecutionStartMs": {
+      "median": 161.92556300666183,
+      "p95": 164.50353804975748,
+      "maximum": 164.50353804975748
+    }
+  },
+  {
+    "run": "a7-baseline-committed-stage",
+    "enabled": true,
+    "mode": "timeout",
+    "n": 10,
+    "accountRequestCounts": [
+      1
+    ],
+    "dispatchReturnMs": {
+      "median": 2010.1477943826467,
+      "p95": 2011.7615240160376,
+      "maximum": 2011.7615240160376
+    },
+    "nativeExecutionStartMs": {
+      "median": 2010.623057023622,
+      "p95": 2012.1661259327084,
+      "maximum": 2012.1661259327084
+    }
+  },
+  {
+    "run": "a7-baseline-committed-stage",
+    "enabled": true,
+    "mode": "failure",
+    "n": 10,
+    "accountRequestCounts": [
+      1
+    ],
+    "dispatchReturnMs": {
+      "median": 16.607198398560286,
+      "p95": 19.21807392500341,
+      "maximum": 19.21807392500341
+    },
+    "nativeExecutionStartMs": {
+      "median": 17.77426537591964,
+      "p95": 20.67980309948325,
+      "maximum": 20.67980309948325
+    }
+  },
+  {
+    "run": "a7-current-committed-stage",
+    "enabled": false,
+    "mode": "normal",
+    "n": 10,
+    "accountRequestCounts": [
+      0
+    ],
+    "dispatchReturnMs": {
+      "median": 14.947888907045126,
+      "p95": 21.748929983004928,
+      "maximum": 21.748929983004928
+    },
+    "nativeExecutionStartMs": {
+      "median": 14.975149068050086,
+      "p95": 21.40684798359871,
+      "maximum": 21.40684798359871
+    }
+  },
+  {
+    "run": "a7-current-committed-stage",
+    "enabled": false,
+    "mode": "slow",
+    "n": 10,
+    "accountRequestCounts": [
+      0
+    ],
+    "dispatchReturnMs": {
+      "median": 16.986840986646712,
+      "p95": 27.17484114691615,
+      "maximum": 27.17484114691615
+    },
+    "nativeExecutionStartMs": {
+      "median": 18.166988040320575,
+      "p95": 27.249002130702138,
+      "maximum": 27.249002130702138
+    }
+  },
+  {
+    "run": "a7-current-committed-stage",
+    "enabled": false,
+    "mode": "timeout",
+    "n": 10,
+    "accountRequestCounts": [
+      0
+    ],
+    "dispatchReturnMs": {
+      "median": 13.20189912803471,
+      "p95": 18.429990159347653,
+      "maximum": 18.429990159347653
+    },
+    "nativeExecutionStartMs": {
+      "median": 13.21083854418248,
+      "p95": 18.36378895677626,
+      "maximum": 18.36378895677626
+    }
+  },
+  {
+    "run": "a7-current-committed-stage",
+    "enabled": false,
+    "mode": "failure",
+    "n": 10,
+    "accountRequestCounts": [
+      0
+    ],
+    "dispatchReturnMs": {
+      "median": 15.161131042987108,
+      "p95": 21.07176510617137,
+      "maximum": 21.07176510617137
+    },
+    "nativeExecutionStartMs": {
+      "median": 15.593912918120623,
+      "p95": 19.252515165135264,
+      "maximum": 19.252515165135264
+    }
+  },
+  {
+    "run": "a7-current-committed-stage",
+    "enabled": true,
+    "mode": "normal",
+    "n": 10,
+    "accountRequestCounts": [
+      1
+    ],
+    "dispatchReturnMs": {
+      "median": 15.82833449356258,
+      "p95": 19.391555106267333,
+      "maximum": 19.391555106267333
+    },
+    "nativeExecutionStartMs": {
+      "median": 16.374437953345478,
+      "p95": 19.949198001995683,
+      "maximum": 19.949198001995683
+    }
+  },
+  {
+    "run": "a7-current-committed-stage",
+    "enabled": true,
+    "mode": "slow",
+    "n": 10,
+    "accountRequestCounts": [
+      1
+    ],
+    "dispatchReturnMs": {
+      "median": 58.52438847068697,
+      "p95": 59.39319310709834,
+      "maximum": 59.39319310709834
+    },
+    "nativeExecutionStartMs": {
+      "median": 58.691348996944726,
+      "p95": 60.03731698729098,
+      "maximum": 60.03731698729098
+    }
+  },
+  {
+    "run": "a7-current-committed-stage",
+    "enabled": true,
+    "mode": "timeout",
+    "n": 10,
+    "accountRequestCounts": [
+      1
+    ],
+    "dispatchReturnMs": {
+      "median": 58.68924909736961,
+      "p95": 59.08943107351661,
+      "maximum": 59.08943107351661
+    },
+    "nativeExecutionStartMs": {
+      "median": 58.75884904526174,
+      "p95": 59.00547094643116,
+      "maximum": 59.00547094643116
+    }
+  },
+  {
+    "run": "a7-current-committed-stage",
+    "enabled": true,
+    "mode": "failure",
+    "n": 10,
+    "accountRequestCounts": [
+      1
+    ],
+    "dispatchReturnMs": {
+      "median": 16.125835943967104,
+      "p95": 20.21567989140749,
+      "maximum": 20.21567989140749
+    },
+    "nativeExecutionStartMs": {
+      "median": 16.153475968167186,
+      "p95": 20.289199892431498,
+      "maximum": 20.289199892431498
+    }
+  },
+  {
+    "run": "a7-native-concurrent-current",
+    "enabled": false,
+    "mode": "normal",
+    "n": 8,
+    "accountRequestCounts": [
+      0
+    ],
+    "dispatchReturnMs": {
+      "median": 23.632444092072546,
+      "p95": 61.0647730063647,
+      "maximum": 61.0647730063647
+    },
+    "nativeExecutionStartMs": {
+      "median": 26.030919048935175,
+      "p95": 64.78083599358797,
+      "maximum": 64.78083599358797
+    }
+  },
+  {
+    "run": "a7-native-concurrent-current",
+    "enabled": false,
+    "mode": "slow",
+    "n": 8,
+    "accountRequestCounts": [
+      0
+    ],
+    "dispatchReturnMs": {
+      "median": 19.03653610497713,
+      "p95": 42.324617970734835,
+      "maximum": 42.324617970734835
+    },
+    "nativeExecutionStartMs": {
+      "median": 21.26706950366497,
+      "p95": 55.828379932790995,
+      "maximum": 55.828379932790995
+    }
+  },
+  {
+    "run": "a7-native-concurrent-current",
+    "enabled": false,
+    "mode": "timeout",
+    "n": 8,
+    "accountRequestCounts": [
+      0
+    ],
+    "dispatchReturnMs": {
+      "median": 25.76721750665456,
+      "p95": 40.61252810060978,
+      "maximum": 40.61252810060978
+    },
+    "nativeExecutionStartMs": {
+      "median": 29.531540581956506,
+      "p95": 56.06806208379567,
+      "maximum": 56.06806208379567
+    }
+  },
+  {
+    "run": "a7-native-concurrent-current",
+    "enabled": false,
+    "mode": "failure",
+    "n": 8,
+    "accountRequestCounts": [
+      0
+    ],
+    "dispatchReturnMs": {
+      "median": 28.931916458532214,
+      "p95": 53.73760708607733,
+      "maximum": 53.73760708607733
+    },
+    "nativeExecutionStartMs": {
+      "median": 30.886148451827466,
+      "p95": 56.48278398439288,
+      "maximum": 56.48278398439288
+    }
+  },
+  {
+    "run": "a7-native-concurrent-current",
+    "enabled": true,
+    "mode": "normal",
+    "n": 8,
+    "accountRequestCounts": [
+      1
+    ],
+    "dispatchReturnMs": {
+      "median": 30.746947624720633,
+      "p95": 64.02847007848322,
+      "maximum": 64.02847007848322
+    },
+    "nativeExecutionStartMs": {
+      "median": 32.93596103321761,
+      "p95": 71.60843606106937,
+      "maximum": 71.60843606106937
+    }
+  },
+  {
+    "run": "a7-native-concurrent-current",
+    "enabled": true,
+    "mode": "slow",
+    "n": 8,
+    "accountRequestCounts": [
+      1
+    ],
+    "dispatchReturnMs": {
+      "median": 70.21890848409384,
+      "p95": 102.17726300470531,
+      "maximum": 102.17726300470531
+    },
+    "nativeExecutionStartMs": {
+      "median": 71.78897794801742,
+      "p95": 103.37603115476668,
+      "maximum": 103.37603115476668
+    }
+  },
+  {
+    "run": "a7-native-concurrent-current",
+    "enabled": true,
+    "mode": "timeout",
+    "n": 8,
+    "accountRequestCounts": [
+      1
+    ],
+    "dispatchReturnMs": {
+      "median": 68.00679513253272,
+      "p95": 72.14535982348025,
+      "maximum": 72.14535982348025
+    },
+    "nativeExecutionStartMs": {
+      "median": 69.21880203299224,
+      "p95": 73.87869106605649,
+      "maximum": 73.87869106605649
+    }
+  },
+  {
+    "run": "a7-native-concurrent-current",
+    "enabled": true,
+    "mode": "failure",
+    "n": 8,
+    "accountRequestCounts": [
+      1
+    ],
+    "dispatchReturnMs": {
+      "median": 25.85105795878917,
+      "p95": 70.37998898886144,
+      "maximum": 70.37998898886144
+    },
+    "nativeExecutionStartMs": {
+      "median": 29.24929850269109,
+      "p95": 70.60986990109086,
+      "maximum": 70.60986990109086
+    }
+  }
+]

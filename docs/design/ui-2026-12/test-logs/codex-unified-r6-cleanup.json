@@ -1,0 +1,40 @@
+{
+  "startedAtUTC": "2026-12-06T13:17:51.383051+00:00",
+  "processes": [
+    {
+      "name": "connector",
+      "pid": 419553,
+      "stopped": true
+    },
+    {
+      "name": "web",
+      "pid": 641363,
+      "stopped": true
+    },
+    {
+      "name": "server",
+      "pid": 640975,
+      "stopped": true
+    }
+  ],
+  "removed": [
+    "/dev/shm/aa-unified-r6-pg",
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-unified-r6-tools/credentials.json",
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-unified-r6-tools/account-b.json",
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-unified-r6-tools/connector.json",
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-unified-r6-tools/server-signing-key",
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-unified-r6-tools/connector-home",
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-unified-r6-tools/server-home",
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-unified-r6-tools/connector-project",
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-unified-r6-tools/unauthorized-fixture",
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-unified-r6-tools/redis-data",
+    "/var/tmp/aa-unified-r6-tests"
+  ],
+  "postgres": {
+    "exitCode": 0,
+    "output": "waiting for server to shut down.... done\nserver stopped\n"
+  },
+  "finishedAtUTC": "2026-12-06T13:17:52.606131+00:00",
+  "remainingRoundListeners": [],
+  "retained": "Private original logs/source evidence only; no credential files or active test DB. Other projects/worktrees and /var/tmp/aa-review-* untouched."
+}

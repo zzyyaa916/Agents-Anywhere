@@ -1,0 +1,83 @@
+docs/design/ui-2026-12/test-logs/codex-unified-r6-a9-old-source-pg-http-negative.log:8: trailing whitespace.
++E     
+docs/design/ui-2026-12/test-logs/codex-unified-r6-markdown-old-source-negative.log:24: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-unified-r6-markdown-old-source-negative.log:28: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-baseline-negative.log:27: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-baseline-negative.log:29: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-baseline-negative.log:44: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-baseline-negative.log:46: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-baseline-negative.log:61: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-baseline-negative.log:63: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-baseline-negative.log:78: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-baseline-negative.log:80: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-baseline-negative.log:95: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-baseline-negative.log:97: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-first.log:43: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-first.log:45: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-old-source-negative.log:32: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-old-source-negative.log:34: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-old-source-negative.log:49: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-old-source-negative.log:51: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-old-source-negative.log:66: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-old-source-negative.log:68: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-old-source-negative.log:83: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-old-source-negative.log:85: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-old-source-negative.log:100: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-old-source-negative.log:102: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-old-source-negative.log:117: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-old-source-negative.log:119: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-old-source-negative.log:134: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-old-source-negative.log:136: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-browser-v2.log:16: trailing whitespace.
++Error: element(s) not found 
+docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-browser-v2.log:58: trailing whitespace.
++Error: element(s) not found 
+docs/design/ui-2026-12/test-logs/codex-unified-r6-web-build-api-isolated-stage.log:12: trailing whitespace.
++  Generating static pages using 3 workers (2/9) 
+docs/design/ui-2026-12/test-logs/codex-unified-r6-web-build-api-isolated-stage.log:13: trailing whitespace.
++  Generating static pages using 3 workers (4/9) 
+docs/design/ui-2026-12/test-logs/codex-unified-r6-web-build-api-isolated-stage.log:14: trailing whitespace.
++  Generating static pages using 3 workers (6/9) 
+docs/design/ui-2026-12/test-logs/codex-unified-r6-web-build-api-isolated-stage.log:32: new blank line at EOF.
+docs/design/ui-2026-12/test-logs/codex-unified-r6-web-build-stage-v2.log:12: trailing whitespace.
++  Generating static pages using 3 workers (2/9) 
+docs/design/ui-2026-12/test-logs/codex-unified-r6-web-build-stage-v2.log:13: trailing whitespace.
++  Generating static pages using 3 workers (4/9) 
+docs/design/ui-2026-12/test-logs/codex-unified-r6-web-build-stage-v2.log:14: trailing whitespace.
++  Generating static pages using 3 workers (6/9) 
+docs/design/ui-2026-12/test-logs/codex-unified-r6-web-build-stage-v2.log:32: new blank line at EOF.
+docs/design/ui-2026-12/test-logs/codex-unified-r6-web-build-stage.log:12: trailing whitespace.
++  Generating static pages using 3 workers (2/9) 
+docs/design/ui-2026-12/test-logs/codex-unified-r6-web-build-stage.log:13: trailing whitespace.
++  Generating static pages using 3 workers (4/9) 
+docs/design/ui-2026-12/test-logs/codex-unified-r6-web-build-stage.log:14: trailing whitespace.
++  Generating static pages using 3 workers (6/9) 
+docs/design/ui-2026-12/test-logs/codex-unified-r6-web-build-stage.log:32: new blank line at EOF.

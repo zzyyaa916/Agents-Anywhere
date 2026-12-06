@@ -1,0 +1,8 @@
+{"test": "isolated-Redis", "version": "Redis server v=8.0.5 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=d47fc40702b1fad8", "port": 56448, "pgDatabase": "aa_unified_r6_r1_proto_test"}
+{"test": "single-empty-check-counterexample", "unsafeWithoutPGAceptanceBarrier": true}
+{"process": "writer-B", "status": "UPDATE 1", "order": ["PG CAS committed", "effective Redis buffer staged", "acceptance ACK eligible"]}
+{"test": "PG-before-ACK-and-buffer", "newSnapshotRevision": 2, "oldSnapshotRevision": 1, "oldSnapshotStable": true, "lateExpiredOwnerUpdate": "UPDATE 0", "processes": 2}
+{"test": "out-of-order-response-contract", "staleSnapshotRejected": true, "note": "protocol/frontend guard prototype, not actual Web implementation"}
+{"test": "history-distinct-from-effective-work", "historicalBufferDoesNotCreateWork": true, "note": "typed marker model; actual TimelineWriteBuffer classification remains to implement"}
+{"test": "Redis-unavailable", "completionDecision": "unknown / refuse normal completion", "normalCompletionAllowed": false}
+{"test": "cleanup", "redisStopped": true, "onlyOwnedPort": 56448}

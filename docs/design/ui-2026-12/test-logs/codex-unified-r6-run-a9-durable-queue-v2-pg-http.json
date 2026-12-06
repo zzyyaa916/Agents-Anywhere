@@ -1,0 +1,46 @@
+{
+  "sourceCommit": "281054520790d030e0f6d66a5951ad40eab8f3f6",
+  "trackedDiffSHA256": "7097026134407ef173953ad135077cb6e676d5c85af98fa2e19a9893db661d1e",
+  "endCommit": "281054520790d030e0f6d66a5951ad40eab8f3f6",
+  "command": [
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/../.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "pytest",
+    "tests/test_board_review_integration.py",
+    "tests/test_board_dispatch_priority.py",
+    "tests/test_task_board.py",
+    "-q",
+    "--tb=short"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server",
+  "startedAtUTC": "2026-12-06T10:02:12.283421+00:00",
+  "finishedAtUTC": "2026-12-06T10:02:29.438384+00:00",
+  "timezone": "Asia/Shanghai",
+  "exitCode": 1,
+  "log": "codex-unified-r6-a9-durable-queue-v2-pg-http.log",
+  "sha256": "94dff2a346b53be3a2d32806170e5258ed29a858be96943d9c8e07ca450f30f7",
+  "database": "aa_unified_r6_test",
+  "clusterDirectory": "/dev/shm/aa-unified-r6-pg",
+  "postgresPort": 56447,
+  "runnerSHA256": "455e90aa7ceb421cdd628562216a856d82907d7876b4c559e51aab3a27caba38",
+  "scriptSHA256": {
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_board_review_integration.py": "30b495f15942e72b79e95390e4b8bcb56f3ffa7d72c5550d6bda5be2bcc5cf93",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_board_dispatch_priority.py": "bab21844061e5991f9c39241cbbafc887c2e131ab79c35ad149988fe6767b68a",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_task_board.py": "1e2667861e0d2a2cbca4fd2e4d252de95afb6253d4eb34a0fef6f77677d43d4c"
+  },
+  "sourceTrees": {
+    "server": "f13421f1a345661c099df1f69b82c24105d5fb0f",
+    "connector": "9ea0135e59b6a5a1c8d917bbc79832794738a631",
+    "web-next/src": "f1d0c78c1b5e9785a6bbcf6a35e269d952311e35",
+    "web-next/test": "4e429270662d0b440536432c16d1ec1efb8c5722"
+  },
+  "scenarioEnvironment": {
+    "HOME": "/var/lib/ai-agents/codex"
+  },
+  "redaction": {
+    "originalSHA256": "ba04858a40c56d8bff3e762996eee44fb5996f53c089b5802c68de94baba9a13",
+    "replacements": 1,
+    "privateRawPath": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-unified-r6-tools/codex-unified-r6-a9-durable-queue-v2-pg-http.log.raw"
+  },
+  "validationStatus": "interim working-tree run; not final integrated acceptance"
+}

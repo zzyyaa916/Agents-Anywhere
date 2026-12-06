@@ -1,0 +1,6 @@
+{
+  "allStagedExitCode": 2,
+  "allStagedOutput": "codex-unified-r6-git-raw-diff-check.log",
+  "nonRawLogExitCode": 0,
+  "explanation": "Only raw stdout/stderr log whitespace/progress CR are preserved as emitted. No log byte normalization to satisfy whitespace check. Newly authored docs/code use LF."
+}

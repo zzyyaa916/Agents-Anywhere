@@ -1,0 +1,74 @@
+{
+  "originalRunMetadataPreserved": true,
+  "corrections": [
+    {
+      "run": "real-connector-files-http-v2",
+      "originalDatabaseField": "aa_unified_r6_test",
+      "actualHTTPBackendDatabase": "aa_unified_r6_browser_test",
+      "reason": "Original field represented default child test DSN; browser talked to isolated HTTP service using browser_test. Final reruns set AA_EVIDENCE_DATABASE explicitly."
+    },
+    {
+      "run": "real-connector-files-http",
+      "originalDatabaseField": "aa_unified_r6_test",
+      "actualHTTPBackendDatabase": "aa_unified_r6_browser_test",
+      "reason": "Original field represented default child test DSN; browser talked to isolated HTTP service using browser_test. Final reruns set AA_EVIDENCE_DATABASE explicitly."
+    },
+    {
+      "run": "real-connector-preview-browser",
+      "originalDatabaseField": "aa_unified_r6_test",
+      "actualHTTPBackendDatabase": "aa_unified_r6_browser_test",
+      "reason": "Original field represented default child test DSN; browser talked to isolated HTTP service using browser_test. Final reruns set AA_EVIDENCE_DATABASE explicitly."
+    },
+    {
+      "run": "sliders-five-viewport-browser-v2",
+      "originalDatabaseField": "aa_unified_r6_test",
+      "actualHTTPBackendDatabase": "aa_unified_r6_browser_test",
+      "reason": "Original field represented default child test DSN; browser talked to isolated HTTP service using browser_test. Final reruns set AA_EVIDENCE_DATABASE explicitly."
+    },
+    {
+      "run": "sliders-five-viewport-browser",
+      "originalDatabaseField": "aa_unified_r6_test",
+      "actualHTTPBackendDatabase": "aa_unified_r6_browser_test",
+      "reason": "Original field represented default child test DSN; browser talked to isolated HTTP service using browser_test. Final reruns set AA_EVIDENCE_DATABASE explicitly."
+    },
+    {
+      "run": "sliders-five-viewport-production",
+      "originalDatabaseField": "aa_unified_r6_test",
+      "actualHTTPBackendDatabase": "aa_unified_r6_browser_test",
+      "reason": "Original field represented default child test DSN; browser talked to isolated HTTP service using browser_test. Final reruns set AA_EVIDENCE_DATABASE explicitly."
+    },
+    {
+      "run": "two-account-browser-v2",
+      "originalDatabaseField": "aa_unified_r6_test",
+      "actualHTTPBackendDatabase": "aa_unified_r6_browser_test",
+      "reason": "Original field represented default child test DSN; browser talked to isolated HTTP service using browser_test. Final reruns set AA_EVIDENCE_DATABASE explicitly."
+    },
+    {
+      "run": "two-account-browser-v3",
+      "originalDatabaseField": "aa_unified_r6_test",
+      "actualHTTPBackendDatabase": "aa_unified_r6_browser_test",
+      "reason": "Original field represented default child test DSN; browser talked to isolated HTTP service using browser_test. Final reruns set AA_EVIDENCE_DATABASE explicitly."
+    },
+    {
+      "run": "two-account-browser",
+      "originalDatabaseField": "aa_unified_r6_test",
+      "actualHTTPBackendDatabase": "aa_unified_r6_browser_test",
+      "reason": "Original field represented default child test DSN; browser talked to isolated HTTP service using browser_test. Final reruns set AA_EVIDENCE_DATABASE explicitly."
+    },
+    {
+      "run": "two-account-production",
+      "originalDatabaseField": "aa_unified_r6_test",
+      "actualHTTPBackendDatabase": "aa_unified_r6_browser_test",
+      "reason": "Original field represented default child test DSN; browser talked to isolated HTTP service using browser_test. Final reruns set AA_EVIDENCE_DATABASE explicitly."
+    }
+  ],
+  "interpretation": "Only source7617cb5f final runs count as final integrated regression. Earlier distinct performance baseline/current source comparisons are separate experiments. Direct diagnostic logs without run metadata have no independently captured exit code and are not final acceptance.",
+  "nonDatabaseCommands": "Node checks, package builds and isolated native Codex performance carry test DSN environment but do not use that PostgreSQL database.",
+  "excludedFaultyEvidence": [
+    "Initial authorization probe missing root returned422: invalid security evidence. v2 independently proves actual越权读取200 and exits1.",
+    "Old uncommitted performance probes are diagnostics only; use a7-baseline-committed-stage, a7-current-committed-stage and final native-concurrent-current.",
+    "preview-production/v2 geometry failures retained; v3 tests actual horizontal/vertical responsive axis.",
+    "r1 prototype failures retained; formal schema/protocol not implemented.",
+    "Initial environment-probe-v1 wrong cwd Yarn and missing PG library path retained; environment.json corrects actual test environment."
+  ]
+}

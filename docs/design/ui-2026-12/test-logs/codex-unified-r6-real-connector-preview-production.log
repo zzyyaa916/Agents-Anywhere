@@ -1,0 +1,15 @@
+{"entryFound": true}
+{"initial": {"group": 1227, "tree": 205.59375, "ariaNow": "83.231", "ariaMin": "35", "ariaMax": "100"}}
+{"keyboard": {"before": 205.59375, "afterArrowLeft": 266.890625, "afterArrowRight": 205.59375}}
+{"mouseDragLeft120": {"before": 205.59375, "after": 326.09375}}
+{"limits": {"group": 1227, "max": 796.90625, "maxRatio": 0.6495, "min": 0}}
+{"collapseReopen": {"before": 466.375, "collapsed": 0, "restored": 466.375}}
+{"narrow390": {"sw": 390, "iw": 390}}
+{"afterCloseReopenKeyboard": {"before": 205.59375, "after": 231.296875}}
+{"viewportKeyboardAndLimits": {"viewport": [1440, 900], "before": 231.296875, "smaller": 206.0625, "larger": 230.859375, "group": 515, "maximum": 334.09375, "minimum": 0}}
+{"realContentAndViewport": {"viewport": [1440, 900], "fileContentVisible": true}}
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-unified-r6-preview-production.py", line 62, in <module>
+    assert smaller<before and larger>smaller,(width,before,smaller,larger)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (1440, 160, 2.859375, 0)

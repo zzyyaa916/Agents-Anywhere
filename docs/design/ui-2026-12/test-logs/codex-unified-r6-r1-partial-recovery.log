@@ -1,0 +1,24 @@
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-partial-recovery.py", line 39, in <module>
+    asyncio.run(main())
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-partial-recovery.py", line 11, in main
+    url=os.environ['AGENT_SERVER_TEST_DB_URL'];conn=await asyncpg.connect(url.replace('postgresql+asyncpg','postgresql'));store=Store()
+                                                                                                                                ^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/agent_server/infra/repositories/facade.py", line 112, in __init__
+    engine = build_engine(db_url)
+             ^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/agent_server/infra/db/engine.py", line 37, in build_engine
+    async_url = resolve_db_url(url)
+                ^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/agent_server/infra/db/engine.py", line 27, in resolve_db_url
+    raise ValueError(
+ValueError: AGENT_SERVER_DB_URL is required (e.g. postgresql+asyncpg://user:pass@host:5432/dbname)

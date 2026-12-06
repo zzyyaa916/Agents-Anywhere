@@ -1,0 +1,62 @@
+{
+  "server": {
+    "baselineExitCode": 1,
+    "currentExitCode": 1,
+    "baselineCount": 527,
+    "currentCount": 527,
+    "newFindings": [],
+    "resolvedFindingSignatures": [],
+    "baselineSource": "c4acdbcc35816b6a9304724a6f6a6a006910e85e",
+    "currentSource": "281054520790d030e0f6d66a5951ad40eab8f3f6",
+    "commands": {
+      "baseline": [
+        "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/ruff",
+        "check",
+        ".",
+        "--exclude",
+        ".venv",
+        "--output-format",
+        "json"
+      ],
+      "current": [
+        "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/ruff",
+        "check",
+        ".",
+        "--exclude",
+        ".venv",
+        "--output-format",
+        "json"
+      ]
+    },
+    "projectCwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-release-defects/server"
+  },
+  "connector": {
+    "baselineExitCode": 1,
+    "currentExitCode": 1,
+    "baselineCount": 134,
+    "currentCount": 134,
+    "newFindings": [],
+    "resolvedFindingSignatures": [],
+    "baselineSource": "c4acdbcc35816b6a9304724a6f6a6a006910e85e",
+    "currentSource": "281054520790d030e0f6d66a5951ad40eab8f3f6",
+    "commands": {
+      "baseline": [
+        "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/ruff",
+        "check",
+        "connector",
+        "tests",
+        "--output-format",
+        "json"
+      ],
+      "current": [
+        "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/ruff",
+        "check",
+        "connector",
+        "tests",
+        "--output-format",
+        "json"
+      ]
+    },
+    "projectCwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-release-defects/connector"
+  }
+}

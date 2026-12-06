@@ -1,0 +1,14 @@
+{
+  "oldTag": "v2.8.0-fork",
+  "oldCommit": "60bc4697adbdace34af1d3ef036ac5d0b7b92cad",
+  "oldParserSHA256": "fe8577a6ee1fa87e6b47c4c29c60adc8b5bc71fa99bd876a2b8c8a0e4b3a1127",
+  "oldCreateAndSendAcceptOptionalField": true,
+  "newConnectorOldMessageDefaultsToNoBinding": true,
+  "perRequestScopeAndStrictBoolean": [
+    false,
+    true,
+    false,
+    false
+  ],
+  "realOldDesktopMobileConnection": "NOT TESTED"
+}

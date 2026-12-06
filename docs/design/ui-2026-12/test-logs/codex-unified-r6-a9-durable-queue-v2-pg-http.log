@@ -1,0 +1,51 @@
+....F.................                                                   [100%]
+=================================== FAILURES ===================================
+_ test_other_candidate_durable_queue_beats_review_but_review_blocks_its_own_queue _
+tests/test_board_review_integration.py:123: in test_other_candidate_durable_queue_beats_review_but_review_blocks_its_own_queue
+    asyncio.run(s.store.start_active_run(session_id=sibling, runtime=session.runtime,
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+agent_server/infra/repositories/active_runs_facade.py:17: in start_active_run
+    identity = RuntimeIdentity.create(
+agent_server/core/runtime_identity.py:139: in create
+    validated_type, validated_id = _validate_identity_pair(
+agent_server/core/runtime_identity.py:228: in _validate_identity_pair
+    validated_id = validate_runtime_instance_id(
+agent_server/core/runtime_identity.py:87: in validate_runtime_instance_id
+    raise RuntimeIdentityError(
+E   agent_server.core.runtime_identity.RuntimeIdentityError: runtime instance ID must equal runtime type or use the rti_ format
+---------------------------- Captured stderr setup -----------------------------
+2026-12-06 18:02:24.287 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=553606 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-06T10:17:24.373237Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-06 18:02:24.453 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-06
+2026-12-06 18:02:24.475 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+=========================== short test summary info ============================
+FAILED tests/test_board_review_integration.py::test_other_candidate_durable_queue_beats_review_but_review_blocks_its_own_queue
+1 failed, 21 passed in 14.66s
