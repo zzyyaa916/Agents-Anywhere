@@ -1,0 +1,8 @@
+{
+  "fixtureCommit": "d7ddeae31346799f2738f11fce4fa5c095902175",
+  "newTestSHA256": "f42236b73a9f900dd4fcf39acdf248271f277dfcf713d9d6c6004824b53d8edb",
+  "earlierUntrackedTestRun": "account-ipc-investigation: review baseline plus new test bytes; not baseline-only suite",
+  "committedRepeat": "committed-account-ipc: exact fixture commit,43 passed",
+  "runnerSourceObservation": "runner records HEAD after process returns; no HEAD changes occurred during recorded processes; committed repeat uses fixed d7ddeae3. Native probes bind exact scriptSHA256 separately.",
+  "scope": "No production implementation or new native account capability introduced"
+}

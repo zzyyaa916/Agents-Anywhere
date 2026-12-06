@@ -1,0 +1,24 @@
+{
+  "sourceCommit": "d7ddeae31346799f2738f11fce4fa5c095902175",
+  "trackedDiffSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "command": [
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-a8-account-proof/../.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/test_a8_account_proof_investigation.py",
+    "tests/test_codex_account_activity.py",
+    "tests/test_codex_ipc_control.py",
+    "tests/test_codex_ipc_owner.py",
+    "tests/test_codex_ipc_follower.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-a8-account-proof/connector",
+  "startedAtUTC": "2026-12-06T13:47:17.888767+00:00",
+  "finishedAtUTC": "2026-12-06T13:47:21.247373+00:00",
+  "exitCode": 0,
+  "log": "codex-a8-proof-committed-account-ipc.log",
+  "logSHA256": "711cd8584e8d12f054c41fe77c586fe9c50179f36993818ec32bebd8e4c743d2",
+  "timezone": "Asia/Shanghai",
+  "scope": "Isolated investigation only; no production debit, no actual ChatGPT account/desktop client test",
+  "environmentIsolation": "allowlist env, private HOME, no auth environment inherited"
+}
