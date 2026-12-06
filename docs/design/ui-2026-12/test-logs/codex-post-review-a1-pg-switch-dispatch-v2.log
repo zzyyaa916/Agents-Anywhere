@@ -1,0 +1,65 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_dispatch_uses_current_persisted_switch_without_caching __________
+
+api = (<conftest.ApiV2TestClient object at 0xf94727514770>, {'Authorization': 'Bearer [REDACTED_DISPOSABLE_ACCESS_TOKEN]'})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf947255f81d0>
+
+    def test_dispatch_uses_current_persisted_switch_without_caching(api, monkeypatch):
+        client, headers = api
+        connector = create_device(client, headers)
+        project = create_project(client, headers, connector, 'binding')
+        seed_codex_model_catalog(client.app, connector)
+        seed_runtime_capabilities(client.app, connector, 'codex', 'catalog.model', 'session.send_message')
+    
+        class Rpc:
+            def __init__(self):
+                self.requests = []
+    
+            async def is_online(self, cid):
+                return cid == connector
+    
+            async def request(self, cid, method, params, *, timeout=30):
+                self.requests.append((method, dict(params)))
+                return {'sessionId':params['sessionId'],'externalSessionId':'native-'+params['sessionId'],'turnId':'turn'}
+    
+        rpc=Rpc()
+        monkeypatch.setattr(client.app.state.rpc, "is_online", rpc.is_online)
+        monkeypatch.setattr(client.app.state.rpc, "request", rpc.request)
+        for enabled in (False, True, False):
+            response=client.patch('/api/v2/preferences/ai',headers=headers,json={'autoConsumeResetCredit':enabled})
+            assert response.status_code==200,response.text
+            response=client.post('/api/v2/sessions/create-and-start',headers=headers,json={
+                'connectorId':connector,'projectId':project,'runtime':'codex','content':'isolated dispatch', 'cwd':'/work/binding'})
+            assert response.status_code==200,response.text
+            sid=response.json()['session']['id']
+>           assert rpc.requests[-1][1]['autoResetAccountBinding'] is enabled
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: 'autoResetAccountBinding'
+
+tests/test_dispatch_account_binding.py:38: KeyError
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+2026-12-06 10:39:17.396 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=26568 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED_TEMP_SETUP_TOKEN]
+
+  Expires at:  2026-12-06T02:54:17.497760Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-06 10:39:17.590 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-06
+2026-12-06 10:39:17.620 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+=========================== short test summary info ============================
+FAILED tests/test_dispatch_account_binding.py::test_dispatch_uses_current_persisted_switch_without_caching
+1 failed in 2.90s

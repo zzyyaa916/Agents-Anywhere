@@ -1,0 +1,1801 @@
+{
+  "environment": {
+    "os": "Linux-7.0.0-1016-oracle-aarch64-with-glibc2.43",
+    "machine": "aarch64",
+    "python": "Python 3.12.16",
+    "node": "v24.21.0",
+    "packageManager": "4.6.0",
+    "pytest": "pytest 9.2.0",
+    "ruff": "ruff 0.17.6",
+    "timezone": "TZ=Asia/Shanghai; extra Web scope TZ=UTC; browser timezone_id=Asia/Shanghai",
+    "postgresql": "18.6; actual isolated server; port 56446; cluster /dev/shm/aa-post-review-pg",
+    "databases": [
+      "aa_post_review_test",
+      "aa_post_review_special_test",
+      "aa_post_review_browser_test"
+    ],
+    "productSourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+    "frozenSHA256": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7",
+    "connectorEntryPoint": "Production BackendRpcClient.run_forever; isolated HOME/state/native config; no native runtimes enabled; no fs RPC replacement",
+    "nativeBenchmark": "Actual /opt/ai-runtimes/codex app-server 0.166.0 with synthetic local model/API-key profile; controlled account/read faults; not a provider account benchmark",
+    "creditInventoryFixture": "Only unused native credit inventory display substituted; no real provider card or debit; preferences/PG/auth and file RPC unchanged",
+    "postgresqlActual": "PostgreSQL 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1) on aarch64-unknown-linux-gnu, compiled by gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 64-bit\nEtc/UTC\nv2_72"
+  },
+  "runs": {
+    "a1-pg-switch-dispatch-v2": {
+      "sourceCommit": "448fde9eb0b0ee8518d94ec7761af63390a955c1",
+      "trackedDiffSHA256": "c85e325fdd6dbe10d3848d19010c0c452fca4fceed6fe6d3ef2a8df336136327",
+      "endCommit": "448fde9eb0b0ee8518d94ec7761af63390a955c1",
+      "command": [
+        "../../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_dispatch_account_binding.py"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server",
+      "startedAtUTC": "2026-12-06T02:39:15.088981+00:00",
+      "finishedAtUTC": "2026-12-06T02:39:19.537308+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 1,
+      "log": "codex-post-review-a1-pg-switch-dispatch-v2.log",
+      "sha256": "9720c25b2c4039e8dee491970a88583026f91cbc1cad092d62e6ed1b384abbed",
+      "database": "aa_post_review_test",
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "0b0394abb9bfa1367712c05bed96f8a00c03d0bbc45212dbaaf6fc067718b106",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_dispatch_account_binding.py": "a2b7155e581e77724e552b8200347af95b420eb1fdbb6f0d7f9c5599ebee6162"
+      },
+      "scenarioEnvironment": {},
+      "redaction": {
+        "originalSHA256": "71c28009241deae21e0e439f005239db388fca95a87185e754de93f689fd7244",
+        "replacements": 1,
+        "privateRawPath": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/codex-post-review-a1-pg-switch-dispatch-v2.log.raw"
+      },
+      "validationStatus": "interim working-tree run; not final integrated acceptance",
+      "databaseUsage": "actual isolated PostgreSQL integration",
+      "configuredRunnerDatabase": "aa_post_review_test",
+      "additionalCredentialRedaction": {
+        "log": "codex-post-review-a1-pg-switch-dispatch-v2.log",
+        "originalRawSHA256": "71c28009241deae21e0e439f005239db388fca95a87185e754de93f689fd7244",
+        "publishedSHA256": "9720c25b2c4039e8dee491970a88583026f91cbc1cad092d62e6ed1b384abbed",
+        "additionalJWTReplacements": 1,
+        "scope": "Only consumed/invalidated disposable setup token and pytest fixture Authorization JWT values; no test output/result/exit code changed; original retained privately mode600; not independently attested by another AI."
+      }
+    },
+    "a1-pg-switch-dispatch-v3": {
+      "sourceCommit": "448fde9eb0b0ee8518d94ec7761af63390a955c1",
+      "trackedDiffSHA256": "1741c8fa4087c0e647c3e0ef71ff6917867797637fa68c8c92ccc6036316a2b7",
+      "endCommit": "448fde9eb0b0ee8518d94ec7761af63390a955c1",
+      "command": [
+        "../../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_dispatch_account_binding.py"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server",
+      "startedAtUTC": "2026-12-06T02:40:05.438314+00:00",
+      "finishedAtUTC": "2026-12-06T02:40:10.303523+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 1,
+      "log": "codex-post-review-a1-pg-switch-dispatch-v3.log",
+      "sha256": "523e299af20aa952ac91918cf2a7072f24f42ab1299c00ce5b82201433bc0a2d",
+      "database": "aa_post_review_test",
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "0b0394abb9bfa1367712c05bed96f8a00c03d0bbc45212dbaaf6fc067718b106",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_dispatch_account_binding.py": "8fe0dd7752f6c896a1141d37daaaaa7a664e683d0c401d2eb6d29808473200fa"
+      },
+      "scenarioEnvironment": {},
+      "redaction": {
+        "originalSHA256": "ffaed564d447995b758d37e125938df265781404cca1b2d7bf25e343314991c5",
+        "replacements": 1,
+        "privateRawPath": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/codex-post-review-a1-pg-switch-dispatch-v3.log.raw"
+      },
+      "validationStatus": "interim working-tree run; not final integrated acceptance",
+      "databaseUsage": "actual isolated PostgreSQL integration",
+      "configuredRunnerDatabase": "aa_post_review_test",
+      "additionalCredentialRedaction": {
+        "log": "codex-post-review-a1-pg-switch-dispatch-v3.log",
+        "originalRawSHA256": "ffaed564d447995b758d37e125938df265781404cca1b2d7bf25e343314991c5",
+        "publishedSHA256": "523e299af20aa952ac91918cf2a7072f24f42ab1299c00ce5b82201433bc0a2d",
+        "additionalJWTReplacements": 1,
+        "scope": "Only consumed/invalidated disposable setup token and pytest fixture Authorization JWT values; no test output/result/exit code changed; original retained privately mode600; not independently attested by another AI."
+      }
+    },
+    "a1-pg-switch-dispatch-v4": {
+      "sourceCommit": "9f52404de0ac61a0b25cc4eea6d63471938e735a",
+      "trackedDiffSHA256": "1741c8fa4087c0e647c3e0ef71ff6917867797637fa68c8c92ccc6036316a2b7",
+      "endCommit": "9f52404de0ac61a0b25cc4eea6d63471938e735a",
+      "command": [
+        "../../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_dispatch_account_binding.py"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server",
+      "startedAtUTC": "2026-12-06T02:41:35.833493+00:00",
+      "finishedAtUTC": "2026-12-06T02:41:41.856067+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-a1-pg-switch-dispatch-v4.log",
+      "sha256": "61ea2449edda8352eb1232e017da985775bda60a8bb9deecc1680212cb026f26",
+      "database": "aa_post_review_test",
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "0b0394abb9bfa1367712c05bed96f8a00c03d0bbc45212dbaaf6fc067718b106",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_dispatch_account_binding.py": "d258c73964269c790dcbde3fdb909d8288c4ea452944a7b79a8c02f475c2434b"
+      },
+      "scenarioEnvironment": {},
+      "redaction": null,
+      "validationStatus": "interim working-tree run; not final integrated acceptance",
+      "databaseUsage": "actual isolated PostgreSQL integration",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "a1-pg-switch-dispatch": {
+      "sourceCommit": "448fde9eb0b0ee8518d94ec7761af63390a955c1",
+      "trackedDiffSHA256": "c85e325fdd6dbe10d3848d19010c0c452fca4fceed6fe6d3ef2a8df336136327",
+      "endCommit": "448fde9eb0b0ee8518d94ec7761af63390a955c1",
+      "command": [
+        "../../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_dispatch_account_binding.py"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server",
+      "startedAtUTC": "2026-12-06T02:38:33.189058+00:00",
+      "finishedAtUTC": "2026-12-06T02:38:38.021856+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 1,
+      "log": "codex-post-review-a1-pg-switch-dispatch.log",
+      "sha256": "b8f93415b9bde9c23de6e52caa32354698181433e7c1964995f3bea3d0814ed3",
+      "database": "aa_post_review_test",
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "0b0394abb9bfa1367712c05bed96f8a00c03d0bbc45212dbaaf6fc067718b106",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_dispatch_account_binding.py": "50c9fa8ae1effc4385bca59811e63f63819d4483a987600c2c69b3ef373ee9be"
+      },
+      "scenarioEnvironment": {},
+      "redaction": {
+        "originalSHA256": "00a610b1e5b22471914234036cc0cef043687d9f21eeb5401122b1ee942a93b8",
+        "replacements": 2,
+        "privateRawPath": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/codex-post-review-a1-pg-switch-dispatch.log.raw"
+      },
+      "validationStatus": "interim working-tree run; not final integrated acceptance",
+      "databaseUsage": "actual isolated PostgreSQL integration",
+      "configuredRunnerDatabase": "aa_post_review_test",
+      "additionalCredentialRedaction": {
+        "log": "codex-post-review-a1-pg-switch-dispatch.log",
+        "originalRawSHA256": "00a610b1e5b22471914234036cc0cef043687d9f21eeb5401122b1ee942a93b8",
+        "publishedSHA256": "b8f93415b9bde9c23de6e52caa32354698181433e7c1964995f3bea3d0814ed3",
+        "additionalJWTReplacements": 1,
+        "scope": "Only consumed/invalidated disposable setup token and pytest fixture Authorization JWT values; no test output/result/exit code changed; original retained privately mode600; not independently attested by another AI."
+      }
+    },
+    "a1-server-interim": {
+      "sourceCommit": "448fde9eb0b0ee8518d94ec7761af63390a955c1",
+      "trackedDiffSHA256": "968f791d77447f9ec26d25184e4bff707f72ed8452950155da33df3e07399d9e",
+      "endCommit": "448fde9eb0b0ee8518d94ec7761af63390a955c1",
+      "command": [
+        "../../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_auto_reset_settings.py",
+        "tests/test_session_run_service.py",
+        "tests/test_task_groups.py"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server",
+      "startedAtUTC": "2026-12-06T02:26:39.191876+00:00",
+      "finishedAtUTC": "2026-12-06T02:26:39.950548+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 4,
+      "log": "codex-post-review-a1-server-interim.log",
+      "sha256": "19e1b53bf4f4e164fdc6fbd7f8d52167a15fef1dd1ba1fda49c5d61a79951993",
+      "database": "aa_post_review_test",
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "0b0394abb9bfa1367712c05bed96f8a00c03d0bbc45212dbaaf6fc067718b106",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_auto_reset_settings.py": "745a2b4d4b817480447b0618104a639a28eadbc8157648bf1f25f1db236b2ed1",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_task_groups.py": "eb015406affba34ccbabd5865b607a048948e08b249fdd28a60677db789c83ab"
+      },
+      "scenarioEnvironment": {},
+      "redaction": null,
+      "validationStatus": "interim working-tree run; not final integrated acceptance",
+      "databaseUsage": "actual isolated PostgreSQL integration",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "a2-review-pg-http": {
+      "sourceCommit": "448fde9eb0b0ee8518d94ec7761af63390a955c1",
+      "trackedDiffSHA256": "c7953aa346ed304f05787d183e1175d7d921399ff4be256ac6088ae5ea7af845",
+      "endCommit": "448fde9eb0b0ee8518d94ec7761af63390a955c1",
+      "command": [
+        "../../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_board_review_integration.py",
+        "tests/test_board_dispatch_priority.py"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server",
+      "startedAtUTC": "2026-12-06T02:35:55.613234+00:00",
+      "finishedAtUTC": "2026-12-06T02:36:10.551712+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-a2-review-pg-http.log",
+      "sha256": "3359a78896de576ac137b99f424237c5984d5b5daa2bac3dae77758ec4ebfba5",
+      "database": "aa_post_review_test",
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "0b0394abb9bfa1367712c05bed96f8a00c03d0bbc45212dbaaf6fc067718b106",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_board_review_integration.py": "b30d6021e756102430318872b343086af268ad9ca4741af968b69ecc173d69d6",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_board_dispatch_priority.py": "bab21844061e5991f9c39241cbbafc887c2e131ab79c35ad149988fe6767b68a"
+      },
+      "scenarioEnvironment": {},
+      "redaction": null,
+      "validationStatus": "interim working-tree run; not final integrated acceptance",
+      "databaseUsage": "actual isolated PostgreSQL integration",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "connector-a1-special-v2": {
+      "sourceCommit": "448fde9eb0b0ee8518d94ec7761af63390a955c1",
+      "trackedDiffSHA256": "44d228d0a092fb40108f9e3b44fdb6f437596add6b3d481064f6eb6f4791727e",
+      "endCommit": "448fde9eb0b0ee8518d94ec7761af63390a955c1",
+      "command": [
+        "../../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_codex_account_activity.py",
+        "tests/test_codex_reset_credits.py",
+        "tests/test_codex_runtime.py",
+        "tests/test_connector_server_rpc.py",
+        "tests/test_runtime_rpc_params.py"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector",
+      "startedAtUTC": "2026-12-06T02:32:42.659123+00:00",
+      "finishedAtUTC": "2026-12-06T02:32:46.329488+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-connector-a1-special-v2.log",
+      "sha256": "961d93d7c86c39ea3a01ddb6f84003758e9dca37a56ee3850c816cfb20c0650f",
+      "database": null,
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "0b0394abb9bfa1367712c05bed96f8a00c03d0bbc45212dbaaf6fc067718b106",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector/tests/test_codex_account_activity.py": "e5217f22eebf8fca87e988288d89926b52e38fbfc822dbdea8bb503aad247346",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector/tests/test_codex_reset_credits.py": "5d78ba11b5fb93614bfcbf5b945d94db356e9da6cbe78789d36b82206a5699d1",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector/tests/test_codex_runtime.py": "288f8d8ff60304ad8321a464a8761b7fb975780c5b737273f3558c2191551dbc",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector/tests/test_connector_server_rpc.py": "8e901f83e78240580d6c7c77aa2a387427aeb252d997c64af7d464a35e3d5f0e",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector/tests/test_runtime_rpc_params.py": "01d4717168c80b0495aa7456730c513e9a086aebc61e138452131c16a63ad7d3"
+      },
+      "scenarioEnvironment": {},
+      "redaction": null,
+      "validationStatus": "interim working-tree run; not final integrated acceptance",
+      "databaseUsage": "No PostgreSQL integration claim for this command; configured runner DB URL is not proof of use.",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "connector-a1-special": {
+      "sourceCommit": "448fde9eb0b0ee8518d94ec7761af63390a955c1",
+      "trackedDiffSHA256": "44d228d0a092fb40108f9e3b44fdb6f437596add6b3d481064f6eb6f4791727e",
+      "endCommit": "448fde9eb0b0ee8518d94ec7761af63390a955c1",
+      "command": [
+        "../../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_codex_account_activity.py",
+        "tests/test_codex_reset_credits.py",
+        "tests/test_codex_runtime.py",
+        "tests/test_runtime_rpc.py"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector",
+      "startedAtUTC": "2026-12-06T02:32:22.423448+00:00",
+      "finishedAtUTC": "2026-12-06T02:32:23.124639+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 4,
+      "log": "codex-post-review-connector-a1-special.log",
+      "sha256": "ed86cc741fcef053f4282d2265bc44c5940e2e832a446335bafaa499e053f209",
+      "database": null,
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "0b0394abb9bfa1367712c05bed96f8a00c03d0bbc45212dbaaf6fc067718b106",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector/tests/test_codex_account_activity.py": "e5217f22eebf8fca87e988288d89926b52e38fbfc822dbdea8bb503aad247346",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector/tests/test_codex_reset_credits.py": "5d78ba11b5fb93614bfcbf5b945d94db356e9da6cbe78789d36b82206a5699d1",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector/tests/test_codex_runtime.py": "288f8d8ff60304ad8321a464a8761b7fb975780c5b737273f3558c2191551dbc"
+      },
+      "scenarioEnvironment": {},
+      "redaction": null,
+      "validationStatus": "interim working-tree run; not final integrated acceptance",
+      "databaseUsage": "No PostgreSQL integration claim for this command; configured runner DB URL is not proof of use.",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "final-a1-native-baseline": {
+      "sourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "trackedDiffSHA256": "a9b03089cf01692812cdacb7cb9871616cd8be919a28c8c3f47eb943668c592e",
+      "endCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-post-review-native-perf-concurrent.py"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "startedAtUTC": "2026-12-06T02:47:50.512074+00:00",
+      "finishedAtUTC": "2026-12-06T02:48:13.648720+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-final-a1-native-baseline.log",
+      "sha256": "c7e0979f73c15b3cb00209865402eff9c830bfc84dd86c23a189c7e4c3ee1fb0",
+      "database": null,
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "1890149d37f972f4c0d75172d5632f321da5cbd49d89605199c5b6c4ff8048a9",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-post-review-native-perf-concurrent.py": "79d8bc6cb62bd9287b1fb916390940aba2607a26422fede476304840e0d0bea3"
+      },
+      "sourceTrees": {
+        "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+        "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+        "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+        "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+      },
+      "scenarioEnvironment": {
+        "AA_PERF_BASELINE": "1"
+      },
+      "redaction": null,
+      "validationStatus": "final A-series regression; R1 architecture remains unapproved/unimplemented",
+      "databaseUsage": "No PostgreSQL integration claim for this command; configured runner DB URL is not proof of use.",
+      "sourceProductCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "acceptanceScope": "A-series and protected regressions only; NOT R1 implementation acceptance",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "final-a1-native-current": {
+      "sourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "trackedDiffSHA256": "a9b03089cf01692812cdacb7cb9871616cd8be919a28c8c3f47eb943668c592e",
+      "endCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-post-review-native-perf-concurrent.py"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "startedAtUTC": "2026-12-06T02:47:51.670067+00:00",
+      "finishedAtUTC": "2026-12-06T02:48:01.956009+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-final-a1-native-current.log",
+      "sha256": "c4d5135cf632bf48547a03b7dac5d0fb2d4fa7924359b60d70b13a4975ca4ccf",
+      "database": null,
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "1890149d37f972f4c0d75172d5632f321da5cbd49d89605199c5b6c4ff8048a9",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-post-review-native-perf-concurrent.py": "79d8bc6cb62bd9287b1fb916390940aba2607a26422fede476304840e0d0bea3"
+      },
+      "sourceTrees": {
+        "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+        "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+        "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+        "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+      },
+      "scenarioEnvironment": {},
+      "redaction": null,
+      "validationStatus": "final A-series regression; R1 architecture remains unapproved/unimplemented",
+      "databaseUsage": "No PostgreSQL integration claim for this command; configured runner DB URL is not proof of use.",
+      "sourceProductCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "acceptanceScope": "A-series and protected regressions only; NOT R1 implementation acceptance",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "final-a4-original-negative": {
+      "sourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "trackedDiffSHA256": "7d6999d6a8531e8d02bc0d9572a46239f3d70fbc023f6ad2db0aa77921dbc222",
+      "endCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "command": [
+        "/opt/node24/bin/node",
+        "--test",
+        "test/codex-auto-reset-drafts.test.mjs"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next",
+      "startedAtUTC": "2026-12-06T03:11:08.182423+00:00",
+      "finishedAtUTC": "2026-12-06T03:11:09.934161+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 1,
+      "log": "codex-post-review-final-a4-original-negative.log",
+      "sha256": "1126ad8ad5ddfa07f69b788be38b8e4083f01c9e8dd73c6ff8478f470f3321ab",
+      "database": "aa_post_review_test",
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "1890149d37f972f4c0d75172d5632f321da5cbd49d89605199c5b6c4ff8048a9",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/test/codex-auto-reset-drafts.test.mjs": "01e34d5dbcc9c266fd0539e856e237e3180e953b3426836aa913fbce676ddc1a"
+      },
+      "sourceTrees": {
+        "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+        "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+        "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+        "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+      },
+      "scenarioEnvironment": {
+        "AA_DRAFT_BASELINE": "c69b6847"
+      },
+      "redaction": null,
+      "validationStatus": "final A-series regression; R1 architecture remains unapproved/unimplemented",
+      "databaseUsage": "DB URL configured for test runner; command may not open a DB",
+      "expectedFailure": true,
+      "sourceProductCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "acceptanceScope": "A-series and protected regressions only; NOT R1 implementation acceptance",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "final-connector-full-isolated": {
+      "sourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "trackedDiffSHA256": "7d6999d6a8531e8d02bc0d9572a46239f3d70fbc023f6ad2db0aa77921dbc222",
+      "endCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "command": [
+        "../../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector",
+      "startedAtUTC": "2026-12-06T03:11:07.013325+00:00",
+      "finishedAtUTC": "2026-12-06T03:12:24.190242+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-final-connector-full-isolated.log",
+      "sha256": "e47209662e90e9b6bc936d9b97c96ae00f2d89ebd8e48f2a6a494d2ea874042d",
+      "database": null,
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "1890149d37f972f4c0d75172d5632f321da5cbd49d89605199c5b6c4ff8048a9",
+      "scriptSHA256": {},
+      "sourceTrees": {
+        "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+        "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+        "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+        "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+      },
+      "scenarioEnvironment": {
+        "HOME": "../.ui-post-review-tools/connector-suite-home",
+        "CODEX_HOME": "../.ui-post-review-tools/connector-suite-home/codex",
+        "CLAUDE_CONFIG_DIR": "../.ui-post-review-tools/connector-suite-home/claude",
+        "AA_CONNECTOR_PROFILE": "",
+        "AA_FORK_RUNTIME_BROKER": "0"
+      },
+      "redaction": null,
+      "validationStatus": "final A-series regression; R1 architecture remains unapproved/unimplemented",
+      "databaseUsage": "No PostgreSQL integration claim for this command; configured runner DB URL is not proof of use.",
+      "sourceProductCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "acceptanceScope": "A-series and protected regressions only; NOT R1 implementation acceptance",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "final-connector-full": {
+      "sourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "trackedDiffSHA256": "a9b03089cf01692812cdacb7cb9871616cd8be919a28c8c3f47eb943668c592e",
+      "endCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "command": [
+        "../../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector",
+      "startedAtUTC": "2026-12-06T02:45:15.649157+00:00",
+      "finishedAtUTC": "2026-12-06T02:46:58.931307+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-final-connector-full.log",
+      "sha256": "065882f802772e182f38a2beb2ae7d5b5b95fcbfb89514aca3e6d43f539dfba1",
+      "database": null,
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "1890149d37f972f4c0d75172d5632f321da5cbd49d89605199c5b6c4ff8048a9",
+      "scriptSHA256": {},
+      "sourceTrees": {
+        "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+        "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+        "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+        "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+      },
+      "scenarioEnvironment": {},
+      "redaction": null,
+      "validationStatus": "final A-series regression; R1 architecture remains unapproved/unimplemented",
+      "databaseUsage": "No PostgreSQL integration claim for this command; configured runner DB URL is not proof of use.",
+      "sourceProductCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "acceptanceScope": "A-series and protected regressions only; NOT R1 implementation acceptance",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "final-connector-ruff-touched": {
+      "sourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "trackedDiffSHA256": "7d6999d6a8531e8d02bc0d9572a46239f3d70fbc023f6ad2db0aa77921dbc222",
+      "endCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "command": [
+        "../../.ui-pr0-tools/venv/bin/ruff",
+        "check",
+        "connector/runtimes/codex/account_activity.py",
+        "connector/runtimes/codex/runtime.py",
+        "connector/runtimes/codex/turns/actions.py",
+        "connector/server/runtime_turn_rpc.py",
+        "tests/test_codex_account_activity.py",
+        "tests/test_codex_reset_credits.py"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector",
+      "startedAtUTC": "2026-12-06T03:11:09.534483+00:00",
+      "finishedAtUTC": "2026-12-06T03:11:09.553063+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-final-connector-ruff-touched.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "database": null,
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "1890149d37f972f4c0d75172d5632f321da5cbd49d89605199c5b6c4ff8048a9",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector/connector/runtimes/codex/account_activity.py": "9b7c7fc347ee010f9ed618a8068b9c48a5dff5fcb00ee07fd6c80d1da23d1b51",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector/connector/runtimes/codex/runtime.py": "10c376a6dcb86ba341444cc29a04d9f19406ab644b78b41e95028116b7af303c",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector/connector/runtimes/codex/turns/actions.py": "502fad15e4365546e32e1fbe0ec70e907a127ec8944875bd2491a48bf10e75ca",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector/connector/server/runtime_turn_rpc.py": "4a1a3002ae33bb54853413243177e1823a05682e556bfbcdca434ba8f07e155d",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector/tests/test_codex_account_activity.py": "e5217f22eebf8fca87e988288d89926b52e38fbfc822dbdea8bb503aad247346",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/connector/tests/test_codex_reset_credits.py": "5d78ba11b5fb93614bfcbf5b945d94db356e9da6cbe78789d36b82206a5699d1"
+      },
+      "sourceTrees": {
+        "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+        "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+        "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+        "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+      },
+      "scenarioEnvironment": {},
+      "redaction": null,
+      "validationStatus": "final A-series regression; R1 architecture remains unapproved/unimplemented",
+      "databaseUsage": "No PostgreSQL integration claim for this command; configured runner DB URL is not proof of use.",
+      "sourceProductCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "acceptanceScope": "A-series and protected regressions only; NOT R1 implementation acceptance",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "final-group-browser": {
+      "sourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "trackedDiffSHA256": "a9b03089cf01692812cdacb7cb9871616cd8be919a28c8c3f47eb943668c592e",
+      "endCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-post-review-group-final.py"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "startedAtUTC": "2026-12-06T02:55:19.140554+00:00",
+      "finishedAtUTC": "2026-12-06T02:56:21.899222+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-final-group-browser.log",
+      "sha256": "96c11c41b46c8ffce7641abb63d834ebb545b911d5118e539dc45d535444d18a",
+      "database": "aa_post_review_browser_test",
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "1890149d37f972f4c0d75172d5632f321da5cbd49d89605199c5b6c4ff8048a9",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-post-review-group-final.py": "9a228eda7699dfa71b9f4d054a958aab358d6222b156bf6ecd133088a8904c27"
+      },
+      "sourceTrees": {
+        "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+        "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+        "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+        "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+      },
+      "scenarioEnvironment": {
+        "AA_EVIDENCE_DATABASE": "aa_post_review_browser_test"
+      },
+      "redaction": null,
+      "validationStatus": "final A-series regression; R1 architecture remains unapproved/unimplemented",
+      "databaseUsage": "Actual isolated Server/PG. Only unused native credit inventory is a display fixture; fs RPC remains real.",
+      "sourceProductCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "acceptanceScope": "A-series and protected regressions only; NOT R1 implementation acceptance",
+      "configuredRunnerDatabase": "aa_post_review_browser_test"
+    },
+    "final-menus-browser": {
+      "sourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "trackedDiffSHA256": "a9b03089cf01692812cdacb7cb9871616cd8be919a28c8c3f47eb943668c592e",
+      "endCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-post-review-menus-final.py",
+        "http://127.0.0.1:18775",
+        "--menus"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "startedAtUTC": "2026-12-06T02:54:14.626185+00:00",
+      "finishedAtUTC": "2026-12-06T02:54:48.176021+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-final-menus-browser.log",
+      "sha256": "62eaa8eea83f5b23316d8c444288762dc070fc296850e3f53404a627b7bde94c",
+      "database": null,
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "1890149d37f972f4c0d75172d5632f321da5cbd49d89605199c5b6c4ff8048a9",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-post-review-menus-final.py": "2507e1af5fd5788c987686f430c5c60394a00762ac8240fdc29f81109f30748a"
+      },
+      "sourceTrees": {
+        "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+        "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+        "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+        "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+      },
+      "scenarioEnvironment": {},
+      "redaction": null,
+      "validationStatus": "final A-series regression; R1 architecture remains unapproved/unimplemented",
+      "databaseUsage": "Menu geometry/labels use controlled API fixtures and real mounted frontend/frozen HTML; not a business/PG end-to-end claim.",
+      "sourceProductCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "acceptanceScope": "A-series and protected regressions only; NOT R1 implementation acceptance",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "final-old-protocol": {
+      "sourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "trackedDiffSHA256": "a9b03089cf01692812cdacb7cb9871616cd8be919a28c8c3f47eb943668c592e",
+      "endCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-post-review-old-protocol.py"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "startedAtUTC": "2026-12-06T02:56:59.677639+00:00",
+      "finishedAtUTC": "2026-12-06T02:57:02.085872+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-final-old-protocol.log",
+      "sha256": "7214fc16ea6058e64750d6de54ee2e76d04aceed78dcbeb9242ae9a854b8b8e6",
+      "database": null,
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "1890149d37f972f4c0d75172d5632f321da5cbd49d89605199c5b6c4ff8048a9",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-post-review-old-protocol.py": "e07f236b617fb2af4d7ee4e91e3f6ac6e74f1d110998ea01cca32601e2e11a0a"
+      },
+      "sourceTrees": {
+        "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+        "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+        "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+        "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+      },
+      "scenarioEnvironment": {},
+      "redaction": null,
+      "validationStatus": "final A-series regression; R1 architecture remains unapproved/unimplemented",
+      "databaseUsage": "No PostgreSQL integration claim for this command; configured runner DB URL is not proof of use.",
+      "sourceProductCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "acceptanceScope": "A-series and protected regressions only; NOT R1 implementation acceptance",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "final-pg-specials": {
+      "sourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "trackedDiffSHA256": "a9b03089cf01692812cdacb7cb9871616cd8be919a28c8c3f47eb943668c592e",
+      "endCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "command": [
+        "../../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_auto_reset_settings.py",
+        "tests/test_reset_freshness.py",
+        "tests/test_codex_credit_policy.py",
+        "tests/test_ui_backend.py",
+        "tests/test_task_board.py",
+        "tests/test_task_group_phase_integration.py",
+        "tests/test_session_phase_integration.py",
+        "tests/test_board_review_integration.py",
+        "tests/test_board_migration_compatibility.py",
+        "tests/test_database_migrations.py",
+        "tests/test_task_group_phase.py",
+        "tests/test_review_loop.py",
+        "tests/test_protocol_models.py",
+        "tests/test_protocol_contracts.py",
+        "tests/test_connector_pipeline.py",
+        "tests/test_auto_resume.py",
+        "tests/test_committee.py",
+        "tests/test_committee_configuration.py",
+        "tests/test_dispatch_account_binding.py",
+        "tests/test_board_dispatch_priority.py",
+        "--tb=short",
+        "--show-capture=no"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server",
+      "startedAtUTC": "2026-12-06T02:49:21.526745+00:00",
+      "finishedAtUTC": "2026-12-06T02:57:40.298239+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-final-pg-specials.log",
+      "sha256": "a604e134688b8528631ce3ebaddf7e541547aeb9cb385a81abd71e24265382a4",
+      "database": "aa_post_review_special_test",
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "1890149d37f972f4c0d75172d5632f321da5cbd49d89605199c5b6c4ff8048a9",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_auto_reset_settings.py": "745a2b4d4b817480447b0618104a639a28eadbc8157648bf1f25f1db236b2ed1",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_reset_freshness.py": "40fadd6357648670cfe041bb0c136b6e22ba23c7f4c7f4e2ac9522b1d9c917c0",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_codex_credit_policy.py": "8f638a97678d5a81c24d8d8db609b4153eba8ee0fcc97491dc29a1a8e53e5e1d",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_ui_backend.py": "cb8919c292fbf0bd0818a7024a8ea12debb200a97c71afc4aabf39d96bc88632",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_task_board.py": "62bb076b0106bd5aefc6041f8a5715b3b43418db1bd9e65cd3a5ffc29b7299af",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_task_group_phase_integration.py": "2c75ade032311a89af36cef1fc0e1ddaf5c83dcfb78da7b15eee86c94292bd6a",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_session_phase_integration.py": "78b891845827edb6f4d5152dc1cebcb3fb90a64071ddbfb2cee1e75972b086c9",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_board_review_integration.py": "6c6d4c05dfd9c0235814d51d561afd17605be7b6732db96d27c36e3f2f4b855f",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_board_migration_compatibility.py": "9eb2f96006a6998d9b90f7556ab534a792cff50b634595bb10d64bc9086c82e5",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_database_migrations.py": "7e3264f0738ad0614799d2b5c0a6eb47bf5f7431628fc3f8937554859e009e78",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_task_group_phase.py": "d053e61ef7b19111cc1473591b67201adf341d16322c84cc53e5ff487b1d7dda",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_review_loop.py": "1d51facd104c2b28a6801b2cced8a18895df3996dff4897996d7c38f319161ec",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_protocol_models.py": "d8eb7d098748538fcbee2d974e58249ad5330878916edd8b60298d1b6fa094af",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_protocol_contracts.py": "60b5c265ff42ff3aff3441c288a6da9277a62675e5880cb0970b199ac8318921",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_connector_pipeline.py": "1a4a4c8af9eeb837c6ef4c92e8b2a1b9446f9fb0eb2c4ab4928e99752a24ca40",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_auto_resume.py": "d444ce9de13d868d51565e7a1518cedfc1db2f11956a5248adb08469168ff388",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_committee.py": "cb7e91d77ee29a5f1379eb7f01b37406421aea6db652a5c36b484e9d887fd2a4",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_committee_configuration.py": "73a83e30451c2eff5cfd6ac4621e9e0e85fcda5909c9a372de4a41f5c2f8df52",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_dispatch_account_binding.py": "d258c73964269c790dcbde3fdb909d8288c4ea452944a7b79a8c02f475c2434b",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_board_dispatch_priority.py": "bab21844061e5991f9c39241cbbafc887c2e131ab79c35ad149988fe6767b68a"
+      },
+      "sourceTrees": {
+        "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+        "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+        "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+        "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+      },
+      "scenarioEnvironment": {
+        "AA_EVIDENCE_DATABASE": "aa_post_review_special_test"
+      },
+      "redaction": null,
+      "validationStatus": "final A-series regression; R1 architecture remains unapproved/unimplemented",
+      "databaseUsage": "actual isolated PostgreSQL integration",
+      "sourceProductCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "acceptanceScope": "A-series and protected regressions only; NOT R1 implementation acceptance",
+      "configuredRunnerDatabase": "aa_post_review_special_test"
+    },
+    "final-real-preview-negative": {
+      "sourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "trackedDiffSHA256": "7d6999d6a8531e8d02bc0d9572a46239f3d70fbc023f6ad2db0aa77921dbc222",
+      "endCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-post-review-real-preview-final.py",
+        "http://127.0.0.1:18775",
+        "docs/design/ui-2026-12/test-logs"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "startedAtUTC": "2026-12-06T03:00:07.550396+00:00",
+      "finishedAtUTC": "2026-12-06T03:00:12.918536+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 1,
+      "log": "codex-post-review-final-real-preview-negative.log",
+      "sha256": "e0c82cb2f25d8b34eeb0b0a347ee9055bd8439c3a36aba4a9765a6fea54334d9",
+      "database": "aa_post_review_browser_test",
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "1890149d37f972f4c0d75172d5632f321da5cbd49d89605199c5b6c4ff8048a9",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-post-review-real-preview-final.py": "b470692317b79af7aba2460ad05e23200d3dbcd6e6a17a3a49f9eb2ed935fc0a"
+      },
+      "sourceTrees": {
+        "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+        "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+        "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+        "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+      },
+      "scenarioEnvironment": {
+        "AA_PREVIEW_ENTRY_SELECTOR": "button[data-intentionally-missing-preview-entry]",
+        "AA_EVIDENCE_DATABASE": "aa_post_review_browser_test"
+      },
+      "redaction": null,
+      "validationStatus": "final A-series regression; R1 architecture remains unapproved/unimplemented",
+      "databaseUsage": "Actual isolated Server/PG. Only unused native credit inventory is a display fixture; fs RPC remains real.",
+      "expectedFailure": true,
+      "sourceProductCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "acceptanceScope": "A-series and protected regressions only; NOT R1 implementation acceptance",
+      "configuredRunnerDatabase": "aa_post_review_browser_test"
+    },
+    "final-real-preview": {
+      "sourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "trackedDiffSHA256": "a9b03089cf01692812cdacb7cb9871616cd8be919a28c8c3f47eb943668c592e",
+      "endCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-post-review-real-preview-final.py",
+        "http://127.0.0.1:18775",
+        "docs/design/ui-2026-12/test-logs"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "startedAtUTC": "2026-12-06T02:49:21.525880+00:00",
+      "finishedAtUTC": "2026-12-06T02:49:41.416610+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-final-real-preview.log",
+      "sha256": "cdeac36eb014efd9d3fbaf759a02d23aaadd9f734b4a4d46e72f14c46c56d452",
+      "database": "aa_post_review_browser_test",
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "1890149d37f972f4c0d75172d5632f321da5cbd49d89605199c5b6c4ff8048a9",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-post-review-real-preview-final.py": "b470692317b79af7aba2460ad05e23200d3dbcd6e6a17a3a49f9eb2ed935fc0a"
+      },
+      "sourceTrees": {
+        "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+        "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+        "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+        "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+      },
+      "scenarioEnvironment": {
+        "AA_EVIDENCE_DATABASE": "aa_post_review_browser_test"
+      },
+      "redaction": null,
+      "validationStatus": "final A-series regression; R1 architecture remains unapproved/unimplemented",
+      "databaseUsage": "Actual isolated Server/PG. Only unused native credit inventory is a display fixture; fs RPC remains real.",
+      "sourceProductCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "acceptanceScope": "A-series and protected regressions only; NOT R1 implementation acceptance",
+      "configuredRunnerDatabase": "aa_post_review_browser_test"
+    },
+    "final-server-full": {
+      "sourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "trackedDiffSHA256": "a9b03089cf01692812cdacb7cb9871616cd8be919a28c8c3f47eb943668c592e",
+      "endCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "command": [
+        "../../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server",
+      "startedAtUTC": "2026-12-06T02:45:02.135633+00:00",
+      "finishedAtUTC": "2026-12-06T03:12:58.381114+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-final-server-full.log",
+      "sha256": "c4d00d2811a307159b037be05251315efa7364269a1963c43a07bf184322d9fd",
+      "database": "aa_post_review_test",
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "1890149d37f972f4c0d75172d5632f321da5cbd49d89605199c5b6c4ff8048a9",
+      "scriptSHA256": {},
+      "sourceTrees": {
+        "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+        "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+        "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+        "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+      },
+      "scenarioEnvironment": {},
+      "redaction": null,
+      "validationStatus": "final A-series regression; R1 architecture remains unapproved/unimplemented",
+      "databaseUsage": "actual isolated PostgreSQL integration",
+      "sourceProductCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "acceptanceScope": "A-series and protected regressions only; NOT R1 implementation acceptance",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "final-server-ruff-touched": {
+      "sourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "trackedDiffSHA256": "7d6999d6a8531e8d02bc0d9572a46239f3d70fbc023f6ad2db0aa77921dbc222",
+      "endCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "command": [
+        "../../.ui-pr0-tools/venv/bin/ruff",
+        "check",
+        "agent_server/services/session_run.py",
+        "agent_server/services/task_board.py",
+        "agent_server/services/repository_ports.py",
+        "tests/auto_reset_support.py",
+        "tests/test_auto_reset_settings.py",
+        "tests/test_board_review_integration.py",
+        "tests/test_board_dispatch_priority.py",
+        "tests/test_dispatch_account_binding.py"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server",
+      "startedAtUTC": "2026-12-06T03:11:09.348016+00:00",
+      "finishedAtUTC": "2026-12-06T03:11:09.371296+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-final-server-ruff-touched.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "database": null,
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "1890149d37f972f4c0d75172d5632f321da5cbd49d89605199c5b6c4ff8048a9",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/agent_server/services/session_run.py": "a220bec8726370e5683067c75e79ad01dba8df3a9412bf3d68cd7f8c0680bb7c",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/agent_server/services/task_board.py": "14a41f4e6b498875d16cd7511b6016f33bf3ad1287f663b616342fe965cf1ad3",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/agent_server/services/repository_ports.py": "3dcce5cec56a35c84693cc231421b48cb472b770bb27e5672bf527ea1af697d1",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/auto_reset_support.py": "bfb3e4d338946a8bcbf4051da0ff6d32229350d0330a0e5e945af55f3add57eb",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_auto_reset_settings.py": "745a2b4d4b817480447b0618104a639a28eadbc8157648bf1f25f1db236b2ed1",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_board_review_integration.py": "6c6d4c05dfd9c0235814d51d561afd17605be7b6732db96d27c36e3f2f4b855f",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_board_dispatch_priority.py": "bab21844061e5991f9c39241cbbafc887c2e131ab79c35ad149988fe6767b68a",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_dispatch_account_binding.py": "d258c73964269c790dcbde3fdb909d8288c4ea452944a7b79a8c02f475c2434b"
+      },
+      "sourceTrees": {
+        "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+        "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+        "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+        "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+      },
+      "scenarioEnvironment": {},
+      "redaction": null,
+      "validationStatus": "final A-series regression; R1 architecture remains unapproved/unimplemented",
+      "databaseUsage": "No PostgreSQL integration claim for this command; configured runner DB URL is not proof of use.",
+      "sourceProductCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "acceptanceScope": "A-series and protected regressions only; NOT R1 implementation acceptance",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "final-sliders-browser": {
+      "sourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "trackedDiffSHA256": "a9b03089cf01692812cdacb7cb9871616cd8be919a28c8c3f47eb943668c592e",
+      "endCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-post-review-sliders-final.py"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "startedAtUTC": "2026-12-06T02:55:17.891779+00:00",
+      "finishedAtUTC": "2026-12-06T02:56:41.681561+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-final-sliders-browser.log",
+      "sha256": "f3bc18690dbc306dadf4b633cfd8d1ba5b569437d058e838793362283cc47f92",
+      "database": "aa_post_review_browser_test",
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "1890149d37f972f4c0d75172d5632f321da5cbd49d89605199c5b6c4ff8048a9",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-post-review-sliders-final.py": "54e355656aee5a83033ea9cdfe1ac8165075952aa15b8c0cab220fab69204cb0"
+      },
+      "sourceTrees": {
+        "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+        "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+        "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+        "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+      },
+      "scenarioEnvironment": {
+        "AA_EVIDENCE_DATABASE": "aa_post_review_browser_test"
+      },
+      "redaction": null,
+      "validationStatus": "Superseded fixture credential-source redaction; original fixture retained privately; authoritative reruns final-v2-sliders-browser and production-sliders.",
+      "databaseUsage": "Actual isolated Server/PG. Only unused native credit inventory is a display fixture; fs RPC remains real.",
+      "sourceProductCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "acceptanceScope": "A-series and protected regressions only; NOT R1 implementation acceptance",
+      "configuredRunnerDatabase": "aa_post_review_browser_test"
+    },
+    "final-v2-sliders-browser": {
+      "sourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "trackedDiffSHA256": "a9b03089cf01692812cdacb7cb9871616cd8be919a28c8c3f47eb943668c592e",
+      "endCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-post-review-sliders-final-v2.py"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "startedAtUTC": "2026-12-06T02:57:34.584090+00:00",
+      "finishedAtUTC": "2026-12-06T02:58:35.142195+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-final-v2-sliders-browser.log",
+      "sha256": "79ba60a4c8f620f7c3dcc2be30592548e1286ee6466229dd89306822320db7e2",
+      "database": "aa_post_review_browser_test",
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "1890149d37f972f4c0d75172d5632f321da5cbd49d89605199c5b6c4ff8048a9",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-post-review-sliders-final-v2.py": "8de85de163a4f080796929f0291403dd9467c8dfba0cdc0f669d6cbc7ca53d11"
+      },
+      "sourceTrees": {
+        "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+        "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+        "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+        "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+      },
+      "scenarioEnvironment": {
+        "AA_EVIDENCE_DATABASE": "aa_post_review_browser_test"
+      },
+      "redaction": null,
+      "validationStatus": "final A-series regression; R1 architecture remains unapproved/unimplemented",
+      "databaseUsage": "Actual isolated Server/PG. Only unused native credit inventory is a display fixture; fs RPC remains real.",
+      "sourceProductCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "acceptanceScope": "A-series and protected regressions only; NOT R1 implementation acceptance",
+      "configuredRunnerDatabase": "aa_post_review_browser_test"
+    },
+    "final-web-build-normalized": {
+      "sourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "trackedDiffSHA256": "a9b03089cf01692812cdacb7cb9871616cd8be919a28c8c3f47eb943668c592e",
+      "endCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "command": [
+        "/opt/node24/bin/corepack",
+        "yarn",
+        "build"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next",
+      "startedAtUTC": "2026-12-06T02:45:15.631495+00:00",
+      "finishedAtUTC": "2026-12-06T02:46:07.945900+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-final-web-build.log",
+      "sha256": "bd33b1ea4347b071ed19e25955bdca91fb45687a3aca314697258c4774df5b0b",
+      "database": null,
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "1890149d37f972f4c0d75172d5632f321da5cbd49d89605199c5b6c4ff8048a9",
+      "scriptSHA256": {},
+      "sourceTrees": {
+        "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+        "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+        "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+        "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+      },
+      "scenarioEnvironment": {},
+      "redaction": null,
+      "validationStatus": "final A-series regression; R1 architecture remains unapproved/unimplemented",
+      "rawLog": "codex-post-review-final-web-build.raw-output.bin",
+      "rawSHA256": "183ddcfefbaa67a4f3152f075822929b3297010875924cd23ba8285a741fdb11",
+      "newlineNormalization": "Raw capture retained byte-for-byte as .raw-output.bin; public text uses LF; no test text or exit code changed.",
+      "databaseUsage": "No PostgreSQL integration claim for this command; configured runner DB URL is not proof of use.",
+      "sourceProductCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "acceptanceScope": "A-series and protected regressions only; NOT R1 implementation acceptance",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "final-web-protocol": {
+      "sourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "trackedDiffSHA256": "a9b03089cf01692812cdacb7cb9871616cd8be919a28c8c3f47eb943668c592e",
+      "endCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "command": [
+        "/opt/node24/bin/corepack",
+        "yarn",
+        "protocol:check"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next",
+      "startedAtUTC": "2026-12-06T02:49:21.530883+00:00",
+      "finishedAtUTC": "2026-12-06T02:49:23.752300+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-final-web-protocol.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "database": null,
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "1890149d37f972f4c0d75172d5632f321da5cbd49d89605199c5b6c4ff8048a9",
+      "scriptSHA256": {},
+      "sourceTrees": {
+        "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+        "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+        "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+        "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+      },
+      "scenarioEnvironment": {},
+      "redaction": null,
+      "validationStatus": "final A-series regression; R1 architecture remains unapproved/unimplemented",
+      "databaseUsage": "No PostgreSQL integration claim for this command; configured runner DB URL is not proof of use.",
+      "sourceProductCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "acceptanceScope": "A-series and protected regressions only; NOT R1 implementation acceptance",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "final-web-scope-Shanghai": {
+      "sourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "trackedDiffSHA256": "7d6999d6a8531e8d02bc0d9572a46239f3d70fbc023f6ad2db0aa77921dbc222",
+      "endCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "command": [
+        "/opt/node24/bin/node",
+        "--test",
+        "test/account-usage.test.mjs",
+        "test/codex-auto-reset.test.mjs",
+        "test/codex-auto-reset-drafts.test.mjs",
+        "test/file-preview-lifecycle.test.mjs"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next",
+      "startedAtUTC": "2026-12-06T03:02:13.360765+00:00",
+      "finishedAtUTC": "2026-12-06T03:02:21.629760+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-final-web-scope-Shanghai.log",
+      "sha256": "156aaf439d5c3762eea28444b150f7d2a1eff72509c49e15ad40d311f573afa4",
+      "database": null,
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "1890149d37f972f4c0d75172d5632f321da5cbd49d89605199c5b6c4ff8048a9",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/test/account-usage.test.mjs": "2f51bb6d32c915bda4947c2be7f6a3ad43e364554911b4b63ab8f772bf25e4d6",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/test/codex-auto-reset.test.mjs": "ae25cc34e18cbd20f257f47b1ec2370a3f735c1d4137f4f202076a3312b9dfb9",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/test/codex-auto-reset-drafts.test.mjs": "01e34d5dbcc9c266fd0539e856e237e3180e953b3426836aa913fbce676ddc1a",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/test/file-preview-lifecycle.test.mjs": "e6ecbe99fd3bcf4f0e5063d2a1c2374cd298c4d7917f68906b0695990cd48a26"
+      },
+      "sourceTrees": {
+        "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+        "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+        "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+        "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+      },
+      "scenarioEnvironment": {},
+      "redaction": null,
+      "validationStatus": "final A-series regression; R1 architecture remains unapproved/unimplemented",
+      "databaseUsage": "No PostgreSQL integration claim for this command; configured runner DB URL is not proof of use.",
+      "sourceProductCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "acceptanceScope": "A-series and protected regressions only; NOT R1 implementation acceptance",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "final-web-scope-UTC": {
+      "sourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "trackedDiffSHA256": "7d6999d6a8531e8d02bc0d9572a46239f3d70fbc023f6ad2db0aa77921dbc222",
+      "endCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "command": [
+        "/opt/node24/bin/node",
+        "--test",
+        "test/account-usage.test.mjs",
+        "test/codex-auto-reset.test.mjs",
+        "test/codex-auto-reset-drafts.test.mjs",
+        "test/file-preview-lifecycle.test.mjs"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next",
+      "startedAtUTC": "2026-12-06T03:02:13.363350+00:00",
+      "finishedAtUTC": "2026-12-06T03:02:21.364940+00:00",
+      "timezone": "UTC",
+      "exitCode": 0,
+      "log": "codex-post-review-final-web-scope-UTC.log",
+      "sha256": "9077773860eaeb334d10a63b3620f745121a3e46bc185cab0d20400895b60ecb",
+      "database": null,
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "1890149d37f972f4c0d75172d5632f321da5cbd49d89605199c5b6c4ff8048a9",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/test/account-usage.test.mjs": "2f51bb6d32c915bda4947c2be7f6a3ad43e364554911b4b63ab8f772bf25e4d6",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/test/codex-auto-reset.test.mjs": "ae25cc34e18cbd20f257f47b1ec2370a3f735c1d4137f4f202076a3312b9dfb9",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/test/codex-auto-reset-drafts.test.mjs": "01e34d5dbcc9c266fd0539e856e237e3180e953b3426836aa913fbce676ddc1a",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/test/file-preview-lifecycle.test.mjs": "e6ecbe99fd3bcf4f0e5063d2a1c2374cd298c4d7917f68906b0695990cd48a26"
+      },
+      "sourceTrees": {
+        "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+        "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+        "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+        "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+      },
+      "scenarioEnvironment": {},
+      "redaction": null,
+      "validationStatus": "final A-series regression; R1 architecture remains unapproved/unimplemented",
+      "databaseUsage": "No PostgreSQL integration claim for this command; configured runner DB URL is not proof of use.",
+      "sourceProductCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "acceptanceScope": "A-series and protected regressions only; NOT R1 implementation acceptance",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "final-web-suite": {
+      "sourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "trackedDiffSHA256": "a9b03089cf01692812cdacb7cb9871616cd8be919a28c8c3f47eb943668c592e",
+      "endCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "command": [
+        "/opt/node24/bin/corepack",
+        "yarn",
+        "test"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next",
+      "startedAtUTC": "2026-12-06T02:45:15.655792+00:00",
+      "finishedAtUTC": "2026-12-06T02:46:23.023212+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-final-web-suite.log",
+      "sha256": "b8964f5b48e83c9f6b41a25112cbe2a322f1c6b135562a54766ce8bbfe846d0d",
+      "database": null,
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "1890149d37f972f4c0d75172d5632f321da5cbd49d89605199c5b6c4ff8048a9",
+      "scriptSHA256": {},
+      "sourceTrees": {
+        "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+        "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+        "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+        "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+      },
+      "scenarioEnvironment": {},
+      "redaction": null,
+      "validationStatus": "final A-series regression; R1 architecture remains unapproved/unimplemented",
+      "databaseUsage": "No PostgreSQL integration claim for this command; configured runner DB URL is not proof of use.",
+      "sourceProductCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "acceptanceScope": "A-series and protected regressions only; NOT R1 implementation acceptance",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "final-web-typecheck": {
+      "sourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "trackedDiffSHA256": "a9b03089cf01692812cdacb7cb9871616cd8be919a28c8c3f47eb943668c592e",
+      "endCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "command": [
+        "/opt/node24/bin/corepack",
+        "yarn",
+        "typecheck"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next",
+      "startedAtUTC": "2026-12-06T02:49:21.490654+00:00",
+      "finishedAtUTC": "2026-12-06T02:49:28.838374+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-final-web-typecheck.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "database": null,
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "1890149d37f972f4c0d75172d5632f321da5cbd49d89605199c5b6c4ff8048a9",
+      "scriptSHA256": {},
+      "sourceTrees": {
+        "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+        "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+        "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+        "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+      },
+      "scenarioEnvironment": {},
+      "redaction": null,
+      "validationStatus": "final A-series regression; R1 architecture remains unapproved/unimplemented",
+      "databaseUsage": "No PostgreSQL integration claim for this command; configured runner DB URL is not proof of use.",
+      "sourceProductCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "acceptanceScope": "A-series and protected regressions only; NOT R1 implementation acceptance",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "group-browser-interim": {
+      "sourceCommit": "9f52404de0ac61a0b25cc4eea6d63471938e735a",
+      "trackedDiffSHA256": "1741c8fa4087c0e647c3e0ef71ff6917867797637fa68c8c92ccc6036316a2b7",
+      "endCommit": "9f52404de0ac61a0b25cc4eea6d63471938e735a",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-post-review-group-browser.py"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "startedAtUTC": "2026-12-06T02:43:07.248678+00:00",
+      "finishedAtUTC": "2026-12-06T02:44:25.094895+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-group-browser-interim.log",
+      "sha256": "96c11c41b46c8ffce7641abb63d834ebb545b911d5118e539dc45d535444d18a",
+      "database": "aa_post_review_browser_test",
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "0b0394abb9bfa1367712c05bed96f8a00c03d0bbc45212dbaaf6fc067718b106",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-post-review-group-browser.py": "5dcf1feab781ca30f5642db48d6bcaeb4e8640ae3924cb2ad9567253146d477e"
+      },
+      "scenarioEnvironment": {},
+      "redaction": null,
+      "validationStatus": "interim working-tree run; not final integrated acceptance",
+      "databaseUsage": "Actual isolated Server/PG. Only unused native credit inventory is a display fixture; fs RPC remains real.",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "production-groups": {
+      "sourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "trackedDiffSHA256": "7d6999d6a8531e8d02bc0d9572a46239f3d70fbc023f6ad2db0aa77921dbc222",
+      "endCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-post-review-group-production.py"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "startedAtUTC": "2026-12-06T03:16:41.242627+00:00",
+      "finishedAtUTC": "2026-12-06T03:17:03.942372+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-production-groups.log",
+      "sha256": "96c11c41b46c8ffce7641abb63d834ebb545b911d5118e539dc45d535444d18a",
+      "database": "aa_post_review_browser_test",
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "1890149d37f972f4c0d75172d5632f321da5cbd49d89605199c5b6c4ff8048a9",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-post-review-group-production.py": "060981cef7538b6904c6ba8475aa0ed5981aaaf745bac9a79aa45c636d233dcb"
+      },
+      "sourceTrees": {
+        "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+        "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+        "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+        "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+      },
+      "scenarioEnvironment": {
+        "AA_EVIDENCE_DATABASE": "aa_post_review_browser_test"
+      },
+      "redaction": null,
+      "validationStatus": "final A-series regression; R1 architecture remains unapproved/unimplemented",
+      "databaseUsage": "Actual isolated Server/PG. Only unused native credit inventory is a display fixture; fs RPC remains real.",
+      "sourceProductCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "acceptanceScope": "A-series and protected regressions only; NOT R1 implementation acceptance",
+      "configuredRunnerDatabase": "aa_post_review_browser_test"
+    },
+    "production-menus": {
+      "sourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "trackedDiffSHA256": "7d6999d6a8531e8d02bc0d9572a46239f3d70fbc023f6ad2db0aa77921dbc222",
+      "endCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-post-review-menus-production.py",
+        "http://127.0.0.1:18775",
+        "--menus"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "startedAtUTC": "2026-12-06T03:16:41.245600+00:00",
+      "finishedAtUTC": "2026-12-06T03:17:14.039399+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-production-menus.log",
+      "sha256": "62eaa8eea83f5b23316d8c444288762dc070fc296850e3f53404a627b7bde94c",
+      "database": null,
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "1890149d37f972f4c0d75172d5632f321da5cbd49d89605199c5b6c4ff8048a9",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-post-review-menus-production.py": "0dd6aede82b1dbd3b4dafd5645af41cf329f5899a534e143544f6145eb132cbb"
+      },
+      "sourceTrees": {
+        "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+        "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+        "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+        "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+      },
+      "scenarioEnvironment": {},
+      "redaction": null,
+      "validationStatus": "final A-series regression; R1 architecture remains unapproved/unimplemented",
+      "databaseUsage": "Menu geometry/labels use controlled API fixtures and real mounted frontend/frozen HTML; not a business/PG end-to-end claim.",
+      "sourceProductCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "acceptanceScope": "A-series and protected regressions only; NOT R1 implementation acceptance",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "production-real-preview": {
+      "sourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "trackedDiffSHA256": "7d6999d6a8531e8d02bc0d9572a46239f3d70fbc023f6ad2db0aa77921dbc222",
+      "endCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-post-review-real-preview-production.py",
+        "http://127.0.0.1:18775",
+        "docs/design/ui-2026-12/test-logs"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "startedAtUTC": "2026-12-06T03:16:14.756832+00:00",
+      "finishedAtUTC": "2026-12-06T03:16:30.607851+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-production-real-preview.log",
+      "sha256": "cdeac36eb014efd9d3fbaf759a02d23aaadd9f734b4a4d46e72f14c46c56d452",
+      "database": "aa_post_review_browser_test",
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "1890149d37f972f4c0d75172d5632f321da5cbd49d89605199c5b6c4ff8048a9",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-post-review-real-preview-production.py": "76000d95bbf9cdede4a0495c5a9c60033ad3f098966219c6b24c1f83b949bc04"
+      },
+      "sourceTrees": {
+        "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+        "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+        "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+        "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+      },
+      "scenarioEnvironment": {
+        "AA_EVIDENCE_DATABASE": "aa_post_review_browser_test"
+      },
+      "redaction": null,
+      "validationStatus": "final A-series regression; R1 architecture remains unapproved/unimplemented",
+      "databaseUsage": "Actual isolated Server/PG. Only unused native credit inventory is a display fixture; fs RPC remains real.",
+      "sourceProductCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "acceptanceScope": "A-series and protected regressions only; NOT R1 implementation acceptance",
+      "configuredRunnerDatabase": "aa_post_review_browser_test"
+    },
+    "production-sliders": {
+      "sourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "trackedDiffSHA256": "7d6999d6a8531e8d02bc0d9572a46239f3d70fbc023f6ad2db0aa77921dbc222",
+      "endCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-post-review-sliders-production.py"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "startedAtUTC": "2026-12-06T03:16:41.245814+00:00",
+      "finishedAtUTC": "2026-12-06T03:17:16.534355+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-production-sliders.log",
+      "sha256": "aaf59b963797ac24dacd63f6884ede494ca70d049e8a843964642b52d525fc1a",
+      "database": "aa_post_review_browser_test",
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "1890149d37f972f4c0d75172d5632f321da5cbd49d89605199c5b6c4ff8048a9",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-post-review-sliders-production.py": "08460690db994b5830023f3a2e6a5fcebdf2b76d39175bddd88cdb5ecd886320"
+      },
+      "sourceTrees": {
+        "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+        "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+        "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+        "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+      },
+      "scenarioEnvironment": {
+        "AA_EVIDENCE_DATABASE": "aa_post_review_browser_test"
+      },
+      "redaction": null,
+      "validationStatus": "final A-series regression; R1 architecture remains unapproved/unimplemented",
+      "databaseUsage": "Actual isolated Server/PG. Only unused native credit inventory is a display fixture; fs RPC remains real.",
+      "sourceProductCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "acceptanceScope": "A-series and protected regressions only; NOT R1 implementation acceptance",
+      "configuredRunnerDatabase": "aa_post_review_browser_test"
+    },
+    "real-preview-interim-v2": {
+      "sourceCommit": "448fde9eb0b0ee8518d94ec7761af63390a955c1",
+      "trackedDiffSHA256": "c7953aa346ed304f05787d183e1175d7d921399ff4be256ac6088ae5ea7af845",
+      "endCommit": "448fde9eb0b0ee8518d94ec7761af63390a955c1",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-post-review-real-preview-v2.py",
+        "http://127.0.0.1:18775",
+        "docs/design/ui-2026-12/test-logs"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "startedAtUTC": "2026-12-06T02:36:03.950696+00:00",
+      "finishedAtUTC": "2026-12-06T02:36:19.765575+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-real-preview-interim-v2.log",
+      "sha256": "0b818076b4be8658b9902ad3d69dc578b1d217df860a21e0b0f6758f46d52b54",
+      "database": "aa_post_review_browser_test",
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "0b0394abb9bfa1367712c05bed96f8a00c03d0bbc45212dbaaf6fc067718b106",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-post-review-real-preview-v2.py": "b3dda6de44ed0e37aff67b579f2a30087a204c83b47c9227a002ab0cf15f7fc7"
+      },
+      "scenarioEnvironment": {},
+      "redaction": null,
+      "validationStatus": "interim working-tree run; not final integrated acceptance",
+      "databaseUsage": "Actual isolated Server/PG. Only unused native credit inventory is a display fixture; fs RPC remains real.",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "real-preview-interim": {
+      "sourceCommit": "448fde9eb0b0ee8518d94ec7761af63390a955c1",
+      "trackedDiffSHA256": "dba8e6880fe8ae625dc12af951cb0173798d2b49733aae2a3e127828af2ce4b6",
+      "endCommit": "448fde9eb0b0ee8518d94ec7761af63390a955c1",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-post-review-real-preview.py",
+        "http://127.0.0.1:18775",
+        "docs/design/ui-2026-12/test-logs"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "startedAtUTC": "2026-12-06T02:33:27.089713+00:00",
+      "finishedAtUTC": "2026-12-06T02:33:55.035367+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 1,
+      "log": "codex-post-review-real-preview-interim.log",
+      "sha256": "7786e480851205936fb1a350852c784b4e7e81974bc69cd438e2bcfed34ff553",
+      "database": "aa_post_review_browser_test",
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "0b0394abb9bfa1367712c05bed96f8a00c03d0bbc45212dbaaf6fc067718b106",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-post-review-real-preview.py": "34cfb5e7c195a299c829f6591fe1820e1e647f81e09b32ee380db4b809a0208e"
+      },
+      "scenarioEnvironment": {},
+      "redaction": null,
+      "validationStatus": "interim working-tree run; not final integrated acceptance",
+      "databaseUsage": "Actual isolated Server/PG. Only unused native credit inventory is a display fixture; fs RPC remains real.",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "server-a1-a2-interim-v2": {
+      "sourceCommit": "448fde9eb0b0ee8518d94ec7761af63390a955c1",
+      "trackedDiffSHA256": "04bf3999046bf4cf70c79a1e3f87f2e182717311becedae7bcf357a2948366c1",
+      "endCommit": "448fde9eb0b0ee8518d94ec7761af63390a955c1",
+      "command": [
+        "../../.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_auto_reset_settings.py",
+        "tests/test_task_groups.py",
+        "tests/test_task_group_phase_integration.py",
+        "tests/test_board_dispatch_priority.py"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server",
+      "startedAtUTC": "2026-12-06T02:27:28.447178+00:00",
+      "finishedAtUTC": "2026-12-06T02:29:53.046066+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-server-a1-a2-interim-v2.log",
+      "sha256": "767b4cd7c88473be7c4f249ef8cbc3f0dedf29eea5405582a75f5f4eef469793",
+      "database": "aa_post_review_test",
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "0b0394abb9bfa1367712c05bed96f8a00c03d0bbc45212dbaaf6fc067718b106",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_auto_reset_settings.py": "745a2b4d4b817480447b0618104a639a28eadbc8157648bf1f25f1db236b2ed1",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_task_groups.py": "eb015406affba34ccbabd5865b607a048948e08b249fdd28a60677db789c83ab",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_task_group_phase_integration.py": "2c75ade032311a89af36cef1fc0e1ddaf5c83dcfb78da7b15eee86c94292bd6a",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/server/tests/test_board_dispatch_priority.py": "bab21844061e5991f9c39241cbbafc887c2e131ab79c35ad149988fe6767b68a"
+      },
+      "scenarioEnvironment": {},
+      "redaction": null,
+      "validationStatus": "interim working-tree run; not final integrated acceptance",
+      "databaseUsage": "actual isolated PostgreSQL integration",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "sliders-browser-interim-v2": {
+      "sourceCommit": "9f52404de0ac61a0b25cc4eea6d63471938e735a",
+      "trackedDiffSHA256": "1741c8fa4087c0e647c3e0ef71ff6917867797637fa68c8c92ccc6036316a2b7",
+      "endCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-post-review-sliders-browser.py"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "startedAtUTC": "2026-12-06T02:42:55.594230+00:00",
+      "finishedAtUTC": "2026-12-06T02:44:33.732532+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-sliders-browser-interim-v2.log",
+      "sha256": "32ac22e5debb6f68d56d10dabaef3d477327da87f7e1eb5c7832ccc68ca01a0d",
+      "database": "aa_post_review_browser_test",
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "0b0394abb9bfa1367712c05bed96f8a00c03d0bbc45212dbaaf6fc067718b106",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-post-review-sliders-browser.py": "256d8a06149bb0468a96609238b85d66fb3ed6777238711e2fba096ffc9f4b38"
+      },
+      "scenarioEnvironment": {},
+      "redaction": null,
+      "validationStatus": "Superseded fixture credential-source redaction; original fixture retained privately; authoritative reruns final-v2-sliders-browser and production-sliders.",
+      "databaseUsage": "Actual isolated Server/PG. Only unused native credit inventory is a display fixture; fs RPC remains real.",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "sliders-browser-interim": {
+      "sourceCommit": "9f52404de0ac61a0b25cc4eea6d63471938e735a",
+      "trackedDiffSHA256": "1741c8fa4087c0e647c3e0ef71ff6917867797637fa68c8c92ccc6036316a2b7",
+      "endCommit": "9f52404de0ac61a0b25cc4eea6d63471938e735a",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-post-review-sliders-browser.py"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "startedAtUTC": "2026-12-06T02:42:46.030913+00:00",
+      "finishedAtUTC": "2026-12-06T02:42:46.763929+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 1,
+      "log": "codex-post-review-sliders-browser-interim.log",
+      "sha256": "1f5dd52709a93563fb0720996b6a855855e50b991c1ac0a7161db7e0bdaa9546",
+      "database": "aa_post_review_browser_test",
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "0b0394abb9bfa1367712c05bed96f8a00c03d0bbc45212dbaaf6fc067718b106",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-post-review-sliders-browser.py": "256d8a06149bb0468a96609238b85d66fb3ed6777238711e2fba096ffc9f4b38"
+      },
+      "scenarioEnvironment": {},
+      "redaction": null,
+      "validationStatus": "interim working-tree run; not final integrated acceptance",
+      "databaseUsage": "Actual isolated Server/PG. Only unused native credit inventory is a display fixture; fs RPC remains real.",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "web-suite-interim": {
+      "sourceCommit": "9f52404de0ac61a0b25cc4eea6d63471938e735a",
+      "trackedDiffSHA256": "1741c8fa4087c0e647c3e0ef71ff6917867797637fa68c8c92ccc6036316a2b7",
+      "endCommit": "9f52404de0ac61a0b25cc4eea6d63471938e735a",
+      "command": [
+        "/opt/node24/bin/corepack",
+        "yarn",
+        "test"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next",
+      "startedAtUTC": "2026-12-06T02:43:05.850900+00:00",
+      "finishedAtUTC": "2026-12-06T02:44:25.818799+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-web-suite-interim.log",
+      "sha256": "445d315c1e6ef18dfdc045da4811096446307e19a09e4287640d0b47410b15fa",
+      "database": null,
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "0b0394abb9bfa1367712c05bed96f8a00c03d0bbc45212dbaaf6fc067718b106",
+      "scriptSHA256": {},
+      "scenarioEnvironment": {},
+      "redaction": null,
+      "validationStatus": "interim working-tree run; not final integrated acceptance",
+      "databaseUsage": "No PostgreSQL integration claim for this command; configured runner DB URL is not proof of use.",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "web-typecheck-interim": {
+      "sourceCommit": "9f52404de0ac61a0b25cc4eea6d63471938e735a",
+      "trackedDiffSHA256": "1741c8fa4087c0e647c3e0ef71ff6917867797637fa68c8c92ccc6036316a2b7",
+      "endCommit": "9f52404de0ac61a0b25cc4eea6d63471938e735a",
+      "command": [
+        "/opt/node24/bin/corepack",
+        "yarn",
+        "typecheck"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next",
+      "startedAtUTC": "2026-12-06T02:43:04.674188+00:00",
+      "finishedAtUTC": "2026-12-06T02:43:51.008809+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-web-typecheck-interim.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "database": null,
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "0b0394abb9bfa1367712c05bed96f8a00c03d0bbc45212dbaaf6fc067718b106",
+      "scriptSHA256": {},
+      "scenarioEnvironment": {},
+      "redaction": null,
+      "validationStatus": "interim working-tree run; not final integrated acceptance",
+      "databaseUsage": "No PostgreSQL integration claim for this command; configured runner DB URL is not proof of use.",
+      "configuredRunnerDatabase": "aa_post_review_test"
+    },
+    "final-real-fs-http": {
+      "sourceCommit": "7a808045a89e02cc6f689a25052442ff763923f7",
+      "trackedDiffSHA256": "cef4f87e08b7ac866cad17add8bf78ba7901788e2b62acc913f75d5f9eff7c97",
+      "endCommit": "7a808045a89e02cc6f689a25052442ff763923f7",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "../.ui-post-review-tools/fs_probe_v3.py"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "startedAtUTC": "2026-12-06T03:29:03.747936+00:00",
+      "finishedAtUTC": "2026-12-06T03:29:03.944850+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "codex-post-review-final-real-fs-http.log",
+      "sha256": "5331e901c90cdb6e2382fa807ef2e43373f92a65db81c269614bf342ec251947",
+      "database": "aa_post_review_browser_test",
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "1890149d37f972f4c0d75172d5632f321da5cbd49d89605199c5b6c4ff8048a9",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/fs_probe_v3.py": "31bf5721626488ea1137ad00229a004239c4c371e6cb5f879852399ec9b3e61f"
+      },
+      "sourceTrees": {
+        "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+        "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+        "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+        "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+      },
+      "scenarioEnvironment": {
+        "AA_EVIDENCE_DATABASE": "aa_post_review_browser_test"
+      },
+      "redaction": null,
+      "validationStatus": "final A-series regression; R1 architecture remains unapproved/unimplemented",
+      "sourceProductCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "acceptanceScope": "A-series and protected regressions only; NOT R1 acceptance"
+    },
+    "production-real-preview-negative": {
+      "sourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "trackedDiffSHA256": "a2fc385a7b64320fa13b9e3bf76b2b104708ca1057f7ac1d1ed51865f618aaf1",
+      "endCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "command": [
+        "../.ui-pr0-tools/venv/bin/python",
+        "docs/design/ui-2026-12/test-logs/codex-post-review-real-preview-production.py",
+        "http://127.0.0.1:18775",
+        "docs/design/ui-2026-12/test-logs"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects",
+      "startedAtUTC": "2026-12-06T03:20:05.514222+00:00",
+      "finishedAtUTC": "2026-12-06T03:20:10.443942+00:00",
+      "timezone": "Asia/Shanghai",
+      "exitCode": 1,
+      "log": "codex-post-review-production-real-preview-negative.log",
+      "sha256": "5a94daf41e7fde60aee5bf7d634158b8ff1667b81a800e7f96987e837a8bd338",
+      "database": "aa_post_review_browser_test",
+      "clusterDirectory": "/dev/shm/aa-post-review-pg",
+      "postgresPort": 56446,
+      "runnerSHA256": "1890149d37f972f4c0d75172d5632f321da5cbd49d89605199c5b6c4ff8048a9",
+      "scriptSHA256": {
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-post-review-real-preview-production.py": "76000d95bbf9cdede4a0495c5a9c60033ad3f098966219c6b24c1f83b949bc04"
+      },
+      "sourceTrees": {
+        "server": "fbab67cf2817cd48055ba1e72690e4f28577e960",
+        "connector": "960e8377911a8a1c060093156bf19d6c3a13618f",
+        "web-next/src": "f00d8f204d122b2d7f25fb5555f3e721924fb864",
+        "web-next/test": "7906af58b3d90ec782365fd294b808a8c86620ce"
+      },
+      "scenarioEnvironment": {
+        "AA_PREVIEW_ENTRY_SELECTOR": "button[data-intentionally-missing-preview-entry]",
+        "AA_EVIDENCE_DATABASE": "aa_post_review_browser_test"
+      },
+      "redaction": null,
+      "validationStatus": "final A-series regression; R1 architecture remains unapproved/unimplemented",
+      "sourceProductCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+      "acceptanceScope": "A-series and protected regressions only; NOT R1 acceptance",
+      "expectedFailure": true
+    }
+  },
+  "r1Status": "architecture proposal awaiting independent technical review and commander approval; no implementation/migration",
+  "sourceProductsUnchangedAfterCommit": true,
+  "buildId": "AJ6PbYTR9_40lJAskgpwv",
+  "rawEvidence": "Raw stdout/stderr files are separate from exit-code registration; expected failures and interim failures are retained. Build text LF derivative has an exact raw .bin capture.",
+  "privateLauncherVersions": {
+    "browser_app.py": "935c07150492fe329d1a2a76832480261d82ba5c76773f6b1adbd0b4ba6c12a8",
+    "real_connector.py": "11562682d6bb58a550b3c21c01bd2916eb0be4b521611c9c4fe8d947aca4b1d7",
+    "seed_browser_v3.py": "a2bc3a0db27f0b1ed7d7b0db5f54c5ee07f87ff9646f3fb43e2f55fe4da3220e",
+    "start_browser.py": "fa4183c19928fe91a8b35b789b10db9811c254a83cb7467aec8e2e9abfd75c6d"
+  },
+  "fixtureCommit": "7a808045a89e02cc6f689a25052442ff763923f7",
+  "cleanup": {
+    "startedAtUTC": "2026-12-06T03:30:18.111859+00:00",
+    "processes": [
+      {
+        "role": "web",
+        "pid": 183946,
+        "verifiedCommand": "next-server (v16.5.0)                                                                       ",
+        "stopped": true
+      },
+      {
+        "role": "connector",
+        "pid": 20116,
+        "verifiedCommand": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python /home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/real_connector.py",
+        "stopped": true
+      },
+      {
+        "role": "server",
+        "pid": 27756,
+        "verifiedCommand": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python -m uvicorn browser_app:create --factory --host 127.0.0.1 --port 18774",
+        "stopped": true
+      }
+    ],
+    "removed": [
+      "/dev/shm/aa-post-review-pg",
+      "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/credentials.json",
+      "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/connector.json",
+      "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/connector-home",
+      "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/connector-suite-home",
+      "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/connector-project",
+      "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src",
+      "/var/tmp/aa-post-review-tests"
+    ],
+    "retainedPrivateEvidence": "Raw captures, original fixture versions and authorship proof stay private; directory ACLs unchanged. Consumed/expired setup values are not active credentials after isolated DB removal.",
+    "databasesBeforeStop": [
+      "aa_post_review_browser_test",
+      "aa_post_review_special_test",
+      "aa_post_review_test",
+      "postgres",
+      "template0",
+      "template1"
+    ],
+    "postgresStop": {
+      "exitCode": 0,
+      "output": "waiting for server to shut down.... done\nserver stopped\n"
+    },
+    "ports": {
+      "18774": {
+        "listening": false
+      },
+      "18775": {
+        "listening": false
+      },
+      "56446": {
+        "listening": false
+      }
+    },
+    "finishedAtUTC": "2026-12-06T03:30:19.300566+00:00"
+  },
+  "canonicalPositiveRuns": [
+    "final-web-suite",
+    "final-server-full",
+    "final-connector-full-isolated",
+    "final-pg-specials",
+    "final-web-typecheck",
+    "final-web-protocol",
+    "final-web-build-normalized",
+    "final-web-scope-UTC",
+    "final-web-scope-Shanghai",
+    "production-sliders",
+    "production-groups",
+    "production-real-preview",
+    "production-menus",
+    "final-real-fs-http",
+    "final-old-protocol",
+    "final-server-ruff-touched",
+    "final-connector-ruff-touched",
+    "final-a1-native-current"
+  ],
+  "scriptVersionNotes": "Superseded credential-source fixtures retain original private hashes; canonical production reruns use committed credential-free fixtures. Some early unwrapped diagnostic logs have only the Codex tool transcript exit status and are not final acceptance.",
+  "gitWhitespaceReview": {
+    "fullIndexCheckExitCode": 2,
+    "reason": "Raw pytest/Node/build captures retain their original trailing spaces and final blank lines; not rewritten to make a whitespace check green.",
+    "sourceAndDocumentsCommand": [
+      "git",
+      "diff",
+      "--cached",
+      "--check",
+      "--",
+      ".",
+      ":!docs/design/ui-2026-12/test-logs/codex-post-review-*.log",
+      ":!docs/design/ui-2026-12/test-logs/codex-post-review-*.bin"
+    ],
+    "sourceAndDocumentsExitCode": 0
+  }
+}

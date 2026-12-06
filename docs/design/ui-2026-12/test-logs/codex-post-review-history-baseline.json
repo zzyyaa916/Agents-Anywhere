@@ -1,0 +1,52 @@
+{
+  "verifiedCommit": "448fde9eb0b0ee8518d94ec7761af63390a955c1",
+  "entries": 848,
+  "manifests": [
+    {
+      "manifest": "SHA256SUMS",
+      "checked": 34,
+      "errors": []
+    },
+    {
+      "manifest": "claude-8e614762-SHA256SUMS",
+      "checked": 18,
+      "errors": []
+    },
+    {
+      "manifest": "claude-autoreset-c69b6847-SHA256SUMS",
+      "checked": 42,
+      "errors": []
+    },
+    {
+      "manifest": "claude-cad67768-SHA256SUMS",
+      "checked": 37,
+      "errors": []
+    },
+    {
+      "manifest": "claude-final-94928d61-SHA256SUMS",
+      "checked": 39,
+      "errors": []
+    },
+    {
+      "manifest": "claude-prerelease-aa5d04b3-SHA256SUMS",
+      "checked": 48,
+      "errors": []
+    },
+    {
+      "manifest": "codex-block34-SHA256SUMS",
+      "checked": 84,
+      "errors": []
+    },
+    {
+      "manifest": "codex-pre-release-final-SHA256SUMS",
+      "checked": 398,
+      "errors": []
+    },
+    {
+      "manifest": "codex-pre-release-fixes-SHA256SUMS",
+      "checked": 148,
+      "errors": []
+    }
+  ],
+  "note": "Manifest paths resolved relative to test-logs; product-file entries checked against original delivery, not newly edited working tree. Earlier history-start diagnostic used incorrect root-first path resolution and working tree product hashes; no historical evidence has been altered."
+}

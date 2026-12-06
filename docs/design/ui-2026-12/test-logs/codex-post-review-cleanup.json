@@ -1,0 +1,58 @@
+{
+  "startedAtUTC": "2026-12-06T03:30:18.111859+00:00",
+  "processes": [
+    {
+      "role": "web",
+      "pid": 183946,
+      "verifiedCommand": "next-server (v16.5.0)                                                                       ",
+      "stopped": true
+    },
+    {
+      "role": "connector",
+      "pid": 20116,
+      "verifiedCommand": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python /home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/real_connector.py",
+      "stopped": true
+    },
+    {
+      "role": "server",
+      "pid": 27756,
+      "verifiedCommand": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python -m uvicorn browser_app:create --factory --host 127.0.0.1 --port 18774",
+      "stopped": true
+    }
+  ],
+  "removed": [
+    "/dev/shm/aa-post-review-pg",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/credentials.json",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/connector.json",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/connector-home",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/connector-suite-home",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/connector-project",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src",
+    "/var/tmp/aa-post-review-tests"
+  ],
+  "retainedPrivateEvidence": "Raw captures, original fixture versions and authorship proof stay private; directory ACLs unchanged. Consumed/expired setup values are not active credentials after isolated DB removal.",
+  "databasesBeforeStop": [
+    "aa_post_review_browser_test",
+    "aa_post_review_special_test",
+    "aa_post_review_test",
+    "postgres",
+    "template0",
+    "template1"
+  ],
+  "postgresStop": {
+    "exitCode": 0,
+    "output": "waiting for server to shut down.... done\nserver stopped\n"
+  },
+  "ports": {
+    "18774": {
+      "listening": false
+    },
+    "18775": {
+      "listening": false
+    },
+    "56446": {
+      "listening": false
+    }
+  },
+  "finishedAtUTC": "2026-12-06T03:30:19.300566+00:00"
+}

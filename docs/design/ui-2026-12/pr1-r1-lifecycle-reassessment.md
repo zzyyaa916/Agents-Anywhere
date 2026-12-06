@@ -144,3 +144,22 @@ ALTER TABLE sessions ADD CONSTRAINT ck_execution_lifecycle_object
 | `server/agent_server/infra/repositories/sessions.py` | `update_session_snapshot` | 1968 |
 
 另需覆盖不直接 update(sessions) 的业务入口：`SessionRunService` 创建/发送/steer/中断及续跑；`session_resume_queue` 入队/claim/发送/取消；`session_auto_resumes` 排程/claim/发送/终态；`review_loop.create_review_loop/interrupt_review_participant/claim_review_loop/save_review_loop/reserve_review_exchange`；`goals.py` Goal 操作与结果；`planning.py` 操作及计划确认；`active_runs.upsert/delete`；Connector 通知中的运行/授权/终止处理；`history_deletion` 的连接器→项目→会话删除。这些入口还需详细调用链审计和故障注入测试，故本方案请求先行技术审核，而非声称已具备直接实现授权条件。
+
+## 宿主排空观察的具体补充（仍待技术审核）
+
+单条 terminal 可能先于宿主 finally/队列切换，故不能只新增一个 quiescent 布尔值：
+
+- 在既有 `session.state` 的可选 `metadata.executionLifecycle` 中报告宿主 epoch、单调递增 observationSeq、实际 active/pending attemptId 集合及本地待授权事实；仅由宿主管理器在槽位释放/队列切换后产生。
+- `session.turnEnded` 仅提交绑定当前 workId/attemptId/原生 turnId 的终止候选。Server 保存候选后，必须同时具备同一宿主 epoch、不早于该终止的排空观察，且剩余 Server 义务清零，才能投影完成。原有 status=idle 不是该观察。
+- 排空观察是会话级宿主事实，不可替代其他 attempt 的正常终止；旧 attempt 的结束最多触发重查，不能替当前 attempt 生成正常结果。observationSeq 旧值不得覆盖新值；相同序号冲突须降级。
+- 当 Connector 本地仍有待发送的授权、恢复、Goal 或执行调度通知时，不得发布“义务已排空”。必须核对现有发送队列的跨类型 FIFO 及 Server 入库屏障，保证这些义务先被接受；若现有屏障不足，须将确认水位一并纳入可选协议，不能仅靠网络接收时间。
+- 已经持久化完成且没有新工作时，页面/网络重连及宿主重启不应自行抹掉完成。尚未确定的执行遭遇宿主 epoch 变化，则必须重建原生绑定或保持未知，不能用新进程 idle 补发成功。
+
+这是明确的新增协议/持久化语义和跨模块一致性工作，不满足“无重大变化直接施工”的前提。确认水位、各写入口锁序和回滚演练仍需在独立技术审核中落实；不能把本方案文档或 A 系列全绿当作 R1 已通过。
+
+## 原生正常结果不能沿用兼容兜底
+
+源码进一步核对：Codex `sdk/events.py:canonical_turn_event_type` 将显式 failed/interrupted 转换为对应终止类型，但缺少或未知 status 仍保留 turn/completed 的兼容分支。Claude `sdk/events.py:terminal_event_from_message` 将 is_error/已知 interrupted reason 区分后，其余 ResultMessage 兼容映射 completed。
+新 R1 能力必须要求原生明确正常结果（例如 Codex 原生 status=completed、Claude 已知成功 ResultMessage 子类型）并排除取消、限额、未知终止原因，不能把上述旧兜底作为可信成功。新元数据须说明正常结果来源类型；无法确认的适配器不声明能力并安全降级。不能以方法名 completed 或 is_error=False 独立作为完成依据。
+
+已调查的 Codex/Claude 路径只证明存在可改造的真实原生终态，不证明所有适配器已经满足新能力；本轮没有给 DSH/其他适配器虚构能力或任务级终止事实。完整支持范围须在实现前按实际宿主契约核验，能力缺失不影响原有连接和任务执行。

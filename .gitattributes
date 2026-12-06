@@ -2,3 +2,6 @@
 contracts/** text eol=lf
 web-next/src/generated/** text eol=lf
 desktop-workbench/renderer/src/generated/** text eol=lf
+
+# Preserve only this round's raw terminal captures across checkout platforms.
+docs/design/ui-2026-12/test-logs/codex-post-review-*.raw-output.bin -text

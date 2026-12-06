@@ -1,0 +1,3718 @@
+[
+  {
+    "cell": null,
+    "code": "TRY004",
+    "end_location": {
+      "column": 79,
+      "row": 510
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/_reference/claude/history_adapter.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 510
+    },
+    "message": "Prefer `TypeError` exception for invalid type",
+    "name": "type-check-without-type-error",
+    "noqa_row": 510,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/type-check-without-type-error"
+  },
+  {
+    "cell": null,
+    "code": "TRY004",
+    "end_location": {
+      "column": 86,
+      "row": 527
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/_reference/claude/history_adapter.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 527
+    },
+    "message": "Prefer `TypeError` exception for invalid type",
+    "name": "type-check-without-type-error",
+    "noqa_row": 527,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/type-check-without-type-error"
+  },
+  {
+    "cell": null,
+    "code": "UP012",
+    "end_location": {
+      "column": 83,
+      "row": 12
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/_reference/claude/path_utils.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "()",
+          "end_location": {
+            "column": 83,
+            "row": 12
+          },
+          "location": {
+            "column": 74,
+            "row": 12
+          }
+        }
+      ],
+      "message": "Remove unnecessary `encoding` argument"
+    },
+    "location": {
+      "column": 29,
+      "row": 12
+    },
+    "message": "Unnecessary UTF-8 `encoding` argument to `encode`",
+    "name": "unnecessary-encode-utf8",
+    "noqa_row": 12,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unnecessary-encode-utf8"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 37,
+      "row": 140
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/_reference/claude/sdk_adapter.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 140
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 140,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 37,
+      "row": 146
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/_reference/claude/sdk_adapter.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 146
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 146,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 25,
+      "row": 331
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/_reference/claude/sdk_adapter.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 331
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 331,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 37,
+      "row": 375
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/_reference/claude/sdk_adapter.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 375
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 375,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 25,
+      "row": 614
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/_reference/claude/sdk_adapter.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 614
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 614,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 25,
+      "row": 634
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/_reference/claude/sdk_adapter.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 634
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 634,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 29,
+      "row": 792
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/_reference/claude/sdk_adapter.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 792
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 792,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "RUF034",
+    "end_location": {
+      "column": 91,
+      "row": 200
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/_reference/claude/timeline_reducer.py",
+    "fix": null,
+    "location": {
+      "column": 18,
+      "row": 200
+    },
+    "message": "Useless `if`-`else` condition",
+    "name": "useless-if-else",
+    "noqa_row": 200,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/useless-if-else"
+  },
+  {
+    "cell": null,
+    "code": "RUF034",
+    "end_location": {
+      "column": 80,
+      "row": 252
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/_reference/claude/timeline_reducer.py",
+    "fix": null,
+    "location": {
+      "column": 22,
+      "row": 252
+    },
+    "message": "Useless `if`-`else` condition",
+    "name": "useless-if-else",
+    "noqa_row": 252,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/useless-if-else"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 29,
+      "row": 508
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/_reference/codex/adapter.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 508
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 508,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "TRY004",
+    "end_location": {
+      "column": 88,
+      "row": 1125
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/_reference/codex/adapter.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 1125
+    },
+    "message": "Prefer `TypeError` exception for invalid type",
+    "name": "type-check-without-type-error",
+    "noqa_row": 1125,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/type-check-without-type-error"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 29,
+      "row": 1161
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/_reference/codex/adapter.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 1161
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 1161,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 29,
+      "row": 1496
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/_reference/codex/adapter.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 1496
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 1496,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 25,
+      "row": 1572
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/_reference/codex/adapter.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 1572
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 1572,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 25,
+      "row": 1619
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/_reference/codex/adapter.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 1619
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 1619,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "UP012",
+    "end_location": {
+      "column": 80,
+      "row": 1670
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/_reference/codex/adapter.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "()",
+          "end_location": {
+            "column": 80,
+            "row": 1670
+          },
+          "location": {
+            "column": 71,
+            "row": 1670
+          }
+        }
+      ],
+      "message": "Remove unnecessary `encoding` argument"
+    },
+    "location": {
+      "column": 29,
+      "row": 1670
+    },
+    "message": "Unnecessary UTF-8 `encoding` argument to `encode`",
+    "name": "unnecessary-encode-utf8",
+    "noqa_row": 1670,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unnecessary-encode-utf8"
+  },
+  {
+    "cell": null,
+    "code": "PIE810",
+    "end_location": {
+      "column": 125,
+      "row": 1318
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/_reference/codex/reducer.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "line.startswith((\"*** Add File: \", \"*** Update File: \", \"*** Delete File: \"))",
+          "end_location": {
+            "column": 125,
+            "row": 1318
+          },
+          "location": {
+            "column": 12,
+            "row": 1318
+          }
+        }
+      ],
+      "message": "Merge into a single `startswith` call"
+    },
+    "location": {
+      "column": 12,
+      "row": 1318
+    },
+    "message": "Call `startswith` once with a `tuple`",
+    "name": "multiple-starts-ends-with",
+    "noqa_row": 1318,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/multiple-starts-ends-with"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 29,
+      "row": 168
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/_reference/codex/rpc.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 168
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 168,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "TRY004",
+    "end_location": {
+      "column": 66,
+      "row": 18
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/_reference/legacy/interactions.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 18
+    },
+    "message": "Prefer `TypeError` exception for invalid type",
+    "name": "type-check-without-type-error",
+    "noqa_row": 18,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/type-check-without-type-error"
+  },
+  {
+    "cell": null,
+    "code": "TRY004",
+    "end_location": {
+      "column": 58,
+      "row": 20
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/_reference/legacy/interactions.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 20
+    },
+    "message": "Prefer `TypeError` exception for invalid type",
+    "name": "type-check-without-type-error",
+    "noqa_row": 20,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/type-check-without-type-error"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 21,
+      "row": 159
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/_reference/runtime_discovery.py",
+    "fix": null,
+    "location": {
+      "column": 12,
+      "row": 159
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 159,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "B009",
+    "end_location": {
+      "column": 50,
+      "row": 176
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/_reference/runtime_discovery.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "sdk.list_sessions",
+          "end_location": {
+            "column": 50,
+            "row": 176
+          },
+          "location": {
+            "column": 21,
+            "row": 176
+          }
+        }
+      ],
+      "message": "Replace `getattr` with attribute access"
+    },
+    "location": {
+      "column": 21,
+      "row": 176
+    },
+    "message": "Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.",
+    "name": "get-attr-with-constant",
+    "noqa_row": 176,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/get-attr-with-constant"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 21,
+      "row": 193
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/_reference/runtime_discovery.py",
+    "fix": null,
+    "location": {
+      "column": 12,
+      "row": 193
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 193,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "TRY004",
+    "end_location": {
+      "column": 60,
+      "row": 36
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/core/control_config.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 36
+    },
+    "message": "Prefer `TypeError` exception for invalid type",
+    "name": "type-check-without-type-error",
+    "noqa_row": 36,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/type-check-without-type-error"
+  },
+  {
+    "cell": null,
+    "code": "TRY004",
+    "end_location": {
+      "column": 62,
+      "row": 217
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/core/runtime_owner.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 217
+    },
+    "message": "Prefer `TypeError` exception for invalid type",
+    "name": "type-check-without-type-error",
+    "noqa_row": 217,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/type-check-without-type-error"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 27,
+      "row": 8
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/launch.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from __future__ import annotations\n\nimport os\nimport shutil\nimport sys\nfrom dataclasses import dataclass\nfrom pathlib import Path\nfrom typing import Literal\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 11
+          },
+          "location": {
+            "column": 1,
+            "row": 1
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 44,
+      "row": 5
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/local/common.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from __future__ import annotations\n\nimport time\nfrom pathlib import Path\nfrom typing import Any, Awaitable, Callable\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 8
+          },
+          "location": {
+            "column": 1,
+            "row": 1
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "UP035",
+    "end_location": {
+      "column": 44,
+      "row": 5
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/local/common.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from typing import Any\nfrom collections.abc import Awaitable, Callable",
+          "end_location": {
+            "column": 44,
+            "row": 5
+          },
+          "location": {
+            "column": 1,
+            "row": 5
+          }
+        }
+      ],
+      "message": "Import from `collections.abc`"
+    },
+    "location": {
+      "column": 1,
+      "row": 5
+    },
+    "message": "Import from `collections.abc` instead: `Awaitable`, `Callable`",
+    "name": "deprecated-import",
+    "noqa_row": 5,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/deprecated-import"
+  },
+  {
+    "cell": null,
+    "code": "TRY004",
+    "end_location": {
+      "column": 47,
+      "row": 72
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/local/common.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 72
+    },
+    "message": "Prefer `TypeError` exception for invalid type",
+    "name": "type-check-without-type-error",
+    "noqa_row": 72,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/type-check-without-type-error"
+  },
+  {
+    "cell": null,
+    "code": "TRY004",
+    "end_location": {
+      "column": 47,
+      "row": 79
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/local/common.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 79
+    },
+    "message": "Prefer `TypeError` exception for invalid type",
+    "name": "type-check-without-type-error",
+    "noqa_row": 79,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/type-check-without-type-error"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 2,
+      "row": 18
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/local/file_ops.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from __future__ import annotations\n\nimport hashlib\nimport mimetypes\nimport sys\nfrom typing import Any\n\nfrom connector.local.common import (\n    MAX_DIR_ENTRIES,\n    MAX_READ_TEXT_BYTES,\n    StaleFileError,\n    encoding,\n    nearest_existing_dir,\n    required_string,\n    required_text,\n    resolve_path,\n    workspace_root,\n)\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 21
+          },
+          "location": {
+            "column": 1,
+            "row": 1
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "TRY004",
+    "end_location": {
+      "column": 60,
+      "row": 97
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/local/file_ops.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 97
+    },
+    "message": "Prefer `TypeError` exception for invalid type",
+    "name": "type-check-without-type-error",
+    "noqa_row": 97,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/type-check-without-type-error"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 25,
+      "row": 126
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/local/shell.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 126
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 126,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 29,
+      "row": 217
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/local/shell.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 217
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 217,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "TRY004",
+    "end_location": {
+      "column": 61,
+      "row": 103
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/local/terminal.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 103
+    },
+    "message": "Prefer `TypeError` exception for invalid type",
+    "name": "type-check-without-type-error",
+    "noqa_row": 103,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/type-check-without-type-error"
+  },
+  {
+    "cell": null,
+    "code": "TRY004",
+    "end_location": {
+      "column": 61,
+      "row": 259
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/local/terminal.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 259
+    },
+    "message": "Prefer `TypeError` exception for invalid type",
+    "name": "type-check-without-type-error",
+    "noqa_row": 259,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/type-check-without-type-error"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 25,
+      "row": 364
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/local/terminal.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 364
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 364,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "TRY203",
+    "end_location": {
+      "column": 18,
+      "row": 456
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/local/terminal.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 455
+    },
+    "message": "Remove exception handler; error is immediately re-raised",
+    "name": "useless-try-except",
+    "noqa_row": 455,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/useless-try-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 25,
+      "row": 56
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/local/terminal_platforms.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 56
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 56,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "S110",
+    "end_location": {
+      "column": 21,
+      "row": 60
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/local/terminal_platforms.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 59
+    },
+    "message": "`try`-`except`-`pass` detected, consider logging the exception",
+    "name": "try-except-pass",
+    "noqa_row": 59,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-except-pass"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 29,
+      "row": 59
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/local/terminal_platforms.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 59
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 59,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "S110",
+    "end_location": {
+      "column": 17,
+      "row": 66
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/local/terminal_platforms.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 65
+    },
+    "message": "`try`-`except`-`pass` detected, consider logging the exception",
+    "name": "try-except-pass",
+    "noqa_row": 65,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-except-pass"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 25,
+      "row": 65
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/local/terminal_platforms.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 65
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 65,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 25,
+      "row": 72
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/local/terminal_platforms.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 72
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 72,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 25,
+      "row": 122
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/local/terminal_platforms.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 122
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 122,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "S110",
+    "end_location": {
+      "column": 21,
+      "row": 126
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/local/terminal_platforms.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 125
+    },
+    "message": "`try`-`except`-`pass` detected, consider logging the exception",
+    "name": "try-except-pass",
+    "noqa_row": 125,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-except-pass"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 29,
+      "row": 125
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/local/terminal_platforms.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 125
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 125,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "S110",
+    "end_location": {
+      "column": 17,
+      "row": 132
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/local/terminal_platforms.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 131
+    },
+    "message": "`try`-`except`-`pass` detected, consider logging the exception",
+    "name": "try-except-pass",
+    "noqa_row": 131,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-except-pass"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 25,
+      "row": 131
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/local/terminal_platforms.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 131
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 131,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 25,
+      "row": 138
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/local/terminal_platforms.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 138
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 138,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "B023",
+    "end_location": {
+      "column": 83,
+      "row": 280
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/runtime_protocol/instance_binding.py",
+    "fix": null,
+    "location": {
+      "column": 77,
+      "row": 280
+    },
+    "message": "Function definition does not bind loop variable `suffix`",
+    "name": "function-uses-loop-variable",
+    "noqa_row": 280,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-uses-loop-variable"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 90,
+      "row": 2
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/runtimes/claude/notifications/__init__.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from connector.runtimes.claude.notifications.notices import ClaudeNoticeRegistry\nfrom connector.runtimes.claude.notifications.projector import (\n    ClaudeNotificationProjector,\n)\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 4
+          },
+          "location": {
+            "column": 1,
+            "row": 1
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 80,
+      "row": 226
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/runtimes/claude/runtime.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "        import asyncio\n        import json\n        import os\n        import subprocess\n        from pathlib import Path\n\n        from connector.core.fork_profile import broker_executable\n        from connector.native_cli import claude_command\n        from connector.runtimes.claude.history.deletion import cleanup_claude_history\n        from connector.runtimes.claude.sdk.client import claude_sdk_environment\n",
+          "end_location": {
+            "column": 1,
+            "row": 227
+          },
+          "location": {
+            "column": 1,
+            "row": 218
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 9,
+      "row": 218
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 218,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "TRY004",
+    "end_location": {
+      "column": 67,
+      "row": 71
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/runtimes/claude/sdk/history.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 71
+    },
+    "message": "Prefer `TypeError` exception for invalid type",
+    "name": "type-check-without-type-error",
+    "noqa_row": 71,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/type-check-without-type-error"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 29,
+      "row": 45
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/runtimes/codex/sdk/server_requests.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 45
+    },
+    "message": "Do not catch blind exception: `BaseException`",
+    "name": "blind-except",
+    "noqa_row": 45,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 29,
+      "row": 54
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/runtimes/codex/sdk/server_requests.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 54
+    },
+    "message": "Do not catch blind exception: `BaseException`",
+    "name": "blind-except",
+    "noqa_row": 54,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 33,
+      "row": 70
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/runtimes/codex/sdk/server_requests.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 70
+    },
+    "message": "Do not catch blind exception: `BaseException`",
+    "name": "blind-except",
+    "noqa_row": 70,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 62,
+      "row": 14
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/runtimes/dsh/attachments.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from __future__ import annotations\n\nimport hashlib\nimport os\nimport re\nfrom collections.abc import AsyncIterator\nfrom contextlib import asynccontextmanager, suppress\nfrom pathlib import Path\nfrom typing import Any\nfrom uuid import uuid4\n\nfrom connector.core.fork_profile import share_runtime_path\nfrom connector.runtime_protocol import RuntimeAttachment, RuntimeInvalidRequestError\nfrom connector.runtime_protocol.host import RuntimeHostClient\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 16
+          },
+          "location": {
+            "column": 1,
+            "row": 1
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "TRY004",
+    "end_location": {
+      "column": 59,
+      "row": 447
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/runtimes/dsh/bridge/models.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 447
+    },
+    "message": "Prefer `TypeError` exception for invalid type",
+    "name": "type-check-without-type-error",
+    "noqa_row": 447,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/type-check-without-type-error"
+  },
+  {
+    "cell": null,
+    "code": "TRY004",
+    "end_location": {
+      "column": 58,
+      "row": 457
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/runtimes/dsh/bridge/models.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 457
+    },
+    "message": "Prefer `TypeError` exception for invalid type",
+    "name": "type-check-without-type-error",
+    "noqa_row": 457,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/type-check-without-type-error"
+  },
+  {
+    "cell": null,
+    "code": "TRY004",
+    "end_location": {
+      "column": 57,
+      "row": 485
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/runtimes/dsh/bridge/models.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 485
+    },
+    "message": "Prefer `TypeError` exception for invalid type",
+    "name": "type-check-without-type-error",
+    "noqa_row": 485,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/type-check-without-type-error"
+  },
+  {
+    "cell": null,
+    "code": "UP012",
+    "end_location": {
+      "column": 83,
+      "row": 71
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/runtimes/dsh/identity.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "()",
+          "end_location": {
+            "column": 83,
+            "row": 71
+          },
+          "location": {
+            "column": 74,
+            "row": 71
+          }
+        }
+      ],
+      "message": "Remove unnecessary `encoding` argument"
+    },
+    "location": {
+      "column": 9,
+      "row": 71
+    },
+    "message": "Unnecessary UTF-8 `encoding` argument to `encode`",
+    "name": "unnecessary-encode-utf8",
+    "noqa_row": 71,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unnecessary-encode-utf8"
+  },
+  {
+    "cell": null,
+    "code": "SIM102",
+    "end_location": {
+      "column": 143,
+      "row": 190
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/runtimes/dsh/provider.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 189
+    },
+    "message": "Use a single `if` statement instead of nested `if` statements",
+    "name": "collapsible-if",
+    "noqa_row": 189,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/collapsible-if"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 80,
+      "row": 505
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/runtimes/dsh/runtime.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "                from dataclasses import replace\n\n                from connector.runtime_protocol.models import RuntimeCapability\n",
+          "end_location": {
+            "column": 1,
+            "row": 506
+          },
+          "location": {
+            "column": 1,
+            "row": 504
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 17,
+      "row": 504
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 504,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 33,
+      "row": 518
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/runtimes/dsh/runtime.py",
+    "fix": null,
+    "location": {
+      "column": 24,
+      "row": 518
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 518,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 29,
+      "row": 652
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/runtimes/dsh/runtime.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 652
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 652,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "UP012",
+    "end_location": {
+      "column": 74,
+      "row": 19
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/runtimes/session_identity.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "()",
+          "end_location": {
+            "column": 74,
+            "row": 19
+          },
+          "location": {
+            "column": 65,
+            "row": 19
+          }
+        }
+      ],
+      "message": "Remove unnecessary `encoding` argument"
+    },
+    "location": {
+      "column": 9,
+      "row": 19
+    },
+    "message": "Unnecessary UTF-8 `encoding` argument to `encode`",
+    "name": "unnecessary-encode-utf8",
+    "noqa_row": 19,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unnecessary-encode-utf8"
+  },
+  {
+    "cell": null,
+    "code": "TRY004",
+    "end_location": {
+      "column": 85,
+      "row": 66
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/server/auth.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 66
+    },
+    "message": "Prefer `TypeError` exception for invalid type",
+    "name": "type-check-without-type-error",
+    "noqa_row": 66,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/type-check-without-type-error"
+  },
+  {
+    "cell": null,
+    "code": "TRY004",
+    "end_location": {
+      "column": 83,
+      "row": 69
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/server/auth.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 69
+    },
+    "message": "Prefer `TypeError` exception for invalid type",
+    "name": "type-check-without-type-error",
+    "noqa_row": 69,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/type-check-without-type-error"
+  },
+  {
+    "cell": null,
+    "code": "S110",
+    "end_location": {
+      "column": 21,
+      "row": 247
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/server/client.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 246
+    },
+    "message": "`try`-`except`-`pass` detected, consider logging the exception",
+    "name": "try-except-pass",
+    "noqa_row": 246,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-except-pass"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 54,
+      "row": 246
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/server/client.py",
+    "fix": null,
+    "location": {
+      "column": 45,
+      "row": 246
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 246,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "S110",
+    "end_location": {
+      "column": 25,
+      "row": 254
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/server/client.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 253
+    },
+    "message": "`try`-`except`-`pass` detected, consider logging the exception",
+    "name": "try-except-pass",
+    "noqa_row": 253,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-except-pass"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 58,
+      "row": 253
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/server/client.py",
+    "fix": null,
+    "location": {
+      "column": 49,
+      "row": 253
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 253,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 25,
+      "row": 329
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/server/client.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 329
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 329,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "B023",
+    "end_location": {
+      "column": 26,
+      "row": 414
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/server/client.py",
+    "fix": null,
+    "location": {
+      "column": 21,
+      "row": 414
+    },
+    "message": "Function definition does not bind loop variable `alive`",
+    "name": "function-uses-loop-variable",
+    "noqa_row": 414,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-uses-loop-variable"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 25,
+      "row": 566
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/server/client.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 566
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 566,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "TRY004",
+    "end_location": {
+      "column": 69,
+      "row": 57
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/server/pairing.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 57
+    },
+    "message": "Prefer `TypeError` exception for invalid type",
+    "name": "type-check-without-type-error",
+    "noqa_row": 57,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/type-check-without-type-error"
+  },
+  {
+    "cell": null,
+    "code": "TRY004",
+    "end_location": {
+      "column": 68,
+      "row": 73
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/server/pairing.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 73
+    },
+    "message": "Prefer `TypeError` exception for invalid type",
+    "name": "type-check-without-type-error",
+    "noqa_row": 73,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/type-check-without-type-error"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 59,
+      "row": 12
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/server/runtime_storage.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from __future__ import annotations\n\nimport os\nimport shutil\nimport tempfile\nimport threading\nfrom pathlib import Path\n\nfrom connector.core.json_kv import JsonKeyValueStore\nfrom connector.core.runtime_owner import state_lock\nfrom connector.server.sync_state import JsonSyncStateStore\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 15
+          },
+          "location": {
+            "column": 1,
+            "row": 2
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 2
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 2,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 29,
+      "row": 118
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/server/runtime_sync.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 118
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 118,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "PYI034",
+    "end_location": {
+      "column": 18,
+      "row": 56
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/server/snapshot_body.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from typing import Any, BinaryIO, Self",
+          "end_location": {
+            "column": 33,
+            "row": 7
+          },
+          "location": {
+            "column": 1,
+            "row": 7
+          }
+        },
+        {
+          "content": "Self",
+          "end_location": {
+            "column": 43,
+            "row": 56
+          },
+          "location": {
+            "column": 28,
+            "row": 56
+          }
+        }
+      ],
+      "message": "Use `Self` as return type"
+    },
+    "location": {
+      "column": 9,
+      "row": 56
+    },
+    "message": "`__enter__` methods in classes like `EncodedSnapshot` usually return `self` at runtime",
+    "name": "non-self-return-type",
+    "noqa_row": 56,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/non-self-return-type"
+  },
+  {
+    "cell": null,
+    "code": "PIE810",
+    "end_location": {
+      "column": 65,
+      "row": 10
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/server/urls.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "path.startswith((\"http://\", \"https://\"))",
+          "end_location": {
+            "column": 65,
+            "row": 10
+          },
+          "location": {
+            "column": 8,
+            "row": 10
+          }
+        }
+      ],
+      "message": "Merge into a single `startswith` call"
+    },
+    "location": {
+      "column": 8,
+      "row": 10
+    },
+    "message": "Call `startswith` once with a `tuple`",
+    "name": "multiple-starts-ends-with",
+    "noqa_row": 10,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/multiple-starts-ends-with"
+  },
+  {
+    "cell": null,
+    "code": "PIE810",
+    "end_location": {
+      "column": 65,
+      "row": 19
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/connector/server/urls.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "path.startswith((\"http://\", \"https://\"))",
+          "end_location": {
+            "column": 65,
+            "row": 19
+          },
+          "location": {
+            "column": 8,
+            "row": 19
+          }
+        }
+      ],
+      "message": "Merge into a single `startswith` call"
+    },
+    "location": {
+      "column": 8,
+      "row": 19
+    },
+    "message": "Call `startswith` once with a `tuple`",
+    "name": "multiple-starts-ends-with",
+    "noqa_row": 19,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/multiple-starts-ends-with"
+  },
+  {
+    "cell": null,
+    "code": "RUF100",
+    "end_location": {
+      "column": 54,
+      "row": 251
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/_reference/reference_codex_adapter.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 54,
+            "row": 251
+          },
+          "location": {
+            "column": 38,
+            "row": 251
+          }
+        }
+      ],
+      "message": "Remove unused `noqa` directive"
+    },
+    "location": {
+      "column": 40,
+      "row": 251
+    },
+    "message": "Unused `noqa` directive (non-enabled: `SLF001`)",
+    "name": "unused-noqa",
+    "noqa_row": 251,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+  },
+  {
+    "cell": null,
+    "code": "RUF100",
+    "end_location": {
+      "column": 61,
+      "row": 253
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/_reference/reference_codex_adapter.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 61,
+            "row": 253
+          },
+          "location": {
+            "column": 45,
+            "row": 253
+          }
+        }
+      ],
+      "message": "Remove unused `noqa` directive"
+    },
+    "location": {
+      "column": 47,
+      "row": 253
+    },
+    "message": "Unused `noqa` directive (non-enabled: `SLF001`)",
+    "name": "unused-noqa",
+    "noqa_row": 253,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+  },
+  {
+    "cell": null,
+    "code": "RUF100",
+    "end_location": {
+      "column": 63,
+      "row": 254
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/_reference/reference_codex_adapter.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 63,
+            "row": 254
+          },
+          "location": {
+            "column": 47,
+            "row": 254
+          }
+        }
+      ],
+      "message": "Remove unused `noqa` directive"
+    },
+    "location": {
+      "column": 49,
+      "row": 254
+    },
+    "message": "Unused `noqa` directive (non-enabled: `SLF001`)",
+    "name": "unused-noqa",
+    "noqa_row": 254,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+  },
+  {
+    "cell": null,
+    "code": "RUF100",
+    "end_location": {
+      "column": 78,
+      "row": 277
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/_reference/reference_codex_adapter.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 78,
+            "row": 277
+          },
+          "location": {
+            "column": 62,
+            "row": 277
+          }
+        }
+      ],
+      "message": "Remove unused `noqa` directive"
+    },
+    "location": {
+      "column": 64,
+      "row": 277
+    },
+    "message": "Unused `noqa` directive (non-enabled: `SLF001`)",
+    "name": "unused-noqa",
+    "noqa_row": 277,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+  },
+  {
+    "cell": null,
+    "code": "RUF100",
+    "end_location": {
+      "column": 56,
+      "row": 318
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/_reference/reference_codex_adapter.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 56,
+            "row": 318
+          },
+          "location": {
+            "column": 40,
+            "row": 318
+          }
+        }
+      ],
+      "message": "Remove unused `noqa` directive"
+    },
+    "location": {
+      "column": 42,
+      "row": 318
+    },
+    "message": "Unused `noqa` directive (non-enabled: `SLF001`)",
+    "name": "unused-noqa",
+    "noqa_row": 318,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+  },
+  {
+    "cell": null,
+    "code": "RUF100",
+    "end_location": {
+      "column": 58,
+      "row": 320
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/_reference/reference_codex_adapter.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 58,
+            "row": 320
+          },
+          "location": {
+            "column": 42,
+            "row": 320
+          }
+        }
+      ],
+      "message": "Remove unused `noqa` directive"
+    },
+    "location": {
+      "column": 44,
+      "row": 320
+    },
+    "message": "Unused `noqa` directive (non-enabled: `SLF001`)",
+    "name": "unused-noqa",
+    "noqa_row": 320,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+  },
+  {
+    "cell": null,
+    "code": "RUF100",
+    "end_location": {
+      "column": 60,
+      "row": 335
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/_reference/reference_codex_adapter.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 60,
+            "row": 335
+          },
+          "location": {
+            "column": 44,
+            "row": 335
+          }
+        }
+      ],
+      "message": "Remove unused `noqa` directive"
+    },
+    "location": {
+      "column": 46,
+      "row": 335
+    },
+    "message": "Unused `noqa` directive (non-enabled: `SLF001`)",
+    "name": "unused-noqa",
+    "noqa_row": 335,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+  },
+  {
+    "cell": null,
+    "code": "RUF100",
+    "end_location": {
+      "column": 97,
+      "row": 349
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/_reference/reference_codex_adapter.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 97,
+            "row": 349
+          },
+          "location": {
+            "column": 81,
+            "row": 349
+          }
+        }
+      ],
+      "message": "Remove unused `noqa` directive"
+    },
+    "location": {
+      "column": 83,
+      "row": 349
+    },
+    "message": "Unused `noqa` directive (non-enabled: `SLF001`)",
+    "name": "unused-noqa",
+    "noqa_row": 349,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+  },
+  {
+    "cell": null,
+    "code": "RUF100",
+    "end_location": {
+      "column": 51,
+      "row": 1579
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/_reference/reference_codex_adapter.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 51,
+            "row": 1579
+          },
+          "location": {
+            "column": 35,
+            "row": 1579
+          }
+        }
+      ],
+      "message": "Remove unused `noqa` directive"
+    },
+    "location": {
+      "column": 37,
+      "row": 1579
+    },
+    "message": "Unused `noqa` directive (non-enabled: `SLF001`)",
+    "name": "unused-noqa",
+    "noqa_row": 1579,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+  },
+  {
+    "cell": null,
+    "code": "RUF100",
+    "end_location": {
+      "column": 78,
+      "row": 1994
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/_reference/reference_codex_adapter.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 78,
+            "row": 1994
+          },
+          "location": {
+            "column": 62,
+            "row": 1994
+          }
+        }
+      ],
+      "message": "Remove unused `noqa` directive"
+    },
+    "location": {
+      "column": 64,
+      "row": 1994
+    },
+    "message": "Unused `noqa` directive (non-enabled: `SLF001`)",
+    "name": "unused-noqa",
+    "noqa_row": 1994,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+  },
+  {
+    "cell": null,
+    "code": "RUF100",
+    "end_location": {
+      "column": 78,
+      "row": 2006
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/_reference/reference_codex_adapter.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 78,
+            "row": 2006
+          },
+          "location": {
+            "column": 62,
+            "row": 2006
+          }
+        }
+      ],
+      "message": "Remove unused `noqa` directive"
+    },
+    "location": {
+      "column": 64,
+      "row": 2006
+    },
+    "message": "Unused `noqa` directive (non-enabled: `SLF001`)",
+    "name": "unused-noqa",
+    "noqa_row": 2006,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 59,
+      "row": 28
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/codex_recovery_probe.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from __future__ import annotations\n\nimport asyncio\nimport hashlib\nimport json\nimport tempfile\nfrom pathlib import Path\nfrom types import SimpleNamespace\nfrom unittest.mock import AsyncMock\n\nimport httpx\n\n# This module isolates AGENT_SERVER_DB_URL and sets both source import paths.\nfrom dsh_event_probe import create_app, create_connector_access_token\nfrom dsh_probe_transport import IngestTransport\nfrom test_codex_runtime import FakeCodexClient, _config\n\nfrom connector.core.config import ConnectorConfig\nfrom connector.runtimes.codex.runtime import CodexRuntime\nfrom connector.server.ingest import ConnectorIngestClient\nfrom connector.server.runtime_host import ConnectorRuntimeHost\nfrom connector.server.runtime_sync import RuntimeSyncRunner\nfrom connector.server.sync_state import JsonSyncStateStore\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 31
+          },
+          "location": {
+            "column": 1,
+            "row": 7
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 7
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 7,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 2,
+      "row": 11
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_account_usage.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import json\nfrom contextlib import asynccontextmanager\n\nimport pytest\n\nfrom connector.account_usage import (\n    LocalAccountUsage,\n    UsageUnavailable,\n    codex_windows,\n    identity,\n    window,\n)\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 14
+          },
+          "location": {
+            "column": 1,
+            "row": 1
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 51,
+      "row": 283
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_account_usage.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    from types import SimpleNamespace\n    from unittest.mock import AsyncMock\n\n    import connector.account_usage as module\n    import connector.runtimes.codex.usage as usage\n",
+          "end_location": {
+            "column": 1,
+            "row": 284
+          },
+          "location": {
+            "column": 1,
+            "row": 280
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 5,
+      "row": 280
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 280,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "PLR0402",
+    "end_location": {
+      "column": 51,
+      "row": 283
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_account_usage.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from connector.runtimes.codex import usage",
+          "end_location": {
+            "column": 51,
+            "row": 283
+          },
+          "location": {
+            "column": 5,
+            "row": 283
+          }
+        }
+      ],
+      "message": "Replace with `from connector.runtimes.codex import usage`"
+    },
+    "location": {
+      "column": 12,
+      "row": 283
+    },
+    "message": "Use `from connector.runtimes.codex import usage` in lieu of alias",
+    "name": "manual-from-import",
+    "noqa_row": 283,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/manual-from-import"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 60,
+      "row": 15
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_claude_provider.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from __future__ import annotations\n\nimport asyncio\nfrom collections.abc import Mapping\nfrom types import SimpleNamespace\nfrom typing import Any\n\nimport pytest\n\nfrom connector.launch import LaunchTarget\nfrom connector.runtime_protocol import (\n    RuntimeInvalidRequestError,\n    RuntimeUnavailableError,\n)\nfrom connector.runtimes.claude.provider import ClaudeProvider\nfrom connector.runtimes.claude.runtime import ClaudeRuntime\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 18
+          },
+          "location": {
+            "column": 1,
+            "row": 1
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 70,
+      "row": 12
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_codex_account_activity.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import asyncio\nfrom types import SimpleNamespace\n\nimport pytest\n\nfrom connector.account_usage import identity\nfrom connector.runtimes.codex.account_activity import (\n    execution_account_key,\n    running_executions,\n)\nfrom connector.runtimes.codex.usage_protocol import parse_codex_usage\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 15
+          },
+          "location": {
+            "column": 1,
+            "row": 3
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 3
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 3,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 58,
+      "row": 16
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_codex_ipc_deeplink.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from __future__ import annotations\n\nimport asyncio\nimport sys\nfrom dataclasses import replace\n\nimport pytest\n\nfrom connector.logging import logger\nfrom connector.runtime_protocol import RuntimeConfig\nfrom connector.runtime_protocol.host import RuntimeHostClient\nfrom connector.runtimes.codex.ipc import (\n    CodexIpcOwnerService,\n    FollowedThread,\n    IpcResponse,\n)\nfrom connector.runtimes.codex.ipc import deeplink as ipc_deeplink\nfrom connector.runtimes.codex.runtime import CodexRuntime\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 18
+          },
+          "location": {
+            "column": 1,
+            "row": 3
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 3
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 3,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 2,
+      "row": 41
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_codex_provider.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from __future__ import annotations\n\nimport asyncio\nimport sys\nimport threading\nfrom collections.abc import Mapping\nfrom pathlib import Path\nfrom typing import Any\n\nimport pytest\n\nfrom connector.runtime_protocol import (\n    RuntimeConfig,\n    RuntimeConflictError,\n    RuntimeHostClient,\n    RuntimeInstance,\n    RuntimeInstanceSpec,\n    RuntimeInvalidRequestError,\n    RuntimeSupervisor,\n    RuntimeUnavailableError,\n)\nfrom connector.runtime_protocol.filesystem import filesystem_resource_key\nfrom connector.runtimes.codex import provider as provider_module\nfrom connector.runtimes.codex import provider_config\nfrom connector.runtimes.codex.provider import CodexProvider\nfrom connector.runtimes.codex.runtime import CodexRuntime\nfrom connector.runtimes.codex.sdk.binary import (\n    CodexRuntimeBinarySelection,\n    LoginShellPathResult,\n)\nfrom connector.runtimes.codex.sdk.runtime_client import (\n    CodexCompactResult,\n    CodexInterruptTurnRequest,\n    CodexModelListResult,\n    CodexStartThreadRequest,\n    CodexStartTurnRequest,\n    CodexSteerTurnRequest,\n    CodexThreadListResult,\n    CodexThreadReadResult,\n    CodexThreadResult,\n    CodexTurnResult,\n)\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 44
+          },
+          "location": {
+            "column": 1,
+            "row": 1
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 59,
+      "row": 15
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_codex_recovery_simulation.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import asyncio\nimport copy\nfrom types import SimpleNamespace\nfrom unittest.mock import AsyncMock\n\nimport pytest\nfrom test_codex_runtime import FakeCodexClient, _config\n\nfrom connector.core.config import ConnectorConfig\nfrom connector.runtime_protocol import RuntimeInstanceHost, RuntimeInstanceSpec\nfrom connector.runtimes.codex.runtime import CodexRuntime\nfrom connector.server.runtime_host import ConnectorRuntimeHost\nfrom connector.server.runtime_sync import RuntimeSyncRunner\nfrom connector.server.sync_state import JsonSyncStateStore\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 18
+          },
+          "location": {
+            "column": 1,
+            "row": 2
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 2
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 2,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 2,
+      "row": 21
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_codex_reset_credits.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import asyncio\nimport json\n\nimport httpx\nimport pytest\n\nfrom connector.core.json_kv import JsonKeyValueStore\nfrom connector.runtimes.codex.usage import (\n    CREDITS_URL,\n    USAGE_URL,\n    CodexUsage,\n    CodexUsageUnavailable,\n    consume_request,\n    parse_codex_usage,\n    parse_consume_outcome,\n    parse_reset_credits,\n)\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 24
+          },
+          "location": {
+            "column": 1,
+            "row": 6
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 6
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 6,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 72,
+      "row": 13
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_codex_rollout_settings.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from __future__ import annotations\n\nimport asyncio\nimport json\nfrom pathlib import Path\nfrom typing import Any\n\nimport pytest\n\nfrom connector.runtimes.codex.runtime import CodexRuntime\nfrom connector.runtimes.codex.sessions import rollout_settings\nfrom connector.runtimes.codex.sessions.rollout_settings import (\n    rollout_permission_settings,\n)\nfrom tests.test_codex_runtime import FakeCodexClient, FakeHost, _config\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 16
+          },
+          "location": {
+            "column": 1,
+            "row": 1
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 42,
+      "row": 1319
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_codex_sdk_client.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    from unittest.mock import AsyncMock\n\n    from openai_codex import JsonRpcError\n",
+          "end_location": {
+            "column": 1,
+            "row": 1320
+          },
+          "location": {
+            "column": 1,
+            "row": 1318
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 5,
+      "row": 1318
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1318,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 42,
+      "row": 1330
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_codex_sdk_client.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    from unittest.mock import AsyncMock\n\n    from openai_codex import JsonRpcError\n",
+          "end_location": {
+            "column": 1,
+            "row": 1331
+          },
+          "location": {
+            "column": 1,
+            "row": 1329
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 5,
+      "row": 1329
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1329,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 2,
+      "row": 13
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_committee.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import asyncio\nimport json\nfrom dataclasses import dataclass\nfrom types import SimpleNamespace\n\nimport httpx\nimport pytest\n\nfrom connector.runtime_protocol.committee import discuss, selected_target\nfrom connector.runtime_protocol.models import (\n    RuntimeModelCatalog,\n    RuntimeModelItem,\n    RuntimeReasoningItem,\n)\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 16
+          },
+          "location": {
+            "column": 1,
+            "row": 1
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "PYI034",
+    "end_location": {
+      "column": 25,
+      "row": 27
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_connector_cli.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from typing import Any, ClassVar, Self",
+          "end_location": {
+            "column": 33,
+            "row": 4
+          },
+          "location": {
+            "column": 1,
+            "row": 4
+          }
+        },
+        {
+          "content": "Self",
+          "end_location": {
+            "column": 49,
+            "row": 27
+          },
+          "location": {
+            "column": 35,
+            "row": 27
+          }
+        }
+      ],
+      "message": "Use `Self` as return type"
+    },
+    "location": {
+      "column": 15,
+      "row": 27
+    },
+    "message": "`__aenter__` methods in classes like `FakeHttpClient` usually return `self` at runtime",
+    "name": "non-self-return-type",
+    "noqa_row": 27,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/non-self-return-type"
+  },
+  {
+    "cell": null,
+    "code": "PYI036",
+    "end_location": {
+      "column": 41,
+      "row": 30
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_connector_cli.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "object",
+          "end_location": {
+            "column": 41,
+            "row": 30
+          },
+          "location": {
+            "column": 38,
+            "row": 30
+          }
+        }
+      ],
+      "message": "Annotate star-args with `object`"
+    },
+    "location": {
+      "column": 38,
+      "row": 30
+    },
+    "message": "Star-args in `__aexit__` should be annotated with `object`",
+    "name": "bad-exit-annotation",
+    "noqa_row": 30,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/bad-exit-annotation"
+  },
+  {
+    "cell": null,
+    "code": "PYI034",
+    "end_location": {
+      "column": 25,
+      "row": 62
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_connector_cli.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from typing import Any, ClassVar, Self",
+          "end_location": {
+            "column": 33,
+            "row": 4
+          },
+          "location": {
+            "column": 1,
+            "row": 4
+          }
+        },
+        {
+          "content": "Self",
+          "end_location": {
+            "column": 57,
+            "row": 62
+          },
+          "location": {
+            "column": 35,
+            "row": 62
+          }
+        }
+      ],
+      "message": "Use `Self` as return type"
+    },
+    "location": {
+      "column": 15,
+      "row": 62
+    },
+    "message": "`__aenter__` methods in classes like `FakeFallbackHttpClient` usually return `self` at runtime",
+    "name": "non-self-return-type",
+    "noqa_row": 62,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/non-self-return-type"
+  },
+  {
+    "cell": null,
+    "code": "PYI036",
+    "end_location": {
+      "column": 41,
+      "row": 65
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_connector_cli.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "object",
+          "end_location": {
+            "column": 41,
+            "row": 65
+          },
+          "location": {
+            "column": 38,
+            "row": 65
+          }
+        }
+      ],
+      "message": "Annotate star-args with `object`"
+    },
+    "location": {
+      "column": 38,
+      "row": 65
+    },
+    "message": "Star-args in `__aexit__` should be annotated with `object`",
+    "name": "bad-exit-annotation",
+    "noqa_row": 65,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/bad-exit-annotation"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 43,
+      "row": 14
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_connector_mesh_host.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from __future__ import annotations\n\nimport asyncio\nimport io\nimport json\nimport os\nfrom pathlib import Path\n\nimport pytest\nfrom meshcall import Mesh, MeshCallError, Router\nfrom pydantic import BaseModel, ConfigDict\n\nfrom connector.mesh.host import serve_host\nfrom connector.mesh.hub import DSH_SYNC_SERVICE, LocalHub\nfrom connector.mesh.logs import LogEntry\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 17
+          },
+          "location": {
+            "column": 1,
+            "row": 1
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 74,
+      "row": 18
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_dsh_contracts.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from __future__ import annotations\n\nimport json\nfrom pathlib import Path\n\nimport pytest\nfrom jsonschema import Draft202012Validator\n\nfrom connector.runtime_protocol import timeline_content_hash\nfrom connector.runtimes.dsh.bridge.models import timeline_item\nfrom connector.runtimes.dsh.identity import (\n    decode_model_selection_id,\n    decode_permission_selection_id,\n    model_selection_id,\n    permission_selection_id,\n    timeline_item_id,\n)\nfrom connector.runtimes.session_identity import stable_runtime_session_id\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 20
+          },
+          "location": {
+            "column": 1,
+            "row": 1
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "RUF007",
+    "end_location": {
+      "column": 58,
+      "row": 214
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_dsh_event_sync.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "import itertools\n",
+          "end_location": {
+            "column": 1,
+            "row": 25
+          },
+          "location": {
+            "column": 1,
+            "row": 25
+          }
+        },
+        {
+          "content": "itertools.pairwise(times)",
+          "end_location": {
+            "column": 90,
+            "row": 214
+          },
+          "location": {
+            "column": 55,
+            "row": 214
+          }
+        }
+      ],
+      "message": "Replace `zip()` with `itertools.pairwise()`"
+    },
+    "location": {
+      "column": 55,
+      "row": 214
+    },
+    "message": "Prefer `itertools.pairwise()` over `zip()` when iterating over successive pairs",
+    "name": "zip-instead-of-pairwise",
+    "noqa_row": 214,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/zip-instead-of-pairwise"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 95,
+      "row": 97
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_dsh_snapshot_pages.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    from connector.server.snapshot_body import (\n        SNAPSHOT_LEGACY_PAGE_BYTES,\n        SNAPSHOT_PAGE_BYTES,\n    )\n",
+          "end_location": {
+            "column": 1,
+            "row": 98
+          },
+          "location": {
+            "column": 1,
+            "row": 97
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 5,
+      "row": 97
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 97,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 36,
+      "row": 12
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_fork_262.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import asyncio\nimport json\nimport subprocess\nimport threading\nfrom types import SimpleNamespace\n\nimport pytest\n\nfrom connector import account_usage\nfrom connector.account_usage import LocalAccountUsage, UsageUnavailable\nfrom connector.runtime_protocol import attachments\nfrom connector.runtimes.dsh.bridge import host as bridge\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 15
+          },
+          "location": {
+            "column": 1,
+            "row": 1
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 69,
+      "row": 15
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_fork_profile.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import os\nfrom pathlib import Path\nfrom types import SimpleNamespace\n\nimport pytest\n\nfrom connector.core import fork_profile, runtime_owner\nfrom connector.core.fork_profile import native_environment, prepare_native_profile\nfrom connector.core.runtime_owner import (\n    ConnectorAlreadyRunningError,\n    RuntimeLease,\n    read_state,\n    runtime_path,\n)\nfrom connector.runtimes.claude import provider_config as claude_config\nfrom connector.runtimes.codex import provider_config as codex_config\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 18
+          },
+          "location": {
+            "column": 1,
+            "row": 1
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 33,
+      "row": 103
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_fork_profile.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    import codex_cli_bin\n\n    import connector.native_cli as cli\n    from connector import launch\n",
+          "end_location": {
+            "column": 1,
+            "row": 104
+          },
+          "location": {
+            "column": 1,
+            "row": 100
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 5,
+      "row": 100
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 100,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 39,
+      "row": 9
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_fork_recovery.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from pathlib import Path\nfrom types import SimpleNamespace\n\nimport pytest\nfrom test_fork_profile import activate\n\nfrom connector.core import fork_profile\nfrom connector.native_cli import claude_command, codex_command\nfrom connector.runtimes.claude.sdk.client import build_sdk_options\nfrom connector.runtimes.codex.sdk import binary\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 12
+          },
+          "location": {
+            "column": 1,
+            "row": 1
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "RUF059",
+    "end_location": {
+      "column": 19,
+      "row": 188
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_history_cleanup.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "_native",
+          "end_location": {
+            "column": 19,
+            "row": 188
+          },
+          "location": {
+            "column": 13,
+            "row": 188
+          }
+        }
+      ],
+      "message": "Prefix it with an underscore or any other dummy variable pattern"
+    },
+    "location": {
+      "column": 13,
+      "row": 188
+    },
+    "message": "Unpacked variable `native` is never used",
+    "name": "unused-unpacked-variable",
+    "noqa_row": 188,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-unpacked-variable"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 97,
+      "row": 242
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_history_cleanup.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    from connector.runtime_protocol import (\n        RuntimeIdentity,\n        RuntimeInstance,\n        RuntimeInstanceSpec,\n    )\n",
+          "end_location": {
+            "column": 1,
+            "row": 243
+          },
+          "location": {
+            "column": 1,
+            "row": 242
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 5,
+      "row": 242
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 242,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 97,
+      "row": 259
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_history_cleanup.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    from connector.runtime_protocol import (\n        RuntimeIdentity,\n        RuntimeInstance,\n        RuntimeInstanceSpec,\n    )\n",
+          "end_location": {
+            "column": 1,
+            "row": 260
+          },
+          "location": {
+            "column": 1,
+            "row": 259
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 5,
+      "row": 259
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 259,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 72,
+      "row": 53
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_mcp_management.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    import asyncio\n\n    from test_runtime_protocol_supervisor import FakeHost, FakeProvider\n\n    from connector.runtime_protocol import RuntimeSupervisor\n    from connector.server.runtime_rpc import RuntimeRpcHandler\n",
+          "end_location": {
+            "column": 1,
+            "row": 54
+          },
+          "location": {
+            "column": 1,
+            "row": 49
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 5,
+      "row": 49
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 49,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 71,
+      "row": 112
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_mcp_management.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    import claude_agent_sdk\n\n    from connector.runtimes.claude.domain.session import ClaudeSession\n    from connector.runtimes.claude.sdk.client import build_sdk_options\n",
+          "end_location": {
+            "column": 1,
+            "row": 113
+          },
+          "location": {
+            "column": 1,
+            "row": 110
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 5,
+      "row": 110
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 110,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 52,
+      "row": 140
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_mcp_management.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    from types import SimpleNamespace\n\n    import openai_codex\n\n    from connector.runtime_protocol import RuntimeConfig\n    from connector.runtimes.codex.sdk import client\n",
+          "end_location": {
+            "column": 1,
+            "row": 141
+          },
+          "location": {
+            "column": 1,
+            "row": 136
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 5,
+      "row": 136
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 136,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 72,
+      "row": 270
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_mcp_management.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    import asyncio\n    from dataclasses import replace\n    from unittest.mock import AsyncMock\n\n    from test_runtime_protocol_supervisor import FakeHost, FakeProvider\n\n    from connector.runtime_protocol import RuntimeSupervisor, RuntimeTypeDescriptor\n",
+          "end_location": {
+            "column": 1,
+            "row": 271
+          },
+          "location": {
+            "column": 1,
+            "row": 265
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 5,
+      "row": 265
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 265,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 77,
+      "row": 11
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_merge_winner.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import concurrent.futures\nimport hashlib\nfrom pathlib import Path\n\nimport pytest\nimport test_worktrees\nfrom test_project_git import confirm as confirm_project_baseline\nfrom test_project_git import project as project_fixture\n\nfrom connector.local import worktrees as wt\nfrom connector.local.merge_winner import cleanup_winner, winner_cleanup_plan\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 14
+          },
+          "location": {
+            "column": 1,
+            "row": 1
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 82,
+      "row": 28
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_model_connection.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from __future__ import annotations\n\nimport asyncio\nimport json\n\nimport pytest\nfrom test_runtime_control_v2 import (\n    FIXTURE_DIR,\n    _contract_validator,\n    _handler,\n    _load_json,\n    _Provider,\n)\n\nfrom connector.runtime_protocol import RuntimeConfig, RuntimeTypeDescriptor\nfrom connector.runtime_protocol.model_connection import (\n    ModelConnectionCapability,\n    ModelConnectionStatus,\n    ModelConnectionUnsupportedError,\n    applied_status,\n)\nfrom connector.runtimes.acp.profiles.pi.provider import (\n    MODEL_CONNECTION as PI_MODEL_CONNECTION,\n)\nfrom connector.runtimes.acp.profiles.pi.provider import PiProvider\nfrom connector.runtimes.claude.provider import (\n    MODEL_CONNECTION as CLAUDE_MODEL_CONNECTION,\n)\nfrom connector.runtimes.codex.provider import MODEL_CONNECTION as CODEX_MODEL_CONNECTION\nfrom connector.server.runtime_rpc_payloads import runtime_type_descriptor_payload\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 30
+          },
+          "location": {
+            "column": 1,
+            "row": 1
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 63,
+      "row": 37
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_runtime_protocol_supervisor.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    from unittest.mock import AsyncMock\n\n    from connector.server.runtime_host import ConnectorRuntimeHost\n    from connector.server.sync_state import JsonSyncStateStore\n",
+          "end_location": {
+            "column": 1,
+            "row": 38
+          },
+          "location": {
+            "column": 1,
+            "row": 35
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 5,
+      "row": 35
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 35,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 59,
+      "row": 11
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_runtime_storage.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import asyncio\nimport os\nfrom unittest.mock import AsyncMock\n\nimport pytest\n\nfrom connector.core.json_kv import JsonKeyValueStore\nfrom connector.runtime_protocol import (\n    RuntimeInstanceHost,\n    RuntimeInstanceSpec,\n    RuntimeSourceKey,\n)\nfrom connector.server.runtime_host import ConnectorRuntimeHost\nfrom connector.server.runtime_storage import RuntimeStorageManager\nfrom connector.server.sync_state import JsonSyncStateStore\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 14
+          },
+          "location": {
+            "column": 1,
+            "row": 1
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 35,
+      "row": 9
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_skills.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import asyncio\nimport io\nimport stat\nimport zipfile\nfrom types import SimpleNamespace\n\nimport httpx\nimport pytest\n\nfrom connector.local import skills\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 12
+          },
+          "location": {
+            "column": 1,
+            "row": 1
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 53,
+      "row": 9
+    },
+    "filename": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-post-review-tools/ruff-baseline-src/connector/tests/test_terminal_backend.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from __future__ import annotations\n\nimport asyncio\nimport base64\nimport threading\nfrom pathlib import Path\nfrom typing import Any\n\nfrom connector.local.terminal import TerminalBackend\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 12
+          },
+          "location": {
+            "column": 1,
+            "row": 1
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  }
+]

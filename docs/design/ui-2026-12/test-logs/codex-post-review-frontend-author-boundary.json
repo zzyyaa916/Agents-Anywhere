@@ -1,0 +1,75 @@
+{
+  "originalAuthor": "Claude Code",
+  "nonAuthorReviewer": "Codex",
+  "excludedCoauthoredComponent": "web-next/src/components/codex-auto-reset-settings.tsx",
+  "files": [
+    {
+      "path": "web-next/src/features/codex-credits/auto-reset.ts",
+      "originalSHA256": "ed40b9455add3c3501b0f2b0bf44658bf64b55a43f8448a1a0a64f84ac953df6",
+      "currentSHA256": "ed40b9455add3c3501b0f2b0bf44658bf64b55a43f8448a1a0a64f84ac953df6",
+      "unchanged": true
+    },
+    {
+      "path": "web-next/test/codex-auto-reset.test.mjs",
+      "originalSHA256": "ae25cc34e18cbd20f257f47b1ec2370a3f735c1d4137f4f202076a3312b9dfb9",
+      "currentSHA256": "ae25cc34e18cbd20f257f47b1ec2370a3f735c1d4137f4f202076a3312b9dfb9",
+      "unchanged": true
+    },
+    {
+      "path": "web-next/src/components/codex-reset-credits.tsx",
+      "originalSHA256": "faa69b22d586374af5c7ddf921b9de16914a40b3d0871b5d290fad1628c8fc1d",
+      "currentSHA256": "faa69b22d586374af5c7ddf921b9de16914a40b3d0871b5d290fad1628c8fc1d",
+      "unchanged": true
+    },
+    {
+      "path": "web-next/messages/en.json",
+      "scope": "dashboard.accountUsage.resetCredits.autoRules",
+      "unchanged": true,
+      "keys": [
+        "hint",
+        "hoursDescription",
+        "hoursLabel",
+        "hoursValue",
+        "loadFailed",
+        "retry",
+        "ruleCard",
+        "ruleHours",
+        "ruleRunning",
+        "ruleWeekly",
+        "rulesFooterOff",
+        "rulesFooterOn",
+        "rulesTitle",
+        "saveFailed",
+        "saving",
+        "title",
+        "weeklyDescription",
+        "weeklyLabel"
+      ]
+    },
+    {
+      "path": "web-next/messages/zh-CN.json",
+      "scope": "dashboard.accountUsage.resetCredits.autoRules",
+      "unchanged": true,
+      "keys": [
+        "hint",
+        "hoursDescription",
+        "hoursLabel",
+        "hoursValue",
+        "loadFailed",
+        "retry",
+        "ruleCard",
+        "ruleHours",
+        "ruleRunning",
+        "ruleWeekly",
+        "rulesFooterOff",
+        "rulesFooterOn",
+        "rulesTitle",
+        "saveFailed",
+        "saving",
+        "title",
+        "weeklyDescription",
+        "weeklyLabel"
+      ]
+    }
+  ]
+}

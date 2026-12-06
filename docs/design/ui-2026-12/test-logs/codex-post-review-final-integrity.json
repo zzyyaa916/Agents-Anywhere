@@ -1,0 +1,12 @@
+{
+  "protectedBaseline": "448fde9eb0b0ee8518d94ec7761af63390a955c1",
+  "unchangedProtectedFiles": 831,
+  "changedProtectedFiles": [],
+  "historicalRegisteredEntriesVerified": 848,
+  "frozenSHA256": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7",
+  "credentialPatternFindings": [],
+  "textFilesContainingCR": [],
+  "productSourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+  "productDirectoriesUnchangedSinceFinalTests": true,
+  "noNewMigrations": true
+}

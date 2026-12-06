@@ -1,0 +1,11 @@
+{"entryFound": true}
+{"initial": {"group": 1227, "tree": 205.609375, "ariaNow": "83.23", "ariaMin": "35", "ariaMax": "100"}}
+{"keyboard": {"before": 205.609375, "afterArrowLeft": 266.90625, "afterArrowRight": 205.609375}}
+{"mouseDragLeft120": {"before": 205.609375, "after": 326.109375}}
+{"limits": {"group": 1227, "max": 796.90625, "maxRatio": 0.6495, "min": 0}}
+{"collapseReopen": {"before": 466.375, "collapsed": 0, "restored": 466.375}}
+{"narrow390": {"sw": 390, "iw": 390}}
+{"afterCloseReopenKeyboard": {"before": 205.59375, "after": 231.296875}}
+{"fsCalls": ["/api/v2/connectors/conn_Yp6tEWicG65KWg/fs/list", "/api/v2/connectors/conn_Yp6tEWicG65KWg/fs/readText"]}
+{"pageErrors": []}
+D4 ALL CHECKS PASSED

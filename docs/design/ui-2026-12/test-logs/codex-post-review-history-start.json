@@ -1,0 +1,99 @@
+{
+  "source": "448fde9eb0b0ee8518d94ec7761af63390a955c1",
+  "frozenSHA256": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7",
+  "manifests": [
+    {
+      "manifest": "docs/design/ui-2026-12/test-logs/SHA256SUMS",
+      "matched": 34,
+      "errors": []
+    },
+    {
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-8e614762-SHA256SUMS",
+      "matched": 18,
+      "errors": []
+    },
+    {
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-autoreset-c69b6847-SHA256SUMS",
+      "matched": 42,
+      "errors": []
+    },
+    {
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-cad67768-SHA256SUMS",
+      "matched": 37,
+      "errors": []
+    },
+    {
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-94928d61-SHA256SUMS",
+      "matched": 39,
+      "errors": []
+    },
+    {
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-prerelease-aa5d04b3-SHA256SUMS",
+      "matched": 48,
+      "errors": []
+    },
+    {
+      "manifest": "docs/design/ui-2026-12/test-logs/codex-block34-SHA256SUMS",
+      "matched": 83,
+      "errors": [
+        {
+          "path": "README.md",
+          "actual": "891ed586c1a2433e5ea4295f13344a350da55a43a6192d0c84ff28845efb2557",
+          "expected": "7f6f9d4139bd9ffa93cc7700f173944cd4ef1f81a1cd42223d639afab10e4349"
+        }
+      ]
+    },
+    {
+      "manifest": "docs/design/ui-2026-12/test-logs/codex-pre-release-final-SHA256SUMS",
+      "matched": 390,
+      "errors": [
+        {
+          "path": "../../../../connector/connector/runtimes/codex/account_activity.py",
+          "actual": "9b7c7fc347ee010f9ed618a8068b9c48a5dff5fcb00ee07fd6c80d1da23d1b51",
+          "expected": "44d17da44f18641ac084b2b511f119a66b6cd7add195d0ea5b306a62ba85796f"
+        },
+        {
+          "path": "../../../../connector/connector/runtimes/codex/turns/actions.py",
+          "actual": "502fad15e4365546e32e1fbe0ec70e907a127ec8944875bd2491a48bf10e75ca",
+          "expected": "449e60d8d40c3611c28c58a95511ca802d3235c328ecbcc1bd4c41fde99136b3"
+        },
+        {
+          "path": "../../../../connector/tests/test_codex_account_activity.py",
+          "actual": "e5217f22eebf8fca87e988288d89926b52e38fbfc822dbdea8bb503aad247346",
+          "expected": "84a3870f441eb06d9fd50a6f866ca83744d0b3d83397ad55eee29dacd43f343a"
+        },
+        {
+          "path": "../../../../connector/tests/test_codex_reset_credits.py",
+          "actual": "5d78ba11b5fb93614bfcbf5b945d94db356e9da6cbe78789d36b82206a5699d1",
+          "expected": "4a5fa7196c1498bda1059395a94c0fa0ae9fece8211cca8287c6c4944ebcc813"
+        },
+        {
+          "path": ".gitattributes",
+          "actual": "783c50d3af070615cac555667d5701a26d46ea419a3d05d2403fd9bd98a51773",
+          "expected": "1ef2a9248d92bfc6efff38ff22f1edfa3c59fc06aa5ae27a12339b04fe04b43c"
+        },
+        {
+          "path": "../../../../server/tests/auto_reset_support.py",
+          "actual": "bfb3e4d338946a8bcbf4051da0ff6d32229350d0330a0e5e945af55f3add57eb",
+          "expected": "c07e07b63d414672fe454631fc5cd9cf90259cf635c6eb8b0c36e3c8e4ba7515"
+        },
+        {
+          "path": "../../../../server/tests/test_auto_reset_settings.py",
+          "actual": "745a2b4d4b817480447b0618104a639a28eadbc8157648bf1f25f1db236b2ed1",
+          "expected": "5015916f427d857dd8fe5901636941471e457ace4c11a9f5e76cd47f847fabd8"
+        },
+        {
+          "path": "../../../../web-next/src/components/codex-auto-reset-settings.tsx",
+          "actual": "c515afd5a970a6812580ddf36d92ff69d5c6ecd0f64a837f05b7dd33c3bbc251",
+          "expected": "4214ff356c7ed19db38b1766e9156b4db832eb78972eafa7ddae4baae3ecc2d8"
+        }
+      ]
+    },
+    {
+      "manifest": "docs/design/ui-2026-12/test-logs/codex-pre-release-fixes-SHA256SUMS",
+      "matched": 148,
+      "errors": []
+    }
+  ],
+  "protectedFiles": 831
+}

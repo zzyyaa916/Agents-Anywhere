@@ -1,0 +1,15 @@
+commit 826a3e16e146e50b9f160f2df83202adcb21979f
+Author:     DSH <dsh@users.noreply.github.com>
+AuthorDate: Sat Dec 5 16:21:32 2026 +0000
+Commit:     DSH <dsh@users.noreply.github.com>
+CommitDate: Sat Dec 5 16:21:32 2026 +0000
+
+    fix(web): preserve unfinished reset slider drafts across save responses
+
+commit cfe8234b93e6d7d678c3949d6f3cbaf42440a35e
+Author:     DSH <dsh@users.noreply.github.com>
+AuthorDate: Sat Dec 5 16:22:44 2026 +0000
+Commit:     DSH <dsh@users.noreply.github.com>
+CommitDate: Sat Dec 5 16:22:44 2026 +0000
+
+    fix(web): track each slider draft until its own commit

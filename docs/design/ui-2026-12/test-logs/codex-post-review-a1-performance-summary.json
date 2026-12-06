@@ -1,0 +1,194 @@
+[
+  {
+    "version": "before",
+    "enabled": false,
+    "mode": "normal",
+    "samples": 8,
+    "accountRequests": [
+      2
+    ],
+    "dispatchMedianMs": 36.2856958527118,
+    "dispatchMaxMs": 84.81450495310128,
+    "executionStartMedianMs": 21.34974696673453
+  },
+  {
+    "version": "before",
+    "enabled": false,
+    "mode": "slow",
+    "samples": 8,
+    "accountRequests": [
+      2
+    ],
+    "dispatchMedianMs": 334.3804886098951,
+    "dispatchMaxMs": 343.03303994238377,
+    "executionStartMedianMs": 175.29590299818665
+  },
+  {
+    "version": "before",
+    "enabled": false,
+    "mode": "timeout",
+    "samples": 8,
+    "accountRequests": [
+      2
+    ],
+    "dispatchMedianMs": 4016.4053473854437,
+    "dispatchMaxMs": 4030.4714508820325,
+    "executionStartMedianMs": 2017.8093605209142
+  },
+  {
+    "version": "before",
+    "enabled": false,
+    "mode": "failure",
+    "samples": 8,
+    "accountRequests": [
+      2
+    ],
+    "dispatchMedianMs": 45.737351989373565,
+    "dispatchMaxMs": 76.88617799431086,
+    "executionStartMedianMs": 38.53804897516966
+  },
+  {
+    "version": "before",
+    "enabled": true,
+    "mode": "normal",
+    "samples": 8,
+    "accountRequests": [
+      2
+    ],
+    "dispatchMedianMs": 37.0631004916504,
+    "dispatchMaxMs": 74.99764603562653,
+    "executionStartMedianMs": 29.7290364978835
+  },
+  {
+    "version": "before",
+    "enabled": true,
+    "mode": "slow",
+    "samples": 8,
+    "accountRequests": [
+      2
+    ],
+    "dispatchMedianMs": 324.2721084970981,
+    "dispatchMaxMs": 339.1058968845755,
+    "executionStartMedianMs": 168.98496448993683
+  },
+  {
+    "version": "before",
+    "enabled": true,
+    "mode": "timeout",
+    "samples": 8,
+    "accountRequests": [
+      2
+    ],
+    "dispatchMedianMs": 4015.3097005095333,
+    "dispatchMaxMs": 4026.3561059255153,
+    "executionStartMedianMs": 2015.19184501376
+  },
+  {
+    "version": "before",
+    "enabled": true,
+    "mode": "failure",
+    "samples": 8,
+    "accountRequests": [
+      2
+    ],
+    "dispatchMedianMs": 44.00280199479312,
+    "dispatchMaxMs": 75.19136695191264,
+    "executionStartMedianMs": 26.97526104748249
+  },
+  {
+    "version": "after",
+    "enabled": false,
+    "mode": "normal",
+    "samples": 8,
+    "accountRequests": [
+      0
+    ],
+    "dispatchMedianMs": 23.541759932413697,
+    "dispatchMaxMs": 48.690768890082836,
+    "executionStartMedianMs": 28.64989044610411
+  },
+  {
+    "version": "after",
+    "enabled": false,
+    "mode": "slow",
+    "samples": 8,
+    "accountRequests": [
+      0
+    ],
+    "dispatchMedianMs": 21.867750445380807,
+    "dispatchMaxMs": 57.60382302105427,
+    "executionStartMedianMs": 23.241157876327634
+  },
+  {
+    "version": "after",
+    "enabled": false,
+    "mode": "timeout",
+    "samples": 8,
+    "accountRequests": [
+      0
+    ],
+    "dispatchMedianMs": 27.165541076101363,
+    "dispatchMaxMs": 55.57257100008428,
+    "executionStartMedianMs": 30.71778255980462
+  },
+  {
+    "version": "after",
+    "enabled": false,
+    "mode": "failure",
+    "samples": 8,
+    "accountRequests": [
+      0
+    ],
+    "dispatchMedianMs": 24.794027558527887,
+    "dispatchMaxMs": 89.59353202953935,
+    "executionStartMedianMs": 26.269056601449847
+  },
+  {
+    "version": "after",
+    "enabled": true,
+    "mode": "normal",
+    "samples": 8,
+    "accountRequests": [
+      1
+    ],
+    "dispatchMedianMs": 35.42059101164341,
+    "dispatchMaxMs": 78.73994903638959,
+    "executionStartMedianMs": 35.60407203622162
+  },
+  {
+    "version": "after",
+    "enabled": true,
+    "mode": "slow",
+    "samples": 8,
+    "accountRequests": [
+      1
+    ],
+    "dispatchMedianMs": 172.33894509263337,
+    "dispatchMaxMs": 186.9176710024476,
+    "executionStartMedianMs": 173.0589490616694
+  },
+  {
+    "version": "after",
+    "enabled": true,
+    "mode": "timeout",
+    "samples": 8,
+    "accountRequests": [
+      1
+    ],
+    "dispatchMedianMs": 2012.1158069232479,
+    "dispatchMaxMs": 2019.023927859962,
+    "executionStartMedianMs": 2012.802971061319
+  },
+  {
+    "version": "after",
+    "enabled": true,
+    "mode": "failure",
+    "samples": 8,
+    "accountRequests": [
+      1
+    ],
+    "dispatchMedianMs": 26.88771951943636,
+    "dispatchMaxMs": 52.18615080229938,
+    "executionStartMedianMs": 27.39542245399207
+  }
+]

@@ -1,0 +1,6 @@
+{
+  "rawSHA256": "32a0b71e6b1233dcfa2804242fbd73bebc01812fe5144977b399934447880af4",
+  "redactedSHA256": "8b37f70c4a02abdc95f91ee1aeb73533c9dd17f72a75d93f179db1b4813a3946",
+  "replacementCount": 2,
+  "scope": "Disposable file transfer token and its duplicate download URL query value only; original retained privately mode600; HTTP results unchanged."
+}

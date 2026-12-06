@@ -1,0 +1,49 @@
+✔ late success preserves uncommitted drag; alternating sliders persist the final values in order (157.454417ms)
+✖ old failed save cannot erase either newer uncommitted draft (35.521171ms)
+✔ failed save without newer draft rolls back and can be retried (37.337423ms)
+✔ switch saves serialize behind dragging; zero values survive disable and enable (51.319705ms)
+✖ late GET for an old token cannot replace a newer loaded config and draft (23.108177ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 3
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1461.568019
+
+✖ failing tests:
+
+test at web-next/test/codex-auto-reset-drafts.test.mjs:69:1
+✖ old failed save cannot erase either newer uncommitted draft (35.521171ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///home/aa-fork/workspaces/AI%E9%A1%B9%E7%9B%AE/%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%8E%A2%E6%9F%A5/ui-pr1-release-defects/web-next/test/codex-auto-reset-drafts.test.mjs:74:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at web-next/test/codex-auto-reset-drafts.test.mjs:103:1
+✖ late GET for an old token cannot replace a newer loaded config and draft (23.108177ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 10
+  
+      at TestContext.<anonymous> (file:///home/aa-fork/workspaces/AI%E9%A1%B9%E7%9B%AE/%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%8E%A2%E6%9F%A5/ui-pr1-release-defects/web-next/test/codex-auto-reset-drafts.test.mjs:109:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 10,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

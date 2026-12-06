@@ -1,0 +1,2 @@
+local	file:"/home/aa-fork/workspaces/AI\351\241\271\347\233\256/\346\234\215\345\212\241\345\231\250\346\216\242\346\237\245/integration-2.8.0/.git/config"	user.name DSH
+local	file:"/home/aa-fork/workspaces/AI\351\241\271\347\233\256/\346\234\215\345\212\241\345\231\250\346\216\242\346\237\245/integration-2.8.0/.git/config"	user.email dsh@users.noreply.github.com

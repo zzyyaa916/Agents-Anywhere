@@ -20,11 +20,11 @@
 
 ### Codex 与 Claude
 
-- 自动使用重置卡关闭时，Codex 任务派发不再额外等待账号查询；开启时，派发后的账号校验改为后台执行。
+- 自动使用重置卡关闭时，Codex 任务派发不再额外等待账号查询；开启时，派发后的账号校验改为后台执行。（[fd8ef8da](https://github.com/zzyyaa916/Agents-Anywhere/commit/fd8ef8da662ede2490b7eb0ca3bfa07e37f51848)）
 
 - 修复设备时钟偏差导致自动重置卡被跳过的问题，旧缓存重新传输不会被视为新鲜读数。（[d041dc14](https://github.com/zzyyaa916/Agents-Anywhere/commit/d041dc14f0f3ee31f959f826df99b39438a79b5c)）
 
-- 网页额度页可保存自动使用重置卡的周剩余额度和重置时间阈值，连续拖动时旧保存成功、失败响应或旧读取结果不会覆盖新草稿；只有同账号 Codex 真正运行且全部安全条件满足时才自动使用一张。（[3b5f9cb1](https://github.com/zzyyaa916/Agents-Anywhere/commit/3b5f9cb141a86887e0f4cc796c0a7696728b7e5c)、[cfe8234b](https://github.com/zzyyaa916/Agents-Anywhere/commit/cfe8234b93e6d7d678c3949d6f3cbaf42440a35e)）
+- 网页额度页可保存自动使用重置卡的周剩余额度和重置时间阈值，连续拖动时旧保存成功、失败响应或旧读取结果不会覆盖新草稿；只有同账号 Codex 真正运行且全部安全条件满足时才自动使用一张。（[3b5f9cb1](https://github.com/zzyyaa916/Agents-Anywhere/commit/3b5f9cb141a86887e0f4cc796c0a7696728b7e5c)、[cfe8234b](https://github.com/zzyyaa916/Agents-Anywhere/commit/cfe8234b93e6d7d678c3949d6f3cbaf42440a35e)、[9685076b](https://github.com/zzyyaa916/Agents-Anywhere/commit/9685076b580f00564ba6a1d2ebed90281a7b9769)）
 - 用 API key 登录 Codex 时重置卡显示为不可用，不会显示成有卡。
 
 ### 本机连接
@@ -34,7 +34,7 @@
 
 ### Web 与 Desktop 界面
 
-- 修复 Markdown 中文文件路径链接无法通过真实连接器打开预览的问题，保留文件名中的字面百分号。
+- 修复 Markdown 中文文件路径链接无法通过真实连接器打开预览的问题，保留文件名中的字面百分号。（[9685076b](https://github.com/zzyyaa916/Agents-Anywhere/commit/9685076b580f00564ba6a1d2ebed90281a7b9769)）
 
 - 网页用量窗口分别显示自己的更新时间与来源，时间按本地时区显示。（[32e70409](https://github.com/zzyyaa916/Agents-Anywhere/commit/32e7040972c47e877e56f0bedb06ede0f275685f)）
 - 已停止的错误会话和任务组候选自动归入待审核，有效自动恢复或其他候选仍运行时保持进行中。（[5f722bef](https://github.com/zzyyaa916/Agents-Anywhere/commit/5f722bef7bfdae4b25282d47de6cea40ec2d5f03)）

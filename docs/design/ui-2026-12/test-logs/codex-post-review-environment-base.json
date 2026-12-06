@@ -1,0 +1,21 @@
+{
+  "os": "Linux-7.0.0-1016-oracle-aarch64-with-glibc2.43",
+  "machine": "aarch64",
+  "python": "Python 3.12.16",
+  "node": "v24.21.0",
+  "packageManager": "4.6.0",
+  "pytest": "pytest 9.2.0",
+  "ruff": "ruff 0.17.6",
+  "timezone": "TZ=Asia/Shanghai; extra Web scope TZ=UTC; browser timezone_id=Asia/Shanghai",
+  "postgresql": "18.6; actual isolated server; port 56446; cluster /dev/shm/aa-post-review-pg",
+  "databases": [
+    "aa_post_review_test",
+    "aa_post_review_special_test",
+    "aa_post_review_browser_test"
+  ],
+  "productSourceCommit": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+  "frozenSHA256": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7",
+  "connectorEntryPoint": "Production BackendRpcClient.run_forever; isolated HOME/state/native config; no native runtimes enabled; no fs RPC replacement",
+  "nativeBenchmark": "Actual /opt/ai-runtimes/codex app-server 0.166.0 with synthetic local model/API-key profile; controlled account/read faults; not a provider account benchmark",
+  "creditInventoryFixture": "Only unused native credit inventory display substituted; no real provider card or debit; preferences/PG/auth and file RPC unchanged"
+}

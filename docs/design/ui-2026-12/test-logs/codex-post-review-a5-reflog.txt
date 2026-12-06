@@ -1,0 +1,12 @@
+448fde9eb0b0ee8518d94ec7761af63390a955c1 HEAD@{2026-12-06 02:09:54 +0000} merge origin/feat/web-ui-redesign-pr1: Fast-forward
+94928d614a1de8332618b9d44e6780f07708f544 HEAD@{2026-12-06 01:11:06 +0000} commit: docs(release): preserve remediation evidence and pending R1 approval
+cfe8234b93e6d7d678c3949d6f3cbaf42440a35e HEAD@{2026-12-05 16:22:44 +0000} commit: fix(web): track each slider draft until its own commit
+826a3e16e146e50b9f160f2df83202adcb21979f HEAD@{2026-12-05 16:21:32 +0000} commit: fix(web): preserve unfinished reset slider drafts across save responses
+538fa89bda490299602e2fd237e31b24dbaec48f HEAD@{2026-12-05 15:49:59 +0000} commit: test(be): isolate project names in multi-account reset fixtures
+2db7e64c6f442c545a6a3bcd8b7562a91c9032a6 HEAD@{2026-12-05 15:49:42 +0000} commit: test(be): retain imported PG fixtures during lint cleanup
+2ac2e385680520810519341fe8d06583b965cab3 HEAD@{2026-12-05 15:49:23 +0000} commit: test(be): cover concurrent reset accounts with matching card identifiers
+ae46b4bba6881cd00ffd44e999ab460de3f79424 HEAD@{2026-12-05 15:46:19 +0000} commit: docs(release): record slider integration and pending R1 storage review
+3b5f9cb141a86887e0f4cc796c0a7696728b7e5c HEAD@{2026-12-05 15:43:18 +0000} commit: fix(con+be): enforce configurable reset thresholds and live account execution
+5f722bef7bfdae4b25282d47de6cea40ec2d5f03 HEAD@{2026-12-05 15:41:44 +0000} commit: fix(be): align stopped task-group errors and harden release evidence
+852b6b04707dd2ee81ad345659141d65fca8bb39 HEAD@{2026-12-05 15:34:21 +0000} merge origin/feat/fe/auto-reset-sliders: Merge made by the 'ort' strategy.
+75daca22afbd47c958e8fc73a27041fb821395a7 HEAD@{2026-12-05 15:02:16 +0000} merge 75daca22afbd47c958e8fc73a27041fb821395a7: Fast-forward

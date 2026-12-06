@@ -1,0 +1,16 @@
+✔ renders Fourier equations as display math, including same-line dollar delimiters (163.876775ms)
+✔ inline math stays inline inside Chinese prose (22.448013ms)
+✔ code and escaped dollars remain literal (15.391971ms)
+✔ incomplete streaming math and invalid LaTeX do not crash the reply (39.477914ms)
+✔ GFM tables and normal highlighted code blocks remain available (19.693877ms)
+✔ Mermaid fences route to the diagram renderer while preserving source (10.474022ms)
+✔ streaming Markdown preserves the mounted Mermaid subtree (43.738141ms)
+✔ Markdown file links decode URI escaping once; inline file references stay literal (32.598274ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1592.627832

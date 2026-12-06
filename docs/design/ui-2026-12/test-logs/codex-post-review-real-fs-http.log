@@ -1,0 +1,9 @@
+{"operation": "list", "status": 422, "data": {"detail": "root is required"}}
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/../.ui-post-review-tools/fs_probe.py", line 4, in <module>
+    r=c.post('/connectors/'+a['connectorId']+'/fs/'+action,json={'path':path});print(json.dumps({'operation':action,'status':r.status_code,'data':r.json()},ensure_ascii=False));r.raise_for_status()
+                                                                                                                                                                                 ^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/httpx/_models.py", line 829, in raise_for_status
+    raise HTTPStatusError(message, request=request, response=self)
+httpx.HTTPStatusError: Client error '422 Unprocessable Entity' for url 'http://127.0.0.1:18774/api/v2/connectors/conn_Yp6tEWicG65KWg/fs/list'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/422

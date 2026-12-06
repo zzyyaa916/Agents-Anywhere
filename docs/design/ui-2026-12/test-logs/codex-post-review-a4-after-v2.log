@@ -1,0 +1,29 @@
+✔ late success preserves uncommitted drag; alternating sliders persist the final values in order (160.938238ms)
+✔ old failed save cannot erase either newer uncommitted draft (50.655582ms)
+✔ failed save without newer draft rolls back and can be retried (43.190257ms)
+✔ switch saves serialize behind dragging; zero values survive disable and enable (55.991734ms)
+✔ late GET for an old token cannot replace a newer loaded config and draft (35.074808ms)
+✔ field contract, ranges and defaults are the ruled values (2.264774ms)
+✔ old config without thresholds keeps the switch and uses 1% / 48h (0.379762ms)
+✔ legal boundary values including 0 are kept, never replaced by defaults (0.462683ms)
+✔ illegal thresholds from the server fall back to defaults and are reported (0.440242ms)
+✔ patch body only carries changed fields with contract names, including 0 (0.290682ms)
+✔ ticks follow the in-bounds thumb geometry at both ends (0.231562ms)
+✔ save queue keeps one request in flight and sends the newest value last (16.944941ms)
+✔ a failed save reports the merged unsaved change and drops queued ones (1.252807ms)
+✔ default: switch off, sliders disabled, defaults shown, rules dimmed with the off footer (123.886617ms)
+✔ existing switch state and saved thresholds are read from the server, 0 included (33.049397ms)
+✔ keyboard adjusts within limits, updates text live and saves the committed value (134.427ms)
+✔ legal 0 values are saved and read back after a reload (94.507282ms)
+✔ turning the switch off and on keeps the saved thresholds (54.284123ms)
+✔ a failed save restores the last server-confirmed value, says so and allows retry (57.1651ms)
+✔ rapid changes while a save is pending end with the newest value on the server (45.909074ms)
+✔ other preferences in the response are left untouched (35.448411ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1804.681262

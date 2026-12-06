@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/docs/design/ui-2026-12/test-logs/codex-post-review-real-preview-final.py", line 16, in <module>
+    link=(pg.locator(os.environ['AA_PREVIEW_ENTRY_SELECTOR']) if os.environ.get('AA_PREVIEW_ENTRY_SELECTOR') else pg.get_by_role('button',name='example.ts',exact=True)); assert link.count()>=1, 'Required preview entry missing: refusing empty pass'
+                                                                                                                                                                                 ^^^^^^^^^^^^^^^
+AssertionError: Required preview entry missing: refusing empty pass

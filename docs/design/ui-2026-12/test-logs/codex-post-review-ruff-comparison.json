@@ -1,0 +1,89 @@
+{
+  "server": {
+    "baselineExitCode": 1,
+    "currentExitCode": 1,
+    "baselineCount": 531,
+    "currentCount": 527,
+    "newFindings": [],
+    "resolvedFindingSignatures": [
+      [
+        "tests/auto_reset_support.py",
+        "I001",
+        "Import block is un-sorted or un-formatted"
+      ],
+      [
+        "tests/test_auto_reset_settings.py",
+        "I001",
+        "Import block is un-sorted or un-formatted"
+      ],
+      [
+        "tests/test_board_review_integration.py",
+        "I001",
+        "Import block is un-sorted or un-formatted"
+      ]
+    ],
+    "baselineSource": "448fde9e",
+    "currentSource": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+    "commands": {
+      "baseline": [
+        "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/ruff",
+        "check",
+        ".",
+        "--exclude",
+        ".venv",
+        "--output-format",
+        "json"
+      ],
+      "current": [
+        "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/ruff",
+        "check",
+        ".",
+        "--exclude",
+        ".venv",
+        "--output-format",
+        "json"
+      ]
+    },
+    "projectCwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-release-defects/server"
+  },
+  "connector": {
+    "baselineExitCode": 1,
+    "currentExitCode": 1,
+    "baselineCount": 136,
+    "currentCount": 134,
+    "newFindings": [],
+    "resolvedFindingSignatures": [
+      [
+        "tests/test_codex_account_activity.py",
+        "I001",
+        "Import block is un-sorted or un-formatted"
+      ],
+      [
+        "tests/test_codex_reset_credits.py",
+        "I001",
+        "Import block is un-sorted or un-formatted"
+      ]
+    ],
+    "baselineSource": "448fde9e",
+    "currentSource": "9685076b580f00564ba6a1d2ebed90281a7b9769",
+    "commands": {
+      "baseline": [
+        "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/ruff",
+        "check",
+        "connector",
+        "tests",
+        "--output-format",
+        "json"
+      ],
+      "current": [
+        "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/ruff",
+        "check",
+        "connector",
+        "tests",
+        "--output-format",
+        "json"
+      ]
+    },
+    "projectCwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-release-defects/connector"
+  }
+}

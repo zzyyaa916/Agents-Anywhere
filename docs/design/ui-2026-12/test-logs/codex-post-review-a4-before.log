@@ -1,0 +1,85 @@
+✖ late success preserves uncommitted drag; alternating sliders persist the final values in order (107.740922ms)
+✖ old failed save cannot erase either newer uncommitted draft (16.461618ms)
+✖ failed save without newer draft rolls back and can be retried (13.629481ms)
+✖ switch saves serialize behind dragging; zero values survive disable and enable (13.125078ms)
+✖ late GET for an old token cannot replace a newer loaded config and draft (13.795882ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1303.568559
+
+✖ failing tests:
+
+test at web-next/test/codex-auto-reset-drafts.test.mjs:54:1
+✖ late success preserves uncommitted drag; alternating sliders persist the final values in order (107.740922ms)
+  ReferenceError: HTMLFormElement is not defined
+      at file:///home/aa-fork/workspaces/AI%E9%A1%B9%E7%9B%AE/%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%8E%A2%E6%9F%A5/ui-pr1-release-defects/web-next/node_modules/@radix-ui/react-switch/dist/index.mjs:85:37
+      at Object.react_stack_bottom_frame (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:28656:20)
+      at runWithFiberInDEV (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:1045:30)
+      at commitHookEffectListMount (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:13748:29)
+      at commitHookPassiveMountEffects (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:13835:11)
+      at commitPassiveMountOnFiber (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:16906:13)
+      at recursivelyTraversePassiveMountEffects (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:16851:13)
+      at commitPassiveMountOnFiber (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:17183:11)
+      at recursivelyTraversePassiveMountEffects (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:16851:13)
+      at commitPassiveMountOnFiber (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:16898:11)
+
+test at web-next/test/codex-auto-reset-drafts.test.mjs:69:1
+✖ old failed save cannot erase either newer uncommitted draft (16.461618ms)
+  ReferenceError: HTMLFormElement is not defined
+      at file:///home/aa-fork/workspaces/AI%E9%A1%B9%E7%9B%AE/%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%8E%A2%E6%9F%A5/ui-pr1-release-defects/web-next/node_modules/@radix-ui/react-switch/dist/index.mjs:85:37
+      at Object.react_stack_bottom_frame (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:28656:20)
+      at runWithFiberInDEV (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:1045:30)
+      at commitHookEffectListMount (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:13748:29)
+      at commitHookPassiveMountEffects (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:13835:11)
+      at commitPassiveMountOnFiber (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:16906:13)
+      at recursivelyTraversePassiveMountEffects (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:16851:13)
+      at commitPassiveMountOnFiber (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:17183:11)
+      at recursivelyTraversePassiveMountEffects (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:16851:13)
+      at commitPassiveMountOnFiber (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:16898:11)
+
+test at web-next/test/codex-auto-reset-drafts.test.mjs:80:1
+✖ failed save without newer draft rolls back and can be retried (13.629481ms)
+  ReferenceError: HTMLFormElement is not defined
+      at file:///home/aa-fork/workspaces/AI%E9%A1%B9%E7%9B%AE/%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%8E%A2%E6%9F%A5/ui-pr1-release-defects/web-next/node_modules/@radix-ui/react-switch/dist/index.mjs:85:37
+      at Object.react_stack_bottom_frame (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:28656:20)
+      at runWithFiberInDEV (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:1045:30)
+      at commitHookEffectListMount (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:13748:29)
+      at commitHookPassiveMountEffects (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:13835:11)
+      at commitPassiveMountOnFiber (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:16906:13)
+      at recursivelyTraversePassiveMountEffects (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:16851:13)
+      at commitPassiveMountOnFiber (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:17183:11)
+      at recursivelyTraversePassiveMountEffects (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:16851:13)
+      at commitPassiveMountOnFiber (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:16898:11)
+
+test at web-next/test/codex-auto-reset-drafts.test.mjs:91:1
+✖ switch saves serialize behind dragging; zero values survive disable and enable (13.125078ms)
+  ReferenceError: HTMLFormElement is not defined
+      at file:///home/aa-fork/workspaces/AI%E9%A1%B9%E7%9B%AE/%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%8E%A2%E6%9F%A5/ui-pr1-release-defects/web-next/node_modules/@radix-ui/react-switch/dist/index.mjs:85:37
+      at Object.react_stack_bottom_frame (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:28656:20)
+      at runWithFiberInDEV (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:1045:30)
+      at commitHookEffectListMount (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:13748:29)
+      at commitHookPassiveMountEffects (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:13835:11)
+      at commitPassiveMountOnFiber (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:16906:13)
+      at recursivelyTraversePassiveMountEffects (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:16851:13)
+      at commitPassiveMountOnFiber (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:17183:11)
+      at recursivelyTraversePassiveMountEffects (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:16851:13)
+      at commitPassiveMountOnFiber (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:16898:11)
+
+test at web-next/test/codex-auto-reset-drafts.test.mjs:103:1
+✖ late GET for an old token cannot replace a newer loaded config and draft (13.795882ms)
+  ReferenceError: HTMLFormElement is not defined
+      at file:///home/aa-fork/workspaces/AI%E9%A1%B9%E7%9B%AE/%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%8E%A2%E6%9F%A5/ui-pr1-release-defects/web-next/node_modules/@radix-ui/react-switch/dist/index.mjs:85:37
+      at Object.react_stack_bottom_frame (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:28656:20)
+      at runWithFiberInDEV (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:1045:30)
+      at commitHookEffectListMount (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:13748:29)
+      at commitHookPassiveMountEffects (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:13835:11)
+      at commitPassiveMountOnFiber (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:16906:13)
+      at recursivelyTraversePassiveMountEffects (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:16851:13)
+      at commitPassiveMountOnFiber (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:17183:11)
+      at recursivelyTraversePassiveMountEffects (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:16851:13)
+      at commitPassiveMountOnFiber (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-release-defects/web-next/node_modules/react-dom/cjs/react-dom-client.development.js:16898:11)
