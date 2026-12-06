@@ -1,11 +1,12 @@
 import hashlib
 import json
-from pathlib import Path
 import runpy
 import subprocess
 import tarfile
 import tempfile
 import unittest
+import zipfile
+from pathlib import Path
 
 MODULE = runpy.run_path(str(Path(__file__).with_name('build-preview.py')))
 
@@ -33,7 +34,18 @@ class PreviewBuildTests(unittest.TestCase):
             web.mkdir(parents=True); (web / 'index.html').write_text('exported')
             (root / '.git/info/exclude').write_text('web-next/out/\n')
             wheel = root / 'connector/dist/anywhere_cli-2.6.5-py3-none-any.whl'
-            wheel.parent.mkdir(); wheel.write_bytes(b'verified local wheel')
+            wheel.parent.mkdir()
+            def write_wheel(overrides=None, metadata_version='2.6.5'):
+                payload = {name.removeprefix('connector/') if name.startswith('connector/connector/') else name: value
+                           for name, value in files.items()
+                           if name.startswith(('connector/connector/', 'connector/licenses/'))}
+                payload.update(overrides or {})
+                with zipfile.ZipFile(wheel, 'w') as archive:
+                    for name, value in payload.items():
+                        archive.writestr(name, value)
+                    archive.writestr('anywhere_cli-2.6.5.dist-info/METADATA',
+                                     f'Metadata-Version: 2.3\nName: anywhere-cli\nVersion: {metadata_version}\n\n')
+            write_wheel()
             with (root / '.git/info/exclude').open('a') as stream: stream.write('connector/dist/\n')
             function = MODULE['build']
             previous = function.__globals__['ROOT']
@@ -56,6 +68,23 @@ class PreviewBuildTests(unittest.TestCase):
                         self.assertEqual(digest, hashlib.sha256(archive.extractfile(name).read()).hexdigest())
                 with self.assertRaises(FileExistsError):
                     function(output)
+                for label, overrides in [
+                    ('stale', {'connector/runtimes/codex/usage_protocol.py': '# stale source'}),
+                    ('extra', {'connector/removed_module.py': '# stale deleted module'}),
+                ]:
+                    with self.subTest(label=label):
+                        write_wheel(overrides)
+                        with self.assertRaisesRegex(ValueError, 'does not match committed'):
+                            function(Path(directory) / f'{label}.tar.gz')
+                write_wheel(metadata_version='2.8.0')
+                with self.assertRaisesRegex(ValueError, 'metadata does not match'):
+                    function(Path(directory) / 'wrong-metadata.tar.gz')
+                write_wheel()
+                with zipfile.ZipFile(wheel, 'a') as archive:
+                    archive.writestr('connector/runtimes/codex/usage_protocol.py', '# duplicate')
+                with self.assertRaisesRegex(ValueError, 'duplicate entries'):
+                    function(Path(directory) / 'duplicate.tar.gz')
+                write_wheel()
                 (root / 'connector/pyproject.toml').write_text('changed')
                 with self.assertRaises(RuntimeError):
                     function(Path(directory) / 'dirty.tar.gz')

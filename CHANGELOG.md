@@ -6,6 +6,8 @@
 
 ### 升级须知
 
+- 发布打包会核对连接器安装包与当前源码、依赖及版本，避免同版本旧安装包混入。
+
 - 旧连接器仍可连接、读取用量和手动使用重置卡；无法提供可靠采集年龄、重置时刻来源或同账号正在执行的证明时，自动使用重置卡暂停。（[d041dc14](https://github.com/zzyyaa916/Agents-Anywhere/commit/d041dc14f0f3ee31f959f826df99b39438a79b5c)）
 
 - UI 改版后端接口需配套更新 Server 和 Connector 到 2.9.0，并先将数据库迁移到 2.71。（[f90f634e](https://github.com/zzyyaa916/Agents-Anywhere/commit/f90f634e43c234c40a0fe9b7b80718e0996444b3)）
