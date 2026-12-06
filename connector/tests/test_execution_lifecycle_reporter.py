@@ -133,3 +133,19 @@ def test_codex_turn_lifecycle_reports_through_host():
     asyncio.run(run())
     assert [p["event"] for _, p in sent] == ["started", "terminal", "drained"]
     assert sent[1][1]["outcome"] == "normal"
+
+
+def test_claude_native_success_whitelist():
+    from types import SimpleNamespace as M
+
+    from connector.runtimes.claude.sdk.events import terminal_event_from_message as t
+
+    def result(**kw):
+        return M(type="result", **kw)
+
+    assert t(result(subtype="success", is_error=False)).native_success
+    assert not t(result(subtype="success")).native_success  # is_error missing
+    assert not t(result(subtype="success", is_error=None)).native_success
+    assert not t(result(subtype="error_max_turns", is_error=False)).native_success
+    assert t(result(subtype="success", is_error=True)).status == "failed"
+    assert not t(result(subtype="success", is_error=False, terminal_reason="aborted_tools")).native_success

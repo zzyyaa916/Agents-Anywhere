@@ -41,6 +41,9 @@ class ClaudeTerminalEvent:
     reason: str | None = None
     error_code: str | None = None
     error_message: str | None = None
+    # R1: only a native ResultMessage with subtype == "success" and an explicit
+    # is_error == False is a normal end. Missing/unknown is_error is not False.
+    native_success: bool = False
 
 
 def terminal_event_from_message(message: Any) -> ClaudeTerminalEvent | None:
@@ -73,9 +76,15 @@ def terminal_event_from_message(message: Any) -> ClaudeTerminalEvent | None:
             status="interrupted",
             reason=terminal_reason,
         )
+    is_error = next((v for v in (_attr(message, "is_error"), _attr(message, "isError")) if v is not None), None)
     return ClaudeTerminalEvent(
         status="completed",
         reason=terminal_reason,
+        native_success=(
+            _attr(message, "subtype") == "success"
+            and is_error is False
+            and terminal_reason in (None, "completed")
+        ),
     )
 
 
