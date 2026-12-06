@@ -1,0 +1,6 @@
+{"credentialAccount": "synthetic-B", "expectedAccount": "synthetic-A", "outcome": {"outcome": "reset"}, "scope": "synthetic only; no network", "supplierCalls": ["fake-account-B"]}
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-codex/docs/design/ui-2026-12/test-logs/codex-final-a8-broker-negative.py", line 22, in <module>
+    assert calls == [], "DEFECT: helper consumed with B credentials despite expected A; expected-account fields were ignored"
+           ^^^^^^^^^^^
+AssertionError: DEFECT: helper consumed with B credentials despite expected A; expected-account fields were ignored

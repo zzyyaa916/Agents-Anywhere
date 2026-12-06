@@ -1,0 +1,110 @@
+{
+  "reports": {
+    "pr1-unified-remediation-report.md": {
+      "commit": "ee5ba0ea",
+      "bytes": 19595,
+      "sha256": "b96c6043c79e42c5e2c3c8ca8d1b2f1442c45c1120f1d309cadedc0cf6f4e02b"
+    },
+    "pr1-unified-claude-review.md": {
+      "commit": "ee5ba0ea",
+      "bytes": 18611,
+      "sha256": "a0b56023d9e875ac678fe39c99be35047bb7bfa881581a93ff48588076b81289"
+    },
+    "pr1-r1-final-implementation-approval.md": {
+      "commit": "ee5ba0ea",
+      "bytes": 26123,
+      "sha256": "bfb26c42a714b39895d36ac1d8e6ceb6cac7937a1a612525c2285ce774b8f09b"
+    },
+    "pr1-r1-final-claude-architecture-review.md": {
+      "commit": "ee5ba0ea",
+      "bytes": 13746,
+      "sha256": "61480d2e029d87f730ebac0ef9b644241e43655a894ef393376145caf6a5d5c6"
+    },
+    "pr1-file-preview-authorization-approval.md": {
+      "commit": "ee5ba0ea",
+      "bytes": 8014,
+      "sha256": "1eb0acaff25031eeb9bc05c574723652d80fa353ee72fafa189a990d2d40caa0"
+    },
+    "pr1-file-authorization-claude-security-review.md": {
+      "commit": "ee5ba0ea",
+      "bytes": 10786,
+      "sha256": "dc29e990031b2f2f518faf00b002f3e380d836317592da195451478ee8343951"
+    },
+    "pr1-auto-reset-third-party-final-review.md": {
+      "commit": "6dd98dbf",
+      "bytes": 5980,
+      "sha256": "b9733072f722c903feab0d44d465b16f683596dfae3cf6cbf29891871820ca80"
+    },
+    "pr1-a8-execution-account-proof-investigation.md": {
+      "commit": "5d2277c2",
+      "bytes": 8879,
+      "sha256": "1496457c90938e3a8a8bc2de8787569663b7bd7c63dd2b0e5a3d0a54039c3c81"
+    },
+    "pr1-a8-execution-account-proof-approval.md": {
+      "commit": "5d2277c2",
+      "bytes": 6715,
+      "sha256": "0e4878d66885e50ee683a87113f40957597449f288edb7ce51220da2561a477e"
+    }
+  },
+  "nativeSchemaAlreadyGeneratedByHistoricalProbe": {
+    "TurnStartedNotification": {
+      "sha256": "f5b0ea97eea0d28c8b009a82b9ede7bba5c194dc5bbf91b8e268b2874e0d9eee",
+      "properties": [
+        "threadId",
+        "turn"
+      ],
+      "TurnProperties": [
+        "completedAt",
+        "durationMs",
+        "error",
+        "id",
+        "items",
+        "itemsView",
+        "rootTurnId",
+        "startedAt",
+        "status"
+      ]
+    },
+    "TurnStartResponse": {
+      "sha256": "85da8d16c86432da14440504ae1e76d13527058920d4ed81632dd50c3fbd054d",
+      "properties": [
+        "turn"
+      ],
+      "TurnProperties": [
+        "completedAt",
+        "durationMs",
+        "error",
+        "id",
+        "items",
+        "itemsView",
+        "rootTurnId",
+        "startedAt",
+        "status"
+      ]
+    },
+    "AccountUpdatedNotification": {
+      "sha256": "963599d45751f44b79b668d521fc8e2f1a4a7201fc1f7411a36b391bc941f941",
+      "properties": [
+        "authMode",
+        "planType"
+      ]
+    },
+    "GetAccountResponse": {
+      "sha256": "7abd8b4da37ad1ea748df40adb47d30529afb16eba71d190f8fff5322e9520ab",
+      "properties": [
+        "account",
+        "requiresOpenaiAuth",
+        "workspaceRouting"
+      ]
+    },
+    "AccountSessionsResponse": {
+      "sha256": "1e41127e4152ab035300d1304982d085cf00579d65102f428ecc1eabec53c10e",
+      "properties": [
+        "activeSessionId",
+        "sessions"
+      ]
+    }
+  },
+  "scope": "Evidence inventory; absence of fields in these shapes is not proof about every upstream/private version",
+  "frozenDesignSHA256": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7"
+}
