@@ -159,7 +159,7 @@ function MarkdownBody({
           a({ href, children, node: _node, ...props }) {
             const childText = textFromReactChildren(children)
             const path = href && isMarkdownFilePath(href)
-              ? stripLineSuffix(href)
+              ? stripLineSuffix(decodeMarkdownFilePath(href))
               : parseInlineFileRef(childText)
             if (!path || !token || !session) {
               return (
@@ -574,6 +574,15 @@ function MarkdownCodeBlock({ code, language }: { code: string; language: string 
       {language.toLowerCase() === "mermaid" ? <MermaidPreview code={code}>{source}</MermaidPreview> : source}
     </SourceCodeBlock>
   )
+}
+
+function decodeMarkdownFilePath(href: string) {
+  // Markdown hrefs are URI-escaped; filesystem and inline-code paths are not.
+  try {
+    return decodeURIComponent(href)
+  } catch {
+    return href
+  }
 }
 
 function stripLineSuffix(path: string) {

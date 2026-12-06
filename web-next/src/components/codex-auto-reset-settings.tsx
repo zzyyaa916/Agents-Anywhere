@@ -36,26 +36,38 @@ export function CodexAutoResetSettings({ token }: { token: string }) {
     confirmedRef.current = config
     setConfirmedState(config)
   }, [])
-  const [draft, setDraft] = React.useState<AutoResetConfig>(DEFAULT_CONFIG)
+  const [draft, setDraftState] = React.useState<AutoResetConfig>(DEFAULT_CONFIG)
+  const draftRef = React.useRef<AutoResetConfig>(DEFAULT_CONFIG)
+  const setDraft = React.useCallback((next: AutoResetConfig | ((current: AutoResetConfig) => AutoResetConfig)) => {
+    const config = typeof next === "function" ? next(draftRef.current) : next
+    draftRef.current = config
+    setDraftState(config)
+  }, [])
   const unsubmitted = React.useRef(new Set<"weekly" | "hours">())
   const [saving, setSaving] = React.useState(false)
   const [failed, setFailed] = React.useState<AutoResetPatch | null>(null)
 
+  const loadVersion = React.useRef(0)
   const load = React.useCallback(async () => {
+    const version = ++loadVersion.current
     try {
       const raw = await apiClient.get<unknown>("/preferences/ai", { token })
+      if (version !== loadVersion.current) return
       const { config } = parseAutoReset(raw)
       setConfirmed(config)
       setDraft(config)
       setLoadFailed(false)
     } catch {
-      setLoadFailed(true)
+      if (version === loadVersion.current) setLoadFailed(true)
     } finally {
-      setLoaded(true)
+      if (version === loadVersion.current) setLoaded(true)
     }
-  }, [token, setConfirmed])
+  }, [token, setConfirmed, setDraft])
 
-  React.useEffect(() => { void load() }, [load])
+  React.useEffect(() => {
+    void load()
+    return () => { ++loadVersion.current }
+  }, [load])
 
   const queue = React.useMemo(
     () =>
@@ -69,13 +81,16 @@ export function CodexAutoResetSettings({ token }: { token: string }) {
           if (idle && unsubmitted.current.size === 0) setDraft(config)
         },
         onFailed: (patch) => {
-          unsubmitted.current.clear()
           setFailed(patch)
-          setDraft(confirmedRef.current)
+          setDraft((current) => ({
+            ...confirmedRef.current,
+            ...(unsubmitted.current.has("weekly") ? { weekly: current.weekly } : {}),
+            ...(unsubmitted.current.has("hours") ? { hours: current.hours } : {}),
+          }))
           toast.error(t("saveFailed"))
         },
       }),
-    [token, t, setConfirmed],
+    [token, t, setConfirmed, setDraft],
   )
 
   const commit = (patch: AutoResetPatch) => {
@@ -123,7 +138,7 @@ export function CodexAutoResetSettings({ token }: { token: string }) {
         format={(value) => `${value}%`}
         tickFormat={(value) => `${value}%`}
         description={t("weeklyDescription", { value: draft.weekly })}
-        onChange={(value) => { unsubmitted.current.add("weekly"); setDraft((current) => ({ ...current, weekly: value })) }}
+        onChange={(value) => { if (draftRef.current.weekly !== value) unsubmitted.current.add("weekly"); setDraft((current) => ({ ...current, weekly: value })) }}
         onCommit={(value) => commit({ weekly: value })}
       />
       <ThresholdSlider
@@ -135,7 +150,7 @@ export function CodexAutoResetSettings({ token }: { token: string }) {
         format={(value) => t("hoursValue", { value })}
         tickFormat={(value) => `${value}h`}
         description={t("hoursDescription", { value: draft.hours })}
-        onChange={(value) => { unsubmitted.current.add("hours"); setDraft((current) => ({ ...current, hours: value })) }}
+        onChange={(value) => { if (draftRef.current.hours !== value) unsubmitted.current.add("hours"); setDraft((current) => ({ ...current, hours: value })) }}
         onCommit={(value) => commit({ hours: value })}
       />
 

@@ -12,6 +12,7 @@ import { remarkStandaloneDisplayMath } from "../src/lib/markdown-math.ts"
 
 const require = createRequire(import.meta.url)
 const passthrough = ({ children }) => React.createElement("div", null, children)
+let openedFile
 const stubs = {
   "@/components/mermaid-preview": { MermaidPreview: ({ code, children }) => React.createElement("div", { "data-mermaid-source": code }, children) },
   "@/lib/markdown-math": { remarkStandaloneDisplayMath },
@@ -21,7 +22,7 @@ const stubs = {
     SourceCodeBlock: passthrough,
     SourceCodeContent: ({ code }) => React.createElement("pre", null, code),
   },
-  "@/lib/file-preview-window": { openNativeFilePreviewWindow() {} },
+  "@/lib/file-preview-window": { openNativeFilePreviewWindow(target) { openedFile = target } },
   "@/components/ui/badge": { Badge: passthrough },
   "@/components/ui/scroll-area": { ScrollArea: passthrough, ScrollBar: () => null },
   "@/components/ui/dialog": {
@@ -109,5 +110,29 @@ test("streaming Markdown preserves the mounted Mermaid subtree", async () => {
     globalThis.document = previous.document
     globalThis.IS_REACT_ACT_ENVIRONMENT = previous.act
     window.close()
+  }
+})
+
+
+test("Markdown file links decode URI escaping once; inline file references stay literal", async () => {
+  const { window } = new JSDOM('<div id="root"></div>')
+  const previous = { window: globalThis.window, document: globalThis.document, act: globalThis.IS_REACT_ACT_ENVIRONMENT }
+  globalThis.window = window; globalThis.document = window.document; globalThis.IS_REACT_ACT_ENVIRONMENT = true
+  const root = createRoot(window.document.getElementById("root"))
+  try {
+    for (const [text, expected] of [
+      ['[example.ts](/workspace/中文/example.ts)', '/workspace/中文/example.ts'],
+      ['[example.ts](/workspace/space%20name/example.ts)', '/workspace/space name/example.ts'],
+      ['[example.ts](/workspace/literal%2520/example.ts)', '/workspace/literal%20/example.ts'],
+      ['`/workspace/literal%20/example.ts`', '/workspace/literal%20/example.ts'],
+    ]) {
+      openedFile = undefined
+      await act(() => root.render(React.createElement(context.exports.MarkdownText, { text, token: 'isolated', session: { connectorId: 'test', cwd: '/workspace' } })))
+      const button = window.document.querySelector('[role="button"]'); assert.ok(button)
+      await act(() => button.click())
+      assert.equal(openedFile.file.path, expected)
+    }
+  } finally {
+    await act(() => root.unmount()); globalThis.window = previous.window; globalThis.document = previous.document; globalThis.IS_REACT_ACT_ENVIRONMENT = previous.act; window.close()
   }
 })
