@@ -17,9 +17,14 @@ from agent_server.infra.db.schema import (
 class ReviewLoopRepositoryMixin:
     async def board_session_progress(self, *, user_id):
         """Read durable work and completed review receipts, without changing review state."""
-        from sqlalchemy import func
+        from sqlalchemy import and_, func, or_
 
-        from agent_server.infra.db.schema import connectors, session_auto_resumes
+        from agent_server.infra.db.schema import (
+            connectors,
+            session_active_runs,
+            session_auto_resumes,
+            session_resume_queue,
+        )
 
         async with self._engine.connect() as conn:
             # A configured switch is not evidence of scheduled recovery.
@@ -40,6 +45,20 @@ class ReviewLoopRepositoryMixin:
                         and event.get("externalSessionId") == external_id
                         and event.get("runtimeId") == runtime_id):
                     recovering.add(sid)
+            pending = set((await conn.execute(
+                select(session_resume_queue.c.session_id)
+                .join(sessions, sessions.c.id == session_resume_queue.c.session_id)
+                .join(connectors, connectors.c.id == sessions.c.connector_id)
+                .outerjoin(session_active_runs, session_active_runs.c.session_id == sessions.c.id)
+                .where(connectors.c.user_id == user_id, connectors.c.revoked == 0,
+                       sessions.c.archived == 0,
+                       or_(session_resume_queue.c.state == "queued",
+                           and_(session_resume_queue.c.state == "sending",
+                                session_active_runs.c.status == "running",
+                                session_active_runs.c.runtime == sessions.c.runtime,
+                                session_active_runs.c.runtime_id == sessions.c.runtime_id,
+                                session_active_runs.c.external_session_id == sessions.c.external_session_id)))
+            )).scalars().all())
             work = dict((await conn.execute(
                 select(timeline_items.c.session_id, func.max(timeline_items.c.updated_seq))
                 .join(sessions, sessions.c.id == timeline_items.c.session_id)
@@ -69,9 +88,10 @@ class ReviewLoopRepositoryMixin:
         return {
             sid: {"hasWork": sid in work,
                   "recovering": sid in recovering,
+                  "pendingWork": sid in pending,
                   "reviewPassed": sid in passed and sid in markers
                   and work.get(sid, 0) <= markers[sid]}
-            for sid in work.keys() | passed.keys() | recovering
+            for sid in work.keys() | passed.keys() | recovering | pending
         }
 
     async def create_review_loop(self, state):

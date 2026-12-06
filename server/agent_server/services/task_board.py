@@ -45,12 +45,14 @@ LABELS = {
 ACTIVE = {"running", "stopping", "waiting_approval", "error", "limited", "blocked", "merging"}
 
 
-def automatic_column(state, *, has_work=False, review_passed=False, recovering=False):
+def automatic_column(state, *, has_work=False, review_passed=False, recovering=False, pending_work=False):
+    if pending_work and state not in {"error", *REVIEW}:
+        return "doing"
     if state == "error":
         return "doing" if recovering else "review"
     if state in ACTIVE:
         return "doing"
-    if review_passed and state in {"idle", *REVIEW}:
+    if review_passed and not pending_work and state in {"idle", *REVIEW}:
         return "done"
     if state in {*REVIEW, "conflict", "merge_blocked"}:
         return "review"
@@ -76,6 +78,12 @@ def group_column(group, sessions_by_id, progress=None):
     candidates = [c for c in group.get("candidates", []) if c.get("phase") != "discarded"]
     statuses = [getattr(sessions_by_id.get(c.get("sessionId")), "status", c.get("status")) for c in candidates]
     if any(automatic_column(status, recovering=progress.get(c.get("sessionId"), {}).get("recovering", False)) == "doing"
+           for c, status in zip(candidates, statuses)):
+        return "doing"
+    # Only durable runnable work beats a different candidate's review obligation.
+    if any(progress.get(c.get("sessionId"), {}).get("pendingWork", False)
+           and status != "error"
+           and getattr(sessions_by_id.get(c.get("sessionId")), "reviewState", None) not in REVIEW
            for c, status in zip(candidates, statuses)):
         return "doing"
     # A historical group review cannot hide newly claimed dispatch. A candidate
@@ -161,6 +169,7 @@ def task_board(sessions, groups, projects, project_id=None, runtime_id=None, pro
                     session.status if session.status in ACTIVE else (review if review in REVIEW else session.status),
                     recovering=progress.get(session.id, {}).get("recovering", False),
                     has_work=progress.get(session.id, {}).get("hasWork", False),
+                    pending_work=progress.get(session.id, {}).get("pendingWork", False),
                     review_passed=progress.get(session.id, {}).get("reviewPassed", False),
                 ),
             )
