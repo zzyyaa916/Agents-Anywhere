@@ -1,0 +1,39 @@
+✔ renders Fourier equations as display math, including same-line dollar delimiters (176.772304ms)
+✔ inline math stays inline inside Chinese prose (24.233386ms)
+✔ code and escaped dollars remain literal (16.246898ms)
+✔ incomplete streaming math and invalid LaTeX do not crash the reply (29.251096ms)
+✔ GFM tables and normal highlighted code blocks remain available (30.984706ms)
+✔ Mermaid fences route to the diagram renderer while preserving source (14.391967ms)
+✔ streaming Markdown preserves the mounted Mermaid subtree (75.666056ms)
+✖ Markdown file links decode URI escaping once; inline file references stay literal (27.297164ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1778.786071
+
+✖ failing tests:
+
+test at test/markdown-math.test.mjs:117:1
+✖ Markdown file links decode URI escaping once; inline file references stay literal (27.297164ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '/workspace/%E4%B8%AD%E6%96%87/example.ts'
+  - '/workspace/中文/example.ts'
+                ^
+  
+      at TestContext.<anonymous> (file:///var/lib/ai-agents/claude/rv/r1/web-next/test/markdown-math.test.mjs:133:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '/workspace/%E4%B8%AD%E6%96%87/example.ts',
+    expected: '/workspace/中文/example.ts',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit=1

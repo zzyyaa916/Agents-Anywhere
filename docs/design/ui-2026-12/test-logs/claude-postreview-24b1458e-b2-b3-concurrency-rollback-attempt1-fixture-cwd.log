@@ -1,0 +1,25 @@
+{"t": "pg_input_is_valid", "value": "{bad", "sqlstate": "23514", "constraint": "ck_lifecycle_valid_json"}
+{"t": "pg_input_is_valid", "value": "[]", "sqlstate": "23514", "constraint": "ck_lifecycle_valid_json"}
+{"t": "pg_input_is_valid", "value": "{\"version\":1}", "result": "accepted"}
+{"t": "race terminal(w1) vs accept(w2)", "guard": false, "statuses": ["UPDATE 1", "UPDATE 1"], "final": {"version": 1, "workId": "w2", "attemptId": "a2", "phase": "accepted", "serverRevision": 2}, "lostUpdate": false}
+{"t": "race terminal(w1) vs accept(w2)", "guard": true, "statuses": ["UPDATE 1", "UPDATE 0"], "final": {"version": 1, "workId": "w1", "attemptId": "a1", "phase": "terminal", "serverRevision": 2, "terminalOutcome": "completed"}, "lostUpdate": true}
+{"t": "v2_72 code start check on DB with extra column", "ok": true}
+Traceback (most recent call last):
+  File "/var/lib/ai-agents/claude/work/r1-scripts/r1_arch_concurrency.py", line 51, in <module>
+    asyncio.run(main())
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/claude/work/r1-scripts/r1_arch_concurrency.py", line 43, in main
+    x=await s.create_session(connector_id=row['connector_id'],project_id=row['project_id'],user_id='usr_arch',runtime='codex',external_session_id='arch-rollback',title='rb',cwd='/var/tmp')
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/claude/rv/r1/server/agent_server/infra/repositories/sessions.py", line 353, in create_session
+    raise ValueError("project connector and workspace must match the session")
+ValueError: project connector and workspace must match the session
+exit=1

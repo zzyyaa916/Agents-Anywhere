@@ -1,0 +1,31 @@
+✔ late success preserves uncommitted drag; alternating sliders persist the final values in order (183.238784ms)
+✔ old failed save cannot erase either newer uncommitted draft (60.038522ms)
+✔ failed save without newer draft rolls back and can be retried (41.868812ms)
+✔ switch saves serialize behind dragging; zero values survive disable and enable (54.955331ms)
+✔ late GET for an old token cannot replace a newer loaded config and draft (30.860546ms)
+✔ a newer draft equal to the failed submitted value is still a newer edit (40.408404ms)
+✔ field contract, ranges and defaults are the ruled values (2.352135ms)
+✔ old config without thresholds keeps the switch and uses 1% / 48h (0.371202ms)
+✔ legal boundary values including 0 are kept, never replaced by defaults (0.441403ms)
+✔ illegal thresholds from the server fall back to defaults and are reported (0.446963ms)
+✔ patch body only carries changed fields with contract names, including 0 (0.348442ms)
+✔ ticks follow the in-bounds thumb geometry at both ends (0.229842ms)
+✔ save queue keeps one request in flight and sends the newest value last (10.214382ms)
+✔ a failed save reports the merged unsaved change and drops queued ones (2.212133ms)
+✔ default: switch off, sliders disabled, defaults shown, rules dimmed with the off footer (169.685822ms)
+✔ existing switch state and saved thresholds are read from the server, 0 included (41.55857ms)
+✔ keyboard adjusts within limits, updates text live and saves the committed value (162.032496ms)
+✔ legal 0 values are saved and read back after a reload (127.88089ms)
+✔ turning the switch off and on keeps the saved thresholds (62.408936ms)
+✔ a failed save restores the last server-confirmed value, says so and allows retry (53.806004ms)
+✔ rapid changes while a save is pending end with the newest value on the server (46.999723ms)
+✔ other preferences in the response are left untouched (36.043697ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1952.621837
+exit=0

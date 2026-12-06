@@ -1,0 +1,78 @@
+{
+ "total": 848,
+ "bad": 0,
+ "manifests": [
+  {
+   "manifest": "SHA256SUMS",
+   "addedIn": "3c19d216",
+   "entries": 34,
+   "registered": 34,
+   "errors": [],
+   "errorCount": 0
+  },
+  {
+   "manifest": "claude-8e614762-SHA256SUMS",
+   "addedIn": "0e3789da",
+   "entries": 18,
+   "registered": 18,
+   "errors": [],
+   "errorCount": 0
+  },
+  {
+   "manifest": "claude-autoreset-c69b6847-SHA256SUMS",
+   "addedIn": "7df6c83c",
+   "entries": 42,
+   "registered": 42,
+   "errors": [],
+   "errorCount": 0
+  },
+  {
+   "manifest": "claude-cad67768-SHA256SUMS",
+   "addedIn": "d3a9836b",
+   "entries": 37,
+   "registered": 37,
+   "errors": [],
+   "errorCount": 0
+  },
+  {
+   "manifest": "claude-final-94928d61-SHA256SUMS",
+   "addedIn": "448fde9e",
+   "entries": 39,
+   "registered": 39,
+   "errors": [],
+   "errorCount": 0
+  },
+  {
+   "manifest": "claude-prerelease-aa5d04b3-SHA256SUMS",
+   "addedIn": "75daca22",
+   "entries": 48,
+   "registered": 48,
+   "errors": [],
+   "errorCount": 0
+  },
+  {
+   "manifest": "codex-block34-SHA256SUMS",
+   "addedIn": "cad67768",
+   "entries": 84,
+   "registered": 84,
+   "errors": [],
+   "errorCount": 0
+  },
+  {
+   "manifest": "codex-pre-release-final-SHA256SUMS",
+   "addedIn": "94928d61",
+   "entries": 398,
+   "registered": 398,
+   "errors": [],
+   "errorCount": 0
+  },
+  {
+   "manifest": "codex-pre-release-fixes-SHA256SUMS",
+   "addedIn": "aa5d04b3",
+   "entries": 148,
+   "registered": 148,
+   "errors": [],
+   "errorCount": 0
+  }
+ ]
+}

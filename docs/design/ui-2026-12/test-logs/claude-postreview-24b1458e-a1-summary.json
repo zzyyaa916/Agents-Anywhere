@@ -1,0 +1,226 @@
+[
+ {
+  "enabled": false,
+  "mode": "failure",
+  "version": "baseline",
+  "n": 8,
+  "accountRequests": [
+   2
+  ],
+  "median": 104.475,
+  "p95": 132.146,
+  "max": 132.146,
+  "startMedian": 90.39,
+  "allOk": true
+ },
+ {
+  "enabled": false,
+  "mode": "failure",
+  "version": "current",
+  "n": 8,
+  "accountRequests": [
+   0
+  ],
+  "median": 57.126,
+  "p95": 76.913,
+  "max": 76.913,
+  "startMedian": 57.177,
+  "allOk": true
+ },
+ {
+  "enabled": false,
+  "mode": "normal",
+  "version": "baseline",
+  "n": 8,
+  "accountRequests": [
+   2
+  ],
+  "median": 94.019,
+  "p95": 155.53,
+  "max": 155.53,
+  "startMedian": 82.286,
+  "allOk": true
+ },
+ {
+  "enabled": false,
+  "mode": "normal",
+  "version": "current",
+  "n": 8,
+  "accountRequests": [
+   0
+  ],
+  "median": 39.293,
+  "p95": 59.081,
+  "max": 59.081,
+  "startMedian": 39.447,
+  "allOk": true
+ },
+ {
+  "enabled": false,
+  "mode": "slow",
+  "version": "baseline",
+  "n": 8,
+  "accountRequests": [
+   2
+  ],
+  "median": 385.476,
+  "p95": 435.813,
+  "max": 435.813,
+  "startMedian": 224.79,
+  "allOk": true
+ },
+ {
+  "enabled": false,
+  "mode": "slow",
+  "version": "current",
+  "n": 8,
+  "accountRequests": [
+   0
+  ],
+  "median": 54.188,
+  "p95": 152.045,
+  "max": 152.045,
+  "startMedian": 62.731,
+  "allOk": true
+ },
+ {
+  "enabled": false,
+  "mode": "timeout",
+  "version": "baseline",
+  "n": 8,
+  "accountRequests": [
+   2
+  ],
+  "median": 4035.323,
+  "p95": 4056.464,
+  "max": 4056.464,
+  "startMedian": 2036.204,
+  "allOk": true
+ },
+ {
+  "enabled": false,
+  "mode": "timeout",
+  "version": "current",
+  "n": 8,
+  "accountRequests": [
+   0
+  ],
+  "median": 33.721,
+  "p95": 67.076,
+  "max": 67.076,
+  "startMedian": 40.408,
+  "allOk": true
+ },
+ {
+  "enabled": true,
+  "mode": "failure",
+  "version": "baseline",
+  "n": 8,
+  "accountRequests": [
+   2
+  ],
+  "median": 92.43,
+  "p95": 148.248,
+  "max": 148.248,
+  "startMedian": 75.942,
+  "allOk": true
+ },
+ {
+  "enabled": true,
+  "mode": "failure",
+  "version": "current",
+  "n": 8,
+  "accountRequests": [
+   1
+  ],
+  "median": 69.76,
+  "p95": 109.559,
+  "max": 109.559,
+  "startMedian": 72.689,
+  "allOk": true
+ },
+ {
+  "enabled": true,
+  "mode": "normal",
+  "version": "baseline",
+  "n": 8,
+  "accountRequests": [
+   2
+  ],
+  "median": 91.982,
+  "p95": 130.043,
+  "max": 130.043,
+  "startMedian": 70.144,
+  "allOk": true
+ },
+ {
+  "enabled": true,
+  "mode": "normal",
+  "version": "current",
+  "n": 8,
+  "accountRequests": [
+   1
+  ],
+  "median": 50.897,
+  "p95": 105.576,
+  "max": 105.576,
+  "startMedian": 58.202,
+  "allOk": true
+ },
+ {
+  "enabled": true,
+  "mode": "slow",
+  "version": "baseline",
+  "n": 8,
+  "accountRequests": [
+   2
+  ],
+  "median": 399.988,
+  "p95": 456.532,
+  "max": 456.532,
+  "startMedian": 229.742,
+  "allOk": true
+ },
+ {
+  "enabled": true,
+  "mode": "slow",
+  "version": "current",
+  "n": 8,
+  "accountRequests": [
+   1
+  ],
+  "median": 185.961,
+  "p95": 226.217,
+  "max": 226.217,
+  "startMedian": 185.391,
+  "allOk": true
+ },
+ {
+  "enabled": true,
+  "mode": "timeout",
+  "version": "baseline",
+  "n": 8,
+  "accountRequests": [
+   2
+  ],
+  "median": 4058.932,
+  "p95": 4113.751,
+  "max": 4113.751,
+  "startMedian": 2061.423,
+  "allOk": true
+ },
+ {
+  "enabled": true,
+  "mode": "timeout",
+  "version": "current",
+  "n": 8,
+  "accountRequests": [
+   1
+  ],
+  "median": 2039.426,
+  "p95": 2105.035,
+  "max": 2105.035,
+  "startMedian": 2043.381,
+  "allOk": true
+ }
+]

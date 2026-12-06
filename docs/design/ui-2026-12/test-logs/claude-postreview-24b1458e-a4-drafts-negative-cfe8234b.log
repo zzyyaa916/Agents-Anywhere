@@ -1,0 +1,68 @@
+✔ late success preserves uncommitted drag; alternating sliders persist the final values in order (155.868819ms)
+✖ old failed save cannot erase either newer uncommitted draft (34.517327ms)
+✔ failed save without newer draft rolls back and can be retried (36.479619ms)
+✔ switch saves serialize behind dragging; zero values survive disable and enable (49.114896ms)
+✖ late GET for an old token cannot replace a newer loaded config and draft (21.870771ms)
+✖ a newer draft equal to the failed submitted value is still a newer edit (31.051467ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 3
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1438.771063
+
+✖ failing tests:
+
+test at test/codex-auto-reset-drafts.test.mjs:75:1
+✖ old failed save cannot erase either newer uncommitted draft (34.517327ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///var/lib/ai-agents/claude/rv/r1/web-next/test/codex-auto-reset-drafts.test.mjs:80:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/codex-auto-reset-drafts.test.mjs:109:1
+✖ late GET for an old token cannot replace a newer loaded config and draft (21.870771ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 10
+  
+      at TestContext.<anonymous> (file:///var/lib/ai-agents/claude/rv/r1/web-next/test/codex-auto-reset-drafts.test.mjs:115:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 10,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/codex-auto-reset-drafts.test.mjs:121:1
+✖ a newer draft equal to the failed submitted value is still a newer edit (31.051467ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file:///var/lib/ai-agents/claude/rv/r1/web-next/test/codex-auto-reset-drafts.test.mjs:126:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit=1

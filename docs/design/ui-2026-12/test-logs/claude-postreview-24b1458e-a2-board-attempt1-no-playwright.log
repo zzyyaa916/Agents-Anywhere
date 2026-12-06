@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/var/lib/ai-agents/claude/work/r1-scripts/a2_board.py", line 5, in <module>
+    from playwright.sync_api import sync_playwright, expect
+ModuleNotFoundError: No module named 'playwright'
+exit=1

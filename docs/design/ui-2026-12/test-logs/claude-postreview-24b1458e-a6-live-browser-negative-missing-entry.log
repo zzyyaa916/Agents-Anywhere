@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/var/lib/ai-agents/claude/work/r1-scripts/live_browser.py", line 20, in <module>
+    assert link.count()>=1, f'Required preview entry missing: {name}: refusing empty pass'
+           ^^^^^^^^^^^^^^^
+AssertionError: Required preview entry missing: 不存在的入口.md: refusing empty pass
+exit=1

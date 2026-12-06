@@ -1,0 +1,46 @@
+{
+ "server": {
+  "base": 531,
+  "cur": 527,
+  "new": [],
+  "fixed": [
+   [
+    "server/tests/auto_reset_support.py",
+    "I001",
+    "from agent_server.infra.db import schema as db"
+   ],
+   [
+    "server/tests/test_auto_reset_settings.py",
+    "I001",
+    "import asyncio"
+   ],
+   [
+    "server/tests/test_auto_reset_settings.py",
+    "I001",
+    "from agent_server.infra.db import schema as db"
+   ],
+   [
+    "server/tests/test_board_review_integration.py",
+    "I001",
+    "import asyncio"
+   ]
+  ]
+ },
+ "connector": {
+  "base": 136,
+  "cur": 134,
+  "new": [],
+  "fixed": [
+   [
+    "connector/tests/test_codex_account_activity.py",
+    "I001",
+    "import asyncio"
+   ],
+   [
+    "connector/tests/test_codex_reset_credits.py",
+    "I001",
+    "import asyncio"
+   ]
+  ]
+ }
+}

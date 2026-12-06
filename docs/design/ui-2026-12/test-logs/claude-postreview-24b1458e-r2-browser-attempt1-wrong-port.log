@@ -1,0 +1,38 @@
+Traceback (most recent call last):
+  File "/var/lib/ai-agents/claude/work/r1-scripts/r2_browser.py", line 63, in <module>
+    response=c.request.get('http://127.0.0.1:18783/api/v2/task-groups/board',headers={'Authorization':'Bearer '+A['accessToken']})
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/claude/work/pwenv/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 613, in get
+    self._sync(
+  File "/var/lib/ai-agents/claude/work/pwenv/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/claude/work/pwenv/lib/python3.12/site-packages/playwright/_impl/fetch.py", line 344, in get
+    return await self.fetch(
+           ^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/claude/work/pwenv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 387, in finish
+    raise e from None
+  File "/var/lib/ai-agents/claude/work/pwenv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/claude/work/pwenv/lib/python3.12/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+  File "/var/lib/ai-agents/claude/work/pwenv/lib/python3.12/site-packages/playwright/_impl/fetch.py", line 464, in fetch
+    return await self._inner_fetch(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/claude/work/pwenv/lib/python3.12/site-packages/playwright/_impl/fetch.py", line 589, in _inner_fetch
+    result = await self._channel.fetch(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/claude/work/pwenv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+playwright._impl._errors.Error: APIRequestContext.get: connect ECONNREFUSED 127.0.0.1:18783
+Call log:
+  - → GET http://127.0.0.1:18783/api/v2/task-groups/board
+    - user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36
+    - accept: */*
+    - accept-encoding: gzip,deflate,br
+    - Authorization: Bearer [REDACTED]
+
+exit=1

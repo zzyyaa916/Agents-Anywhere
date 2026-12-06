@@ -1,0 +1,176 @@
+Timing is on.
+                                                            version                                                            
+-------------------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 16.16 on aarch64-conda-linux-gnu, compiled by aarch64-conda-linux-gnu-cc (conda-forge gcc 15.3.0-7) 15.3.0, 64-bit
+(1 row)
+
+Time: 0.336 ms
+INSERT 0 200000
+Time: 4560.467 ms (00:04.560)
+ sessions 
+----------
+   200001
+(1 row)
+
+Time: 34.957 ms
+== T1 ADD COLUMN lock mode and time
+BEGIN
+Time: 0.067 ms
+ALTER TABLE
+Time: 0.594 ms
+        mode         
+---------------------
+ AccessExclusiveLock
+(1 row)
+
+Time: 1.136 ms
+ROLLBACK
+Time: 0.082 ms
+ALTER TABLE
+Time: 0.332 ms
+== T2a Codex draft: validated ADD CONSTRAINT (full scan under lock)
+BEGIN
+Time: 0.053 ms
+ALTER TABLE
+Time: 68.571 ms
+ALTER TABLE
+Time: 57.944 ms
+        mode         
+---------------------
+ AccessExclusiveLock
+(1 row)
+
+Time: 0.329 ms
+ROLLBACK
+Time: 0.145 ms
+== T2b NOT VALID then VALIDATE (weaker lock on validate)
+ALTER TABLE
+Time: 0.489 ms
+ALTER TABLE
+Time: 0.365 ms
+BEGIN
+Time: 0.097 ms
+ALTER TABLE
+Time: 57.491 ms
+ALTER TABLE
+Time: 58.494 ms
+           mode           
+--------------------------
+ ShareUpdateExclusiveLock
+(1 row)
+
+Time: 0.386 ms
+COMMIT
+Time: 0.100 ms
+== T3 invalid JSON text: expect cast error 22P02 (NOT check violation 23514)
+psql:r1_arch_probe.sql:30: ERROR:  22P02: invalid input syntax for type json
+DETAIL:  Token "bad" is invalid.
+CONTEXT:  JSON data, line 1: {bad
+LOCATION:  json_errsave_error, jsonfuncs.c:646
+Time: 0.636 ms
+== T4 array -> 23514; oversize -> 23514; valid object ok
+psql:r1_arch_probe.sql:32: ERROR:  23514: new row for relation "sessions" violates check constraint "ck_execution_lifecycle_object"
+DETAIL:  Failing row contains (sess_arch_1, conn_ygswm4Bn91-_cA, codex, platform, null, null, arch-1, arch, /var/tmp/r1-arch-eo6wjtua, idle, 0, 0, null, 0, null, 0, null, null, null, 0, 0, 2026-12-06T06:52:24.336828Z, 2026-12-06T06:52:24.336828Z, 0, visible, null, null, 0, codex, 0, 2026-12-06T06:52:24.336828Z, null, null, 0, proj_JWfbJjh8uLLTqQ, null, 1, null, null, {"enabled": true}, null, []).
+SCHEMA NAME:  public
+TABLE NAME:  sessions
+CONSTRAINT NAME:  ck_execution_lifecycle_object
+LOCATION:  ExecConstraints, execMain.c:2125
+Time: 0.255 ms
+psql:r1_arch_probe.sql:33: ERROR:  23514: new row for relation "sessions" violates check constraint "ck_execution_lifecycle_size"
+DETAIL:  Failing row contains (sess_arch_1, conn_ygswm4Bn91-_cA, codex, platform, null, null, arch-1, arch, /var/tmp/r1-arch-eo6wjtua, idle, 0, 0, null, 0, null, 0, null, null, null, 0, 0, 2026-12-06T06:52:24.336828Z, 2026-12-06T06:52:24.336828Z, 0, visible, null, null, 0, codex, 0, 2026-12-06T06:52:24.336828Z, null, null, 0, proj_JWfbJjh8uLLTqQ, null, 1, null, null, {"enabled": true}, null, {"pad":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...).
+SCHEMA NAME:  public
+TABLE NAME:  sessions
+CONSTRAINT NAME:  ck_execution_lifecycle_size
+LOCATION:  ExecConstraints, execMain.c:2125
+Time: 0.382 ms
+UPDATE 1
+Time: 0.346 ms
+== T4b CHECK does not validate keys/enums: unknown version / missing keys accepted
+UPDATE 1
+Time: 0.193 ms
+     id      |                    execution_lifecycle_json                     
+-------------+-----------------------------------------------------------------
+ sess_arch_1 | {"version":1,"workId":"w1","attemptId":"a1","serverRevision":1}
+ sess_arch_2 | {"version":99,"phase":"completed"}
+(2 rows)
+
+Time: 0.186 ms
+== T5 alternative: pg_input_is_valid (PG16+) gives 23514 instead of cast error
+ALTER TABLE
+Time: 0.392 ms
+psql:r1_arch_probe.sql:40: ERROR:  22P02: invalid input syntax for type json
+DETAIL:  Token "bad" is invalid.
+CONTEXT:  JSON data, line 1: {bad
+LOCATION:  json_errsave_error, jsonfuncs.c:646
+Time: 0.321 ms
+ALTER TABLE
+Time: 0.438 ms
+== T6 CHECK re-evaluated on unrelated-column updates (cost on 29 sessions write paths)
+UPDATE 111111
+Time: 6986.642 ms (00:06.987)
+                                           QUERY PLAN                                            
+-------------------------------------------------------------------------------------------------
+ Update on sessions (actual time=2986.818..2986.819 rows=0 loops=1)
+   ->  Bitmap Heap Scan on sessions (actual time=28.086..202.166 rows=111111 loops=1)
+         Filter: (id ~~ 'sess_arch_1%'::text)
+         Rows Removed by Filter: 88890
+         Heap Blocks: exact=16499
+         ->  Bitmap Index Scan on sessions_pkey (actual time=25.753..25.753 rows=311111 loops=1)
+               Index Cond: ((id >= 'sess'::text) AND (id < 'sest'::text))
+ Planning Time: 0.752 ms
+ Execution Time: 2986.962 ms
+(9 rows)
+
+Time: 2990.441 ms (00:02.990)
+ALTER TABLE
+Time: 0.843 ms
+                                           QUERY PLAN                                            
+-------------------------------------------------------------------------------------------------
+ Update on sessions (actual time=2393.469..2393.470 rows=0 loops=1)
+   ->  Bitmap Heap Scan on sessions (actual time=29.646..234.596 rows=111111 loops=1)
+         Filter: (id ~~ 'sess_arch_1%'::text)
+         Rows Removed by Filter: 88890
+         Heap Blocks: exact=21520
+         ->  Bitmap Index Scan on sessions_pkey (actual time=26.673..26.673 rows=359316 loops=1)
+               Index Cond: ((id >= 'sess'::text) AND (id < 'sest'::text))
+ Planning Time: 0.498 ms
+ Execution Time: 2393.596 ms
+(9 rows)
+
+Time: 2395.913 ms (00:02.396)
+ALTER TABLE
+Time: 1001.671 ms (00:01.002)
+ALTER TABLE
+Time: 780.128 ms
+== T7 conditional (version-guarded) update: stale revision affects 0 rows
+UPDATE 1
+Time: 1.404 ms
+UPDATE 0
+Time: 0.201 ms
+                    execution_lifecycle_json                     
+-----------------------------------------------------------------
+ {"version":1,"workId":"w2","attemptId":"a2","serverRevision":2}
+(1 row)
+
+Time: 0.179 ms
+== T8 rollback options: drop constraints+column lock mode
+BEGIN
+Time: 0.053 ms
+ALTER TABLE
+Time: 0.827 ms
+        mode         
+---------------------
+ AccessExclusiveLock
+(1 row)
+
+Time: 1.077 ms
+ROLLBACK
+Time: 0.127 ms
+            conname            | convalidated 
+-------------------------------+--------------
+ ck_execution_lifecycle_object | t
+ ck_execution_lifecycle_size   | t
+(2 rows)
+
+Time: 0.628 ms
+exit=0

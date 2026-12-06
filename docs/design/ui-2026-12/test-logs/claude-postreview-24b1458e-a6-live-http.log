@@ -1,0 +1,12 @@
+{"case": "current:chinese-decoded", "path": "<root>/中文目录/设计 说明.md", "http": 200, "resolved": "<root>/中文目录/设计 说明.md", "detail": null, "verdict": "ok"}
+{"case": "old:chinese-undecoded", "path": "<root>/%E4%B8%AD%E6%96%87%E7%9B%AE%E5%BD%95/%E8%AE%BE%E8%AE%A1%20%E8%AF%B4%E6%98%8E.md", "http": 502, "resolved": "", "detail": "file not found: /var/tmp/r1-live-project/%E4%B8%AD%E6%96%87%E7%9B%AE%E5%BD%95/%E8%AE%BE%E8%AE%A1%20%E8%AF%B4%E6%98%8E.md", "verdict": "rejected-as-expected"}
+{"case": "current:literal-%20-name", "path": "<root>/a%20b.md", "http": 200, "resolved": "<root>/a%20b.md", "detail": null, "verdict": "ok"}
+{"case": "old:literal-%20-name(undecoded %2520)", "path": "<root>/a%2520b.md", "http": 502, "resolved": "", "detail": "file not found: /var/tmp/r1-live-project/a%2520b.md", "verdict": "rejected-as-expected"}
+{"case": "inline-code-chinese", "path": "<root>/中文目录/说明.md", "http": 200, "resolved": "<root>/中文目录/说明.md", "detail": null, "verdict": "ok"}
+{"case": "relative-chinese", "path": "中文目录/说明.md", "http": 200, "resolved": "<root>/中文目录/说明.md", "detail": null, "verdict": "ok"}
+{"case": "query-kept", "path": "<root>/example.ts?raw=1", "http": 502, "resolved": "", "detail": "file not found: /var/tmp/r1-live-project/example.ts?raw=1", "verdict": "rejected-as-expected"}
+{"case": "fragment-kept", "path": "<root>/example.ts#L1", "http": 502, "resolved": "", "detail": "file not found: /var/tmp/r1-live-project/example.ts#L1", "verdict": "rejected-as-expected"}
+{"case": "null-byte", "path": "<root>/a\u0000.md", "http": 502, "resolved": "", "detail": "lstat: embedded null character in path", "verdict": "rejected-as-expected"}
+{"case": "traversal-outside-root", "path": "<root>/../../../etc/hostname", "http": 200, "resolved": "/etc/hostname", "detail": null, "verdict": "readable-outside-root"}
+FAILS 0
+exit=0

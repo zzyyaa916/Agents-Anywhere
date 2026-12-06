@@ -1,0 +1,5 @@
+{"reviewer":"Claude Code (Opus 5.5)","target":"24b1458e","baseline":"448fde9eb0b0ee8518d94ec7761af63390a955c1","node":"v24.21.0","python":"3.12.16","postgresql":"16.16 disposable 127.0.0.1:56455 (/dev/shm, destroyed after review)","ruff":"0.17.5","tz":["Asia/Shanghai","UTC (scope run)"],
+"connector":{"venv":"rv5/cv","HOME":"isolated /var/tmp/r1-connector-home; live connector /var/tmp/r1-live-connector-home 0700"},
+"liveStack":{"server":"uvicorn 127.0.0.1:18795 (create_app; later q1_app factory replacing only reset-card inventory readings for slider integration)","web":"next dev 127.0.0.1:3795","connector":"production BackendRpcClient, isolated state"},
+"runs":{"web-full":"node --test test/*.test.mjs","server-full":"pytest server/tests server/unit_tests (real PG)","connector-full":"pytest connector/tests (isolated HOME)"},
+"notes":["Product source temporarily replaced only inside isolated worktree for negative tests (markdown-text.tsx 448fde9e; codex-auto-reset-settings.tsx c69b6847/cfe8234b), restored, git status clean","web-build.raw-output.bin keeps original CR bytes; .log is LF","No production accounts, no card consumption, no deploy"]}

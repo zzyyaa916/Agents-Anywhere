@@ -1,0 +1,103 @@
+Traceback (most recent call last):
+  File "/var/lib/ai-agents/claude/work/r1-scripts/live_browser.py", line 22, in <module>
+    expect(pg.locator('.monaco-editor .view-lines').first).to_contain_text(marker,timeout=25000)
+  File "/var/lib/ai-agents/claude/work/pwenv/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 14994, in to_contain_text
+    self._sync(
+  File "/var/lib/ai-agents/claude/work/pwenv/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/claude/work/pwenv/lib/python3.12/site-packages/playwright/_impl/assertions.py", line 306, in to_contain_text
+    await self._expect_impl(
+  File "/var/lib/ai-agents/claude/work/pwenv/lib/python3.12/site-packages/playwright/_impl/assertions.py", line 122, in _expect_impl
+    _record_soft_or_raise(
+  File "/var/lib/ai-agents/claude/work/pwenv/lib/python3.12/site-packages/playwright/_impl/_assertions.py", line 50, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to contain text 'live-chinese-preview-ok'
+Actual value: None
+Error: element(s) not found 
+Call log:
+  - Expect "to_contain_text" locator(".monaco-editor .view-lines").first with timeout 25000ms
+  - waiting for locator(".monaco-editor .view-lines").first
+
+Aria snapshot:
+- complementary:
+  - text: A Agents Anywhere fork
+  - navigation "主导航":
+    - button "会话 1"
+    - button "看板"
+    - button "定时任务"
+    - button "联立/讨论"
+    - button "用量统计"
+    - button "设备"
+  - button "设置"
+- banner:
+  - text: 会话
+  - button "待拍板"
+- main:
+  - complementary "会话列表":
+    - textbox "搜索会话"
+    - button "新建"
+    - button "A-6 中文路径 1 在 A-6 中文路径 中新建会话 项目操作" [expanded]:
+      - text: A-6 中文路径 1
+      - button "在 A-6 中文路径 中新建会话"
+      - button "项目操作"
+    - button "Codex 中文路径真实预览 空闲 · 2分钟前":
+      - img "Codex"
+      - text: 中文路径真实预览 空闲 · 2分钟前
+  - text: 中文路径真实预览 Codex · A-6 中文路径 · A-6 隔离连接器 空闲 自动续跑
+  - switch "自动续跑" [disabled]
+  - status: 会话尚不可续跑：需接管且保留原生会话标识
+  - region "自动审核":
+    - button "审核"
+  - button "转发给其他 AI": ↪︎ 转发
+  - region "会话检查点":
+    - button "检查点"
+  - button "文件"
+  - text: Codex
+  - paragraph:
+    - button "设计 说明.md"
+  - text: Codex
+  - paragraph:
+    - button "a%20b.md"
+  - text: Codex
+  - paragraph:
+    - button "/var/tmp/r1-live-project/中文目录/说明.md"
+  - button "复制回复"
+  - button "分享"
+  - alert: 队列未同步，自动投递暂停；等待同步恢复。
+  - textbox "给 AI 发消息，Enter 发送，Shift+Enter 换行；可直接拖入或粘贴文件"
+  - button "添加附件"
+  - button "发送" [disabled]
+- region "Notifications alt+T"
+- alert
+- complementary "会话工具":
+  - separator "会话工具"
+  - tablist "工具标签页":
+    - tab "%E8%AE%BE%E8%AE%A1%20%E8%AF%B4%E6%98%8E.md" [selected]
+    - button "关闭“%E8%AE%BE%E8%AE%A1%20%E8%AF%B4%E6%98%8E.md”"
+  - button "打开新标签页"
+  - button "全屏显示工具侧栏"
+  - button "收起工具侧栏" [expanded]
+  - tabpanel "%E8%AE%BE%E8%AE%A1%20%E8%AF%B4%E6%98%8E.md":
+    - button "var"
+    - button "tmp"
+    - button "r1-live-project"
+    - button "%E4%B8%AD%E6%96%87%E7%9B%AE%E5%BD%95"
+    - button "%E8%AE%BE%E8%AE%A1%20%E8%AF%B4%E6%98%8E.md"
+    - button "隐藏文件树" [expanded]
+    - region "预览":
+      - main:
+        - button "刷新"
+        - button "搜索" [disabled]
+        - button "在独立窗口打开"
+        - text: 编辑
+        - switch "编辑" [disabled]
+        - button "保存" [disabled]
+        - alert: "无法预览 file not found: /var/tmp/r1-live-project/%E4%B8%AD%E6%96%87%E7%9B%AE%E5%BD%95/%E8%AE%BE%E8%AE%A1%20%E8%AF%B4%E6%98%8E.md"
+    - separator "调整文件树宽度"
+    - complementary "文件树":
+      - tree:
+        - treeitem "中文目录" [level=1]
+        - treeitem "a%20b.md" [level=1]
+        - treeitem "example.ts" [level=1]
+exit=1

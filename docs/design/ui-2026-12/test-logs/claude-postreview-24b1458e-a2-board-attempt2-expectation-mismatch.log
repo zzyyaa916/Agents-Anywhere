@@ -1,0 +1,18 @@
+{"mode": "current-review+dispatching", "expected": "doing", "api": "doing", "apiOk": true, "ui": true}
+{"mode": "historical-review+dispatching", "expected": "doing", "api": "doing", "apiOk": true, "ui": true}
+{"mode": "dispatching-candidate-own-review", "expected": "review", "api": "todo", "apiOk": false, "ui": false}
+{"mode": "dispatching-error", "expected": "review", "api": "review", "apiOk": true, "ui": true}
+{"mode": "dispatching-error-noreview", "expected": "review", "api": "review", "apiOk": true, "ui": true}
+{"mode": "unknown-phase", "expected": "review", "api": "review", "apiOk": true, "ui": true}
+{"mode": "unknown+running", "expected": "doing", "api": "doing", "apiOk": true, "ui": true}
+{"mode": "review+running", "expected": "doing", "api": "doing", "apiOk": true, "ui": true}
+{"mode": "review+all-sent-idle", "expected": "review", "api": "review", "apiOk": true, "ui": true}
+{"mode": "no-review+all-sent-idle", "expected": "review", "api": "review", "apiOk": true, "ui": true}
+{"viewport": [1440, 900], "noOverflow": true}
+{"viewport": [1440, 768], "noOverflow": true}
+{"viewport": [1280, 720], "noOverflow": true}
+{"viewport": [1440, 600], "noOverflow": true}
+{"viewport": [390, 844], "noOverflow": true}
+PAGE_ERRORS []
+BAD 1
+exit=1

@@ -1,0 +1,8 @@
+{"t": "pg_input_is_valid", "value": "{bad", "sqlstate": "23514", "constraint": "ck_lifecycle_valid_json"}
+{"t": "pg_input_is_valid", "value": "[]", "sqlstate": "23514", "constraint": "ck_lifecycle_valid_json"}
+{"t": "pg_input_is_valid", "value": "{\"version\":1}", "result": "accepted"}
+{"t": "race terminal(w1) vs accept(w2)", "guard": false, "statuses": ["UPDATE 1", "UPDATE 1"], "final": {"version": 1, "workId": "w2", "attemptId": "a2", "phase": "accepted", "serverRevision": 2}, "silentLostWrite": true, "loserMustRetry": false}
+{"t": "race terminal(w1) vs accept(w2)", "guard": true, "statuses": ["UPDATE 1", "UPDATE 0"], "final": {"version": 1, "workId": "w1", "attemptId": "a1", "phase": "terminal", "serverRevision": 2, "terminalOutcome": "completed"}, "silentLostWrite": false, "loserMustRetry": true}
+{"t": "v2_72 code start check on DB with extra column", "ok": true}
+{"t": "v2_72 repository writes with column present", "created": "sess_DgBAuumucO-H6g", "newRowLifecycle": null, "oldCodeLeftStaleRegister": true, "note": "old code cannot invalidate register while rolled back -> re-upgrade must reset it"}
+exit=0
