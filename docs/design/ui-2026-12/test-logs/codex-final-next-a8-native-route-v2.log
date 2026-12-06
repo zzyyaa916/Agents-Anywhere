@@ -1,0 +1,182 @@
+{
+  "realNative": true,
+  "supplier": "local synthetic only",
+  "threadId": "01a24dbf-e2f4-7b90-8aa9-34b16f6b5524",
+  "starts": [
+    {
+      "threadId": "01a24dbf-e2f4-7b90-8aa9-34b16f6b5524",
+      "turn": {
+        "id": "01a24dbf-e311-7393-a552-713f527471fb",
+        "rootTurnId": "01a24dbf-e311-7393-a552-713f527471fb",
+        "items": [],
+        "itemsView": "notLoaded",
+        "status": "inProgress",
+        "error": null,
+        "startedAt": 1796600750,
+        "completedAt": null,
+        "durationMs": null
+      }
+    },
+    {
+      "threadId": "01a24dbf-e2f4-7b90-8aa9-34b16f6b5524",
+      "turn": {
+        "id": "01a24dbf-e35e-7012-8439-34df8fd79ffe",
+        "rootTurnId": "01a24dbf-e35e-7012-8439-34df8fd79ffe",
+        "items": [],
+        "itemsView": "notLoaded",
+        "status": "inProgress",
+        "error": null,
+        "startedAt": 1796600750,
+        "completedAt": null,
+        "durationMs": null
+      }
+    },
+    {
+      "threadId": "01a24dbf-e2f4-7b90-8aa9-34b16f6b5524",
+      "turn": {
+        "id": "01a24dbf-e37f-7de0-a591-8875e6af6bca",
+        "rootTurnId": "01a24dbf-e37f-7de0-a591-8875e6af6bca",
+        "items": [],
+        "itemsView": "notLoaded",
+        "status": "inProgress",
+        "error": null,
+        "startedAt": 1796600750,
+        "completedAt": null,
+        "durationMs": null
+      }
+    }
+  ],
+  "requests": [
+    {
+      "path": "/v1/responses",
+      "headerNames": [
+        "x-codex-beta-features",
+        "x-codex-window-id",
+        "x-codex-turn-metadata",
+        "x-client-request-id",
+        "session-id",
+        "thread-id",
+        "accept",
+        "content-type",
+        "authorization",
+        "originator",
+        "user-agent",
+        "host",
+        "content-length"
+      ],
+      "session_id": null,
+      "turnMetadata": {
+        "installation_id": "95cd8e6a-f67f-44c2-bd71-68a88b65cc9f",
+        "session_id": "01a24dbf-e2f4-7b90-8aa9-34b16f6b5524",
+        "thread_id": "01a24dbf-e2f4-7b90-8aa9-34b16f6b5524",
+        "agent_name": "/root",
+        "turn_id": "01a24dbf-e311-7393-a552-713f527471fb",
+        "window_id": "01a24dbf-e2f4-7b90-8aa9-34b16f6b5524:0",
+        "window_number": 0,
+        "context_window_id": "01a24dbf-e2f7-7fc1-9f31-a370c36a1a7c",
+        "request_kind": "turn",
+        "history_initialization": "new",
+        "root_turn_id": "01a24dbf-e311-7393-a552-713f527471fb",
+        "sandbox": "seccomp",
+        "sandbox_mode": "read-only",
+        "auto_review_enabled": false,
+        "node_repl_auto_review_required": false,
+        "node_repl_disabled": false,
+        "turn_started_at_unix_ms": 1796600750868,
+        "analytics_enabled": true,
+        "model": "aa-fixture"
+      },
+      "bodyKeys": [
+        "model",
+        "stream",
+        "input",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls",
+        "reasoning",
+        "store",
+        "include",
+        "prompt_cache_key",
+        "client_metadata"
+      ],
+      "metadata": null,
+      "bearerMatchesSyntheticNonce": true
+    },
+    {
+      "path": "/v1/responses",
+      "headerNames": [
+        "x-codex-beta-features",
+        "x-codex-window-id",
+        "x-codex-turn-metadata",
+        "x-client-request-id",
+        "session-id",
+        "thread-id",
+        "accept",
+        "content-type",
+        "authorization",
+        "originator",
+        "user-agent",
+        "host",
+        "content-length"
+      ],
+      "session_id": null,
+      "turnMetadata": {
+        "installation_id": "95cd8e6a-f67f-44c2-bd71-68a88b65cc9f",
+        "session_id": "01a24dbf-e2f4-7b90-8aa9-34b16f6b5524",
+        "thread_id": "01a24dbf-e2f4-7b90-8aa9-34b16f6b5524",
+        "agent_name": "/root",
+        "turn_id": "01a24dbf-e35e-7012-8439-34df8fd79ffe",
+        "window_id": "01a24dbf-e2f4-7b90-8aa9-34b16f6b5524:0",
+        "window_number": 0,
+        "context_window_id": "01a24dbf-e2f7-7fc1-9f31-a370c36a1a7c",
+        "request_kind": "turn",
+        "history_initialization": "new",
+        "root_turn_id": "01a24dbf-e35e-7012-8439-34df8fd79ffe",
+        "turn_trigger": "goal",
+        "sandbox": "seccomp",
+        "sandbox_mode": "read-only",
+        "auto_review_enabled": false,
+        "node_repl_auto_review_required": false,
+        "node_repl_disabled": false,
+        "turn_started_at_unix_ms": 1796600750945,
+        "analytics_enabled": true,
+        "model": "aa-fixture"
+      },
+      "bodyKeys": [
+        "model",
+        "stream",
+        "input",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls",
+        "reasoning",
+        "store",
+        "include",
+        "prompt_cache_key",
+        "client_metadata"
+      ],
+      "metadata": null,
+      "bearerMatchesSyntheticNonce": true
+    }
+  ],
+  "ordinaryTurnObserved": true,
+  "autonomousGoalTurnsObserved": 2,
+  "officialInstallationChanged": false,
+  "realAccountOrDebit": false
+}
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-codex/docs/design/ui-2026-12/test-logs/codex-next-a8-native-route-v2.py", line 126, in <module>
+    asyncio.run(main())
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-codex/docs/design/ui-2026-12/test-logs/codex-next-a8-native-route-v2.py", line 112, in main
+    assert len(requests) >= 3
+           ^^^^^^^^^^^^^^^^^^
+AssertionError

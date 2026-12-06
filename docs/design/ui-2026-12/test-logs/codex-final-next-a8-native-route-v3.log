@@ -1,0 +1,222 @@
+{
+  "realNative": true,
+  "supplier": "local synthetic only",
+  "threadId": "01a24dc1-243b-78d0-8c1e-72fc6d15eddd",
+  "starts": [
+    {
+      "threadId": "01a24dc1-243b-78d0-8c1e-72fc6d15eddd",
+      "turn": {
+        "id": "01a24dc1-2456-7d43-bb57-3a2ed48c375d",
+        "rootTurnId": "01a24dc1-2456-7d43-bb57-3a2ed48c375d",
+        "items": [],
+        "itemsView": "notLoaded",
+        "status": "inProgress",
+        "error": null,
+        "startedAt": 1796600833,
+        "completedAt": null,
+        "durationMs": null
+      }
+    },
+    {
+      "threadId": "01a24dc1-243b-78d0-8c1e-72fc6d15eddd",
+      "turn": {
+        "id": "01a24dc1-24b8-7590-adc4-3754f410f434",
+        "rootTurnId": "01a24dc1-24b8-7590-adc4-3754f410f434",
+        "items": [],
+        "itemsView": "notLoaded",
+        "status": "inProgress",
+        "error": null,
+        "startedAt": 1796600833,
+        "completedAt": null,
+        "durationMs": null
+      }
+    },
+    {
+      "threadId": "01a24dc1-243b-78d0-8c1e-72fc6d15eddd",
+      "turn": {
+        "id": "01a24dc1-24e3-7f63-8f75-2b89449a8567",
+        "rootTurnId": "01a24dc1-24e3-7f63-8f75-2b89449a8567",
+        "items": [],
+        "itemsView": "notLoaded",
+        "status": "inProgress",
+        "error": null,
+        "startedAt": 1796600833,
+        "completedAt": null,
+        "durationMs": null
+      }
+    }
+  ],
+  "requests": [
+    {
+      "path": "/v1/responses",
+      "headerNames": [
+        "x-codex-beta-features",
+        "x-codex-window-id",
+        "x-codex-turn-metadata",
+        "x-client-request-id",
+        "session-id",
+        "thread-id",
+        "accept",
+        "content-type",
+        "authorization",
+        "originator",
+        "user-agent",
+        "host",
+        "content-length"
+      ],
+      "session_id": null,
+      "turnMetadata": {
+        "installation_id": "73d0b1d0-deeb-4872-9446-7a0d9ff2a20f",
+        "session_id": "01a24dc1-243b-78d0-8c1e-72fc6d15eddd",
+        "thread_id": "01a24dc1-243b-78d0-8c1e-72fc6d15eddd",
+        "agent_name": "/root",
+        "turn_id": "01a24dc1-2456-7d43-bb57-3a2ed48c375d",
+        "window_id": "01a24dc1-243b-78d0-8c1e-72fc6d15eddd:0",
+        "window_number": 0,
+        "context_window_id": "01a24dc1-243d-7250-aa19-0aaa0bab736d",
+        "request_kind": "turn",
+        "history_initialization": "new",
+        "root_turn_id": "01a24dc1-2456-7d43-bb57-3a2ed48c375d",
+        "sandbox": "seccomp",
+        "sandbox_mode": "read-only",
+        "auto_review_enabled": false,
+        "node_repl_auto_review_required": false,
+        "node_repl_disabled": false,
+        "turn_started_at_unix_ms": 1796600833117,
+        "analytics_enabled": true,
+        "model": "aa-fixture"
+      },
+      "bodyKeys": [
+        "model",
+        "stream",
+        "input",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls",
+        "reasoning",
+        "store",
+        "include",
+        "prompt_cache_key",
+        "client_metadata"
+      ],
+      "metadata": null,
+      "bearerMatchesSyntheticNonce": true
+    },
+    {
+      "path": "/v1/responses",
+      "headerNames": [
+        "x-codex-beta-features",
+        "x-codex-window-id",
+        "x-codex-turn-metadata",
+        "x-client-request-id",
+        "session-id",
+        "thread-id",
+        "accept",
+        "content-type",
+        "authorization",
+        "originator",
+        "user-agent",
+        "host",
+        "content-length"
+      ],
+      "session_id": null,
+      "turnMetadata": {
+        "installation_id": "73d0b1d0-deeb-4872-9446-7a0d9ff2a20f",
+        "session_id": "01a24dc1-243b-78d0-8c1e-72fc6d15eddd",
+        "thread_id": "01a24dc1-243b-78d0-8c1e-72fc6d15eddd",
+        "agent_name": "/root",
+        "turn_id": "01a24dc1-24b8-7590-adc4-3754f410f434",
+        "window_id": "01a24dc1-243b-78d0-8c1e-72fc6d15eddd:0",
+        "window_number": 0,
+        "context_window_id": "01a24dc1-243d-7250-aa19-0aaa0bab736d",
+        "request_kind": "turn",
+        "history_initialization": "new",
+        "root_turn_id": "01a24dc1-24b8-7590-adc4-3754f410f434",
+        "turn_trigger": "goal",
+        "sandbox": "seccomp",
+        "sandbox_mode": "read-only",
+        "auto_review_enabled": false,
+        "node_repl_auto_review_required": false,
+        "node_repl_disabled": false,
+        "turn_started_at_unix_ms": 1796600833211,
+        "analytics_enabled": true,
+        "model": "aa-fixture"
+      },
+      "bodyKeys": [
+        "model",
+        "stream",
+        "input",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls",
+        "reasoning",
+        "store",
+        "include",
+        "prompt_cache_key",
+        "client_metadata"
+      ],
+      "metadata": null,
+      "bearerMatchesSyntheticNonce": true
+    },
+    {
+      "path": "/v1/responses",
+      "headerNames": [
+        "x-codex-beta-features",
+        "x-codex-window-id",
+        "x-codex-turn-metadata",
+        "x-client-request-id",
+        "session-id",
+        "thread-id",
+        "accept",
+        "content-type",
+        "authorization",
+        "originator",
+        "user-agent",
+        "host",
+        "content-length"
+      ],
+      "session_id": null,
+      "turnMetadata": {
+        "installation_id": "73d0b1d0-deeb-4872-9446-7a0d9ff2a20f",
+        "session_id": "01a24dc1-243b-78d0-8c1e-72fc6d15eddd",
+        "thread_id": "01a24dc1-243b-78d0-8c1e-72fc6d15eddd",
+        "agent_name": "/root",
+        "turn_id": "01a24dc1-24e3-7f63-8f75-2b89449a8567",
+        "window_id": "01a24dc1-243b-78d0-8c1e-72fc6d15eddd:0",
+        "window_number": 0,
+        "context_window_id": "01a24dc1-243d-7250-aa19-0aaa0bab736d",
+        "request_kind": "turn",
+        "history_initialization": "new",
+        "root_turn_id": "01a24dc1-24e3-7f63-8f75-2b89449a8567",
+        "turn_trigger": "goal",
+        "sandbox": "seccomp",
+        "sandbox_mode": "read-only",
+        "auto_review_enabled": false,
+        "node_repl_auto_review_required": false,
+        "node_repl_disabled": false,
+        "turn_started_at_unix_ms": 1796600833253,
+        "analytics_enabled": true,
+        "model": "aa-fixture"
+      },
+      "bodyKeys": [
+        "model",
+        "stream",
+        "input",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls",
+        "reasoning",
+        "store",
+        "include",
+        "prompt_cache_key",
+        "client_metadata"
+      ],
+      "metadata": null,
+      "bearerMatchesSyntheticNonce": true
+    }
+  ],
+  "ordinaryTurnObserved": true,
+  "autonomousGoalTurnsObserved": 2,
+  "officialInstallationChanged": false,
+  "realAccountOrDebit": false
+}

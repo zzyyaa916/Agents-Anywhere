@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-codex/docs/design/ui-2026-12/test-logs/codex-next-a8-native-route-v4.py", line 131, in <module>
+    asyncio.run(main())
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-codex/docs/design/ui-2026-12/test-logs/codex-next-a8-native-route-v4.py", line 100, in main
+    await rpc('turn/start', {'threadId': thread_id, 'input': [{'type': 'text', 'text': 'Return synthetic text.'}]})
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-codex/docs/design/ui-2026-12/test-logs/codex-next-a8-native-route-v4.py", line 84, in rpc
+    raise RuntimeError(str(result['error']))
+RuntimeError: {'code': -32600, 'data': {'type': 'modelProviderMismatch', 'modelProvider': 'aa-route', 'currentModelProvider': 'openai'}, 'message': 'This chat uses aa-route, but your current provider is openai. Switch to aa-route to continue.'}

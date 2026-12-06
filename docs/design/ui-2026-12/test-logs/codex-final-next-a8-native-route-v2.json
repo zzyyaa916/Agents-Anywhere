@@ -1,0 +1,17 @@
+{
+  "command": [
+    "../.ui-pr0-tools/venv/bin/python",
+    "docs/design/ui-2026-12/test-logs/codex-next-a8-native-route-v2.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+  "sourceCommit": "c9a4ae92cadf35629709a0cf2cf94eb545e463f2",
+  "diffSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "startedUTC": "2026-12-06T23:45:50.598623+00:00",
+  "finishedUTC": "2026-12-06T23:45:51.499472+00:00",
+  "exitCode": 1,
+  "log": "codex-final-next-a8-native-route-v2.log",
+  "SHA256": "3243d88dfb5bbc4d83f211aec93bab4a5be0dc6c12ea96c36c6e57cdda1e0a0e",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit"
+}

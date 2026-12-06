@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-codex/docs/design/ui-2026-12/test-logs/codex-next-a8-native-route-v5.py", line 131, in <module>
+    asyncio.run(main())
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-codex/docs/design/ui-2026-12/test-logs/codex-next-a8-native-route-v5.py", line 97, in main
+    reply = await rpc('thread/start', {'cwd': directory, 'approvalPolicy': 'never',
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-codex/docs/design/ui-2026-12/test-logs/codex-next-a8-native-route-v5.py", line 84, in rpc
+    raise RuntimeError(str(result['error']))
+RuntimeError: {'code': -32600, 'message': 'failed to load configuration: /tmp/aa-native-route-ac1qd2jc/codex/config.toml:3:2: model_providers contains reserved built-in provider IDs: `openai`. Built-in providers cannot be overridden. Rename your custom provider (for example, `openai-custom`).'}

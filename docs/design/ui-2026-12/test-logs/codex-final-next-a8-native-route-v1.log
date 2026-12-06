@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-codex/docs/design/ui-2026-12/test-logs/codex-next-a8-native-route-v1.py", line 126, in <module>
+    asyncio.run(main())
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-codex/docs/design/ui-2026-12/test-logs/codex-next-a8-native-route-v1.py", line 103, in main
+    await rpc('thread/goal/set', {'threadId': thread_id, 'objective': 'Continue until goal is explicitly complete.',
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-codex/docs/design/ui-2026-12/test-logs/codex-next-a8-native-route-v1.py", line 84, in rpc
+    raise RuntimeError(str(result['error']))
+RuntimeError: {'code': -32600, 'message': 'ephemeral thread does not support goals: 01a24dbf-bc4e-7153-a1a3-1f3ce23bfd40'}
