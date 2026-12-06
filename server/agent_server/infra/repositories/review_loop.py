@@ -17,7 +17,7 @@ from agent_server.infra.db.schema import (
 class ReviewLoopRepositoryMixin:
     async def board_session_progress(self, *, user_id):
         """Read durable work and completed review receipts, without changing review state."""
-        from sqlalchemy import and_, func, or_
+        from sqlalchemy import and_, func
 
         from agent_server.core import execution_lifecycle as lc
         from agent_server.infra.db.schema import (

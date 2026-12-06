@@ -48,7 +48,7 @@ def add_work(store, sid):
 
 
 def test_queued_without_dispatcher_is_not_doing(r1):  # noqa: F811
-    client, headers, store, device, sid = r1
+    client, headers, store, _device, sid = r1
     queue(store, sid, "queued")
     assert column(client, headers, sid)[0] == "todo"  # paused / browser closed, nothing started
     add_work(store, sid)
@@ -64,21 +64,21 @@ def test_queued_blocks_r1_completion(r1):  # noqa: F811
 
 
 def test_queued_with_valid_recovery_is_doing(r1):  # noqa: F811
-    client, headers, store, device, sid = r1
+    client, headers, store, _device, sid = r1
     queue(store, sid, "queued")
     recovery(store, sid)
     assert column(client, headers, sid)[0] == "doing"
 
 
 def test_queued_with_stale_generation_recovery_is_not_doing(r1):  # noqa: F811
-    client, headers, store, device, sid = r1
+    client, headers, store, _device, sid = r1
     queue(store, sid, "queued")
     recovery(store, sid, generation=7)
     assert column(client, headers, sid)[0] == "todo"
 
 
 def test_sending_claimed_by_running_run_is_doing_but_stale_marker_is_not(r1):  # noqa: F811
-    client, headers, store, device, sid = r1
+    client, headers, store, _device, sid = r1
     queue(store, sid, "sending")
     assert column(client, headers, sid)[0] == "todo"  # historical dispatch marker only
     active_run(store, sid)
