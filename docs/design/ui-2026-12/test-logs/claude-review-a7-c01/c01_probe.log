@@ -1,0 +1,11 @@
+{
+ "fresh_source_wheel": "accepted",
+ "stale_same_version_wheel": "rejected: Connector wheel does not match committed package sources; rebuild it",
+ "extra_toplevel_pth": "accepted",
+ "extra_toplevel_module": "accepted",
+ "entry_points_changed": "accepted",
+ "dep_removed": "rejected: Connector wheel metadata does not match pyproject.toml; rebuild it",
+ "marker_changed": "rejected: Connector wheel metadata does not match pyproject.toml; rebuild it",
+ "licenses_missing": "rejected: Connector wheel does not match committed package sources; rebuild it",
+ "pyc_added": "rejected: Connector wheel does not match committed package sources; rebuild it"
+}
