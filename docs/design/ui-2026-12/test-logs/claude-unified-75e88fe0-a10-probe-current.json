@@ -1,0 +1,233 @@
+{
+ "file": "/var/lib/ai-agents/claude/rv/s1/web-next/src/components/markdown-text.tsx",
+ "href": [
+  {
+   "case": "english",
+   "href": "src/app/main.ts",
+   "path": "\"src/app/main.ts\""
+  },
+  {
+   "case": "chinese",
+   "href": "docs/%E8%AE%BE%E8%AE%A1.md",
+   "path": "\"docs/设计.md\""
+  },
+  {
+   "case": "chinese-raw",
+   "href": "docs/设计.md",
+   "path": "\"docs/设计.md\""
+  },
+  {
+   "case": "space",
+   "href": "my%20dir/a%20b.md",
+   "path": "\"my dir/a b.md\""
+  },
+  {
+   "case": "literal %20 filename",
+   "href": "a%2520b.md",
+   "path": "\"a%20b.md\""
+  },
+  {
+   "case": "literal %2F filename",
+   "href": "a%252Fb.md",
+   "path": "\"a%2Fb.md\""
+  },
+  {
+   "case": "%2F in name",
+   "href": "a%2Fb.md",
+   "path": "\"a/b.md\""
+  },
+  {
+   "case": "double-encoded",
+   "href": "%25E8%25AE%25BE.md",
+   "path": "\"%E8%AE%BE.md\""
+  },
+  {
+   "case": "invalid %",
+   "href": "bad%ZZ.md",
+   "path": null
+  },
+  {
+   "case": "incomplete %E8",
+   "href": "x%E8.md",
+   "path": null
+  },
+  {
+   "case": "query",
+   "href": "a.md?raw=1",
+   "path": "\"a.md\""
+  },
+  {
+   "case": "fragment",
+   "href": "a.md#L10",
+   "path": "\"a.md\""
+  },
+  {
+   "case": "query+fragment",
+   "href": "a.md?x=1#y",
+   "path": "\"a.md\""
+  },
+  {
+   "case": "real ? in name (%3F)",
+   "href": "what%3F.md",
+   "path": "\"what?.md\""
+  },
+  {
+   "case": "real # in name (%23)",
+   "href": "issue%231.md",
+   "path": "\"issue#1.md\""
+  },
+  {
+   "case": "line suffix",
+   "href": "a.md:12:3",
+   "path": null
+  },
+  {
+   "case": "windows backslash",
+   "href": "C:\\Users\\me\\%E6%96%87.md",
+   "path": "\"C:\\\\Users\\\\me\\\\文.md\""
+  },
+  {
+   "case": "windows slash",
+   "href": "C:/Users/me/a.md",
+   "path": "\"C:/Users/me/a.md\""
+  },
+  {
+   "case": "drive-relative C:foo",
+   "href": "C:foo.md",
+   "path": null
+  },
+  {
+   "case": "UNC \\\\server",
+   "href": "\\\\server\\share\\a.md",
+   "path": null
+  },
+  {
+   "case": "UNC //server",
+   "href": "//server/share/a.md",
+   "path": null
+  },
+  {
+   "case": "UNC encoded %5C%5C",
+   "href": "%5C%5Cserver%5Cshare%5Ca.md",
+   "path": null
+  },
+  {
+   "case": "linux abs",
+   "href": "/home/u/%E4%B8%AD.md",
+   "path": "\"/home/u/中.md\""
+  },
+  {
+   "case": "traversal encoded",
+   "href": "%2E%2E/%2E%2E/etc/passwd",
+   "path": "\"../../etc/passwd\""
+  },
+  {
+   "case": "traversal ..%2F",
+   "href": "..%2F..%2Fetc%2Fpasswd",
+   "path": "\"../../etc/passwd\""
+  },
+  {
+   "case": "null %00",
+   "href": "a%00.md",
+   "path": null
+  },
+  {
+   "case": "http",
+   "href": "https://x.com/a.md",
+   "path": null
+  },
+  {
+   "case": "mailto",
+   "href": "mailto:a@b",
+   "path": null
+  },
+  {
+   "case": "anchor",
+   "href": "#sec",
+   "path": null
+  },
+  {
+   "case": "javascript",
+   "href": "javascript:alert(1)",
+   "path": null
+  },
+  {
+   "case": "JaVaScRiPt",
+   "href": "JaVaScRiPt:alert(1)",
+   "path": null
+  },
+  {
+   "case": "javascript encoded colon",
+   "href": "javascript%3Aalert(1)",
+   "path": null
+  },
+  {
+   "case": "data",
+   "href": "data:text/html,<script>alert(1)</script>",
+   "path": null
+  },
+  {
+   "case": "vbscript",
+   "href": "vbscript:msgbox(1)",
+   "path": null
+  },
+  {
+   "case": "file:///",
+   "href": "file:///etc/passwd",
+   "path": null
+  },
+  {
+   "case": "file encoded",
+   "href": "file%3A%2F%2F%2Fetc%2Fpasswd",
+   "path": null
+  },
+  {
+   "case": "custom scheme",
+   "href": "vscode://file/a.md",
+   "path": null
+  },
+  {
+   "case": "blob",
+   "href": "blob:https://x/1",
+   "path": null
+  }
+ ],
+ "inline": [
+  {
+   "inline": "src/中文/设计.md",
+   "path": "\"src/中文/设计.md\""
+  },
+  {
+   "inline": "src/a%20b.md",
+   "path": "\"src/a%20b.md\""
+  },
+  {
+   "inline": "a.md",
+   "path": null
+  },
+  {
+   "inline": "dir/a.md:10",
+   "path": "\"dir/a.md\""
+  },
+  {
+   "inline": "dir/a.md?x",
+   "path": null
+  },
+  {
+   "inline": "javascript:alert(1)/a.md",
+   "path": null
+  },
+  {
+   "inline": "C:\\dir\\a.md",
+   "path": null
+  },
+  {
+   "inline": "\\\\srv\\share\\a.md",
+   "path": null
+  },
+  {
+   "inline": "https://x.com/a.md",
+   "path": null
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+Revision ID: v2_45
+Revises: v2_44
+{"step": "fresh empty -> head", "result": "ok", "state": {"revision": "v2_73", "column": true, "constraints": {"ck_sessions_execution_lifecycle_object": true, "ck_sessions_execution_lifecycle_size": true}, "nonNullFacts": 0}}
+Revision ID: v2_45
+Revises: v2_44
+{"step": "empty -> head with injected failure before VALIDATE", "result": "RuntimeError: injected failure between phase 1 and VALIDATE", "state": {"revision": "v2_72", "column": true, "constraints": {"ck_sessions_execution_lifecycle_object": false, "ck_sessions_execution_lifecycle_size": false}, "nonNullFacts": 0}}
+{"step": "rerun upgrade after partial failure", "result": "ok", "state": {"revision": "v2_73", "column": true, "constraints": {"ck_sessions_execution_lifecycle_object": true, "ck_sessions_execution_lifecycle_size": true}, "nonNullFacts": 0}}
+{"step": "stamp-back to v2_72 (migrator that knows v2_73), column kept", "state": {"revision": "v2_72", "column": true, "constraints": {"ck_sessions_execution_lifecycle_object": true, "ck_sessions_execution_lifecycle_size": true}, "nonNullFacts": 0}}
+{"step": "real repo (v2_72) require_current_database on stamped-back DB", "stdout": "", "stderr": "rationError(\nagent_server.infra.db.migrations.DatabaseMigrationError: database schema revision is v2_72, but this server requires v2_73; run `uv run python -m agent_server.infra.db.migrations upgrade`"}
+{"step": "re-upgrade after stamp-back", "result": "ok", "state": {"revision": "v2_73", "column": true, "constraints": {"ck_sessions_execution_lifecycle_object": true, "ck_sessions_execution_lifecycle_size": true}, "nonNullFacts": 0}}
+{"step": "alembic downgrade v2_72", "state": {"revision": "v2_72", "column": false, "constraints": {}, "nonNullFacts": null}}
+{"step": "upgrade again after downgrade", "result": "ok", "state": {"revision": "v2_73", "column": true, "constraints": {"ck_sessions_execution_lifecycle_object": true, "ck_sessions_execution_lifecycle_size": true}, "nonNullFacts": 0}}
+exit=0

@@ -1,0 +1,4 @@
+{"before": {"revision": "v2_72", "facts": 1000001}}
+{"step": "real repo v2_72 start check on DB with column+constraints", "stdout": "real repo /var/lib/ai-agents/claude/rv/s1/server/agent_server/infra/db/migrations.py CURRENT v2_72 start check ok", "stderr": ""}
+{"step": "two-phase wrapper re-upgrade (batched clear 50k)", "exit": 0, "seconds": 39.79, "walBytes": 1402939408, "probeSamples": 1792, "probeMaxBlockedMs": 1990.8, "after": {"revision": "v2_73", "facts": 0, "validated": [{"conname": "ck_sessions_execution_lifecycle_object", "convalidated": true}, {"conname": "ck_sessions_execution_lifecycle_size", "convalidated": true}]}, "stderrTail": ""}
+exit=0

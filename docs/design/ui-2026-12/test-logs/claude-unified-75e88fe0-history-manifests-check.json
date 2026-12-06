@@ -1,0 +1,90 @@
+{
+ "total": 1379,
+ "bad": 0,
+ "manifests": [
+  {
+   "manifest": "SHA256SUMS",
+   "addedIn": "3c19d216",
+   "entries": 34,
+   "errors": 0,
+   "sample": []
+  },
+  {
+   "manifest": "claude-8e614762-SHA256SUMS",
+   "addedIn": "0e3789da",
+   "entries": 18,
+   "errors": 0,
+   "sample": []
+  },
+  {
+   "manifest": "claude-autoreset-c69b6847-SHA256SUMS",
+   "addedIn": "7df6c83c",
+   "entries": 42,
+   "errors": 0,
+   "sample": []
+  },
+  {
+   "manifest": "claude-cad67768-SHA256SUMS",
+   "addedIn": "d3a9836b",
+   "entries": 37,
+   "errors": 0,
+   "sample": []
+  },
+  {
+   "manifest": "claude-final-94928d61-SHA256SUMS",
+   "addedIn": "448fde9e",
+   "entries": 39,
+   "errors": 0,
+   "sample": []
+  },
+  {
+   "manifest": "claude-postreview-24b1458e-SHA256SUMS",
+   "addedIn": "acd6c53b",
+   "entries": 91,
+   "errors": 0,
+   "sample": []
+  },
+  {
+   "manifest": "claude-prerelease-aa5d04b3-SHA256SUMS",
+   "addedIn": "75daca22",
+   "entries": 48,
+   "errors": 0,
+   "sample": []
+  },
+  {
+   "manifest": "codex-block34-SHA256SUMS",
+   "addedIn": "cad67768",
+   "entries": 84,
+   "errors": 0,
+   "sample": []
+  },
+  {
+   "manifest": "codex-post-review-SHA256SUMS",
+   "addedIn": "24b1458e",
+   "entries": 434,
+   "errors": 0,
+   "sample": []
+  },
+  {
+   "manifest": "codex-pre-release-final-SHA256SUMS",
+   "addedIn": "94928d61",
+   "entries": 398,
+   "errors": 0,
+   "sample": []
+  },
+  {
+   "manifest": "codex-pre-release-fixes-SHA256SUMS",
+   "addedIn": "aa5d04b3",
+   "entries": 148,
+   "errors": 0,
+   "sample": []
+  },
+  {
+   "manifest": "thirdparty-auto-reset-SHA256SUMS",
+   "addedIn": "c4acdbcc",
+   "entries": 6,
+   "errors": 0,
+   "sample": []
+  }
+ ]
+}

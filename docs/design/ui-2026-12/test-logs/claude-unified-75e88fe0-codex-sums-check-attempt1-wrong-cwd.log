@@ -1,0 +1,997 @@
+sha256sum: docs/design/ui-2026-12/pr1-file-preview-authorization-approval.md: No such file or directory
+docs/design/ui-2026-12/pr1-file-preview-authorization-approval.md: FAILED open or read
+sha256sum: docs/design/ui-2026-12/pr1-r1-final-implementation-approval.md: No such file or directory
+docs/design/ui-2026-12/pr1-r1-final-implementation-approval.md: FAILED open or read
+sha256sum: docs/design/ui-2026-12/pr1-unified-remediation-report.md: No such file or directory
+docs/design/ui-2026-12/pr1-unified-remediation-report.md: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-a7-baseline-committed-stage.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-a7-baseline-committed-stage.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-a7-current-committed-stage.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-a7-current-committed-stage.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-a7-native-baseline-n10-v2.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-a7-native-baseline-n10-v2.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-a7-native-baseline-n10-v3.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-a7-native-baseline-n10-v3.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-a7-native-baseline-n10.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-a7-native-baseline-n10.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-a7-native-baseline.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-a7-native-baseline.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-a7-native-bounded-proof.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-a7-native-bounded-proof.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-a7-native-concurrent-current.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-a7-native-concurrent-current.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-a7-native-current-n10.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-a7-native-current-n10.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-a9-durable-queue-pg-http.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-a9-durable-queue-pg-http.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-a9-durable-queue-v2-pg-http.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-a9-durable-queue-v2-pg-http.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-a9-durable-queue-v3-pg-http.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-a9-durable-queue-v3-pg-http.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-a9-negative-runner.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-a9-negative-runner.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-a9-old-source-pg-http-negative.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-a9-old-source-pg-http-negative.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-auto-reset-all-running-source-gates.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-auto-reset-all-running-source-gates.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-board-review-pg-http.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-board-review-pg-http.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-changed-files.txt: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-changed-files.txt: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-cleanup.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-cleanup.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-cleanup.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-cleanup.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-cleanup.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-cleanup.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-connector-account-proof.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-connector-account-proof.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-connector-full-stage-v2.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-connector-full-stage-v2.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-connector-full-stage.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-connector-full-stage.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-controlled-redaction-audit.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-controlled-redaction-audit.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-credential-scan.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-credential-scan.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-delivery-scope.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-delivery-scope.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-disposable-driver.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-disposable-driver.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-environment-probe-v1.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-environment-probe-v1.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-environment.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-environment.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-file-authorization-baseline-negative-v2.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-file-authorization-baseline-negative-v2.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-file-authorization-baseline-negative.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-file-authorization-baseline-negative.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-file-authorization-baseline-v2.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-file-authorization-baseline-v2.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-file-authorization-baseline.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-file-authorization-baseline.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-final-history-integrity.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-final-history-integrity.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-final-ruff-comparison.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-final-ruff-comparison.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-final-ruff-connector-baseline.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-final-ruff-connector-baseline.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-final-ruff-connector-baseline.stderr.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-final-ruff-connector-baseline.stderr.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-final-ruff-connector-current.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-final-ruff-connector-current.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-final-ruff-connector-current.stderr.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-final-ruff-connector-current.stderr.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-final-ruff-connector-resolved-settings.txt: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-final-ruff-connector-resolved-settings.txt: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-final-ruff-server-baseline.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-final-ruff-server-baseline.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-final-ruff-server-baseline.stderr.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-final-ruff-server-baseline.stderr.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-final-ruff-server-current.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-final-ruff-server-current.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-final-ruff-server-current.stderr.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-final-ruff-server-current.stderr.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-final-ruff-server-resolved-settings.txt: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-final-ruff-server-resolved-settings.txt: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-0-0-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-0-0-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-0-0-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-0-0-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-0-0-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-0-0-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-0-0-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-0-0-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-0-0-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-0-0-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-10-120-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-10-120-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-10-120-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-10-120-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-10-120-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-10-120-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-10-120-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-10-120-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-10-120-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-10-120-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-8-48-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-8-48-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-8-48-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-8-48-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-8-48-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-8-48-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-8-48-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-8-48-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-8-48-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-8-48-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-default-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-default-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-default-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-default-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-default-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-default-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-default-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-default-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-default-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-default-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-off-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-off-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-off-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-off-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-off-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-off-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-off-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-off-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-off-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-off-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-save-failed-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-save-failed-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-save-failed-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-save-failed-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-save-failed-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-save-failed-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-save-failed-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-save-failed-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-save-failed-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-sliders-save-failed-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-0-0-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-0-0-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-0-0-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-0-0-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-0-0-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-0-0-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-0-0-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-0-0-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-0-0-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-0-0-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-10-120-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-10-120-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-10-120-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-10-120-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-10-120-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-10-120-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-10-120-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-10-120-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-10-120-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-10-120-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-8-48-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-8-48-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-8-48-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-8-48-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-8-48-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-8-48-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-8-48-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-8-48-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-8-48-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-8-48-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-default-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-default-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-default-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-default-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-default-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-default-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-default-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-default-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-default-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-default-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-off-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-off-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-off-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-off-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-off-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-off-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-off-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-off-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-off-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-off-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-relogin.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-relogin.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-save-failed-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-save-failed-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-save-failed-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-save-failed-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-save-failed-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-save-failed-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-save-failed-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-save-failed-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-save-failed-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-five-viewport-v2-sliders-save-failed-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-git-raw-diff-check.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-git-raw-diff-check.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-git-whitespace-check.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-git-whitespace-check.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-all-errors-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-all-errors-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-all-errors-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-all-errors-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-all-errors-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-all-errors-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-all-errors-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-all-errors-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-all-errors-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-all-errors-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-no-group-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-no-group-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-no-group-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-no-group-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-no-group-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-no-group-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-no-group-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-no-group-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-no-group-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-no-group-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-other-queue-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-other-queue-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-other-queue-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-other-queue-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-other-queue-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-other-queue-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-other-queue-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-other-queue-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-other-queue-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-other-queue-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-own-queue-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-own-queue-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-own-queue-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-own-queue-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-own-queue-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-own-queue-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-own-queue-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-own-queue-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-own-queue-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-candidate-review-own-queue-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-current-review-dispatch-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-current-review-dispatch-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-current-review-dispatch-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-current-review-dispatch-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-current-review-dispatch-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-current-review-dispatch-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-current-review-dispatch-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-current-review-dispatch-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-current-review-dispatch-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-current-review-dispatch-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-five-viewport-production.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-five-viewport-production.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-historical-review-dispatch-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-historical-review-dispatch-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-historical-review-dispatch-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-historical-review-dispatch-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-historical-review-dispatch-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-historical-review-dispatch-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-historical-review-dispatch-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-historical-review-dispatch-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-historical-review-dispatch-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-historical-review-dispatch-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-mixed-recovery-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-mixed-recovery-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-mixed-recovery-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-mixed-recovery-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-mixed-recovery-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-mixed-recovery-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-mixed-recovery-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-mixed-recovery-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-mixed-recovery-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-mixed-recovery-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-mixed-running-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-mixed-running-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-mixed-running-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-mixed-running-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-mixed-running-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-mixed-running-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-mixed-running-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-mixed-running-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-mixed-running-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-mixed-running-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-production.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-production.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-recovery-failed-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-recovery-failed-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-recovery-failed-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-recovery-failed-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-recovery-failed-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-recovery-failed-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-recovery-failed-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-recovery-failed-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-recovery-failed-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-recovery-failed-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-uncertain-dispatch-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-uncertain-dispatch-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-uncertain-dispatch-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-uncertain-dispatch-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-uncertain-dispatch-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-uncertain-dispatch-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-uncertain-dispatch-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-uncertain-dispatch-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-group-uncertain-dispatch-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-group-uncertain-dispatch-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-markdown-first.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-markdown-first.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-markdown-old-source-negative.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-markdown-old-source-negative.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-markdown-schemes.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-markdown-schemes.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-markdown-v2.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-markdown-v2.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-avatar-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-avatar-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-avatar-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-avatar-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-avatar-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-avatar-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-avatar-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-avatar-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-avatar-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-avatar-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-design-avatar-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-design-avatar-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-design-avatar-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-design-avatar-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-design-avatar-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-design-avatar-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-design-avatar-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-design-avatar-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-design-avatar-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-design-avatar-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-design-plus-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-design-plus-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-design-plus-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-design-plus-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-design-plus-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-design-plus-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-design-plus-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-design-plus-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-design-plus-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-design-plus-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-plus-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-plus-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-plus-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-plus-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-plus-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-plus-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-plus-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-plus-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-plus-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-fixed-v3-plus-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-menu-measurements-20261205.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-menu-menus-menu-measurements-20261205.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-menus-five-viewport-layout.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-menus-five-viewport-layout.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-menus.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-menus.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-metadata-corrections.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-metadata-corrections.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-native-concurrent.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-native-concurrent.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-native-performance-v1.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-native-performance-v1.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-native-performance-v2.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-native-performance-v2.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-native-performance-v3.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-native-performance-v3.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-native-performance-v4.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-native-performance-v4.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-old-protocol-final.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-old-protocol-final.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-old-protocol.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-old-protocol.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-performance-summary.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-performance-summary.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-pg-specials-stage-v2.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-pg-specials-stage-v2.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-preview-production-v2.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-preview-production-v2.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-preview-production-v3.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-preview-production-v3.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-preview-production.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-preview-production.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-preview-required-entry-negative.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-preview-required-entry-negative.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-limits-1440.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-limits-1440.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-narrow-390.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-narrow-390.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-v2-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-v2-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-v2-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-v2-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-v2-limits-1440.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-v2-limits-1440.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-v2-narrow-390.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-v2-narrow-390.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-v3-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-v3-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-v3-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-v3-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-v3-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-v3-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-v3-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-v3-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-v3-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-v3-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-v3-limits-1440.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-v3-limits-1440.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-v3-narrow-390.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-v3-narrow-390.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-v3-reopened-1440.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-v3-reopened-1440.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-v3-steps.jsonl: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-preview-v3-steps.jsonl: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-0-0-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-0-0-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-0-0-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-0-0-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-0-0-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-0-0-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-0-0-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-0-0-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-0-0-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-0-0-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-10-120-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-10-120-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-10-120-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-10-120-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-10-120-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-10-120-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-10-120-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-10-120-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-10-120-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-10-120-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-8-48-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-8-48-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-8-48-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-8-48-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-8-48-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-8-48-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-8-48-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-8-48-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-8-48-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-8-48-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-default-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-default-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-default-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-default-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-default-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-default-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-default-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-default-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-default-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-default-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-off-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-off-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-off-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-off-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-off-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-off-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-off-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-off-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-off-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-off-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-relogin.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-relogin.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-save-failed-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-save-failed-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-save-failed-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-save-failed-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-save-failed-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-save-failed-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-save-failed-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-save-failed-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-save-failed-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-sliders-sliders-save-failed-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-two-account-failure-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-two-account-failure-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-two-account-failure-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-two-account-failure-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-two-account-failure-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-two-account-failure-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-two-account-failure-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-two-account-failure-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-two-account-failure-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-two-account-failure-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-two-account-success-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-two-account-success-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-two-account-success-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-two-account-success-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-two-account-success-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-two-account-success-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-two-account-success-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-two-account-success-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-two-account-success-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-two-account-success-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-0-0-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-0-0-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-0-0-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-0-0-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-0-0-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-0-0-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-0-0-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-0-0-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-0-0-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-0-0-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-10-120-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-10-120-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-10-120-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-10-120-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-10-120-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-10-120-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-10-120-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-10-120-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-10-120-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-10-120-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-8-48-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-8-48-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-8-48-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-8-48-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-8-48-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-8-48-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-8-48-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-8-48-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-8-48-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-8-48-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-default-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-default-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-default-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-default-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-default-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-default-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-default-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-default-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-default-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-default-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-off-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-off-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-off-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-off-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-off-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-off-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-off-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-off-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-off-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-off-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-relogin.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-relogin.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-save-failed-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-save-failed-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-save-failed-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-save-failed-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-save-failed-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-save-failed-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-save-failed-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-save-failed-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-save-failed-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-sliders-sliders-save-failed-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-two-account-failure-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-two-account-failure-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-two-account-failure-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-two-account-failure-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-two-account-failure-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-two-account-failure-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-two-account-failure-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-two-account-failure-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-two-account-failure-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-two-account-failure-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-two-account-success-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-two-account-success-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-two-account-success-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-two-account-success-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-two-account-success-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-two-account-success-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-two-account-success-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-two-account-success-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-two-account-success-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-production-v2-two-account-success-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-actual-old-code-rollback.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-actual-old-code-rollback.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-disposable-ddl-probe-v2.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-disposable-ddl-probe-v2.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-disposable-ddl-probe-v3.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-disposable-ddl-probe-v3.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-disposable-ddl-probe.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-disposable-ddl-probe.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-disposable-guard-negative.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-disposable-guard-negative.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-guarded-pg-redis-prototype.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-guarded-pg-redis-prototype.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-migration-draft-v2.sql: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-migration-draft-v2.sql: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-migration-draft.sql: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-migration-draft.sql: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-old-code-rollback.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-old-code-rollback.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-partial-recovery-v2.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-partial-recovery-v2.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-partial-recovery-v2.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-partial-recovery-v2.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-partial-recovery-v3.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-partial-recovery-v3.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-partial-recovery-v3.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-partial-recovery-v3.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-partial-recovery.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-partial-recovery.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-partial-recovery.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-partial-recovery.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-pg-redis-prototype.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-pg-redis-prototype.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-probe-v1.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-probe-v1.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-probe-v2.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-probe-v2.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-probe-v3.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-probe-v3.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-two-process-pg-redis-prototype.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-two-process-pg-redis-prototype.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-real-connector-files-http-v2.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-real-connector-files-http-v2.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-real-connector-files-http.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-real-connector-files-http.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-real-connector-preview-browser.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-real-connector-preview-browser.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-real-connector-preview-production-v2.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-real-connector-preview-production-v2.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-real-connector-preview-production-v3.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-real-connector-preview-production-v3.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-real-connector-preview-production.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-real-connector-preview-production.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-real-preview.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-real-preview.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-real-real-preview-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-real-real-preview-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-real-real-preview-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-real-real-preview-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-real-real-preview-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-real-real-preview-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-real-real-preview-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-real-real-preview-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-real-real-preview-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-real-real-preview-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-real-real-preview-limits-1440.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-real-real-preview-limits-1440.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-real-real-preview-narrow-390.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-real-real-preview-narrow-390.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-real-real-preview-reopened-1440.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-real-real-preview-reopened-1440.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-real-real-preview-steps.jsonl: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-real-real-preview-steps.jsonl: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-compare-v2.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-compare-v2.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-compare-v3.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-compare-v3.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-comparison.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-comparison.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-connector-baseline.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-connector-baseline.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-connector-baseline.stderr.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-connector-baseline.stderr.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-connector-current.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-connector-current.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-connector-current.stderr.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-connector-current.stderr.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-connector-resolved-settings.txt: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-connector-resolved-settings.txt: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-final-finding-identity-v3.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-final-finding-identity-v3.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-final-finding-identity.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-final-finding-identity.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-finding-identity.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-finding-identity.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-server-baseline.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-server-baseline.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-server-baseline.stderr.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-server-baseline.stderr.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-server-current.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-server-current.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-server-current.stderr.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-server-current.stderr.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-server-resolved-settings.txt: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-ruff-server-resolved-settings.txt: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-a7-baseline-committed-stage.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-a7-baseline-committed-stage.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-a7-current-committed-stage.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-a7-current-committed-stage.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-a7-native-baseline-n10-v2.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-a7-native-baseline-n10-v2.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-a7-native-baseline-n10-v3.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-a7-native-baseline-n10-v3.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-a7-native-baseline-n10.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-a7-native-baseline-n10.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-a7-native-baseline.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-a7-native-baseline.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-a7-native-bounded-proof.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-a7-native-bounded-proof.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-a7-native-concurrent-current.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-a7-native-concurrent-current.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-a7-native-current-n10.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-a7-native-current-n10.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-a9-durable-queue-pg-http.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-a9-durable-queue-pg-http.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-a9-durable-queue-v2-pg-http.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-a9-durable-queue-v2-pg-http.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-a9-durable-queue-v3-pg-http.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-a9-durable-queue-v3-pg-http.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-a9-old-source-pg-http-negative.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-a9-old-source-pg-http-negative.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-auto-reset-all-running-source-gates.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-auto-reset-all-running-source-gates.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-board-review-pg-http.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-board-review-pg-http.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-cleanup.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-cleanup.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-connector-account-proof.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-connector-account-proof.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-connector-full-stage-v2.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-connector-full-stage-v2.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-connector-full-stage.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-connector-full-stage.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-file-authorization-baseline-negative-v2.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-file-authorization-baseline-negative-v2.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-file-authorization-baseline-negative.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-file-authorization-baseline-negative.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-group-five-viewport-production.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-group-five-viewport-production.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-markdown-schemes.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-markdown-schemes.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-markdown-v2.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-markdown-v2.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-menus-five-viewport-layout.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-menus-five-viewport-layout.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-old-protocol-final.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-old-protocol-final.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-pg-specials-stage-v2.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-pg-specials-stage-v2.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-preview-required-entry-negative.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-preview-required-entry-negative.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-r1-actual-old-code-rollback.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-r1-actual-old-code-rollback.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-r1-disposable-ddl-probe-v2.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-r1-disposable-ddl-probe-v2.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-r1-disposable-ddl-probe-v3.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-r1-disposable-ddl-probe-v3.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-r1-disposable-ddl-probe.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-r1-disposable-ddl-probe.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-r1-disposable-guard-negative.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-r1-disposable-guard-negative.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-r1-guarded-pg-redis-prototype.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-r1-guarded-pg-redis-prototype.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-r1-partial-recovery-v2.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-r1-partial-recovery-v2.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-r1-partial-recovery-v3.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-r1-partial-recovery-v3.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-r1-partial-recovery.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-r1-partial-recovery.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-r1-two-process-pg-redis-prototype.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-r1-two-process-pg-redis-prototype.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-real-connector-files-http-v2.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-real-connector-files-http-v2.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-real-connector-files-http.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-real-connector-files-http.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-real-connector-preview-browser.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-real-connector-preview-browser.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-real-connector-preview-production-v2.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-real-connector-preview-production-v2.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-real-connector-preview-production-v3.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-real-connector-preview-production-v3.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-real-connector-preview-production.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-real-connector-preview-production.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-ruff-final-finding-identity-v3.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-ruff-final-finding-identity-v3.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-ruff-final-finding-identity.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-ruff-final-finding-identity.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-ruff-finding-identity.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-ruff-finding-identity.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-server-full-stage-v2.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-server-full-stage-v2.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-server-full-stage.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-server-full-stage.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-sliders-current-lifecycle.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-sliders-current-lifecycle.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-sliders-five-viewport-browser-v2.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-sliders-five-viewport-browser-v2.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-sliders-five-viewport-browser.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-sliders-five-viewport-browser.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-sliders-five-viewport-production-v2.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-sliders-five-viewport-production-v2.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-sliders-five-viewport-production.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-sliders-five-viewport-production.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-sliders-old-source-negative.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-sliders-old-source-negative.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-task-board-pg.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-task-board-pg.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-two-account-browser-v2.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-two-account-browser-v2.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-two-account-browser-v3.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-two-account-browser-v3.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-two-account-browser.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-two-account-browser.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-two-account-production-v2.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-two-account-production-v2.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-two-account-production.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-two-account-production.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-uri-real-connector-production-v2.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-uri-real-connector-production-v2.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-uri-real-connector-production.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-uri-real-connector-production.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-build-api-isolated-stage.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-build-api-isolated-stage.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-build-stage-v2.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-build-stage-v2.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-build-stage.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-build-stage.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-protocol-current.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-protocol-current.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-protocol-stage-v2.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-protocol-stage-v2.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-protocol-stage.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-protocol-stage.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-suite-interim.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-suite-interim.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-suite-stage-v2.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-suite-stage-v2.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-suite-stage.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-suite-stage.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-typecheck-current.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-typecheck-current.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-typecheck-interim.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-typecheck-interim.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-typecheck-stage-v2.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-typecheck-stage-v2.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-typecheck-stage.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-typecheck-stage.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-typecheck-v2.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-typecheck-v2.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-usage-Shanghai-stage-v2.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-usage-Shanghai-stage-v2.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-usage-UTC-stage-v2.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-run-web-usage-UTC-stage-v2.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-runner-v1.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-runner-v1.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-runner-v2.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-runner-v2.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-runs-index.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-runs-index.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-script-redactions.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-script-redactions.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-server-full-stage-v2.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-server-full-stage-v2.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-server-full-stage.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-server-full-stage.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-baseline-negative.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-baseline-negative.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-browser-v2.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-browser-v2.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-browser.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-browser.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-corrected.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-corrected.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-current-lifecycle.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-current-lifecycle.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-first.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-first.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-five-viewport-browser-v2.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-five-viewport-browser-v2.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-five-viewport-browser.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-five-viewport-browser.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-five-viewport-production-v2.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-five-viewport-production-v2.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-five-viewport-production.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-five-viewport-production.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-lifecycle.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-lifecycle.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-old-source-negative.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-old-source-negative.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-production-v2.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-production-v2.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-production.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-sliders-production.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-takeover-integrity.json: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-takeover-integrity.json: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-task-board-first.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-task-board-first.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-task-board-pg.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-task-board-pg.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-browser-v2.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-browser-v2.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-browser-v2.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-browser-v2.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-browser-v3.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-browser-v3.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-browser-v3.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-browser-v3.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-browser.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-browser.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-browser.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-browser.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-production-v2.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-production-v2.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-production-v2.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-production-v2.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-production.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-production.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-production.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-production.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-v2-error-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-v2-error-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-v3-failure-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-v3-failure-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-v3-failure-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-v3-failure-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-v3-failure-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-v3-failure-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-v3-failure-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-v3-failure-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-v3-failure-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-v3-failure-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-v3-success-1280x720.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-v3-success-1280x720.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-v3-success-1440x600.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-v3-success-1440x600.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-v3-success-1440x768.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-v3-success-1440x768.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-v3-success-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-v3-success-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-v3-success-390x844.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-two-account-v3-success-390x844.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-uri-browser-v2.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-uri-browser-v2.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-uri-browser.py: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-uri-browser.py: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-uri-real-connector-production-v2.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-uri-real-connector-production-v2.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-uri-real-connector-production.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-uri-real-connector-production.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-uri-v2-production-1440x900.png: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-uri-v2-production-1440x900.png: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-web-build-api-isolated-stage.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-web-build-api-isolated-stage.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-web-build-stage-v2.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-web-build-stage-v2.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-web-build-stage.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-web-build-stage.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-web-protocol-current.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-web-protocol-current.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-web-protocol-stage-v2.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-web-protocol-stage-v2.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-web-protocol-stage.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-web-protocol-stage.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-web-suite-interim.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-web-suite-interim.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-web-suite-stage-v2.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-web-suite-stage-v2.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-web-suite-stage.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-web-suite-stage.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-web-typecheck-current.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-web-typecheck-current.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-web-typecheck-interim.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-web-typecheck-interim.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-web-typecheck-stage-v2.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-web-typecheck-stage-v2.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-web-typecheck-stage.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-web-typecheck-stage.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-web-typecheck-v2.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-web-typecheck-v2.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-web-usage-Shanghai-stage-v2.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-web-usage-Shanghai-stage-v2.log: FAILED open or read
+sha256sum: docs/design/ui-2026-12/test-logs/codex-unified-r6-web-usage-UTC-stage-v2.log: No such file or directory
+docs/design/ui-2026-12/test-logs/codex-unified-r6-web-usage-UTC-stage-v2.log: FAILED open or read
+sha256sum: WARNING: 498 listed files could not be read

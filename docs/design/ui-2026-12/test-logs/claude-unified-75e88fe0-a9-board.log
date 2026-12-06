@@ -1,0 +1,17 @@
+{"kind": "session", "case": "idle + client queue item (PUT API), no auto-resume event, no tab", "queuePUT": 200, "codexTableExpected": "doing", "api": "doing", "apiMatchesTable": true, "uiMatchesApi": true}
+{"kind": "session", "case": "stopped error + queued item (R2)", "queuePUT": 200, "codexTableExpected": "review", "api": "review", "apiMatchesTable": true, "uiMatchesApi": true}
+{"kind": "session", "case": "queue sending + matching running activeRun", "queuePUT": 200, "codexTableExpected": "doing", "api": "doing", "apiMatchesTable": true, "uiMatchesApi": true}
+{"kind": "session", "case": "queue sending + activeRun for different native id", "queuePUT": 200, "codexTableExpected": "review", "api": "review", "apiMatchesTable": true, "uiMatchesApi": true}
+{"kind": "session", "case": "own pending_review + queued item", "queuePUT": 200, "codexTableExpected": "review", "api": "review", "apiMatchesTable": true, "uiMatchesApi": true}
+{"kind": "group", "case": "candidate A own review, candidate B queued", "queuePUT": 200, "codexTableExpected": "doing", "api": "doing", "apiMatchesTable": true, "uiMatchesApi": true}
+{"kind": "group", "case": "single candidate in own review + queued", "queuePUT": 200, "codexTableExpected": "review", "api": "review", "apiMatchesTable": true, "uiMatchesApi": true}
+{"kind": "group", "case": "candidate stopped error + queued (R2)", "queuePUT": 200, "codexTableExpected": "review", "api": "review", "apiMatchesTable": true, "uiMatchesApi": true}
+{"viewport": [1440, 900], "noOverflow": true}
+{"viewport": [1440, 768], "noOverflow": true}
+{"viewport": [1280, 720], "noOverflow": true}
+{"viewport": [1440, 600], "noOverflow": true}
+{"viewport": [390, 844], "noOverflow": true}
+PAGE_ERRORS []
+{"stuckCheck": "idle+queued after 8s", "sessionStatus": null, "boardColumn": "doing"}
+BAD 0
+exit=0

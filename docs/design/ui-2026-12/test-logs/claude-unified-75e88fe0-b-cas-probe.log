@@ -1,0 +1,24 @@
+== C1 structurally valid object with non-numeric serverRevision (passes both draft CHECKs)
+UPDATE 1
+== C2 draft CAS (raw equality AND ::bigint cast) targeting that row with a DIFFERENT expected raw value
+UPDATE 0
+== C3 same with predicates in reverse order
+UPDATE 0
+== C4 raw-equality-only CAS: 0 rows, no error
+UPDATE 0
+== C5 DB-generated next revision: stored text is jsonb canonical form, not thepsql:r1_cas_probe.sql:13: error: unterminated quoted string
+
+UPDATE 1
+                   execution_lifecycle_json                    
+---------------------------------------------------------------
+ {"work": {"workId": "w2"}, "version": 1, "serverRevision": 2}
+(1 row)
+
+UPDATE 1
+== C6 duplicate keys: jsonb keeps last, text keeps both (strict reader must reject raw duplicates)
+ jsonb_view 
+------------
+ 5
+(1 row)
+
+exit=0

@@ -1,0 +1,4 @@
+{"rows": 1000001, "pg": "PostgreSQL 16.16 on aarch64-conda-linux-gnu, compiled by aarch64-conda-linux-gnu-cc (conda-forge gcc 15.3.0-7) 15.3.0, 64-bit"}
+{"run": "fresh-upgrade(column absent)", "psqlExit": 0, "draftSeconds": 0.874, "walBytes": 978704, "probeSamples": 75, "probeMaxBlockedMs": 296.5, "probeErrors": [], "psqlTail": "BEGIN\nSET\nDO\nALTER TABLE\nDO\nCREATE TABLE\nDO\nUPDATE 0\nCOMMIT\nBEGIN\nSET\nALTER TABLE\nALTER TABLE\nCOMMIT\n"}
+{"run": "re-upgrade(column present, facts on every row)", "psqlExit": 0, "draftSeconds": 23.067, "walBytes": 1289493264, "probeSamples": 49, "probeMaxBlockedMs": 23039.1, "probeErrors": [], "psqlTail": "ql:/var/lib/ai-agents/claude/rv/s1/docs/design/ui-2026-12/test-logs/codex-unified-r6-r1-migration-draft-v2.sql:11: NOTICE:  column \"execution_lifecycle_json\" of relation \"sessions\" already exists, skipping\nALTER TABLE\nDO\nCREATE TABLE\nDO\nUPDATE 1000001\nCOMMIT\nBEGIN\nSET\nALTER TABLE\nALTER TABLE\nCOMMIT\n"}
+exit=0

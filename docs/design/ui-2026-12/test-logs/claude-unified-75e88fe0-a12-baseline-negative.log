@@ -1,0 +1,9 @@
+{"case": "in-root control", "expected": "allow", "http": 200, "got": "allow", "ok": true, "contentHead": "export const x = \"real-c"}
+{"case": "sibling absolute", "expected": "deny", "http": 200, "got": "allow", "ok": false, "contentHead": "outside-secret-test\n"}
+{"case": "parent relative", "expected": "deny", "http": 200, "got": "allow", "ok": false, "contentHead": "outside-secret-test\n"}
+{"case": "symlink escaping root", "expected": "deny", "http": 200, "got": "allow", "ok": false, "contentHead": "outside-secret-test\n"}
+{"case": "prefix-similar sibling", "expected": "deny", "http": 200, "got": "allow", "ok": false, "contentHead": "prefix-sibling\n"}
+{"case": "client-chosen root", "expected": "deny", "http": 200, "got": "allow", "ok": false, "contentHead": "outside-secret-test\n"}
+{"case": "list outside dir", "expected": "deny", "http": 200}
+OUT_OF_SCOPE_READS 6
+exit=1

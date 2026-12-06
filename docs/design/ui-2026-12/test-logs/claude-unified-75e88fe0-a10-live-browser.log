@@ -1,0 +1,16 @@
+{"case": "positive", "entry": "设计 说明.md", "marker": "live-chinese-preview-ok", "ok": true, "readText": [{"status": 200, "path": "<root>/中文目录/设计 说明.md"}, {"status": 200, "path": "<root>/中文目录/设计 说明.md"}]}
+{"case": "positive", "entry": "a%20b.md", "marker": "literal-percent20-ok", "ok": true, "readText": [{"status": 200, "path": "<root>/a%20b.md"}, {"status": 200, "path": "<root>/a%20b.md"}]}
+{"case": "positive", "entry": "what?.md", "marker": "question-mark-name-ok", "ok": true, "readText": [{"status": 200, "path": "<root>/what?.md"}, {"status": 200, "path": "<root>/what?.md"}]}
+{"case": "positive", "entry": "issue#1.md", "marker": "hash-name-ok", "ok": true, "readText": [{"status": 200, "path": "<root>/issue#1.md"}, {"status": 200, "path": "<root>/issue#1.md"}]}
+{"case": "positive", "entry": "a.md?raw#L2", "marker": "query-fragment-target-ok", "ok": true, "readText": [{"status": 200, "path": "<root>/a.md"}, {"status": 200, "path": "<root>/a.md"}]}
+{"case": "positive", "entry": "<root>/中文目录/说明.md", "marker": "inline-chinese-ok", "ok": true, "readText": [{"status": 200, "path": "<root>/中文目录/说明.md"}, {"status": 200, "path": "<root>/中文目录/说明.md"}]}
+{"case": "dangerous", "label": "js-link", "previewButtons": 0, "anchorCount": 1, "renderedHref": "", "newFsRequests": 0, "xss": 0, "dialogs": [], "ok": true}
+{"case": "dangerous", "label": "file-link", "previewButtons": 0, "anchorCount": 1, "renderedHref": "", "newFsRequests": 0, "xss": 0, "dialogs": [], "ok": true}
+{"case": "viewport", "viewport": [1440, 900], "noOverflow": true}
+{"case": "viewport", "viewport": [1440, 768], "noOverflow": true}
+{"case": "viewport", "viewport": [1280, 720], "noOverflow": true}
+{"case": "viewport", "viewport": [1440, 600], "noOverflow": true}
+{"case": "viewport", "viewport": [390, 844], "noOverflow": true}
+{"case": "pageErrors", "errors": []}
+BAD 0
+exit=0

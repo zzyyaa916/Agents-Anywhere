@@ -1,0 +1,2 @@
+{"case": "fs/write parent-relative outside root", "expected": "deny", "http": 200, "fileCreated": true, "content": "written-outside-root\n"}
+exit=1

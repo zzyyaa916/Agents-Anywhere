@@ -1,0 +1,4 @@
+base server exit=1
+base connector exit=1
+cur server exit=1
+cur connector exit=1

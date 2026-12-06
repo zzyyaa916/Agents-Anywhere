@@ -1,0 +1,1 @@
+{"nativeAccountReadSamples": 64, "medianMs": 6.747, "p95Ms": 18.882, "maxMs": 27.311, "over50ms": 0, "note": "raw native account/read round-trip before fault injection; isolated API-key profile, 4 concurrent sessions, local host; not production"}

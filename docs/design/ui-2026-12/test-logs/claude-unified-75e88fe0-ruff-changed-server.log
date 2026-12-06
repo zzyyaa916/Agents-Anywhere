@@ -1,0 +1,78 @@
+C408 Unnecessary `dict()` call (rewrite as a literal)
+  --> tests/test_task_board.py:22:12
+   |
+21 |   def group(phase):
+22 |       return dict(
+   |  ____________^
+23 | |         id=phase,
+24 | |         phase=phase,
+25 | |         createdAt="2026-11-01",
+26 | |         candidates=[{"sessionId": "idle"}],
+27 | |         projectId="p",
+28 | |         request={"content": phase, "candidates": [{"runtimeId": "r"}]},
+29 | |     )
+   | |_____^
+help: Rewrite as a literal
+   |
+21 | def group(phase):
+   -     return dict(
+   -         id=phase,
+   -         phase=phase,
+   -         createdAt="2026-11-01",
+   -         candidates=[{"sessionId": "idle"}],
+   -         projectId="p",
+   -         request={"content": phase, "candidates": [{"runtimeId": "r"}]},
+   -     )
+22 +     return {
+23 +         "id": phase,
+24 +         "phase": phase,
+25 +         "createdAt": "2026-11-01",
+26 +         "candidates": [{"sessionId": "idle"}],
+27 +         "projectId": "p",
+28 +         "request": {"content": phase, "candidates": [{"runtimeId": "r"}]},
+29 +     }
+30 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+I001 [*] Import block is un-sorted or un-formatted
+   --> tests/test_task_board.py:86:5
+    |
+ 85 |   def test_http_counts_match_list_and_respect_archiving_and_runtime_projection():
+ 86 | /     from unittest.mock import AsyncMock
+ 87 | |
+ 88 | |     from fastapi import FastAPI
+ 89 | |     from fastapi.testclient import TestClient
+ 90 | |     from agent_server.api import sessions, task_groups
+ 91 | |     from agent_server.core.models import SessionView
+ 92 | |     from agent_server.deps import (
+ 93 | |         current_user_id,
+ 94 | |         get_store,
+ 95 | |         get_rpc,
+ 96 | |         get_timeline_write_buffer,
+ 97 | |         get_session_runtime_state_cache,
+ 98 | |     )
+    | |_____^
+ 99 |
+100 |       app = FastAPI()
+    |
+help: Organize imports
+   |
+89 |     from fastapi.testclient import TestClient
+90 +
+91 |     from agent_server.api import sessions, task_groups
+92 |     from agent_server.core.models import SessionView
+93 |     from agent_server.deps import (
+94 |         current_user_id,
+   -         get_store,
+95 |         get_rpc,
+   -         get_timeline_write_buffer,
+96 |         get_session_runtime_state_cache,
+97 +         get_store,
+98 +         get_timeline_write_buffer,
+99 |     )
+   |
+
+Found 2 errors.
+[*] 1 fixable with `--fix` (1 unsafe fix available with `--fix --unsafe-fixes`).
+exit=1

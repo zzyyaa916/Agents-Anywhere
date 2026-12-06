@@ -1,0 +1,8 @@
+cpu=4 defaultExecutorMax=min(32,cpu+4)
+2026-12-06T13:46:13Z
+{'hungAccountReads': 1, 'blockedThreads': 2, 'unrelatedToThreadMs': 0.458}
+{'hungAccountReads': 4, 'blockedThreads': 5, 'unrelatedToThreadMs': 0.42}
+{'hungAccountReads': 7, 'blockedThreads': 8, 'unrelatedToThreadMs': 0.407}
+{'hungAccountReads': 8, 'blockedThreads': 8, 'unrelatedToThreadMs': 0.117}
+exit=124 (137=killed after 60s: event loop stalled once the default executor was saturated by abandoned account/read threads)
+2026-12-06T13:47:13Z
