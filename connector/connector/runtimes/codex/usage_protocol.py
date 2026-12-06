@@ -8,6 +8,8 @@ Credentials and upstream response bodies must never leave this module.
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import json
 import math
 import os
@@ -19,6 +21,7 @@ import tomllib
 import urllib.request
 from datetime import datetime
 from pathlib import Path
+from types import MappingProxyType
 
 USAGE_URL = "https://chatgpt.com/backend-api/wham/usage"
 CREDITS_URL = "https://chatgpt.com/backend-api/wham/rate-limit-reset-credits"
@@ -245,6 +248,67 @@ def read_auth(home):
     return None
 
 
+def consumption_tokens(tokens):
+    # Freeze precisely the credentials used by both verification and debit.
+    return MappingProxyType({"access_token": tokens["access_token"], "account_id": tokens.get("account_id")})
+
+
+def consumption_identity(tokens, authenticated_usage):
+    """Extract only after the supplier accepted this exact bearer; decoding is not verification."""
+    try:
+        token = tokens["access_token"]
+        if not isinstance(token, str) or len(token) > 32768:
+            return None
+        parts = token.split(".")
+        if len(parts) != 3 or not all(parts):
+            return None
+
+        def unique_pairs(pairs):
+            result = {}
+            for key, value in pairs:
+                if key in result:
+                    raise ValueError("duplicate claim")
+                result[key] = value
+            return result
+
+        def decode(part):
+            return json.loads(base64.b64decode(part + "=" * (-len(part) % 4), altchars=b"-_", validate=True),
+                              object_pairs_hook=unique_pairs)
+
+        header, claims = decode(parts[0]), decode(parts[1])
+        if not isinstance(header, dict) or header.get("alg") not in {"RS256", "ES256"} or not isinstance(claims, dict):
+            return None
+        auth = claims.get("https://api.openai.com/auth")
+        profile = claims.get("https://api.openai.com/profile") or {}
+        if not isinstance(auth, dict) or not isinstance(profile, dict) or not isinstance(authenticated_usage, dict):
+            return None
+        email = claims.get("email") or profile.get("email")
+        account_id = tokens.get("account_id")
+        user_id = auth.get("chatgpt_user_id") or auth.get("user_id")
+        if any(not isinstance(value, str) or not value or value.strip() != value or len(value) > 512
+               for value in (email, account_id, user_id)):
+            return None
+        if (claims.get("email") and profile.get("email")
+                and claims["email"].casefold() != profile["email"].casefold()):
+            return None
+        if (auth.get("chatgpt_account_id") != account_id
+                or authenticated_usage.get("account_id") != account_id
+                or authenticated_usage.get("user_id") != user_id):
+            return None
+        return {"accountKey": hashlib.sha256(("codex\0" + email.casefold()).encode()).hexdigest(),
+                "accountId": account_id, "userId": user_id}
+    except (ValueError, TypeError, KeyError, AttributeError):
+        return None
+
+
+def valid_consumption_identity(identity, account_key):
+    return (isinstance(account_key, str) and re.fullmatch(r"[0-9a-f]{64}", account_key) is not None
+            and isinstance(identity, dict) and set(identity) == {"accountKey", "accountId", "userId"}
+            and identity["accountKey"] == account_key
+            and all(isinstance(identity[key], str) and 0 < len(identity[key]) <= 512
+                    and identity[key].strip() == identity[key] for key in ("accountId", "userId")))
+
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
@@ -270,16 +334,24 @@ def fetch_usage_json(url, tokens, payload=None):
 
 def run(payload, *, home=None, fetch=fetch_usage_json):
     """Standalone fixed-identity helper; no Connector/third-party imports."""
-    if not isinstance(payload, dict) or payload.get("action") not in {"read", "consume"}:
+    if not isinstance(payload, dict) or payload.get("action") not in {"read", "consume", "consumeAutomatic"}:
         raise CodexUsageUnavailable("invalid_request")
+    if payload["action"] == "consume" and payload.get("automatic") is True:
+        return {"outcome": "unavailable"}
     home = Path(home) if home is not None else Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
     auth = read_auth(home)
     if not auth or auth["type"] != "chatgpt":
         return {"status": "unavailable", "outcome": "unavailable", "windows": [], "resetCredits": None}
-    tokens = auth["tokens"]
+    tokens = consumption_tokens(auth["tokens"])
+    automatic = payload["action"] == "consumeAutomatic"
+    expected = payload.get("expectedConsumptionIdentity")
+    if automatic and not valid_consumption_identity(expected, payload.get("expectedAccountKey")):
+        return {"outcome": "unavailable"}
     if payload["action"] == "read":
         started = time.monotonic()
-        usage = parse_codex_usage(fetch(USAGE_URL, tokens))
+        raw_usage = fetch(USAGE_URL, tokens)
+        usage = parse_codex_usage(raw_usage)
+        identity = consumption_identity(tokens, raw_usage)
         credits = usage["resetCredits"]
         if credits is None or (credits["available"] > 0 and not credits["credits"]):
             try:
@@ -287,7 +359,14 @@ def run(payload, *, home=None, fetch=fetch_usage_json):
             except Exception:  # noqa: BLE001, S110 -- Optional credits must not hide a valid usage reading.
                 pass
         return {**usage, "resetCredits": credits, "status": "available" if credits is not None else "unavailable",
-            "fetchedAt": int(time.time() * 1000), "ageSeconds": time.monotonic() - started}
+            "fetchedAt": int(time.time() * 1000), "ageSeconds": time.monotonic() - started,
+            **({"consumptionIdentity": identity} if identity is not None else {})}
+    if automatic:
+        try:
+            if consumption_identity(tokens, fetch(USAGE_URL, tokens)) != expected:
+                return {"outcome": "unavailable"}
+        except Exception:  # noqa: BLE001 -- unverified credentials never authorize an automatic debit.
+            return {"outcome": "unavailable"}
     request = consume_request(payload.get("idempotencyKey"), payload.get("creditId"))
     path = home / ".aa-reset-receipts.sqlite3"
     if path.is_symlink():
@@ -296,13 +375,19 @@ def run(payload, *, home=None, fetch=fetch_usage_json):
     os.close(fd)
     with sqlite3.connect(path, timeout=5) as database:
         database.execute("CREATE TABLE IF NOT EXISTS receipts (request_id TEXT PRIMARY KEY, credit_id TEXT NOT NULL, outcome TEXT NOT NULL)")
+        database.execute("CREATE TABLE IF NOT EXISTS receipt_identities (request_id TEXT PRIMARY KEY, identity TEXT NOT NULL)")
         database.execute("BEGIN IMMEDIATE")
-        previous = database.execute("SELECT credit_id, outcome FROM receipts WHERE request_id = ?", (payload["idempotencyKey"],)).fetchone()
+        binding = json.dumps(expected, sort_keys=True) if automatic else None
+        previous = database.execute("SELECT r.credit_id, r.outcome, i.identity FROM receipts r LEFT JOIN receipt_identities i USING (request_id) WHERE r.request_id = ?",
+                                    (payload["idempotencyKey"],)).fetchone()
         if previous:
             if previous[0] != payload["creditId"]:
                 raise CodexUsageUnavailable("idempotency_conflict")
-            return {"outcome": previous[1]}
-        database.execute("INSERT INTO receipts VALUES (?, ?, 'result_unknown')", (payload["idempotencyKey"], payload["creditId"]))
+            return {"outcome": "result_unknown" if automatic and previous[2] != binding else previous[1]}
+        database.execute("INSERT INTO receipts (request_id, credit_id, outcome) VALUES (?, ?, 'result_unknown')",
+                         (payload["idempotencyKey"], payload["creditId"]))
+        if binding is not None:
+            database.execute("INSERT INTO receipt_identities VALUES (?, ?)", (payload["idempotencyKey"], binding))
         database.commit()
         outcome = "result_unknown"
         try:

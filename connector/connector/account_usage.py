@@ -493,7 +493,9 @@ class AccountUsageRpc:
             if method == "codexUsage.read":
                 return await with_activity(await self.codex_usage.read())
             result = await self.codex_usage.consume(
-                info["account_key"], params.get("creditId"), params.get("idempotencyKey")
+                info["account_key"], params.get("creditId"), params.get("idempotencyKey"),
+                automatic=params.get("automatic") is True,
+                expected_identity=params.get("expectedConsumptionIdentity"),
             )
             if result["outcome"] in {"reset", "already_used", "no_credit"}:
                 self.collector.kv.delete("account-usage/codex/" + info["account_key"])

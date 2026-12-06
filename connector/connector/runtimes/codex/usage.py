@@ -24,10 +24,13 @@ from connector.runtimes.codex.usage_protocol import (
     USAGE_URL,
     CodexUsageUnavailable,
     consume_request,
+    consumption_identity,
+    consumption_tokens,
     parse_codex_usage,
     parse_consume_outcome,
     parse_reset_credits,
     read_auth,
+    valid_consumption_identity,
 )
 
 
@@ -36,6 +39,9 @@ async def broker_request(method, params):
     payload = {"action": "read" if method == "codexUsage.read" else "consume"}
     if payload["action"] == "consume":
         payload.update(creditId=params.get("creditId"), idempotencyKey=params.get("idempotencyKey"))
+        if params.get("automatic") is True:
+            payload.update(action="consumeAutomatic", expectedAccountKey=params.get("accountKey"),
+                           expectedConsumptionIdentity=params.get("expectedConsumptionIdentity"))
     process = await asyncio.create_subprocess_exec(*command, env=environment,
         stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL, limit=2 * 1024 * 1024)
     try:
@@ -102,7 +108,7 @@ class CodexUsage:
 
     async def read(self):
         try:
-            tokens = await self.auth()
+            tokens = consumption_tokens(await self.auth())
             cache_key = hashlib.sha256(
                 (str(tokens.get("account_id")) + tokens["access_token"]).encode()
             ).hexdigest()
@@ -114,7 +120,9 @@ class CodexUsage:
             ):
                 return {**self.cached, "ageSeconds": self.monotonic() - self.cached_at_monotonic}
             started = self.monotonic()
-            usage = parse_codex_usage(await self.fetch(USAGE_URL, tokens))
+            raw_usage = await self.fetch(USAGE_URL, tokens)
+            usage = parse_codex_usage(raw_usage)
+            identity = consumption_identity(tokens, raw_usage)
             credits = usage["resetCredits"]
             if credits is None or (credits["available"] > 0 and not credits["credits"]):
                 try:
@@ -129,6 +137,7 @@ class CodexUsage:
                 "resetCredits": credits,
                 "status": "available" if credits is not None else "unavailable",
                 "fetchedAt": int(self.clock() * 1000),
+                **({"consumptionIdentity": identity} if identity is not None else {}),
             }
             self.cached_identity = cache_key
             self.cached_at_monotonic = started
@@ -141,27 +150,34 @@ class CodexUsage:
                 "fetchedAt": int(self.clock() * 1000),
             }
 
-    async def consume(self, account_key, credit_id, request_id):
+    async def consume(self, account_key, credit_id, request_id, *, automatic=False, expected_identity=None):
         payload = consume_request(request_id, credit_id)
         digest = hashlib.sha256((account_key + "\0" + request_id).encode()).hexdigest()
         key = "codex-reset/" + digest
         async with self.lock:
+            if automatic:
+                if not valid_consumption_identity(expected_identity, account_key):
+                    return {"outcome": "unavailable"}
+                expected_identity = dict(expected_identity)
             previous = self.kv.get(key)
             if previous:
                 if previous["creditId"] != credit_id:
                     raise CodexUsageUnavailable("idempotency_conflict")
-                return {"outcome": previous["outcome"]}
+                return {"outcome": "result_unknown" if automatic and previous.get("consumptionIdentity") != expected_identity else previous["outcome"]}
             try:
-                tokens = await self.auth()
+                tokens = consumption_tokens(await self.auth())
+                if automatic and consumption_identity(tokens, await self.fetch(USAGE_URL, tokens)) != expected_identity:
+                    return {"outcome": "unavailable"}
             except CodexUsageUnavailable:
                 return {"outcome": "unavailable"}
             # Persist before sending; a crash/timeout never authorizes a second debit.
-            receipt = {"creditId": credit_id, "outcome": "result_unknown"}
+            receipt = {"creditId": credit_id, "outcome": "result_unknown",
+                       **({"consumptionIdentity": dict(expected_identity)} if automatic else {})}
             previous = self.kv.set_if_absent(key, receipt)
             if previous:
                 if previous["creditId"] != credit_id:
                     raise CodexUsageUnavailable("idempotency_conflict")
-                return {"outcome": previous["outcome"]}
+                return {"outcome": "result_unknown" if automatic and previous.get("consumptionIdentity") != expected_identity else previous["outcome"]}
             try:
                 receipt["outcome"] = parse_consume_outcome(
                     await self.fetch(CREDITS_URL + "/consume", tokens, payload)

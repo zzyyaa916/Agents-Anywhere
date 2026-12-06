@@ -59,6 +59,7 @@ class CodexCreditsService:
                     "fetchedAt": reading.get("fetchedAt"),
                     "plan": reading.get("plan"),
                     "runningExecutions": reading.get("runningExecutions", []),
+                    "consumptionIdentity": reading.get("consumptionIdentity"),
                     **freshness,
                     "available": (reading.get("resetCredits") or {}).get("available"),
                     "credits": (reading.get("resetCredits") or {}).get("credits", []),
@@ -78,6 +79,9 @@ class CodexCreditsService:
         expected = None
         if automatic:
             if context is None or (source["connector_id"], source["runtime_id"]) != (context["connectorId"], context["runtimeId"]):
+                return {"outcome": "unavailable"}
+            identity = context.get("consumptionIdentity")
+            if not isinstance(identity, dict) or identity.get("accountKey") != account_key:
                 return {"outcome": "unavailable"}
             expected = await self._automatic_config(user_id, context)
             if expected is None:
@@ -101,7 +105,8 @@ class CodexCreditsService:
                     "accountKey": account_key,
                     "creditId": credit_id,
                     "idempotencyKey": upstream_key,
-                    **({"automatic": True, "executions": context["runningExecutions"]} if automatic else {}),
+                    **({"automatic": True, "executions": context["runningExecutions"],
+                       "expectedConsumptionIdentity": context["consumptionIdentity"]} if automatic else {}),
                 },
                 timeout=60,
             )
@@ -134,6 +139,12 @@ class CodexCreditsService:
     async def _automatic_config(self, user_id, reading):
         prefs = await self.store.ai_preferences(user_id)
         if prefs.get("autoConsumeResetCredit") is not True or reading.get("status") != "available":
+            return None
+        identity = reading.get("consumptionIdentity")
+        if (not isinstance(identity, dict) or set(identity) != {"accountKey", "accountId", "userId"}
+                or identity["accountKey"] != reading.get("accountKey")
+                or any(not isinstance(identity[key], str) or not identity[key] or len(identity[key]) > 512
+                       or identity[key].strip() != identity[key] for key in ("accountId", "userId"))):
             return None
         if not self._usable_credits(reading, self.clock()):
             return None

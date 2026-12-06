@@ -17,3 +17,13 @@ Codex窗口resetTimeSource=provider只用于供应商reset_at绝对epoch秒转�
 此前ageSeconds单调采集年龄、broker首次传输耗时、Server RPC上界及120秒限制保持。新字段为可选：旧2.8.0可继续连接，缺少证明不能自动消费；协议测试不代表真实旧客户端连接验收。
 
 真实运行证明不包含在线但空闲、仅开启恢复、暂停等待额度或其他账号的任务。耗尽事件先停止turn可能错过自动消费；本轮不扩展到暂停/恢复等待状态。
+
+## A-8a 实际消费凭据绑定
+
+内部可选读结果增加 `consumptionIdentity={accountKey,accountId,userId}`。该身份仅在固定供应商 HTTPS 用量接口接受同一份 access token、响应 account_id/user_id 与该 token 中的账号/用户声明及请求账号头全部一致时产生；账号键仍为既有 codex+email 规范化哈希，不更改历史键含义。JWT 解码本身不构成认证，不使用独立 id_token 或事后登录查询代替。缺少字段、无 email、opaque token、无法校验或请求失败均不产生身份。该字段仅供内部自动消费，不出现在公开用量 API。
+
+Server 自动消费把本次用量采集的 `consumptionIdentity` 原样作为 `expectedConsumptionIdentity` 传给 Connector，并仍传 `accountKey`、真实 executions 和其他既有字段。缺少或账号键不匹配时拒绝自动消费。Connector 在实际消费点冻结 access_token/account_id，使用同一快照重新请求用量确认身份并核对 expectedConsumptionIdentity，随后使用相同快照发送消费，不重新读取 auth、不刷新 token、不重试不确定扣卡。
+
+固定身份 helper 使用新 action `consumeAutomatic`，同时要求 `expectedAccountKey` 与 `expectedConsumptionIdentity`；旧 helper 不识别此 action，会在消费前拒绝，禁止以旧 action 静默回退。手动 action `consume` 保留原语义。进程内路径显式 `automatic=True` 并传期望身份。自动与手动共用既有幂等收据；自动收据额外绑定身份，历史无绑定收据仅可安全返回 unknown，不授权重新扣卡。只升级本地收据格式，不新增 Server 数据库迁移。
+
+这项绑定证明实际消费凭据的账号，不证明历史 turn 执行账号。原生 Goal/官方桌面 IPC 的执行证明仍须独立建立。供应商消费接口未被假设具有 expected-account 原子校验能力；账号检查与消费之间的本地文件切换由固定、只读凭据快照隔离。

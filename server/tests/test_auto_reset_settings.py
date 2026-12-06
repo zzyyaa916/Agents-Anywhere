@@ -161,6 +161,8 @@ def test_real_pg_settings_merge_zero_close_and_reopen(device):
         ("missing_execution", 0),
         ("other_account", 0),
         ("old_protocol", 0),
+        ("missing_consumption_identity", 0),
+        ("wrong_consumption_identity", 0),
         ("stale", 0),
         ("no_card", 0),
         ("used_card", 0),
@@ -195,6 +197,7 @@ def test_real_pg_runtime_account_and_all_gates(device, scenario, expected):
                 calls.append(params)
                 assert (
                     params["automatic"] is True and params["executions"] == executions
+                    and params["expectedConsumptionIdentity"]["accountKey"] == "a" * 64
                 )
                 if scenario == "consume_failure":
                     raise ConnectionError("synthetic ambiguous response")
@@ -214,6 +217,9 @@ def test_real_pg_runtime_account_and_all_gates(device, scenario, expected):
             return {
                 "status": "available",
                 "ageSeconds": 121 if scenario == "stale" else 0,
+                "consumptionIdentity": None if scenario == "missing_consumption_identity" else {
+                    "accountKey": ("b" if scenario == "wrong_consumption_identity" else "a") * 64,
+                    "accountId": "workspace-a", "userId": "user-a"},
                 "runningExecutions": []
                 if scenario == "missing_execution"
                 else executions,
@@ -284,6 +290,7 @@ def test_real_pg_manual_and_automatic_share_credit_lock(device):
             return {
                 "status": "available",
                 "ageSeconds": 0,
+                "consumptionIdentity": {"accountKey": "a" * 64, "accountId": "workspace-a", "userId": "user-a"},
                 "runningExecutions": executions,
                 "windows": reading(0, 120)["windows"],
                 "resetCredits": {
@@ -345,6 +352,7 @@ def test_real_pg_two_accounts_can_consume_their_own_identically_named_cards(devi
             return {
                 "status": "available",
                 "ageSeconds": 0,
+                "consumptionIdentity": {"accountKey": key, "accountId": "workspace-" + key[0], "userId": "user-" + key[0]},
                 "runningExecutions": executions,
                 "windows": reading(0, 120)["windows"],
                 "resetCredits": {
@@ -365,3 +373,12 @@ def test_real_pg_two_accounts_can_consume_their_own_identically_named_cards(devi
         assert len(await d.store.notifications(d.user)) == 2
 
     asyncio.run(run())
+
+
+def test_consumption_identity_is_internal_and_not_in_public_account_payload():
+    from agent_server.api.ui_settings import _reset_credit_account
+
+    value = _reset_credit_account({"accountKey": "a" * 64, "consumptionIdentity": {
+        "accountKey": "a" * 64, "accountId": "private-workspace", "userId": "private-user"}})
+    assert "consumptionIdentity" not in value
+    assert "private-workspace" not in str(value)

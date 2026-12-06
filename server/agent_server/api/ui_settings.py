@@ -61,7 +61,7 @@ def _iso_timestamp(value):
 
 def _reset_credit_account(account):
     return {
-        **{key: value for key, value in account.items() if key not in {"freshness", "runningExecutions"}},
+        **{key: value for key, value in account.items() if key not in {"freshness", "runningExecutions", "consumptionIdentity"}},
         "windows": [{key: value for key, value in w.items() if key != "resetTimeSource"} for w in account.get("windows", [])],
         "credits": [
             {**credit, "expiresAt": _iso_timestamp(credit.get("expiresAt"))}
