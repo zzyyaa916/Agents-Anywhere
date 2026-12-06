@@ -1,0 +1,79 @@
+.............F                                                           [100%]
+=================================== FAILURES ===================================
+________ test_http_create_and_send_accept_work_before_dispatch_and_bind ________
+
+api = (<conftest.ApiV2TestClient object at 0xe5256a085760>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyMDMxMTAsInN1YiI6InVzcl8zYzgxNDJhNTg1OTgwMGFlNWZiODI3MjgifQ.vuM_rKLIwcAtRCHH9R7qBjqZAzXeX0u1YwqcLqmBzlo'})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe5256a27ae10>
+
+    def test_http_create_and_send_accept_work_before_dispatch_and_bind(api, monkeypatch):
+        """Real API path: PG acceptance precedes RPC; binding is sent; failure records control."""
+        from test_backend_mvp import seed_codex_model_catalog, seed_runtime_capabilities
+    
+        client, headers = api
+        connector = create_device(client, headers)
+        project = create_project(client, headers, connector, "bind")
+        seed_codex_model_catalog(client.app, connector)
+        seed_runtime_capabilities(client.app, connector, "codex", "catalog.model", "session.send_message")
+        store = client.app.state.store
+        seen = []
+        fail = {"on": False}
+    
+        async def is_online(cid):
+            return cid == connector
+    
+        async def request(cid, method, params, *, timeout=30):
+            if method == "session.capabilities":
+                return {"capabilitySet": {"revision": 1, "capabilities": [{
+                    "capabilityId": "session.send_message", "scope": "session", "runtime": "codex",
+                    "sessionId": params["sessionId"], "supported": True, "available": True, "allowed": True}]}}
+            reg, _ = await store.read_execution_lifecycle(params["sessionId"])
+            seen.append((method, dict(params), reg))
+            if fail["on"]:
+                return {"ok": False, "code": "boom", "message": "boom"}
+            return {"sessionId": params["sessionId"], "externalSessionId": "native-" + params["sessionId"], "turnId": "t"}
+    
+        monkeypatch.setattr(client.app.state.rpc, "is_online", is_online)
+        monkeypatch.setattr(client.app.state.rpc, "request", request)
+        response = client.post("/api/v2/sessions/create-and-start", headers=headers, json={
+            "connectorId": connector, "projectId": project, "runtime": "codex", "content": "go", "cwd": "/work/bind"})
+        assert response.status_code == 200, response.text
+        sid = response.json()["session"]["id"]
+        method, params, reg = seen[-1]
+>       assert method == "session.create"
+E       AssertionError: assert 'session.state' == 'session.create'
+E         
+E         - session.create
+E         ?         ^^^
+E         + session.state
+E         ?         ^^
+
+tests/test_execution_lifecycle_integration.py:246: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-07 07:05:09.840 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=1773974 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: cj4HKTfKbVXIvoFS2YwYnGJm
+
+  Expires at:  2026-12-06T23:20:09.933481Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-07 07:05:10.012 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-06
+2026-12-07 07:05:10.045 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+=========================== short test summary info ============================
+FAILED tests/test_execution_lifecycle_integration.py::test_http_create_and_send_accept_work_before_dispatch_and_bind
+1 failed, 13 passed in 15.60s
+exit_code=1

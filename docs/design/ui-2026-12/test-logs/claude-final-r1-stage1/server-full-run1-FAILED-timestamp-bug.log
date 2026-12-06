@@ -1,0 +1,76 @@
+........................................................................ [  3%]
+........................................................................ [  7%]
+..............................F
+=================================== FAILURES ===================================
+_____________ test_quota_confirmed_then_resume_exactly_once[codex] _____________
+
+runtime = 'codex'
+setup = namespace(client=<conftest.ApiV2TestClient object at 0xf32f8c67cf20>, headers={'Authorization': 'Bearer eyJhbGciOiJIUz...syncMock id='267385512679792'>, recover_quota_notices=<function prepare.<locals>.recover at 0xf32f8a94bce0>), ack=True)
+
+    @pytest.mark.parametrize("runtime", ["codex", "claude"])
+    def test_quota_confirmed_then_resume_exactly_once(runtime, setup):
+        s = setup
+        prepare(s, runtime)
+        event = interrupt(s)
+        work = {"native-original": "interrupted"}
+        transport = s.rpc.request.side_effect
+    
+        async def resume_work(connector, method, params, **kwargs):
+            if method == "session.send_message":
+                assert work[params["externalSessionId"]] == "interrupted"
+                work[params["externalSessionId"]] = "finished"
+            if transport:
+                return await transport(connector, method, params, **kwargs)
+            return {"ok": True}
+    
+        s.rpc.request.side_effect = resume_work
+        s.clock[0] += 301
+        positive(s, 0)
+        asyncio.run(s.svc.step(event["id"]))
+        s.rpc.request.assert_not_awaited()
+        s.confirm.assert_not_awaited()
+        data = advance(s, event)
+>       assert data["pending"]["state"] == "sent", data
+E       AssertionError: {'enabled': True, 'pending': {'id': 'a7e4cb9f0d71153d0e9de4cebd3830a8d8b13c8d', 'state': 'unknown', 'type': 'quota', 'runtime': 'codex', ...}, 'queue': []}
+E       assert 'unknown' == 'sent'
+E         
+E         - sent
+E         + unknown
+
+tests/test_auto_resume.py:259: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-07 00:20:25.534 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=1129161 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: LFnPmKmgwcCVnHPYspgFnN1v
+
+  Expires at:  2026-12-06T16:35:25.623827Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-07 00:20:25.715 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-06
+2026-12-07 00:20:25.743 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+=============================== warnings summary ===============================
+tests/test_attachment_streaming.py::test_large_jpeg_gets_thumbnail_after_draft_decode
+  /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude/server/.venv/lib/python3.12/site-packages/PIL/Image.py:3593: DecompressionBombWarning: Image size (48000000 pixels) exceeds limit of 32000000 pixels, could be decompression bomb DOS attack.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_auto_resume.py::test_quota_confirmed_then_resume_exactly_once[codex]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 174 passed, 1 warning in 75.06s (0:01:15)
+exit_code=1
