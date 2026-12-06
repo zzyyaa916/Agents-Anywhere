@@ -573,6 +573,15 @@ sessions = Table(
         "pinned",
         "sort_at",
     ),
+    CheckConstraint(
+        "execution_lifecycle_json IS NULL OR octet_length(execution_lifecycle_json) <= 8192",
+        name="ck_sessions_execution_lifecycle_size",
+    ),
+    CheckConstraint(
+        "execution_lifecycle_json IS NULL OR CASE WHEN pg_input_is_valid(execution_lifecycle_json, 'jsonb') "
+        "THEN jsonb_typeof(execution_lifecycle_json::jsonb) = 'object' ELSE false END",
+        name="ck_sessions_execution_lifecycle_object",
+    ),
 )
 
 

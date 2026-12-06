@@ -261,3 +261,30 @@ def test_http_create_and_send_accept_work_before_dispatch_and_bind(api, monkeypa
     assert response.status_code == 409, response.text
     final, ok = asyncio.run(store.read_execution_lifecycle(sid))
     assert ok and final["control"]["kind"] == "failed"
+
+
+@pytest.mark.parametrize("damage", ["drop_object", "not_valid", "none"])
+def test_unversioned_v2_73_only_recognised_when_complete(fresh_database_url, damage):
+    from sqlalchemy import create_engine
+    from test_database_migrations import _sync_url
+
+    from agent_server.infra.db.migrations import UnversionedDatabase, classify_database
+
+    upgrade_database_url = fresh_database_url
+    from agent_server.infra.db.migrations import upgrade_database
+    upgrade_database(db_url=upgrade_database_url, revision="head")
+    engine = create_engine(_sync_url(fresh_database_url))
+    try:
+        with engine.begin() as conn:
+            conn.execute(text("DROP TABLE alembic_version"))
+            if damage == "drop_object":
+                conn.execute(text("ALTER TABLE sessions DROP CONSTRAINT ck_sessions_execution_lifecycle_object"))
+            if damage == "not_valid":
+                conn.execute(text("ALTER TABLE sessions DROP CONSTRAINT ck_sessions_execution_lifecycle_size"))
+                conn.execute(text("ALTER TABLE sessions ADD CONSTRAINT ck_sessions_execution_lifecycle_size "
+                                  "CHECK (execution_lifecycle_json IS NULL OR "
+                                  "octet_length(execution_lifecycle_json) <= 8192) NOT VALID"))
+    finally:
+        engine.dispose()
+    expected = UnversionedDatabase("v2", "v2_73") if damage == "none" else UnversionedDatabase("unknown")
+    assert asyncio.run(classify_database(fresh_database_url)) == expected

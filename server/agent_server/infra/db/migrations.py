@@ -730,8 +730,11 @@ def _classify_sync(connection) -> UnversionedDatabase:
                     return UnversionedDatabase("unknown")
                 revision = "v2_72"
             if "execution_lifecycle_json" in _column_names(inspector, "sessions"):
-                # Column plus constraints may be partial; never auto-stamp v2_73.
-                return UnversionedDatabase("unknown")
+                # Only the complete, validated v2_73 structure is recognised;
+                # a column with missing/unvalidated constraints stays unknown.
+                if revision != "v2_72" or not _lifecycle_constraints_complete(connection):
+                    return UnversionedDatabase("unknown")
+                revision = "v2_73"
             return UnversionedDatabase("v2", revision)
         if "approvals" in tables:
             if {"presence_instance_id", "presence_connection_id"}.issubset(
@@ -742,6 +745,23 @@ def _classify_sync(connection) -> UnversionedDatabase:
                 revision = BASELINE_V2_REVISION
             return UnversionedDatabase("v2", revision)
     return UnversionedDatabase("unknown")
+
+
+def _lifecycle_constraints_complete(connection) -> bool:
+    rows = connection.execute(text(
+        "SELECT conname, convalidated, pg_get_constraintdef(oid) FROM pg_constraint "
+        "WHERE conrelid = 'sessions'::regclass AND conname IN "
+        "('ck_sessions_execution_lifecycle_size', 'ck_sessions_execution_lifecycle_object')"
+    )).all()
+    defs = {name: (valid, definition) for name, valid, definition in rows}
+    size = defs.get("ck_sessions_execution_lifecycle_size")
+    obj = defs.get("ck_sessions_execution_lifecycle_object")
+    return bool(
+        size and obj and size[0] and obj[0]
+        and "octet_length(execution_lifecycle_json) <= 8192" in size[1]
+        and "pg_input_is_valid(execution_lifecycle_json, 'jsonb'::text)" in obj[1]
+        and "jsonb_typeof((execution_lifecycle_json)::jsonb) = 'object'::text" in obj[1]
+    )
 
 
 def _column_names(inspector, table: str) -> set[str]:

@@ -2,14 +2,16 @@
 import asyncio
 
 import pytest
+from sqlalchemy import create_engine, inspect, text
+from test_database_migrations import _sync_url
+
 from agent_server.infra.db.migrations import (
+    CURRENT_SCHEMA_REVISION,
     DatabaseMigrationError,
     UnversionedDatabase,
     classify_database,
     upgrade_database,
 )
-from sqlalchemy import create_engine, inspect, text
-from test_database_migrations import _sync_url
 
 
 @pytest.mark.parametrize('missing,expected', [
@@ -35,6 +37,6 @@ def test_historical_v72_unversioned_classification(fresh_database_url, missing, 
         else:
             upgrade_database(db_url=url)
             with engine.connect() as conn:
-                assert conn.execute(text('SELECT version_num FROM alembic_version')).scalar_one() == 'v2_72'
+                assert conn.execute(text('SELECT version_num FROM alembic_version')).scalar_one() == CURRENT_SCHEMA_REVISION
     finally:
         engine.dispose()
