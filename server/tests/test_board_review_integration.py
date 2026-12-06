@@ -54,3 +54,26 @@ def test_historical_group_review_does_not_hide_a_new_candidate_dispatch(setup):
     assert response.status_code==200,response.text
     card=next(card for col in response.json()['columns'] for card in col['cards'] if card['id']==s.group_id)
     assert card['automaticColumn']=='doing'
+
+
+def test_candidate_review_without_group_review_overrides_stale_dispatch(setup):
+    s = setup
+    enabled(s)
+    asyncio.run(s.store.change_task_group(
+        s.group_id, user_id=s.user_id, patch={"reviewState": None}
+    ))
+    asyncio.run(s.store.change_task_group(
+        s.group_id, user_id=s.user_id, slot=0, patch={"phase": "dispatching"}
+    ))
+
+    def columns():
+        response = s.client.get("/api/v2/task-groups/board", headers=s.headers)
+        assert response.status_code == 200, response.text
+        return {card["id"]: card["automaticColumn"]
+                for column in response.json()["columns"] for card in column["cards"]}
+
+    assert columns()[s.sid] == columns()[s.group_id] == "review"
+    asyncio.run(s.store.set_session_status(s.sid, "running"))
+    assert columns()[s.group_id] == "doing"
+    asyncio.run(s.store.set_session_status(s.sid, "idle"))
+    assert columns()[s.group_id] == "review"

@@ -46,7 +46,7 @@ async function setup(t, { load = true } = {}) {
   sliders = new Map(); calls = []; saved = raw()
   const container = document.createElement('div'); document.body.append(container)
   const root = createRoot(container)
-  const render = async (token = 'first') => act(async () => root.render(h(NextIntlClientProvider, { locale: 'zh-CN', messages }, h(CodexAutoResetSettings, { token }))))
+  const render = async (token = 'first', identity = 'account-A') => act(async () => root.render(h(NextIntlClientProvider, { locale: 'zh-CN', messages }, token === null ? null : h(CodexAutoResetSettings, { token, identity }))))
   t.after(async () => { await act(async () => root.unmount()); container.remove() })
   await render()
   if (load) await act(async () => calls[0].resolve(saved))
@@ -127,3 +127,93 @@ test('a newer draft equal to the failed submitted value is still a newer edit', 
   await commit(10, 2); await success(calls[2])
   assert.equal(saved.autoResetWeeklyRemainingPercent, 2)
 })
+
+// DSH independent reproduction retained as a permanent regression.
+test('review: old-token PATCH response must not overwrite the new account', async t => {
+  const { render } = await setup(t)
+  await commit(10, 2)
+  await render('second')
+  await act(async () => calls[2].resolve(raw(8, 72)))
+  assert.equal(value(10), 8)
+  await success(calls[1])
+  assert.equal(value(10), 8, 'new account draft must survive the old PATCH success')
+  assert.equal(value(120), 72)
+})
+
+test('old PATCH rejection and finally cannot roll back a new draft or end its saving', async t => {
+  const { render, container } = await setup(t)
+  await commit(10, 2)
+  await render('second'); await act(async () => calls[2].resolve(raw(8, 72)))
+  await commit(120, 100)
+  await act(async () => calls[1].reject(new Error('old account failure')))
+  assert.equal(value(10), 8); assert.equal(value(120), 100)
+  const status = container.querySelector('[data-slot="auto-reset-status"]')
+  assert.match(status.textContent, /保存中/); assert.doesNotMatch(status.textContent, /失败/)
+  await success(calls[3]); assert.equal(value(120), 100); assert.equal(status.textContent, '')
+})
+
+test('A to B to A creates a new lifecycle even when the token string is reused', async t => {
+  const { render } = await setup(t)
+  await commit(10, 2)
+  await render('second'); await act(async () => calls[2].resolve(raw(8, 72)))
+  await render('first'); await act(async () => calls[3].resolve(raw(10, 120)))
+  await success(calls[1]); assert.equal(value(10), 10); assert.equal(value(120), 120)
+})
+
+test('disposing old queue drops unsent patches and never sends them with new authentication', async t => {
+  const { render } = await setup(t)
+  await commit(10, 2); await commit(120, 100)
+  assert.equal(calls.length, 2)
+  await render('second'); await act(async () => calls[2].resolve(raw(8, 72)))
+  await success(calls[1])
+  assert.equal(calls.length, 3, 'old pending patch must not be dispatched after switching')
+  await commit(120, 0)
+  assert.equal(calls[3].token, 'second'); assert.deepEqual(calls[3].body, {autoResetMinHoursUntilWeeklyReset:0})
+  await act(async () => calls[3].resolve(raw(8, 0))); assert.equal(value(10), 8)
+})
+
+test('unsubmitted drag is not shown as a network save', async t => {
+  const { container } = await setup(t)
+  await change(10, 8); await change(120, 0)
+  assert.equal(calls.length, 1)
+  assert.doesNotMatch(container.querySelector('[data-slot="auto-reset-status"]').textContent, /保存中/)
+  await commit(10, 8)
+  assert.match(container.querySelector('[data-slot="auto-reset-status"]').textContent, /保存中/)
+  await success(calls[1]); assert.equal(value(120), 0)
+})
+
+test('late GET failure from a disposed authentication lifecycle cannot hide current settings', async t => {
+  const { render, container } = await setup(t, {load:false})
+  await render('second'); await act(async () => calls[1].resolve(raw(8, 72)))
+  await act(async () => calls[0].reject(new Error('old GET failure')))
+  assert.ok(container.querySelector('[data-slot="auto-reset-settings"]')); assert.equal(container.querySelector('[role="alert"]'), null)
+})
+
+for (const transition of ['refresh', 'identity', 'logout']) {
+  test(`authentication lifecycle isolates late success and failure after ${transition}`, async t => {
+    const { render, container } = await setup(t)
+    await commit(10, 2); await commit(120, 100)
+    if (transition === 'logout') {
+      await render(null)
+      await act(async () => calls[1].reject(new Error('after logout')))
+      assert.equal(container.textContent, '')
+      await render('first')
+    } else {
+      await render(transition === 'refresh' ? 'refreshed-A' : 'first', transition === 'identity' ? 'account-B' : 'account-A')
+      await act(async () => calls[1].resolve(raw(2, 48)))
+    }
+    assert.equal(calls.length, 3, 'old queued save must remain discarded')
+    await act(async () => calls[2].resolve(raw(0, 0)))
+    assert.equal(value(10), 0); assert.equal(value(120), 0)
+  })
+}
+
+for (const outcome of ['resolve', 'reject']) {
+  test(`unmount disposes pending queue after in-flight ${outcome}`, async t => {
+    const { render, container } = await setup(t)
+    await commit(10, 2); await commit(120, 100)
+    await render(null)
+    await act(async () => calls[1][outcome](outcome === 'resolve' ? raw(2, 48) : new Error('after unmount')))
+    assert.equal(calls.length, 2); assert.equal(container.textContent, '')
+  })
+}

@@ -182,3 +182,21 @@ def test_idle_requires_work_and_review_completion_evidence():
     assert automatic_column("running", review_passed=True) == "doing"
     for state in REVIEW:
         assert automatic_column(state) == "review"
+
+
+def test_candidate_review_is_not_hidden_by_historical_dispatch_marker():
+    from agent_server.services.task_board import group_column
+
+    author = session("author")
+    author.reviewState = "pending_review"
+    task = group("ready")
+    task["candidates"] = [{"sessionId": "author", "phase": "dispatching"}]
+    assert group_column(task, {"author": author}) == "review"
+    for status, recovering in [("running", False), ("error", True)]:
+        sibling = session("sibling", status)
+        task["candidates"].append({"sessionId": "sibling", "phase": "sent"})
+        assert group_column(task, {"author": author, "sibling": sibling},
+                            {"sibling": {"recovering": recovering}}) == "doing"
+        task["candidates"].pop()
+    task["merge"] = {"status": "merged"}
+    assert group_column(task, {"author": author}) == "done"

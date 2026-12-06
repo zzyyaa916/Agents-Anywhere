@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import test from "node:test"
@@ -33,7 +34,10 @@ const stubs = {
   "@/components/session/session-file-preview-context": { useSessionFilePreviewOpener: () => null },
   "next-intl": { useTranslations: () => key => key },
 }
-const source = ts.transpileModule(readFileSync(new URL("../src/components/markdown-text.tsx", import.meta.url), "utf8"), {
+const markdownSource = process.env.AA_MARKDOWN_BASELINE
+  ? execFileSync('git', ['show', `${process.env.AA_MARKDOWN_BASELINE}:web-next/src/components/markdown-text.tsx`], { encoding: 'utf8' })
+  : readFileSync(new URL("../src/components/markdown-text.tsx", import.meta.url), "utf8")
+const source = ts.transpileModule(markdownSource, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
 }).outputText
 const context = vm.createContext({ exports: {}, require: name => stubs[name] ?? require(name) })
@@ -125,12 +129,35 @@ test("Markdown file links decode URI escaping once; inline file references stay 
       ['[example.ts](/workspace/space%20name/example.ts)', '/workspace/space name/example.ts'],
       ['[example.ts](/workspace/literal%2520/example.ts)', '/workspace/literal%20/example.ts'],
       ['`/workspace/literal%20/example.ts`', '/workspace/literal%20/example.ts'],
+      ['[file](/workspace/example.ts?raw=1#L20)', '/workspace/example.ts'],
+      ['[file](/workspace/what%3Fname%23part.ts#L20)', '/workspace/what?name#part.ts'],
+      ['[file](/workspace/literal%2520.ts?raw=1)', '/workspace/literal%20.ts'],
     ]) {
       openedFile = undefined
       await act(() => root.render(React.createElement(context.exports.MarkdownText, { text, token: 'isolated', session: { connectorId: 'test', cwd: '/workspace' } })))
       const button = window.document.querySelector('[role="button"]'); assert.ok(button)
       await act(() => button.click())
       assert.equal(openedFile.file.path, expected)
+    }
+  } finally {
+    await act(() => root.unmount()); globalThis.window = previous.window; globalThis.document = previous.document; globalThis.IS_REACT_ACT_ENVIRONMENT = previous.act; window.close()
+  }
+})
+
+test("web and unsupported URI schemes cannot become file previews through their labels", async () => {
+  const { window } = new JSDOM('<div id="root"></div>')
+  const previous = { window: globalThis.window, document: globalThis.document, act: globalThis.IS_REACT_ACT_ENVIRONMENT }
+  globalThis.window = window; globalThis.document = window.document; globalThis.IS_REACT_ACT_ENVIRONMENT = true
+  const root = createRoot(window.document.getElementById("root"))
+  try {
+    for (const href of ['https://example.invalid/a.ts', 'javascript:alert(1)', 'JaVaScRiPt:alert(1)', 'file:///tmp/a.ts', 'data:text/plain,abc', 'vscode:/tmp/a.ts', '//host/share/a.ts', 'javascript%3Aalert(1)', 'file%3A%2F%2F%2Ftmp%2Fa.ts']) {
+      openedFile = undefined
+      await act(() => root.render(React.createElement(context.exports.MarkdownText, { text: `[/tmp/a.ts](<${href}>)`, token: 'isolated', session: { connectorId: 'test', cwd: '/workspace' } })))
+      assert.equal(window.document.querySelector('[role="button"]'), null, href)
+      const anchor = window.document.querySelector('a')
+      assert.ok(anchor, href)
+      assert.doesNotMatch(anchor.getAttribute('href') ?? '', /^javascript:/i)
+      assert.equal(openedFile, undefined)
     }
   } finally {
     await act(() => root.unmount()); globalThis.window = previous.window; globalThis.document = previous.document; globalThis.IS_REACT_ACT_ENVIRONMENT = previous.act; window.close()

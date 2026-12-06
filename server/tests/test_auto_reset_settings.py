@@ -153,6 +153,7 @@ def test_real_pg_settings_merge_zero_close_and_reopen(device):
     "scenario,expected",
     [
         ("running", 1),
+        ("external_running", 1),
         ("idle", 0),
         ("stopped", 0),
         ("waiting_approval", 0),
@@ -180,8 +181,10 @@ def test_real_pg_runtime_account_and_all_gates(device, scenario, expected):
         sid = executions[0]["sessionId"]
         if scenario in {"idle", "waiting_approval", "limited"}:
             await d.store.set_session_status(sid, scenario)
-        if scenario == "stopped":
+        if scenario in {"stopped", "external_running"}:
             await d.store.clear_active_run(sid)
+        if scenario == "stopped":
+            await d.store.set_session_status(sid, "idle")
         calls = []
 
         async def sources(user):

@@ -189,3 +189,13 @@ async def test_binding_contexts_are_isolated():
             await asyncio.sleep(0)
             return account_binding_enabled()
     assert await asyncio.gather(read(True), read(False), read(None)) == [True, False, False]
+
+
+@pytest.mark.anyio
+async def test_slow_dispatch_identity_is_unknown_not_a_cached_or_post_start_identity():
+    class Slow(NativeClient):
+        async def request(self, method, params, *, response_model):
+            await asyncio.Event().wait()
+            raise AssertionError("unreachable")
+
+    assert await execution_account_key(wrapped(Slow()), timeout=0.01) is None
