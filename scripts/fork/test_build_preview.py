@@ -45,6 +45,8 @@ class PreviewBuildTests(unittest.TestCase):
                         archive.writestr(name, value)
                     archive.writestr('anywhere_cli-2.6.5.dist-info/METADATA',
                                      f'Metadata-Version: 2.3\nName: anywhere-cli\nVersion: {metadata_version}\n\n')
+                    archive.writestr('anywhere_cli-2.6.5.dist-info/WHEEL', 'Wheel-Version: 1.0\n')
+                    archive.writestr('anywhere_cli-2.6.5.dist-info/RECORD', '')
             write_wheel()
             with (root / '.git/info/exclude').open('a') as stream: stream.write('connector/dist/\n')
             function = MODULE['build']
@@ -68,6 +70,21 @@ class PreviewBuildTests(unittest.TestCase):
                         self.assertEqual(digest, hashlib.sha256(archive.extractfile(name).read()).hexdigest())
                 with self.assertRaises(FileExistsError):
                     function(output)
+                original_wheel = wheel.read_bytes()
+                original_verify = function.__globals__['verify_connector_wheel']
+                def replace_after_verify(path, version):
+                    verified = original_verify(path, version)
+                    path.write_bytes(b'replaced after successful validation')
+                    return verified
+                function.__globals__['verify_connector_wheel'] = replace_after_verify
+                try:
+                    snapshot_output = Path(directory) / 'snapshot.tar.gz'
+                    function(snapshot_output)
+                    with tarfile.open(snapshot_output) as archive:
+                        self.assertEqual(archive.extractfile(wheel.name).read(), original_wheel)
+                finally:
+                    function.__globals__['verify_connector_wheel'] = original_verify
+                    write_wheel()
                 for label, overrides in [
                     ('stale', {'connector/runtimes/codex/usage_protocol.py': '# stale source'}),
                     ('extra', {'connector/removed_module.py': '# stale deleted module'}),

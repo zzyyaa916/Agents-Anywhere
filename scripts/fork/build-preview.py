@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Package committed Fork Server/Connector sources and the freshly exported Web build."""
+import configparser
 import hashlib
 import io
 import json
@@ -28,7 +29,8 @@ def verify_connector_wheel(wheel, version):
         member = name.removeprefix('connector/') if name.startswith('connector/connector/') else name
         expected[member] = path.read_bytes()
     project = tomllib.loads((ROOT / 'connector/pyproject.toml').read_text())['project']
-    with zipfile.ZipFile(wheel) as archive:
+    wheel_bytes = Path(wheel).read_bytes()
+    with zipfile.ZipFile(io.BytesIO(wheel_bytes)) as archive:
         names = archive.namelist()
         if len(names) != len(set(names)):
             raise ValueError('Connector wheel contains duplicate entries')
@@ -38,6 +40,18 @@ def verify_connector_wheel(wheel, version):
         metadata_files = [name for name in names if name.endswith('.dist-info/METADATA')]
         if len(metadata_files) != 1:
             raise ValueError('Connector wheel metadata is missing or ambiguous')
+        distribution = re.sub(r"[-_.]+", "_", project.get('name', 'anywhere-cli')).lower()
+        dist_info = f'{distribution}-{version}.dist-info/'
+        if metadata_files[0] != dist_info + 'METADATA':
+            raise ValueError('Connector wheel metadata directory does not match the project')
+        required = {dist_info + name for name in ('METADATA', 'WHEEL', 'RECORD')}
+        if not required.issubset(names):
+            raise ValueError('Connector wheel is missing required metadata')
+        # These are the metadata files emitted by the current Hatchling configuration.
+        allowed = set(expected) | required | {dist_info + 'entry_points.txt'}
+        if any(name not in allowed and not (name.endswith('/') and any(member.startswith(name) for member in allowed))
+               for name in names):
+            raise ValueError('Connector wheel contains unexpected members')
         metadata = BytesParser().parsebytes(archive.read(metadata_files[0]))
         def normalize(value):
             return re.sub(r"\s+", "", value).replace('"', "'").casefold()
@@ -47,6 +61,22 @@ def verify_connector_wheel(wheel, version):
                 != {normalize(value) for value in project.get('dependencies', [])}
                 or metadata.get('Requires-Python') != project.get('requires-python')):
             raise ValueError('Connector wheel metadata does not match pyproject.toml; rebuild it')
+        expected_groups = dict(project.get('entry-points', {}))
+        for field, group in (('scripts', 'console_scripts'), ('gui-scripts', 'gui_scripts')):
+            if project.get(field):
+                expected_groups[group] = project[field]
+        parser = configparser.ConfigParser(interpolation=None, strict=True)
+        parser.optionxform = str
+        try:
+            if dist_info + 'entry_points.txt' in names:
+                parser.read_string(archive.read(dist_info + 'entry_points.txt').decode('utf-8'))
+        except (configparser.Error, UnicodeDecodeError) as error:
+            raise ValueError('Connector wheel entry points are malformed') from error
+        actual_groups = {group: dict(parser.items(group, raw=True)) for group in parser.sections()}
+        if parser.defaults() or actual_groups != expected_groups:
+            raise ValueError('Connector wheel entry points do not match pyproject.toml; rebuild it')
+    return wheel_bytes
+
 
 
 def build(destination):
@@ -73,7 +103,7 @@ def build(destination):
     wheel = ROOT / 'connector/dist' / f'anywhere_cli-{version}-py3-none-any.whl'
     if not wheel.is_file():
         raise RuntimeError('Build the matching Connector wheel before packaging')
-    verify_connector_wheel(wheel, version)
+    verified_wheel = verify_connector_wheel(wheel, version)
     files[wheel.name] = wheel
     files['deploy.py'] = ROOT / 'scripts/fork/update-preview.py'
     files['upgrade-legacy-connector.py'] = ROOT / 'scripts/fork/upgrade-legacy-connector.py'
@@ -87,7 +117,7 @@ def build(destination):
     for name, path in files.items():
         if path.is_symlink():
             raise ValueError('Release files cannot be links: ' + name)
-        payload[name] = path.read_bytes()
+        payload[name] = verified_wheel if name == wheel.name else path.read_bytes()
     payload['Dockerfile'] = b'''ARG BASE_IMAGE
 FROM ${BASE_IMAGE}
 RUN rm -rf /app/server /app/web-static
