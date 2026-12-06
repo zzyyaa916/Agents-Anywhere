@@ -20,11 +20,20 @@ class NativeClient:
     def turn_start(self):
         pass
 
-    async def request(self, method, params, *, response_model):
-        assert method == "account/read" and params == {"refreshToken": False}
-        return response_model(
-            account={"type": "chatgpt", "email": "native@example.invalid"}
+    def __init__(self):
+        from openai_codex.client import MessageRouter
+
+        self._sync = SimpleNamespace(
+            _router=MessageRouter(), _write_message=self.write_message,
         )
+
+    def write_message(self, message):
+        assert message["method"] == "account/read"
+        assert message["params"] == {"refreshToken": False}
+        self._sync._router.route_response({
+            "id": message["id"],
+            "result": {"account": {"type": "chatgpt", "email": "native@example.invalid"}},
+        })
 
 
 def wrapped(low):
@@ -194,8 +203,7 @@ async def test_binding_contexts_are_isolated():
 @pytest.mark.anyio
 async def test_slow_dispatch_identity_is_unknown_not_a_cached_or_post_start_identity():
     class Slow(NativeClient):
-        async def request(self, method, params, *, response_model):
-            await asyncio.Event().wait()
-            raise AssertionError("unreachable")
+        def write_message(self, message):
+            pass
 
     assert await execution_account_key(wrapped(Slow()), timeout=0.01) is None

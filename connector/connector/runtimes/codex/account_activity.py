@@ -1,11 +1,11 @@
 """Native execution-account proof for automatic credits; never forwards credentials."""
 
-import asyncio
 from contextlib import contextmanager
 from contextvars import ContextVar
 
 from pydantic import BaseModel, ConfigDict
 
+from connector.runtimes.codex.sdk.account_query import read_account
 from connector.runtimes.codex.sdk.client import codex_low_level_client
 
 _account_binding_enabled = ContextVar("auto_reset_account_binding", default=False)
@@ -36,10 +36,9 @@ async def execution_account_key(client, *, timeout=2):
     if low is None:
         return None
     try:
-        async with asyncio.timeout(timeout):
-            result = await low.request(
-                "account/read", {"refreshToken": False}, response_model=AccountReply
-            )
+        result = await read_account(low, AccountReply, timeout)
+        if result is None or codex_low_level_client(getattr(client, "_client", None)) is not low:
+            return None
         account = result.account or {}
         return (
             identity("codex", account.get("email"))["account_key"]
