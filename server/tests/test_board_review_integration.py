@@ -1,7 +1,8 @@
 import asyncio
 
-from agent_server.core.models import TimelineItemIn
 from test_review_loop import api, enabled, polling, setup, step, task_setup
+
+from agent_server.core.models import TimelineItemIn
 
 __all__ = ["api", "polling", "setup", "task_setup"]
 
@@ -28,3 +29,28 @@ def test_real_review_pass_moves_session_but_group_still_requires_merge(setup):
     assert columns()[s.sid] == "doing"
     asyncio.run(s.store.set_session_status(s.sid, "idle"))
     assert columns()[s.sid] == "review"
+
+
+def test_current_review_blocks_a_dispatch_marker_but_not_real_running_work(setup):
+    s = setup
+    enabled(s)
+    asyncio.run(s.store.change_task_group(s.group_id, user_id=s.user_id, slot=0, patch={'phase':'dispatching'}))
+    def column():
+        response=s.client.get('/api/v2/task-groups/board',headers=s.headers)
+        assert response.status_code==200,response.text
+        return next(card['automaticColumn'] for col in response.json()['columns'] for card in col['cards'] if card['id']==s.group_id)
+    assert column()=='review'
+    asyncio.run(s.store.set_session_status(s.sid,'running'))
+    assert column()=='doing'
+    asyncio.run(s.store.set_session_status(s.sid,'idle'))
+    assert column()=='review'
+
+
+def test_historical_group_review_does_not_hide_a_new_candidate_dispatch(setup):
+    s=setup
+    asyncio.run(s.store.change_task_group(s.group_id,user_id=s.user_id,patch={'reviewState':'reviewing'}))
+    asyncio.run(s.store.change_task_group(s.group_id,user_id=s.user_id,slot=0,patch={'phase':'dispatching'}))
+    response=s.client.get('/api/v2/task-groups/board',headers=s.headers)
+    assert response.status_code==200,response.text
+    card=next(card for col in response.json()['columns'] for card in col['cards'] if card['id']==s.group_id)
+    assert card['automaticColumn']=='doing'

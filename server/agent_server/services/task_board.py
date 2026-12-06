@@ -78,10 +78,14 @@ def group_column(group, sessions_by_id, progress=None):
     if any(automatic_column(status, recovering=progress.get(c.get("sessionId"), {}).get("recovering", False)) == "doing"
            for c, status in zip(candidates, statuses)):
         return "doing"
-    if any(c.get("phase") in {"dispatching", "unknown"} and status != "error"
+    # A historical group review cannot hide newly claimed dispatch. A candidate
+    # still waiting for its own review is not evidence of executable work.
+    if any(c.get("phase") == "dispatching" and status != "error"
+           and getattr(sessions_by_id.get(c.get("sessionId")), "reviewState", None) not in REVIEW
            for c, status in zip(candidates, statuses)):
         return "doing"
-    if group.get("reviewState") in REVIEW or "error" in statuses:
+    if (group.get("reviewState") in REVIEW or "error" in statuses
+            or any(c.get("phase") == "unknown" for c in candidates)):
         return "review"
     if not candidates or any(c.get("phase") != "sent" or status in {"pending", "waiting"}
                              for c, status in zip(candidates, statuses)):
