@@ -49,21 +49,35 @@ async def execution_account_key(client, *, timeout=2):
         return None
 
 
+def execution_scope(client):
+    """Observed transport/auth invalidation scope; never an execution-account proof."""
+    low = codex_low_level_client(getattr(client, "_client", None))
+    if low is None:
+        return None
+    return (low, getattr(client, "_generation", 0), getattr(client, "_account_generation", 0))
+
+
 async def running_executions(runtime, account_key):
     native = getattr(runtime, "native_runtime", runtime)
     actions = getattr(getattr(native, "_turns", None), "actions", None)
     bound = getattr(actions, "turn_accounts", {})
     active = getattr(native, "_active_turn_ids", {})
     states = getattr(native, "_session_states", None)
+    client = getattr(native, "client", None)
+    scope = execution_scope(client)
+    scopes = getattr(actions, "turn_account_scopes", {})
     if (
-        not states
-        or await execution_account_key(getattr(native, "client", None)) != account_key
+        not states or scope is None
+        or not any(scopes.get(sid) == (turn, scope) for sid, turn in active.copy().items())
+        or await execution_account_key(client) != account_key
+        or execution_scope(client) != scope
     ):
         return []
     return [
         {"sessionId": sid, "turnId": turn}
         for sid, turn in active.copy().items()
         if bound.get(sid) == (turn, account_key)
+        and scopes.get(sid) == (turn, scope)
         and (state := states.get(sid)) is not None
         and state.status == "running"
     ]

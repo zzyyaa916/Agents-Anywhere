@@ -76,6 +76,8 @@ def test_execution_must_be_live_and_bound_to_native_account(
         _active_turn_ids={"sid": "turn"} if active else {},
         _session_states={"sid": SimpleNamespace(status=state)},
     )
+    from connector.runtimes.codex.account_activity import execution_scope
+    native._turns.actions.turn_account_scopes = {"sid": (bound[0], execution_scope(native.client))}
     assert asyncio.run(running_executions(native, key)) == (
         [{"sessionId": "sid", "turnId": "turn"}] if expected else []
     )

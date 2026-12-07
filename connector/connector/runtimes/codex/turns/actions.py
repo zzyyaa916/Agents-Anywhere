@@ -50,20 +50,30 @@ class CodexTurnActions:
     ensure_started: EnsureStarted
     pending_messages: PendingClientMessageRegistry
     turn_accounts: dict[str, tuple[str, str]] = field(default_factory=dict)
+    turn_account_scopes: dict[str, tuple[str, object]] = field(default_factory=dict)
     account_binding_tasks: set[asyncio.Task] = field(default_factory=set)
     steered_ids: dict[str, tuple[str, set[str]]] = field(default_factory=dict)
     list_model_catalog: Callable[[str | None, int], Awaitable[Any]] | None = None
     list_permission_catalog: Callable[[str | None, int], Awaitable[Any]] | None = None
 
-    async def _bind_account(self, session_id, turn_id, account_before):
-        from connector.runtimes.codex.account_activity import execution_account_key
+    async def _bind_account(self, session_id, turn_id, account_before, scope=None):
+        from connector.runtimes.codex.account_activity import (
+            execution_account_key,
+            execution_scope,
+        )
 
+        if scope is None:
+            scope = execution_scope(self.client)
+        if execution_scope(self.client) != scope:
+            return
         account_after = await execution_account_key(self.client)
         state = self.session_states.get(session_id)
         if (account_after == account_before
+                and execution_scope(self.client) == scope
                 and self.active_turn_ids.get(session_id) == turn_id
                 and state is not None and state.status == "running"):
             self.turn_accounts[session_id] = (turn_id, account_before)
+            self.turn_account_scopes[session_id] = (turn_id, scope)
 
     async def close_account_bindings(self):
         tasks = tuple(self.account_binding_tasks)
@@ -71,6 +81,7 @@ class CodexTurnActions:
             task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
         self.turn_accounts.clear()
+        self.turn_account_scopes.clear()
 
     async def start_turn(
         self,
@@ -151,8 +162,10 @@ class CodexTurnActions:
             from connector.runtimes.codex.account_activity import (
                 account_binding_enabled,
                 execution_account_key,
+                execution_scope,
             )
 
+            account_scope = execution_scope(self.client) if account_binding_enabled() else None
             account_before = (
                 # A missing proof disables debit for this execution, not normal dispatch.
                 await execution_account_key(self.client, timeout=0.05)
@@ -216,6 +229,7 @@ class CodexTurnActions:
                 },
             )
         self.turn_accounts.pop(session_id, None)
+        self.turn_account_scopes.pop(session_id, None)
         if turn_id is not None:
             self.active_turn_ids[session_id] = turn_id
             self.steered_ids[session_id] = (turn_id, set())
@@ -235,7 +249,7 @@ class CodexTurnActions:
             },
         )
         if turn_id is not None and account_before is not None:
-            task = asyncio.create_task(self._bind_account(session_id, turn_id, account_before))
+            task = asyncio.create_task(self._bind_account(session_id, turn_id, account_before, account_scope))
             self.account_binding_tasks.add(task)
             task.add_done_callback(self.account_binding_tasks.discard)
         return RuntimeOperationResult(

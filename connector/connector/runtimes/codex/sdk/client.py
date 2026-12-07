@@ -187,6 +187,7 @@ class CodexSdkClient:
         self._global_notification_task: asyncio.Task[None] | None = None
         self._command_notifications = CommandNotifications.for_client(client)
         self._generation = 0
+        self._account_generation = 0
         self._resume_locks: dict[str, asyncio.Lock] = {}
         self._announced_turns: set[tuple[str, str]] = set()
         self._stopping = False
@@ -1330,6 +1331,8 @@ class CodexSdkClient:
 
     async def _emit(self, message: CodexNotificationMessage) -> None:
         event = message if isinstance(message, CodexSdkEvent) else CodexSdkEvent.from_message(message)
+        if event.event_type == "account/updated":
+            self._account_generation += 1
         if event.event_type == "thread/settings/updated" and event.thread_id:
             collaboration = event.params.get("threadSettings", {}).get("collaborationMode")
             if isinstance(collaboration, dict):
