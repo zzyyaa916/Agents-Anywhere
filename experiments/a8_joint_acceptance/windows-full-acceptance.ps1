@@ -100,8 +100,12 @@ try {
     $failure = $_.Exception.Message
     Write-Host $failure
 } finally {
-    $env:PYTHONPATH = $oldPythonPath
-    Set-Location $oldLocation
+    try {
+        $env:PYTHONPATH = $oldPythonPath
+        Set-Location $oldLocation
+    } catch {
+        $failure = 'NO-GO: bootstrap environment/location restoration failed.'
+    }
     $result = @{decision=if ($failure) {'NO-GO'} else {'GO'}; failure=$failure;
         mode=$Mode; commands=$records; root=$run; productionDeploymentAuthorized=$false}
     [IO.File]::WriteAllText((Join-Path $bootstrap.FullName 'result.json'), ($result | ConvertTo-Json -Depth 10))
