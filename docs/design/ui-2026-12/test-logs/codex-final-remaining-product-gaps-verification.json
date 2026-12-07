@@ -1,0 +1,95 @@
+{
+  "sourceCommit": "6d7fd45c45ee4a77b9730eb2756b1a3a5104266a",
+  "scope": "read-only source and responsibility verification; documentation only",
+  "records": [
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "startedUTC": "2026-12-07T06:21:50.074386+00:00",
+      "finishedUTC": "2026-12-07T06:21:50.076610+00:00",
+      "exitCode": 0,
+      "stdout": "6d7fd45c45ee4a77b9730eb2756b1a3a5104266a\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--exit-code",
+        "HEAD",
+        "--",
+        "connector",
+        "server",
+        "web-next",
+        "experiments",
+        "contracts",
+        "CHANGELOG.md"
+      ],
+      "startedUTC": "2026-12-07T06:21:50.076631+00:00",
+      "finishedUTC": "2026-12-07T06:21:50.083722+00:00",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--exit-code",
+        "6d7fd45c",
+        "--",
+        "docs/design/ui-2026-12/pr1-codex-final-closeout-ledger.md",
+        "docs/design/ui-2026-12/pr1-codex-final-closeout-ledger.json",
+        "docs/design/ui-2026-12/aa-fork-ui-design.html"
+      ],
+      "startedUTC": "2026-12-07T06:21:50.083736+00:00",
+      "finishedUTC": "2026-12-07T06:21:50.088841+00:00",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "for-each-ref",
+        "--format=%(refname) %(objectname)",
+        "refs/remotes/origin/feat/pr1-final-codex",
+        "refs/remotes/origin/feat/pr1-final-claude",
+        "refs/remotes/origin/feat/pr1-a12-claude",
+        "refs/remotes/origin/review/pr1-final-codex-claude-b"
+      ],
+      "startedUTC": "2026-12-07T06:21:50.088852+00:00",
+      "finishedUTC": "2026-12-07T06:21:50.090900+00:00",
+      "exitCode": 0,
+      "stdout": "refs/remotes/origin/feat/pr1-a12-claude cfc0ca63830d59ccc781297e2b0fd1aadc88070a\nrefs/remotes/origin/feat/pr1-final-claude dc94198a1f300b668b6ca9c05ad795020fff7c61\nrefs/remotes/origin/feat/pr1-final-codex 6d7fd45c45ee4a77b9730eb2756b1a3a5104266a\nrefs/remotes/origin/review/pr1-final-codex-claude-b 58cbee096f53dd09cf72fd39d8169aa223573199\n",
+      "stderr": ""
+    }
+  ],
+  "sourceFilesSHA256": {
+    "connector/connector/runtimes/codex/turns/actions.py": "6c21c17b0b27137d94e010156359f70a389294812a0368bc9490463d639edecd",
+    "connector/connector/runtimes/codex/account_activity.py": "1511212fbedfe663e235719754ea427f5e003465795e254070594d40c1210636",
+    "connector/connector/account_usage.py": "097b03a8b633cbfcaaef6d457f0e963fe05d6efe82be184d445542914d74f87c",
+    "connector/connector/runtimes/codex/usage.py": "e21e0eeac79c26e72ae0e584cf2455994b8dceb20f83ff07a3bec4e00fc012fa",
+    "connector/connector/runtimes/codex/ipc/owner.py": "79e7a0478265eab70f91da2901c70780b8da5212e40ff512c2beaad5abae3f7f",
+    "connector/connector/runtimes/codex/ipc/follower.py": "40d1ea680e402f0d28c9e4159defcdb3c2d3c12e08b62b6d0222e5531f5e01b4",
+    "connector/connector/runtimes/codex/ipc/control.py": "0e775914c0c42a9e07df3518a06c4bf978e55efdde995c98ed8a21fb1f93f9f7",
+    "experiments/a8_local_bridge/bridge.py": "860252a0cbc300c9310ec5ee55509745acf99347ca865b6e8ee413f0e527e2ae",
+    "experiments/a8_local_bridge/native.py": "df1b3af6290dae5feb8846f0f3889e0cd7c6c41cbec9c5d66351255236736ccb",
+    "experiments/a8_local_bridge/windows_probe.py": "6269385858c00f8de6950f3564f5ca72f5d69c186a2762c5b2dc4b887fcac370",
+    "experiments/a8_joint_acceptance/runner.py": "c2739065fd4dd5742091f672f0f21664f6496d421987fef72f3e73795aa2b0ec",
+    "experiments/a8_joint_acceptance/MATERIALS.md": "fca516126e365aa509f2b16848c31116989aa3355c6ef0bec79d0c06eb405f68",
+    "server/agent_server/services/codex_credits.py": "c0cfe107ca7d02f8aeb63ab6957e209afdf0d823518b4c838633ffcfab8b55a2",
+    "docs/design/ui-2026-12/pr1-final-public-interface-coordination.md": "2470d128c363ec1049d2e97ae1f234681b431f7dfcf89089b5218d1a4e443ece"
+  },
+  "productReferencesToPrototype": [],
+  "jointManifestExists": false,
+  "existingLedgerItems": 51,
+  "existingLedgerSHA256": "c47afde9b097ff2e688be3af4ba55b1aadd38d3eea40ac87e82674c284354c8b",
+  "newLedgerCreated": false,
+  "productCodeChanged": false,
+  "runtimeOrOAuthStarted": false,
+  "tests": "No runtime tests; source review and documentation checks only. No repeat regression."
+}
