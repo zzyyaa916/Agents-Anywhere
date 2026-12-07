@@ -21,6 +21,10 @@ class ConnectorRequestTimeoutError(ConnectorServiceError):
     pass
 
 
+class ConnectorAccessDeniedError(ConnectorUpstreamError):
+    """A-12: the Connector refused a path outside the authorized directories."""
+
+
 class ConnectorProtocolError(ConnectorServiceError):
     pass
 

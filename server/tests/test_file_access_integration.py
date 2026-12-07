@@ -120,7 +120,7 @@ def test_outside_paths_rejected_by_server(env, path):
 def test_symlink_escape_rejected_by_connector(env):
     client, headers, connector, sid, *_ = env
     r = read_text(client, headers, connector, sid, "link.txt")
-    assert r.status_code >= 400 and "secret" not in r.text
+    assert r.status_code == 403 and "secret" not in r.text  # Connector refusal maps to 403
 
 
 def test_write_list_and_download_bounded(env):

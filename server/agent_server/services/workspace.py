@@ -12,6 +12,7 @@ from agent_server.infra.connector_rpc import (
     ConnectorRpcManager,
 )
 from agent_server.services.connector_rpc import (
+    ConnectorAccessDeniedError,
     ConnectorRequestTimeoutError,
     ConnectorUnavailableError,
     ConnectorUpstreamError,
@@ -113,6 +114,8 @@ async def request_connector(
     except ConnectorOfflineError as exc:
         raise ConnectorUnavailableError(str(exc)) from exc
     except ConnectorRpcError as exc:
+        if exc.code == "file_access_denied":
+            raise ConnectorAccessDeniedError(exc.message or exc.code) from exc
         raise ConnectorUpstreamError(exc.message or exc.code) from exc
     except TimeoutError as exc:
         raise ConnectorRequestTimeoutError(f"{method} timed out") from exc

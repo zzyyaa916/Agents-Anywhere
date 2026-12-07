@@ -6,6 +6,7 @@ from agent_server.core.models import ConnectorView
 from agent_server.infra.connector_rpc import ConnectorRpcManager
 from agent_server.infra.repositories.facade import Store
 from agent_server.services.connector_rpc import (
+    ConnectorAccessDeniedError,
     ConnectorProtocolError,
     ConnectorRequestTimeoutError,
     ConnectorServiceError,
@@ -15,7 +16,9 @@ from agent_server.services.connector_rpc import (
 
 
 def raise_connector_service_error(exc: ConnectorServiceError) -> None:
-    if isinstance(exc, ConnectorUnavailableError):
+    if isinstance(exc, ConnectorAccessDeniedError):
+        status_code = 403
+    elif isinstance(exc, ConnectorUnavailableError):
         status_code = 409
     elif isinstance(exc, ConnectorRequestTimeoutError):
         status_code = 504
