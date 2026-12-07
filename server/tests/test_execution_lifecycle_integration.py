@@ -311,3 +311,47 @@ def test_retired_host_cannot_reopen_after_reconnect(r1):
     asyncio.run(store.record_connector_connection(device, instance_id=None))
     notify(store, device, sid, "nativeStarted", seq=100, native="x", host="host-2")
     assert asyncio.run(store.read_execution_lifecycle(sid))[0] == current
+
+
+def _admit(store, sid, source):
+    from agent_server.services.session_run import SessionRunService
+
+    service = SessionRunService.__new__(SessionRunService)
+    service._store = store
+    return asyncio.run(service._accept_execution_work(sid, source=source))
+
+
+def test_auto_resume_continues_unfinished_work_but_new_work_after_completion(r1):
+    client, headers, store, device, sid = r1
+    first = _admit(store, sid, "user")
+    notify(store, device, sid, "started", first, seq=1)
+    notify(store, device, sid, "terminal", first, seq=2, outcome="failed")  # e.g. quota interruption
+    resumed = _admit(store, sid, "autoResume")
+    assert resumed["workId"] == first["workId"] and resumed["attemptId"] != first["attemptId"]
+    reg, _ = asyncio.run(store.read_execution_lifecycle(sid))
+    assert reg["terminal"] is None and reg["control"] is None and reg["work"]["source"] == "user"
+    finish(store, device, sid, resumed, base=3, native="turn-2")
+    assert column(client, headers, sid)[0] == "done"
+    again = _admit(store, sid, "autoResume")  # nothing unfinished: this is new work
+    assert again["workId"] != first["workId"]
+    reg, _ = asyncio.run(store.read_execution_lifecycle(sid))
+    assert reg["work"]["source"] == "autoResume"
+
+
+@pytest.mark.parametrize("source", ["queue", "review", "scheduled", "forward"])
+def test_entry_sources_recorded(r1, source):
+    _client, _headers, store, _device, sid = r1
+    _admit(store, sid, source)
+    reg, _ = asyncio.run(store.read_execution_lifecycle(sid))
+    assert reg["work"]["source"] == source
+
+
+def test_review_pass_binds_to_reviewed_work():
+    from agent_server.infra.repositories.review_loop import _review_matches_work
+
+    reg = lc.accept_work(None, source="user", accepted_at=1.0)
+    assert _review_matches_work(None, None)  # legacy session keeps the timeline rule
+    assert _review_matches_work(reg, reg["work"]["workId"])
+    assert not _review_matches_work(reg, None)
+    newer = lc.accept_work(reg, source="user", accepted_at=2.0)
+    assert not _review_matches_work(newer, reg["work"]["workId"])

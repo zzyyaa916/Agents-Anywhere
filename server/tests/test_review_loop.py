@@ -123,7 +123,7 @@ class AI:
         )
         return {"session": session}
 
-    async def send_message(self, sid, payload, *, user_id, automation=False):
+    async def send_message(self, sid, payload, *, user_id, automation=False, lifecycle_source="user"):
         self.calls.append(
             ("author" if sid == self.s.sid else "reviewer", sid, payload.content)
         )

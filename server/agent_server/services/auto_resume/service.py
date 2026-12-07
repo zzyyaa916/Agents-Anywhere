@@ -312,6 +312,7 @@ class AutoResumeService:
                 MessageCreateRequest(**selected["message"]),
                 user_id=user_id,
                 automation=True,
+                lifecycle_source="autoResume",
             )
             if not result.ok:
                 raise RuntimeError("runtime did not confirm continuation")

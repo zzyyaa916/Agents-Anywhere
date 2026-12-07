@@ -273,7 +273,7 @@ def test_combined_real_review_feedback_route_delivers_exactly_once(setup, count)
     calls = []
 
     class Runs:
-        async def send_message(self, session_id, payload, *, user_id, automation):
+        async def send_message(self, session_id, payload, *, user_id, automation, lifecycle_source="user"):
             calls.append(payload)
             assert session_id == s.session and automation
             for seq, role, identifier in [

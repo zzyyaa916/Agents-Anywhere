@@ -101,7 +101,7 @@ class ReviewLoopRepositoryMixin:
             loops = (await conn.execute(
                 select(review_loops.c.payload).where(review_loops.c.user_id == user_id)
             )).scalars().all()
-            passed = {}
+            passed, reviewed_work = {}, {}
             for payload in loops:
                 loop = json.loads(payload)
                 if (not loop.get("supersededBy") and not loop.get("enabled")
@@ -109,6 +109,7 @@ class ReviewLoopRepositoryMixin:
                     passed[loop["authorSessionId"]] = (
                         f"review-consensus-{loop['id']}-{loop['history'][-1]['round']}"
                     )
+                    reviewed_work[loop["authorSessionId"]] = loop["history"][-1].get("authorWorkId")
             markers = dict((await conn.execute(
                 select(timeline_items.c.session_id, timeline_items.c.updated_seq)
                 .join(sessions, sessions.c.id == timeline_items.c.session_id)
@@ -131,7 +132,8 @@ class ReviewLoopRepositoryMixin:
                   "recovering": sid in recovering,
                   "pendingWork": sid in pending,
                   "reviewPassed": sid in passed and sid in markers
-                  and work.get(sid, 0) <= markers[sid],
+                  and work.get(sid, 0) <= markers[sid]
+                  and _review_matches_work(lifecycles.get(sid), reviewed_work.get(sid)),
                   "goalOpen": sid in open_goals,
                   "queuedWork": sid in queued,
                   **lifecycle_facts(sid)}
@@ -484,3 +486,13 @@ class ReviewLoopRepositoryMixin:
                 .values(payload=json.dumps(state), revision=review_loops.c.revision + 1)
             )
         return True
+
+
+def _review_matches_work(register, reviewed_work_id):
+    """R1: with lifecycle facts, a pass counts only for the work it reviewed.
+
+    Sessions without lifecycle facts (legacy) keep the existing timeline rule.
+    """
+    if register is None:
+        return True
+    return reviewed_work_id is not None and reviewed_work_id == register["work"]["workId"]

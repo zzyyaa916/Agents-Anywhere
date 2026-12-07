@@ -655,6 +655,7 @@ class SessionRunService:
         *,
         user_id: str,
         automation: bool = False,
+        lifecycle_source: str = "user",
     ) -> RpcResponsePayload:
         try:
             session = await self._store.get_session(session_id, user_id=user_id)
@@ -680,8 +681,10 @@ class SessionRunService:
                     raise SessionRunConflictError(str(error)) from error
                 if claimed == "sent":
                     return RpcResponsePayload(ok=True, result={"queueConsumed":True})
+            source = "queue" if claimed == "claimed" else lifecycle_source
             try:
-                result = await self._send_message_admitted(session, payload, user_id=user_id)
+                result = await self._send_message_admitted(session, payload, user_id=user_id,
+                                                           lifecycle_source=source)
             except Exception:
                 if claimed == "claimed": await self._store.finish_manual_resume_queue(session_id,payload.clientMessageId,"unknown")
                 raise
@@ -694,6 +697,7 @@ class SessionRunService:
         payload: MessageCreateRequest,
         *,
         user_id: str,
+        lifecycle_source: str = "user",
     ) -> RpcResponsePayload:
         session_id = session.id
         if payload.skills and not payload.clientMessageId:
@@ -767,7 +771,7 @@ class SessionRunService:
             params["timelineAttachments"] = [_timeline_attachment_payload(item) for item in attachment_payloads]
 
         # R1: the new work is durably accepted in PG before dispatch or ACK.
-        binding = await self._accept_execution_work(session_id, source="user")
+        binding = await self._accept_execution_work(session_id, source=lifecycle_source)
         if binding:
             # Older Connectors ignore unknown params; they never report bound facts.
             params["executionBinding"] = binding
@@ -830,12 +834,14 @@ class SessionRunService:
         transition = getattr(self._store, "transition_execution_lifecycle", None)
         if transition is None:
             return None
-        reg = await transition(
-            session_id,
-            lambda cur: lc.accept_work(cur, source=source, accepted_at=time.time(),
-                                       attempt_id=lc.new_id()),
-            repair_invalid=True,
-        )
+        def admit(cur):
+            # Automatic recovery continues the same unfinished work with a new
+            # attempt; every other effective request is new work.
+            if source == "autoResume" and cur is not None and not lc.execution_finished_normally(cur):
+                return lc.continue_work(cur, work_id=cur["work"]["workId"], attempt_id=lc.new_id())
+            return lc.accept_work(cur, source=source, accepted_at=time.time(), attempt_id=lc.new_id())
+
+        reg = await transition(session_id, admit, repair_invalid=True)
         return {"version": 1, "workId": reg["work"]["workId"], "attemptId": reg["work"]["attemptId"]}
 
     async def _control_execution_work(self, session_id: str, binding, kind: str) -> None:
