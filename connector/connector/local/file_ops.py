@@ -3,7 +3,6 @@ from __future__ import annotations
 import hashlib
 import mimetypes
 import os
-import stat
 from typing import IO, Any
 
 from connector.local import secure_fs
@@ -30,7 +29,7 @@ def _policy(params: dict[str, Any]) -> tuple[list[Grant], str | None]:
         raise AccessDenied("file access authorization is required")
     roots = policy.get("grants")
     workdir = policy.get("workdir")
-    if not isinstance(roots, list) or not all(isinstance(r, str) and r.startswith("/") for r in roots):
+    if not isinstance(roots, list) or not all(secure_fs.is_absolute_root(r) for r in roots):
         raise AccessDenied("invalid file access grants")
     if workdir is not None and workdir not in roots:
         raise AccessDenied("working directory is not an authorized root")
@@ -173,21 +172,18 @@ class FileOps:
             try:
                 with secure_fs.open_beneath(grants, os.path.join(grant.root, *listing), default_root=default,
                                             want="dir") as (fd, path):
-                    names = sorted(os.listdir(fd))
+                    listing_entries = secure_fs.list_dir(fd, path)
+                    names = [name for name, _, _ in listing_entries]
+                    by_name = {name: (kind, size) for name, kind, size in listing_entries}
                     visible = names[:MAX_DIR_ENTRIES]
                     target_name = parts[-1] if parts and target_type == "file" and listing == parts[:-1] else None
                     if target_name and target_name in names and target_name not in visible and visible:
                         visible[-1] = target_name
-                    entries: list[dict[str, Any]] = []
-                    for name in visible:
-                        try:
-                            st = os.stat(name, dir_fd=fd, follow_symlinks=False)
-                        except OSError:
-                            st = None
-                        kind = ("directory" if stat.S_ISDIR(st.st_mode) else "file" if stat.S_ISREG(st.st_mode)
-                                else "other") if st else "other"
-                        entries.append({"name": name, "path": os.path.join(path, name), "type": kind,
-                                        "size": st.st_size if st and kind == "file" else None})
+                    entries: list[dict[str, Any]] = [
+                        {"name": name, "path": os.path.join(path, name), "type": by_name[name][0],
+                         "size": by_name[name][1]}
+                        for name in visible
+                    ]
                 break
             except (FileNotFoundError, NotADirectoryError):
                 if not listing:
@@ -211,19 +207,18 @@ def list_directories(params: dict[str, Any]) -> dict[str, Any]:
     raw = params.get("path")
     if raw in (None, "", "~"):
         raw = os.path.expanduser("~")
-    if not isinstance(raw, str) or not raw.startswith("/") or "\x00" in raw:
+    if not secure_fs.is_absolute_root(raw) or "\x00" in raw:
         raise AccessDenied("an absolute directory path is required")
     if not secure_fs.SUPPORTED:
         raise AccessDenied("directory listing is not available on this platform")
-    with secure_fs.open_beneath([Grant("/")], raw, default_root="/", want="dir") as (fd, path):
-        names = sorted(os.listdir(fd))
-        dirs = []
-        for name in names:
-            try:
-                st = os.stat(name, dir_fd=fd, follow_symlinks=False)
-            except OSError:
-                continue
-            if stat.S_ISDIR(st.st_mode):
-                dirs.append({"name": name, "path": os.path.join(path, name), "type": "directory", "size": None})
+    if secure_fs.WINDOWS:
+        import ntpath
+
+        boundary = ntpath.splitdrive(raw)[0] + "\\"  # drive or UNC share root
+    else:
+        boundary = "/"
+    with secure_fs.open_beneath([Grant(boundary)], raw, default_root=boundary, want="dir") as (fd, path):
+        dirs = [{"name": name, "path": os.path.join(path, name), "type": "directory", "size": None}
+                for name, kind, _ in secure_fs.list_dir(fd, path) if kind == "directory"]
     return {"path": path, "entries": dirs[:MAX_DIR_ENTRIES], "truncated": len(dirs) > MAX_DIR_ENTRIES,
             "targetPath": path, "targetType": "directory"}

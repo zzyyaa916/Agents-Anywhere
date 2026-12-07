@@ -21,7 +21,9 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 
-SUPPORTED = sys.platform.startswith("linux") and hasattr(os, "O_NOFOLLOW") and os.open in os.supports_dir_fd
+WINDOWS = sys.platform == "win32"
+SUPPORTED = WINDOWS or (sys.platform.startswith("linux") and hasattr(os, "O_NOFOLLOW")
+                        and os.open in os.supports_dir_fd)
 _DIR_FLAGS = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
 _FILE_FLAGS = getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0) | getattr(os, "O_NOCTTY", 0)
 
@@ -150,3 +152,36 @@ def read_all(fd: int, limit: int) -> bytes:
         chunks.append(chunk)
         total += len(chunk)
     return b"".join(chunks)
+
+
+def list_dir(fd: int, path: str) -> list[tuple[str, str, int | None]]:
+    """(name, kind, size) for a directory opened by open_beneath; links/reparse points are 'other'."""
+    if WINDOWS:
+        return _windows.list_entries(path)
+    entries = []
+    for name in sorted(os.listdir(fd)):
+        try:
+            st = os.stat(name, dir_fd=fd, follow_symlinks=False)
+        except OSError:
+            entries.append((name, "other", None))
+            continue
+        kind = "directory" if stat.S_ISDIR(st.st_mode) else "file" if stat.S_ISREG(st.st_mode) else "other"
+        entries.append((name, kind, st.st_size if kind == "file" else None))
+    return entries
+
+
+def is_absolute_root(root: str) -> bool:
+    if not isinstance(root, str) or not root:
+        return False
+    if WINDOWS:
+        import ntpath
+
+        return ntpath.isabs(root) and bool(ntpath.splitdrive(root)[0])
+    return root.startswith("/")
+
+
+if WINDOWS:  # pragma: no cover - exercised only on Windows hosts
+    from connector.local import secure_fs_windows as _windows
+
+    open_beneath = _windows.open_beneath
+    relative_to_root = _windows._relative
