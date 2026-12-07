@@ -28,8 +28,10 @@ def probe():
             return {'windows_actual': True, 'ipc_probe': 'owner unavailable', 'winerror': ctypes.get_last_error()}
         process = psutil.Process(first.value)
         created, executable = process.create_time(), process.exe()
-        if (not kernel.GetNamedPipeServerProcessId(handle, ctypes.byref(second)) or second.value != first.value
-                or process.create_time() != created or process.exe() != executable):
+        if not kernel.GetNamedPipeServerProcessId(handle, ctypes.byref(second)) or second.value != first.value:
+            return {'windows_actual': True, 'ipc_probe': 'owner changed; no proof'}
+        fresh = psutil.Process(second.value)  # A new object avoids cached process identity during PID reuse.
+        if fresh.create_time() != created or fresh.exe() != executable:
             return {'windows_actual': True, 'ipc_probe': 'owner changed; no proof'}
         with open(executable, 'rb') as source:
             digest = hashlib.file_digest(source, 'sha256').hexdigest()
