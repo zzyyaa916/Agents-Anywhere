@@ -1,0 +1,10 @@
+{
+  "system": "Linux",
+  "machine": "aarch64",
+  "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+  "git": "git version 2.53.0",
+  "powershell": null,
+  "pwsh": null,
+  "sshExecutable": "/usr/local/bin/ssh",
+  "windowsActual": false
+}

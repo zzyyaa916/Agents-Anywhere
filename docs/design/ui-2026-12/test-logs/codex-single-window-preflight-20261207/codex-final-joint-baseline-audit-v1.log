@@ -1,0 +1,131 @@
+{
+  "baseline": "b34f865b6d8353f91c94b8ea439bf0176ffda52c",
+  "files": [
+    {
+      "path": "docs/design/ui-2026-12/pr1-a8-real-client-kit-report.md",
+      "sha256": "12617cebec0973c92986b50a250fd794dffb54e64e7f25df480e23b4532c46f0",
+      "baselineSHA256": "12617cebec0973c92986b50a250fd794dffb54e64e7f25df480e23b4532c46f0",
+      "identical": true
+    },
+    {
+      "path": "docs/design/ui-2026-12/pr1-a8-real-client-user-test-steps.md",
+      "sha256": "3e1b77d0e3e042eb5f342e435698f2525939dbe8add80320af04a57ca99ce1f0",
+      "baselineSHA256": "3e1b77d0e3e042eb5f342e435698f2525939dbe8add80320af04a57ca99ce1f0",
+      "identical": true
+    },
+    {
+      "path": "experiments/a8_local_bridge/README.md",
+      "sha256": "5f94e3519d9cd905347ee46b6b374a812459a9fba1cfda734506b79957b2cb2d",
+      "baselineSHA256": "5f94e3519d9cd905347ee46b6b374a812459a9fba1cfda734506b79957b2cb2d",
+      "identical": true
+    },
+    {
+      "path": "experiments/a8_local_bridge/bridge.py",
+      "sha256": "860252a0cbc300c9310ec5ee55509745acf99347ca865b6e8ee413f0e527e2ae",
+      "baselineSHA256": "860252a0cbc300c9310ec5ee55509745acf99347ca865b6e8ee413f0e527e2ae",
+      "identical": true
+    },
+    {
+      "path": "experiments/a8_local_bridge/client_acceptance.py",
+      "sha256": "eba4f9bbb8ebcc4c066741ef27a7d7153e22133f94217d59e857aee2a8c31e03",
+      "baselineSHA256": "eba4f9bbb8ebcc4c066741ef27a7d7153e22133f94217d59e857aee2a8c31e03",
+      "identical": true
+    },
+    {
+      "path": "experiments/a8_local_bridge/crash.py",
+      "sha256": "b4b9b62c49c5a87b427669cedfdb32437eb48aefd6f74af6a56ef868561b8b26",
+      "baselineSHA256": "b4b9b62c49c5a87b427669cedfdb32437eb48aefd6f74af6a56ef868561b8b26",
+      "identical": true
+    },
+    {
+      "path": "experiments/a8_local_bridge/crash_controller.py",
+      "sha256": "dfb940c941409b658534a3f8ec56deb528d60809726959fee03ef63b31e9fff4",
+      "baselineSHA256": "dfb940c941409b658534a3f8ec56deb528d60809726959fee03ef63b31e9fff4",
+      "identical": true
+    },
+    {
+      "path": "experiments/a8_local_bridge/crash_worker.py",
+      "sha256": "581608676cde0152f631bcc02c68b52b58ace3628f240803673bd4102a5c655f",
+      "baselineSHA256": "581608676cde0152f631bcc02c68b52b58ace3628f240803673bd4102a5c655f",
+      "identical": true
+    },
+    {
+      "path": "experiments/a8_local_bridge/native.py",
+      "sha256": "df1b3af6290dae5feb8846f0f3889e0cd7c6c41cbec9c5d66351255236736ccb",
+      "baselineSHA256": "df1b3af6290dae5feb8846f0f3889e0cd7c6c41cbec9c5d66351255236736ccb",
+      "identical": true
+    },
+    {
+      "path": "experiments/a8_local_bridge/package_acceptance.py",
+      "sha256": "17e86943333e104b448698315bcf6eeca5d5bfffab8133c9aa440cc268b4980b",
+      "baselineSHA256": "17e86943333e104b448698315bcf6eeca5d5bfffab8133c9aa440cc268b4980b",
+      "identical": true
+    },
+    {
+      "path": "experiments/a8_local_bridge/requirements-client.txt",
+      "sha256": "f7c6c86655ded262a4af67986484628664ce3684f786baf970a39870afca2e6b",
+      "baselineSHA256": "f7c6c86655ded262a4af67986484628664ce3684f786baf970a39870afca2e6b",
+      "identical": true
+    },
+    {
+      "path": "experiments/a8_local_bridge/requirements.txt",
+      "sha256": "621934cccaf16f24748025ccc1cbe1731ad219b104e4db03ae7edbcf185c400c",
+      "baselineSHA256": "621934cccaf16f24748025ccc1cbe1731ad219b104e4db03ae7edbcf185c400c",
+      "identical": true
+    },
+    {
+      "path": "experiments/a8_local_bridge/support.py",
+      "sha256": "66047b8f84c5aa3c36e3f010b22c999dfc061c77e13fd6796f4d86318632562b",
+      "baselineSHA256": "66047b8f84c5aa3c36e3f010b22c999dfc061c77e13fd6796f4d86318632562b",
+      "identical": true
+    },
+    {
+      "path": "experiments/a8_local_bridge/test_bridge.py",
+      "sha256": "ce1df7305eaafa3d9d31cfad92a8fca76ae896b7e75d2057ce1bae64bfc97c00",
+      "baselineSHA256": "ce1df7305eaafa3d9d31cfad92a8fca76ae896b7e75d2057ce1bae64bfc97c00",
+      "identical": true
+    },
+    {
+      "path": "experiments/a8_local_bridge/test_client_acceptance.py",
+      "sha256": "58f4354742a71958edef14893ca65d9c05902558a8244524878cd7c5590c79c5",
+      "baselineSHA256": "58f4354742a71958edef14893ca65d9c05902558a8244524878cd7c5590c79c5",
+      "identical": true
+    },
+    {
+      "path": "experiments/a8_local_bridge/test_crash.py",
+      "sha256": "5a14bcb9eddd2f77738a4c9245ec8054c9f452e21a7ab61242a33401dceda0e6",
+      "baselineSHA256": "5a14bcb9eddd2f77738a4c9245ec8054c9f452e21a7ab61242a33401dceda0e6",
+      "identical": true
+    },
+    {
+      "path": "experiments/a8_local_bridge/test_native.py",
+      "sha256": "8caa1ae344af9604335aa3de47fd6b1685ba0e00b22c53549e17b6b17c7e52fc",
+      "baselineSHA256": "8caa1ae344af9604335aa3de47fd6b1685ba0e00b22c53549e17b6b17c7e52fc",
+      "identical": true
+    },
+    {
+      "path": "experiments/a8_local_bridge/test_websocket.py",
+      "sha256": "4d223fe63d3ee7eb7c1f95e7026bb3977df8ecea0a15ae2d3d8cd7c51ea17625",
+      "baselineSHA256": "4d223fe63d3ee7eb7c1f95e7026bb3977df8ecea0a15ae2d3d8cd7c51ea17625",
+      "identical": true
+    },
+    {
+      "path": "experiments/a8_local_bridge/websocket.py",
+      "sha256": "2dd2be14f0f347a8bf2c2b1c102dce36840281e5e3132c9e135a847fac5337f1",
+      "baselineSHA256": "2dd2be14f0f347a8bf2c2b1c102dce36840281e5e3132c9e135a847fac5337f1",
+      "identical": true
+    },
+    {
+      "path": "experiments/a8_local_bridge/windows-acceptance.ps1",
+      "sha256": "4a87159cb0ef753f330aec98af104460a5e73f8f31289574349f6d446104d714",
+      "baselineSHA256": "4a87159cb0ef753f330aec98af104460a5e73f8f31289574349f6d446104d714",
+      "identical": true
+    },
+    {
+      "path": "experiments/a8_local_bridge/windows_probe.py",
+      "sha256": "6269385858c00f8de6950f3564f5ca72f5d69c186a2762c5b2dc4b887fcac370",
+      "baselineSHA256": "6269385858c00f8de6950f3564f5ca72f5d69c186a2762c5b2dc4b887fcac370",
+      "identical": true
+    }
+  ]
+}

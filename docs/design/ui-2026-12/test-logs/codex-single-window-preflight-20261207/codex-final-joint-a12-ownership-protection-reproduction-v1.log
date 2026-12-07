@@ -1,0 +1,4 @@
+fatal: detected dubious ownership in repository at '/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12'
+To add an exception for this directory, call:
+
+	git config --global --add safe.directory '/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12'

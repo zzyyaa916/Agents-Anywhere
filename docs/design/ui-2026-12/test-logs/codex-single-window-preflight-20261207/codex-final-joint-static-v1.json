@@ -1,0 +1,24 @@
+{
+  "command": [
+    "../.ui-pr0-tools/venv/bin/ruff",
+    "check",
+    "experiments/a8_joint_acceptance"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+  "sourceCommit": "b34f865b6d8353f91c94b8ea439bf0176ffda52c",
+  "diffSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "startedUTC": "2026-12-07T02:28:37.703681+00:00",
+  "finishedUTC": "2026-12-07T02:28:37.722388+00:00",
+  "exitCode": 0,
+  "log": "codex-final-joint-static-v1.log",
+  "SHA256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "Linux orchestration/preflight only; no Windows, OAuth, model request, production service or card debit",
+  "prototypeFilesSHA256": {
+    "experiments/a8_joint_acceptance/MATERIALS.md": "fca516126e365aa509f2b16848c31116989aa3355c6ef0bec79d0c06eb405f68",
+    "experiments/a8_joint_acceptance/runner.py": "61f5739aa394c79cafc3b6334e03910453854a1af04f9cb7b5dc918123e946b4",
+    "experiments/a8_joint_acceptance/test_runner.py": "cbe720b08ca3187fdaaeff1dd4aff8f91ac1264130701756d00efcffb75d31b9",
+    "experiments/a8_joint_acceptance/windows-full-acceptance.ps1": "7df4fb130032a244b59cf6b7927802fa839263fef5699d8d7ae586543fc81c8b"
+  }
+}

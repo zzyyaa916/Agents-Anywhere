@@ -1,0 +1,24 @@
+{
+  "command": [
+    "git",
+    "show",
+    "origin/wip/pr1-a12-claude:server/migrations/versions/v2_74.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+  "sourceCommit": "4cd9fe43ed66ea7185cfb227fcdecd80ad3ebe71",
+  "diffSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "startedUTC": "2026-12-07T02:32:56.366369+00:00",
+  "finishedUTC": "2026-12-07T02:32:56.382275+00:00",
+  "exitCode": 0,
+  "log": "codex-final-joint-a12-migration-wip-v1.log",
+  "SHA256": "5874bc1653beb1deb571781b953c84ff9d546cfc27dc3ecf672cc20b6dd03f37",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "Linux orchestration/preflight only; no Windows, OAuth, model request, production service or card debit",
+  "prototypeFilesSHA256": {
+    "experiments/a8_joint_acceptance/MATERIALS.md": "fca516126e365aa509f2b16848c31116989aa3355c6ef0bec79d0c06eb405f68",
+    "experiments/a8_joint_acceptance/runner.py": "8b7f59a7e5cd7382a7047267fd78cc3973e3c2bc0400b34acb9ee34743a30e78",
+    "experiments/a8_joint_acceptance/test_runner.py": "b39362962c9b161fc20f361cfdcd5a4f6b09e4306eb303de527db10c7ac3226e",
+    "experiments/a8_joint_acceptance/windows-full-acceptance.ps1": "67f44bf7f37ca7457dfaae3f95920d6f0d4896cc67712e334002d8d3623f5921"
+  }
+}

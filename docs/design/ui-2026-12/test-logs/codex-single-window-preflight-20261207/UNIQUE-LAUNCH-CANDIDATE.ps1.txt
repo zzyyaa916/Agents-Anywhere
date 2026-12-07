@@ -1,0 +1,10 @@
+# CANDIDATE ONLY: NO-GO. Do not start full acceptance until real joint materials and independent review are ready.
+& {
+    if ([Security.Principal.WindowsIdentity]::GetCurrent().Name.Split('\')[-1] -ine 'CodexTest') { throw 'Run only as CodexTest' }
+    $launcher = Join-Path ([Environment]::GetFolderPath('UserProfile')) ('aa-joint-launch-' + [Guid]::NewGuid().ToString('N') + '.ps1')
+    if (Test-Path $launcher) { throw 'Refusing to overwrite existing data' }
+    Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/zzyyaa916/Agents-Anywhere/4cd9fe43ed66ea7185cfb227fcdecd80ad3ebe71/experiments/a8_joint_acceptance/windows-full-acceptance.ps1' -OutFile $launcher
+    if ((Get-FileHash $launcher -Algorithm SHA256).Hash.ToLowerInvariant() -ne '67f44bf7f37ca7457dfaae3f95920d6f0d4896cc67712e334002d8d3623f5921') { throw 'Launcher SHA256 mismatch' }
+    & powershell -NoProfile -ExecutionPolicy Bypass -File $launcher -SourceCommit '4cd9fe43ed66ea7185cfb227fcdecd80ad3ebe71' -Mode Full -OracleTarget 'ubuntu@161.33.165.197'
+    if ($LASTEXITCODE -ne 0) { throw 'NO-GO: see retained evidence; do not retry OAuth or replay tasks' }
+}

@@ -1,0 +1,9 @@
+commit 2defccd2fde1353b5f05e94417bc107ee4ae88ce
+Author:     Claude <noreply@anthropic.com>
+AuthorDate: Mon Dec 7 00:15:31 2026 +0000
+Commit:     Claude <noreply@anthropic.com>
+CommitDate: Mon Dec 7 00:15:31 2026 +0000
+
+    wip(fe): A-12 file access grants panel (view, authorize, revoke, broad-root confirmation)
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

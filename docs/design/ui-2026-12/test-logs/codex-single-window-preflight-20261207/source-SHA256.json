@@ -1,0 +1,6 @@
+{
+  "experiments/a8_joint_acceptance/MATERIALS.md": "fca516126e365aa509f2b16848c31116989aa3355c6ef0bec79d0c06eb405f68",
+  "experiments/a8_joint_acceptance/runner.py": "8b7f59a7e5cd7382a7047267fd78cc3973e3c2bc0400b34acb9ee34743a30e78",
+  "experiments/a8_joint_acceptance/test_runner.py": "b39362962c9b161fc20f361cfdcd5a4f6b09e4306eb303de527db10c7ac3226e",
+  "experiments/a8_joint_acceptance/windows-full-acceptance.ps1": "67f44bf7f37ca7457dfaae3f95920d6f0d4896cc67712e334002d8d3623f5921"
+}
