@@ -1,0 +1,68 @@
+...................F.................                                    [100%]
+=================================== FAILURES ===================================
+_ test_other_candidate_durable_queue_beats_review_but_review_blocks_its_own_queue _
+
+setup = namespace(client=<conftest.ApiV2TestClient object at 0xfe2d4b525940>, headers={'Authorization': 'Bearer eyJhbGciOiJIUz...98b269307a09b96057b37d380b663'})], loop=<agent_server.services.review.loop.ReviewLoopService object at 0xfe2d3bd72c30>)
+
+    def test_other_candidate_durable_queue_beats_review_but_review_blocks_its_own_queue(setup):
+        from agent_server.core.auto_resume import Queued
+    
+        s = setup
+        enabled(s)
+        asyncio.run(s.store.change_task_group(s.group_id, user_id=s.user_id, patch={"reviewState": None}))
+        row = asyncio.run(s.svc.start(s.group_id, 1, user_id=s.user_id))
+        sibling = row["candidates"][1]["sessionId"]
+    
+        def columns():
+            response = s.client.get("/api/v2/task-groups/board", headers=s.headers)
+            assert response.status_code == 200, response.text
+            return {card["id"]: card["automaticColumn"]
+                    for column in response.json()["columns"] for card in column["cards"]}
+    
+        def queue(sid, revision, items):
+            response = s.client.put(f"/sessions/{sid}/auto-resume/queue", headers=s.headers,
+                                   json={"origin": "r6-board-queue", "revision": revision, "items": items})
+            assert response.status_code == 200, response.text
+    
+        queue(s.sid, 0, [{"id": "blocked-by-review", "content": "review must finish first"}])
+        assert columns()[s.sid] == columns()[s.group_id] == "review"
+        message = Queued(id="other-candidate-work", content="queued actual work")
+        queue(sibling, 0, [message.model_dump()])
+        result = columns()
+        assert result[s.sid] == "review"
+>       assert result[sibling] == result[s.group_id] == "doing"
+E       AssertionError: assert 'todo' == 'review'
+E         
+E         - review
+E         + todo
+
+tests/test_board_review_integration.py:109: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-07 07:42:26.671 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=2000778 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: EftUY50n4RXsW5EYHVEzUsCu
+
+  Expires at:  2026-12-06T23:57:26.750602Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-07 07:42:26.843 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-06
+2026-12-07 07:42:26.867 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+=========================== short test summary info ============================
+FAILED tests/test_board_review_integration.py::test_other_candidate_durable_queue_beats_review_but_review_blocks_its_own_queue
+1 failed, 36 passed in 36.21s
+exit_code=1
