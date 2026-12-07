@@ -167,3 +167,19 @@ async def test_private_worker_reset_reports_authoritative_epoch():
         assert state is not None, 'private worker must return its authoritative reset state'
         assert state['epoch'] == bridge.epoch and state['nonce'] == bridge.nonce
         assert bridge.epoch != before
+
+
+@pytest.mark.anyio
+async def test_two_native_hosts_reuse_the_reset_private_worker(tmp_path):
+    supplier = Supplier()
+    epochs = []
+    async with serve(supplier.app) as (origin, _), await ProcessBridge.launch(origin) as bridge:
+        for index in range(2):
+            async with Native(tmp_path / f'host-{index}', origin, bridge) as native:
+                epochs.append(native.epoch)
+                thread = await native.thread()
+                await bridge.barrier()
+                assert native.epoch == bridge.epoch
+                assert await native.wait(await native.start(thread)) == 'completed'
+        assert epochs[0] != epochs[1]
+        assert supplier.requests == 2
