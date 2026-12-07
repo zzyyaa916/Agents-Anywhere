@@ -1,0 +1,32 @@
+{
+  "command": [
+    "git",
+    "diff",
+    "--check",
+    "f4bc4e12..HEAD"
+  ],
+  "startedUTC": "2026-12-07T06:13:44.247160+00:00",
+  "finishedUTC": "2026-12-07T06:13:44.281114+00:00",
+  "exitCode": 2,
+  "originalFirstAttemptOutputReproducedByteIdentically": true,
+  "reason": "Raw failed-test stdout includes whitespace; preserved verbatim. Source/report-only diff check is separately exit0.",
+  "failedSealAttempts": [
+    {
+      "version": 1,
+      "scriptExitCode": 1,
+      "reason": "raw-log trailing whitespace; original command stdout preserved"
+    },
+    {
+      "version": 2,
+      "scriptExitCode": 1,
+      "reason": "validator initially interpreted basename-only SHA entries as repo-relative instead of manifest-relative"
+    },
+    {
+      "version": 3,
+      "scriptExitCode": 1,
+      "reason": "validator exposed P3-E3 prematurely captured digest; corrected with new immutable companion, originals preserved"
+    }
+  ],
+  "finalSealVersion": 4,
+  "finalSealExitCode": 0
+}

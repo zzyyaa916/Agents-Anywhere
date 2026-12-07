@@ -1,0 +1,17 @@
+e5f0bd6cb50ee3e94e786b4aa5c2a3747f5cfcb5 Codex <codex@openai.com> test(fe): cover reset toggle retry and cross-account queued switch races
+827125b65fee812291fd9ac84bc1abb3ef13f31c Codex <codex@openai.com> fix(fe): restore basename file previews with native line suffixes
+898c87d7899ceaff154bf344e9a0d3b538353b02 Codex <codex@openai.com> docs(fe): deliver A10 regression failure and fixed line-reference evidence
+148280753e04f3757f8942189333c3291df3e528 Codex <codex@openai.com> fix(test): synchronize crash worker epoch and preserve normal websocket close
+1893d830238f007ae5c84bb6661c825c85566d80 Codex <codex@openai.com> docs(test): preserve bridge review failures and targeted repair evidence
+2014cae77c0b6083aa2c743d60a8b3cf4fcc5742 Codex <codex@openai.com> docs(test): preserve final slider real account browser and PostgreSQL evidence
+804263df381ca18678f8ea1e0d45b91b269767c8 Codex <codex@openai.com> fix(test): officially logout isolated OAuth profile and verify credential removal
+037e985f614e56b4257ff19814d77316aef7d3a7 Codex <codex@openai.com> docs(test): preserve OAuth cleanup negative evidence and restoration limits
+2a08d586fb72342204c3cec89272e98ca363bb9b Codex <codex@openai.com> fix(test): retain unexpected failure evidence and contain executor process trees
+1e453401fad59de69fd26b3df160b2b18de16bab Codex <codex@openai.com> docs(test): preserve joint controller failures process-tree repair and Windows limits
+dad599f3950a8dff01304d03a85e32e83bb36708 Codex <codex@openai.com> docs: note restored basename line-reference previews
+ce85ea29fe4aff178e9cd15f085e35fca2df99d0 Codex <codex@openai.com> test(con): run owned process-tree checks before official OAuth
+bf208c72e9f56fb2907e0725164162d42e78aacb Codex <codex@openai.com> test(con): verify two native hosts reuse the reset bridge worker
+3760756829510ffb2934c343574dbbf44bfd54d5 Codex <codex@openai.com> test(con): register descendant creation time before timeout cleanup
+980e127b03a6d285f5b76262eaab0eb25a6d6791 Codex <codex@openai.com> docs(test): seal native repair runs interrupts and single-window pre-OAuth checks
+633e25547d458a327bbe3d29cad724cfe24a6834 Codex <codex@openai.com> docs: establish fifty-item Codex closeout ledger and exact integration blockers
+ef1af0437bca3de21e079eef4cb7aa8e158e3bfb Codex <codex@openai.com> docs(test): correct premature running-log digest without rewriting evidence

@@ -1,0 +1,48 @@
+docs/design/ui-2026-12/test-logs/codex-final-closeout-a10-negative-v1.log:37: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-final-closeout-a10-negative-v1.log:39: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-final-closeout-a10-negative-v1.log:56: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-final-closeout-a10-negative-v1.log:58: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-final-closeout-a10-negative-v1.log:77: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-final-closeout-a10-negative-v1.log:79: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-final-closeout-a10-negative-v1.log:98: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-final-closeout-a10-negative-v1.log:100: trailing whitespace.
++  
+docs/design/ui-2026-12/test-logs/codex-final-closeout-logout-review-negative-v1.log:10: trailing whitespace.
++    
+docs/design/ui-2026-12/test-logs/codex-final-closeout-logout-review-negative-v1.log:39: trailing whitespace.
++    
+docs/design/ui-2026-12/test-logs/codex-final-closeout-native-stack-diagnosis-v1.log:30: trailing whitespace.
++experiments/a8_local_bridge/test_crash.py::test_private_worker_reset_reports_authoritative_epoch[asyncio] 
+docs/design/ui-2026-12/test-logs/codex-final-closeout-review-bridge-negative-v1.log:22: trailing whitespace.
++    
+docs/design/ui-2026-12/test-logs/codex-final-closeout-review-bridge-negative-v1.log:24: trailing whitespace.
++    
+docs/design/ui-2026-12/test-logs/codex-final-closeout-review-bridge-negative-v1.log:29: trailing whitespace.
++    
+docs/design/ui-2026-12/test-logs/codex-final-closeout-review-bridge-suite-v2.log:14: trailing whitespace.
++experiments/a8_local_bridge/test_crash.py::test_sigkill_connector_role_controller_leaves_no_bridge_override[asyncio] 
+docs/design/ui-2026-12/test-logs/codex-final-closeout-runner-review-negative-v1.log:16: trailing whitespace.
++experiments/a8_joint_acceptance/test_runner.py:78: 
+docs/design/ui-2026-12/test-logs/codex-final-closeout-runner-review-negative-v1.log:17: trailing whitespace.
++_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+docs/design/ui-2026-12/test-logs/codex-final-closeout-runner-review-negative-v1.log:21: trailing whitespace.
++_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+docs/design/ui-2026-12/test-logs/codex-final-closeout-runner-review-negative-v1.log:37: trailing whitespace.
++    
+docs/design/ui-2026-12/test-logs/codex-final-closeout-runner-review-negative-v1.log:39: trailing whitespace.
++    
+docs/design/ui-2026-12/test-logs/codex-final-closeout-sliders-real-accounts-v2.log:61: new blank line at EOF.
+docs/design/ui-2026-12/test-logs/codex-final-closeout-web-build-v1.log:12: trailing whitespace.
++  Generating static pages using 2 workers (2/9) 
+docs/design/ui-2026-12/test-logs/codex-final-closeout-web-build-v1.log:13: trailing whitespace.
++  Generating static pages using 2 workers (4/9) 
+docs/design/ui-2026-12/test-logs/codex-final-closeout-web-build-v1.log:14: trailing whitespace.
++  Generating static pages using 2 workers (6/9) 
+docs/design/ui-2026-12/test-logs/codex-final-closeout-web-build-v1.log:32: new blank line at EOF.

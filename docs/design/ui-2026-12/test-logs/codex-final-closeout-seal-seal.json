@@ -1,0 +1,293 @@
+{
+  "sourceAndEvidenceHead": "ef1af0437bca3de21e079eef4cb7aa8e158e3bfb",
+  "remoteEqual": true,
+  "cleanAtPreflightSeal": true,
+  "historyFilesRechecked": 1348,
+  "newManifestCurrentEntriesVerified": 165,
+  "historicalLedgerSnapshotsVerified": [
+    {
+      "path": "docs/design/ui-2026-12/pr1-codex-final-closeout-ledger.md",
+      "verifiedGitCommit": "633e25547d458a327bbe3d29cad724cfe24a6834",
+      "currentSHA256": "ef631c37717297984d7e1767a1984a4fd3ac750ec3206df0e9d756fac465eda0",
+      "originalSnapshotSHA256": "b72fcb2062b7df32d4fc447a735c02b5479ae944cd4bb244e85e1be4eb89fcf6"
+    },
+    {
+      "path": "docs/design/ui-2026-12/pr1-codex-final-closeout-ledger.json",
+      "verifiedGitCommit": "633e25547d458a327bbe3d29cad724cfe24a6834",
+      "currentSHA256": "c47afde9b097ff2e688be3af4ba55b1aadd38d3eea40ac87e82674c284354c8b",
+      "originalSnapshotSHA256": "d95d462cd68a7027701c411526eab6c5237251b32d6e6ff3a901f5cb9d53b601"
+    }
+  ],
+  "invalidOriginalEntriesCorrectedButPreserved": [
+    {
+      "path": "docs/design/ui-2026-12/test-logs/codex-final-closeout-review-bridge-suite-v1.log",
+      "wrongHistoricalEntryPreserved": "5ec1f7e700f37c3d0b2981d04855fc34b94aaa15457b05ca571817442d228f81",
+      "actualCompleteFileSHA256": "8082dabcf372d11c6b626a1a9f31f8a13fd69648a262a18a53bcf4ff971b8b6b",
+      "status": "P3-E3 correction awaiting independent review; original entry remains wrong"
+    }
+  ],
+  "WindowsActual": "BLOCKED; no Windows or pwsh in this environment",
+  "OAuthActual": "BLOCKED; not started",
+  "realSupplierConsumption": "not authorized, not attempted",
+  "productionServicesChanged": false,
+  "preflightDecision": "NO-GO: mandatory real executor and service manifest missing",
+  "records": [
+    {
+      "label": "fetch",
+      "command": [
+        "git",
+        "fetch",
+        "origin",
+        "--prune"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+      "startedUTC": "2026-12-07T06:12:50.401851+00:00",
+      "finishedUTC": "2026-12-07T06:12:50.801730+00:00",
+      "exitCode": 0,
+      "stdout": "fetch.stdout.log",
+      "stderr": "fetch.stderr.log",
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "head",
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+      "startedUTC": "2026-12-07T06:12:50.801778+00:00",
+      "finishedUTC": "2026-12-07T06:12:50.803967+00:00",
+      "exitCode": 0,
+      "stdout": "head.stdout.log",
+      "stderr": "head.stderr.log",
+      "stdoutSHA256": "441c11f49ec654baa019e090599f3ad9d59168ea21c3a449306902ef13089439",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "remote-head",
+      "command": [
+        "git",
+        "rev-parse",
+        "origin/feat/pr1-final-codex"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+      "startedUTC": "2026-12-07T06:12:50.803992+00:00",
+      "finishedUTC": "2026-12-07T06:12:50.805884+00:00",
+      "exitCode": 0,
+      "stdout": "remote-head.stdout.log",
+      "stderr": "remote-head.stderr.log",
+      "stdoutSHA256": "441c11f49ec654baa019e090599f3ad9d59168ea21c3a449306902ef13089439",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "clean",
+      "command": [
+        "git",
+        "status",
+        "--porcelain"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+      "startedUTC": "2026-12-07T06:12:50.805905+00:00",
+      "finishedUTC": "2026-12-07T06:12:50.834543+00:00",
+      "exitCode": 0,
+      "stdout": "clean.stdout.log",
+      "stderr": "clean.stderr.log",
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "heads",
+      "command": [
+        "git",
+        "for-each-ref",
+        "--format=%(refname) %(objectname)",
+        "refs/remotes/origin/feat/pr1-final-codex",
+        "refs/remotes/origin/feat/pr1-final-claude",
+        "refs/remotes/origin/feat/pr1-a12-claude",
+        "refs/remotes/origin/feat/web-ui-redesign-pr1",
+        "refs/remotes/origin/review/pr1-final-codex-claude-b"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+      "startedUTC": "2026-12-07T06:12:50.834593+00:00",
+      "finishedUTC": "2026-12-07T06:12:50.837379+00:00",
+      "exitCode": 0,
+      "stdout": "heads.stdout.log",
+      "stderr": "heads.stderr.log",
+      "stdoutSHA256": "7416c9403559eccfb6fc57f0df5606670b4ebb83dcef42bec6f26125b49522d7",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "commits",
+      "command": [
+        "git",
+        "log",
+        "--reverse",
+        "--format=%H %an <%ae> %s",
+        "f4bc4e12..HEAD"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+      "startedUTC": "2026-12-07T06:12:50.837408+00:00",
+      "finishedUTC": "2026-12-07T06:12:50.840485+00:00",
+      "exitCode": 0,
+      "stdout": "commits.stdout.log",
+      "stderr": "commits.stderr.log",
+      "stdoutSHA256": "c29356d51dd9c6681d9728449a1273c50e6d0dca4a60fd5a52a27c444679eec1",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "changed-files",
+      "command": [
+        "git",
+        "diff",
+        "--name-status",
+        "f4bc4e12..HEAD"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+      "startedUTC": "2026-12-07T06:12:50.840507+00:00",
+      "finishedUTC": "2026-12-07T06:12:50.846052+00:00",
+      "exitCode": 0,
+      "stdout": "changed-files.stdout.log",
+      "stderr": "changed-files.stderr.log",
+      "stdoutSHA256": "fa158300f8cc1ff01e82ed963288f9d4bfea2d02749de39c443251cce88e9548",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "common-claude-base",
+      "command": [
+        "git",
+        "merge-base",
+        "HEAD",
+        "origin/feat/pr1-final-claude"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+      "startedUTC": "2026-12-07T06:12:50.846081+00:00",
+      "finishedUTC": "2026-12-07T06:12:50.849851+00:00",
+      "exitCode": 0,
+      "stdout": "common-claude-base.stdout.log",
+      "stderr": "common-claude-base.stderr.log",
+      "stdoutSHA256": "c1e012ceff85d77ebb493ec737794c632b7bcb2544570d24aadc6c8b417e8bef",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "native-version",
+      "command": [
+        "/opt/ai-runtimes/codex",
+        "--version"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+      "startedUTC": "2026-12-07T06:12:50.849871+00:00",
+      "finishedUTC": "2026-12-07T06:12:50.853928+00:00",
+      "exitCode": 0,
+      "stdout": "native-version.stdout.log",
+      "stderr": "native-version.stderr.log",
+      "stdoutSHA256": "728b255fa6d47ac8019747aaf2876baaafacdb93dfba1e4697257224bbc75a5c",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "node-version",
+      "command": [
+        "/opt/node24/bin/node",
+        "--version"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+      "startedUTC": "2026-12-07T06:12:50.853947+00:00",
+      "finishedUTC": "2026-12-07T06:12:50.858598+00:00",
+      "exitCode": 0,
+      "stdout": "node-version.stdout.log",
+      "stderr": "node-version.stderr.log",
+      "stdoutSHA256": "f2ec568164f99546161909b0189b57bb5be3e80f8e2ccd8a51a4aed8c4055a04",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "python-test-version",
+      "command": [
+        "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/python",
+        "--version"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+      "startedUTC": "2026-12-07T06:12:50.858637+00:00",
+      "finishedUTC": "2026-12-07T06:12:50.862425+00:00",
+      "exitCode": 0,
+      "stdout": "python-test-version.stdout.log",
+      "stderr": "python-test-version.stderr.log",
+      "stdoutSHA256": "9d0ae83e540febd225949f3df4aba97c7a9f79fcf745d6c835780f52a57b50cf",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "postgres-version",
+      "command": [
+        "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/postgres",
+        "--version"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+      "startedUTC": "2026-12-07T06:12:50.862591+00:00",
+      "finishedUTC": "2026-12-07T06:12:50.870760+00:00",
+      "exitCode": 0,
+      "stdout": "postgres-version.stdout.log",
+      "stderr": "postgres-version.stderr.log",
+      "stdoutSHA256": "be85c95c2c03b9cdbab77ad4ee158e637a2e8edcc045996096369d613dceeaea",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "diff-whitespace",
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "f4bc4e12..HEAD",
+        "--",
+        ".",
+        ":(exclude)docs/design/ui-2026-12/test-logs"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+      "startedUTC": "2026-12-07T06:12:50.870781+00:00",
+      "finishedUTC": "2026-12-07T06:12:50.879018+00:00",
+      "exitCode": 0,
+      "stdout": "diff-whitespace.stdout.log",
+      "stderr": "diff-whitespace.stderr.log",
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "frozen",
+      "command": [
+        "git",
+        "diff",
+        "--exit-code",
+        "f4bc4e12",
+        "--",
+        "docs/design/ui-2026-12/aa-fork-ui-design.html"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+      "startedUTC": "2026-12-07T06:12:50.879037+00:00",
+      "finishedUTC": "2026-12-07T06:12:50.884230+00:00",
+      "exitCode": 0,
+      "stdout": "frozen.stdout.log",
+      "stderr": "frozen.stderr.log",
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "user-criteria",
+      "command": [
+        "git",
+        "diff",
+        "--exit-code",
+        "b34f865b",
+        "--",
+        "docs/design/ui-2026-12/pr1-a8-real-client-user-test-steps.md",
+        "docs/design/ui-2026-12/pr1-a8-real-client-kit-report.md"
+      ],
+      "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+      "startedUTC": "2026-12-07T06:12:50.884252+00:00",
+      "finishedUTC": "2026-12-07T06:12:50.889438+00:00",
+      "exitCode": 0,
+      "stdout": "user-criteria.stdout.log",
+      "stderr": "user-criteria.stderr.log",
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}
