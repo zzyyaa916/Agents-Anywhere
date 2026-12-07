@@ -44,7 +44,7 @@ from agent_server.infra.fs_downloads import FsDownloadRelayManager
 from agent_server.infra.repositories.facade import Store
 from agent_server.services.connector_files import ConnectorFileService
 from agent_server.services.connector_rpc import ConnectorServiceError
-from agent_server.core.file_access import FileAccessDenied
+from agent_server.core.file_access import FileAccessDenied, authorize
 from agent_server.services.file_access import FileAccessUnavailable, gate
 from agent_server.services.workspace import request_connector, resolve_workspace_path
 
@@ -335,7 +335,8 @@ async def connector_fs_transfer_download(
     except ConnectorServiceError as exc:
         raise_connector_service_error(exc)
     return StreamingResponse(
-        downloads.stream(transfer_id=transfer_id, token=token),
+        _revocable(downloads.stream(transfer_id=transfer_id, token=token), store, user_id,
+                   decision.session_id, decision.path, getattr(connector, "deviceOs", None) == "windows"),
         media_type=transfer.media_type or "application/octet-stream",
         headers={
             "Content-Disposition": _content_disposition(
@@ -481,3 +482,29 @@ async def _picker_listing(manager, connector_id: str, path: str) -> dict:
                                      timeout=30)
     entries = [e for e in result.get("entries", []) if isinstance(e, dict) and e.get("type") == "directory"]
     return {**result, "entries": entries, "targetType": "directory"}
+
+
+GRANT_RECHECK_SECONDS = 1.0
+
+
+async def _revocable(chunks, store, user_id, session_id, path, windows):
+    """A-12: an in-flight transfer stops once the grant it relied on is revoked.
+
+    Grants are re-read at most once per second while streaming. Bytes already
+    delivered to the browser cannot be recalled; the remainder is not sent and
+    the response is aborted so the client sees an incomplete download.
+    """
+    import time
+
+    checked = time.monotonic()
+    async for chunk in chunks:
+        now = time.monotonic()
+        if now - checked >= GRANT_RECHECK_SECONDS:
+            checked = now
+            active = [g["root"] for g in await store.list_file_grants(session_id, user_id=user_id)]
+            try:
+                authorize(active, path, default_root=None, windows=windows)
+            except FileAccessDenied:
+                await chunks.aclose()
+                raise RuntimeError("file access grant revoked during transfer") from None
+        yield chunk

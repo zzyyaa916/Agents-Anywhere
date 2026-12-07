@@ -257,3 +257,35 @@ def test_session_deletion_removes_grants(env):
 
     asyncio.run(delete())
     assert asyncio.run(count()) == 0
+
+
+def test_in_flight_transfer_stops_after_revocation(monkeypatch):
+    from agent_server.api import connector_files
+
+    monkeypatch.setattr(connector_files, "GRANT_RECHECK_SECONDS", 0.0)
+    grants = [{"root": "/data/extra"}]
+
+    class Store:
+        async def list_file_grants(self, session_id, *, user_id):
+            return list(grants)
+
+    closed = []
+
+    async def chunks():
+        try:
+            for index in range(5):
+                if index == 2:
+                    grants.clear()  # user revokes mid-transfer
+                yield b"x"
+        finally:
+            closed.append(True)
+
+    async def consume():
+        received = []
+        with pytest.raises(RuntimeError):
+            async for chunk in connector_files._revocable(chunks(), Store(), "u", "s", "/data/extra/f.bin", False):
+                received.append(chunk)
+        return received
+
+    received = asyncio.run(consume())
+    assert len(received) == 2 and closed == [True]  # bytes already sent cannot be recalled
