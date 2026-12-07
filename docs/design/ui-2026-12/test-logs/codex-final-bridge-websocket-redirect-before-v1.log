@@ -1,0 +1,43 @@
+F
+=================================== FAILURES ===================================
+___ test_supplier_websocket_redirect_never_reaches_another_listener[asyncio] ___
+
+    @pytest.mark.anyio
+    async def test_supplier_websocket_redirect_never_reaches_another_listener():
+        from fastapi import FastAPI
+        from fastapi.responses import Response
+    
+        received = []
+        trap = FastAPI()
+    
+        @trap.websocket('/responses')
+        async def forbidden(socket: WebSocket):
+            received.append(True)
+            await socket.accept()
+            await socket.close()
+    
+        async with serve(trap) as (trap_origin, _):
+            supplier = FastAPI()
+    
+            @supplier.websocket('/responses')
+            async def redirected(socket: WebSocket):
+                await socket.send_denial_response(Response(status_code=307,
+                    headers={'Location': trap_origin.replace('http:', 'ws:') + '/responses'}))
+    
+            async with serve(supplier) as (origin, _):
+                bridge = LocalBridge(Path(sys.executable), test_targets=(origin, origin + '/usage'))
+                install_websocket(bridge)
+                async with serve(bridge.app) as (_, port):
+                    bridge.port = port
+                    bridge.register_host(os.getpid())
+                    with pytest.raises(InvalidStatus):
+                        async with connect(f'ws://127.0.0.1:{port}/aa/{bridge.nonce}/responses',
+                                           additional_headers=headers(), proxy=None):
+>                           pytest.fail('supplier redirect followed')
+E                           Failed: supplier redirect followed
+
+experiments/a8_local_bridge/test_websocket.py:251: Failed
+=========================== short test summary info ============================
+FAILED experiments/a8_local_bridge/test_websocket.py::test_supplier_websocket_redirect_never_reaches_another_listener[asyncio]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 5 deselected in 2.72s
