@@ -1,0 +1,114 @@
+✖ file line reference keeps its preview: main.ts:10 (2.242774ms)
+✖ file line reference keeps its preview: a.md:12:3 (0.447482ms)
+✖ file line reference keeps its preview: main.ts:10?raw=1#L10 (0.239121ms)
+✔ file line reference keeps its preview: dir/a.md:10 (0.312562ms)
+✔ file line reference keeps its preview: ./a.md:12 (0.271842ms)
+✔ file line reference keeps its preview: 中文 文件.md:12 (0.315882ms)
+✖ file line reference keeps its preview: main.ts%3A10 (0.275242ms)
+✔ file line reference keeps its preview: literal%2520.md:12 (0.158481ms)
+✔ file line reference keeps its preview: what%3F.md:10 (0.147721ms)
+✔ file line reference keeps its preview: issue%23.md:10 (0.311281ms)
+✔ file line reference keeps its preview: C:\repo\main.ts:10 (0.264402ms)
+✔ line suffix does not admit unsafe URI or path: javascript:alert(1) (0.149641ms)
+✔ line suffix does not admit unsafe URI or path: javascript%3Aalert(1) (1.043766ms)
+✔ line suffix does not admit unsafe URI or path: data:text/html,evil (0.09968ms)
+✔ line suffix does not admit unsafe URI or path: vbscript:1 (0.072321ms)
+✔ line suffix does not admit unsafe URI or path: file:///a.md:10 (0.399243ms)
+✔ line suffix does not admit unsafe URI or path: https://example.invalid/a.md:10 (0.089ms)
+✔ line suffix does not admit unsafe URI or path: vscode:main.ts:10 (0.650564ms)
+✔ line suffix does not admit unsafe URI or path: \\server\a.md:10 (0.09908ms)
+✔ line suffix does not admit unsafe URI or path: //server/a.md:10 (0.064921ms)
+✔ line suffix does not admit unsafe URI or path: a.md%00:10 (0.155961ms)
+✔ line suffix does not admit unsafe URI or path: a.md%ZZ:10 (0.463683ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 18
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 944.728769
+
+✖ failing tests:
+
+test at test/markdown-file-line-reference.test.mjs:21:3
+✖ file line reference keeps its preview: main.ts:10 (2.242774ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== 'main.ts'
+  
+      at TestContext.<anonymous> (file:///home/aa-fork/workspaces/AI%E9%A1%B9%E7%9B%AE/%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%8E%A2%E6%9F%A5/ui-pr1-final-codex/web-next/test/markdown-file-line-reference.test.mjs:21:72)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'main.ts',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/markdown-file-line-reference.test.mjs:21:3
+✖ file line reference keeps its preview: a.md:12:3 (0.447482ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== 'a.md'
+  
+      at TestContext.<anonymous> (file:///home/aa-fork/workspaces/AI%E9%A1%B9%E7%9B%AE/%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%8E%A2%E6%9F%A5/ui-pr1-final-codex/web-next/test/markdown-file-line-reference.test.mjs:21:72)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'a.md',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/markdown-file-line-reference.test.mjs:21:3
+✖ file line reference keeps its preview: main.ts:10?raw=1#L10 (0.239121ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== 'main.ts'
+  
+      at TestContext.<anonymous> (file:///home/aa-fork/workspaces/AI%E9%A1%B9%E7%9B%AE/%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%8E%A2%E6%9F%A5/ui-pr1-final-codex/web-next/test/markdown-file-line-reference.test.mjs:21:72)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'main.ts',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/markdown-file-line-reference.test.mjs:21:3
+✖ file line reference keeps its preview: main.ts%3A10 (0.275242ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== 'main.ts'
+  
+      at TestContext.<anonymous> (file:///home/aa-fork/workspaces/AI%E9%A1%B9%E7%9B%AE/%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%8E%A2%E6%9F%A5/ui-pr1-final-codex/web-next/test/markdown-file-line-reference.test.mjs:21:72)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'main.ts',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

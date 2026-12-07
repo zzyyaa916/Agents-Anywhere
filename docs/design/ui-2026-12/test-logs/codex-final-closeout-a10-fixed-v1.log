@@ -1,0 +1,39 @@
+✔ file line reference keeps its preview: main.ts:10 (1.746251ms)
+✔ file line reference keeps its preview: a.md:12:3 (0.278241ms)
+✔ file line reference keeps its preview: main.ts:10?raw=1#L10 (0.12604ms)
+✔ file line reference keeps its preview: dir/a.md:10 (0.248281ms)
+✔ file line reference keeps its preview: ./a.md:12 (0.519163ms)
+✔ file line reference keeps its preview: 中文 文件.md:12 (0.337002ms)
+✔ file line reference keeps its preview: main.ts%3A10 (0.137361ms)
+✔ file line reference keeps its preview: literal%2520.md:12 (0.134721ms)
+✔ file line reference keeps its preview: what%3F.md:10 (0.138241ms)
+✔ file line reference keeps its preview: issue%23.md:10 (0.295561ms)
+✔ file line reference keeps its preview: C:\repo\main.ts:10 (0.840645ms)
+✔ line suffix does not admit unsafe URI or path: javascript:alert(1) (0.148041ms)
+✔ line suffix does not admit unsafe URI or path: javascript%3Aalert(1) (0.082001ms)
+✔ line suffix does not admit unsafe URI or path: data:text/html,evil (0.107161ms)
+✔ line suffix does not admit unsafe URI or path: vbscript:1 (0.240641ms)
+✔ line suffix does not admit unsafe URI or path: file:///a.md:10 (0.619323ms)
+✔ line suffix does not admit unsafe URI or path: https://example.invalid/a.md:10 (0.091ms)
+✔ line suffix does not admit unsafe URI or path: vscode:main.ts:10 (0.146521ms)
+✔ line suffix does not admit unsafe URI or path: \\server\a.md:10 (0.10516ms)
+✔ line suffix does not admit unsafe URI or path: //server/a.md:10 (0.102121ms)
+✔ line suffix does not admit unsafe URI or path: a.md%00:10 (0.090041ms)
+✔ line suffix does not admit unsafe URI or path: a.md%ZZ:10 (0.093721ms)
+✔ renders Fourier equations as display math, including same-line dollar delimiters (806.133809ms)
+✔ inline math stays inline inside Chinese prose (23.727343ms)
+✔ code and escaped dollars remain literal (15.881616ms)
+✔ incomplete streaming math and invalid LaTeX do not crash the reply (755.923664ms)
+✔ GFM tables and normal highlighted code blocks remain available (19.91284ms)
+✔ Mermaid fences route to the diagram renderer while preserving source (10.544144ms)
+✔ streaming Markdown preserves the mounted Mermaid subtree (44.360709ms)
+✔ Markdown file links decode URI escaping once; inline file references stay literal (43.670424ms)
+✔ web and unsupported URI schemes cannot become file previews through their labels (27.394806ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6485.956213

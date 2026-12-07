@@ -1,0 +1,18 @@
+{
+  "command": [
+    "/opt/node24/bin/node",
+    "--test",
+    "test/markdown-file-line-reference.test.mjs"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex/web-next",
+  "sourceCommit": "e5f0bd6cb50ee3e94e786b4aa5c2a3747f5cfcb5",
+  "diffSHA256": "a9b03089cf01692812cdacb7cb9871616cd8be919a28c8c3f47eb943668c592e",
+  "startedUTC": "2026-12-07T05:27:55.494468+00:00",
+  "finishedUTC": "2026-12-07T05:27:56.538805+00:00",
+  "exitCode": 1,
+  "log": "codex-final-closeout-a10-negative-v1.log",
+  "SHA256": "1dc641d27cf704248b866d4d982dbce305f794a99aeddb89d003ce948d5a5ac1",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit"
+}
