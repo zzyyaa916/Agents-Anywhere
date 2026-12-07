@@ -100,3 +100,19 @@ def test_local_timeout_without_token_reports_unknown(monkeypatch, tmp_path):
     monkeypatch.setattr(oracle.subprocess, "run", slow)
     record = oracle._ssh("true", tmp_path / "x", 1)
     assert record["exitCode"] == 124 and record["remoteCleanup"] == "unknown"
+
+
+def test_git_head_is_read_without_git_binary():
+    import subprocess as sp
+
+    expected = sp.run(["git", "rev-parse", "HEAD"], cwd=oracle.REPO, capture_output=True, text=True,
+                      check=False).stdout.strip()
+    assert oracle._read_git_head(oracle.REPO) == expected
+
+
+def test_driver_on_oracle_checkout_runs_locally(monkeypatch):
+    monkeypatch.setattr(oracle, "ROOT", str(oracle.REPO))
+    assert oracle._transport("true")[:2] == ["bash", "-c"]
+    monkeypatch.setattr(oracle, "ROOT", "/elsewhere")
+    monkeypatch.setattr(oracle, "TRANSPORT", "ai-ssh")
+    assert oracle._transport("true")[0] == "ai-ssh"

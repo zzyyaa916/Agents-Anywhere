@@ -61,9 +61,36 @@ KILL_AFTER = 15
 CLEANUP_GRACE = 30
 
 
+REPO = Path(__file__).resolve().parents[2]
+
+
+def _ssh_binary() -> str:
+    """The joint runner's isolated PATH may omit OpenSSH; locate it explicitly."""
+    import shutil
+
+    found = shutil.which("ssh")
+    if found:
+        return found
+    system_root = os.environ.get("SystemRoot") or os.environ.get("WINDIR")
+    candidate = Path(system_root, "System32", "OpenSSH", "ssh.exe") if system_root else None
+    if candidate is not None and candidate.is_file():
+        return str(candidate)
+    raise ValueError("OpenSSH client not found")
+
+
+def _runs_on_oracle() -> bool:
+    """The runner's --oracle-preflight executes this driver on the Oracle checkout itself."""
+    try:
+        return bool(ROOT) and Path(ROOT).resolve() == REPO
+    except OSError:
+        return False
+
+
 def _transport(remote: str) -> list[str]:
+    if _runs_on_oracle():
+        return ["bash", "-c", remote]
     if TRANSPORT == "ssh":
-        return ["ssh", "-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", TARGET, remote]
+        return [_ssh_binary(), "-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", TARGET, remote]
     if TRANSPORT == "ai-ssh":
         return ["ai-ssh", TARGET, remote]
     raise ValueError("unsupported transport")
@@ -124,11 +151,36 @@ def _confirm_remote_gone(token: str, remote_deadline: int | None) -> str:
 
 def _expected_commit() -> str:
     """The Oracle checkout must be exactly the commit this Windows checkout runs."""
-    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=Path(__file__).resolve().parents[2],
-                          capture_output=True, text=True, timeout=30, check=False).stdout.strip()
-    if not re.fullmatch(r"[0-9a-f]{40}", head):
+    head = _read_git_head(REPO)
+    if not re.fullmatch(r"[0-9a-f]{40}", head or ""):
         raise ValueError("local checkout commit unavailable")
     return head
+
+
+def _read_git_head(repo: Path) -> str | None:
+    """Resolve HEAD from .git files (the runner's isolated PATH may not contain git)."""
+    git = repo / ".git"
+    if git.is_file():  # worktree: "gitdir: <path>"
+        text = git.read_text().strip()
+        if not text.startswith("gitdir:"):
+            return None
+        git = (repo / text.split(":", 1)[1].strip()).resolve()
+    head = (git / "HEAD").read_text().strip()
+    if not head.startswith("ref:"):
+        return head
+    ref = head.split(":", 1)[1].strip()
+    common = git
+    if (git / "commondir").is_file():
+        common = (git / (git / "commondir").read_text().strip()).resolve()
+    for base in (git, common):
+        if (base / ref).is_file():
+            return (base / ref).read_text().strip()
+    packed = common / "packed-refs"
+    if packed.is_file():
+        for line in packed.read_text().splitlines():
+            if line.endswith(" " + ref):
+                return line.split(" ", 1)[0]
+    return None
 
 
 def _env_argv(token: str) -> list[str]:
