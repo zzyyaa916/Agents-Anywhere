@@ -10,7 +10,9 @@ from connector.local.file_ops import FileOps
 
 
 def read_dir(root, path: str):
-    return asyncio.run(FileOps().read_dir({"root": str(root), "path": path}))
+    root = str(root.resolve())
+    policy = {"version": 1, "grants": [root], "workdir": root}
+    return asyncio.run(FileOps().read_dir({"fileAccess": policy, "path": path}))
 
 
 def test_read_dir_reports_canonical_target_before_directory_fallback(tmp_path) -> None:
@@ -53,30 +55,27 @@ def test_read_dir_keeps_the_requested_file_visible_when_its_parent_is_truncated(
 
 
 @pytest.mark.skipif(os.name == "nt", reason="symlink creation is not reliably available on Windows CI")
-def test_read_dir_reports_final_symlink_target_type_and_path(tmp_path) -> None:
+def test_read_dir_refuses_symlinks_under_a12(tmp_path) -> None:
+    # A-12 first version: file channels never follow symbolic links.
+    from connector.local.secure_fs import AccessDenied
+
     real_directory = tmp_path / "real" / "docs"
     real_directory.mkdir(parents=True)
     real_file = real_directory / "README.md"
     real_file.write_text("# Docs\n")
+    (tmp_path / "linked-docs").symlink_to(real_directory, target_is_directory=True)
+    (tmp_path / "readme-link").symlink_to(real_file)
+    for link in ("linked-docs", "readme-link", "linked-docs/README.md"):
+        with pytest.raises(AccessDenied):
+            read_dir(tmp_path, link)
+    listing = read_dir(tmp_path, "")
+    assert {e["name"]: e["type"] for e in listing["entries"]}["readme-link"] == "other"
 
-    directory_link = tmp_path / "linked-docs"
-    directory_link.symlink_to(real_directory, target_is_directory=True)
-    directory_result = read_dir(tmp_path, "linked-docs")
-    assert directory_result["targetPath"] == str(real_directory.resolve())
-    assert directory_result["targetType"] == "directory"
-    assert directory_result["path"] == str(real_directory.resolve())
 
-    file_link = tmp_path / "readme-link"
-    file_link.symlink_to(real_file)
-    file_result = read_dir(tmp_path, "readme-link")
-    assert file_result["targetPath"] == str(real_file.resolve())
-    assert file_result["targetType"] == "file"
-    assert file_result["path"] == str(real_directory.resolve())
+def test_unauthorized_request_is_refused(tmp_path) -> None:
+    from connector.local.secure_fs import AccessDenied
 
-    missing_target = tmp_path / "missing-target"
-    broken_link = tmp_path / "broken-link"
-    broken_link.symlink_to(missing_target)
-    broken_result = read_dir(tmp_path, "broken-link")
-    assert broken_result["targetPath"] == str(missing_target.resolve())
-    assert broken_result["targetType"] == "missing"
-    assert broken_result["path"] == str(tmp_path.resolve())
+    with pytest.raises(AccessDenied):
+        asyncio.run(FileOps().read_dir({"root": str(tmp_path), "path": "."}))
+    with pytest.raises(AccessDenied):
+        asyncio.run(FileOps().read_text({"root": str(tmp_path), "path": "x"}))

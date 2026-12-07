@@ -1115,3 +1115,22 @@ session_ui_defaults = Table("session_ui_defaults", metadata,
     Column("review_default", Boolean, nullable=False),
     Column("attempted_at", Float, nullable=False, server_default="0"),
     Column("error", Text))
+
+
+# A-12: per-session file access grants (v2_74).
+session_file_grants = Table(
+    "session_file_grants", metadata,
+    Column("id", Text, primary_key=True),
+    Column("user_id", Text, ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
+    Column("connector_id", Text, ForeignKey("connectors.id", ondelete="CASCADE"), nullable=False),
+    Column("session_id", Text, ForeignKey("sessions.id", ondelete="CASCADE"), nullable=False),
+    Column("root", Text, nullable=False),
+    Column("kind", Text, nullable=False),
+    Column("created_at", Text, nullable=False),
+    Column("revoked_at", Text, nullable=True),
+    CheckConstraint("kind IN ('workdir', 'extra')", name="ck_session_file_grants_kind"),
+    CheckConstraint("octet_length(root) BETWEEN 1 AND 4096", name="ck_session_file_grants_root"),
+    Index("uq_session_file_grants_active", "session_id", "root", unique=True,
+          postgresql_where=text("revoked_at IS NULL")),
+    Index("idx_session_file_grants_owner", "user_id", "session_id"),
+)
