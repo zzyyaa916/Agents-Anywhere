@@ -113,6 +113,9 @@ def test_git_head_is_read_without_git_binary():
 def test_driver_on_oracle_checkout_runs_locally(monkeypatch):
     monkeypatch.setattr(oracle, "ROOT", str(oracle.REPO))
     assert oracle._transport("true")[:2] == ["bash", "-c"]
+    monkeypatch.setattr(oracle, "TRANSPORT", "ai-ssh")  # explicit admitted transport is never bypassed
+    assert oracle._transport("true")[0] == "ai-ssh"
+    monkeypatch.setattr(oracle, "TRANSPORT", "ssh")
     monkeypatch.setattr(oracle, "ROOT", "/elsewhere")
     monkeypatch.setattr(oracle, "TRANSPORT", "ai-ssh")
     assert oracle._transport("true")[0] == "ai-ssh"

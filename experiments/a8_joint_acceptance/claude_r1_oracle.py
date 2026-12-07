@@ -87,7 +87,7 @@ def _runs_on_oracle() -> bool:
 
 
 def _transport(remote: str) -> list[str]:
-    if _runs_on_oracle():
+    if TRANSPORT == "ssh" and _runs_on_oracle():
         return ["bash", "-c", remote]
     if TRANSPORT == "ssh":
         return [_ssh_binary(), "-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", TARGET, remote]
