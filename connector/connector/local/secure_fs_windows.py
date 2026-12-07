@@ -131,11 +131,26 @@ def open_beneath(grants: list[Grant], raw_path: str, *, default_root: str, want:
                  write_flags: int = 0) -> Iterator[tuple[int, str]]:
     grant, parts = _relative(grants, raw_path, default_root)
     with ExitStack() as stack:
-        root_handle = _open(grant.root, access=GENERIC_READ, disposition=OPEN_EXISTING, directory=True)
+        # TA-04: open the authorized root from its volume root one component at a
+        # time; every ancestor must be a real directory (no junction/symlink/reparse
+        # point) and stays open without FILE_SHARE_DELETE for the whole operation.
+        drive, rest = ntpath.splitdrive(grant.root.replace("/", "\\"))
+        if not drive:
+            raise AccessDenied("authorized root must include a drive or UNC share")
+        current = drive + "\\"
+        root_handle = _open(current, access=GENERIC_READ, disposition=OPEN_EXISTING, directory=True)
         stack.callback(_k32.CloseHandle, root_handle)
-        info = _info(root_handle)
-        if info.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT or not info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY:
-            raise AccessDenied("authorized root must be a real directory")
+        for component in [p for p in rest.split("\\") if p not in ("", ".")]:
+            if component == "..":
+                raise AccessDenied("parent traversal is not allowed")
+            current = ntpath.join(current, component)
+            root_handle = _open(current, access=GENERIC_READ, disposition=OPEN_EXISTING, directory=True)
+            stack.callback(_k32.CloseHandle, root_handle)
+            info = _info(root_handle)
+            if info.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT:
+                raise AccessDenied("authorized root or one of its ancestors is a reparse point")
+            if not info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY:
+                raise AccessDenied("authorized root must be a real directory")
         root_final = _final_path(root_handle)
         current = grant.root
         leaf_is_file = want == "file" or bool(write_flags)

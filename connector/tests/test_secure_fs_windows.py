@@ -93,3 +93,18 @@ def test_write_cannot_escape(tree):
             grants, r"..\outside\pwn.txt", default_root=root, want="file", write_flags=os.O_RDWR | os.O_CREAT):
         pass
     assert not (base / "outside" / "pwn.txt").exists()
+
+
+def test_authorized_root_ancestor_junction_refused(tmp_path):
+    # TA-04: C:\...\parent replaced by a junction while parent\Project stays a real directory.
+    from connector.local import secure_fs
+    from connector.local.secure_fs import AccessDenied, Grant
+
+    (tmp_path / "outside" / "Project").mkdir(parents=True)
+    (tmp_path / "outside" / "Project" / "secret.txt").write_text("secret")
+    subprocess.run(["cmd", "/c", "mklink", "/J", str(tmp_path / "parent"), str(tmp_path / "outside")],
+                   check=True, capture_output=True)
+    root = str(tmp_path / "parent" / "Project")
+    with pytest.raises(AccessDenied), secure_fs.open_beneath([Grant(root)], "secret.txt", default_root=root,
+                                                              want="file"):
+        pass

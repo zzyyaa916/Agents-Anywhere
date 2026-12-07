@@ -57,6 +57,27 @@ def _ssh(remote: str, log_stem: Path, timeout: int) -> dict:
     return {"argv": argv, "exitCode": code, "logs": [out.name, err.name], "sha256": digest}
 
 
+def _expected_commit() -> str:
+    """The Oracle checkout must be exactly the commit this Windows checkout runs."""
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=Path(__file__).resolve().parents[2],
+                          capture_output=True, text=True, timeout=30, check=False).stdout.strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", head):
+        raise ValueError("local checkout commit unavailable")
+    return head
+
+
+def _remote(body: str, *, admitted: bool) -> str:
+    """Strict remote shell: any failure aborts; checkout and baseline are verified first.
+
+    Heavy test work goes through the existing aa-task-run admission (no new scheduler);
+    if admission is unavailable the step fails instead of bypassing it.
+    """
+    runner = "aa-task-run --class heavy -- " if admitted else ""
+    return ("set -eu; cd " + shlex.quote(ROOT + "/server") + "; "
+            "test \"$(git rev-parse HEAD)\" = " + shlex.quote(_expected_commit()) + "; "
+            + _remote_env() + runner + body)
+
+
 def _remote_env() -> str:
     url = f"postgresql+asyncpg://{PG_USER}@{PG_URL_HOST}/{DATABASE}"
     return (f"export AGENT_SERVER_TEST_DB_URL={shlex.quote(url)} "
@@ -65,12 +86,11 @@ def _remote_env() -> str:
 
 def preflight(evidence: Path) -> int:
     _safe_inputs()
-    remote = ("cd " + shlex.quote(ROOT + "/server") + " && " + _remote_env() +
-              "grep -q 'CURRENT_SCHEMA_REVISION = \"v2_74\"' agent_server/infra/db/migrations.py && "
+    remote = _remote("grep -q 'CURRENT_SCHEMA_REVISION = \"v2_74\"' agent_server/infra/db/migrations.py && "
               "redis-cli -p " + shlex.quote(REDIS_PORT) + " PING | grep -q PONG && "
               ".venv/bin/python -c \"import asyncio,os,asyncpg;"
               "u=os.environ['AGENT_SERVER_TEST_DB_URL'].replace('+asyncpg','');"
-              "asyncio.run(asyncpg.connect(u)).is_closed() is False or exit(1)\"")
+              "asyncio.run(asyncpg.connect(u)).is_closed() is False or exit(1)\"", admitted=False)
     record = _ssh(remote, evidence / "oracle-preflight", 60)
     print(json.dumps({"preflight": record["exitCode"] == 0}))
     return 0 if record["exitCode"] == 0 else 2
@@ -79,13 +99,14 @@ def preflight(evidence: Path) -> int:
 def run(receipt: Path) -> int:
     _safe_inputs()
     evidence = receipt.parent
-    remote = ("cd " + shlex.quote(ROOT + "/server") + " && " + _remote_env() +
-              ".venv/bin/python -m pytest -q -p no:cacheprovider " + " ".join(map(shlex.quote, R1_TESTS)))
+    remote = _remote(".venv/bin/python -m pytest -q -p no:cacheprovider " + " ".join(map(shlex.quote, R1_TESTS)),
+                     admitted=True)
     record = _ssh(remote, evidence / "oracle-r1-suite", 1800)
     ok = record["exitCode"] == 0
     item = {"status": "PASS" if ok else "FAIL", "provenance": "real" if ok else "unproved",
             "evidence": record["logs"], "exitCode": record["exitCode"], "sha256": record["sha256"],
-            "scope": "real PostgreSQL/Redis on Oracle; Server lifecycle/board suites; not desktop execution"}
+            "scope": ("single-process Server test suites (TestClient + handler) on Oracle real PostgreSQL; "
+                      "NOT dual-Server/Redis interleaving (TA-03) and NOT desktop/runtime execution")}
     payload = {"driver": "oracle", "author": "Claude Code",
                "results": {"oracle_server": dict(item), "r1": dict(item)}}
     with receipt.open("x", encoding="utf-8", newline="\n") as stream:

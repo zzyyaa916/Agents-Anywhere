@@ -498,9 +498,9 @@ def test_r1cx02_presence_switch_between_read_and_cas_writes_nothing(r1):
     "DROP INDEX uq_session_file_grants_active",
     "ALTER TABLE session_file_grants DROP CONSTRAINT ck_session_file_grants_kind",
     "ALTER TABLE session_file_grants ALTER COLUMN root DROP NOT NULL",
-    "ALTER TABLE session_file_grants DROP CONSTRAINT ck_session_file_grants_root; "
+    ("ALTER TABLE session_file_grants DROP CONSTRAINT ck_session_file_grants_root; "
     "ALTER TABLE session_file_grants ADD CONSTRAINT ck_session_file_grants_root "
-    "CHECK (octet_length(root) BETWEEN 1 AND 4096) NOT VALID",
+    "CHECK (octet_length(root) BETWEEN 1 AND 4096) NOT VALID"),
 ])
 def test_a12_mig01_unversioned_v2_74_requires_complete_structure(fresh_database_url, damage):
     from sqlalchemy import create_engine

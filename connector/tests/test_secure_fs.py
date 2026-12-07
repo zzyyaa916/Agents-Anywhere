@@ -1,11 +1,12 @@
 import os
+import sys
 
 import pytest
-
 from connector.local import secure_fs as sf
 from connector.local.secure_fs import AccessDenied, Grant
 
-pytestmark = pytest.mark.skipif(not sf.SUPPORTED, reason="Linux handle-based implementation only")
+# Linux openat implementation suite; Windows is covered by test_secure_fs_windows.py.
+pytestmark = pytest.mark.skipif(not sys.platform.startswith("linux"), reason="Linux openat implementation suite")
 
 
 @pytest.fixture
@@ -75,14 +76,12 @@ def test_write_beneath_root_only(tree):
     with sf.open_beneath(grants, "src/new.txt", default_root=root, want="file", write_flags=flags) as (fd, _):
         os.write(fd, b"ok")
     assert (base / "project" / "src" / "new.txt").read_text() == "ok"
-    with pytest.raises(AccessDenied):
-        with sf.open_beneath(grants, "../outside/w.txt", default_root=root, want="file", write_flags=flags):
-            pass
+    with pytest.raises(AccessDenied), sf.open_beneath(grants, "../outside/w.txt", default_root=root, want="file", write_flags=flags):
+        pass
     assert not (base / "outside" / "w.txt").exists()
     os.symlink(base / "outside" / "secret.txt", base / "project" / "wlink")
-    with pytest.raises(AccessDenied):
-        with sf.open_beneath(grants, "wlink", default_root=root, want="file", write_flags=flags):
-            pass
+    with pytest.raises(AccessDenied), sf.open_beneath(grants, "wlink", default_root=root, want="file", write_flags=flags):
+        pass
     assert (base / "outside" / "secret.txt").read_text() == "secret"
 
 
@@ -90,12 +89,11 @@ def test_directory_listing_bounded(tree):
     base, grants, root = tree
     with sf.open_beneath(grants, "", default_root=root, want="dir") as (fd, display):
         assert sorted(os.listdir(fd)) == ["src"] and display == root
-    with pytest.raises(AccessDenied):
-        with sf.open_beneath(grants, str(base), default_root=root, want="dir"):
-            pass
+    with pytest.raises(AccessDenied), sf.open_beneath(grants, str(base), default_root=root, want="dir"):
+        pass
 
 
 def test_no_grants_rejects(tree):
-    base, _grants, root = tree
+    _base, _grants, root = tree
     with pytest.raises(AccessDenied):
         read([], "src/a.txt", root)

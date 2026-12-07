@@ -28,7 +28,8 @@ if str(REPO) not in sys.path:  # executed by path from the joint runner
 
 from experiments.a8_joint_acceptance import claude_r1_oracle as oracle
 
-CONNECTOR_TESTS = ["tests/test_secure_fs_windows.py", "tests/test_secure_fs.py", "tests/test_file_ops.py"]
+# test_secure_fs.py is the Linux (openat) implementation suite; Windows runs its own suite.
+CONNECTOR_TESTS = ["tests/test_secure_fs_windows.py", "tests/test_file_ops.py"]
 SERVER_TESTS = ["tests/test_file_access_integration.py", "unit_tests/test_file_access.py"]
 
 
@@ -51,8 +52,8 @@ def run(receipt: Path) -> int:
     windows_skipped = bool(re.search(r"SKIPPED.*test_secure_fs_windows", output))
     a12_ok = connector["exitCode"] == 0 and sys.platform == "win32" and not windows_skipped
     oracle._safe_inputs()
-    remote = ("cd " + oracle.shlex.quote(oracle.ROOT + "/server") + " && " + oracle._remote_env() +
-              ".venv/bin/python -m pytest -q -p no:cacheprovider " + " ".join(SERVER_TESTS))
+    remote = oracle._remote(".venv/bin/python -m pytest -q -p no:cacheprovider " + " ".join(SERVER_TESTS),
+                            admitted=True)
     server = oracle._ssh(remote, evidence / "files-server-authorization", 1800)
     perm_ok = server["exitCode"] == 0
     payload = {"driver": "files", "author": "Claude Code", "results": {
@@ -63,7 +64,8 @@ def run(receipt: Path) -> int:
                 "scope": "Connector file boundary on this host's real filesystem"},
         "permissions": {"status": "PASS" if perm_ok else "FAIL", "provenance": "real" if perm_ok else "unproved",
                         "evidence": server["logs"], "exitCode": server["exitCode"], "sha256": server["sha256"],
-                        "scope": "Server grants/revocation/tokens/transfers on Oracle real PostgreSQL"},
+                        "scope": ("single-process Server authorization suites on Oracle real PostgreSQL; "
+                                  "Connector side covered by the a12 category on this host")},
     }}
     with receipt.open("x", encoding="utf-8", newline="\n") as stream:
         json.dump(payload, stream, indent=2)
