@@ -205,6 +205,10 @@ def list_directories(params: dict[str, Any]) -> dict[str, Any]:
     or writes file data and never follows symbolic links.
     """
     raw = params.get("path")
+    if raw == "" and secure_fs.WINDOWS:
+        drives = [{"name": f"{letter}:", "path": f"{letter}:\\", "type": "directory", "size": None}
+                  for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" if os.path.isdir(f"{letter}:\\")]
+        return {"path": "", "entries": drives, "truncated": False, "targetPath": "", "targetType": "directory"}
     if raw in (None, "", "~"):
         raw = os.path.expanduser("~")
     if not secure_fs.is_absolute_root(raw) or "\x00" in raw:

@@ -27,6 +27,7 @@ class FileAccessDecision:
     session_id: str
     path: str
     policy: dict[str, Any]
+    root: str = ""
 
 
 async def connector_supports_file_access(manager, connector_id: str) -> bool:
@@ -50,11 +51,27 @@ async def gate(store, manager, *, user_id: str, connector_id: str, session_id: s
     grants = await store.list_file_grants(session_id, user_id=user_id)
     roots = [g["root"] for g in grants if g["connectorId"] == connector_id]
     workdir = next((g["root"] for g in grants if g["kind"] == "workdir"), None)
+    base = workdir or (roots[0] if roots else None)
+    if base is not None and path not in ("", "."):
+        # Reuse the established client path normalisation (e.g. "/C:/..." from
+        # Markdown links, mixed separators); containment is decided afterwards.
+        from agent_server.services.workspace import (
+            WorkspaceServiceError,
+            _looks_like_windows_path,
+            resolve_workspace_path,
+        )
+
+        windows = windows or _looks_like_windows_path(base)
+        try:
+            path = resolve_workspace_path(base, path)
+        except WorkspaceServiceError as exc:
+            raise FileAccessDenied(str(exc)) from None
     authorized = authorize(roots, path, default_root=workdir, windows=windows)
     if not await connector_supports_file_access(manager, connector_id):
         raise FileAccessUnavailable("this Connector must be upgraded to use file access")
     return FileAccessDecision(
         session_id=session_id,
         path=authorized.path,
+        root=authorized.root,
         policy={"version": 1, "grants": roots, "workdir": workdir},
     )

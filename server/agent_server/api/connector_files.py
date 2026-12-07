@@ -19,6 +19,7 @@ from agent_server.core.auth import (
     verify_signed_token,
     verify_user_access_token,
 )
+from agent_server.core.file_access import FileAccessDenied, authorize
 from agent_server.core.models import (
     FsPreviewReadRequest,
     FsPreviewReadTextRequest,
@@ -44,7 +45,6 @@ from agent_server.infra.fs_downloads import FsDownloadRelayManager
 from agent_server.infra.repositories.facade import Store
 from agent_server.services.connector_files import ConnectorFileService
 from agent_server.services.connector_rpc import ConnectorServiceError
-from agent_server.core.file_access import FileAccessDenied, authorize
 from agent_server.services.file_access import FileAccessUnavailable, gate
 from agent_server.services.workspace import request_connector, resolve_workspace_path
 
@@ -78,7 +78,10 @@ async def connector_fs_list(
         # Workspace picker (no session yet): subdirectory names only.
         if not isinstance(root_value, str) or not root_value.strip():
             raise HTTPException(status_code=422, detail="root is required")
-        target = root_value if raw_path in ("", ".") else resolve_workspace_path(root_value, raw_path)
+        if connector.deviceOs == "windows" and raw_path == "":
+            target = ""  # Windows top level: the Connector lists drives
+        else:
+            target = root_value if raw_path in ("", ".") else resolve_workspace_path(root_value, raw_path)
         result = await _picker_listing(manager, connector_id, target)
         return RpcResponsePayload(ok=True, result=result)
     if raw_path in ("", "."):
@@ -145,8 +148,7 @@ async def create_connector_fs_preview_token(
     connector = await require_owned_connector(connector_id, user_id, store)
     decision = await _gate(store, manager, user_id, connector, sessionId, payload.path)
     path = decision.path
-    # The token's "root" carries the session binding; grants are re-checked at every use.
-    root = decision.session_id
+    root = decision.root  # authorized root (display/compat); grants are re-checked at every use
     expires_at = _utc_now_plus_seconds(FS_PREVIEW_OPEN_EXPIRES_IN)
     preview_token = create_signed_token(
         FS_PREVIEW_OPEN_TOKEN_KIND,
@@ -155,6 +157,7 @@ async def create_connector_fs_preview_token(
             "connector_id": connector_id,
             "root": root,
             "path": path,
+            "session_id": decision.session_id,
         },
         FS_PREVIEW_OPEN_EXPIRES_IN,
     )
@@ -187,7 +190,8 @@ async def create_connector_fs_preview_session(
     connector_id = str(token_payload.get("connector_id") or "")
     root = str(token_payload.get("root") or "")
     path = str(token_payload.get("path") or "")
-    if not user_id or not connector_id or not root or not path:
+    session_id = str(token_payload.get("session_id") or "")
+    if not user_id or not connector_id or not root or not path or not session_id:
         raise HTTPException(status_code=400, detail="invalid preview token")
     consumed = await store.consume_fs_preview_token(
         token=payload.previewToken,
@@ -208,6 +212,7 @@ async def create_connector_fs_preview_session(
             "connector_id": connector_id,
             "root": root,
             "path": path,
+            "session_id": session_id,
         },
         FS_PREVIEW_ACCESS_EXPIRES_IN,
     )
@@ -233,7 +238,7 @@ async def connector_fs_preview_read_text(
         connector_id, preview["user_id"], store, manager
     )
     # Grants are re-read now: a revoked grant invalidates outstanding tokens.
-    decision = await _gate(store, manager, preview["user_id"], connector, preview["root"], preview["path"])
+    decision = await _gate(store, manager, preview["user_id"], connector, preview["session_id"], preview["path"])
     result = await request_connector(
         manager,
         connector_id,
@@ -261,7 +266,7 @@ async def connector_fs_preview_read(
     connector = await require_owned_online_connector(
         connector_id, preview["user_id"], store, manager
     )
-    decision = await _gate(store, manager, preview["user_id"], connector, preview["root"], preview["path"])
+    decision = await _gate(store, manager, preview["user_id"], connector, preview["session_id"], preview["path"])
     try:
         prepared = await files.prepare_download(
             connector_id=connector_id,
@@ -310,12 +315,12 @@ async def connector_fs_transfer_download(
             transfer is None
             or transfer.connector_id != connector_id
             or preview["connector_id"] != connector_id
-            or preview["root"] != transfer.root
+            or preview["session_id"] != transfer.root
             or preview["path"] != transfer.path
         ):
             raise HTTPException(status_code=404, detail="transfer not found")
         user_id = preview["user_id"]
-        session_id = preview["root"]
+        session_id = preview["session_id"]
     else:
         user_id = _user_id_from_authorization(authorization)
         session_id = sessionId
@@ -440,13 +445,15 @@ def _fs_preview_access_payload(token: str) -> dict[str, str]:
     connector_id = str(payload.get("connector_id") or "")
     root = str(payload.get("root") or "")
     path = str(payload.get("path") or "")
-    if not user_id or not connector_id or not root or not path:
+    session_id = str(payload.get("session_id") or "")
+    if not user_id or not connector_id or not root or not path or not session_id:
         raise HTTPException(status_code=401, detail="invalid preview access token")
     return {
         "user_id": user_id,
         "connector_id": connector_id,
         "root": root,
         "path": path,
+        "session_id": session_id,
     }
 
 
