@@ -1,0 +1,35 @@
+{
+  "command": [
+    "../.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-s",
+    "experiments/a8_local_bridge/test_websocket.py",
+    "-x"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+  "sourceCommit": "61a39e0aa01ecd92eb7f013bdb03fe2e924ecb7e",
+  "diffSHA256": "805a7af90aebb7e270407f0cc370029a322ca0c7713cb6352dbb5acf9fd925eb",
+  "startedUTC": "2026-12-07T01:43:21.674630+00:00",
+  "finishedUTC": "2026-12-07T01:43:43.233179+00:00",
+  "exitCode": 0,
+  "log": "codex-final-bridge-websocket-v5.log",
+  "SHA256": "3974c279482025350a937a79ca9759aa25598c3dd65625f560978b8910d28aae",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit",
+  "prototypeFilesSHA256": {
+    "experiments/a8_local_bridge/crash_worker.py": "f64d96967567e221d3d9c60f03a76d32af8e1d756a8ef6a559e554a914e24ae2",
+    "experiments/a8_local_bridge/websocket.py": "99cf1d1142bbd9baa7859d3c2f9dfb9e931ae2732d79f64c320e35ababc84338",
+    "experiments/a8_local_bridge/test_bridge.py": "ce1df7305eaafa3d9d31cfad92a8fca76ae896b7e75d2057ce1bae64bfc97c00",
+    "experiments/a8_local_bridge/native.py": "46b20a5e3bd6d62a1635ae29850e6e970ebaf7c45a358dd6625e0676cdd92246",
+    "experiments/a8_local_bridge/support.py": "66047b8f84c5aa3c36e3f010b22c999dfc061c77e13fd6796f4d86318632562b",
+    "experiments/a8_local_bridge/crash.py": "5811d18e6df02cd4470c4f012388da0a8f21e181d4786309727ea3bcf6751dca",
+    "experiments/a8_local_bridge/test_websocket.py": "9fe8a0c59ce0fbab623c1bce1d56b8277e5efe15635c06bda62cc954d59612f9",
+    "experiments/a8_local_bridge/crash_controller.py": "dfb940c941409b658534a3f8ec56deb528d60809726959fee03ef63b31e9fff4",
+    "experiments/a8_local_bridge/test_crash.py": "5a14bcb9eddd2f77738a4c9245ec8054c9f452e21a7ab61242a33401dceda0e6",
+    "experiments/a8_local_bridge/bridge.py": "666b2843127e2da3b9d6785e619bcafed51a72eb1d363e46207aa163177488f6",
+    "experiments/a8_local_bridge/test_native.py": "8caa1ae344af9604335aa3de47fd6b1685ba0e00b22c53549e17b6b17c7e52fc"
+  }
+}

@@ -1,0 +1,84 @@
+F
+=================================== FAILURES ===================================
+______ test_native_websocket_turn_goal_tool_cancel_and_reconnect[asyncio] ______
+
+predicate = <function test_native_websocket_turn_goal_tool_cancel_and_reconnect.<locals>.<lambda> at 0xe53cff9762a0>
+
+    async def until(predicate):
+        async with asyncio.timeout(3):
+            while not predicate():
+>               await asyncio.sleep(0.005)
+
+experiments/a8_local_bridge/test_bridge.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+delay = 0.005, result = None
+
+    async def sleep(delay, result=None):
+        """Coroutine that completes after a given time (in seconds)."""
+        if delay <= 0:
+            await __sleep0()
+            return result
+    
+        loop = events.get_running_loop()
+        future = loop.create_future()
+        h = loop.call_later(delay,
+                            futures._set_result_unless_cancelled,
+                            future, result)
+        try:
+>           return await future
+                   ^^^^^^^^^^^^
+E           asyncio.exceptions.CancelledError
+
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/tasks.py:665: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-codex/pytest-27/test_native_websocket_turn_goa0')
+
+    @pytest.mark.anyio
+    async def test_native_websocket_turn_goal_tool_cancel_and_reconnect(tmp_path):
+        async with system(BINARY) as (supplier, bridge, origin), Native(tmp_path / 'native', origin, bridge,
+                                                                      synthetic_chatgpt=True) as native:
+            thread = await native.thread()
+            supplier.model_gate.clear()
+            turn = await native.start(thread)
+>           await until(lambda: bridge.consumption_snapshot(thread, turn, identity()) is not None)
+
+experiments/a8_local_bridge/test_websocket.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+experiments/a8_local_bridge/test_bridge.py:43: in until
+    async with asyncio.timeout(3):
+               ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0xe53cff989440>
+
+    async def __aexit__(
+        self,
+        exc_type: Optional[Type[BaseException]],
+        exc_val: Optional[BaseException],
+        exc_tb: Optional[TracebackType],
+    ) -> Optional[bool]:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is exceptions.CancelledError:
+                # Since there are no new cancel requests, we're
+                # handling this.
+>               raise TimeoutError from exc_val
+E               TimeoutError
+
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/timeouts.py:115: TimeoutError
+=========================== short test summary info ============================
+FAILED experiments/a8_local_bridge/test_websocket.py::test_native_websocket_turn_goal_tool_cancel_and_reconnect[asyncio]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 7.09s

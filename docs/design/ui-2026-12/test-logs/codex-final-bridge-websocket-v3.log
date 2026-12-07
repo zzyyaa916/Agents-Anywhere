@@ -1,0 +1,45 @@
+F
+=================================== FAILURES ===================================
+______ test_native_websocket_turn_goal_tool_cancel_and_reconnect[asyncio] ______
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-codex/pytest-29/test_native_websocket_turn_goa0')
+
+    @pytest.mark.anyio
+    async def test_native_websocket_turn_goal_tool_cancel_and_reconnect(tmp_path):
+        async with system(BINARY) as (supplier, bridge, origin), Native(tmp_path / 'native', origin, bridge,
+                                                                      synthetic_chatgpt=True) as native:
+            thread = await native.thread()
+            supplier.model_gate.clear()
+            turn = await native.start(thread)
+            await until(lambda: bridge.consumption_snapshot(thread, turn, identity()) is not None)
+            assert supplier.ws_connections > 0 and bridge.metrics['ws_requests'] > 0
+            supplier.model_gate.set()
+            assert await native.wait(turn) == 'completed'
+            assert bridge.consumption_snapshot(thread, turn, identity()) is None
+            supplier.tool = True
+            assert await native.wait(await native.start(thread)) == 'completed'
+            assert supplier.tool_output_observed and native.command_successes > 0
+            supplier.tool = False
+            await native.rpc('thread/goal/set', {'threadId': thread, 'objective': 'Continue synthetic goal.', 'status': 'active'})
+            count = supplier.requests
+            await until(lambda: supplier.requests > count + 1)
+            await native.rpc('thread/goal/set', {'threadId': thread, 'status': 'paused'})
+            await until(lambda: thread not in native.live)
+            supplier.model_gate.clear()
+            turn = await native.start(thread)
+            await until(lambda: bridge.consumption_snapshot(thread, turn, identity()) is not None)
+            await native.rpc('turn/interrupt', {'threadId': thread, 'turnId': turn})
+            assert await native.wait(turn) in {'interrupted', 'failed'}
+            assert bridge.consumption_snapshot(thread, turn, identity()) is None
+            supplier.model_gate.set()
+            assert await native.wait(await native.start(thread)) == 'completed'
+>           assert all(pair in native.starts for pair in supplier.turns), {'missing': [pair for pair in supplier.turns if pair not in native.starts], 'native': native.starts}
+E           AssertionError: {'missing': [('01a24e28-9353-7731-95fc-c18333b2a809', '')], 'native': [('01a24e28-9353-7731-95fc-c18333b2a809', '01a24...24e28-d03d-7cd0-84e0-3815b7564c2d'), ('01a24e28-9353-7731-95fc-c18333b2a809', '01a24e28-d076-75a0-887d-46ddf8d85438')]}
+E           assert False
+E            +  where False = all(<generator object test_native_websocket_turn_goal_tool_cancel_and_reconnect.<locals>.<genexpr> at 0xf3a7c29d3ac0>)
+
+experiments/a8_local_bridge/test_websocket.py:102: AssertionError
+=========================== short test summary info ============================
+FAILED experiments/a8_local_bridge/test_websocket.py::test_native_websocket_turn_goal_tool_cancel_and_reconnect[asyncio]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 18.87s
