@@ -11,6 +11,8 @@ import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, RedirectResponse, StreamingResponse
 
+from experiments.a8_local_bridge.bridge import decode_payload
+
 
 def fake_tokens(label='A'):
     def encode(obj):
@@ -64,9 +66,19 @@ class Supplier:
         self.tool_sent = False
         self.tool_output_observed = False
         self.turns = []
+        self.paths = []
+        @self.app.middleware('http')
+        async def record_path(request, call_next):
+            self.paths.append(request.url.path)
+            return await call_next(request)
         self.app.add_api_route('/responses', self.model, methods=['POST'])
         self.app.add_api_route('/usage', self.usage, methods=['GET'])
         self.app.add_api_route('/models', lambda: {'data': []}, methods=['GET'])
+        self.app.add_api_route('/api/codex/accounts/check', lambda: {
+            'accounts': [{'id': 'workspace-A', 'plan_type': 'pro', 'can_access_with_session': True,
+                          'workspace_backend_origin': 'https://chatgpt.com',
+                          'account_routing_override': 'NO_CONSTRAINT'}],
+            'account_ordering': ['workspace-A'], 'default_account_id': 'workspace-A'}, methods=['GET'])
 
     async def usage(self, request: Request):
         self.usage_requests += 1
@@ -79,7 +91,7 @@ class Supplier:
 
     async def model(self, request: Request):
         self.requests += 1
-        body = await request.json()
+        body = decode_payload(await request.body(), request.headers.get('content-encoding'))
         metadata = json.loads(request.headers.get('x-codex-turn-metadata', '{}'))
         self.turns.append((metadata.get('thread_id'), metadata.get('turn_id')))
         if self.redirect:

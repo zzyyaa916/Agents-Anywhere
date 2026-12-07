@@ -1,0 +1,2 @@
+# Isolated prototype only; no Connector dependency or formal product wiring.
+zstandard==0.26.0

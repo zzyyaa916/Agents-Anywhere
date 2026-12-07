@@ -1,9 +1,10 @@
 # A-8 隔离原型（未接入产品）
 
-仅限原型验证，不安装到设备、不修改官方程序、不声明协议能力。使用已有Server测试环境中的FastAPI/uvicorn/httpx/psutil；没有给Connector增加依赖。运行测试：
+仅限原型验证，不安装到设备、不修改官方程序、不声明协议能力。使用已有Server测试环境中的FastAPI/uvicorn/httpx/psutil；没有给Connector增加依赖。原生ChatGPT格式请求采用zstd压缩，因此隔离测试额外安装requirements.txt中的zstandard（限制解压后大小，向上游转发原始字节）。运行测试：
 
 ```bash
-PYTHONPATH="$PWD:$PWD/connector" python -m pytest -q experiments/a8_local_bridge/test_bridge.py
+python -m pip install -r experiments/a8_local_bridge/requirements.txt
+PYTHONPATH="$PWD:$PWD/connector" python -m pytest -q experiments/a8_local_bridge
 ```
 
 支持当前HTTP/SSE原型：loopback固定端点转发、原生宿主精确PID/启动时间/可执行文件及内核TCP连接来源校验、控制面登记线程/回合、A-8a同凭据校验、有界异步迟到证明、取消/代次失效。没有HTTP管理或消费端点；任何真实扣卡均不在此原型实现中。测试消费仅调用A-8a产品代码配合MockTransport。
@@ -12,4 +13,4 @@ PYTHONPATH="$PWD:$PWD/connector" python -m pytest -q experiments/a8_local_bridge
 
 仅正常模型请求的原生元数据用于候选关联，还必须匹配控制器从可信原生事件登记的当前回合、宿主epoch与实际调用进程。供应商2xx推理响应与同份凭据的认证用量响应都成立后才能给出身份。请求头不独立充当执行证明。不保留提示词、模型输出或认证秘密；凭据仅在当前有界候选内存里，结束/撤销/重启清除。
 
-尚未声称支持WebSocket、真实OAuth、Windows来源校验或官方桌面IPC。它们必须单独实测，失败时不得据HTTP原型通过接线产品。桥硬故障不能承诺在原生请求中途无损切回；实际恢复/idle重新配置路径在后续原生探针验证，不自动重启用户正在执行的任务。
+尚未声称支持WebSocket、真实OAuth、Windows来源校验或官方桌面IPC。它们必须单独实测，失败时不得据HTTP原型通过接线产品。桥硬故障不能承诺在原生请求中途无损切回；已用原生thread/unsubscribe及thread/resume在空闲后恢复同会话直连，无需重启宿主；运行中拒绝切换。尚未验证桥进程硬崩溃后的完整恢复，不自动重启用户正在执行的任务。

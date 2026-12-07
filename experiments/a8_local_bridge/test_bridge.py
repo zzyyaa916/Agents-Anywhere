@@ -210,3 +210,18 @@ async def test_upstream_redirect_does_not_forward_to_another_address():
         response = await client.post(base + '/responses', headers=headers(), json={})
         assert response.status_code == 502 and paths == ['/responses']
         assert bridge.consumption_snapshot('thread', 'turn', identity()) is None
+
+
+def test_compressed_native_request_is_bounded_and_not_trusted_without_decode():
+    import zstandard
+
+    from experiments.a8_local_bridge.bridge import MAX_BODY, decode_payload
+
+    compressor = zstandard.ZstdCompressor()
+    assert decode_payload(compressor.compress(b'{"generate":false}'), 'zstd') == {'generate': False}
+    with pytest.raises(ValueError):
+        decode_payload(compressor.compress(b' ' * (MAX_BODY + 1)), 'zstd')
+    with pytest.raises(zstandard.ZstdError):
+        decode_payload(b'invalid compressed data', 'zstd')
+    with pytest.raises(ValueError):
+        decode_payload(b'{}', 'unsupported')

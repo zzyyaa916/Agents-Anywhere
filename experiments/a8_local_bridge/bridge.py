@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import io
 import ipaddress
 import json
 import secrets
@@ -14,6 +15,7 @@ from urllib.parse import urlsplit
 
 import httpx
 import psutil
+import zstandard
 from connector.runtimes.codex.usage_protocol import (
     consumption_identity,
     consumption_tokens,
@@ -39,6 +41,19 @@ class Candidate:
     accepted: bool = False
     identity: dict | None = None
     verified_at: float | None = None
+
+
+def decode_payload(body, encoding):
+    if encoding == 'zstd':
+        with zstandard.ZstdDecompressor().stream_reader(io.BytesIO(body)) as reader:
+            decoded = reader.read(MAX_BODY + 1)
+        if len(decoded) > MAX_BODY:
+            raise ValueError('decompressed prototype request size limit')
+    elif encoding in (None, 'identity'):
+        decoded = body
+    else:
+        raise ValueError('unsupported prototype request compression')
+    return json.loads(decoded)
 
 
 class LocalBridge:
@@ -225,8 +240,8 @@ class LocalBridge:
             if request.method == 'POST':
                 try:
                     metadata = json.loads(request.headers.get('x-codex-turn-metadata', '{}'))
-                    payload = json.loads(body)
-                except (ValueError, TypeError):
+                    payload = decode_payload(body, request.headers.get('content-encoding'))
+                except (ValueError, TypeError, zstandard.ZstdError):
                     return JSONResponse({'error': 'invalid native request shape'}, status_code=400)
                 thread = metadata.get('thread_id') if isinstance(metadata, dict) else None
                 turn = metadata.get('turn_id') if isinstance(metadata, dict) else None
@@ -234,7 +249,8 @@ class LocalBridge:
                     return JSONResponse({'error': 'thread is not managed'}, status_code=403)
                 bearer = request.headers.get('authorization', '')
                 if (metadata.get('request_kind') == 'turn' and isinstance(payload, dict)
-                        and payload.get('generate') is not False and bearer.startswith('Bearer ')):
+                        and payload.get('generate') is not False and bearer.startswith('Bearer ')
+                        and request.headers.get('chatgpt-account-id')):
                     tokens = consumption_tokens({'access_token': bearer[7:],
                                                  'account_id': request.headers.get('chatgpt-account-id')})
                     fingerprint = hashlib.sha256((bearer + '\0' + str(tokens['account_id'])).encode()).hexdigest()
