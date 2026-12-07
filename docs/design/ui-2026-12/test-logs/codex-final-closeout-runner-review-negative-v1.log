@@ -1,0 +1,60 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+______ test_unexpected_controller_exception_still_writes_no_go_and_hashes ______
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-codex/pytest-50/test_unexpected_controller_exc0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf3016dbdd220>
+
+    def test_unexpected_controller_exception_still_writes_no_go_and_hashes(tmp_path, monkeypatch):
+        def broken(_evidence):
+            raise AttributeError('synthetic unexpected failure; do not expose this text')
+        monkeypatch.setattr(runner, 'baseline', broken)
+        monkeypatch.setattr(sys, 'argv', ['runner', '--oracle-preflight', '--output', str(tmp_path / 'evidence')])
+>       assert runner.main() == 2
+               ^^^^^^^^^^^^^
+
+experiments/a8_joint_acceptance/test_runner.py:78: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+experiments/a8_joint_acceptance/runner.py:196: in main
+    if not baseline(evidence):
+           ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+_evidence = <experiments.a8_joint_acceptance.runner.Evidence object at 0xf3016e0c6d80>
+
+    def broken(_evidence):
+>       raise AttributeError('synthetic unexpected failure; do not expose this text')
+E       AttributeError: synthetic unexpected failure; do not expose this text
+
+experiments/a8_joint_acceptance/test_runner.py:75: AttributeError
+__________________ test_timeout_cleans_registered_child_tree ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-codex/pytest-50/test_timeout_cleans_registered0')
+
+    def test_timeout_cleans_registered_child_tree(tmp_path):
+        import os
+        import time
+    
+        import psutil
+    
+        childfile = tmp_path / 'child.pid'
+        code = 'import subprocess,sys,time,pathlib; p=subprocess.Popen([sys.executable,"-c","import time; time.sleep(60)"]); pathlib.Path(sys.argv[1]).write_text(str(p.pid)); time.sleep(60)'
+        evidence = runner.Evidence(tmp_path / 'evidence')
+        record = evidence.run('tree-timeout', [sys.executable, '-c', code, str(childfile)], timeout=0.8)
+        assert record['exitCode'] == 124
+        pid = int(childfile.read_text())
+        try:
+            alive = psutil.pid_exists(pid) and psutil.Process(pid).status() != psutil.STATUS_ZOMBIE
+            if alive:
+                process = psutil.Process(pid)
+                created = process.create_time()
+                try:
+>                   assert not alive, 'owned descendant survived its executor timeout'
+E                   AssertionError: owned descendant survived its executor timeout
+E                   assert not True
+
+experiments/a8_joint_acceptance/test_runner.py:103: AssertionError
+=========================== short test summary info ============================
+FAILED experiments/a8_joint_acceptance/test_runner.py::test_unexpected_controller_exception_still_writes_no_go_and_hashes
+FAILED experiments/a8_joint_acceptance/test_runner.py::test_timeout_cleans_registered_child_tree
+2 failed, 6 deselected in 0.89s
