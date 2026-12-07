@@ -1,0 +1,994 @@
+EEEEEEEEEEEEEEE.................                                         [100%]
+==================================== ERRORS ====================================
+__ ERROR at setup of test_created_session_has_workdir_grant_and_reads_inside ___
+
+api = (<conftest.ApiV2TestClient object at 0xfd35691b8b30>, {'Authorization': 'Bearer <redacted>'})
+tmp_path = PosixPath('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-217/test_created_session_has_workd0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd356827ed80>
+
+    @pytest.fixture
+    def env(api, tmp_path, monkeypatch):
+        client, headers = api
+        base = tmp_path.resolve()
+        work = base / "project"
+        (work / "src").mkdir(parents=True)
+        (work / "src" / "a.txt").write_text("inside")
+        (base / "outside").mkdir()
+        (base / "outside" / "secret.txt").write_text("secret")
+        (base / "project-evil").mkdir()
+        (base / "project-evil" / "x.txt").write_text("evil")
+        (base / "extra").mkdir()
+        (base / "extra" / "b.txt").write_text("extra")
+        os.symlink(base / "outside" / "secret.txt", work / "link.txt")
+        connector = create_device(client, headers)
+        project = create_project(client, headers, connector, "a12")
+        seed_codex_model_catalog(client.app, connector)
+        seed_runtime_capabilities(client.app, connector, "codex", "catalog.model", "session.send_message")
+        device = Device(connector)
+        monkeypatch.setattr(client.app.state.rpc, "is_online", device.is_online)
+        monkeypatch.setattr(client.app.state.rpc, "request", device.request)
+        response = client.post("/api/v2/sessions/create-and-start", headers=headers, json={
+            "connectorId": connector, "projectId": project, "runtime": "codex", "content": "go", "cwd": str(work)})
+>       assert response.status_code == 200, response.text
+E       AssertionError: {"detail":{"code":"project_workspace_mismatch","message":"project connector and workspace must match the session"}}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Content]>.status_code
+
+tests/test_file_access_integration.py:76: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> v2_0, Create the v2.0 schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_0 -> v2_1, Fence Connector presence updates across Server instances.
+INFO  [alembic.runtime.migration] Running upgrade v2_1 -> v2_2, Preserve legacy settings and raw v1 data in the strict v2 model.
+INFO  [alembic.runtime.migration] Running upgrade v2_2 -> v2_3, Make Interaction notices authoritative and remove archived legacy storage.
+INFO  [alembic.runtime.migration] Running upgrade v2_3 -> v2_4, Store protocol clock revisions as 64-bit integers.
+INFO  [alembic.runtime.migration] Running upgrade v2_4 -> v2_5, Add durable runtime session state projection.
+INFO  [alembic.runtime.migration] Running upgrade v2_5 -> v2_6, Drop durable runtime session state projection.
+INFO  [alembic.runtime.migration] Running upgrade v2_6 -> v2_7, Drop persisted runtime notices.
+INFO  [alembic.runtime.migration] Running upgrade v2_7 -> v2_8, Remove runtime turn ownership from active session runs.
+INFO  [alembic.runtime.migration] Running upgrade v2_8 -> v2_9, Remove runtime turn data from Server timelines.
+INFO  [alembic.runtime.migration] Running upgrade v2_9 -> v2_10, Persist the latest complete timeline replacement revision.
+INFO  [alembic.runtime.migration] Running upgrade v2_10 -> v2_11, Add DeepSeek Harness agent facts and public Runtime metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_11 -> v2_12, Separate DSH source visibility from user archive state.
+INFO  [alembic.runtime.migration] Running upgrade v2_12 -> v2_13, Mark DSH archives inherited from the pre-source-state sync path.
+INFO  [alembic.runtime.migration] Running upgrade v2_13 -> v2_14, Split runtime discovery types from named runtime instances.
+INFO  [alembic.runtime.migration] Running upgrade v2_14 -> v2_15, Add Android application release metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_15 -> v2_16, Generalize application releases by platform.
+INFO  [alembic.runtime.migration] Running upgrade v2_16 -> v2_17, Remove application release checksums.
+INFO  [alembic.runtime.migration] Running upgrade v2_17 -> v2_18, Track latest turn-end read waterline.
+INFO  [alembic.runtime.migration] Running upgrade v2_18 -> v2_19, Persist stable session list ordering.
+INFO  [alembic.runtime.migration] Running upgrade v2_19 -> v2_20, Generalize runtime session source state observations.
+INFO  [alembic.runtime.migration] Running upgrade v2_20 -> v2_21, Persist per-session message queues.
+INFO  [alembic.runtime.migration] Running upgrade v2_21 -> v2_22, Retire the abandoned per-session message queue schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_22 -> v2_23, Add immutable public session shares.
+INFO  [alembic.runtime.migration] Running upgrade v2_23 -> v2_24, Widen session sequence clocks and persist the allocation high watermark.
+INFO  [alembic.runtime.migration] Running upgrade v2_24 -> v2_25, Add email account identity and verification storage without converting users.
+INFO  [alembic.runtime.migration] Running upgrade v2_25 -> v2_26, Distinguish Desktop-managed connectors from CLI connectors.
+INFO  [alembic.runtime.migration] Running upgrade v2_26 -> v2_27, Add named projects and optional session bindings.
+INFO  [alembic.runtime.migration] Running upgrade v2_27 -> v2_28, Allow multiple projects to use the same workspace.
+INFO  [alembic.runtime.migration] Running upgrade v2_28 -> v2_29, Require connector sessions to resolve to a project workspace.
+INFO  [alembic.runtime.migration] Running upgrade v2_29 -> v2_30, Restore unique project workspaces and project names.
+INFO  [alembic.runtime.migration] Running upgrade v2_30 -> v2_31, Track projects explicitly created by the user.
+INFO  [alembic.runtime.migration] Running upgrade v2_31 -> v2_32, Retire client release storage while preserving its history.
+INFO  [alembic.runtime.migration] Running upgrade v2_32 -> v2_33, Remove the obsolete Runtime Control negotiation state.
+INFO  [alembic.runtime.migration] Running upgrade v2_33 -> v2_34, Index the per-session timeline order head.
+INFO  [alembic.runtime.migration] Running upgrade v2_34 -> v2_35, Index the per-session newest timeline row.
+INFO  [alembic.runtime.migration] Running upgrade v2_35 -> v2_36, Keep manually deleted runtime identities retired across Connector reconnects.
+INFO  [alembic.runtime.migration] Running upgrade v2_36 -> v2_37, Track who owns a session title so connector syncs cannot overwrite renames.
+INFO  [alembic.runtime.migration] Running upgrade v2_37 -> v2_38, Add inactivity auto-archive state to sessions.
+INFO  [alembic.runtime.migration] Running upgrade v2_38 -> v2_39, Store the user's manual sidebar order.
+INFO  [alembic.runtime.migration] Running upgrade v2_39 -> v2_40, Remove inactivity auto-archive from sessions.
+INFO  [alembic.runtime.migration] Running upgrade v2_40 -> v2_41, Remove the stored manual sidebar order.
+INFO  [alembic.runtime.migration] Running upgrade v2_41 -> v2_42, Replace the recomputed admin dashboard with event-driven usage statistics.
+INFO  [alembic.runtime.migration] Running upgrade v2_42 -> v2_43, Add the runtime instance startup phase.
+INFO  [alembic.runtime.migration] Running upgrade v2_43 -> v2_44, Remove unconfigured runtime placeholders left by manual deletion.
+INFO  [alembic.runtime.migration] Running upgrade v2_44 -> v2_45, Durable workspace preparation and asynchronous session creation.
+Revision ID: v2_45
+Revises: v2_44
+INFO  [alembic.runtime.migration] Running upgrade v2_45 -> v2_46, Durable immutable plan documents and operation receipts.
+INFO  [alembic.runtime.migration] Running upgrade v2_46 -> v2_47, Durable unified goal state, operation journal and event outbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_47 -> v2_48, Align timeline and connector indexes with production.
+INFO  [alembic.runtime.migration] Running upgrade v2_48 -> v2_49, Track session inventory scans without rewriting every session row.
+INFO  [alembic.runtime.migration] Running upgrade v2_49 -> v2_50, Model connection reports, model configuration and Tokens Anywhere links.
+INFO  [alembic.runtime.migration] Running upgrade v2_50 -> v2_51, Model channels: the user's current channel, per-runtime overrides and switches.
+INFO  [alembic.runtime.migration] Running upgrade v2_51 -> v2_52, Durable channel reconciliation and notification outbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_52 -> v2_53, Add hourly rollups of usage events for the admin usage report.
+INFO  [alembic.runtime.migration] Running upgrade v2_53 -> v2_54, Permanent history deletion suppression and audit metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_54 -> v2_55, Account quota cache and account-wide collection gates.
+INFO  [alembic.runtime.migration] Running upgrade v2_55 -> v2_56, Durable session quota wait and original resume binding.
+INFO  [alembic.runtime.migration] Running upgrade v2_56 -> v2_57, Durable independent candidate groups; native sessions keep their existing lifecycle.
+INFO  [alembic.runtime.migration] Running upgrade v2_57 -> v2_58, Retain device cleanup receipts after project/session rows are deleted.
+INFO  [alembic.runtime.migration] Running upgrade v2_58 -> v2_59, Server-received Claude windows and durable global manual-probe control.
+INFO  [alembic.runtime.migration] Running upgrade v2_59 -> v2_60, Durable review loops, claims and usage associations (no historical backfill).
+INFO  [alembic.runtime.migration] Running upgrade v2_60 -> v2_61, Durable inline feedback batches; delivery receipts stay owned by review-loop.
+INFO  [alembic.runtime.migration] Running upgrade v2_61 -> v2_62, Durable interruption chains and acknowledged queued instructions.
+INFO  [alembic.runtime.migration] Running upgrade v2_62 -> v2_63, Per-session token ledger and review usageLinks attribution.
+INFO  [alembic.runtime.migration] Running upgrade v2_63 -> v2_64, Frozen scheduled jobs and heartbeat schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_64 -> v2_65, Persist bounded committee discussions.
+INFO  [alembic.runtime.migration] Running upgrade v2_65 -> v2_66, Extension scopes and external review request inbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_66 -> v2_67, Persist explicit committee member model and speaking configuration.
+INFO  [alembic.runtime.migration] Running upgrade v2_67 -> v2_68, UI preferences, skill counts, reset receipts and one-time enrollment.
+INFO  [alembic.runtime.migration] Running upgrade v2_68 -> v2_69, Link discussion and work faces, persist committee attachments and times.
+INFO  [alembic.runtime.migration] Running upgrade v2_69 -> v2_70, Search cache for the SkillsMP discovery service.
+INFO  [alembic.runtime.migration] Running upgrade v2_70 -> v2_71, Last observed device telemetry and completed database backups.
+INFO  [alembic.runtime.migration] Running upgrade v2_71 -> v2_72, Manual board phase for session cards.
+INFO  [alembic.runtime.migration] Running upgrade v2_72 -> v2_73, Bounded execution lifecycle register for automatic board completion (R1).
+INFO  [alembic.runtime.migration] Running upgrade v2_73 -> v2_74, A-12: per-session file access grants (working directory and explicit extra roots).
+2026-12-07 08:04:24.237 +08:00 | INFO     | agent_server.app:lifespan:156 - server concurrency pid=2185213 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T00:19:24.344455Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-07 08:04:24.445 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-07
+2026-12-07 08:04:24.479 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+_ ERROR at setup of test_outside_paths_rejected_by_server[../outside/secret.txt] _
+
+api = (<conftest.ApiV2TestClient object at 0xfd3562f37200>, {'Authorization': 'Bearer <redacted>'})
+tmp_path = PosixPath('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-217/test_outside_paths_rejected_by0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd3562a9f080>
+
+    @pytest.fixture
+    def env(api, tmp_path, monkeypatch):
+        client, headers = api
+        base = tmp_path.resolve()
+        work = base / "project"
+        (work / "src").mkdir(parents=True)
+        (work / "src" / "a.txt").write_text("inside")
+        (base / "outside").mkdir()
+        (base / "outside" / "secret.txt").write_text("secret")
+        (base / "project-evil").mkdir()
+        (base / "project-evil" / "x.txt").write_text("evil")
+        (base / "extra").mkdir()
+        (base / "extra" / "b.txt").write_text("extra")
+        os.symlink(base / "outside" / "secret.txt", work / "link.txt")
+        connector = create_device(client, headers)
+        project = create_project(client, headers, connector, "a12")
+        seed_codex_model_catalog(client.app, connector)
+        seed_runtime_capabilities(client.app, connector, "codex", "catalog.model", "session.send_message")
+        device = Device(connector)
+        monkeypatch.setattr(client.app.state.rpc, "is_online", device.is_online)
+        monkeypatch.setattr(client.app.state.rpc, "request", device.request)
+        response = client.post("/api/v2/sessions/create-and-start", headers=headers, json={
+            "connectorId": connector, "projectId": project, "runtime": "codex", "content": "go", "cwd": str(work)})
+>       assert response.status_code == 200, response.text
+E       AssertionError: {"detail":{"code":"project_workspace_mismatch","message":"project connector and workspace must match the session"}}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Content]>.status_code
+
+tests/test_file_access_integration.py:76: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-07 08:04:25.073 +08:00 | INFO     | agent_server.app:lifespan:156 - server concurrency pid=2185213 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T00:19:25.179718Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-07 08:04:25.312 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-07
+2026-12-07 08:04:25.337 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_ ERROR at setup of test_outside_paths_rejected_by_server[{base}/outside/secret.txt] _
+
+api = (<conftest.ApiV2TestClient object at 0xfd3562ba9d60>, {'Authorization': 'Bearer <redacted>'})
+tmp_path = PosixPath('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-217/test_outside_paths_rejected_by1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd3562617140>
+
+    @pytest.fixture
+    def env(api, tmp_path, monkeypatch):
+        client, headers = api
+        base = tmp_path.resolve()
+        work = base / "project"
+        (work / "src").mkdir(parents=True)
+        (work / "src" / "a.txt").write_text("inside")
+        (base / "outside").mkdir()
+        (base / "outside" / "secret.txt").write_text("secret")
+        (base / "project-evil").mkdir()
+        (base / "project-evil" / "x.txt").write_text("evil")
+        (base / "extra").mkdir()
+        (base / "extra" / "b.txt").write_text("extra")
+        os.symlink(base / "outside" / "secret.txt", work / "link.txt")
+        connector = create_device(client, headers)
+        project = create_project(client, headers, connector, "a12")
+        seed_codex_model_catalog(client.app, connector)
+        seed_runtime_capabilities(client.app, connector, "codex", "catalog.model", "session.send_message")
+        device = Device(connector)
+        monkeypatch.setattr(client.app.state.rpc, "is_online", device.is_online)
+        monkeypatch.setattr(client.app.state.rpc, "request", device.request)
+        response = client.post("/api/v2/sessions/create-and-start", headers=headers, json={
+            "connectorId": connector, "projectId": project, "runtime": "codex", "content": "go", "cwd": str(work)})
+>       assert response.status_code == 200, response.text
+E       AssertionError: {"detail":{"code":"project_workspace_mismatch","message":"project connector and workspace must match the session"}}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Content]>.status_code
+
+tests/test_file_access_integration.py:76: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-07 08:04:26.233 +08:00 | INFO     | agent_server.app:lifespan:156 - server concurrency pid=2185213 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T00:19:26.352117Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-07 08:04:26.460 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-07
+2026-12-07 08:04:26.485 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_ ERROR at setup of test_outside_paths_rejected_by_server[{base}/project-evil/x.txt] _
+
+api = (<conftest.ApiV2TestClient object at 0xfd3562681df0>, {'Authorization': 'Bearer <redacted>'})
+tmp_path = PosixPath('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-217/test_outside_paths_rejected_by2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd35622d9670>
+
+    @pytest.fixture
+    def env(api, tmp_path, monkeypatch):
+        client, headers = api
+        base = tmp_path.resolve()
+        work = base / "project"
+        (work / "src").mkdir(parents=True)
+        (work / "src" / "a.txt").write_text("inside")
+        (base / "outside").mkdir()
+        (base / "outside" / "secret.txt").write_text("secret")
+        (base / "project-evil").mkdir()
+        (base / "project-evil" / "x.txt").write_text("evil")
+        (base / "extra").mkdir()
+        (base / "extra" / "b.txt").write_text("extra")
+        os.symlink(base / "outside" / "secret.txt", work / "link.txt")
+        connector = create_device(client, headers)
+        project = create_project(client, headers, connector, "a12")
+        seed_codex_model_catalog(client.app, connector)
+        seed_runtime_capabilities(client.app, connector, "codex", "catalog.model", "session.send_message")
+        device = Device(connector)
+        monkeypatch.setattr(client.app.state.rpc, "is_online", device.is_online)
+        monkeypatch.setattr(client.app.state.rpc, "request", device.request)
+        response = client.post("/api/v2/sessions/create-and-start", headers=headers, json={
+            "connectorId": connector, "projectId": project, "runtime": "codex", "content": "go", "cwd": str(work)})
+>       assert response.status_code == 200, response.text
+E       AssertionError: {"detail":{"code":"project_workspace_mismatch","message":"project connector and workspace must match the session"}}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Content]>.status_code
+
+tests/test_file_access_integration.py:76: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-07 08:04:27.017 +08:00 | INFO     | agent_server.app:lifespan:156 - server concurrency pid=2185213 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T00:19:27.121671Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-07 08:04:27.210 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-07
+2026-12-07 08:04:27.260 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_ ERROR at setup of test_outside_paths_rejected_by_server[{base}/project/../outside/secret.txt] _
+
+api = (<conftest.ApiV2TestClient object at 0xfd35623761b0>, {'Authorization': 'Bearer <redacted>'})
+tmp_path = PosixPath('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-217/test_outside_paths_rejected_by3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd3561e41580>
+
+    @pytest.fixture
+    def env(api, tmp_path, monkeypatch):
+        client, headers = api
+        base = tmp_path.resolve()
+        work = base / "project"
+        (work / "src").mkdir(parents=True)
+        (work / "src" / "a.txt").write_text("inside")
+        (base / "outside").mkdir()
+        (base / "outside" / "secret.txt").write_text("secret")
+        (base / "project-evil").mkdir()
+        (base / "project-evil" / "x.txt").write_text("evil")
+        (base / "extra").mkdir()
+        (base / "extra" / "b.txt").write_text("extra")
+        os.symlink(base / "outside" / "secret.txt", work / "link.txt")
+        connector = create_device(client, headers)
+        project = create_project(client, headers, connector, "a12")
+        seed_codex_model_catalog(client.app, connector)
+        seed_runtime_capabilities(client.app, connector, "codex", "catalog.model", "session.send_message")
+        device = Device(connector)
+        monkeypatch.setattr(client.app.state.rpc, "is_online", device.is_online)
+        monkeypatch.setattr(client.app.state.rpc, "request", device.request)
+        response = client.post("/api/v2/sessions/create-and-start", headers=headers, json={
+            "connectorId": connector, "projectId": project, "runtime": "codex", "content": "go", "cwd": str(work)})
+>       assert response.status_code == 200, response.text
+E       AssertionError: {"detail":{"code":"project_workspace_mismatch","message":"project connector and workspace must match the session"}}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Content]>.status_code
+
+tests/test_file_access_integration.py:76: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-07 08:04:28.028 +08:00 | INFO     | agent_server.app:lifespan:156 - server concurrency pid=2185213 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T00:19:28.133708Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-07 08:04:28.236 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-07
+2026-12-07 08:04:28.271 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_ ERROR at setup of test_outside_paths_rejected_by_server[src/../../outside/secret.txt] _
+
+api = (<conftest.ApiV2TestClient object at 0xfd3561e433e0>, {'Authorization': 'Bearer <redacted>'})
+tmp_path = PosixPath('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-217/test_outside_paths_rejected_by4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd35618f4e90>
+
+    @pytest.fixture
+    def env(api, tmp_path, monkeypatch):
+        client, headers = api
+        base = tmp_path.resolve()
+        work = base / "project"
+        (work / "src").mkdir(parents=True)
+        (work / "src" / "a.txt").write_text("inside")
+        (base / "outside").mkdir()
+        (base / "outside" / "secret.txt").write_text("secret")
+        (base / "project-evil").mkdir()
+        (base / "project-evil" / "x.txt").write_text("evil")
+        (base / "extra").mkdir()
+        (base / "extra" / "b.txt").write_text("extra")
+        os.symlink(base / "outside" / "secret.txt", work / "link.txt")
+        connector = create_device(client, headers)
+        project = create_project(client, headers, connector, "a12")
+        seed_codex_model_catalog(client.app, connector)
+        seed_runtime_capabilities(client.app, connector, "codex", "catalog.model", "session.send_message")
+        device = Device(connector)
+        monkeypatch.setattr(client.app.state.rpc, "is_online", device.is_online)
+        monkeypatch.setattr(client.app.state.rpc, "request", device.request)
+        response = client.post("/api/v2/sessions/create-and-start", headers=headers, json={
+            "connectorId": connector, "projectId": project, "runtime": "codex", "content": "go", "cwd": str(work)})
+>       assert response.status_code == 200, response.text
+E       AssertionError: {"detail":{"code":"project_workspace_mismatch","message":"project connector and workspace must match the session"}}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Content]>.status_code
+
+tests/test_file_access_integration.py:76: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-07 08:04:28.871 +08:00 | INFO     | agent_server.app:lifespan:156 - server concurrency pid=2185213 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T00:19:28.977485Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-07 08:04:29.074 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-07
+2026-12-07 08:04:29.108 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_________ ERROR at setup of test_symlink_escape_rejected_by_connector __________
+
+api = (<conftest.ApiV2TestClient object at 0xfd3561969340>, {'Authorization': 'Bearer <redacted>'})
+tmp_path = PosixPath('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-217/test_symlink_escape_rejected_b0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd3561e32420>
+
+    @pytest.fixture
+    def env(api, tmp_path, monkeypatch):
+        client, headers = api
+        base = tmp_path.resolve()
+        work = base / "project"
+        (work / "src").mkdir(parents=True)
+        (work / "src" / "a.txt").write_text("inside")
+        (base / "outside").mkdir()
+        (base / "outside" / "secret.txt").write_text("secret")
+        (base / "project-evil").mkdir()
+        (base / "project-evil" / "x.txt").write_text("evil")
+        (base / "extra").mkdir()
+        (base / "extra" / "b.txt").write_text("extra")
+        os.symlink(base / "outside" / "secret.txt", work / "link.txt")
+        connector = create_device(client, headers)
+        project = create_project(client, headers, connector, "a12")
+        seed_codex_model_catalog(client.app, connector)
+        seed_runtime_capabilities(client.app, connector, "codex", "catalog.model", "session.send_message")
+        device = Device(connector)
+        monkeypatch.setattr(client.app.state.rpc, "is_online", device.is_online)
+        monkeypatch.setattr(client.app.state.rpc, "request", device.request)
+        response = client.post("/api/v2/sessions/create-and-start", headers=headers, json={
+            "connectorId": connector, "projectId": project, "runtime": "codex", "content": "go", "cwd": str(work)})
+>       assert response.status_code == 200, response.text
+E       AssertionError: {"detail":{"code":"project_workspace_mismatch","message":"project connector and workspace must match the session"}}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Content]>.status_code
+
+tests/test_file_access_integration.py:76: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-07 08:04:29.885 +08:00 | INFO     | agent_server.app:lifespan:156 - server concurrency pid=2185213 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T00:19:30.002573Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-07 08:04:30.108 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-07
+2026-12-07 08:04:30.142 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+____________ ERROR at setup of test_write_list_and_download_bounded ____________
+
+api = (<conftest.ApiV2TestClient object at 0xfd35616db380>, {'Authorization': 'Bearer <redacted>'})
+tmp_path = PosixPath('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-217/test_write_list_and_download_b0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd35610f6030>
+
+    @pytest.fixture
+    def env(api, tmp_path, monkeypatch):
+        client, headers = api
+        base = tmp_path.resolve()
+        work = base / "project"
+        (work / "src").mkdir(parents=True)
+        (work / "src" / "a.txt").write_text("inside")
+        (base / "outside").mkdir()
+        (base / "outside" / "secret.txt").write_text("secret")
+        (base / "project-evil").mkdir()
+        (base / "project-evil" / "x.txt").write_text("evil")
+        (base / "extra").mkdir()
+        (base / "extra" / "b.txt").write_text("extra")
+        os.symlink(base / "outside" / "secret.txt", work / "link.txt")
+        connector = create_device(client, headers)
+        project = create_project(client, headers, connector, "a12")
+        seed_codex_model_catalog(client.app, connector)
+        seed_runtime_capabilities(client.app, connector, "codex", "catalog.model", "session.send_message")
+        device = Device(connector)
+        monkeypatch.setattr(client.app.state.rpc, "is_online", device.is_online)
+        monkeypatch.setattr(client.app.state.rpc, "request", device.request)
+        response = client.post("/api/v2/sessions/create-and-start", headers=headers, json={
+            "connectorId": connector, "projectId": project, "runtime": "codex", "content": "go", "cwd": str(work)})
+>       assert response.status_code == 200, response.text
+E       AssertionError: {"detail":{"code":"project_workspace_mismatch","message":"project connector and workspace must match the session"}}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Content]>.status_code
+
+tests/test_file_access_integration.py:76: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-07 08:04:30.667 +08:00 | INFO     | agent_server.app:lifespan:156 - server concurrency pid=2185213 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T00:19:30.772617Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-07 08:04:30.849 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-07
+2026-12-07 08:04:30.920 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_____ ERROR at setup of test_root_query_and_missing_session_cannot_bypass ______
+
+api = (<conftest.ApiV2TestClient object at 0xfd3560f0c500>, {'Authorization': 'Bearer <redacted>'})
+tmp_path = PosixPath('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-217/test_root_query_and_missing_se0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd3560bc04d0>
+
+    @pytest.fixture
+    def env(api, tmp_path, monkeypatch):
+        client, headers = api
+        base = tmp_path.resolve()
+        work = base / "project"
+        (work / "src").mkdir(parents=True)
+        (work / "src" / "a.txt").write_text("inside")
+        (base / "outside").mkdir()
+        (base / "outside" / "secret.txt").write_text("secret")
+        (base / "project-evil").mkdir()
+        (base / "project-evil" / "x.txt").write_text("evil")
+        (base / "extra").mkdir()
+        (base / "extra" / "b.txt").write_text("extra")
+        os.symlink(base / "outside" / "secret.txt", work / "link.txt")
+        connector = create_device(client, headers)
+        project = create_project(client, headers, connector, "a12")
+        seed_codex_model_catalog(client.app, connector)
+        seed_runtime_capabilities(client.app, connector, "codex", "catalog.model", "session.send_message")
+        device = Device(connector)
+        monkeypatch.setattr(client.app.state.rpc, "is_online", device.is_online)
+        monkeypatch.setattr(client.app.state.rpc, "request", device.request)
+        response = client.post("/api/v2/sessions/create-and-start", headers=headers, json={
+            "connectorId": connector, "projectId": project, "runtime": "codex", "content": "go", "cwd": str(work)})
+>       assert response.status_code == 200, response.text
+E       AssertionError: {"detail":{"code":"project_workspace_mismatch","message":"project connector and workspace must match the session"}}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Content]>.status_code
+
+tests/test_file_access_integration.py:76: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-07 08:04:31.421 +08:00 | INFO     | agent_server.app:lifespan:156 - server concurrency pid=2185213 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T00:19:31.529464Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-07 08:04:31.631 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-07
+2026-12-07 08:04:31.658 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+___________ ERROR at setup of test_picker_lists_directory_names_only ___________
+
+api = (<conftest.ApiV2TestClient object at 0xfd3560a5c500>, {'Authorization': 'Bearer <redacted>'})
+tmp_path = PosixPath('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-217/test_picker_lists_directory_na0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd3560646a50>
+
+    @pytest.fixture
+    def env(api, tmp_path, monkeypatch):
+        client, headers = api
+        base = tmp_path.resolve()
+        work = base / "project"
+        (work / "src").mkdir(parents=True)
+        (work / "src" / "a.txt").write_text("inside")
+        (base / "outside").mkdir()
+        (base / "outside" / "secret.txt").write_text("secret")
+        (base / "project-evil").mkdir()
+        (base / "project-evil" / "x.txt").write_text("evil")
+        (base / "extra").mkdir()
+        (base / "extra" / "b.txt").write_text("extra")
+        os.symlink(base / "outside" / "secret.txt", work / "link.txt")
+        connector = create_device(client, headers)
+        project = create_project(client, headers, connector, "a12")
+        seed_codex_model_catalog(client.app, connector)
+        seed_runtime_capabilities(client.app, connector, "codex", "catalog.model", "session.send_message")
+        device = Device(connector)
+        monkeypatch.setattr(client.app.state.rpc, "is_online", device.is_online)
+        monkeypatch.setattr(client.app.state.rpc, "request", device.request)
+        response = client.post("/api/v2/sessions/create-and-start", headers=headers, json={
+            "connectorId": connector, "projectId": project, "runtime": "codex", "content": "go", "cwd": str(work)})
+>       assert response.status_code == 200, response.text
+E       AssertionError: {"detail":{"code":"project_workspace_mismatch","message":"project connector and workspace must match the session"}}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Content]>.status_code
+
+tests/test_file_access_integration.py:76: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-07 08:04:32.519 +08:00 | INFO     | agent_server.app:lifespan:156 - server concurrency pid=2185213 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T00:19:32.639528Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-07 08:04:32.763 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-07
+2026-12-07 08:04:32.824 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+____ ERROR at setup of test_extra_grant_then_revoke_and_preview_token_dies _____
+
+api = (<conftest.ApiV2TestClient object at 0xfd356051b290>, {'Authorization': 'Bearer <redacted>'})
+tmp_path = PosixPath('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-217/test_extra_grant_then_revoke_a0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd35600f2180>
+
+    @pytest.fixture
+    def env(api, tmp_path, monkeypatch):
+        client, headers = api
+        base = tmp_path.resolve()
+        work = base / "project"
+        (work / "src").mkdir(parents=True)
+        (work / "src" / "a.txt").write_text("inside")
+        (base / "outside").mkdir()
+        (base / "outside" / "secret.txt").write_text("secret")
+        (base / "project-evil").mkdir()
+        (base / "project-evil" / "x.txt").write_text("evil")
+        (base / "extra").mkdir()
+        (base / "extra" / "b.txt").write_text("extra")
+        os.symlink(base / "outside" / "secret.txt", work / "link.txt")
+        connector = create_device(client, headers)
+        project = create_project(client, headers, connector, "a12")
+        seed_codex_model_catalog(client.app, connector)
+        seed_runtime_capabilities(client.app, connector, "codex", "catalog.model", "session.send_message")
+        device = Device(connector)
+        monkeypatch.setattr(client.app.state.rpc, "is_online", device.is_online)
+        monkeypatch.setattr(client.app.state.rpc, "request", device.request)
+        response = client.post("/api/v2/sessions/create-and-start", headers=headers, json={
+            "connectorId": connector, "projectId": project, "runtime": "codex", "content": "go", "cwd": str(work)})
+>       assert response.status_code == 200, response.text
+E       AssertionError: {"detail":{"code":"project_workspace_mismatch","message":"project connector and workspace must match the session"}}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Content]>.status_code
+
+tests/test_file_access_integration.py:76: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-07 08:04:33.363 +08:00 | INFO     | agent_server.app:lifespan:156 - server concurrency pid=2185213 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T00:19:33.470090Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-07 08:04:33.573 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-07
+2026-12-07 08:04:33.605 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+________________ ERROR at setup of test_broad_and_invalid_roots ________________
+
+api = (<conftest.ApiV2TestClient object at 0xfd3560646780>, {'Authorization': 'Bearer <redacted>'})
+tmp_path = PosixPath('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-217/test_broad_and_invalid_roots0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd35601d7f80>
+
+    @pytest.fixture
+    def env(api, tmp_path, monkeypatch):
+        client, headers = api
+        base = tmp_path.resolve()
+        work = base / "project"
+        (work / "src").mkdir(parents=True)
+        (work / "src" / "a.txt").write_text("inside")
+        (base / "outside").mkdir()
+        (base / "outside" / "secret.txt").write_text("secret")
+        (base / "project-evil").mkdir()
+        (base / "project-evil" / "x.txt").write_text("evil")
+        (base / "extra").mkdir()
+        (base / "extra" / "b.txt").write_text("extra")
+        os.symlink(base / "outside" / "secret.txt", work / "link.txt")
+        connector = create_device(client, headers)
+        project = create_project(client, headers, connector, "a12")
+        seed_codex_model_catalog(client.app, connector)
+        seed_runtime_capabilities(client.app, connector, "codex", "catalog.model", "session.send_message")
+        device = Device(connector)
+        monkeypatch.setattr(client.app.state.rpc, "is_online", device.is_online)
+        monkeypatch.setattr(client.app.state.rpc, "request", device.request)
+        response = client.post("/api/v2/sessions/create-and-start", headers=headers, json={
+            "connectorId": connector, "projectId": project, "runtime": "codex", "content": "go", "cwd": str(work)})
+>       assert response.status_code == 200, response.text
+E       AssertionError: {"detail":{"code":"project_workspace_mismatch","message":"project connector and workspace must match the session"}}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Content]>.status_code
+
+tests/test_file_access_integration.py:76: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-07 08:04:34.211 +08:00 | INFO     | agent_server.app:lifespan:156 - server concurrency pid=2185213 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T00:19:34.360418Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-07 08:04:34.474 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-07
+2026-12-07 08:04:34.510 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_________ ERROR at setup of test_other_user_and_other_session_isolated _________
+
+api = (<conftest.ApiV2TestClient object at 0xfd355babf4a0>, {'Authorization': 'Bearer <redacted>'})
+tmp_path = PosixPath('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-217/test_other_user_and_other_sess0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd355b7e74d0>
+
+    @pytest.fixture
+    def env(api, tmp_path, monkeypatch):
+        client, headers = api
+        base = tmp_path.resolve()
+        work = base / "project"
+        (work / "src").mkdir(parents=True)
+        (work / "src" / "a.txt").write_text("inside")
+        (base / "outside").mkdir()
+        (base / "outside" / "secret.txt").write_text("secret")
+        (base / "project-evil").mkdir()
+        (base / "project-evil" / "x.txt").write_text("evil")
+        (base / "extra").mkdir()
+        (base / "extra" / "b.txt").write_text("extra")
+        os.symlink(base / "outside" / "secret.txt", work / "link.txt")
+        connector = create_device(client, headers)
+        project = create_project(client, headers, connector, "a12")
+        seed_codex_model_catalog(client.app, connector)
+        seed_runtime_capabilities(client.app, connector, "codex", "catalog.model", "session.send_message")
+        device = Device(connector)
+        monkeypatch.setattr(client.app.state.rpc, "is_online", device.is_online)
+        monkeypatch.setattr(client.app.state.rpc, "request", device.request)
+        response = client.post("/api/v2/sessions/create-and-start", headers=headers, json={
+            "connectorId": connector, "projectId": project, "runtime": "codex", "content": "go", "cwd": str(work)})
+>       assert response.status_code == 200, response.text
+E       AssertionError: {"detail":{"code":"project_workspace_mismatch","message":"project connector and workspace must match the session"}}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Content]>.status_code
+
+tests/test_file_access_integration.py:76: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-07 08:04:35.084 +08:00 | INFO     | agent_server.app:lifespan:156 - server concurrency pid=2185213 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T00:19:35.210931Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-07 08:04:35.339 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-07
+2026-12-07 08:04:35.362 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_________ ERROR at setup of test_legacy_connector_file_channels_closed _________
+
+api = (<conftest.ApiV2TestClient object at 0xfd355b787080>, {'Authorization': 'Bearer <redacted>'})
+tmp_path = PosixPath('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-217/test_legacy_connector_file_cha0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd355b29e240>
+
+    @pytest.fixture
+    def env(api, tmp_path, monkeypatch):
+        client, headers = api
+        base = tmp_path.resolve()
+        work = base / "project"
+        (work / "src").mkdir(parents=True)
+        (work / "src" / "a.txt").write_text("inside")
+        (base / "outside").mkdir()
+        (base / "outside" / "secret.txt").write_text("secret")
+        (base / "project-evil").mkdir()
+        (base / "project-evil" / "x.txt").write_text("evil")
+        (base / "extra").mkdir()
+        (base / "extra" / "b.txt").write_text("extra")
+        os.symlink(base / "outside" / "secret.txt", work / "link.txt")
+        connector = create_device(client, headers)
+        project = create_project(client, headers, connector, "a12")
+        seed_codex_model_catalog(client.app, connector)
+        seed_runtime_capabilities(client.app, connector, "codex", "catalog.model", "session.send_message")
+        device = Device(connector)
+        monkeypatch.setattr(client.app.state.rpc, "is_online", device.is_online)
+        monkeypatch.setattr(client.app.state.rpc, "request", device.request)
+        response = client.post("/api/v2/sessions/create-and-start", headers=headers, json={
+            "connectorId": connector, "projectId": project, "runtime": "codex", "content": "go", "cwd": str(work)})
+>       assert response.status_code == 200, response.text
+E       AssertionError: {"detail":{"code":"project_workspace_mismatch","message":"project connector and workspace must match the session"}}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Content]>.status_code
+
+tests/test_file_access_integration.py:76: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-07 08:04:36.429 +08:00 | INFO     | agent_server.app:lifespan:156 - server concurrency pid=2185213 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T00:19:36.566056Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-07 08:04:36.579 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-07
+2026-12-07 08:04:36.697 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+____________ ERROR at setup of test_session_deletion_removes_grants ____________
+
+api = (<conftest.ApiV2TestClient object at 0xfd355af668a0>, {'Authorization': 'Bearer <redacted>'})
+tmp_path = PosixPath('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-217/test_session_deletion_removes_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd355ad04fe0>
+
+    @pytest.fixture
+    def env(api, tmp_path, monkeypatch):
+        client, headers = api
+        base = tmp_path.resolve()
+        work = base / "project"
+        (work / "src").mkdir(parents=True)
+        (work / "src" / "a.txt").write_text("inside")
+        (base / "outside").mkdir()
+        (base / "outside" / "secret.txt").write_text("secret")
+        (base / "project-evil").mkdir()
+        (base / "project-evil" / "x.txt").write_text("evil")
+        (base / "extra").mkdir()
+        (base / "extra" / "b.txt").write_text("extra")
+        os.symlink(base / "outside" / "secret.txt", work / "link.txt")
+        connector = create_device(client, headers)
+        project = create_project(client, headers, connector, "a12")
+        seed_codex_model_catalog(client.app, connector)
+        seed_runtime_capabilities(client.app, connector, "codex", "catalog.model", "session.send_message")
+        device = Device(connector)
+        monkeypatch.setattr(client.app.state.rpc, "is_online", device.is_online)
+        monkeypatch.setattr(client.app.state.rpc, "request", device.request)
+        response = client.post("/api/v2/sessions/create-and-start", headers=headers, json={
+            "connectorId": connector, "projectId": project, "runtime": "codex", "content": "go", "cwd": str(work)})
+>       assert response.status_code == 200, response.text
+E       AssertionError: {"detail":{"code":"project_workspace_mismatch","message":"project connector and workspace must match the session"}}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Content]>.status_code
+
+tests/test_file_access_integration.py:76: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-07 08:04:37.213 +08:00 | INFO     | agent_server.app:lifespan:156 - server concurrency pid=2185213 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T00:19:37.319782Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-07 08:04:37.426 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-07
+2026-12-07 08:04:37.449 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+=========================== short test summary info ============================
+ERROR tests/test_file_access_integration.py::test_created_session_has_workdir_grant_and_reads_inside
+ERROR tests/test_file_access_integration.py::test_outside_paths_rejected_by_server[../outside/secret.txt]
+ERROR tests/test_file_access_integration.py::test_outside_paths_rejected_by_server[{base}/outside/secret.txt]
+ERROR tests/test_file_access_integration.py::test_outside_paths_rejected_by_server[{base}/project-evil/x.txt]
+ERROR tests/test_file_access_integration.py::test_outside_paths_rejected_by_server[{base}/project/../outside/secret.txt]
+ERROR tests/test_file_access_integration.py::test_outside_paths_rejected_by_server[src/../../outside/secret.txt]
+ERROR tests/test_file_access_integration.py::test_symlink_escape_rejected_by_connector
+ERROR tests/test_file_access_integration.py::test_write_list_and_download_bounded
+ERROR tests/test_file_access_integration.py::test_root_query_and_missing_session_cannot_bypass
+ERROR tests/test_file_access_integration.py::test_picker_lists_directory_names_only
+ERROR tests/test_file_access_integration.py::test_extra_grant_then_revoke_and_preview_token_dies
+ERROR tests/test_file_access_integration.py::test_broad_and_invalid_roots - A...
+ERROR tests/test_file_access_integration.py::test_other_user_and_other_session_isolated
+ERROR tests/test_file_access_integration.py::test_legacy_connector_file_channels_closed
+ERROR tests/test_file_access_integration.py::test_session_deletion_removes_grants
+17 passed, 15 errors in 20.28s
+exit_code=1

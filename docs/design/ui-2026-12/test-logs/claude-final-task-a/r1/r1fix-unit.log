@@ -1,0 +1,26 @@
+.........................................F                               [100%]
+=================================== FAILURES ===================================
+______ test_retired_host_native_start_cannot_supersede_new_host_execution ______
+
+    def test_retired_host_native_start_cannot_supersede_new_host_execution():
+        old = lc.record_native_start(None, accepted_at=0, instance_id='old-instance', host_epoch='old-epoch',
+                                    native_execution_id='old-turn', observation_seq=1)
+        current = lc.record_native_start(old, accepted_at=1, instance_id='new-instance', host_epoch='new-epoch',
+                                        native_execution_id='new-turn', observation_seq=1)
+        try:
+            late = lc.record_native_start(current, accepted_at=2, instance_id='old-instance', host_epoch='old-epoch',
+                                         native_execution_id='old-turn', observation_seq=99)
+        except lc.LifecycleRejected:
+            return
+>       assert late['work']['workId'] == current['work']['workId'], 'late retired host reopened and superseded current work'
+E       AssertionError: late retired host reopened and superseded current work
+E       assert 'ri4HT41JJZBXNBuPjFHMpQ' == '_1K07G9lodx_q7Hkp7noHg'
+E         
+E         - _1K07G9lodx_q7Hkp7noHg
+E         + ri4HT41JJZBXNBuPjFHMpQ
+
+unit_tests/test_codex_independent_r1_review.py:23: AssertionError
+=========================== short test summary info ============================
+FAILED unit_tests/test_codex_independent_r1_review.py::test_retired_host_native_start_cannot_supersede_new_host_execution
+1 failed, 41 passed in 0.10s
+exit_code=1

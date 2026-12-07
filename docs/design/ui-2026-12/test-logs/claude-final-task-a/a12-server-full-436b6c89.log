@@ -1,0 +1,430 @@
+........................................................................ [  3%]
+.........F.............................................................. [  7%]
+........................................................................ [ 10%]
+.........................................................s.ss........... [ 14%]
+.......s..............s................................................. [ 18%]
+s......................ssssss.s.sFFF.FFFF............................... [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 36%]
+........................................................................ [ 39%]
+........s............................................................... [ 43%]
+........................................................................ [ 46%]
+.................................................................... [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 57%]
+........................................................................ [ 61%]
+........................................................................ [ 64%]
+........................................................................ [ 68%]
+................................................................... [ 71%]
+........................................................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 89%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+................................................................         [100%]
+=================================== FAILURES ===================================
+____________________ test_fs_preview_token_is_consumed_once ____________________
+
+tmp_path = PosixPath('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-235/test_fs_preview_token_is_consu0')
+
+    def test_fs_preview_token_is_consumed_once(tmp_path):
+        client = make_client(tmp_path)
+        token = admin_token(client)
+        connector = client.post("/connectors", headers=bearer(token), json={"name": "Desktop"}).json()["connector"]
+        created = client.post(
+            f"/connectors/{connector['id']}/fs/preview-token",
+            headers=bearer(token),
+            params={"root": "/tmp/project"},
+            json={"path": "README.md"},
+        )
+>       assert created.status_code == 200, created.text
+E       AssertionError: {"detail":{"code":"file_access_denied","message":"file access requires a session"}}
+E       assert 403 == 200
+E        +  where 403 = <Response [403 Forbidden]>.status_code
+
+tests/test_auth.py:952: AssertionError
+----------------------------- Captured stderr call -----------------------------
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T06:04:15.488850Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+_______________ test_connector_fs_read_does_not_require_takeover _______________
+
+tmp_path = PosixPath('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-235/test_connector_fs_read_does_no0')
+
+    def test_connector_fs_read_does_not_require_takeover(tmp_path):
+        client = make_client(tmp_path)
+        connector_id, _, _session_id, headers = create_connector_and_session(client)
+        fake_rpc = FakeLocalRpc()
+        client.app.state.rpc = fake_rpc
+        asyncio.run(client.app.state.store.set_connector_status(connector_id, "online"))
+    
+        response = client.post(
+            f"/connectors/{connector_id}/fs/read?root=/repo",
+            headers=headers,
+            json={"path": "README.md"},
+        )
+    
+>       assert response.status_code == 200
+E       assert 403 == 200
+E        +  where 403 = <Response [403 Forbidden]>.status_code
+
+tests/test_backend_mvp.py:10754: AssertionError
+----------------------------- Captured stderr call -----------------------------
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T06:08:52.999489Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+_____ test_connector_fs_read_allows_absolute_paths_outside_workspace_root ______
+
+tmp_path = PosixPath('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-235/test_connector_fs_read_allows_0')
+
+    def test_connector_fs_read_allows_absolute_paths_outside_workspace_root(tmp_path):
+        client = make_client(tmp_path)
+        connector_id, _, _session_id, headers = create_connector_and_session(client)
+        fake_rpc = FakeLocalRpc()
+        client.app.state.rpc = fake_rpc
+        asyncio.run(client.app.state.store.set_connector_status(connector_id, "online"))
+    
+        response = client.post(
+            f"/connectors/{connector_id}/fs/read?root=/repo",
+            headers=headers,
+            json={"path": "/etc/passwd"},
+        )
+    
+>       assert response.status_code == 200
+E       assert 403 == 200
+E        +  where 403 = <Response [403 Forbidden]>.status_code
+
+tests/test_backend_mvp.py:10772: AssertionError
+----------------------------- Captured stderr call -----------------------------
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T06:08:53.896343Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+_________ test_connector_fs_read_prepares_transfer_without_persisting __________
+
+tmp_path = PosixPath('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-235/test_connector_fs_read_prepare0')
+
+    def test_connector_fs_read_prepares_transfer_without_persisting(tmp_path):
+        client = make_client(tmp_path)
+        connector_id, _connector_access_token, _session_id, headers = create_connector_and_session(client)
+        data = b"binary\x00payload\n"
+    
+        class TransferRpc(FakeLocalRpc):
+            async def request(
+                self,
+                connector_id: str,
+                method: str,
+                params: dict[str, Any],
+                *,
+                timeout: float = 30,
+            ) -> Any:
+                self.requests.append((connector_id, method, params, timeout))
+                if method == "fs.prepareDownload":
+                    return {
+                        "path": params["path"],
+                        "name": "payload.bin",
+                        "size": len(data),
+                        "sha256": hashlib.sha256(data).hexdigest(),
+                        "mediaType": "application/octet-stream",
+                    }
+                if method == "fs.uploadPreparedDownload":
+                    return {"uploadStarted": True}
+                return await super().request(connector_id, method, params, timeout=timeout)
+    
+        fake_rpc = TransferRpc()
+        client.app.state.rpc = fake_rpc
+        asyncio.run(client.app.state.store.set_connector_status(connector_id, "online"))
+    
+        prepare_response = client.post(
+            f"/connectors/{connector_id}/fs/read?root=/repo",
+            headers=headers,
+            json={"path": "payload.bin"},
+        )
+>       assert prepare_response.status_code == 200
+E       assert 403 == 200
+E        +  where 403 = <Response [403 Forbidden]>.status_code
+
+tests/test_backend_mvp.py:10821: AssertionError
+----------------------------- Captured stderr call -----------------------------
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T06:08:54.803015Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+___________ test_fs_and_shell_rpc_forward_validated_workspace_params ___________
+
+tmp_path = PosixPath('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-235/test_fs_and_shell_rpc_forward_0')
+
+    def test_fs_and_shell_rpc_forward_validated_workspace_params(tmp_path):
+        client = make_client(tmp_path)
+        connector_id, _, session_id, headers = create_connector_and_session(client)
+        fake_rpc = FakeLocalRpc()
+        client.app.state.rpc = fake_rpc
+        asyncio.run(client.app.state.store.set_connector_status(connector_id, "online"))
+        assert client.post(f"/sessions/{session_id}/takeover", headers=headers).status_code == 200
+    
+        write_response = client.post(
+            f"/connectors/{connector_id}/fs/write?root=/repo",
+            headers=headers,
+            json={"path": "src/index.ts", "content": "hello"},
+        )
+        list_response = client.post(
+            f"/connectors/{connector_id}/fs/list?root=/repo",
+            headers=headers,
+            json={"path": "."},
+        )
+        shell_response = client.post(
+            f"/connectors/{connector_id}/shell/exec?root=/repo",
+            headers=headers,
+            json={"command": "pwd", "timeoutMs": 120000},
+        )
+    
+>       assert write_response.status_code == 200
+E       assert 403 == 200
+E        +  where 403 = <Response [403 Forbidden]>.status_code
+
+tests/test_backend_mvp.py:10893: AssertionError
+----------------------------- Captured stderr call -----------------------------
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T06:08:55.751431Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+____________ test_fs_and_shell_rpc_forward_windows_workspace_params ____________
+
+tmp_path = PosixPath('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-235/test_fs_and_shell_rpc_forward_1')
+
+    def test_fs_and_shell_rpc_forward_windows_workspace_params(tmp_path):
+        client = make_client(tmp_path)
+        connector_id, _, _, headers = create_connector_and_session(client)
+        fake_rpc = FakeLocalRpc()
+        client.app.state.rpc = fake_rpc
+        asyncio.run(client.app.state.store.set_connector_status(connector_id, "online"))
+        windows_project = asyncio.run(
+            client.app.state.store.create_project(
+                user_id=account_user_id(client),
+                connector_id=connector_id,
+                name="Windows paths",
+                workspace_path=r"C:\Users\admin",
+            )
+        )
+        session = asyncio.run(
+            client.app.state.store.create_session(
+                connector_id=connector_id,
+                project_id=windows_project.id,
+                runtime="codex",
+                external_session_id="thr_windows_paths",
+                title="Windows paths",
+                cwd=r"C:\Users\admin",
+            )
+        )
+        assert client.post(f"/sessions/{session.id}/takeover", headers=headers).status_code == 200
+    
+        list_response = client.post(
+            f"/connectors/{connector_id}/fs/list?root=C%3A%5CUsers%5Cadmin",
+            headers=headers,
+            json={"path": "."},
+        )
+        slash_drive_response = client.post(
+            f"/connectors/{connector_id}/fs/read?root=C%3A%5CUsers%5Cadmin",
+            headers=headers,
+            json={"path": "/C:/Users/admin/agent-server/README.md"},
+        )
+        shell_response = client.post(
+            f"/connectors/{connector_id}/shell/exec?root=C%3A%5CUsers%5Cadmin",
+            headers=headers,
+            json={"command": "pwd", "timeoutMs": 120000},
+        )
+    
+        assert list_response.status_code == 200
+>       assert slash_drive_response.status_code == 200
+E       assert 403 == 200
+E        +  where 403 = <Response [403 Forbidden]>.status_code
+
+tests/test_backend_mvp.py:10982: AssertionError
+----------------------------- Captured stderr call -----------------------------
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T06:08:56.880030Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+_____________ test_connector_fs_list_supports_body_and_query_roots _____________
+
+tmp_path = PosixPath('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-235/test_connector_fs_list_support0')
+
+    def test_connector_fs_list_supports_body_and_query_roots(tmp_path):
+        client = make_client(tmp_path)
+        connector_id, _, _, headers = create_connector_and_session(client)
+        fake_rpc = FakeLocalRpc()
+        client.app.state.rpc = fake_rpc
+        asyncio.run(client.app.state.store.set_connector_status(connector_id, "online"))
+    
+        legacy_response = client.post(
+            f"/connectors/{connector_id}/fs/list",
+            headers=headers,
+            json={"root": "~", "path": "."},
+        )
+        query_response = client.post(
+            f"/connectors/{connector_id}/fs/list?root=/repo",
+            headers=headers,
+            json={"path": "src"},
+        )
+    
+        assert legacy_response.status_code == 200
+        assert query_response.status_code == 200
+>       assert fake_rpc.requests[-2:] == [
+            (
+                connector_id,
+                "fs.readDir",
+                {
+                    "sessionId": f"browse_{connector_id}",
+                    "root": "~",
+                    "path": "~",
+                },
+                30,
+            ),
+            (
+                connector_id,
+                "fs.readDir",
+                {
+                    "sessionId": f"browse_{connector_id}",
+                    "root": "/repo",
+                    "path": "/repo/src",
+                },
+                30,
+            ),
+        ]
+E       AssertionError: assert [('conn_oEgz9...po/src'}, 30)] == [('conn_oEgz9...po/src'}, 30)]
+E         
+E         At index 0 diff: ('conn_oEgz91R-XmokBw', 'fs.accessInfo', {}, 10) != ('conn_oEgz91R-XmokBw', 'fs.readDir', {'sessionId': 'browse_conn_oEgz91R-XmokBw', 'root': '~', 'path': '~'}, 30)
+E         Use -v to get more diff
+
+tests/test_backend_mvp.py:11040: AssertionError
+----------------------------- Captured stderr call -----------------------------
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T06:08:58.041355Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+___________ test_connector_fs_list_preserves_windows_empty_top_level ___________
+
+tmp_path = PosixPath('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-235/test_connector_fs_list_preserv0')
+
+    def test_connector_fs_list_preserves_windows_empty_top_level(tmp_path):
+        client = make_client(tmp_path)
+        connector_id, _, _, headers = create_connector_and_session(client)
+        fake_rpc = FakeLocalRpc()
+        client.app.state.rpc = fake_rpc
+        asyncio.run(client.app.state.store.set_connector_status(connector_id, "online", device_os="windows"))
+    
+        response = client.post(
+            f"/connectors/{connector_id}/fs/list?root=C%3A%5CUsers%5Cadmin",
+            headers=headers,
+            json={"path": ""},
+        )
+    
+        assert response.status_code == 200
+>       assert fake_rpc.requests[-1] == (
+            connector_id,
+            "fs.readDir",
+            {
+                "sessionId": f"browse_{connector_id}",
+                "root": r"C:\Users\admin",
+                "path": "",
+            },
+            30,
+        )
+E       AssertionError: assert ('conn_qRKJtt...\\admin'}, 30) == ('conn_qRKJtt...ath': ''}, 30)
+E         
+E         At index 2 diff: {'sessionId': 'browse_conn_qRKJttkfQS94rQ', 'root': 'C:\\Users\\admin', 'path': 'C:\\Users\\admin'} != {'sessionId': 'browse_conn_qRKJttkfQS94rQ', 'root': 'C:\\Users\\admin', 'path': ''}
+E         Use -v to get more diff
+
+tests/test_backend_mvp.py:11078: AssertionError
+----------------------------- Captured stderr call -----------------------------
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T06:08:58.948783Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+=============================== warnings summary ===============================
+tests/test_attachment_streaming.py::test_large_jpeg_gets_thumbnail_after_draft_decode
+  /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/server/.venv/lib/python3.12/site-packages/PIL/Image.py:3593: DecompressionBombWarning: Image size (48000000 pixels) exceeds limit of 32000000 pixels, could be decompression bomb DOS attack.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_auth.py::test_fs_preview_token_is_consumed_once - Assertion...
+FAILED tests/test_backend_mvp.py::test_connector_fs_read_does_not_require_takeover
+FAILED tests/test_backend_mvp.py::test_connector_fs_read_allows_absolute_paths_outside_workspace_root
+FAILED tests/test_backend_mvp.py::test_connector_fs_read_prepares_transfer_without_persisting
+FAILED tests/test_backend_mvp.py::test_fs_and_shell_rpc_forward_validated_workspace_params
+FAILED tests/test_backend_mvp.py::test_fs_and_shell_rpc_forward_windows_workspace_params
+FAILED tests/test_backend_mvp.py::test_connector_fs_list_supports_body_and_query_roots
+FAILED tests/test_backend_mvp.py::test_connector_fs_list_preserves_windows_empty_top_level
+8 failed, 1976 passed, 15 skipped, 1 warning, 9 subtests passed in 1399.15s (0:23:19)
+exit_code=1

@@ -1,0 +1,387 @@
+......F.F.......................                                         [100%]
+=================================== FAILURES ===================================
+__________________ test_symlink_escape_rejected_by_connector ___________________
+
+env = (<conftest.ApiV2TestClient object at 0xfd504856e720>, {'Authorization': 'Bearer <redacted>('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-218/test_symlink_escape_rejected_b0/project'), ...)
+
+    def test_symlink_escape_rejected_by_connector(env):
+        client, headers, connector, sid, *_ = env
+>       r = read_text(client, headers, connector, sid, "link.txt")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_file_access_integration.py:113: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_file_access_integration.py:87: in read_text
+    return client.post(f"/api/v2/connectors/{connector}/fs/readText", headers=headers,
+.venv/lib/python3.12/site-packages/httpx2/_client.py:1204: in post
+    return self.request(
+tests/conftest.py:122: in request
+    return super().request(method, _api_v2_test_path(str(url)), *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/starlette/testclient.py:518: in request
+    return super().request(
+.venv/lib/python3.12/site-packages/httpx2/_client.py:794: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpx2/_client.py:991: in send
+    raise exc
+.venv/lib/python3.12/site-packages/httpx2/_client.py:985: in send
+    response.read()
+.venv/lib/python3.12/site-packages/httpx2/_models.py:891: in read
+    self._content = b"".join(self.iter_bytes())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpx2/_models.py:907: in iter_bytes
+    for raw_bytes in self.iter_raw():
+                     ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpx2/_models.py:962: in iter_raw
+    for raw_stream_bytes in self.stream:
+                            ^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpx2/_client.py:138: in __iter__
+    yield from self._stream
+.venv/lib/python3.12/site-packages/starlette/testclient.py:384: in iter_body
+    exit_stack.close()
+/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py:618: in close
+    self.__exit__(None, None, None)
+/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py:610: in __exit__
+    raise exc_details[1]
+/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py:595: in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/starlette/testclient.py:399: in close_app
+    raise exception
+.venv/lib/python3.12/site-packages/anyio/from_thread.py:272: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/starlette/testclient.py:366: in run_app
+    await self.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/applications.py:1224: in __call__
+    await super().__call__(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/middleware/errors.py:186: in __call__
+    raise exc
+.venv/lib/python3.12/site-packages/starlette/middleware/errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+.venv/lib/python3.12/site-packages/fastapi/telemetry/_asgi.py:164: in __call__
+    await self.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/_body_limit.py:80: in __call__
+    await self.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/middleware/cors.py:91: in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+.venv/lib/python3.12/site-packages/starlette/middleware/cors.py:149: in simple_response
+    await self.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+.venv/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+.venv/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/routing.py:683: in __call__
+    await self.middleware_stack(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:2930: in app
+    await route.handle(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:1917: in handle
+    await self.original_router.handle(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:3016: in handle
+    await included_router._handle_selected(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:1946: in _handle_selected
+    await original_route.handle(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:1374: in handle
+    await effective_context.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:176: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+.venv/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:162: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/fastapi/routing.py:763: in app
+    raw_response = await run_endpoint_function(
+.venv/lib/python3.12/site-packages/fastapi/routing.py:382: in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+agent_server/api/connector_files.py:363: in connector_fs_read_text
+    result = await request_connector(
+agent_server/services/workspace.py:112: in request_connector
+    return await manager.request(connector_id, method, params, timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_file_access_integration.py:38: in request
+    return await self.ops.read_text(params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/connector/local/file_ops.py:121: in read_text
+    with secure_fs.open_beneath(grants, raw, default_root=_default(workdir), want="file") as (fd, display):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+grants = [Grant(root='/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-218/test_symlink_escape_rejected_b0/project')]
+raw_path = '/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-218/test_symlink_escape_rejected_b0/project/link.txt'
+default_root = '/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-218/test_symlink_escape_rejected_b0/project'
+want = 'file', write_flags = 0
+
+    @contextmanager
+    def open_beneath(grants: list[Grant], raw_path: str, *, default_root: str, want: str,
+                     write_flags: int = 0) -> Iterator[tuple[int, str]]:
+        """Yield (fd, display_path) for a file or directory strictly beneath a grant.
+    
+        want: "dir", "file", or "any" (dir or regular file). For writes, the parent
+        directory is resolved via handles and the leaf opened with O_NOFOLLOW.
+        """
+        _require_supported()
+        grant, parts = relative_to_root(grants, raw_path, default_root=default_root)
+        fd = _open_root(grant.root)
+        try:
+            walk = parts if (want != "file" and not write_flags) else parts[:-1]
+            for part in walk:
+                try:
+                    nxt = os.open(part, _DIR_FLAGS, dir_fd=fd)
+                except NotADirectoryError:
+                    if stat.S_ISLNK(os.stat(part, dir_fd=fd, follow_symlinks=False).st_mode):
+                        raise AccessDenied("symbolic links are not followed") from None
+                    raise
+                os.close(fd)
+                fd = nxt
+            display = os.path.join(grant.root, *parts)
+            if want == "file" or write_flags:
+                if not parts:
+                    raise AccessDenied("a file path is required")
+                mode = write_flags if write_flags else os.O_RDONLY
+                leaf = os.open(parts[-1], mode | _FILE_FLAGS | getattr(os, "O_NONBLOCK", 0) * (not write_flags),
+                               0o644, dir_fd=fd)
+                os.close(fd)
+                fd = leaf
+                st = os.fstat(fd)
+                if not stat.S_ISREG(st.st_mode):
+                    raise AccessDenied("not a regular file")
+            else:
+                st = os.fstat(fd)
+                if want == "dir" and not stat.S_ISDIR(st.st_mode):
+                    raise AccessDenied("not a directory")
+            yield fd, display
+        except OSError as exc:
+            # ELOOP/ENOTDIR from O_NOFOLLOW on a symlink component.
+            if exc.errno in (getattr(os, "ELOOP", 40), getattr(os, "EMLINK", 31)):
+>               raise AccessDenied("symbolic links are not followed") from None
+E               connector.local.secure_fs.AccessDenied: symbolic links are not followed
+
+.venv/lib/python3.12/site-packages/connector/local/secure_fs.py:135: AccessDenied
+---------------------------- Captured stderr setup -----------------------------
+2026-12-07 08:04:57.102 +08:00 | INFO     | agent_server.app:lifespan:156 - server concurrency pid=2189404 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T00:19:57.205444Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-07 08:04:57.290 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-07
+2026-12-07 08:04:57.320 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+______________ test_root_query_and_missing_session_cannot_bypass _______________
+
+env = (<conftest.ApiV2TestClient object at 0xfd503b273f50>, {'Authorization': 'Bearer <redacted>('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-218/test_root_query_and_missing_se0/project'), ...)
+
+    def test_root_query_and_missing_session_cannot_bypass(env):
+        client, headers, connector, sid, base, *_ = env
+        r = client.post(f"/api/v2/connectors/{connector}/fs/readText", headers=headers,
+                        params={"root": str(base / "outside")}, json={"path": "secret.txt", "maxBytes": 100})
+        assert r.status_code == 403
+>       r = client.post(f"/api/v2/connectors/{connector}/fs/readText", headers=headers,
+                        params={"sessionId": sid, "root": str(base / "outside")},
+                        json={"path": "secret.txt", "maxBytes": 100})
+
+tests/test_file_access_integration.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/httpx2/_client.py:1204: in post
+    return self.request(
+tests/conftest.py:122: in request
+    return super().request(method, _api_v2_test_path(str(url)), *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/starlette/testclient.py:518: in request
+    return super().request(
+.venv/lib/python3.12/site-packages/httpx2/_client.py:794: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpx2/_client.py:991: in send
+    raise exc
+.venv/lib/python3.12/site-packages/httpx2/_client.py:985: in send
+    response.read()
+.venv/lib/python3.12/site-packages/httpx2/_models.py:891: in read
+    self._content = b"".join(self.iter_bytes())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpx2/_models.py:907: in iter_bytes
+    for raw_bytes in self.iter_raw():
+                     ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpx2/_models.py:962: in iter_raw
+    for raw_stream_bytes in self.stream:
+                            ^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpx2/_client.py:138: in __iter__
+    yield from self._stream
+.venv/lib/python3.12/site-packages/starlette/testclient.py:384: in iter_body
+    exit_stack.close()
+/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py:618: in close
+    self.__exit__(None, None, None)
+/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py:610: in __exit__
+    raise exc_details[1]
+/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py:595: in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/starlette/testclient.py:399: in close_app
+    raise exception
+.venv/lib/python3.12/site-packages/anyio/from_thread.py:272: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/starlette/testclient.py:366: in run_app
+    await self.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/applications.py:1224: in __call__
+    await super().__call__(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/middleware/errors.py:186: in __call__
+    raise exc
+.venv/lib/python3.12/site-packages/starlette/middleware/errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+.venv/lib/python3.12/site-packages/fastapi/telemetry/_asgi.py:164: in __call__
+    await self.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/_body_limit.py:80: in __call__
+    await self.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/middleware/cors.py:91: in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+.venv/lib/python3.12/site-packages/starlette/middleware/cors.py:149: in simple_response
+    await self.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+.venv/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+.venv/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/routing.py:683: in __call__
+    await self.middleware_stack(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:2930: in app
+    await route.handle(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:1917: in handle
+    await self.original_router.handle(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:3016: in handle
+    await included_router._handle_selected(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:1946: in _handle_selected
+    await original_route.handle(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:1374: in handle
+    await effective_context.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:176: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+.venv/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:162: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/fastapi/routing.py:763: in app
+    raw_response = await run_endpoint_function(
+.venv/lib/python3.12/site-packages/fastapi/routing.py:382: in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+agent_server/api/connector_files.py:363: in connector_fs_read_text
+    result = await request_connector(
+agent_server/services/workspace.py:112: in request_connector
+    return await manager.request(connector_id, method, params, timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_file_access_integration.py:38: in request
+    return await self.ops.read_text(params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/connector/local/file_ops.py:121: in read_text
+    with secure_fs.open_beneath(grants, raw, default_root=_default(workdir), want="file") as (fd, display):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+grants = [Grant(root='/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-218/test_root_query_and_missing_se0/project')]
+raw_path = '/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-218/test_root_query_and_missing_se0/project/secret.txt'
+default_root = '/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-218/test_root_query_and_missing_se0/project'
+want = 'file', write_flags = 0
+
+    @contextmanager
+    def open_beneath(grants: list[Grant], raw_path: str, *, default_root: str, want: str,
+                     write_flags: int = 0) -> Iterator[tuple[int, str]]:
+        """Yield (fd, display_path) for a file or directory strictly beneath a grant.
+    
+        want: "dir", "file", or "any" (dir or regular file). For writes, the parent
+        directory is resolved via handles and the leaf opened with O_NOFOLLOW.
+        """
+        _require_supported()
+        grant, parts = relative_to_root(grants, raw_path, default_root=default_root)
+        fd = _open_root(grant.root)
+        try:
+            walk = parts if (want != "file" and not write_flags) else parts[:-1]
+            for part in walk:
+                try:
+                    nxt = os.open(part, _DIR_FLAGS, dir_fd=fd)
+                except NotADirectoryError:
+                    if stat.S_ISLNK(os.stat(part, dir_fd=fd, follow_symlinks=False).st_mode):
+                        raise AccessDenied("symbolic links are not followed") from None
+                    raise
+                os.close(fd)
+                fd = nxt
+            display = os.path.join(grant.root, *parts)
+            if want == "file" or write_flags:
+                if not parts:
+                    raise AccessDenied("a file path is required")
+                mode = write_flags if write_flags else os.O_RDONLY
+>               leaf = os.open(parts[-1], mode | _FILE_FLAGS | getattr(os, "O_NONBLOCK", 0) * (not write_flags),
+                               0o644, dir_fd=fd)
+E                              FileNotFoundError: [Errno 2] No such file or directory: 'secret.txt'
+
+.venv/lib/python3.12/site-packages/connector/local/secure_fs.py:120: FileNotFoundError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-07 08:05:00.167 +08:00 | INFO     | agent_server.app:lifespan:156 - server concurrency pid=2189404 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T00:20:00.268796Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-07 08:05:00.371 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-07
+2026-12-07 08:05:00.392 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+=========================== short test summary info ============================
+FAILED tests/test_file_access_integration.py::test_symlink_escape_rejected_by_connector
+FAILED tests/test_file_access_integration.py::test_root_query_and_missing_session_cannot_bypass
+2 failed, 30 passed in 21.62s
+exit_code=1

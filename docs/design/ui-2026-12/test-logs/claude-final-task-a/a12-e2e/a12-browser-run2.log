@@ -1,0 +1,15 @@
+PASS grants panel visible in session files panel
+PASS historical session shows working directory not authorized
+PASS no file listing before authorization :: src nodes=0
+PASS working directory grant row shown after explicit click
+PASS authorized listing shows Chinese/space directory
+PASS authorized listing shows src
+PASS broad directory requires explicit risk confirmation
+PASS cancelled broad grant not created
+PASS extra directory granted by explicit user action
+PASS no horizontal overflow at 1440x900
+PASS no horizontal overflow at 1440x768
+PASS no horizontal overflow at 1280x720
+PASS no horizontal overflow at 1440x600
+PASS no horizontal overflow at 390x844
+PASS extra grant revoked from UI

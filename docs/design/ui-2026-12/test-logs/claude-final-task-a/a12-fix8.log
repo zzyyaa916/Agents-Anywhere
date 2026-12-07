@@ -1,0 +1,71 @@
+...F.....                                                                [100%]
+=================================== FAILURES ===================================
+_________ test_connector_fs_read_prepares_transfer_without_persisting __________
+
+tmp_path = PosixPath('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-237/test_connector_fs_read_prepare0')
+
+    def test_connector_fs_read_prepares_transfer_without_persisting(tmp_path):
+        client = make_client(tmp_path)
+        connector_id, _connector_access_token, _session_id, headers = create_connector_and_session(client)
+        data = b"binary\x00payload\n"
+    
+        class TransferRpc(FakeLocalRpc):
+            async def request(
+                self,
+                connector_id: str,
+                method: str,
+                params: dict[str, Any],
+                *,
+                timeout: float = 30,
+            ) -> Any:
+                self.requests.append((connector_id, method, params, timeout))
+                if method == "fs.prepareDownload":
+                    return {
+                        "path": params["path"],
+                        "name": "payload.bin",
+                        "size": len(data),
+                        "sha256": hashlib.sha256(data).hexdigest(),
+                        "mediaType": "application/octet-stream",
+                    }
+                if method == "fs.uploadPreparedDownload":
+                    return {"uploadStarted": True}
+                return await super().request(connector_id, method, params, timeout=timeout)
+    
+        fake_rpc = TransferRpc()
+        client.app.state.rpc = fake_rpc
+        asyncio.run(client.app.state.store.set_connector_status(connector_id, "online"))
+    
+        access = grant_workdir(client, _session_id, "/repo")
+        prepare_response = client.post(
+            f"/connectors/{connector_id}/fs/read?sessionId={_session_id}",
+            headers=headers,
+            json={"path": "payload.bin"},
+        )
+        assert prepare_response.status_code == 200
+        prepared = prepare_response.json()["result"]
+        assert prepared["downloadUrl"].startswith(f"/api/v2/connectors/{connector_id}/fs/transfers/")
+        assert "contentBase64" not in prepared
+>       assert fake_rpc.requests[0][1] == "fs.prepareDownload"
+E       AssertionError: assert 'fs.accessInfo' == 'fs.prepareDownload'
+E         
+E         - fs.prepareDownload
+E         + fs.accessInfo
+
+tests/test_backend_mvp.py:10835: AssertionError
+----------------------------- Captured stderr call -----------------------------
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T11:27:07.761089Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+=========================== short test summary info ============================
+FAILED tests/test_backend_mvp.py::test_connector_fs_read_prepares_transfer_without_persisting
+1 failed, 8 passed, 243 deselected in 14.33s
+exit_code=1

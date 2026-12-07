@@ -1,0 +1,463 @@
+2026-12-07 13:37:11.705 | INFO     | connector.mesh.hub:_launch:291 - local router listening endpoint={'unixPath': '/var/lib/ai-agents/claude/.agents-anywhere/router/2ca116c99c584080.sock'}
+2026-12-07 13:37:11.714 | INFO     | connector.server.network:_store:98 - connector egress server=http://127.0.0.1:56511 proxy=direct source=loopback
+2026-12-07 13:37:11.857 | INFO     | connector.server.client:run_once:271 - connecting backend websocket ws://127.0.0.1:56511/api/v2/connector/ws
+2026-12-07 13:37:11.886 | INFO     | connector.server.client:run_once:295 - connector startup complete; runtime sync started in background
+2026-12-07 13:37:11.887 | INFO     | connector.server.runtime_sync:sync_existing_loop:94 - existing session sync loop started interval_seconds=30
+2026-12-07 13:37:12.774 | INFO     | connector.server.rpc:send_json:329 - connector websocket frame sent type=notification method=connector.heartbeat request_id=None bytes=87 encode_elapsed_ms=0.0 wait_elapsed_ms=886.9
+2026-12-07 13:37:12.843 | WARNING  | connector.runtimes.codex.sdk.binary:select_codex_runtime_binary:172 - system Codex version check failed: exited with code 1; falling back to SDK Codex path=/usr/local/bin/codex
+2026-12-07 13:37:12.889 | WARNING  | connector.runtimes.codex.sdk.binary:select_codex_runtime_binary:172 - system Codex version check failed: exited with code 1; falling back to SDK Codex path=/usr/local/bin/codex
+2026-12-07 13:39:15.766 | WARNING  | connector.runtimes.codex.sdk.binary:select_codex_runtime_binary:172 - system Codex version check failed: exited with code 1; falling back to SDK Codex path=/usr/local/bin/codex
+2026-12-07 13:39:33.741 | WARNING  | connector.runtimes.codex.sdk.binary:select_codex_runtime_binary:172 - system Codex version check failed: exited with code 1; falling back to SDK Codex path=/usr/local/bin/codex
+2026-12-07 13:39:39.713 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.planning.get id=rpc_K6VIE6-gbV_2RQ code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:39:39.779 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_3FnGJ_YIftXUFw code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:39:39.832 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.notices id=rpc_TTuyM1XxQoRW2Q code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:39:39.860 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.planning.get id=rpc_kskevlfP-B7JLw code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:39:39.893 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.capabilities id=rpc_jOvlBFbstiji-Q code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:39:39.935 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_9N-rsJVs4TxyXA code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:39:40.020 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.state id=rpc_4MN74HIhrKPALA code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:39:40.028 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.notices id=rpc_fVjlP-VI7L15uw code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:39:40.037 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.capabilities id=rpc_lwNovRJGqmVyDA code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:39:40.068 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.state id=rpc_zApy9z37IpzuHQ code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:39:40.381 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.capabilities id=rpc_aKifRGymV4Q4uQ code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:39:40.384 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.state id=rpc_cjAMwZ0viF9rGQ code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:39:42.675 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_66ajn2y2s9-ihA code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:40:06.934 | WARNING  | connector.runtimes.codex.sdk.binary:select_codex_runtime_binary:172 - system Codex version check failed: exited with code 1; falling back to SDK Codex path=/usr/local/bin/codex
+2026-12-07 13:40:11.519 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.planning.get id=rpc_dFy9xf0Bljn0gQ code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:40:11.570 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_DwuXcXLySJRxcQ code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:40:11.602 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.notices id=rpc_lQffJvunNpEEug code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:40:11.651 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.planning.get id=rpc_OweD6wO1OWXTIg code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:40:11.654 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.capabilities id=rpc_9w3E_pnPIa9K8Q code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:40:11.688 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_revWubFEiP0R4Q code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:40:11.737 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.state id=rpc_ZOE-mJQPiRYKmA code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:40:11.770 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.notices id=rpc_Uq65XP56o3wjnA code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:40:11.778 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.capabilities id=rpc_NUsfkj_ZUdARPg code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:40:11.817 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.state id=rpc__7xkfrowZkTNXQ code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:40:12.254 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.capabilities id=rpc_2Fb5tmic1Fyt1A code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:40:12.257 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.state id=rpc_EoutRNpvE7QjBw code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:40:14.471 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_2ZyJKXBwPBBZ4g code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:40:17.469 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_eITiujX9FFzPPg code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:40:20.475 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_wCjzRip-3cS60w code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:40:23.469 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_wQNqrPSyQLw2MQ code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:40:26.484 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_87r0lE3wbLfa-g code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:40:29.474 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_Pv-BdGYH3OsBQg code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:40:32.470 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_n3LopwcrlGOa1g code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:40:35.469 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_jzV5f6sIy0Jw_A code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:40:38.469 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_7i7DENE5iYZWDg code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:40:41.479 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_xcTZ0BMfUYpr1Q code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:40:44.470 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_yxcpjFzpAnaIuQ code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:40:47.470 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_R6wDo_JlKETlew code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:41:14.989 | WARNING  | connector.runtimes.codex.sdk.binary:select_codex_runtime_binary:172 - system Codex version check failed: exited with code 1; falling back to SDK Codex path=/usr/local/bin/codex
+2026-12-07 13:41:19.780 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.planning.get id=rpc_tjDfqAYme57RlQ code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:41:19.817 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_lyXoFk9d6AsN6g code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:41:19.853 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.notices id=rpc_ZA3vFhRKJy3fvw code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:41:19.880 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.planning.get id=rpc_bD1mn5Pwu_PGQQ code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:41:19.892 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.capabilities id=rpc_tPQM-4pugjbeng code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:41:19.938 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_xs83EbmmF_PEVg code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:41:20.025 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.state id=rpc_7DHJXrxGvVQDgw code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:41:20.036 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.notices id=rpc_5WKHT58jjR05bg code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:41:20.052 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.capabilities id=rpc_M1-fR0X1TPN6jg code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:41:20.085 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.state id=rpc_y0YCeqk5qvewnA code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:41:20.377 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.capabilities id=rpc__AdwCm5Nu98Ltg code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:41:20.381 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.state id=rpc_k5QYiQpKZkuHLQ code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:41:22.742 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_SA6HEV9ydsb_CA code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:41:25.742 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_mguzMBIXN6KHfg code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:41:28.743 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_v11pSmrUCpavcw code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:41:31.743 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_N7QteIAMp5FtvA code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:41:34.751 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_9DVn0flb1Iplrg code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:41:37.742 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_9mghRhK4ZGHmVw code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:41:40.745 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_o0Ybi58TETTnjQ code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:41:43.744 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc__QiuXoNQqLQp8A code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:08.850 | WARNING  | connector.runtimes.codex.sdk.binary:select_codex_runtime_binary:172 - system Codex version check failed: exited with code 1; falling back to SDK Codex path=/usr/local/bin/codex
+2026-12-07 13:42:13.564 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.planning.get id=rpc_nHHHtjEvPY2aAg code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:13.599 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_36n4E7KQ_SqMNw code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:13.664 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.notices id=rpc_aBMTDXxdn0MSYw code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:13.691 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.planning.get id=rpc_9BOhFYIczp1HmA code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:13.706 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.capabilities id=rpc_ihlhc9uWiqr0Mw code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:13.735 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_BgcPegiu58PFiQ code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:13.825 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.state id=rpc_zkbqRuo2eEUAWg code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:13.839 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.notices id=rpc_psAOAUOe92fGZg code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:13.852 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.capabilities id=rpc_aXn_SRNTnp3W2g code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:13.888 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.state id=rpc_xTE8TkD1ybqcxg code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:14.212 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.capabilities id=rpc_OjZcioIxuoYkUw code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:14.216 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.state id=rpc_NBlpOdSNdDDWzQ code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:16.559 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_23rhxroH4C417w code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:19.557 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_T9HwhH1FGHpmuQ code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:22.559 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_ZXhUSuG7ZKv1eA code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:25.560 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_Sqq5Poye7rMubw code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:28.573 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_jaGxvw-txHI7GQ code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:31.557 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_J9wg-wmZdUeW8g code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:34.558 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_Q6fuSOtWZKTZeQ code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:37.747 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_TuBi6DNnmoPITg code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:40.556 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_l4rsQ1XyGNmh6w code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:54.239 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.planning.get id=rpc_zj3U8X0dwjcjAg code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:54.255 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_NmEA2ora3gU5_w code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:54.495 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.notices id=rpc_GFARr--OIBg8bA code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:54.532 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.planning.get id=rpc_F3HxzHLqAs4Tmw code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:54.534 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_TMlGe3Qvsl0_Sg code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:54.538 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.capabilities id=rpc_6iCD8EVkv7H5jA code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:54.641 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.state id=rpc_znljex6ICmaXIA code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:54.658 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.notices id=rpc_33tpYpf0x4ok_g code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:54.666 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.capabilities id=rpc_OzTX5-WSJXa9sA code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:54.698 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.state id=rpc_ogXTVJPO6LHD_A code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:54.979 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.capabilities id=rpc_rd36VKCHjWnwCA code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:54.983 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.state id=rpc_vdBQt_6r7ZVQLg code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:42:57.253 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_Eg-qAtYnOQcUag code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:43:00.254 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_be5GouT9eivFPA code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:43:03.253 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_-dn2-M_Wqv7L1g code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:43:06.250 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_yI_c1wFmZ42sqA code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:43:09.259 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_wOQQG6whbUThQA code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:43:12.252 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_x8ldncr2q7Qp2g code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:43:15.252 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_SVok7ICveVz8gA code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:43:18.250 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_sbSe1Rnq6se5jA code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:43:21.254 | WARNING  | connector.server.rpc:handle_message:168 - connector runtime request failed method=session.goal.get id=rpc_aCAHYjNvx1D59g code=runtime_invalid_request message=unknown runtime instance 'codex'
+2026-12-07 13:43:48.430 | ERROR    | connector.server.rpc:handle_message:187 - connector request failed method=fs.readText id=rpc_IGhJJwXsR3PHDw
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/.venv/bin/anywhere-cli", line 10, in <module>
+    sys.exit(main())
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/cli.py", line 54, in main
+    asyncio.run(_start(args))
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 678, in run_until_complete
+    self.run_forever()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 645, in run_forever
+    self._run_once()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 1999, in _run_once
+    handle._run()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/rpc.py", line 239, in process_request
+    await self.handle_message(message, dispatch, generation=generation)
+> File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/rpc.py", line 158, in handle_message
+    result = await dispatch(method, params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/dispatch.py", line 33, in dispatch
+    return await self.local_rpc.dispatch(method, params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/local_rpc.py", line 128, in dispatch
+    return await self.local_ops.read_text(params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/ops.py", line 43, in read_text
+    return await self.files.read_text(params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/file_ops.py", line 121, in read_text
+    with secure_fs.open_beneath(grants, raw, default_root=_default(workdir), want="file") as (fd, display):
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/secure_fs.py", line 108, in open_beneath
+    nxt = os.open(part, _DIR_FLAGS, dir_fd=fd)
+FileNotFoundError: [Errno 2] No such file or directory: '中文%20目录'
+2026-12-07 13:43:48.506 | ERROR    | connector.server.rpc:handle_message:187 - connector request failed method=fs.readText id=rpc_iCX7G_Ng5ide3Q
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/.venv/bin/anywhere-cli", line 10, in <module>
+    sys.exit(main())
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/cli.py", line 54, in main
+    asyncio.run(_start(args))
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 678, in run_until_complete
+    self.run_forever()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 645, in run_forever
+    self._run_once()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 1999, in _run_once
+    handle._run()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/rpc.py", line 239, in process_request
+    await self.handle_message(message, dispatch, generation=generation)
+> File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/rpc.py", line 158, in handle_message
+    result = await dispatch(method, params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/dispatch.py", line 33, in dispatch
+    return await self.local_rpc.dispatch(method, params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/local_rpc.py", line 128, in dispatch
+    return await self.local_ops.read_text(params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/ops.py", line 43, in read_text
+    return await self.files.read_text(params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/file_ops.py", line 121, in read_text
+    with secure_fs.open_beneath(grants, raw, default_root=_default(workdir), want="file") as (fd, display):
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/secure_fs.py", line 135, in open_beneath
+    raise AccessDenied("symbolic links are not followed") from None
+connector.local.secure_fs.AccessDenied: symbolic links are not followed
+2026-12-07 13:43:48.520 | ERROR    | connector.server.rpc:handle_message:187 - connector request failed method=fs.readText id=rpc_dMCSYmf0nxrhcQ
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/.venv/bin/anywhere-cli", line 10, in <module>
+    sys.exit(main())
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/cli.py", line 54, in main
+    asyncio.run(_start(args))
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 678, in run_until_complete
+    self.run_forever()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 645, in run_forever
+    self._run_once()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 1999, in _run_once
+    handle._run()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/rpc.py", line 239, in process_request
+    await self.handle_message(message, dispatch, generation=generation)
+> File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/rpc.py", line 158, in handle_message
+    result = await dispatch(method, params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/dispatch.py", line 33, in dispatch
+    return await self.local_rpc.dispatch(method, params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/local_rpc.py", line 128, in dispatch
+    return await self.local_ops.read_text(params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/ops.py", line 43, in read_text
+    return await self.files.read_text(params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/file_ops.py", line 121, in read_text
+    with secure_fs.open_beneath(grants, raw, default_root=_default(workdir), want="file") as (fd, display):
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/secure_fs.py", line 111, in open_beneath
+    raise AccessDenied("symbolic links are not followed") from None
+connector.local.secure_fs.AccessDenied: symbolic links are not followed
+2026-12-07 13:43:48.550 | ERROR    | connector.server.rpc:handle_message:187 - connector request failed method=fs.readText id=rpc_qPn4LrNkrEQ6cA
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/.venv/bin/anywhere-cli", line 10, in <module>
+    sys.exit(main())
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/cli.py", line 54, in main
+    asyncio.run(_start(args))
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 678, in run_until_complete
+    self.run_forever()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 645, in run_forever
+    self._run_once()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 1999, in _run_once
+    handle._run()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/rpc.py", line 239, in process_request
+    await self.handle_message(message, dispatch, generation=generation)
+> File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/rpc.py", line 158, in handle_message
+    result = await dispatch(method, params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/dispatch.py", line 33, in dispatch
+    return await self.local_rpc.dispatch(method, params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/local_rpc.py", line 128, in dispatch
+    return await self.local_ops.read_text(params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/ops.py", line 43, in read_text
+    return await self.files.read_text(params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/file_ops.py", line 121, in read_text
+    with secure_fs.open_beneath(grants, raw, default_root=_default(workdir), want="file") as (fd, display):
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/secure_fs.py", line 120, in open_beneath
+    leaf = os.open(parts[-1], mode | _FILE_FLAGS | getattr(os, "O_NONBLOCK", 0) * (not write_flags),
+FileNotFoundError: [Errno 2] No such file or directory: 'secret.txt'
+2026-12-07 13:43:48.575 | ERROR    | connector.server.rpc:handle_message:187 - connector request failed method=fs.writeFile id=rpc_eTzJwFa4d9XN9g
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/.venv/bin/anywhere-cli", line 10, in <module>
+    sys.exit(main())
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/cli.py", line 54, in main
+    asyncio.run(_start(args))
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 678, in run_until_complete
+    self.run_forever()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 645, in run_forever
+    self._run_once()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 1999, in _run_once
+    handle._run()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/rpc.py", line 239, in process_request
+    await self.handle_message(message, dispatch, generation=generation)
+> File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/rpc.py", line 158, in handle_message
+    result = await dispatch(method, params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/dispatch.py", line 33, in dispatch
+    return await self.local_rpc.dispatch(method, params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/local_rpc.py", line 124, in dispatch
+    return await self.local_ops.write_file(params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/ops.py", line 40, in write_file
+    return await self.files.write_file(params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/file_ops.py", line 81, in write_file
+    fd_ctx = ctx.__enter__()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/secure_fs.py", line 135, in open_beneath
+    raise AccessDenied("symbolic links are not followed") from None
+connector.local.secure_fs.AccessDenied: symbolic links are not followed
+2026-12-07 13:43:54.640 | ERROR    | connector.server.rpc:handle_message:187 - connector request failed method=fs.readText id=rpc_bTP79KDU4f7IQw
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/.venv/bin/anywhere-cli", line 10, in <module>
+    sys.exit(main())
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/cli.py", line 54, in main
+    asyncio.run(_start(args))
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 678, in run_until_complete
+    self.run_forever()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 645, in run_forever
+    self._run_once()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 1999, in _run_once
+    handle._run()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/rpc.py", line 239, in process_request
+    await self.handle_message(message, dispatch, generation=generation)
+> File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/rpc.py", line 158, in handle_message
+    result = await dispatch(method, params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/dispatch.py", line 33, in dispatch
+    return await self.local_rpc.dispatch(method, params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/local_rpc.py", line 128, in dispatch
+    return await self.local_ops.read_text(params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/ops.py", line 43, in read_text
+    return await self.files.read_text(params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/file_ops.py", line 121, in read_text
+    with secure_fs.open_beneath(grants, raw, default_root=_default(workdir), want="file") as (fd, display):
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/secure_fs.py", line 108, in open_beneath
+    nxt = os.open(part, _DIR_FLAGS, dir_fd=fd)
+FileNotFoundError: [Errno 2] No such file or directory: '中文%20目录'
+2026-12-07 13:43:54.683 | ERROR    | connector.server.rpc:handle_message:187 - connector request failed method=fs.readText id=rpc_9bhloptUQXCIog
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/.venv/bin/anywhere-cli", line 10, in <module>
+    sys.exit(main())
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/cli.py", line 54, in main
+    asyncio.run(_start(args))
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 678, in run_until_complete
+    self.run_forever()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 645, in run_forever
+    self._run_once()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 1999, in _run_once
+    handle._run()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/rpc.py", line 239, in process_request
+    await self.handle_message(message, dispatch, generation=generation)
+> File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/rpc.py", line 158, in handle_message
+    result = await dispatch(method, params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/dispatch.py", line 33, in dispatch
+    return await self.local_rpc.dispatch(method, params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/local_rpc.py", line 128, in dispatch
+    return await self.local_ops.read_text(params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/ops.py", line 43, in read_text
+    return await self.files.read_text(params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/file_ops.py", line 121, in read_text
+    with secure_fs.open_beneath(grants, raw, default_root=_default(workdir), want="file") as (fd, display):
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/secure_fs.py", line 135, in open_beneath
+    raise AccessDenied("symbolic links are not followed") from None
+connector.local.secure_fs.AccessDenied: symbolic links are not followed
+2026-12-07 13:43:54.696 | ERROR    | connector.server.rpc:handle_message:187 - connector request failed method=fs.readText id=rpc_tVYKdKk1Cn8VKw
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/.venv/bin/anywhere-cli", line 10, in <module>
+    sys.exit(main())
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/cli.py", line 54, in main
+    asyncio.run(_start(args))
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 678, in run_until_complete
+    self.run_forever()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 645, in run_forever
+    self._run_once()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 1999, in _run_once
+    handle._run()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/rpc.py", line 239, in process_request
+    await self.handle_message(message, dispatch, generation=generation)
+> File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/rpc.py", line 158, in handle_message
+    result = await dispatch(method, params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/dispatch.py", line 33, in dispatch
+    return await self.local_rpc.dispatch(method, params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/local_rpc.py", line 128, in dispatch
+    return await self.local_ops.read_text(params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/ops.py", line 43, in read_text
+    return await self.files.read_text(params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/file_ops.py", line 121, in read_text
+    with secure_fs.open_beneath(grants, raw, default_root=_default(workdir), want="file") as (fd, display):
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/secure_fs.py", line 111, in open_beneath
+    raise AccessDenied("symbolic links are not followed") from None
+connector.local.secure_fs.AccessDenied: symbolic links are not followed
+2026-12-07 13:43:54.720 | ERROR    | connector.server.rpc:handle_message:187 - connector request failed method=fs.readText id=rpc_lPBeBOayBTE8sA
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/.venv/bin/anywhere-cli", line 10, in <module>
+    sys.exit(main())
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/cli.py", line 54, in main
+    asyncio.run(_start(args))
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 678, in run_until_complete
+    self.run_forever()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 645, in run_forever
+    self._run_once()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 1999, in _run_once
+    handle._run()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/rpc.py", line 239, in process_request
+    await self.handle_message(message, dispatch, generation=generation)
+> File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/rpc.py", line 158, in handle_message
+    result = await dispatch(method, params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/dispatch.py", line 33, in dispatch
+    return await self.local_rpc.dispatch(method, params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/local_rpc.py", line 128, in dispatch
+    return await self.local_ops.read_text(params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/ops.py", line 43, in read_text
+    return await self.files.read_text(params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/file_ops.py", line 121, in read_text
+    with secure_fs.open_beneath(grants, raw, default_root=_default(workdir), want="file") as (fd, display):
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/secure_fs.py", line 120, in open_beneath
+    leaf = os.open(parts[-1], mode | _FILE_FLAGS | getattr(os, "O_NONBLOCK", 0) * (not write_flags),
+FileNotFoundError: [Errno 2] No such file or directory: 'secret.txt'
+2026-12-07 13:43:54.740 | ERROR    | connector.server.rpc:handle_message:187 - connector request failed method=fs.writeFile id=rpc_kCprvR_1zJPbRg
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/.venv/bin/anywhere-cli", line 10, in <module>
+    sys.exit(main())
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/cli.py", line 54, in main
+    asyncio.run(_start(args))
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 678, in run_until_complete
+    self.run_forever()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 645, in run_forever
+    self._run_once()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 1999, in _run_once
+    handle._run()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/rpc.py", line 239, in process_request
+    await self.handle_message(message, dispatch, generation=generation)
+> File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/rpc.py", line 158, in handle_message
+    result = await dispatch(method, params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/dispatch.py", line 33, in dispatch
+    return await self.local_rpc.dispatch(method, params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/server/local_rpc.py", line 124, in dispatch
+    return await self.local_ops.write_file(params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/ops.py", line 40, in write_file
+    return await self.files.write_file(params)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/file_ops.py", line 81, in write_file
+    fd_ctx = ctx.__enter__()
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude-a12/connector/connector/local/secure_fs.py", line 135, in open_beneath
+    raise AccessDenied("symbolic links are not followed") from None
+connector.local.secure_fs.AccessDenied: symbolic links are not followed
+exit_code=143

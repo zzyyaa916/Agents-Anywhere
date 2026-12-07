@@ -1,0 +1,601 @@
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> v2_0, Create the v2.0 schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_0 -> v2_1, Fence Connector presence updates across Server instances.
+INFO  [alembic.runtime.migration] Running upgrade v2_1 -> v2_2, Preserve legacy settings and raw v1 data in the strict v2 model.
+INFO  [alembic.runtime.migration] Running upgrade v2_2 -> v2_3, Make Interaction notices authoritative and remove archived legacy storage.
+INFO  [alembic.runtime.migration] Running upgrade v2_3 -> v2_4, Store protocol clock revisions as 64-bit integers.
+INFO  [alembic.runtime.migration] Running upgrade v2_4 -> v2_5, Add durable runtime session state projection.
+INFO  [alembic.runtime.migration] Running upgrade v2_5 -> v2_6, Drop durable runtime session state projection.
+INFO  [alembic.runtime.migration] Running upgrade v2_6 -> v2_7, Drop persisted runtime notices.
+INFO  [alembic.runtime.migration] Running upgrade v2_7 -> v2_8, Remove runtime turn ownership from active session runs.
+INFO  [alembic.runtime.migration] Running upgrade v2_8 -> v2_9, Remove runtime turn data from Server timelines.
+INFO  [alembic.runtime.migration] Running upgrade v2_9 -> v2_10, Persist the latest complete timeline replacement revision.
+INFO  [alembic.runtime.migration] Running upgrade v2_10 -> v2_11, Add DeepSeek Harness agent facts and public Runtime metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_11 -> v2_12, Separate DSH source visibility from user archive state.
+INFO  [alembic.runtime.migration] Running upgrade v2_12 -> v2_13, Mark DSH archives inherited from the pre-source-state sync path.
+INFO  [alembic.runtime.migration] Running upgrade v2_13 -> v2_14, Split runtime discovery types from named runtime instances.
+INFO  [alembic.runtime.migration] Running upgrade v2_14 -> v2_15, Add Android application release metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_15 -> v2_16, Generalize application releases by platform.
+INFO  [alembic.runtime.migration] Running upgrade v2_16 -> v2_17, Remove application release checksums.
+INFO  [alembic.runtime.migration] Running upgrade v2_17 -> v2_18, Track latest turn-end read waterline.
+INFO  [alembic.runtime.migration] Running upgrade v2_18 -> v2_19, Persist stable session list ordering.
+INFO  [alembic.runtime.migration] Running upgrade v2_19 -> v2_20, Generalize runtime session source state observations.
+INFO  [alembic.runtime.migration] Running upgrade v2_20 -> v2_21, Persist per-session message queues.
+INFO  [alembic.runtime.migration] Running upgrade v2_21 -> v2_22, Retire the abandoned per-session message queue schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_22 -> v2_23, Add immutable public session shares.
+INFO  [alembic.runtime.migration] Running upgrade v2_23 -> v2_24, Widen session sequence clocks and persist the allocation high watermark.
+INFO  [alembic.runtime.migration] Running upgrade v2_24 -> v2_25, Add email account identity and verification storage without converting users.
+INFO  [alembic.runtime.migration] Running upgrade v2_25 -> v2_26, Distinguish Desktop-managed connectors from CLI connectors.
+INFO  [alembic.runtime.migration] Running upgrade v2_26 -> v2_27, Add named projects and optional session bindings.
+INFO  [alembic.runtime.migration] Running upgrade v2_27 -> v2_28, Allow multiple projects to use the same workspace.
+INFO  [alembic.runtime.migration] Running upgrade v2_28 -> v2_29, Require connector sessions to resolve to a project workspace.
+INFO  [alembic.runtime.migration] Running upgrade v2_29 -> v2_30, Restore unique project workspaces and project names.
+INFO  [alembic.runtime.migration] Running upgrade v2_30 -> v2_31, Track projects explicitly created by the user.
+INFO  [alembic.runtime.migration] Running upgrade v2_31 -> v2_32, Retire client release storage while preserving its history.
+INFO  [alembic.runtime.migration] Running upgrade v2_32 -> v2_33, Remove the obsolete Runtime Control negotiation state.
+INFO  [alembic.runtime.migration] Running upgrade v2_33 -> v2_34, Index the per-session timeline order head.
+INFO  [alembic.runtime.migration] Running upgrade v2_34 -> v2_35, Index the per-session newest timeline row.
+INFO  [alembic.runtime.migration] Running upgrade v2_35 -> v2_36, Keep manually deleted runtime identities retired across Connector reconnects.
+INFO  [alembic.runtime.migration] Running upgrade v2_36 -> v2_37, Track who owns a session title so connector syncs cannot overwrite renames.
+INFO  [alembic.runtime.migration] Running upgrade v2_37 -> v2_38, Add inactivity auto-archive state to sessions.
+INFO  [alembic.runtime.migration] Running upgrade v2_38 -> v2_39, Store the user's manual sidebar order.
+INFO  [alembic.runtime.migration] Running upgrade v2_39 -> v2_40, Remove inactivity auto-archive from sessions.
+INFO  [alembic.runtime.migration] Running upgrade v2_40 -> v2_41, Remove the stored manual sidebar order.
+INFO  [alembic.runtime.migration] Running upgrade v2_41 -> v2_42, Replace the recomputed admin dashboard with event-driven usage statistics.
+INFO  [alembic.runtime.migration] Running upgrade v2_42 -> v2_43, Add the runtime instance startup phase.
+INFO  [alembic.runtime.migration] Running upgrade v2_43 -> v2_44, Remove unconfigured runtime placeholders left by manual deletion.
+INFO  [alembic.runtime.migration] Running upgrade v2_44 -> v2_45, Durable workspace preparation and asynchronous session creation.
+Revision ID: v2_45
+Revises: v2_44
+INFO  [alembic.runtime.migration] Running upgrade v2_45 -> v2_46, Durable immutable plan documents and operation receipts.
+INFO  [alembic.runtime.migration] Running upgrade v2_46 -> v2_47, Durable unified goal state, operation journal and event outbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_47 -> v2_48, Align timeline and connector indexes with production.
+INFO  [alembic.runtime.migration] Running upgrade v2_48 -> v2_49, Track session inventory scans without rewriting every session row.
+INFO  [alembic.runtime.migration] Running upgrade v2_49 -> v2_50, Model connection reports, model configuration and Tokens Anywhere links.
+INFO  [alembic.runtime.migration] Running upgrade v2_50 -> v2_51, Model channels: the user's current channel, per-runtime overrides and switches.
+INFO  [alembic.runtime.migration] Running upgrade v2_51 -> v2_52, Durable channel reconciliation and notification outbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_52 -> v2_53, Add hourly rollups of usage events for the admin usage report.
+INFO  [alembic.runtime.migration] Running upgrade v2_53 -> v2_54, Permanent history deletion suppression and audit metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_54 -> v2_55, Account quota cache and account-wide collection gates.
+INFO  [alembic.runtime.migration] Running upgrade v2_55 -> v2_56, Durable session quota wait and original resume binding.
+INFO  [alembic.runtime.migration] Running upgrade v2_56 -> v2_57, Durable independent candidate groups; native sessions keep their existing lifecycle.
+INFO  [alembic.runtime.migration] Running upgrade v2_57 -> v2_58, Retain device cleanup receipts after project/session rows are deleted.
+INFO  [alembic.runtime.migration] Running upgrade v2_58 -> v2_59, Server-received Claude windows and durable global manual-probe control.
+INFO  [alembic.runtime.migration] Running upgrade v2_59 -> v2_60, Durable review loops, claims and usage associations (no historical backfill).
+INFO  [alembic.runtime.migration] Running upgrade v2_60 -> v2_61, Durable inline feedback batches; delivery receipts stay owned by review-loop.
+INFO  [alembic.runtime.migration] Running upgrade v2_61 -> v2_62, Durable interruption chains and acknowledged queued instructions.
+INFO  [alembic.runtime.migration] Running upgrade v2_62 -> v2_63, Per-session token ledger and review usageLinks attribution.
+INFO  [alembic.runtime.migration] Running upgrade v2_63 -> v2_64, Frozen scheduled jobs and heartbeat schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_64 -> v2_65, Persist bounded committee discussions.
+INFO  [alembic.runtime.migration] Running upgrade v2_65 -> v2_66, Extension scopes and external review request inbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_66 -> v2_67, Persist explicit committee member model and speaking configuration.
+INFO  [alembic.runtime.migration] Running upgrade v2_67 -> v2_68, UI preferences, skill counts, reset receipts and one-time enrollment.
+INFO  [alembic.runtime.migration] Running upgrade v2_68 -> v2_69, Link discussion and work faces, persist committee attachments and times.
+INFO  [alembic.runtime.migration] Running upgrade v2_69 -> v2_70, Search cache for the SkillsMP discovery service.
+INFO  [alembic.runtime.migration] Running upgrade v2_70 -> v2_71, Last observed device telemetry and completed database backups.
+INFO  [alembic.runtime.migration] Running upgrade v2_71 -> v2_72, Manual board phase for session cards.
+INFO  [alembic.runtime.migration] Running upgrade v2_72 -> v2_73, Bounded execution lifecycle register for automatic board completion (R1).
+INFO  [alembic.runtime.migration] Running upgrade v2_73 -> v2_74, A-12: per-session file access grants (working directory and explicit extra roots).
+database schema is now 2.74 (v2_74)
+INFO:     Started server process [3027134]
+INFO:     Waiting for application startup.
+2026-12-07 13:36:42.805 +08:00 | INFO     | agent_server.app:lifespan:156 - server concurrency pid=3027134 workers=1 event_workers=2
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T05:51:43.293251Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+INFO:     Application startup complete.
+2026-12-07 13:36:43.316 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-07 13:36:43.317 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-07
+INFO:     Uvicorn running on http://127.0.0.1:56511 (Press CTRL+C to quit)
+INFO:     127.0.0.1:37406 - "WebSocket /api/v2/connector/ws" [accepted]
+INFO:     connection open
+2026-12-07 13:37:11.891 +08:00 | INFO     | agent_server.api.connector_ingress:connector_ws:643 - connector connected: conn_KutBtC5iRboXaw
+2026-12-07 13:37:11.892 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=runtime.discover request_id=rpc_h2y6uGWXVINi5g
+2026-12-07 13:37:12.894 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=runtime.discover request_id=rpc_h2y6uGWXVINi5g elapsed_ms=1002.7
+2026-12-07 13:37:26.514 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=project.directory.prepare request_id=rpc_FBEamMe1Zlgibg
+2026-12-07 13:37:26.518 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=project.directory.prepare request_id=rpc_FBEamMe1Zlgibg elapsed_ms=4.6
+2026-12-07 13:37:26.531 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=project.directory.release request_id=rpc_ahKiwgReKYfM1g
+2026-12-07 13:37:26.535 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=project.directory.release request_id=rpc_ahKiwgReKYfM1g elapsed_ms=3.7
+2026-12-07 13:37:53.407 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-07 13:38:43.474 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+INFO:     127.0.0.1:56526 - "WebSocket /api/v2/dashboard/ws?ticket=wst_N0L8kA2HPWyE_D9chbMsHpWNnrRpxxCuzYtxBAYMXO0" [accepted]
+INFO:     connection open
+2026-12-07 13:39:15.330 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_2obuqiJgMRrqnw
+2026-12-07 13:39:15.335 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_2obuqiJgMRrqnw elapsed_ms=4.6
+2026-12-07 13:39:15.335 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.listDirectories request_id=rpc_l87zu3JGlVHLwg
+2026-12-07 13:39:15.341 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.listDirectories request_id=rpc_l87zu3JGlVHLwg elapsed_ms=6.0
+2026-12-07 13:39:15.654 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=runtime.discover request_id=rpc_oJOtnqvgnaa51w
+2026-12-07 13:39:15.775 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=runtime.discover request_id=rpc_oJOtnqvgnaa51w elapsed_ms=121.4
+INFO:     127.0.0.1:48374 - "WebSocket /api/v2/dashboard/ws?ticket=wst_2MfPxc2Tgm9IwaFTsdzHlMNnWrsfui2G9gE9ejKSjVo" [accepted]
+INFO:     connection open
+2026-12-07 13:39:33.273 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_qX4ZOk6M8ypWfg
+2026-12-07 13:39:33.277 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_qX4ZOk6M8ypWfg elapsed_ms=5.2
+2026-12-07 13:39:33.278 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.listDirectories request_id=rpc_tB5be3e1yq-G7A
+2026-12-07 13:39:33.283 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.listDirectories request_id=rpc_tB5be3e1yq-G7A elapsed_ms=5.8
+2026-12-07 13:39:33.630 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=runtime.discover request_id=rpc_vCEsm3vDZMMZ_Q
+2026-12-07 13:39:33.746 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=runtime.discover request_id=rpc_vCEsm3vDZMMZ_Q elapsed_ms=116.2
+2026-12-07 13:39:39.712 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.planning.get request_id=rpc_K6VIE6-gbV_2RQ
+2026-12-07 13:39:39.720 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.planning.get request_id=rpc_K6VIE6-gbV_2RQ elapsed_ms=8.6
+2026-12-07 13:39:39.721 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=checkpoint.list request_id=rpc_mpgEPqtB1vH7UQ
+2026-12-07 13:39:39.733 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=checkpoint.list request_id=rpc_mpgEPqtB1vH7UQ elapsed_ms=11.5
+2026-12-07 13:39:39.779 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_3FnGJ_YIftXUFw
+2026-12-07 13:39:39.788 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_3FnGJ_YIftXUFw elapsed_ms=9.6
+2026-12-07 13:39:39.830 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=authorization stage_elapsed_ms=20.2 total_elapsed_ms=20.2
+2026-12-07 13:39:39.830 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.notices request_id=rpc_TTuyM1XxQoRW2Q
+2026-12-07 13:39:39.852 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.notices request_id=rpc_TTuyM1XxQoRW2Q elapsed_ms=22.6
+2026-12-07 13:39:39.853 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=notices stage_elapsed_ms=22.8 total_elapsed_ms=43.2
+2026-12-07 13:39:39.858 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.planning.get request_id=rpc_kskevlfP-B7JLw
+2026-12-07 13:39:39.878 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.planning.get request_id=rpc_kskevlfP-B7JLw elapsed_ms=20.5
+2026-12-07 13:39:39.880 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=checkpoint.list request_id=rpc_RFJDY_prB8Jk-w
+2026-12-07 13:39:39.888 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=checkpoint.list request_id=rpc_RFJDY_prB8Jk-w elapsed_ms=8.7
+2026-12-07 13:39:39.892 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=runtime_state stage_elapsed_ms=39.3 total_elapsed_ms=82.5
+2026-12-07 13:39:39.892 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=connector_status stage_elapsed_ms=0.0 total_elapsed_ms=82.7
+2026-12-07 13:39:39.892 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc_jOvlBFbstiji-Q
+2026-12-07 13:39:39.912 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc_jOvlBFbstiji-Q elapsed_ms=20.0
+2026-12-07 13:39:39.932 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=capabilities stage_elapsed_ms=39.5 total_elapsed_ms=122.2
+2026-12-07 13:39:39.935 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_9N-rsJVs4TxyXA
+INFO:     127.0.0.1:33458 - "WebSocket /api/v2/sessions/sess_4HKM400miHVvtA/ws?ticket=wst_G4A2pbRT_fVKlm1GsglxASq0KdPH_6-1lPBfAImkq7A" [accepted]
+INFO:     connection open
+2026-12-07 13:39:39.952 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_9N-rsJVs4TxyXA elapsed_ms=17.2
+2026-12-07 13:39:39.978 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=catalogs stage_elapsed_ms=46.6 total_elapsed_ms=169.0
+2026-12-07 13:39:40.005 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=database stage_elapsed_ms=26.2 total_elapsed_ms=195.3
+2026-12-07 13:39:40.018 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc_4MN74HIhrKPALA
+2026-12-07 13:39:40.024 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc_4MN74HIhrKPALA elapsed_ms=5.5
+2026-12-07 13:39:40.027 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=authorization stage_elapsed_ms=5.6 total_elapsed_ms=5.6
+2026-12-07 13:39:40.028 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.notices request_id=rpc_fVjlP-VI7L15uw
+2026-12-07 13:39:40.033 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.notices request_id=rpc_fVjlP-VI7L15uw elapsed_ms=4.9
+2026-12-07 13:39:40.033 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=notices stage_elapsed_ms=5.0 total_elapsed_ms=10.8
+2026-12-07 13:39:40.037 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=runtime_state stage_elapsed_ms=3.8 total_elapsed_ms=14.7
+2026-12-07 13:39:40.037 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=connector_status stage_elapsed_ms=0.0 total_elapsed_ms=14.8
+2026-12-07 13:39:40.037 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc_lwNovRJGqmVyDA
+2026-12-07 13:39:40.039 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc_lwNovRJGqmVyDA elapsed_ms=2.0
+2026-12-07 13:39:40.041 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=capabilities stage_elapsed_ms=4.3 total_elapsed_ms=19.1
+2026-12-07 13:39:40.047 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=catalogs stage_elapsed_ms=6.2 total_elapsed_ms=25.4
+2026-12-07 13:39:40.060 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=database stage_elapsed_ms=13.1 total_elapsed_ms=38.6
+2026-12-07 13:39:40.068 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc_zApy9z37IpzuHQ
+2026-12-07 13:39:40.071 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc_zApy9z37IpzuHQ elapsed_ms=3.7
+2026-12-07 13:39:40.382 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc_aKifRGymV4Q4uQ
+2026-12-07 13:39:40.383 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc_cjAMwZ0viF9rGQ
+2026-12-07 13:39:40.384 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc_aKifRGymV4Q4uQ elapsed_ms=3.3
+2026-12-07 13:39:40.386 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc_cjAMwZ0viF9rGQ elapsed_ms=3.6
+2026-12-07 13:39:42.675 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_66ajn2y2s9-ihA
+2026-12-07 13:39:42.678 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_66ajn2y2s9-ihA elapsed_ms=2.7
+2026-12-07 13:39:48.586 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+INFO:     127.0.0.1:34132 - "WebSocket /api/v2/dashboard/ws?ticket=wst_bRldT2C-n_MT-BeAK6SDP4aokHMr-x7G8qg22SOu_N4" [accepted]
+INFO:     connection open
+2026-12-07 13:40:06.509 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_Eu--qW7nvjk9MA
+2026-12-07 13:40:06.517 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_Eu--qW7nvjk9MA elapsed_ms=7.8
+2026-12-07 13:40:06.519 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.listDirectories request_id=rpc_MrShM5DTHsv4Kg
+2026-12-07 13:40:06.524 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.listDirectories request_id=rpc_MrShM5DTHsv4Kg elapsed_ms=7.3
+2026-12-07 13:40:06.823 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=runtime.discover request_id=rpc_wtKtSQQjcvARPw
+2026-12-07 13:40:06.941 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=runtime.discover request_id=rpc_wtKtSQQjcvARPw elapsed_ms=117.9
+2026-12-07 13:40:11.516 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=checkpoint.list request_id=rpc_4SppIOcMEfCw8A
+2026-12-07 13:40:11.518 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.planning.get request_id=rpc_dFy9xf0Bljn0gQ
+2026-12-07 13:40:11.522 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=checkpoint.list request_id=rpc_4SppIOcMEfCw8A elapsed_ms=6.2
+2026-12-07 13:40:11.524 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.planning.get request_id=rpc_dFy9xf0Bljn0gQ elapsed_ms=5.5
+2026-12-07 13:40:11.570 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_DwuXcXLySJRxcQ
+2026-12-07 13:40:11.588 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_DwuXcXLySJRxcQ elapsed_ms=18.0
+2026-12-07 13:40:11.601 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=authorization stage_elapsed_ms=9.6 total_elapsed_ms=9.6
+2026-12-07 13:40:11.602 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.notices request_id=rpc_lQffJvunNpEEug
+2026-12-07 13:40:11.614 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.notices request_id=rpc_lQffJvunNpEEug elapsed_ms=12.6
+2026-12-07 13:40:11.614 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=notices stage_elapsed_ms=12.8 total_elapsed_ms=22.6
+2026-12-07 13:40:11.651 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.planning.get request_id=rpc_OweD6wO1OWXTIg
+2026-12-07 13:40:11.653 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=runtime_state stage_elapsed_ms=38.7 total_elapsed_ms=61.3
+2026-12-07 13:40:11.653 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=connector_status stage_elapsed_ms=0.0 total_elapsed_ms=61.4
+2026-12-07 13:40:11.653 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc_9w3E_pnPIa9K8Q
+2026-12-07 13:40:11.654 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=checkpoint.list request_id=rpc_7xWDgsnc2ytcSg
+2026-12-07 13:40:11.660 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.planning.get request_id=rpc_OweD6wO1OWXTIg elapsed_ms=9.8
+2026-12-07 13:40:11.662 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc_9w3E_pnPIa9K8Q elapsed_ms=8.6
+2026-12-07 13:40:11.665 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=checkpoint.list request_id=rpc_7xWDgsnc2ytcSg elapsed_ms=11.4
+2026-12-07 13:40:11.676 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=capabilities stage_elapsed_ms=22.8 total_elapsed_ms=84.3
+2026-12-07 13:40:11.687 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_revWubFEiP0R4Q
+2026-12-07 13:40:11.691 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_revWubFEiP0R4Q elapsed_ms=3.9
+2026-12-07 13:40:11.699 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=catalogs stage_elapsed_ms=23.4 total_elapsed_ms=107.8
+2026-12-07 13:40:11.725 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=database stage_elapsed_ms=25.4 total_elapsed_ms=133.3
+2026-12-07 13:40:11.737 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc_ZOE-mJQPiRYKmA
+2026-12-07 13:40:11.754 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc_ZOE-mJQPiRYKmA elapsed_ms=17.5
+INFO:     127.0.0.1:34168 - "WebSocket /api/v2/sessions/sess_4HKM400miHVvtA/ws?ticket=wst_6xBvsw1N-0wpE2h-gwwKdoNxbEm7OILDLlFUoTK9fhg" [accepted]
+INFO:     connection open
+2026-12-07 13:40:11.769 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=authorization stage_elapsed_ms=3.8 total_elapsed_ms=3.8
+2026-12-07 13:40:11.769 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.notices request_id=rpc_Uq65XP56o3wjnA
+2026-12-07 13:40:11.773 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.notices request_id=rpc_Uq65XP56o3wjnA elapsed_ms=3.5
+2026-12-07 13:40:11.773 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=notices stage_elapsed_ms=3.7 total_elapsed_ms=7.6
+2026-12-07 13:40:11.777 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=runtime_state stage_elapsed_ms=4.4 total_elapsed_ms=12.1
+2026-12-07 13:40:11.777 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=connector_status stage_elapsed_ms=0.0 total_elapsed_ms=12.2
+2026-12-07 13:40:11.777 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc_NUsfkj_ZUdARPg
+2026-12-07 13:40:11.780 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc_NUsfkj_ZUdARPg elapsed_ms=2.7
+2026-12-07 13:40:11.783 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=capabilities stage_elapsed_ms=5.3 total_elapsed_ms=17.5
+2026-12-07 13:40:11.793 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=catalogs stage_elapsed_ms=10.4 total_elapsed_ms=28.0
+2026-12-07 13:40:11.809 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=database stage_elapsed_ms=15.5 total_elapsed_ms=43.7
+2026-12-07 13:40:11.816 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc__7xkfrowZkTNXQ
+2026-12-07 13:40:11.819 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc__7xkfrowZkTNXQ elapsed_ms=3.0
+2026-12-07 13:40:12.256 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc_2Fb5tmic1Fyt1A
+2026-12-07 13:40:12.258 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc_EoutRNpvE7QjBw
+2026-12-07 13:40:12.260 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc_2Fb5tmic1Fyt1A elapsed_ms=6.4
+2026-12-07 13:40:12.261 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc_EoutRNpvE7QjBw elapsed_ms=4.3
+2026-12-07 13:40:14.470 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_2ZyJKXBwPBBZ4g
+2026-12-07 13:40:14.473 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_2ZyJKXBwPBBZ4g elapsed_ms=2.8
+2026-12-07 13:40:17.468 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_eITiujX9FFzPPg
+2026-12-07 13:40:17.471 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_eITiujX9FFzPPg elapsed_ms=2.8
+2026-12-07 13:40:20.475 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_wCjzRip-3cS60w
+2026-12-07 13:40:20.478 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_wCjzRip-3cS60w elapsed_ms=2.8
+2026-12-07 13:40:23.469 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_wQNqrPSyQLw2MQ
+2026-12-07 13:40:23.471 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_wQNqrPSyQLw2MQ elapsed_ms=2.4
+2026-12-07 13:40:26.484 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_87r0lE3wbLfa-g
+2026-12-07 13:40:26.489 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_87r0lE3wbLfa-g elapsed_ms=5.1
+2026-12-07 13:40:29.474 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_Pv-BdGYH3OsBQg
+2026-12-07 13:40:29.476 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_Pv-BdGYH3OsBQg elapsed_ms=2.5
+2026-12-07 13:40:32.470 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_n3LopwcrlGOa1g
+2026-12-07 13:40:32.472 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_n3LopwcrlGOa1g elapsed_ms=2.6
+2026-12-07 13:40:35.469 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_jzV5f6sIy0Jw_A
+2026-12-07 13:40:35.471 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_jzV5f6sIy0Jw_A elapsed_ms=2.7
+2026-12-07 13:40:38.469 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_7i7DENE5iYZWDg
+2026-12-07 13:40:38.471 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_7i7DENE5iYZWDg elapsed_ms=2.3
+2026-12-07 13:40:41.479 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_xcTZ0BMfUYpr1Q
+2026-12-07 13:40:41.485 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_xcTZ0BMfUYpr1Q elapsed_ms=5.6
+2026-12-07 13:40:44.470 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_yxcpjFzpAnaIuQ
+2026-12-07 13:40:44.472 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_yxcpjFzpAnaIuQ elapsed_ms=2.6
+2026-12-07 13:40:47.469 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_R6wDo_JlKETlew
+2026-12-07 13:40:47.472 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_R6wDo_JlKETlew elapsed_ms=2.5
+2026-12-07 13:40:58.672 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+INFO:     127.0.0.1:44746 - "WebSocket /api/v2/dashboard/ws?ticket=wst_huH8NreMobBvedNHsB7MGaKJUw6BlqXV1ZnGIPz5g2c" [accepted]
+INFO:     connection open
+2026-12-07 13:41:14.607 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_rpPGJ2rHApT-zQ
+2026-12-07 13:41:14.612 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_rpPGJ2rHApT-zQ elapsed_ms=4.4
+2026-12-07 13:41:14.612 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.listDirectories request_id=rpc_MR3bgJ--osbhdQ
+2026-12-07 13:41:14.614 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.listDirectories request_id=rpc_MR3bgJ--osbhdQ elapsed_ms=2.2
+2026-12-07 13:41:14.877 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=runtime.discover request_id=rpc_ouzyK3lRjMj2nw
+2026-12-07 13:41:14.995 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=runtime.discover request_id=rpc_ouzyK3lRjMj2nw elapsed_ms=118.1
+2026-12-07 13:41:19.779 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.planning.get request_id=rpc_tjDfqAYme57RlQ
+2026-12-07 13:41:19.789 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.planning.get request_id=rpc_tjDfqAYme57RlQ elapsed_ms=9.9
+2026-12-07 13:41:19.795 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=checkpoint.list request_id=rpc_t1N2nJ_iCe87mA
+2026-12-07 13:41:19.805 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=checkpoint.list request_id=rpc_t1N2nJ_iCe87mA elapsed_ms=10.3
+2026-12-07 13:41:19.817 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_lyXoFk9d6AsN6g
+2026-12-07 13:41:19.825 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_lyXoFk9d6AsN6g elapsed_ms=7.8
+2026-12-07 13:41:19.852 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=authorization stage_elapsed_ms=13.2 total_elapsed_ms=13.2
+2026-12-07 13:41:19.852 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.notices request_id=rpc_ZA3vFhRKJy3fvw
+2026-12-07 13:41:19.865 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.notices request_id=rpc_ZA3vFhRKJy3fvw elapsed_ms=12.5
+2026-12-07 13:41:19.865 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=notices stage_elapsed_ms=12.7 total_elapsed_ms=26.1
+2026-12-07 13:41:19.880 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.planning.get request_id=rpc_bD1mn5Pwu_PGQQ
+2026-12-07 13:41:19.891 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=runtime_state stage_elapsed_ms=26.3 total_elapsed_ms=52.4
+2026-12-07 13:41:19.891 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=connector_status stage_elapsed_ms=0.0 total_elapsed_ms=52.6
+2026-12-07 13:41:19.892 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc_tPQM-4pugjbeng
+2026-12-07 13:41:19.897 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.planning.get request_id=rpc_bD1mn5Pwu_PGQQ elapsed_ms=17.6
+2026-12-07 13:41:19.900 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc_tPQM-4pugjbeng elapsed_ms=8.9
+2026-12-07 13:41:19.903 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=checkpoint.list request_id=rpc__8la7SoSEZi09w
+2026-12-07 13:41:19.919 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=checkpoint.list request_id=rpc__8la7SoSEZi09w elapsed_ms=17.1
+2026-12-07 13:41:19.921 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=capabilities stage_elapsed_ms=29.7 total_elapsed_ms=82.3
+2026-12-07 13:41:19.937 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_xs83EbmmF_PEVg
+2026-12-07 13:41:19.953 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_xs83EbmmF_PEVg elapsed_ms=17.5
+2026-12-07 13:41:19.984 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=catalogs stage_elapsed_ms=62.5 total_elapsed_ms=144.9
+INFO:     127.0.0.1:43488 - "WebSocket /api/v2/sessions/sess_4HKM400miHVvtA/ws?ticket=wst_pyU0oP156gJsMc3qfmhoJg4c9f1XH2oRd2RehSlOw1I" [accepted]
+INFO:     connection open
+2026-12-07 13:41:20.011 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=database stage_elapsed_ms=26.6 total_elapsed_ms=171.7
+2026-12-07 13:41:20.026 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc_7DHJXrxGvVQDgw
+2026-12-07 13:41:20.028 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc_7DHJXrxGvVQDgw elapsed_ms=3.7
+2026-12-07 13:41:20.036 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=authorization stage_elapsed_ms=4.3 total_elapsed_ms=4.3
+2026-12-07 13:41:20.036 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.notices request_id=rpc_5WKHT58jjR05bg
+2026-12-07 13:41:20.039 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.notices request_id=rpc_5WKHT58jjR05bg elapsed_ms=3.5
+2026-12-07 13:41:20.040 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=notices stage_elapsed_ms=3.7 total_elapsed_ms=8.2
+2026-12-07 13:41:20.052 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=runtime_state stage_elapsed_ms=11.9 total_elapsed_ms=20.1
+2026-12-07 13:41:20.052 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=connector_status stage_elapsed_ms=0.0 total_elapsed_ms=20.3
+2026-12-07 13:41:20.052 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc_M1-fR0X1TPN6jg
+2026-12-07 13:41:20.055 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc_M1-fR0X1TPN6jg elapsed_ms=3.0
+2026-12-07 13:41:20.057 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=capabilities stage_elapsed_ms=5.5 total_elapsed_ms=25.9
+2026-12-07 13:41:20.063 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=catalogs stage_elapsed_ms=5.3 total_elapsed_ms=31.3
+2026-12-07 13:41:20.077 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=database stage_elapsed_ms=14.5 total_elapsed_ms=45.9
+2026-12-07 13:41:20.084 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc_y0YCeqk5qvewnA
+2026-12-07 13:41:20.089 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc_y0YCeqk5qvewnA elapsed_ms=5.3
+2026-12-07 13:41:20.377 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc__AdwCm5Nu98Ltg
+2026-12-07 13:41:20.377 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc_k5QYiQpKZkuHLQ
+2026-12-07 13:41:20.384 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc__AdwCm5Nu98Ltg elapsed_ms=7.6
+2026-12-07 13:41:20.385 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc_k5QYiQpKZkuHLQ elapsed_ms=7.7
+2026-12-07 13:41:22.742 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_SA6HEV9ydsb_CA
+2026-12-07 13:41:22.744 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_SA6HEV9ydsb_CA elapsed_ms=2.4
+2026-12-07 13:41:25.742 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_mguzMBIXN6KHfg
+2026-12-07 13:41:25.744 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_mguzMBIXN6KHfg elapsed_ms=2.4
+2026-12-07 13:41:28.457 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_mGGK5KxQIa88CQ
+2026-12-07 13:41:28.459 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_mGGK5KxQIa88CQ elapsed_ms=1.4
+2026-12-07 13:41:28.459 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.readDir request_id=rpc_FxDBUJZB6tHGTg
+2026-12-07 13:41:28.462 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.readDir request_id=rpc_FxDBUJZB6tHGTg elapsed_ms=2.8
+2026-12-07 13:41:28.742 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_v11pSmrUCpavcw
+2026-12-07 13:41:28.744 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_v11pSmrUCpavcw elapsed_ms=2.3
+2026-12-07 13:41:31.743 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_N7QteIAMp5FtvA
+2026-12-07 13:41:31.745 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_N7QteIAMp5FtvA elapsed_ms=2.6
+2026-12-07 13:41:34.751 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_9DVn0flb1Iplrg
+2026-12-07 13:41:34.756 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_9DVn0flb1Iplrg elapsed_ms=4.9
+2026-12-07 13:41:37.742 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_9mghRhK4ZGHmVw
+2026-12-07 13:41:37.744 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_9mghRhK4ZGHmVw elapsed_ms=2.6
+2026-12-07 13:41:40.744 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_o0Ybi58TETTnjQ
+2026-12-07 13:41:40.747 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_o0Ybi58TETTnjQ elapsed_ms=2.5
+2026-12-07 13:41:43.743 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc__QiuXoNQqLQp8A
+2026-12-07 13:41:43.746 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc__QiuXoNQqLQp8A elapsed_ms=3.1
+2026-12-07 13:41:53.749 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+INFO:     127.0.0.1:53924 - "WebSocket /api/v2/dashboard/ws?ticket=wst_Pn8-iuAZgpQp9Kr97alIF3bd3fQ2Wm3pmadu4F7xCrk" [accepted]
+INFO:     connection open
+2026-12-07 13:42:08.408 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_fsfcXr4lQzCaWA
+2026-12-07 13:42:08.412 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_fsfcXr4lQzCaWA elapsed_ms=3.9
+2026-12-07 13:42:08.412 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.listDirectories request_id=rpc_SgYZ5hacp0ZrMw
+2026-12-07 13:42:08.416 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.listDirectories request_id=rpc_SgYZ5hacp0ZrMw elapsed_ms=3.7
+2026-12-07 13:42:08.721 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=runtime.discover request_id=rpc_LFvtkcnhCxCXdg
+2026-12-07 13:42:08.855 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=runtime.discover request_id=rpc_LFvtkcnhCxCXdg elapsed_ms=134.8
+2026-12-07 13:42:13.564 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.planning.get request_id=rpc_nHHHtjEvPY2aAg
+2026-12-07 13:42:13.578 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=checkpoint.list request_id=rpc_opkEHWqK4oCLtw
+2026-12-07 13:42:13.579 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.planning.get request_id=rpc_nHHHtjEvPY2aAg elapsed_ms=14.9
+2026-12-07 13:42:13.587 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=checkpoint.list request_id=rpc_opkEHWqK4oCLtw elapsed_ms=9.5
+2026-12-07 13:42:13.599 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_36n4E7KQ_SqMNw
+2026-12-07 13:42:13.608 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_36n4E7KQ_SqMNw elapsed_ms=9.2
+2026-12-07 13:42:13.663 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=authorization stage_elapsed_ms=12.9 total_elapsed_ms=12.9
+2026-12-07 13:42:13.663 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.notices request_id=rpc_aBMTDXxdn0MSYw
+2026-12-07 13:42:13.672 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.notices request_id=rpc_aBMTDXxdn0MSYw elapsed_ms=8.7
+2026-12-07 13:42:13.672 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=notices stage_elapsed_ms=8.9 total_elapsed_ms=22.0
+2026-12-07 13:42:13.690 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.planning.get request_id=rpc_9BOhFYIczp1HmA
+2026-12-07 13:42:13.702 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=checkpoint.list request_id=rpc_dvJpZa3dlMp2Gw
+2026-12-07 13:42:13.705 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=runtime_state stage_elapsed_ms=33.2 total_elapsed_ms=55.3
+2026-12-07 13:42:13.706 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=connector_status stage_elapsed_ms=0.0 total_elapsed_ms=55.4
+2026-12-07 13:42:13.706 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc_ihlhc9uWiqr0Mw
+2026-12-07 13:42:13.708 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.planning.get request_id=rpc_9BOhFYIczp1HmA elapsed_ms=18.3
+2026-12-07 13:42:13.715 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc_ihlhc9uWiqr0Mw elapsed_ms=9.3
+2026-12-07 13:42:13.718 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=checkpoint.list request_id=rpc_dvJpZa3dlMp2Gw elapsed_ms=16.2
+2026-12-07 13:42:13.733 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=capabilities stage_elapsed_ms=27.3 total_elapsed_ms=82.7
+2026-12-07 13:42:13.734 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_BgcPegiu58PFiQ
+2026-12-07 13:42:13.751 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_BgcPegiu58PFiQ elapsed_ms=17.2
+2026-12-07 13:42:13.782 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=catalogs stage_elapsed_ms=49.2 total_elapsed_ms=132.1
+INFO:     127.0.0.1:53972 - "WebSocket /api/v2/sessions/sess_4HKM400miHVvtA/ws?ticket=wst_hUlJqaLVwyWhIHf-eybqr9JkuFPZBMDFP4f-C9xez5s" [accepted]
+INFO:     connection open
+2026-12-07 13:42:13.809 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=database stage_elapsed_ms=26.3 total_elapsed_ms=158.5
+2026-12-07 13:42:13.825 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc_zkbqRuo2eEUAWg
+2026-12-07 13:42:13.828 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc_zkbqRuo2eEUAWg elapsed_ms=3.7
+2026-12-07 13:42:13.837 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=authorization stage_elapsed_ms=4.1 total_elapsed_ms=4.1
+2026-12-07 13:42:13.837 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.notices request_id=rpc_psAOAUOe92fGZg
+2026-12-07 13:42:13.841 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.notices request_id=rpc_psAOAUOe92fGZg elapsed_ms=4.2
+2026-12-07 13:42:13.841 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=notices stage_elapsed_ms=4.3 total_elapsed_ms=8.7
+2026-12-07 13:42:13.851 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=runtime_state stage_elapsed_ms=10.0 total_elapsed_ms=18.7
+2026-12-07 13:42:13.851 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=connector_status stage_elapsed_ms=0.0 total_elapsed_ms=18.9
+2026-12-07 13:42:13.852 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc_aXn_SRNTnp3W2g
+2026-12-07 13:42:13.855 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc_aXn_SRNTnp3W2g elapsed_ms=2.9
+2026-12-07 13:42:13.857 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=capabilities stage_elapsed_ms=5.7 total_elapsed_ms=24.7
+2026-12-07 13:42:13.864 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=catalogs stage_elapsed_ms=6.2 total_elapsed_ms=31.0
+2026-12-07 13:42:13.879 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=database stage_elapsed_ms=15.4 total_elapsed_ms=46.5
+2026-12-07 13:42:13.889 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc_xTE8TkD1ybqcxg
+2026-12-07 13:42:13.890 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc_xTE8TkD1ybqcxg elapsed_ms=2.9
+2026-12-07 13:42:14.211 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc_OjZcioIxuoYkUw
+2026-12-07 13:42:14.215 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc_OjZcioIxuoYkUw elapsed_ms=3.8
+2026-12-07 13:42:14.216 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc_NBlpOdSNdDDWzQ
+2026-12-07 13:42:14.219 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc_NBlpOdSNdDDWzQ elapsed_ms=3.2
+2026-12-07 13:42:16.559 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_23rhxroH4C417w
+2026-12-07 13:42:16.562 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_23rhxroH4C417w elapsed_ms=3.6
+2026-12-07 13:42:19.556 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_T9HwhH1FGHpmuQ
+2026-12-07 13:42:19.560 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_T9HwhH1FGHpmuQ elapsed_ms=3.9
+2026-12-07 13:42:22.558 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_ZXhUSuG7ZKv1eA
+2026-12-07 13:42:22.562 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_ZXhUSuG7ZKv1eA elapsed_ms=4.1
+2026-12-07 13:42:25.560 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_Sqq5Poye7rMubw
+2026-12-07 13:42:25.563 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_Sqq5Poye7rMubw elapsed_ms=3.2
+2026-12-07 13:42:28.573 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_jaGxvw-txHI7GQ
+2026-12-07 13:42:28.578 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_jaGxvw-txHI7GQ elapsed_ms=5.7
+2026-12-07 13:42:31.556 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_J9wg-wmZdUeW8g
+2026-12-07 13:42:31.559 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_J9wg-wmZdUeW8g elapsed_ms=2.4
+2026-12-07 13:42:34.558 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_Q6fuSOtWZKTZeQ
+2026-12-07 13:42:34.560 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_Q6fuSOtWZKTZeQ elapsed_ms=2.5
+2026-12-07 13:42:37.746 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_TuBi6DNnmoPITg
+2026-12-07 13:42:37.749 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_TuBi6DNnmoPITg elapsed_ms=2.4
+2026-12-07 13:42:40.556 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_l4rsQ1XyGNmh6w
+2026-12-07 13:42:40.558 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_l4rsQ1XyGNmh6w elapsed_ms=2.4
+INFO:     127.0.0.1:39512 - "WebSocket /api/v2/dashboard/ws?ticket=wst_07iluSjtIUNB0hjIv9IiodTlNpgXHEKeVjIL1orGseU" [accepted]
+INFO:     connection open
+2026-12-07 13:42:54.239 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.planning.get request_id=rpc_zj3U8X0dwjcjAg
+2026-12-07 13:42:54.250 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_NmEA2ora3gU5_w
+2026-12-07 13:42:54.251 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.planning.get request_id=rpc_zj3U8X0dwjcjAg elapsed_ms=12.9
+2026-12-07 13:42:54.265 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=checkpoint.list request_id=rpc_aEBc1y9iY7iMKw
+2026-12-07 13:42:54.280 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_NmEA2ora3gU5_w elapsed_ms=30.3
+2026-12-07 13:42:54.283 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=checkpoint.list request_id=rpc_aEBc1y9iY7iMKw elapsed_ms=17.9
+2026-12-07 13:42:54.494 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=authorization stage_elapsed_ms=180.1 total_elapsed_ms=180.1
+2026-12-07 13:42:54.496 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.notices request_id=rpc_GFARr--OIBg8bA
+2026-12-07 13:42:54.514 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.notices request_id=rpc_GFARr--OIBg8bA elapsed_ms=19.8
+2026-12-07 13:42:54.514 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=notices stage_elapsed_ms=20.0 total_elapsed_ms=200.3
+2026-12-07 13:42:54.531 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.planning.get request_id=rpc_F3HxzHLqAs4Tmw
+2026-12-07 13:42:54.532 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_TMlGe3Qvsl0_Sg
+2026-12-07 13:42:54.533 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=runtime_state stage_elapsed_ms=19.0 total_elapsed_ms=219.4
+2026-12-07 13:42:54.534 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=connector_status stage_elapsed_ms=0.0 total_elapsed_ms=219.6
+2026-12-07 13:42:54.537 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc_6iCD8EVkv7H5jA
+2026-12-07 13:42:54.544 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.planning.get request_id=rpc_F3HxzHLqAs4Tmw elapsed_ms=12.6
+2026-12-07 13:42:54.545 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_TMlGe3Qvsl0_Sg elapsed_ms=13.0
+2026-12-07 13:42:54.549 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc_6iCD8EVkv7H5jA elapsed_ms=14.9
+INFO:     127.0.0.1:39530 - "WebSocket /api/v2/sessions/sess_4HKM400miHVvtA/ws?ticket=wst_oYLRbiFXK4DiC-HpXFnOsQ4K3gOQYC8ZX0dF9OGbwbM" [accepted]
+INFO:     connection open
+2026-12-07 13:42:54.567 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=checkpoint.list request_id=rpc_FUe5gjKbRywRFw
+2026-12-07 13:42:54.573 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=capabilities stage_elapsed_ms=38.9 total_elapsed_ms=258.5
+2026-12-07 13:42:54.575 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=checkpoint.list request_id=rpc_FUe5gjKbRywRFw elapsed_ms=9.0
+2026-12-07 13:42:54.607 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=catalogs stage_elapsed_ms=34.2 total_elapsed_ms=292.9
+2026-12-07 13:42:54.631 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=database stage_elapsed_ms=23.6 total_elapsed_ms=316.7
+2026-12-07 13:42:54.641 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc_znljex6ICmaXIA
+2026-12-07 13:42:54.649 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc_znljex6ICmaXIA elapsed_ms=8.7
+2026-12-07 13:42:54.656 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=authorization stage_elapsed_ms=3.5 total_elapsed_ms=3.5
+2026-12-07 13:42:54.657 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.notices request_id=rpc_33tpYpf0x4ok_g
+2026-12-07 13:42:54.659 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.notices request_id=rpc_33tpYpf0x4ok_g elapsed_ms=2.8
+2026-12-07 13:42:54.660 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=notices stage_elapsed_ms=3.0 total_elapsed_ms=6.6
+2026-12-07 13:42:54.665 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=runtime_state stage_elapsed_ms=5.4 total_elapsed_ms=12.1
+2026-12-07 13:42:54.665 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=connector_status stage_elapsed_ms=0.0 total_elapsed_ms=12.2
+2026-12-07 13:42:54.665 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc_OzTX5-WSJXa9sA
+2026-12-07 13:42:54.668 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc_OzTX5-WSJXa9sA elapsed_ms=2.4
+2026-12-07 13:42:54.670 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=capabilities stage_elapsed_ms=4.7 total_elapsed_ms=16.9
+2026-12-07 13:42:54.676 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=catalogs stage_elapsed_ms=6.1 total_elapsed_ms=23.1
+2026-12-07 13:42:54.690 +08:00 | INFO     | agent_server.api.sessions:log_snapshot_stage:945 - session snapshot stage completed session_id=sess_4HKM400miHVvtA stage=database stage_elapsed_ms=13.4 total_elapsed_ms=36.6
+2026-12-07 13:42:54.698 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc_ogXTVJPO6LHD_A
+2026-12-07 13:42:54.702 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc_ogXTVJPO6LHD_A elapsed_ms=4.2
+2026-12-07 13:42:54.978 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc_rd36VKCHjWnwCA
+2026-12-07 13:42:54.983 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc_vdBQt_6r7ZVQLg
+2026-12-07 13:42:54.983 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.capabilities request_id=rpc_rd36VKCHjWnwCA elapsed_ms=4.8
+2026-12-07 13:42:54.985 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.state request_id=rpc_vdBQt_6r7ZVQLg elapsed_ms=2.3
+2026-12-07 13:42:57.252 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_Eg-qAtYnOQcUag
+2026-12-07 13:42:57.255 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_Eg-qAtYnOQcUag elapsed_ms=2.9
+2026-12-07 13:43:00.254 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_be5GouT9eivFPA
+2026-12-07 13:43:00.259 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_be5GouT9eivFPA elapsed_ms=4.9
+2026-12-07 13:43:03.252 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_-dn2-M_Wqv7L1g
+2026-12-07 13:43:03.255 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_-dn2-M_Wqv7L1g elapsed_ms=2.4
+2026-12-07 13:43:03.775 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_qOhycun3VGbPrQ
+2026-12-07 13:43:03.776 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_qOhycun3VGbPrQ elapsed_ms=1.3
+2026-12-07 13:43:03.777 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.readDir request_id=rpc_30lV-boGbbmHqQ
+2026-12-07 13:43:03.778 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.readDir request_id=rpc_30lV-boGbbmHqQ elapsed_ms=2.0
+2026-12-07 13:43:03.841 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-07 13:43:06.250 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_yI_c1wFmZ42sqA
+2026-12-07 13:43:06.252 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_yI_c1wFmZ42sqA elapsed_ms=2.8
+2026-12-07 13:43:09.260 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_wOQQG6whbUThQA
+2026-12-07 13:43:09.263 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_wOQQG6whbUThQA elapsed_ms=4.2
+2026-12-07 13:43:09.437 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_0pGHJWc4f3cu3Q
+2026-12-07 13:43:09.439 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_0pGHJWc4f3cu3Q elapsed_ms=2.0
+2026-12-07 13:43:09.439 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.readDir request_id=rpc_uSB9c3fa8gc9OQ
+2026-12-07 13:43:09.442 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.readDir request_id=rpc_uSB9c3fa8gc9OQ elapsed_ms=2.3
+2026-12-07 13:43:12.251 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_x8ldncr2q7Qp2g
+2026-12-07 13:43:12.255 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_x8ldncr2q7Qp2g elapsed_ms=3.8
+2026-12-07 13:43:15.251 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_SVok7ICveVz8gA
+2026-12-07 13:43:15.254 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_SVok7ICveVz8gA elapsed_ms=2.6
+2026-12-07 13:43:18.249 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_sbSe1Rnq6se5jA
+2026-12-07 13:43:18.252 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_sbSe1Rnq6se5jA elapsed_ms=2.7
+2026-12-07 13:43:21.191 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_qGuHYUp8FywGOw
+2026-12-07 13:43:21.192 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_qGuHYUp8FywGOw elapsed_ms=1.2
+2026-12-07 13:43:21.192 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.readDir request_id=rpc_IQeYDlYOsqsG8w
+2026-12-07 13:43:21.193 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.readDir request_id=rpc_IQeYDlYOsqsG8w elapsed_ms=1.4
+2026-12-07 13:43:21.254 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_aCAHYjNvx1D59g
+2026-12-07 13:43:21.258 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=session.goal.get request_id=rpc_aCAHYjNvx1D59g elapsed_ms=4.0
+2026-12-07 13:43:48.369 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_49LRNWuWAuyaDA
+2026-12-07 13:43:48.371 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_49LRNWuWAuyaDA elapsed_ms=2.3
+2026-12-07 13:43:48.371 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_WR8DyhYQsOtuiA
+2026-12-07 13:43:48.373 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_WR8DyhYQsOtuiA elapsed_ms=1.9
+2026-12-07 13:43:48.387 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_t54ClBs6w1qGRg
+2026-12-07 13:43:48.389 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_t54ClBs6w1qGRg elapsed_ms=2.3
+2026-12-07 13:43:48.390 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_GgHPChTvjh3m2Q
+2026-12-07 13:43:48.392 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_GgHPChTvjh3m2Q elapsed_ms=2.3
+2026-12-07 13:43:48.408 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_TxbJCfe_RBuQ9w
+2026-12-07 13:43:48.410 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_TxbJCfe_RBuQ9w elapsed_ms=2.1
+2026-12-07 13:43:48.410 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_Ttq84D9eJEl-sg
+2026-12-07 13:43:48.412 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_Ttq84D9eJEl-sg elapsed_ms=2.5
+2026-12-07 13:43:48.429 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_FM4oK0-rQQ2h-w
+2026-12-07 13:43:48.430 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_FM4oK0-rQQ2h-w elapsed_ms=1.4
+2026-12-07 13:43:48.430 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_IGhJJwXsR3PHDw
+2026-12-07 13:43:48.440 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_IGhJJwXsR3PHDw elapsed_ms=10.2
+2026-12-07 13:43:48.504 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_2pwUAKenZooMEQ
+2026-12-07 13:43:48.505 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_2pwUAKenZooMEQ elapsed_ms=1.8
+2026-12-07 13:43:48.508 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_iCX7G_Ng5ide3Q
+2026-12-07 13:43:48.508 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_iCX7G_Ng5ide3Q elapsed_ms=2.9
+2026-12-07 13:43:48.518 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_iTFuVG7p0ElOBw
+2026-12-07 13:43:48.519 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_iTFuVG7p0ElOBw elapsed_ms=1.3
+2026-12-07 13:43:48.521 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_dMCSYmf0nxrhcQ
+2026-12-07 13:43:48.522 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_dMCSYmf0nxrhcQ elapsed_ms=2.8
+2026-12-07 13:43:48.548 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_LWFDbc5CabERKA
+2026-12-07 13:43:48.550 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_LWFDbc5CabERKA elapsed_ms=1.3
+2026-12-07 13:43:48.550 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_qPn4LrNkrEQ6cA
+2026-12-07 13:43:48.554 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_qPn4LrNkrEQ6cA elapsed_ms=4.2
+2026-12-07 13:43:48.573 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_nlVz6P6fS2IKJg
+2026-12-07 13:43:48.574 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_nlVz6P6fS2IKJg elapsed_ms=1.2
+2026-12-07 13:43:48.574 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.writeFile request_id=rpc_eTzJwFa4d9XN9g
+2026-12-07 13:43:48.577 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.writeFile request_id=rpc_eTzJwFa4d9XN9g elapsed_ms=2.7
+2026-12-07 13:43:48.586 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_OE1z5Qwwa4pRAg
+2026-12-07 13:43:48.587 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_OE1z5Qwwa4pRAg elapsed_ms=1.2
+2026-12-07 13:43:48.587 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.writeFile request_id=rpc_VrxaSiJu-dH5IQ
+2026-12-07 13:43:48.589 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.writeFile request_id=rpc_VrxaSiJu-dH5IQ elapsed_ms=1.4
+2026-12-07 13:43:48.612 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_t9C3bBCCwkgOLA
+2026-12-07 13:43:48.615 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_t9C3bBCCwkgOLA elapsed_ms=3.1
+2026-12-07 13:43:48.615 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.readDir request_id=rpc_Ao_Ywuj-en1VuA
+2026-12-07 13:43:48.617 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.readDir request_id=rpc_Ao_Ywuj-en1VuA elapsed_ms=1.4
+2026-12-07 13:43:48.621 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_nEgHQc7wpLYaqQ
+2026-12-07 13:43:48.622 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_nEgHQc7wpLYaqQ elapsed_ms=1.0
+2026-12-07 13:43:48.622 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.listDirectories request_id=rpc__l98jfFD_UjjAA
+2026-12-07 13:43:48.623 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.listDirectories request_id=rpc__l98jfFD_UjjAA elapsed_ms=1.4
+2026-12-07 13:43:48.653 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_U4VUcBAuSqd8og
+2026-12-07 13:43:48.654 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_U4VUcBAuSqd8og elapsed_ms=1.2
+2026-12-07 13:43:48.654 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.prepareDownload request_id=rpc_AAP50GwLHWKJkg
+2026-12-07 13:43:48.659 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.prepareDownload request_id=rpc_AAP50GwLHWKJkg elapsed_ms=5.1
+2026-12-07 13:43:48.670 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_kLWirp3O1UuYRw
+2026-12-07 13:43:48.671 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_kLWirp3O1UuYRw elapsed_ms=1.1
+2026-12-07 13:43:48.671 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.uploadPreparedDownload request_id=rpc_2HnDxEWDgBGC4w
+2026-12-07 13:43:48.673 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.uploadPreparedDownload request_id=rpc_2HnDxEWDgBGC4w elapsed_ms=2.1
+2026-12-07 13:43:48.706 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_EY8Iz3BYATe58A
+2026-12-07 13:43:48.707 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_EY8Iz3BYATe58A elapsed_ms=1.2
+2026-12-07 13:43:48.707 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_wll6bPUx7VOyZA
+2026-12-07 13:43:48.708 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_wll6bPUx7VOyZA elapsed_ms=1.2
+2026-12-07 13:43:48.717 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_uTCJD1GHLV-CkA
+2026-12-07 13:43:48.718 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_uTCJD1GHLV-CkA elapsed_ms=1.0
+2026-12-07 13:43:48.738 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_fA2pGbqAtQTVqA
+2026-12-07 13:43:48.739 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_fA2pGbqAtQTVqA elapsed_ms=1.1
+2026-12-07 13:43:48.739 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.prepareDownload request_id=rpc_1tookrKU5ng3GA
+2026-12-07 13:43:48.740 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.prepareDownload request_id=rpc_1tookrKU5ng3GA elapsed_ms=1.3
+2026-12-07 13:43:54.605 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_wzXv5KNZpRc5cw
+2026-12-07 13:43:54.606 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_wzXv5KNZpRc5cw elapsed_ms=1.3
+2026-12-07 13:43:54.607 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_UEetJU5ZP4ZoFg
+2026-12-07 13:43:54.608 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_UEetJU5ZP4ZoFg elapsed_ms=1.3
+2026-12-07 13:43:54.617 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_7ocu0FYkb0SWdQ
+2026-12-07 13:43:54.618 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_7ocu0FYkb0SWdQ elapsed_ms=1.2
+2026-12-07 13:43:54.619 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_vImn1hWtzOL68Q
+2026-12-07 13:43:54.619 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_vImn1hWtzOL68Q elapsed_ms=1.2
+2026-12-07 13:43:54.628 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_PFDXyYKyKFnoLQ
+2026-12-07 13:43:54.629 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_PFDXyYKyKFnoLQ elapsed_ms=1.0
+2026-12-07 13:43:54.629 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_DtIhRunY5gGdlg
+2026-12-07 13:43:54.630 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_DtIhRunY5gGdlg elapsed_ms=1.2
+2026-12-07 13:43:54.639 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_s6tCwPfSwm1U6Q
+2026-12-07 13:43:54.640 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_s6tCwPfSwm1U6Q elapsed_ms=0.9
+2026-12-07 13:43:54.640 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_bTP79KDU4f7IQw
+2026-12-07 13:43:54.642 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_bTP79KDU4f7IQw elapsed_ms=2.7
+2026-12-07 13:43:54.681 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_CnxDBj-z_eWD0w
+2026-12-07 13:43:54.682 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_CnxDBj-z_eWD0w elapsed_ms=1.1
+2026-12-07 13:43:54.683 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_9bhloptUQXCIog
+2026-12-07 13:43:54.685 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_9bhloptUQXCIog elapsed_ms=2.7
+2026-12-07 13:43:54.694 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_d9cZ_6F-opWbRA
+2026-12-07 13:43:54.695 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_d9cZ_6F-opWbRA elapsed_ms=1.2
+2026-12-07 13:43:54.696 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_tVYKdKk1Cn8VKw
+2026-12-07 13:43:54.698 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_tVYKdKk1Cn8VKw elapsed_ms=2.9
+2026-12-07 13:43:54.718 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_EDMU1UkyoQEnCQ
+2026-12-07 13:43:54.719 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_EDMU1UkyoQEnCQ elapsed_ms=1.2
+2026-12-07 13:43:54.719 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_lPBeBOayBTE8sA
+2026-12-07 13:43:54.722 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_lPBeBOayBTE8sA elapsed_ms=2.8
+2026-12-07 13:43:54.738 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_vstVAq7-T12WAQ
+2026-12-07 13:43:54.739 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_vstVAq7-T12WAQ elapsed_ms=1.1
+2026-12-07 13:43:54.739 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.writeFile request_id=rpc_kCprvR_1zJPbRg
+2026-12-07 13:43:54.742 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.writeFile request_id=rpc_kCprvR_1zJPbRg elapsed_ms=2.9
+2026-12-07 13:43:54.751 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_RJL-7WdcDCkRGg
+2026-12-07 13:43:54.752 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_RJL-7WdcDCkRGg elapsed_ms=1.1
+2026-12-07 13:43:54.752 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.writeFile request_id=rpc_r7WSB6K2PVr32w
+2026-12-07 13:43:54.753 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.writeFile request_id=rpc_r7WSB6K2PVr32w elapsed_ms=1.1
+2026-12-07 13:43:54.770 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_nT_X9DwIs56j5A
+2026-12-07 13:43:54.771 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_nT_X9DwIs56j5A elapsed_ms=1.1
+2026-12-07 13:43:54.771 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.readDir request_id=rpc_I9AVKPU9PIJg9Q
+2026-12-07 13:43:54.772 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.readDir request_id=rpc_I9AVKPU9PIJg9Q elapsed_ms=1.4
+2026-12-07 13:43:54.776 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_njeNpdXLSCMqnw
+2026-12-07 13:43:54.777 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_njeNpdXLSCMqnw elapsed_ms=1.0
+2026-12-07 13:43:54.777 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.listDirectories request_id=rpc_s8etGOk8_1EqvA
+2026-12-07 13:43:54.779 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.listDirectories request_id=rpc_s8etGOk8_1EqvA elapsed_ms=1.5
+2026-12-07 13:43:54.806 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_B94UIY8uPHQgxg
+2026-12-07 13:43:54.808 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_B94UIY8uPHQgxg elapsed_ms=1.3
+2026-12-07 13:43:54.808 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.prepareDownload request_id=rpc_DAXeJpNpEUmflg
+2026-12-07 13:43:54.809 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.prepareDownload request_id=rpc_DAXeJpNpEUmflg elapsed_ms=1.3
+2026-12-07 13:43:54.819 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_fIzEE0Q-ZDNstQ
+2026-12-07 13:43:54.819 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_fIzEE0Q-ZDNstQ elapsed_ms=1.0
+2026-12-07 13:43:54.820 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.uploadPreparedDownload request_id=rpc_oW-XCM2L9HVmQA
+2026-12-07 13:43:54.821 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.uploadPreparedDownload request_id=rpc_oW-XCM2L9HVmQA elapsed_ms=2.0
+2026-12-07 13:43:54.854 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_4j6w_vJMbOLjFA
+2026-12-07 13:43:54.855 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_4j6w_vJMbOLjFA elapsed_ms=1.5
+2026-12-07 13:43:54.855 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_YIHJ72trIKZVpg
+2026-12-07 13:43:54.857 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.readText request_id=rpc_YIHJ72trIKZVpg elapsed_ms=1.5
+2026-12-07 13:43:54.865 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc__31FeWMUj81W9A
+2026-12-07 13:43:54.866 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc__31FeWMUj81W9A elapsed_ms=1.0
+2026-12-07 13:43:54.883 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_11p2Bm3KGorExw
+2026-12-07 13:43:54.884 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.accessInfo request_id=rpc_11p2Bm3KGorExw elapsed_ms=1.1
+2026-12-07 13:43:54.885 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_KutBtC5iRboXaw method=fs.prepareDownload request_id=rpc_JEUFQFuBO-dKgA
+2026-12-07 13:43:54.886 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_KutBtC5iRboXaw method=fs.prepareDownload request_id=rpc_JEUFQFuBO-dKgA elapsed_ms=1.1
+2026-12-07 13:43:58.921 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-07 13:44:05.604 +08:00 | INFO     | agent_server.api.connector_ingress:connector_ws:713 - connector disconnected: conn_KutBtC5iRboXaw
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [3027134]
+exit_code=143

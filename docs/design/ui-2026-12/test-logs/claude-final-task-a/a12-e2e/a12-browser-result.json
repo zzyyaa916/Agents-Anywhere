@@ -1,0 +1,86 @@
+{
+  "time": "2026-12-07T05:43:23+0000",
+  "session": "sess_4HKM400miHVvtA",
+  "results": [
+    {
+      "check": "grants panel visible in session files panel",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "historical session shows working directory not authorized",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "no file listing before authorization",
+      "pass": true,
+      "detail": "src nodes=0"
+    },
+    {
+      "check": "working directory grant row shown after explicit click",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "authorized listing shows Chinese/space directory",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "authorized listing shows src",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "broad directory requires explicit risk confirmation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "cancelled broad grant not created",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "extra directory granted by explicit user action",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "file tree reloads after grant change (not stuck loading)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "no horizontal overflow at 1440x900",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "no horizontal overflow at 1440x768",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "no horizontal overflow at 1280x720",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "no horizontal overflow at 1440x600",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "no horizontal overflow at 390x844",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "extra grant revoked from UI",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
