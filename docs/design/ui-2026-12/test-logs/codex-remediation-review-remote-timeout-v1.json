@@ -1,0 +1,28 @@
+{
+  "observedUTC": "2026-12-07T13:46:11.554009+00:00",
+  "sourceCommit": "45205570523dc6c045e9d0a651eff0980b6ec575",
+  "record": {
+    "argv": [
+      "ssh",
+      "-T",
+      "-o",
+      "BatchMode=yes",
+      "-o",
+      "ConnectTimeout=10",
+      "arm",
+      "set -eu; cd '/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-claude-final-audit/server'; test \"$(git rev-parse HEAD)\" = 45205570523dc6c045e9d0a651eff0980b6ec575; export AGENT_SERVER_TEST_DB_URL=postgresql+asyncpg://aa_joint@127.0.0.1:5432/aa_joint_test_r1 AGENT_SERVER_REDIS_URL=redis://127.0.0.1:6390/0 TZ=Asia/Shanghai; aa-task-run --class heavy -- '/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python' -c 'import json,pathlib,psutil,time; p=psutil.Process(); pathlib.Path('\"'\"'/home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-codex-tools/remediation-review/timeout-target.json'\"'\"').write_text(json.dumps({'\"'\"'pid'\"'\"':p.pid,'\"'\"'created'\"'\"':p.create_time(),'\"'\"'exe'\"'\"':p.exe()})); time.sleep(5); pathlib.Path('\"'\"'/home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-codex-tools/remediation-review/timeout-target.finished'\"'\"').write_text('\"'\"'natural completion'\"'\"')'"
+    ],
+    "exitCode": 255,
+    "logs": [
+      "codex-remediation-review-remote-timeout-v1.stdout.log",
+      "codex-remediation-review-remote-timeout-v1.stderr.log"
+    ],
+    "sha256": {
+      "codex-remediation-review-remote-timeout-v1.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "codex-remediation-review-remote-timeout-v1.stderr.log": "67e6cb28dc08f45868d41b218159de362fd0f9c800f128036ec8b6be7df26abd"
+    }
+  },
+  "scope": "owned synthetic 5-second sleeper in existing admitted test scope; no PG/Redis/model request or production operation; child exits naturally, no PID-based killing",
+  "inconclusive": true,
+  "exitCode": 2
+}

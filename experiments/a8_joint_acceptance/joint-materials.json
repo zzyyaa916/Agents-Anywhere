@@ -22,27 +22,41 @@
   "drivers": {
     "oracle": {
       "path": "experiments/a8_joint_acceptance/claude_r1_oracle.py",
-      "sourceCommit": "f6f93bf053b60f3862af9e1bdc226dc6525b1598",
-      "sha256": "08f3329e54af6884a713b161e5b6cea25f11b00d929ffbdfe600210bf9d184d0",
-      "reviewStatus": "defects-found",
-      "availableInCurrentCodexCheckout": false
+      "sourceCommit": "82c30e03bcd12ffe50297d2a82384fd5354ffd65",
+      "sha256": "9dc99f21574b7be2cf8c39c47f5f8fe0cdce46cad9886ee3a444360ee88eff53",
+      "reviewStatus": "TA-01 actual admission environment loss requires author fix",
+      "availableInCurrentCodexCheckout": false,
+      "author": "Claude Code",
+      "reviewer": "Codex",
+      "reviewEvidenceCommit": null
     },
     "files": {
       "path": "experiments/a8_joint_acceptance/claude_a12_files.py",
-      "sourceCommit": "f6f93bf053b60f3862af9e1bdc226dc6525b1598",
-      "sha256": "be54021fd934195315d908a8159a285b11bbee7f6bc83892c523b0fa253e0efe",
-      "reviewStatus": "defects-found",
-      "availableInCurrentCodexCheckout": false
+      "sourceCommit": "82c30e03bcd12ffe50297d2a82384fd5354ffd65",
+      "sha256": "1093f9ef607b8a610c0583835d1dabbb12ee433da94cdecc187a086d4759effe",
+      "reviewStatus": "TA-01 actual admission environment loss requires author fix",
+      "availableInCurrentCodexCheckout": false,
+      "author": "Claude Code",
+      "reviewer": "Codex",
+      "reviewEvidenceCommit": null
     }
   },
   "missing": [
-    "Claude R1/A12 driver defects require correction and independent rereview",
-    "complete reviewed Codex desktop and faults drivers",
-    "verified dedicated aa_joint_test_* database and PG role",
-    "dedicated Redis instance suitability and loopback isolation",
-    "approved task admission works (current no-new-privileges prevents aa-task-run)",
-    "stable integrated checkout with actual server/.venv",
-    "independent per-author review metadata; existing gate requires Claude Code globally"
+    "TA-01: actual _remote test environment lost across sudo; argv env solution verified but Claude source not fixed",
+    "TA-01: remote timeout lifecycle needs confirmed cleanup",
+    "complete independently reviewed desktop/faults drivers",
+    "verified exclusively disposable aa_joint_test_* database and permitted role",
+    "resource owner confirmation/restriction of existing all-interface Redis",
+    "final integrated source and installed server/.venv",
+    "independent Claude review of Codex735a0612"
   ],
-  "scope": "Incomplete preparation record; must fail existing gate before OAuth. No fabricated service values or PASS receipts. No final integration authorization."
+  "scope": "Incomplete preparation record; must fail existing gate before OAuth. No fabricated service values or PASS receipts. No final integration authorization.",
+  "admission": {
+    "status": "available",
+    "LinuxEntry": "ai-ssh arm -> aa-task-run --class heavy",
+    "NoNewPrivilegesProtection": "unchanged; local direct sudo still unavailable",
+    "WindowsSSH": "not verified; must use reviewed target and existing trust configuration"
+  },
+  "preparedByCodexCommit": "735a0612",
+  "serviceParameterEvidence": "docs/design/ui-2026-12/test-logs/codex-remediation-review-prerequisites-v1.json"
 }

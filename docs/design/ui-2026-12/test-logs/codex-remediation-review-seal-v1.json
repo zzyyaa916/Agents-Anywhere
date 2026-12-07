@@ -1,0 +1,13 @@
+{
+  "commandDescription": "readonly source/evidence/material consistency verification; not runtime acceptance",
+  "exitCode": 0,
+  "verifiedUTC": "2026-12-07T13:53:05.817314+00:00",
+  "log": "codex-remediation-review-seal-v1.log",
+  "SHA256": "5fac43f308a0a44dfb9bfeb422b1ff4a6fde46abbc3a37b158b0f07c0d6cf9b3",
+  "sourceHead": "735a0612566bfeb16551717d474644787b2ec320",
+  "Node": "v24.21.0",
+  "TZ": "Etc/UTC audit; Asia/Shanghai admitted tests",
+  "verifiedLogPairs": 18,
+  "NoNewPrivilegesChanged": false,
+  "DSHUsed": false
+}

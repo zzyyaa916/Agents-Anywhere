@@ -1,0 +1,38 @@
+{
+  "observedUTC": "2026-12-07T13:38:01.291716+00:00",
+  "operation": "read-only PING CONFIG GET bind/protected-mode/requirepass and ACL GETUSER default; values of secrets and password hashes never output",
+  "port": 56502,
+  "ping": true,
+  "bind": "* -::*",
+  "protected-mode": "yes",
+  "requirepassConfigured": false,
+  "defaultACL": {
+    "enabled": true,
+    "nopass": true,
+    "passwordConfigured": false,
+    "allowedCommands": [],
+    "allKeysAllowed": true
+  },
+  "exitCode": 0,
+  "listenerEvidence": [
+    "State  Recv-Q Send-Q                          Local Address:Port  Peer Address:Port",
+    "LISTEN 0      4096                  100.98.63.18%tailscale0:40232      0.0.0.0:*   ",
+    "LISTEN 0      4096                            127.0.0.53%lo:53         0.0.0.0:*   ",
+    "LISTEN 0      511                                   0.0.0.0:56502      0.0.0.0:*   ",
+    "LISTEN 0      4096                                  0.0.0.0:631        0.0.0.0:*   ",
+    "LISTEN 0      4096                                  0.0.0.0:22         0.0.0.0:*   ",
+    "LISTEN 0      4096                                  0.0.0.0:111        0.0.0.0:*   ",
+    "LISTEN 0      511                                 127.0.0.1:38443      0.0.0.0:*   ",
+    "LISTEN 0      200                                 127.0.0.1:56501      0.0.0.0:*   ",
+    "LISTEN 0      4096                               127.0.0.54:53         0.0.0.0:*   ",
+    "LISTEN 0      511                                 127.0.0.1:3082       0.0.0.0:*   ",
+    "LISTEN 0      511                                 127.0.0.1:35955      0.0.0.0:*   ",
+    "LISTEN 0      128                                 127.0.0.1:2223       0.0.0.0:*   ",
+    "LISTEN 0      511                                      [::]:56502         [::]:*   ",
+    "LISTEN 0      4096                                     [::]:631           [::]:*   ",
+    "LISTEN 0      4096                                     [::]:22            [::]:*   ",
+    "LISTEN 0      4096                                     [::]:111           [::]:*   ",
+    "LISTEN 0      4096   [fd7a:115c:a1e0::7731:3f13]%tailscale0:48471         [::]:*   "
+  ],
+  "externalConnectivity": "not tested; no firewall/root changes and no public probes"
+}

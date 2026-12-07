@@ -77,3 +77,27 @@ Web集合差异已解释：Codex755=共同731+滑块2+Markdown22，Claude732=共
 唯一Windows入口仍为experiments/a8_joint_acceptance/windows-full-acceptance.ps1。最终稳定整合并审定后只运行一次：`powershell.exe -NoProfile -File .\experiments\a8_joint_acceptance\windows-full-acceptance.ps1 -SourceCommit <审定后的完整40位源码提交> -Mode Full`。本轮提交不是最终审定整合版本，当前不可执行验收；不应把当前HEAD硬填为已ready。真实启动条件：CodexTest、既定Windows26300.9974/Codex26.1201.5006.0、可访问官方exe、原生x64 Python3.12/Git/SSH、Oracle只读预检可达、稳定已审四driver和非秘密manifest、合法准入可执行。账号切换/官方logout通知、实际逐执行账号能力、Windows边界/Job/WS/旧版完整联网等结果只在窗内取得，不要求事先通过或提前登录OAuth。若实机仍缺A7/A8可信证明，再凭采集事实提交最小方案裁定，不接正式桥、不扩消费入口。
 
 恢复点：分支feat/pr1-final-codex，B2-02为c9ccc6b8，Claude审查固定独立checkout ui-pr1-claude-final-audit@086b89a1（干净）。完整未完成事项在原51项总账及统一整改报告；TA-01～08按关联原编号登记。先收Claude整改/复审B2-02，恢复合法准入并确认隔离资源，然后做本方env/manifest非作者元数据/desktop/faults最小适配；缺陷整改并复审后才整合、保留预计756项测试并集、运行既定全量。没有安排人员交接、修改负责人、启动后台服务或消费生产卡。
+
+## 最终整改复审与整合推进（45205570，2026-12-07）
+
+开工核实Codex8743ec18、Claude45205570、TA02 4edc2a2b、整改69c1efa9/82c30e03、B2-02复审2e6badcf及DSH e46439ad。本方新源码735a0612已推送，六个AA_JOINT参数透传和逐driver非作者manifest支持完成；14项合法heavy准入回归通过，待Claude独立复审。B2-02继承2e6badcf通过，滑块五项继承DSH通过，不重做或自行关单。
+
+完整逐项结论与统一原作者整改回单：pr1-final-claude-remediation-codex-rereview.md。TA02、R1-CX-01/02、A12-MIG-01、Windows祖先链源码复审通过；真实PG/Goal/IPC/Windows边界未被提升为已验。作者TA02/remediation的12项原SHA一致，未经准入的历史全量证据明确保留其性质，不要求Claude另跑一轮全量。
+
+TA01仍未通过，两项实证一次性交Claude：实际_remote在sudo后丢失DB/Redis变量（exit3）；本地SSH超时（124）后，登记的5秒远端任务继续运行，随后自然结束且无残留进程。最小合法传参机制已验证：把不含密码的测试URL置于`aa-task-run --class heavy -- env ...`任务argv中，准入后两变量可见（exit0），不改sudoers或安全设置。远端任务还须由原作者做有界生命周期/超时清理，Codex没有接管其源码。普通ssh初次host-key失败255与最终经现有UID绑定ai-ssh的超时逻辑探测均保留，未放宽信任配置。
+
+本轮实际合规验证：R1 core49项、Connector reporter8项、Claude执行器自测8项、本方主控14项，均exit0；主控13项阶段结果也保留，但不与14重复计数。测试进程在准入后生成随机secret；Node v24.21.0，测试TZ=Asia/Shanghai，审计UTC。命令、源码HEAD/差异SHA、原始日志、scope准入与退出码在test-logs/codex-remediation-review-*。完整SHA清单为codex-remediation-review-SHA256SUMS。12份作者新证据未检出完整JWT格式字符串。未生成或使用生产令牌。
+
+原准入阻断已有现成合法入口：`ai-ssh arm`调用原`aa-task-run --class heavy`。真实预算scope启动/退出0，本地NoNewPrivileges仍保持1，不需要关闭保护或改systemd/cgroup。后续重型工作沿用该入口；不会将既往未准入结果冒称合规。已核实这个事实，不再把NoNewPrivileges本身继续列成无法执行任何测试的绝对阻断。
+
+现有PG56501回环监听仍在；当前ai-codex身份只读连接维护库鉴权失败，未获库目录，未尝试其他身份、猜密码或清空/删除/重置任何库。不能说专用aa_joint_test_*库不存在，只能说可用角色、库独占性和可销毁授权未核实。旧私有脚本不可读，未绕过权限。六参数候选及缺失见prerequisites-v1.json；不要求用户凭空提供参数。下一最小资源动作是由有权的现有资源负责人开放/执行只读库角色目录核查，优先确认已有库；确实缺资源时再批准单库/角色必要权限，绝不重建平台。正式Server独立非默认密钥结论为“未核实”：当前无可核验后端进程/部署入口，代码裸启动可能回退公开默认key，但fork compose及本地启动脚本各有保护。未读取/输出实际secret、用历史JWT访问生产、旋转密钥或改生产配置。
+
+测试Redis56502现存，全接口bind、protected-mode=yes、无密码、default+@all/allkeys。没有做外网认证探测，不声称已公网可用或已证明公网不可达。需要资源负责人经批准限制该测试实例为回环/必要隔离网，或证明另一现成实例满足专用隔离；本轮无CONFIG SET/重启。DSH仍待命，目前没有“必须由DSH、其他现有授权方不可替代”的证据。
+
+TA07根因仍未定位：直接原因5932.5ms通知处理超过5秒保留；缺分段时序、PG阻塞、进程调度/冻结证据。合法准入恢复后仍缺可销毁DB权限，故不猜库重现。后续在最终专用环境对原测试、原超时和原断言采集上述证据，纳入统一回归，不调大超时或以波动关单。
+
+本轮尚无最终整合候选HEAD，直接原因是TA01两项真实执行器缺陷，不是Windows尚未执行。源修复并复审后即可生成候选HEAD；环境未齐只阻断对应实跑，不把Windows结果设为候选前置。Web集合仍预计756，45205570以来没有新增/删除Web测试；未实跑最终整合数量。冻结稿、滑块两产品文件在8743ec18、本方HEAD和Claude45205570字节一致，73→74迁移链源码已核对，未丢历史证据。
+
+Windows唯一命令仍是`powershell.exe -NoProfile -File .\experiments\a8_joint_acceptance\windows-full-acceptance.ps1 -SourceCommit <经复审的最终整合40位HEAD> -Mode Full`。目前不能把735a0612硬当最终候选填入。启动需审定四driver/manifest、同源Oracle checkout/依赖、确认可销毁PG及角色、专用隔离Redis、合法准入、CodexTest和既定官方Windows版本/Python/Git/SSH；真实Goal/IPC、12项Windows文件边界、账号变化通知、原生账号能力、Job/WS/2.8兼容结果统一窗内产生，不提前OAuth、不分多次要求用户操作。A7/A8安全限制原样，不接正式桥或新增消费入口。
+
+恢复施工：保持feat/pr1-final-codex，735a0612为本方稳定源码；ui-pr1-claude-final-audit固定45205570且干净。原51项总账ID/负责人不变，当前复审报告代替此前缺陷状态但不改历史报告。当前可执行下一步是Claude提交TA01最小修复/复审本方735a0612，Codex继续非作者复核；资源只读核查/批准条件齐后进行统一整合回归。一次性复核脚本源保存在test-logs/codex-remediation-review-scripts（恢复到工作区.ui-final-codex-tools/remediation-review后运行，历史同名日志不可覆盖；超时探测身份文件亦不可直接重跑覆盖），本地原脚本和自然完成标记保留。没有后台遗留任务、人员交接、部署、生产数据操作或真实扣卡。

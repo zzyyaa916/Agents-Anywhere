@@ -8,7 +8,7 @@
 
 每项的施工、源码、证据、独立结论、实机范围、剩余、阻断和后续负责人如下。完整机器可读镜像为 `pr1-codex-final-closeout-ledger.json`（不是新验收系统）。
 
-本次核实Claude稳定086b89a1、复审469e3df3和DSH e46439ad；原51项ID及负责人不变。TA-01～08与实际新发现登记在对应原项内，不增加重复主项。最新独立审核/准备阻断见pr1-final-claude-codex-independent-review.md。
+本次核实Claude稳定086b89a1、复审469e3df3和DSH e46439ad；原51项ID及负责人不变。TA-01～08与实际新发现登记在对应原项内，不增加重复主项。历史独立审核见pr1-final-claude-codex-independent-review.md；当前整改复审见pr1-final-claude-remediation-codex-rereview.md（45205570），不覆盖历史结论。
 
 ## D1：用量窗口时间/来源
 
@@ -331,7 +331,7 @@
 - 施工完成：否（仅限本项，不代替整体裁定）。
 - 独立审核：原结论保留；89d221d6及新增证据待Claude独立复审，未关单。
 - 真实环境验证：未修改官方CLI0.166.0直连本地合成供应商：真实原生turn登出后仍运行，当前account已为空；非真实OAuth/Windows。
-- 尚存缺陷/依赖：公开原生事实未提供逐执行账号/认证代次；不能用迟到当前登录补绑。具体接口、原始schema和反例见pr1-native-path-proof-blocker.md。保留50ms预算，缺证明拒绝消费；等待实机原生能力及Claude稳定work/attempt。
+- 尚存缺陷/依赖：原生逐执行证明阻断保持；不重试迟到当前登录补绑。已有Windows原生能力采集入口窗内核实，无法证明账号时禁止自动消费，正式桥未批准。
 - 是否阻断上线：是。
 - 后续负责人：Codex继续负责；当前原生技术阻断提交用户裁定事实来源，正式桥仍未批准。
 
@@ -344,7 +344,7 @@
 - 施工完成：否（仅限本项，不代替整体裁定）。
 - 独立审核：旧范围保留；89d221d6撤销防护及部件获469e3df3源码通过；原生逐执行证明缺口仍在。
 - 真实环境验证：Linux官方原生直连合成供应商反例通过；未证明Windows真实执行账号/workspace；没有生产消费。
-- 尚存缺陷/依赖：缺原生真实宿主/认证代次/turn/账号/workspace可信事实，现有消费链路不能读取不存在的证明；IPC逻辑owner/follower不得替代。保持原生路径、既有消费门禁及A8a，不正式接桥。
+- 尚存缺陷/依赖：现有认证/传输变更撤销保护继承；可信逐执行账号/workspace证明仍缺。account/updated登出可靠性留一次Windows/OAuth，未扩消费入口、未接正式桥。
 - 是否阻断上线：是。
 - 后续负责人：Codex保持施工责任；用户裁定缺事实来源，Claude稳定协议到齐后接线。
 - 关联原编号：B2-01：待Windows一次性验证。
@@ -384,7 +384,7 @@
 - 施工完成：是。
 - 独立审核：Codex源码及修改断言审核：未发现新的A9阻断源码缺陷；原作者PG/HTTP59自测保留，当前未复跑。
 - 真实环境验证：Claude自测真实PG/HTTP；尚需稳定源证据、五视口及实际联合链路。
-- 尚存缺陷/依赖：等待R1整改、最终整合后全量及双Server真实Redis；不把旧queued镜像当实际运行。
+- 尚存缺陷/依赖：源码未变，继承前轮独立审核，不重复审核；最终跨实例/真实Redis回归待专用资源和TA01整改后统一执行。
 - 是否阻断上线：是。
 - 后续负责人：Claude整改本方缺陷并稳定交付；Codex非作者复审，不接管源码。
 
@@ -416,31 +416,31 @@
 
 ## A-12：所有文件访问通道双层授权
 
-- 状态：审核发现缺陷，等待修复。
+- 状态：等待真实环境验证。
 - 实际施工负责人：Claude Code。
-- 源码提交：Claude稳定086b89a159d61a584d6c4e1183613e070eb0dfc7；已有提交历史继承。
-- 证据提交/入口：Claude任务A086b89a1的52份SHA已核对；Codex pr1-final-claude-codex-independent-review.md与independent-*-verification.json。
-- 施工完成：否（仅限本项，不代替整体裁定）。
-- 独立审核：Codex非作者源码/52份原证据审核已完成，8项旧测试语义修改未见掩盖回归；Windows祖先reparse及v274结构识别有缺陷。
+- 源码提交：Claude45205570；结构识别69c1efa9；Windows祖先链82c30e03。
+- 证据提交/入口：pr1-final-claude-remediation-codex-rereview.md；claude-final-remediation；codex-remediation-review-prerequisites/pg-readonly-v1。
+- 施工完成：是。
+- 独立审核：Codex复审A12-MIG-01及TA-04源码通过；6结构例/迁移回环原证据核对（未准入原件）；Windows不冒充实测。
 - 真实环境验证：旧真实越权确实失败；Claude新Linux/PG自测须稳定材料交接，Windows待实机。
-- 尚存缺陷/依赖：TA-04 Windows授权根祖先junction缺保护；A12-MIG-01无版本结构识别缺约束；TA-05真实2.8联网未验；TA-06公开默认密钥签发的历史JWT尚未过期，影响声明须更正；无生产验证或操作。
+- 尚存缺陷/依赖：Windows12边界用例、真实2.8兼容待一次窗口；TA06正式密钥独立性未核实，源码裸启动有默认回退，未操作生产；Redis全接口/no-password/protected-mode=yes，隔离变更须批准；新PG回归待确认专用库与角色。
 - 是否阻断上线：是。
-- 后续负责人：Claude整改本方缺陷并稳定交付；Codex非作者复审，不接管源码。
-- 关联原编号：TA-04：Windows祖先reparse源码缺陷，待修复及实机；A12-MIG-01：v274列名不足以识别完整安全约束；TA-05：真实旧2.8完整联网兼容未验；TA-06：已证实历史JWT匹配公开开发默认key且尚未过期；不能声称任意部署无效。
+- 后续负责人：Codex统一回归及联合准备；Claude保持产品源码责任；资源操作由用户裁定。
+- 关联原编号：TA-04：祖先junction源码复审通过；12项Windows用例待实机；A12-MIG-01：完整结构/asyncpg类型源码通过；6例和回环作者证据保留；独立PG待统一回归；TA-05：真实2.8.0兼容待一次性窗口；TA-06：正式Server独立非默认密钥=未核实；不使用历史JWT登录；本轮自己的合规测试进程内生成随机secret。
 
 ## R1：普通任务生命周期最终定义
 
-- 状态：审核发现缺陷，等待修复。
+- 状态：等待真实环境验证。
 - 实际施工负责人：Claude Code；Codex仅前期方案/SQL原型。
-- 源码提交：Claude稳定086b89a159d61a584d6c4e1183613e070eb0dfc7；已有提交历史继承。
-- 证据提交/入口：Claude任务A086b89a1的52份SHA已核对；Codex pr1-final-claude-codex-independent-review.md与independent-*-verification.json。
-- 施工完成：否（仅限本项，不代替整体裁定）。
-- 独立审核：Codex已完成源码/原证据审核；core R1-CX-01整改通过，通知入口及R1-CX-02原子边界仍缺陷；没有新PG/双Server复跑。
+- 源码提交：Claude45205570；TA02 4edc2a2b；R1-CX-01/02 69c1efa9。
+- 证据提交/入口：claude-final-ta02/remediation共12项SHA一致；codex-remediation-review-unit/reporter-v1；pr1-final-claude-remediation-codex-rereview.md。
+- 施工完成：是。
+- 独立审核：Codex本轮仅复审整改范围：TA-02与R1-CX-01/02源码通过；合规准入独立core49项/reporter8项通过；新PG/真实Goal/IPC未验。
 - 真实环境验证：Claude阶段自测PG18.6；双Server/真实Redis/Connector浏览器材料仍需收齐。
-- 尚存缺陷/依赖：R1-CX-01通知枚举TypeError；R1-CX-02可信宿主读取与CAS竞态；TA-02 Goal安全降级待用户裁定、TA-03双Server真实Redis未验；TA-07直接超时明确而底层原因待准入复测。
+- 尚存缺陷/依赖：产品源码复审通过范围保留；TA-03双Server真实Redis未验；真实Goal/IPC在一次Windows窗口；TA-07根因仍待专用库与诊断证据；不因Windows未验阻止未来候选整合。
 - 是否阻断上线：是。
-- 后续负责人：Claude整改本方缺陷并稳定交付；Codex非作者复审，不接管源码。
-- 关联原编号：R1-CX-01：入口整改不完整；R1-CX-02：并发原子边界仍缺陷；TA-02：Goal会话不自动完成，待用户裁定；TA-03：双Server及真实Redis未实测；TA-07：5.93秒通知处理超过5秒阈值；底层等待未定；TA-08：继承SIGSTOP/137记录；当前准入exit1，禁止绕过。
+- 后续负责人：Claude只修本方新实证缺陷；Codex最终集成回归，责任不变。
+- 关联原编号：R1-CX-01：源码复审通过；入站原5组PG测试未在新环境独立重跑；R1-CX-02：源码复审通过；同次UPDATE匹配presence，确定性交错测试有效，跨实例待统一回归；TA-02：源码复审通过；真实Goal/IPC待实机；TA-03：双Server真实Redis未执行，待专用资源；TA-07：通知5.93秒超过5秒直接原因保留；分段/DB等待/调度证据不足，根因未定；TA-08：原作者未准入全量原件保留；本轮已有合法heavy准入，不重标历史证据。
 
 ## C-01：防旧wheel混装
 
@@ -548,16 +548,16 @@
 
 ## A8-joint-controller：一次窗口主控
 
-- 状态：审核发现缺陷，等待修复。
+- 状态：施工未完成。
 - 实际施工负责人：Codex。
-- 源码提交：77899747/4cd9fe43；2a08d586/ce85ea29/37607568；新增部件20c373b8/20debb66。
-- 证据提交/入口：现有原始证据保留；closeout-preparation-confirm-v5（26通过）；desktop-preparation-final-v4；connector-network-receipts-v1。
+- 源码提交：77899747/4cd9fe43；2a08d586/ce85ea29/37607568；新增部件20c373b8/20debb66；六变量及逐driver审核735a0612。
+- 证据提交/入口：codex-remediation-review-own-preparation-v2-v1；own-preparation-v2-admission-v1；新BLOCKED manifest。
 - 施工完成：否（仅限本项，不代替整体裁定）。
-- 独立审核：原已通过范围继承469e3df3；Claude新driver非作者审核未通过，详见统一整改报告。
+- 独立审核：原独立通过范围继承；新735a0612合规准入14项自测通过，待Claude复审。
 - 真实环境验证：Linux26项通过；含未修改官方CLI直连合成上游；非Windows、OAuth或完整新旧版联网通过。
-- 尚存缺陷/依赖：Claude f6f93bf0 oracle/files已交付但TA-01审核有缺陷；Codex须补六变量环境、独立审核元数据及完整desktop/faults适配；生成BLOCKED manifest未伪造参数。aa-task-run因no-new-privileges不可用；禁止循环实机门禁。
+- 尚存缺陷/依赖：本方六变量透传及逐driver非作者元数据已修；完整desktop/faults接入仍由Codex负责。既有ai-ssh arm heavy准入已通，PG当前角色鉴权失败、专用库/角色/可销毁授权未核实；Redis隔离待批准；不新建平台、不调用DSH。
 - 是否阻断上线：是。
-- 后续负责人：Claude修本方driver；Codex继续本方接入并复审；用户裁定执行准入授权，DSH仍待命。
+- 后续负责人：Codex继续本方接入并复审ClaudeTA01；资源缺口由用户裁定，DSH待命。
 - 关联原编号：TA-01：已交付执行器审核有缺陷，材料阻断。
 
 ## B-CR-01：私有worker重置身份不同步P3
@@ -588,17 +588,17 @@
 
 ## B-KIT-01：官方logout及凭据不存在确认P2
 
-- 状态：已完成施工，等待独立审核。
+- 状态：已完成且独立审核通过。
 - 实际施工负责人：Codex。
 - 源码提交：804263df；B2-02修复c9ccc6b8。
 - 证据提交/入口：037e985f。
 - 施工完成：是。
-- 独立审核：B-KIT-01原整改获469e3df3通过；新B2-02修复待Claude独立复审。
+- 独立审核：原B-KIT-01 469e3df3通过；B2-02 c9ccc6b8获2e6badcf非作者独立通过。
 - 真实环境验证：旧模块2失败，新2通过（替身命令），无OAuth。
-- 尚存缺陷/依赖：B2-02已区分not_required/succeeded/failed，5项自测通过；新修复待复审，未关单。
-- 是否阻断上线：是。
-- 后续负责人：Claude复审；用户窗口。
-- 关联原编号：B2-02：已修复待Claude复审。
+- 尚存缺陷/依赖：B2-02源码复审通过，不重复施工；真实官方logout行为仍在一次Windows窗口。
+- 是否阻断上线：否（仅限本项，不代替整体裁定）。
+- 后续负责人：用户最终关单裁定；Codex保留源码与实机验证。
+- 关联原编号：B2-02：2e6badcf独立复审通过；不自行关单。
 
 ## B-RUN-01/02：异常证据兜底/Windows Job树清理P2
 
@@ -617,15 +617,15 @@
 
 - 状态：审核发现缺陷，等待修复。
 - 实际施工负责人：Claude Code。
-- 源码提交：尚缺joint-materials.json与对应稳定driver。
-- 证据提交/入口：58cbee09正式确认该交付依赖。
+- 源码提交：Claude执行器82c30e03@45205570；Codex传参/非作者元数据735a0612。
+- 证据提交/入口：codex-remediation-review-driver-env-v1；admitted-env-solution-v1；remote-timeout-v2；drivers/gates-v1。
 - 施工完成：否（仅限本项，不代替整体裁定）。
-- 独立审核：原已通过范围继承469e3df3；Claude新driver非作者审核未通过，详见统一整改报告。
+- 独立审核：Codex复审：收据范围/版本失败中止/平台划分通过；TA-01环境丢失exit3和SSH超时后远端仍活实证不通过。
 - 真实环境验证：尚未完成；Linux不能替代Windows。
-- 尚存缺陷/依赖：Claude f6f93bf0 oracle/files已交付但TA-01审核有缺陷；Codex须补六变量环境、独立审核元数据及完整desktop/faults适配；生成BLOCKED manifest未伪造参数。aa-task-run因no-new-privileges不可用；禁止循环实机门禁。
+- 尚存缺陷/依赖：TA-01两项一次性交Claude：非秘密DB/Redis变量须在准入任务argv内传入，已验证合法方案exit0；远端任务须有界清理。资源候选未证实可销毁，不清库；不得用Windows未验作为源码整合阻断。
 - 是否阻断上线：是。
-- 后续负责人：Claude修本方driver；Codex继续本方接入并复审；用户裁定执行准入授权，DSH仍待命。
-- 关联原编号：TA-01：已交付执行器审核有缺陷，材料阻断。
+- 后续负责人：Claude改本方执行器，Codex复审；原责任不变。
+- 关联原编号：TA-01：部分通过，环境丢失及SSH超时远端生命周期两实证缺陷待原作者整改。
 
 ## B-WS-01：其他合法WebSocket帧P3待实机确认
 
@@ -681,4 +681,4 @@
 
 ## 总体结论
 
-NO-GO。Claude稳定成果已完成源码独立审核，实际缺陷统一回单待Claude整改。B2-02已修复待复审。DSH滑块五项全部通过，仅建议关单等待用户裁定。未最终合并、未部署、未扣生产卡。Windows专属结果仅在同一窗口取得；当前缺稳定driver/复审、审定隔离材料和准入，不要求提前实机结果或OAuth。A7/A8逐执行证明继续等待实机原生能力，正式桥未批准。DSH未启用，负责人不变。
+NO-GO。本轮R1/TA02、A12-MIG01、Windows祖先链源码复审通过范围保留；TA01仍有实际环境传递与远端超时清理缺陷，统一交Claude。735a0612已完成本方六参数/逐driver非作者元数据适配，14项合规自测，待复审。原准入阻断已通过既有ai-ssh arm heavy入口解除，本地NoNewPrivileges未关闭。PG当前身份鉴权失败，专用可销毁库/角色仍未核实；Redis隔离操作及正式密钥独立性未核实需用户裁定。TA07根因未定位，不以波动关单。DSH滑块五项和B2-02独立通过，待用户关单裁定。不最终合并的源码原因是TA01实证缺陷，绝不是要求Windows结果先产生。未部署、未扣卡、未调用DSH，原负责人不变。

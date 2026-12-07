@@ -1,0 +1,47 @@
+{
+  "verifiedUTC": "2026-12-07T13:51:25.000060+00:00",
+  "exitCode": 0,
+  "authorEvidenceSHAEntries": 12,
+  "newAuthorEvidenceJWTMatches": [],
+  "frozenAndSliderBytes": {
+    "docs/design/ui-2026-12/aa-fork-ui-design.html": {
+      "8743ec18": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7",
+      "HEAD": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7",
+      "45205570": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7"
+    },
+    "web-next/src/components/codex-auto-reset-settings.tsx": {
+      "8743ec18": "0850308e0c92f793661a4648c1876cf361b2d0d3fe1054f346f20b4e11b250a7",
+      "HEAD": "0850308e0c92f793661a4648c1876cf361b2d0d3fe1054f346f20b4e11b250a7",
+      "45205570": "0850308e0c92f793661a4648c1876cf361b2d0d3fe1054f346f20b4e11b250a7"
+    },
+    "web-next/src/features/codex-credits/auto-reset.ts": {
+      "8743ec18": "3d5dbad9f2e5482e75bff839ae1a1342c4cf829e3046a19433e9e30843116db0",
+      "HEAD": "3d5dbad9f2e5482e75bff839ae1a1342c4cf829e3046a19433e9e30843116db0",
+      "45205570": "3d5dbad9f2e5482e75bff839ae1a1342c4cf829e3046a19433e9e30843116db0"
+    }
+  },
+  "original51IdsAndOwnersPreserved": true,
+  "sourceMigrations": [
+    {
+      "name": "v2_73.py",
+      "SHA256": "68f77b12007a1ce3bee70ad3b1b7b286a67aa809fc7c5a2198b0ac6a34e78d43"
+    },
+    {
+      "name": "v2_74.py",
+      "SHA256": "5874bc1653beb1deb571781b953c84ff9d546cfc27dc3ecf672cc20b6dd03f37"
+    }
+  ],
+  "newWebTestChangesSince086b89a1": [],
+  "expectedWebUnion": 756,
+  "actualIntegratedWebCount": null,
+  "Node": "v24.21.0",
+  "testTZ": "Asia/Shanghai",
+  "auditTZ": "Etc/UTC",
+  "productionSecretIndependent": "未核实",
+  "fullRegressionExecuted": false,
+  "finalMergePerformed": false,
+  "integrationBlocker": "TA-01 actual environment loss across sudo and remote child survives SSH timeout; not Windows-before-candidate requirement",
+  "DSHCalled": false,
+  "productionWrites": false,
+  "creditConsumption": false
+}

@@ -1,0 +1,12 @@
+{
+  "observedUTC": "2026-12-07T13:44:20.392473+00:00",
+  "operation": "connect as own OS identity to existing isolated PG56501, read-only metadata only; no password guess, config reads, writes, truncation, deletion or reset",
+  "host": "127.0.0.1",
+  "port": 56501,
+  "requestedRole": "ai-codex",
+  "maintenanceDatabase": "postgres",
+  "databases": null,
+  "exitCode": 1,
+  "errorType": "InvalidAuthorizationSpecificationError",
+  "conclusion": "No database is authorized for destructive tests merely by its name; ownership, dedicated use and permission still require confirmation."
+}

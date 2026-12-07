@@ -1,0 +1,5 @@
+[20261207T213823-118656-7445] class=heavy start=2026-12-07T21:38:23+08:00 cmd=/usr/bin/python3 -c import os,json; d={'dbURLPresent':bool(os.getenv('AGENT_SERVER_TEST_DB_URL')),'redisURLPresent':bool(os.getenv('AGENT_SERVER_REDIS_URL')),'TZ':os.getenv('TZ')}; print(json.dumps(d)); raise SystemExit(0 if d['dbURLPresent'] and d['redisURLPresent'] else 3)
+[20261207T213823-118656-7445] admitted avail=21275MB psi_full60=0.00 disk=27G waited=0s
+[20261207T213823-118656-7445] launching scope=aa-task-20261207T213823-118656-7445
+{"dbURLPresent": false, "redisURLPresent": false, "TZ": "Asia/Shanghai"}
+[20261207T213823-118656-7445] exit=3 reason=ok end=2026-12-07T21:38:24+08:00

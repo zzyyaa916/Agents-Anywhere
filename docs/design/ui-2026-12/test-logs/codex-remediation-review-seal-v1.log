@@ -1,0 +1,6 @@
+PASS original log digests: 18
+PASS exactly 51 original ledger IDs and owners (preservation record)
+PASS manifest honestly BLOCKED; two Claude source candidates verified by Git SHA
+PASS registered remote timeout child naturally ended with no remaining process
+PASS tracked diff whitespace
+NOT RUN final merge/full regression/Windows: TA-01 source defects and no verified disposable PG authorization

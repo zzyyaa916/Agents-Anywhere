@@ -1,0 +1,44 @@
+{
+  "sourceCommit": "45205570523dc6c045e9d0a651eff0980b6ec575",
+  "verifiedUTC": "2026-12-07T13:43:09.823804+00:00",
+  "scope": "readonly intentional gate faults; no services, DB connections, writes or tests started",
+  "exitCode": 0,
+  "cases": [
+    {
+      "label": "wrong-head",
+      "argv": [
+        "ai-ssh",
+        "arm",
+        "set -eu; cd '/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-claude-final-audit/server'; test \"$(git rev-parse HEAD)\" = 0000000000000000000000000000000000000000; export AGENT_SERVER_TEST_DB_URL=postgresql+asyncpg://aa_joint@127.0.0.1:5432/aa_joint_test_r1 AGENT_SERVER_REDIS_URL=redis://127.0.0.1:6390/0 TZ=Asia/Shanghai; printf 'UNEXPECTED_BODY_EXECUTED'"
+      ],
+      "exitCode": 1,
+      "correctlyAborted": true,
+      "log": "codex-remediation-review-wrong-head-v1.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "missing-root",
+      "argv": [
+        "ai-ssh",
+        "arm",
+        "set -eu; cd /nonexistent-aa-joint-readonly-probe/server; test \"$(git rev-parse HEAD)\" = 45205570523dc6c045e9d0a651eff0980b6ec575; export AGENT_SERVER_TEST_DB_URL=postgresql+asyncpg://aa_joint@127.0.0.1:5432/aa_joint_test_r1 AGENT_SERVER_REDIS_URL=redis://127.0.0.1:6390/0 TZ=Asia/Shanghai; printf 'UNEXPECTED_BODY_EXECUTED'"
+      ],
+      "exitCode": 1,
+      "correctlyAborted": true,
+      "log": "codex-remediation-review-missing-root-v1.log",
+      "SHA256": "01fbb363f184a023182c9d323d7b0037cbb1323ee089509e668b3f2404c721b5"
+    },
+    {
+      "label": "failed-step",
+      "argv": [
+        "ai-ssh",
+        "arm",
+        "set -eu; cd '/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-claude-final-audit/server'; test \"$(git rev-parse HEAD)\" = 45205570523dc6c045e9d0a651eff0980b6ec575; export AGENT_SERVER_TEST_DB_URL=postgresql+asyncpg://aa_joint@127.0.0.1:5432/aa_joint_test_r1 AGENT_SERVER_REDIS_URL=redis://127.0.0.1:6390/0 TZ=Asia/Shanghai; false; printf 'UNEXPECTED_BODY_EXECUTED'"
+      ],
+      "exitCode": 1,
+      "correctlyAborted": true,
+      "log": "codex-remediation-review-failed-step-v1.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

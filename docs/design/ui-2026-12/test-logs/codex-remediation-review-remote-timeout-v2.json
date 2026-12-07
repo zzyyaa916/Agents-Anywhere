@@ -1,0 +1,44 @@
+{
+  "observedUTC": "2026-12-07T13:46:42.414038+00:00",
+  "sourceCommit": "45205570523dc6c045e9d0a651eff0980b6ec575",
+  "record": {
+    "argv": [
+      "ssh",
+      "-T",
+      "-o",
+      "BatchMode=yes",
+      "-o",
+      "ConnectTimeout=10",
+      "arm",
+      "set -eu; cd '/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-claude-final-audit/server'; test \"$(git rev-parse HEAD)\" = 45205570523dc6c045e9d0a651eff0980b6ec575; export AGENT_SERVER_TEST_DB_URL=postgresql+asyncpg://aa_joint@127.0.0.1:5432/aa_joint_test_r1 AGENT_SERVER_REDIS_URL=redis://127.0.0.1:6390/0 TZ=Asia/Shanghai; aa-task-run --class heavy -- '/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python' -c 'import json,pathlib,psutil,time; p=psutil.Process(); pathlib.Path('\"'\"'/home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-codex-tools/remediation-review/timeout-target.json'\"'\"').write_text(json.dumps({'\"'\"'pid'\"'\"':p.pid,'\"'\"'created'\"'\"':p.create_time(),'\"'\"'exe'\"'\"':p.exe()})); time.sleep(5); pathlib.Path('\"'\"'/home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-codex-tools/remediation-review/timeout-target.finished'\"'\"').write_text('\"'\"'natural completion'\"'\"')'"
+    ],
+    "exitCode": 124,
+    "logs": [
+      "codex-remediation-review-remote-timeout-v2.stdout.log",
+      "codex-remediation-review-remote-timeout-v2.stderr.log"
+    ],
+    "sha256": {
+      "codex-remediation-review-remote-timeout-v2.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "codex-remediation-review-remote-timeout-v2.stderr.log": "22a05e0da6e8553f4e90b606bc549025d7235dc2ecbdfc232ad6cff725b56182"
+    }
+  },
+  "actualTransports": [
+    [
+      "ai-ssh",
+      "arm",
+      "set -eu; cd '/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-claude-final-audit/server'; test \"$(git rev-parse HEAD)\" = 45205570523dc6c045e9d0a651eff0980b6ec575; export AGENT_SERVER_TEST_DB_URL=postgresql+asyncpg://aa_joint@127.0.0.1:5432/aa_joint_test_r1 AGENT_SERVER_REDIS_URL=redis://127.0.0.1:6390/0 TZ=Asia/Shanghai; aa-task-run --class heavy -- '/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python' -c 'import json,pathlib,psutil,time; p=psutil.Process(); pathlib.Path('\"'\"'/home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-codex-tools/remediation-review/timeout-target.json'\"'\"').write_text(json.dumps({'\"'\"'pid'\"'\"':p.pid,'\"'\"'created'\"'\"':p.create_time(),'\"'\"'exe'\"'\"':p.exe()})); time.sleep(5); pathlib.Path('\"'\"'/home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-codex-tools/remediation-review/timeout-target.finished'\"'\"').write_text('\"'\"'natural completion'\"'\"')'"
+    ]
+  ],
+  "transportNote": "source _ssh timeout logic exercised using the existing UID-bound ai-ssh transport; no host-key policy changes (initial ordinary ssh probe failed strict host-key verification)",
+  "scope": "owned synthetic 5-second sleeper in existing admitted test scope; no PG/Redis/model request or production operation; child exits naturally, no PID-based killing",
+  "inconclusive": false,
+  "registeredIdentity": {
+    "pid": 130438,
+    "created": 1796651199.97,
+    "exe": "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/bin/python3.12"
+  },
+  "sameRemoteProcessStillAliveAfterSSHTimeout": true,
+  "naturalCompletionRecorded": true,
+  "sameRemoteProcessRemaining": false,
+  "exitCode": 0
+}

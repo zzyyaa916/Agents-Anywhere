@@ -1,0 +1,14 @@
+{
+  "command": [
+    "ai-ssh",
+    "arm",
+    "set -eu; cd '/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-claude-final-audit/server'; test \"$(git rev-parse HEAD)\" = 45205570523dc6c045e9d0a651eff0980b6ec575; export AGENT_SERVER_TEST_DB_URL=postgresql+asyncpg://aa_joint@127.0.0.1:5432/aa_joint_test_r1 AGENT_SERVER_REDIS_URL=redis://127.0.0.1:6390/0 TZ=Asia/Shanghai; aa-task-run --class heavy -- /usr/bin/python3 -c 'import os,json; d={'\"'\"'dbURLPresent'\"'\"':bool(os.getenv('\"'\"'AGENT_SERVER_TEST_DB_URL'\"'\"')),'\"'\"'redisURLPresent'\"'\"':bool(os.getenv('\"'\"'AGENT_SERVER_REDIS_URL'\"'\"')),'\"'\"'TZ'\"'\"':os.getenv('\"'\"'TZ'\"'\"')}; print(json.dumps(d)); raise SystemExit(0 if d['\"'\"'dbURLPresent'\"'\"'] and d['\"'\"'redisURLPresent'\"'\"'] else 3)'"
+  ],
+  "startedUTC": "2026-12-07T13:38:23.492574+00:00",
+  "finishedUTC": "2026-12-07T13:38:24.107817+00:00",
+  "exitCode": 3,
+  "log": "codex-remediation-review-driver-env-v1.log",
+  "SHA256": "aad1024394633e2b395bc460ecd40de1fafe37da256d5b4d8f7264f4aaca2cb1",
+  "sourceCommit": "45205570523dc6c045e9d0a651eff0980b6ec575",
+  "scope": "actual Claude _remote builder + lawful existing admission; presence-only synthetic transport probe; no PG/Redis connection, writes, secrets or service operations"
+}

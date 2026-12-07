@@ -1,0 +1,58 @@
+{
+  "observedUTC": "2026-12-07T13:41:57.326370+00:00",
+  "scope": "read-only source, process existence, environment classification and Redis access-control metadata; no secret/token/config values printed, no authentication attempts, no writes or restarts",
+  "backendCandidates": [],
+  "productionSecretConclusion": "no verified production backend/secret attestation available in current authorized process view; cannot prove deployed independent key",
+  "sourceStartupFacts": {
+    "authFallbackExists": "server/agent_server/core/auth.py::_secret uses public dev default when env absent",
+    "forkComposeRequiresSeparateSecret": "docker/docker-compose.fork.yml uses required FORK_AUTH_SECRET",
+    "localLaunchersRejectDefault": "local-up.sh and desktop-local-up.sh generate or reject unsafe secrets",
+    "globalAuthStartupGuard": "SecretBox protects stored-key operations, not a universal startup guard for auth; bare app startup may use fallback",
+    "futureTestKeys": "own admitted runner generates random key inside scope; Claude declares runner random but local scripts not readable; server tests/conftest.py still has public optional server_secret fixture, no universal random fixture"
+  },
+  "testRedis": {
+    "running": true,
+    "port": 56502,
+    "bind": "* -::*",
+    "protectedMode": "yes",
+    "passwordConfigured": false,
+    "defaultUserFlags": [
+      "on",
+      "nopass",
+      "sanitize-payload"
+    ],
+    "allowedCategories": [
+      "+@all"
+    ],
+    "allKeysAllowed": true,
+    "externalConnectionTest": "not performed; protected-mode and firewall not bypassed; listening on all interfaces is not proof of public authenticated access",
+    "changeRequiredForJoint": "resource owner approval to restrict existing instance to loopback or provide verified dedicated test instance; not done"
+  },
+  "parameters": {
+    "AA_JOINT_ORACLE_TARGET": {
+      "candidate": "arm",
+      "basis": "existing UID-bound SSH alias, heavy admission verified from current Linux session; Windows alias/auth not established"
+    },
+    "AA_JOINT_ORACLE_ROOT": {
+      "candidate": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-codex",
+      "basis": "current checkout; no final integrated HEAD or server/.venv, so not ready"
+    },
+    "AA_JOINT_TEST_DATABASE": {
+      "value": null,
+      "basis": "no verified exclusively available aa_joint_test_* DB; do not guess or truncate other test workloads"
+    },
+    "AA_JOINT_PG_HOSTPORT": {
+      "candidate": "127.0.0.1:56501",
+      "basis": "existing Claude PG18.6 listener; role/database availability not established"
+    },
+    "AA_JOINT_PG_USER": {
+      "value": null,
+      "basis": "owner scripts under /tmp/aa-claude-final/bin inaccessible to current UID; no bypass"
+    },
+    "AA_JOINT_REDIS_PORT": {
+      "candidate": 56502,
+      "basis": "existing test instance responds; all-interface binding and isolation approval unresolved"
+    }
+  },
+  "exitCode": 0
+}

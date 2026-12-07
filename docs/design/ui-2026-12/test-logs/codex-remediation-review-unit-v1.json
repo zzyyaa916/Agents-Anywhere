@@ -1,0 +1,21 @@
+{
+  "command": [
+    "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "unit_tests/test_execution_lifecycle.py",
+    "unit_tests/test_codex_independent_r1_review.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-claude-final-audit/server",
+  "sourceHead": "45205570523dc6c045e9d0a651eff0980b6ec575",
+  "startedUTC": "2026-12-07T13:36:21.990499+00:00",
+  "finishedUTC": "2026-12-07T13:36:22.507825+00:00",
+  "exitCode": 0,
+  "log": "codex-remediation-review-unit-v1.log",
+  "SHA256": "552b2d3ddd221decc25b20aac5089a6447fa93de444d79a090700c3c3cc58441",
+  "TZ": "Asia/Shanghai",
+  "randomTestSigningKey": true,
+  "admission": "ai-ssh arm -> aa-task-run --class heavy; this script runs inside the admitted scope",
+  "limits": "unit/fixture checks only; not PG, real Redis, Windows or native Goal/IPC"
+}

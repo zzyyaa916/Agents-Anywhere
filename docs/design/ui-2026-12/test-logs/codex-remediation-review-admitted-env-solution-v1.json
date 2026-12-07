@@ -1,0 +1,13 @@
+{
+  "command": [
+    "ai-ssh",
+    "arm",
+    "aa-task-run --class heavy -- /usr/bin/env AGENT_SERVER_TEST_DB_URL=postgresql+asyncpg://fixture@127.0.0.1:1/aa_joint_test_transport_only AGENT_SERVER_REDIS_URL=redis://127.0.0.1:1/0 /usr/bin/python3 -c 'import os,json; d={'\"'\"'dbURLPresent'\"'\"':bool(os.getenv('\"'\"'AGENT_SERVER_TEST_DB_URL'\"'\"')),'\"'\"'redisURLPresent'\"'\"':bool(os.getenv('\"'\"'AGENT_SERVER_REDIS_URL'\"'\"'))}; print(json.dumps(d)); raise SystemExit(0 if all(d.values()) else 3)'"
+  ],
+  "startedUTC": "2026-12-07T13:44:21.255612+00:00",
+  "finishedUTC": "2026-12-07T13:44:21.670398+00:00",
+  "exitCode": 0,
+  "log": "codex-remediation-review-admitted-env-solution-v1.log",
+  "SHA256": "0cc7dd3a9928a38da2dc5f0b7f279c8b7f0640b1c231d55dcf8b3640e8f39d13",
+  "scope": "non-secret argv transport proof via existing aa-task-run, synthetic localhost port1 values never connected; not actual service parameters; no sudoers, systemd, cgroup, safety or service changes"
+}

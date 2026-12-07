@@ -1,0 +1,7 @@
+[20261207T133655-116977-16990] class=heavy start=2026-12-07T13:36:55+00:00 cmd=/usr/bin/python3 /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-codex-tools/remediation-review/run-check.py reporter
+[20261207T133655-116977-16990] admitted avail=21249MB psi_full60=0.00 disk=27G waited=0s
+[20261207T133655-116977-16990] launching scope=aa-task-20261207T133655-116977-16990
+{"command": ["/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python", "-m", "pytest", "-q", "tests/test_execution_lifecycle_reporter.py"], "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-claude-final-audit/connector", "sourceHead": "45205570523dc6c045e9d0a651eff0980b6ec575", "startedUTC": "2026-12-07T13:36:55.100421+00:00", "finishedUTC": "2026-12-07T13:36:58.272515+00:00", "exitCode": 0, "log": "codex-remediation-review-reporter-v1.log", "SHA256": "2f0850176c0e4ff9935dd53d15550c8864b9ec48ac7bcc31d676a367784c774b", "TZ": "Asia/Shanghai", "randomTestSigningKey": true, "admission": "ai-ssh arm -> aa-task-run --class heavy; this script runs inside the admitted scope", "limits": "unit/fixture checks only; not PG, real Redis, Windows or native Goal/IPC"}
+........                                                                 [100%]
+8 passed in 2.04s
+[20261207T133655-116977-16990] exit=0 reason=ok end=2026-12-07T13:36:58+00:00

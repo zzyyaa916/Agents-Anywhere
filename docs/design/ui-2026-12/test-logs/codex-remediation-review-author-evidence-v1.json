@@ -1,0 +1,69 @@
+{
+  "sourceCommit": "45205570523dc6c045e9d0a651eff0980b6ec575",
+  "verifiedUTC": "2026-12-07T13:40:51.119867+00:00",
+  "exitCode": 0,
+  "entries": [
+    {
+      "path": "docs/design/ui-2026-12/test-logs/claude-final-ta02/README.md",
+      "SHA256": "ca8ce03384946aed75cdafcc3dedbe5972829d003c157f9c00939ec12a681dfe",
+      "matches": true
+    },
+    {
+      "path": "docs/design/ui-2026-12/test-logs/claude-final-ta02/server-full-4edc2a2b.log",
+      "SHA256": "5811c860c9a1b7ab76b679269c3e735b1ac26b31e3aa376cc2da58899c15bfd5",
+      "matches": true
+    },
+    {
+      "path": "docs/design/ui-2026-12/test-logs/claude-final-ta02/ta02-con.log",
+      "SHA256": "0941c82e7728690d45d74fd19042c0927068e6a330a00aafa55ce89dc23b8864",
+      "matches": true
+    },
+    {
+      "path": "docs/design/ui-2026-12/test-logs/claude-final-ta02/ta02-pg.log",
+      "SHA256": "90e2d7436ab534a5ef9f689f20d93662324ece1f57a63f520a065f42bb6dc141",
+      "matches": true
+    },
+    {
+      "path": "docs/design/ui-2026-12/test-logs/claude-final-ta02/ta02-unit.log",
+      "SHA256": "ce5ef11c7f4a8fbd4c4fd595d68dd29bc18e2a3ce7da81d3f7f4e252e02fc6d6",
+      "matches": true
+    },
+    {
+      "path": "docs/design/ui-2026-12/test-logs/claude-final-remediation/README.md",
+      "SHA256": "0106db4e7e25f3acad27f938218308b320081f56c43444ad0ac803c23672ea8c",
+      "matches": true
+    },
+    {
+      "path": "docs/design/ui-2026-12/test-logs/claude-final-remediation/cx-fix-1.log",
+      "SHA256": "7834aad017372245e7a08a9651a6bed5dc245fdb14d75093e047c1b752bf4169",
+      "matches": true
+    },
+    {
+      "path": "docs/design/ui-2026-12/test-logs/claude-final-remediation/cx-fix-2.log",
+      "SHA256": "5bee68e62736c7e8cd3fde0efbd7af3ec0fe4f15931ac1a5b0ba39f28250e158",
+      "matches": true
+    },
+    {
+      "path": "docs/design/ui-2026-12/test-logs/claude-final-remediation/mig01.log",
+      "SHA256": "8bc05beecf465daf9dabe0d25d21c744afce3484a0cdefad9f321835dfe26e6f",
+      "matches": true
+    },
+    {
+      "path": "docs/design/ui-2026-12/test-logs/claude-final-remediation/mig01b.log",
+      "SHA256": "9a6535e646357a8198c7db26556077b51830da2a90cc1f20662d208cabd14649",
+      "matches": true
+    },
+    {
+      "path": "docs/design/ui-2026-12/test-logs/claude-final-remediation/server-full-82c30e03.log",
+      "SHA256": "e0afc63fa230b3d27b7dd58a187c77160b650097c30b1b625dfc3a9eeb4c3b7d",
+      "matches": true
+    },
+    {
+      "path": "docs/design/ui-2026-12/test-logs/claude-final-remediation/ta01-con.log",
+      "SHA256": "05e1cad369785e7e0252109a9365a59f99a8aa9377220b97b87485fea04f3f59",
+      "matches": true
+    }
+  ],
+  "admissionStatusOfAuthorEvidence": "Claude explicitly reports these historical full suites were not run through aa-task-run; original bytes retained, not reclassified as admitted evidence",
+  "newMigrationsOrContractFiles": []
+}
