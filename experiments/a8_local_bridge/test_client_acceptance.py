@@ -125,3 +125,37 @@ def test_existing_live_evidence_prevents_even_starting_another_native_run(tmp_pa
     with pytest.raises(FileExistsError):
         kit.main()
     assert evidence.read_bytes() == b'original incomplete run evidence\n'
+
+
+def test_official_logout_removes_only_owned_file_credentials(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from experiments.a8_local_bridge import client_acceptance as kit
+    root = tmp_path / 'owned'
+    (root / 'codex').mkdir(parents=True)
+    auth = root / 'codex/auth.json'
+    auth.write_text('synthetic fixture, never read')
+    session = root / 'codex/session-preserved'
+    session.write_text('session')
+    binary = tmp_path / 'codex.exe'
+    monkeypatch.setattr(kit, 'load_root', lambda _: (root, binary))
+    def logout(argv, **kwargs):
+        assert argv == [str(binary), '-c', 'cli_auth_credentials_store="file"', 'logout']
+        assert kwargs['env']['CODEX_HOME'] == str(root / 'codex')
+        assert kwargs['stdout'] == kit.subprocess.DEVNULL
+        auth.unlink()
+        return SimpleNamespace(returncode=0)
+    monkeypatch.setattr(kit.subprocess, 'run', logout)
+    assert kit.cleanup_login(root)['restored'] is True
+    assert session.read_text() == 'session'
+
+
+def test_logout_success_with_remaining_credentials_is_not_restored(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from experiments.a8_local_bridge import client_acceptance as kit
+    (tmp_path / 'codex').mkdir()
+    (tmp_path / 'codex/auth.json').write_text('synthetic fixture, never read')
+    monkeypatch.setattr(kit, 'load_root', lambda _: (tmp_path, tmp_path / 'codex.exe'))
+    monkeypatch.setattr(kit.subprocess, 'run', lambda *_args, **_kwargs: SimpleNamespace(returncode=0))
+    assert kit.cleanup_login(tmp_path)['restored'] is False

@@ -192,9 +192,24 @@ def synthetic_checks(root):
     return report
 
 
+
+def cleanup_login(directory):
+    """Use official logout in the owned file-store profile; never inspect credentials."""
+    root, binary = load_root(directory)
+    home = root / 'codex'
+    if home.resolve() != home.absolute() or not home.is_dir():
+        raise ValueError('owned credential directory was redirected')
+    result = subprocess.run([str(binary), '-c', 'cli_auth_credentials_store="file"', 'logout'],
+        cwd=root, env=isolated_env(root, binary), stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL, timeout=30, check=False)
+    absent = not (home / 'auth.json').exists() and not (home / 'auth.json').is_symlink()
+    return {'officialLogoutExitCode': result.returncode, 'credentialFileAbsent': absent,
+            'restored': result.returncode == 0 and absent, 'credentialContentsRead': False}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['prepare', 'login', 'checks', 'desktop-probe', 'live', 'restore'])
+    parser.add_argument('action', choices=['prepare', 'login', 'checks', 'desktop-probe', 'live', 'restore', 'cleanup'])
     parser.add_argument('--directory', type=Path, required=True)
     parser.add_argument('--binary', type=Path)
     args = parser.parse_args()
@@ -220,6 +235,10 @@ def main():
             output.write('\n')
         print(json.dumps(report, indent=2))
         return
+    if args.action == 'cleanup':
+        report = cleanup_login(args.directory)
+        print(json.dumps(report))
+        raise SystemExit(0 if report['restored'] else 1)
     if args.action == 'restore':
         print('No persistent bridge configuration was written. Close the owned test runner; keep official session data.')
         return
