@@ -54,6 +54,7 @@ import {
 } from "@/components/ui/resizable"
 import { FilePathBreadcrumb, FilePreviewSurface } from "@/components/file-preview-page"
 import { LazyFileTree } from "@/components/panels/lazy-file-tree"
+import { FileAccessGrants } from "@/components/panels/file-access-grants"
 import { filePathBreadcrumbParent } from "@/lib/file-path-breadcrumb"
 import { FileBreadcrumbPicker } from "@/components/panels/file-breadcrumb-picker"
 import type { SessionFilePreviewTarget, OpenSessionFilePreview } from "@/components/session/session-file-preview-context"
@@ -518,6 +519,7 @@ export function FilesPanelBody({
     <ContextMenu>
       <ContextMenuTrigger asChild>
         <div className="flex min-h-0 flex-1 flex-col" onContextMenu={updateContextTarget}>
+          <FileAccessGrants token={token ?? null} sessionId={fileSessionId} onChanged={() => void loadDir(path)} />
           <ScrollArea className="aa-fs-browser">
             <div className="aa-fs-browser-inner">
               {!canLoad ? <div className="aa-rt-empty">{t("noConnector")}</div> : null}

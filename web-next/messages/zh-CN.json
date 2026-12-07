@@ -857,7 +857,23 @@
         "showTree": "打开文件树",
         "hideTree": "隐藏文件树",
         "openFile": "打开文件",
-        "openFileDescription": "从右侧文件树中选择文件"
+        "openFileDescription": "从右侧文件树中选择文件",
+        "access": {
+          "title": "可访问目录",
+          "add": "授权其他目录",
+          "workdirMissing": "工作目录 {path} 尚未授权",
+          "authorizeWorkdir": "授权工作目录",
+          "noWorkdir": "此会话没有可靠的工作目录，请手动授权需要访问的目录。",
+          "workdirLabel": "工作目录",
+          "extraLabel": "已授权",
+          "revoke": "撤销授权",
+          "placeholder": "输入要授权的绝对路径",
+          "confirm": "授权",
+          "broadWarning": "{path} 范围很大（磁盘根目录、顶层目录或用户主目录），授权后本会话的文件面板可以访问其中所有文件。确定要授权吗？",
+          "broadConfirm": "仍然授权",
+          "cancel": "取消",
+          "failed": "操作失败，请重试"
+        }
       },
       "terminal": {
         "title": "Shell",
