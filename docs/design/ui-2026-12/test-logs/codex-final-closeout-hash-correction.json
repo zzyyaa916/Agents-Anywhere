@@ -1,0 +1,23 @@
+{
+  "defect": "P3-E3",
+  "severity": "P3",
+  "originalManifestCommit": "1893d830238f007ae5c84bb6661c825c85566d80",
+  "manifest": "docs/design/ui-2026-12/test-logs/codex-final-closeout-bridge-SHA256SUMS",
+  "path": "docs/design/ui-2026-12/test-logs/codex-final-closeout-review-bridge-suite-v1.log",
+  "historicalWrongSHA256": "5ec1f7e700f37c3d0b2981d04855fc34b94aaa15457b05ca571817442d228f81",
+  "completeOriginalLogSHA256": "8082dabcf372d11c6b626a1a9f31f8a13fd69648a262a18a53bcf4ff971b8b6b",
+  "logFirstCommitted": "980e127b",
+  "reason": "The broad initial glob included the still-open untracked full-suite log; its partial digest was not a digest of the eventual committed file.",
+  "action": "Preserve old manifest and completed log bytes; this companion supersedes only that entry; runtime-SHA256SUMS already matches completed log.",
+  "originalEvidenceModified": false,
+  "review": "awaiting Claude independent verification",
+  "updatedLedgerSnapshot": {
+    "oldCommit": "633e25547d458a327bbe3d29cad724cfe24a6834",
+    "oldManifest": "docs/design/ui-2026-12/test-logs/codex-final-closeout-ledger-SHA256SUMS",
+    "updatedFiles": [
+      "docs/design/ui-2026-12/pr1-codex-final-closeout-ledger.md",
+      "docs/design/ui-2026-12/pr1-codex-final-closeout-ledger.json"
+    ],
+    "note": "Old snapshot hashes are verified against Git633e2554; v2 manifest hashes current ledger."
+  }
+}
