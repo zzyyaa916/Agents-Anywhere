@@ -217,3 +217,42 @@ for (const outcome of ['resolve', 'reject']) {
     assert.equal(calls.length, 2); assert.equal(container.textContent, '')
   })
 }
+
+// Final closeout: toggle edits must keep their authentication and merged retry ownership.
+test('failed slider save retries the latest queued switch and zero thresholds, then reloads server values', async t => {
+  const { container, render } = await setup(t)
+  await commit(10, 0)
+  await change(120, 0); await commit(120, 0)
+  await act(async () => container.querySelector('[role="switch"]').click())
+  assert.equal(calls.length, 2, 'toggle must wait behind the in-flight slider PATCH')
+  await act(async () => calls[1].reject(new Error('controlled network failure')))
+  assert.equal(value(10), 1); assert.equal(value(120), 48)
+  await act(async () => container.querySelector('[data-slot="auto-reset-status"] button').click())
+  assert.equal(calls[2].token, 'first')
+  assert.deepEqual(calls[2].body, {
+    autoConsumeResetCredit: false, autoResetWeeklyRemainingPercent: 0, autoResetMinHoursUntilWeeklyReset: 0,
+  })
+  await success(calls[2])
+  assert.deepEqual(saved, { ...raw(0, 0), autoConsumeResetCredit: false })
+  await render(null); await render('first')
+  await act(async () => calls[3].resolve(structuredClone(saved)))
+  assert.equal(value(10), 0); assert.equal(value(120), 0)
+  assert.equal(sliders.get(10).disabled, true)
+})
+
+test('old account rejection cannot disturb the new account slider and queued switch transaction', async t => {
+  const { container, render } = await setup(t)
+  await commit(10, 2)
+  await render('second', 'account-B'); await act(async () => calls[2].resolve(raw(8, 72)))
+  await commit(10, 0)
+  await act(async () => container.querySelector('[role="switch"]').click())
+  await act(async () => calls[1].reject(new Error('old account delayed network failure')))
+  assert.equal(value(10), 0); assert.equal(value(120), 72)
+  assert.equal(sliders.get(10).disabled, true)
+  assert.doesNotMatch(container.querySelector('[data-slot="auto-reset-status"]').textContent, /失败/)
+  await act(async () => calls[3].resolve(raw(0, 72)))
+  assert.equal(calls[4].token, 'second')
+  assert.deepEqual(calls[4].body, { autoConsumeResetCredit: false })
+  await act(async () => calls[4].resolve({ ...raw(0, 72), autoConsumeResetCredit: false }))
+  assert.equal(container.querySelector('[data-slot="auto-reset-status"]').textContent, '')
+})
