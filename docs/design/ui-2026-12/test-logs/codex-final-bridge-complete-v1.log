@@ -1,0 +1,3 @@
+...............SYNTHETIC_LOCAL_PERFORMANCE {'direct': {'median_turn_ms': 77.075, 'max_turn_ms': 6467.728, 'harness_cpu_ms': 119.016, 'native_rss_bytes': 147853312}, 'bridge': {'median_turn_ms': 82.011, 'max_turn_ms': 6426.164, 'harness_cpu_ms': 171.37, 'native_rss_bytes': 147136512}, 'harness_rss_bytes': 146694144}
+.
+16 passed in 69.77s (0:01:09)

@@ -1,0 +1,30 @@
+F
+=================================== FAILURES ===================================
+_ test_real_native_synthetic_oauth_snapshot_arrives_while_turn_is_running[asyncio] _
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-codex/pytest-16/test_real_native_synthetic_oau0')
+
+    @pytest.mark.anyio
+    async def test_real_native_synthetic_oauth_snapshot_arrives_while_turn_is_running(tmp_path):
+        async with system() as (supplier, bridge, origin):
+            supplier.usage_gate.clear()
+            supplier.model_gate.clear()
+            async with Native(tmp_path / 'native', origin, bridge, synthetic_chatgpt=True) as native:
+                thread = await native.thread()
+                turn = await native.start(thread)
+                try:
+                    async with asyncio.timeout(30):
+                        while supplier.requests == 0 and turn not in native.completed:
+                            await asyncio.sleep(0.01)
+                except TimeoutError:
+                    pytest.fail(str((native.completed, native.failure_categories, supplier.paths, bridge.metrics)))
+>               assert supplier.requests > 0, (native.completed, native.failure_categories, supplier.paths, bridge.metrics)
+E               AssertionError: ({'01a24e10-6ce6-7733-971f-21b39f69c170': 'failed'}, [[]], ['/plugins/featured', '/api/codex/accounts/check', '/ps/plu...d/codex', '/ps/plugins/installed', ...], {'requests': 2, 'rejected_source': 0, 'peak_inflight': 2, 'verified': 0, ...})
+E               assert 0 > 0
+E                +  where 0 = <experiments.a8_local_bridge.support.Supplier object at 0xff29f0d4fb60>.requests
+
+experiments/a8_local_bridge/test_native.py:57: AssertionError
+=========================== short test summary info ============================
+FAILED experiments/a8_local_bridge/test_native.py::test_real_native_synthetic_oauth_snapshot_arrives_while_turn_is_running[asyncio]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 4 deselected in 9.22s

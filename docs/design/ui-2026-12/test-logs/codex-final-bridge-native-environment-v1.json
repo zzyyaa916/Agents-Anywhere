@@ -1,0 +1,25 @@
+{
+  "command": [
+    "../.ui-pr0-tools/venv/bin/python",
+    "-c",
+    "import sys,platform,hashlib,subprocess,importlib.metadata as m; from pathlib import Path; print(\"python\",sys.version); print(\"platform\",platform.platform()); print(\"native\",subprocess.check_output([\"/opt/ai-runtimes/codex\",\"--version\"],text=True).strip()); print(\"nativeSHA256\",hashlib.sha256(Path(\"/opt/ai-runtimes/codex\").read_bytes()).hexdigest()); print(\"node\",subprocess.check_output([\"/opt/node24/bin/node\",\"--version\"],text=True).strip()); print(\"testDependencies\",{p:m.version(p) for p in [\"pytest\",\"httpx\",\"uvicorn\",\"fastapi\",\"psutil\",\"zstandard\"]}); print(\"frozenDesignSHA256\",hashlib.sha256(Path(\"docs/design/ui-2026-12/aa-fork-ui-design.html\").read_bytes()).hexdigest()); subprocess.run([\"git\",\"diff\",\"--check\"],check=True)"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+  "sourceCommit": "ab124e2811a7386707c3d8454a1c874e8c2b6bd9",
+  "diffSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "startedUTC": "2026-12-07T01:18:48.800122+00:00",
+  "finishedUTC": "2026-12-07T01:18:49.112284+00:00",
+  "exitCode": 0,
+  "log": "codex-final-bridge-native-environment-v1.log",
+  "SHA256": "652cb3485fd9472323bda7daf902b158da9d3c4dfa8ee86b29c8ec47487f2182",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit",
+  "prototypeFilesSHA256": {
+    "experiments/a8_local_bridge/test_bridge.py": "ce1df7305eaafa3d9d31cfad92a8fca76ae896b7e75d2057ce1bae64bfc97c00",
+    "experiments/a8_local_bridge/native.py": "8e02ce1b333d7c8a86c9326097039cb6909d52cf176706ad31ff39df0d598eb8",
+    "experiments/a8_local_bridge/support.py": "1256a028aad2556ae668137951560d8e3c1aa1efd87032364eb4693d43e3d6ef",
+    "experiments/a8_local_bridge/bridge.py": "666b2843127e2da3b9d6785e619bcafed51a72eb1d363e46207aa163177488f6",
+    "experiments/a8_local_bridge/test_native.py": "8caa1ae344af9604335aa3de47fd6b1685ba0e00b22c53549e17b6b17c7e52fc"
+  }
+}

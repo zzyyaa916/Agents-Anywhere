@@ -1,0 +1,30 @@
+{
+  "command": [
+    "../.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "experiments/a8_local_bridge/test_native.py",
+    "-k",
+    "synthetic_oauth",
+    "-x"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+  "sourceCommit": "3264427ad2f4a74d998b6323315f32c51a79dc8f",
+  "diffSHA256": "dd466639570ffac0e0db607fa8350cf2c6e5b4ff03233374b62ca3aebac36065",
+  "startedUTC": "2026-12-07T01:13:46.409912+00:00",
+  "finishedUTC": "2026-12-07T01:13:56.582700+00:00",
+  "exitCode": 1,
+  "log": "codex-final-bridge-native-auth-v4.log",
+  "SHA256": "70e06d4b3e7991f3e9979e03a6c5e1641575a9a18f132441eb59fcbde8d63606",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit",
+  "prototypeFilesSHA256": {
+    "experiments/a8_local_bridge/test_bridge.py": "3756c545319f98a1b698dad2218d76e18146a2297641a7397fcb38fb10de0a6f",
+    "experiments/a8_local_bridge/native.py": "45eaf8ee5fc4a045b30b4795aa05ad2a5b23643f9055a6f1a92ab0738c4cdf50",
+    "experiments/a8_local_bridge/support.py": "941e9d1de72587ed8a39f9877a4725857d95497faa0f92fdf1232ad526fdb911",
+    "experiments/a8_local_bridge/bridge.py": "4f629935114f982475e12e878ca4b790966bba68dfc94701adb7b5566826b738",
+    "experiments/a8_local_bridge/test_native.py": "a860d2e54e8b50e19f14f229e0fdefe9a828d5b387c24f8e37b41b1a13c51db6"
+  }
+}

@@ -1,0 +1,85 @@
+F
+=================================== FAILURES ===================================
+_ test_real_native_synthetic_oauth_snapshot_arrives_while_turn_is_running[asyncio] _
+
+predicate = <function test_real_native_synthetic_oauth_snapshot_arrives_while_turn_is_running.<locals>.<lambda> at 0xf22b43f7ea20>
+
+    async def until(predicate):
+        async with asyncio.timeout(3):
+            while not predicate():
+>               await asyncio.sleep(0.005)
+
+experiments/a8_local_bridge/test_bridge.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+delay = 0.005, result = None
+
+    async def sleep(delay, result=None):
+        """Coroutine that completes after a given time (in seconds)."""
+        if delay <= 0:
+            await __sleep0()
+            return result
+    
+        loop = events.get_running_loop()
+        future = loop.create_future()
+        h = loop.call_later(delay,
+                            futures._set_result_unless_cancelled,
+                            future, result)
+        try:
+>           return await future
+                   ^^^^^^^^^^^^
+E           asyncio.exceptions.CancelledError
+
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/tasks.py:665: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-codex/pytest-11/test_real_native_synthetic_oau0')
+
+    @pytest.mark.anyio
+    async def test_real_native_synthetic_oauth_snapshot_arrives_while_turn_is_running(tmp_path):
+        async with system() as (supplier, bridge, origin):
+            supplier.usage_gate.clear()
+            supplier.model_gate.clear()
+            async with Native(tmp_path / 'native', origin, bridge, synthetic_chatgpt=True) as native:
+                thread = await native.thread()
+                turn = await native.start(thread)
+>               await until(lambda: supplier.requests > 0 or turn in native.completed)
+
+experiments/a8_local_bridge/test_native.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+experiments/a8_local_bridge/test_bridge.py:43: in until
+    async with asyncio.timeout(3):
+               ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0xf22b43f88e40>
+
+    async def __aexit__(
+        self,
+        exc_type: Optional[Type[BaseException]],
+        exc_val: Optional[BaseException],
+        exc_tb: Optional[TracebackType],
+    ) -> Optional[bool]:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is exceptions.CancelledError:
+                # Since there are no new cancel requests, we're
+                # handling this.
+>               raise TimeoutError from exc_val
+E               TimeoutError
+
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/timeouts.py:115: TimeoutError
+=========================== short test summary info ============================
+FAILED experiments/a8_local_bridge/test_native.py::test_real_native_synthetic_oauth_snapshot_arrives_while_turn_is_running[asyncio]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 2 deselected in 5.65s

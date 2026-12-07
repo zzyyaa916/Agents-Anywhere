@@ -1,0 +1,58 @@
+F
+=================================== FAILURES ===================================
+_____ test_real_native_retry_tool_cancel_and_safe_direct_restore[asyncio] ______
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-codex/pytest-12/test_real_native_retry_tool_ca0')
+
+    @pytest.mark.anyio
+    async def test_real_native_retry_tool_cancel_and_safe_direct_restore(tmp_path):
+        async with system() as (supplier, bridge, origin):
+            async with Native(tmp_path / 'native', origin, bridge) as native:
+                thread = await native.thread()
+                supplier.failures = 1
+                turn = await native.start(thread)
+                assert await native.wait(turn) == 'completed'
+                assert supplier.requests >= 2
+                supplier.tool = True
+                turn = await native.start(thread)
+                assert await native.wait(turn) == 'completed'
+                assert supplier.tool_sent and supplier.tool_output_observed and native.command_successes > 0
+                supplier.tool = False
+                supplier.model_gate.clear()
+                turn = await native.start(thread)
+                await until(lambda: bridge.inflight > 0)
+                await native.rpc('turn/interrupt', {'threadId': thread, 'turnId': turn})
+                assert await native.wait(turn) in {'interrupted', 'failed'}
+                supplier.model_gate.set()
+                await until(lambda: bridge.inflight == 0)
+>               assert await native.restore_direct_when_idle(thread)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/a8_local_bridge/test_native.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+experiments/a8_local_bridge/native.py:160: in restore_direct_when_idle
+    await self.rpc('thread/unload', {'threadId': thread})
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <experiments.a8_local_bridge.native.Native object at 0xfdda569bacf0>
+method = 'thread/unload'
+params = {'threadId': '01a24e0c-cf64-7923-879c-02ec0ea7e809'}
+
+    async def rpc(self, method, params):
+        self.counter += 1
+        identifier = self.counter
+        future = asyncio.get_running_loop().create_future()
+        self.pending[identifier] = future
+        self.process.stdin.write((json.dumps({'id': identifier, 'method': method, 'params': params}) + '\n').encode())
+        await self.process.stdin.drain()
+        result = await asyncio.wait_for(future, 15)
+        if 'error' in result:
+>           raise RuntimeError('native RPC rejected ' + method)  # No upstream URLs or credential-bearing context.
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           RuntimeError: native RPC rejected thread/unload
+
+experiments/a8_local_bridge/native.py:133: RuntimeError
+=========================== short test summary info ============================
+FAILED experiments/a8_local_bridge/test_native.py::test_real_native_retry_tool_cancel_and_safe_direct_restore[asyncio]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 2 deselected in 9.39s
