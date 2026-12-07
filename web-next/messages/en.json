@@ -857,7 +857,23 @@
         "showTree": "Open file tree",
         "hideTree": "Hide file tree",
         "openFile": "Open a file",
-        "openFileDescription": "Select a file from the file tree on the right"
+        "openFileDescription": "Select a file from the file tree on the right",
+        "access": {
+          "title": "Accessible directories",
+          "add": "Authorize another directory",
+          "workdirMissing": "Working directory {path} is not authorized",
+          "authorizeWorkdir": "Authorize working directory",
+          "noWorkdir": "This session has no reliable working directory. Authorize the directories you need.",
+          "workdirLabel": "Working directory",
+          "extraLabel": "Authorized",
+          "revoke": "Revoke",
+          "placeholder": "Absolute path to authorize",
+          "confirm": "Authorize",
+          "broadWarning": "{path} is very broad (a drive root, top-level directory or home directory). The file panel of this session will be able to access every file in it. Authorize anyway?",
+          "broadConfirm": "Authorize anyway",
+          "cancel": "Cancel",
+          "failed": "Something went wrong, please retry"
+        }
       },
       "terminal": {
         "title": "Shell",

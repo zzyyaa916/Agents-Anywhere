@@ -518,6 +518,25 @@ export class DashboardApi {
     );
   }
 
+  listFileGrants(token: string, sessionId: string): Promise<FileGrantList> {
+    return this.client.get<FileGrantList>(`/sessions/${encodeURIComponent(sessionId)}/file-grants`, { token });
+  }
+
+  createFileGrant(
+    token: string,
+    sessionId: string,
+    body: { kind: "workdir" | "extra"; root: string; confirmBroad?: boolean },
+  ): Promise<{ grant: FileGrant }> {
+    return this.client.post<{ grant: FileGrant }>(`/sessions/${encodeURIComponent(sessionId)}/file-grants`, body, { token });
+  }
+
+  revokeFileGrant(token: string, sessionId: string, grantId: string): Promise<{ revoked: boolean }> {
+    return this.client.delete<{ revoked: boolean }>(
+      `/sessions/${encodeURIComponent(sessionId)}/file-grants/${encodeURIComponent(grantId)}`,
+      { token },
+    );
+  }
+
   async downloadBlob(token: string | null, url: string): Promise<Blob> {
     const headers: HeadersInit = {};
     if (token && shouldAuthorizeDownloadUrl(url)) headers.authorization = `Bearer ${token}`;
@@ -982,3 +1001,6 @@ export class DashboardApi {
 }
 
 export const dashboardApi = new DashboardApi();
+
+export type FileGrant = { id: string; root: string; kind: "workdir" | "extra"; createdAt?: string }
+export type FileGrantList = { grants: FileGrant[]; sessionCwd: string | null; workdirAuthorized: boolean }
