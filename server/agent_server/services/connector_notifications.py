@@ -1853,17 +1853,17 @@ class ExecutionLifecycleNotificationHandler:
 
         event = params.get("event")
         session_id = params.get("sessionId")
-        if event not in self._EVENTS or not isinstance(session_id, str) or not session_id:
+        if (not isinstance(event, str) or event not in self._EVENTS
+                or not isinstance(session_id, str) or not session_id):
             raise NotificationValidationError("invalid_execution_lifecycle", "invalid lifecycle event")
         runtime, runtime_id = runtime_identity_from_params(params)
         if not await _session_matches_runtime(self._store, session_id, runtime, runtime_id,
                                               connector_id=connector_id):
             return IngestEffect()
-        # R1-CX-02: only the process registered by the current live connection
-        # may report facts; a retired host's late/replayed events never reopen work.
-        current = getattr(self._store, "current_lifecycle_instance", None)
-        trusted = await current(connector_id) if current is not None else None
-        if trusted is None or params.get("instanceId") != trusted or params.get("hostEpoch") != trusted:
+        # R1-CX-02: the event's own host must be the live registered instance;
+        # the repository verifies this atomically with the CAS write.
+        trusted = params.get("instanceId")
+        if not isinstance(trusted, str) or params.get("hostEpoch") != trusted:
             logger.info("dropped lifecycle event from untrusted host session_id={} event={}", session_id, event)
             return IngestEffect()
         try:
@@ -1912,7 +1912,8 @@ class ExecutionLifecycleNotificationHandler:
         except ValueError as exc:
             raise NotificationValidationError("invalid_execution_lifecycle", str(exc)) from exc
         try:
-            await self._store.transition_execution_lifecycle(session_id, fn, connector_id=connector_id)
+            await self._store.transition_execution_lifecycle(session_id, fn, connector_id=connector_id,
+                                                             required_instance=trusted)
         except (lc.LifecycleRejected, KeyError) as exc:
             logger.info("dropped execution lifecycle event session_id={} event={} reason={}",
                         session_id, event, exc)

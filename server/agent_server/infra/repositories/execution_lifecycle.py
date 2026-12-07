@@ -27,12 +27,13 @@ UPDATE sessions s
    AND s.execution_lifecycle_json IS NOT DISTINCT FROM :expected
    AND EXISTS (SELECT 1 FROM connectors c
                 WHERE c.id = s.connector_id AND c.revoked = 0
-                  AND (CAST(:connector_id AS text) IS NULL OR c.id = :connector_id))
+                  AND (CAST(:connector_id AS text) IS NULL OR c.id = :connector_id)
+                  AND (CAST(:instance AS text) IS NULL OR c.presence_instance_id = :instance))
 RETURNING s.execution_lifecycle_json
 """)
 
 _READ = text("""
-SELECT s.execution_lifecycle_json FROM sessions s
+SELECT s.execution_lifecycle_json, c.presence_instance_id FROM sessions s
   JOIN connectors c ON c.id = s.connector_id
  WHERE s.id = :session_id AND c.revoked = 0
    AND (CAST(:connector_id AS text) IS NULL OR c.id = :connector_id)
@@ -45,7 +46,8 @@ class LifecycleConflict(RuntimeError):
 
 async def transition_lifecycle(conn, session_id: str, fn: Callable[[dict | None], dict | None], *,
                                connector_id: str | None = None,
-                               repair_invalid: bool = False) -> dict | None:
+                               repair_invalid: bool = False,
+                               required_instance: str | None = None) -> dict | None:
     """Apply fn to the current register under raw-value CAS on an open connection.
 
     fn returns the next register, the same object for a no-op, or None for no
@@ -58,6 +60,10 @@ async def transition_lifecycle(conn, session_id: str, fn: Callable[[dict | None]
         if row is None:
             raise KeyError(session_id)
         raw = row[0]
+        if required_instance is not None and row[1] != required_instance:
+            # R1-CX-02: the reporting host must be the live registered instance at
+            # write time; the CAS below re-checks it in the same UPDATE.
+            raise lc.LifecycleRejected("reporting host is not the current live instance")
         try:
             current = lc.parse(raw)
         except lc.LifecycleInvalid:
@@ -74,6 +80,7 @@ async def transition_lifecycle(conn, session_id: str, fn: Callable[[dict | None]
         stored = (await conn.execute(_CAS, {
             "next": lc.encode(lc.validate(nxt)), "next_revision": revision + 1,
             "session_id": session_id, "expected": raw, "connector_id": connector_id,
+            "instance": required_instance,
         })).scalar_one_or_none()
         if stored is not None:
             return lc.parse(stored)
@@ -82,10 +89,11 @@ async def transition_lifecycle(conn, session_id: str, fn: Callable[[dict | None]
 
 class ExecutionLifecycleRepositoryMixin:
     async def transition_execution_lifecycle(self, session_id, fn, *, connector_id=None,
-                                             repair_invalid=False):
+                                             repair_invalid=False, required_instance=None):
         async with self._engine.begin() as conn:
             return await transition_lifecycle(conn, session_id, fn, connector_id=connector_id,
-                                              repair_invalid=repair_invalid)
+                                              repair_invalid=repair_invalid,
+                                              required_instance=required_instance)
 
     async def read_execution_lifecycle(self, session_id):
         async with self._engine.connect() as conn:

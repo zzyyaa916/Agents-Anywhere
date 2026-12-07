@@ -736,9 +736,8 @@ def _classify_sync(connection) -> UnversionedDatabase:
                     return UnversionedDatabase("unknown")
                 revision = "v2_73"
             if "session_file_grants" in tables:
-                if revision != "v2_73" or not {
-                    "id", "user_id", "connector_id", "session_id", "root", "kind", "created_at", "revoked_at",
-                }.issubset(_column_names(inspector, "session_file_grants")):
+                # A12-MIG-01: recognise only the complete, validated structure.
+                if revision != "v2_73" or not _file_grants_complete(connection):
                     return UnversionedDatabase("unknown")
                 revision = "v2_74"
             return UnversionedDatabase("v2", revision)
@@ -751,6 +750,40 @@ def _classify_sync(connection) -> UnversionedDatabase:
                 revision = BASELINE_V2_REVISION
             return UnversionedDatabase("v2", revision)
     return UnversionedDatabase("unknown")
+
+
+_FILE_GRANT_CONSTRAINTS = {
+    ("p", "PRIMARY KEY (id)"),
+    ("f", "FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE"),
+    ("f", "FOREIGN KEY (connector_id) REFERENCES connectors(id) ON DELETE CASCADE"),
+    ("f", "FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE"),
+    ("c", "CHECK ((kind = ANY (ARRAY['workdir'::text, 'extra'::text])))"),
+    ("c", "CHECK (((octet_length(root) >= 1) AND (octet_length(root) <= 4096)))"),
+}
+_FILE_GRANT_NOT_NULL = {"id": True, "user_id": True, "connector_id": True, "session_id": True,
+                        "root": True, "kind": True, "created_at": True, "revoked_at": False}
+
+
+def _file_grants_complete(connection) -> bool:
+    constraints = connection.execute(text(
+        "SELECT contype::text, convalidated, pg_get_constraintdef(oid) FROM pg_constraint "
+        "WHERE conrelid = 'session_file_grants'::regclass AND contype IN ('p', 'f', 'c')"
+    )).all()
+    present = {(kind, definition) for kind, valid, definition in constraints if valid}
+    if not _FILE_GRANT_CONSTRAINTS.issubset(present):
+        return False
+    columns = dict(connection.execute(text(
+        "SELECT attname, attnotnull FROM pg_attribute WHERE attrelid = 'session_file_grants'::regclass "
+        "AND attnum > 0 AND NOT attisdropped"
+    )).all())
+    if any(columns.get(name) is not required for name, required in _FILE_GRANT_NOT_NULL.items()):
+        return False
+    indexes = connection.execute(text(
+        "SELECT indisvalid, indisunique, pg_get_indexdef(indexrelid) FROM pg_index "
+        "WHERE indrelid = 'session_file_grants'::regclass"
+    )).all()
+    return any(valid and unique and definition.endswith("(session_id, root) WHERE (revoked_at IS NULL)")
+               for valid, unique, definition in indexes)
 
 
 def _lifecycle_constraints_complete(connection) -> bool:

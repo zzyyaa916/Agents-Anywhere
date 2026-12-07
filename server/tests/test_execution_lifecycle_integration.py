@@ -424,3 +424,131 @@ def test_ta02_unbound_terminal_rejected_for_dispatched_work_and_untrusted_host(r
     _goal_turn(store, device, sid, "goal-x", 3)  # reported by the retired host-1
     reg2, _ = asyncio.run(store.read_execution_lifecycle(sid))
     assert reg2 == reg
+
+
+@pytest.mark.parametrize("field,value", [("event", ["terminal"]), ("event", {"a": 1}),
+                                         ("source", ["goal"]), ("outcome", ["normal"]), ("outcome", {"x": 1})])
+def test_r1cx01_notification_entry_rejects_non_string_enums(r1, field, value):
+    from agent_server.services.connector_notifications import (
+        NotificationValidationError,
+    )
+
+    _client, _headers, store, device, sid = r1
+    binding = accept(store, sid)
+    params = {"sessionId": sid, "runtime": "codex", "runtimeId": "codex", "event": "terminal",
+              "instanceId": "host-1", "hostEpoch": "host-1", "nativeExecutionId": "t", "observationSeq": 2,
+              "executionBinding": {"version": 1, **binding}, "outcome": "normal", "source": "native"}
+    if field == "source":
+        params["event"] = "nativeStarted"
+    params[field] = value
+    with pytest.raises(NotificationValidationError):
+        asyncio.run(ExecutionLifecycleNotificationHandler(store).apply(
+            connector_id=device, method="session.executionLifecycle", params=params))
+
+
+def test_r1cx02_retired_host_rejected_inside_the_transaction(r1):
+    _client, _headers, store, device, sid = r1
+    notify(store, device, sid, "nativeStarted", seq=1, native="old-turn")
+    asyncio.run(store.record_connector_connection(device, instance_id="host-2"))
+    before, _ = asyncio.run(store.read_execution_lifecycle(sid))
+    with pytest.raises(lc.LifecycleRejected):
+        asyncio.run(store.transition_execution_lifecycle(
+            sid, lambda cur: lc.record_native_start(cur, accepted_at=2.0, instance_id="host-1", host_epoch="host-1",
+                                                    native_execution_id="late", observation_seq=99,
+                                                    trusted_instance="host-1"),
+            connector_id=device, required_instance="host-1"))
+    assert asyncio.run(store.read_execution_lifecycle(sid))[0] == before
+
+
+def test_r1cx02_presence_switch_between_read_and_cas_writes_nothing(r1):
+    """Deterministic interleaving: host-2 registers after host-1's read passed."""
+    from agent_server.infra.repositories import execution_lifecycle as repo
+
+    _client, _headers, store, device, sid = r1
+    notify(store, device, sid, "nativeStarted", seq=1, native="turn-a")
+    before, _ = asyncio.run(store.read_execution_lifecycle(sid))
+    original = repo._CAS
+    switched = []
+
+    async def run():
+        async with store._engine.begin() as conn:
+            class Interleaving:
+                async def execute(self, statement, *args, **kwargs):
+                    if statement is original and not switched:
+                        switched.append(True)
+                        async with store._engine.begin() as other:  # B registers and commits now
+                            await other.execute(text("UPDATE connectors SET presence_instance_id='host-2' "
+                                                     "WHERE id=:c"), {"c": device})
+                    return await conn.execute(statement, *args, **kwargs)
+
+            return await repo.transition_lifecycle(
+                Interleaving(), sid, lambda cur: lc.record_native_start(
+                    cur, accepted_at=3.0, instance_id="host-1", host_epoch="host-1", native_execution_id="late-a",
+                    observation_seq=50, trusted_instance="host-1"),
+                connector_id=device, required_instance="host-1")
+
+    with pytest.raises(lc.LifecycleRejected):
+        asyncio.run(run())
+    assert switched and asyncio.run(store.read_execution_lifecycle(sid))[0] == before
+
+
+@pytest.mark.parametrize("damage", [
+    None,
+    "ALTER TABLE session_file_grants DROP CONSTRAINT session_file_grants_session_id_fkey",
+    "DROP INDEX uq_session_file_grants_active",
+    "ALTER TABLE session_file_grants DROP CONSTRAINT ck_session_file_grants_kind",
+    "ALTER TABLE session_file_grants ALTER COLUMN root DROP NOT NULL",
+    "ALTER TABLE session_file_grants DROP CONSTRAINT ck_session_file_grants_root; "
+    "ALTER TABLE session_file_grants ADD CONSTRAINT ck_session_file_grants_root "
+    "CHECK (octet_length(root) BETWEEN 1 AND 4096) NOT VALID",
+])
+def test_a12_mig01_unversioned_v2_74_requires_complete_structure(fresh_database_url, damage):
+    from sqlalchemy import create_engine
+    from test_database_migrations import _sync_url
+
+    from agent_server.infra.db.migrations import (
+        UnversionedDatabase,
+        classify_database,
+        upgrade_database,
+    )
+
+    upgrade_database(db_url=fresh_database_url, revision="head")
+    engine = create_engine(_sync_url(fresh_database_url))
+    try:
+        with engine.begin() as conn:
+            conn.execute(text("DROP TABLE alembic_version"))
+            for statement in (damage or "").split("; "):
+                if statement:
+                    conn.execute(text(statement))
+    finally:
+        engine.dispose()
+    expected = UnversionedDatabase("v2", "v2_74") if damage is None else UnversionedDatabase("unknown")
+    assert asyncio.run(classify_database(fresh_database_url)) == expected
+
+
+def test_a12_mig01_round_trip_72_73_74_72_74(fresh_database_url):
+    from alembic import command
+
+    from agent_server.infra.db.migrations import _alembic_config, upgrade_database
+
+    config = _alembic_config(fresh_database_url)
+    upgrade_database(db_url=fresh_database_url, revision="v2_72")
+    for step in ("v2_73", "v2_74"):
+        command.upgrade(config, step)
+    command.downgrade(config, "v2_72")
+    command.upgrade(config, "head")
+
+    async def state():
+        engine = create_async_engine(fresh_database_url)
+        try:
+            async with engine.connect() as conn:
+                version = (await conn.execute(text("SELECT version_num FROM alembic_version"))).scalar_one()
+                grants = (await conn.execute(text("SELECT to_regclass('session_file_grants') IS NOT NULL"))).scalar_one()
+                column = (await conn.execute(text(
+                    "SELECT count(*) FROM information_schema.columns WHERE table_name='sessions' "
+                    "AND column_name='execution_lifecycle_json'"))).scalar_one()
+                return version, grants, column
+        finally:
+            await engine.dispose()
+
+    assert asyncio.run(state()) == ("v2_74", True, 1)
