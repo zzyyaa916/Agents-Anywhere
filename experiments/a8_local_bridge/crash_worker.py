@@ -24,7 +24,7 @@ async def main():
             elif method == 'reset_host':
                 await bridge.reset_host()
             elif method == 'barrier':
-                print('{}', flush=True)
+                print(json.dumps({'port': port, 'epoch': bridge.epoch, 'nonce': bridge.nonce}), flush=True)
             elif method in {'register_host', 'authorize_thread', 'waiting', 'finished', 'revoke_thread', 'invalidate_identity'}:
                 getattr(bridge, method)(*args)
             else:

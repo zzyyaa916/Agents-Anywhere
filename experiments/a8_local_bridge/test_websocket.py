@@ -251,3 +251,26 @@ async def test_supplier_websocket_redirect_never_reaches_another_listener():
                                        additional_headers=headers(), proxy=None):
                         pytest.fail('supplier redirect followed')
                 assert not received
+
+
+@pytest.mark.anyio
+async def test_normal_supplier_websocket_close_is_not_internal_error():
+    from fastapi import FastAPI
+
+    supplier = FastAPI()
+
+    @supplier.websocket('/responses')
+    async def completed(socket: WebSocket):
+        await socket.accept()
+        await socket.close(code=1000)
+
+    async with serve(supplier) as (origin, _):
+        bridge = LocalBridge(Path(sys.executable), test_targets=(origin, origin + '/usage'))
+        install_websocket(bridge)
+        async with serve(bridge.app) as (_, port):
+            bridge.port = port
+            bridge.register_host(os.getpid())
+            async with connect(f'ws://127.0.0.1:{port}/aa/{bridge.nonce}/responses', proxy=None) as socket:
+                with pytest.raises(ConnectionClosed) as failure:
+                    await socket.recv()
+                assert failure.value.rcvd.code == 1000

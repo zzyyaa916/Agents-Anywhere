@@ -155,3 +155,15 @@ async def test_native_and_bridge_sigkill_then_fresh_host_reconnect(tmp_path):
             assert supplier.requests == 2
         print('HARD_CRASH', {'scenario': 'native and bridge SIGKILL then fresh reconnect',
                              'fresh_epoch_and_nonce': True, 'replayed_work': False})
+
+
+@pytest.mark.anyio
+async def test_private_worker_reset_reports_authoritative_epoch():
+    supplier = Supplier()
+    async with serve(supplier.app) as (origin, _), await ProcessBridge.launch(origin) as bridge:
+        before = bridge.epoch
+        await bridge.reset_host()
+        state = await bridge.barrier()
+        assert state is not None, 'private worker must return its authoritative reset state'
+        assert state['epoch'] == bridge.epoch and state['nonce'] == bridge.nonce
+        assert bridge.epoch != before

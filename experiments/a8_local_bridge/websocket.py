@@ -33,6 +33,7 @@ def install_websocket(bridge):
         current = None
         bound = {}
         pumps = []
+        close_code = 1000
         try:
             parsed = urlsplit(bridge.model_origin + '/responses')
             target = urlunsplit(parsed._replace(scheme='wss' if parsed.scheme == 'https' else 'ws',
@@ -119,6 +120,7 @@ def install_websocket(bridge):
                     task.result()
         except (ConnectionClosed, WebSocketDisconnect, InvalidHandshake, OSError, ValueError, TypeError, KeyError):
             bridge.metrics['upstream_errors'] += 1
+            close_code = 1011
         finally:
             for task in pumps:
                 task.cancel()
@@ -129,7 +131,7 @@ def install_websocket(bridge):
                     bridge._discard(thread)
             bridge.inflight -= 1
             try:
-                await socket.close(code=1011)
+                await socket.close(code=close_code)
             except (RuntimeError, OSError):
                 pass
 

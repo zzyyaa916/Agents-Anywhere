@@ -45,7 +45,11 @@ class ProcessBridge:
     async def barrier(self):
         self._send('barrier')
         async with asyncio.timeout(5):
-            assert await self.process.stdout.readline() == b'{}\n'
+            state = json.loads(await self.process.stdout.readline())
+            if set(state) != {'port', 'epoch', 'nonce'} or state['port'] != self.port:
+                raise RuntimeError('private worker state invalid')
+            self.epoch, self.nonce = state['epoch'], state['nonce']
+            return state
 
     def register_host(self, pid):
         self._send('register_host', pid)
@@ -70,7 +74,7 @@ class ProcessBridge:
 
     async def reset_host(self):
         self._send('reset_host')
-        self.epoch, self.nonce = secrets.token_hex(16), secrets.token_urlsafe(32)
         if self.process.returncode is None:
-            # Reset changes the worker's epoch; this fixture never reuses a live worker for another host.
-            await self.barrier()
+            await self.barrier()  # The worker, not the controller, owns the new epoch/nonce.
+        else:
+            self.epoch, self.nonce = secrets.token_hex(16), secrets.token_urlsafe(32)
