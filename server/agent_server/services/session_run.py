@@ -336,6 +336,7 @@ class SessionRunService:
             selections=selections,
             takeover=True,
         )
+        await self._grant_created_workdir(session, payload.cwd, user_id=user_id)
         if payload.planningIntent is not None:
             await self._store.save_planning_creation(payload.connectorId, runtime_id, payload.planningIntent.operationId, {"sessionId": session.id})
         params: dict[str, Any] = {
@@ -828,6 +829,26 @@ class SessionRunService:
             )
         )
         return RpcResponsePayload(ok=True, result=result)
+
+    async def _grant_created_workdir(self, session, cwd, *, user_id: str) -> None:
+        """A-12: the user explicitly created this session in ``cwd``.
+
+        Broad roots (filesystem/drive root, top-level dirs, a home directory)
+        are never granted implicitly; the user must confirm them separately.
+        """
+        grant = getattr(self._store, "grant_file_root", None)
+        if grant is None or not cwd:
+            return
+        from agent_server.core.file_access import FileAccessDenied, is_broad_root, normalise_root
+
+        connector = await self._store.get_connector(session.connectorId)
+        windows = getattr(connector, "deviceOs", None) == "windows"
+        try:
+            root = normalise_root(cwd, windows=windows)
+        except FileAccessDenied:
+            return
+        if not is_broad_root(root, windows=windows):
+            await grant(session.id, user_id=user_id, root=root, kind="workdir")
 
     async def _accept_execution_work(self, session_id: str, *, source: str) -> dict[str, Any] | None:
         """Accept new effective work: new workId+attemptId, completion invalidated."""

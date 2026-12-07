@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from collections.abc import AsyncIterator, Callable
-from pathlib import Path
 from typing import Any
 
 import httpx
@@ -70,7 +69,7 @@ async def download_attachment(
 
 async def upload_prepared_download(
     server_url: str,
-    prepared_path: str,
+    prepared_file: Any,
     params: dict[str, Any],
     access_token_provider: AccessTokenProvider,
     http_client_factory: HttpClientFactory,
@@ -84,9 +83,15 @@ async def upload_prepared_download(
         raise ValueError("token is required")
     if not isinstance(upload_url, str) or not upload_url:
         raise ValueError("uploadUrl is required")
-    path = Path(prepared_path)
-    if not path.is_file():
-        raise FileNotFoundError(f"file not found: {path}")
+    # A-12: stream from the handle opened beneath the authorized root; the
+    # path is never reopened by name (no check/use race).
+    with prepared_file:
+        return await _upload_from_handle(prepared_file, transfer_id, token, upload_url, server_url,
+                                         access_token_provider, http_client_factory)
+
+
+async def _upload_from_handle(handle, transfer_id, token, upload_url, server_url,
+                              access_token_provider, http_client_factory) -> dict[str, Any]:
     access_token = await access_token_provider()
     timeout = httpx.Timeout(300.0, connect=30.0)
     target = api_v2_url(server_url, upload_url)
@@ -98,7 +103,7 @@ async def upload_prepared_download(
                 target,
                 params=params_query,
                 headers=headers,
-                content=file_chunks(path),
+                content=handle_chunks(handle),
             )
         except httpx.RequestError as exc:
             raise ConnectorNetworkError(
@@ -112,7 +117,7 @@ async def upload_prepared_download(
                     target,
                     params=params_query,
                     headers=headers,
-                    content=file_chunks(path),
+                    content=handle_chunks(handle),
                 )
             except httpx.RequestError as exc:
                 raise ConnectorNetworkError(
@@ -126,12 +131,10 @@ async def upload_prepared_download(
     return {"transferId": transfer_id, "uploaded": True}
 
 
-async def file_chunks(
-    path: Path, chunk_size: int = 1024 * 1024
-) -> AsyncIterator[bytes]:
-    with path.open("rb") as fh:
-        while True:
-            chunk = fh.read(chunk_size)
-            if not chunk:
-                break
-            yield chunk
+async def handle_chunks(handle, chunk_size: int = 1024 * 1024) -> AsyncIterator[bytes]:
+    handle.seek(0)
+    while True:
+        chunk = handle.read(chunk_size)
+        if not chunk:
+            break
+        yield chunk

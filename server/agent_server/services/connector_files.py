@@ -29,11 +29,17 @@ class ConnectorFileService:
         scope_id: str,
         root: str,
         path: str,
+        file_access: dict | None = None,
     ) -> PreparedConnectorDownload:
+        params = {"sessionId": scope_id, "path": path}
+        if file_access is not None:
+            params["fileAccess"] = file_access
+        else:
+            params["root"] = root
         result = await self._gateway.request(
             connector_id,
             "fs.prepareDownload",
-            {"sessionId": scope_id, "root": root, "path": path},
+            params,
             timeout=30,
         )
         if not isinstance(result, dict):
@@ -56,6 +62,7 @@ class ConnectorFileService:
         scope_id: str,
         transfer: FsDownloadTransfer,
         upload_url: str,
+        file_access: dict | None = None,
     ) -> None:
         await self._gateway.request(
             connector_id,
@@ -67,6 +74,7 @@ class ConnectorFileService:
                 "uploadUrl": upload_url,
                 "root": transfer.root,
                 "path": transfer.path,
+                **({"fileAccess": file_access} if file_access is not None else {}),
             },
             timeout=10,
         )

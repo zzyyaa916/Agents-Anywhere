@@ -148,7 +148,7 @@ def test_upload_prepared_download_streams_file_content(tmp_path) -> None:
 
         return await transfers.upload_prepared_download(
             server_url="http://127.0.0.1:8000",
-            prepared_path=str(path),
+            prepared_file=path.open("rb"),
             params={
                 "transferId": "tx_1",
                 "token": "upload_token",

@@ -511,7 +511,7 @@ class BackendRpcClient:
     async def upload_prepared_download(self, params: dict[str, Any]) -> dict[str, Any]:
         return await upload_backend_prepared_download(
             server_url=self.config.server_url,
-            prepared_path=self.local_ops.prepared_download_path(params),
+            prepared_file=self.local_ops.open_prepared_download(params),
             params=params,
             access_token_provider=self.ensure_access_token,
             http_client_factory=self._new_http_client,
