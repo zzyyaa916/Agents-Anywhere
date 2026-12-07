@@ -97,8 +97,19 @@ def _confirm_remote_gone(token: str, remote_deadline: int | None) -> str:
 
     if remote_deadline is not None:
         time.sleep(max(0, remote_deadline + KILL_AFTER + 5 - time.monotonic()))
-    probe = ("set -eu; if pgrep -u \"$(id -u)\" -f -- " + shlex.quote(token) + " >/dev/null; "
-             "then echo still_running; else echo terminated; fi")
+    # Exact match on the run token in the environment of OUR OWN processes only; the
+    # probe itself does not carry the variable, so it can never match itself.
+    scan = ("import os,sys\n"
+            "want=b'AA_JOINT_RUN_TOKEN='+sys.argv[1].encode()\n"
+            "uid=os.getuid();hits=0\n"
+            "for pid in filter(str.isdigit, os.listdir('/proc')):\n"
+            "    try:\n"
+            "        if os.stat('/proc/'+pid).st_uid!=uid: continue\n"
+            "        env=open('/proc/'+pid+'/environ','rb').read().split(b'\\0')\n"
+            "    except OSError: continue\n"
+            "    hits+= want in env\n"
+            "print('still_running' if hits else 'terminated')\n")
+    probe = shlex.join(["python3", "-c", scan, token])
     for _ in range(3):
         try:
             result = subprocess.run(_transport(probe), capture_output=True, text=True, timeout=CLEANUP_GRACE,
@@ -136,8 +147,8 @@ def _remote(test_argv: list[str], *, admitted: bool, token: str, limit: int = RE
     bypassing, if unavailable) under a hard `timeout -k` deadline.
     """
     inner = _env_argv(token) + ["sh", "-c",
-                                'AGENT_SERVER_SECRET="$(openssl rand -hex 32)"; export AGENT_SERVER_SECRET; '
-                                'exec "$@"', "aa-joint"] + test_argv
+                                ('AGENT_SERVER_SECRET="$(openssl rand -hex 32)"; export AGENT_SERVER_SECRET; '
+                                'exec "$@"'), "aa-joint"] + test_argv
     bounded = ["timeout", "-k", str(KILL_AFTER), str(limit)] + inner
     runner = ["aa-task-run", "--class", "heavy", "--"] if admitted else []
     return ("set -eu; cd " + shlex.quote(ROOT + "/server") + "; "

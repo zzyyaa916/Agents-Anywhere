@@ -31,8 +31,8 @@ def test_non_loopback_postgres_and_bad_target_refused(monkeypatch):
 
 def test_failed_remote_run_never_reports_pass(monkeypatch, tmp_path):
     monkeypatch.setattr(oracle, "ROOT", "/srv/aa")
-    monkeypatch.setattr(oracle, "_ssh", lambda remote, stem, timeout: {
-        "exitCode": 1, "logs": ["a.stdout.log", "a.stderr.log"], "sha256": {}, "argv": []})
+    monkeypatch.setattr(oracle, "_ssh", lambda remote, stem, timeout, **kwargs: {
+        "exitCode": 1, "logs": ["a.stdout.log", "a.stderr.log"], "sha256": {}, "argv": [], "remoteCleanup": "not_needed"})
     receipt = tmp_path / "receipt.json"
     assert oracle.run(receipt) == 1
     data = json.loads(receipt.read_text())
@@ -47,11 +47,11 @@ def test_a12_cannot_pass_off_windows(monkeypatch, tmp_path):
         out, err = stem.with_suffix(".stdout.log"), stem.with_suffix(".stderr.log")
         out.write_text("1 passed")
         err.write_text("")
-        return {"exitCode": 0, "logs": [out.name, err.name], "sha256": {}, "argv": []}
+        return {"exitCode": 0, "logs": [out.name, err.name], "sha256": {}, "argv": [], "remoteCleanup": "not_needed"}
 
     monkeypatch.setattr(files, "_local", fake_local)
-    monkeypatch.setattr(oracle, "_ssh", lambda remote, stem, timeout: {
-        "exitCode": 0, "logs": ["s.stdout.log", "s.stderr.log"], "sha256": {}, "argv": []})
+    monkeypatch.setattr(oracle, "_ssh", lambda remote, stem, timeout, **kwargs: {
+        "exitCode": 0, "logs": ["s.stdout.log", "s.stderr.log"], "sha256": {}, "argv": [], "remoteCleanup": "not_needed"})
     receipt = tmp_path / "receipt.json"
     assert files.run(receipt) == 1
     assert json.loads(receipt.read_text())["results"]["a12"]["status"] == "FAIL"
@@ -62,3 +62,41 @@ def test_executors_import_when_run_by_path():
         script = Path(__file__).with_name(name)
         result = subprocess.run([sys.executable, str(script), "--help"], capture_output=True, text=True, timeout=30, check=False)
         assert result.returncode == 0, result.stderr
+
+
+def test_admitted_command_carries_env_in_argv_without_secret_values(monkeypatch):
+    import shlex
+
+    monkeypatch.setattr(oracle, "ROOT", "/srv/aa")
+    monkeypatch.setattr(oracle, "_expected_commit", lambda: "a" * 40)
+    remote = oracle._remote(["pytest", "-q"], admitted=True, token="aajoint-x")
+    head, admitted = remote.split("aa-task-run", 1)
+    assert "AGENT_SERVER_TEST_DB_URL" not in head and "export" not in head  # nothing set before sudo
+    assert "/usr/bin/env" in admitted and "AGENT_SERVER_TEST_DB_URL=postgresql+asyncpg://" in admitted
+    assert "timeout -k" in admitted.replace(shlex.quote("timeout"), "timeout")
+    assert 'AGENT_SERVER_SECRET="$(openssl rand -hex 32)"' in shlex.split(admitted)[-4]
+    assert remote.startswith("set -eu; cd /srv/aa/server; test")
+
+
+@pytest.mark.parametrize("name,value", [("PG_USER", "a b"), ("PG_USER", "x;rm"), ("REDIS_PORT", "6379;x"),
+                                        ("PG_URL_HOST", "127.0.0.1:5432@evil"), ("REDIS_PORT", "")])
+def test_malformed_parameters_stop(monkeypatch, name, value):
+    monkeypatch.setattr(oracle, "ROOT", "/srv/aa")
+    monkeypatch.setattr(oracle, name, value)
+    with pytest.raises(ValueError):
+        oracle._safe_inputs()
+
+
+def test_unknown_transport_refused(monkeypatch):
+    monkeypatch.setattr(oracle, "TRANSPORT", "bash")
+    with pytest.raises(ValueError):
+        oracle._transport("true")
+
+
+def test_local_timeout_without_token_reports_unknown(monkeypatch, tmp_path):
+    def slow(*args, **kwargs):
+        raise oracle.subprocess.TimeoutExpired("ssh", 1)
+
+    monkeypatch.setattr(oracle.subprocess, "run", slow)
+    record = oracle._ssh("true", tmp_path / "x", 1)
+    assert record["exitCode"] == 124 and record["remoteCleanup"] == "unknown"
