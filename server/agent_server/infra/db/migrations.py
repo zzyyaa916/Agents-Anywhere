@@ -21,8 +21,8 @@ from sqlalchemy.pool import NullPool
 from agent_server.infra.db.engine import resolve_db_url
 
 BASELINE_V2_REVISION = "v2_0"
-CURRENT_SCHEMA_REVISION = "v2_73"
-CURRENT_SCHEMA_VERSION = "2.73"
+CURRENT_SCHEMA_REVISION = "v2_74"
+CURRENT_SCHEMA_VERSION = "2.74"
 POSTGRES_MIGRATION_LOCK_ID = 0x414147454E545332
 DEFAULT_MIGRATION_LOCK_TIMEOUT_SECONDS = 120.0
 
@@ -735,6 +735,12 @@ def _classify_sync(connection) -> UnversionedDatabase:
                 if revision != "v2_72" or not _lifecycle_constraints_complete(connection):
                     return UnversionedDatabase("unknown")
                 revision = "v2_73"
+            if "session_file_grants" in tables:
+                if revision != "v2_73" or not {
+                    "id", "user_id", "connector_id", "session_id", "root", "kind", "created_at", "revoked_at",
+                }.issubset(_column_names(inspector, "session_file_grants")):
+                    return UnversionedDatabase("unknown")
+                revision = "v2_74"
             return UnversionedDatabase("v2", revision)
         if "approvals" in tables:
             if {"presence_instance_id", "presence_connection_id"}.issubset(
