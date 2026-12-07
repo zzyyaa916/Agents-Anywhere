@@ -1,0 +1,9 @@
+{
+  "A_exit": 0,
+  "B_localExit": 124,
+  "B_earlyState": "still_running",
+  "B_afterDeadlineState": "terminated",
+  "B_everStarted": false,
+  "elapsed": 39.6
+}
+exit=0 source=9066151b

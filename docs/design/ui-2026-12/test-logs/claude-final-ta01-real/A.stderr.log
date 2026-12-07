@@ -1,0 +1,4 @@
+[20261207T234057-945079-2168] class=heavy start=2026-12-07T23:40:57+00:00 cmd=timeout -k 3 60 /usr/bin/env AGENT_SERVER_TEST_DB_URL=postgresql+asyncpg://aa_joint_probe@127.0.0.1:10/aa_joint_test_probe AGENT_SERVER_REDIS_URL=redis://127.0.0.1:10/0 TZ=Asia/Shanghai AA_JOINT_RUN_TOKEN=aajoint-a1cd0c69df3572ccb0fb9219aec63edf sh -c AGENT_SERVER_SECRET="$(openssl rand -hex 32)"; export AGENT_SERVER_SECRET; exec "$@" aa-joint sleep 45
+[20261207T234057-945079-2168] admitted avail=21135MB psi_full60=0.00 disk=27G waited=0s
+[20261207T234057-945079-2168] launching scope=aa-task-20261207T234057-945079-2168
+[20261207T234057-945079-2168] exit=0 reason=ok end=2026-12-07T23:41:42+00:00
