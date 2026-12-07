@@ -1,0 +1,70 @@
+"""Control-flow safety only. These tests never certify Windows/Oracle/desktop acceptance."""
+import json
+import sys
+
+import pytest
+
+from experiments.a8_joint_acceptance import runner
+
+
+def test_command_receipt_retains_failure_exit_and_both_raw_streams(tmp_path):
+    evidence = runner.Evidence(tmp_path / 'evidence')
+    record = evidence.run('failed', [sys.executable, '-c',
+        'import sys; print("raw-out"); print("raw-error",file=sys.stderr); sys.exit(7)'])
+    assert record['exitCode'] == 7 and record['ownedPid'] > 0
+    assert (evidence.root / record['stdout']).read_bytes() == b'raw-out\n'
+    assert (evidence.root / record['stderr']).read_bytes() == b'raw-error\n'
+    assert record['stdoutSHA256'] == runner.digest(evidence.root / record['stdout'])
+    result = evidence.summary(runner.blocked(), ['dependency failed'])
+    assert result['decision'] == 'NO-GO'
+    with pytest.raises(FileExistsError):
+        evidence.summary(runner.blocked(), [])
+
+
+def test_timeout_terminates_exact_owned_command_and_is_not_success(tmp_path):
+    evidence = runner.Evidence(tmp_path / 'evidence')
+    record = evidence.run('timeout', [sys.executable, '-c', 'import time; time.sleep(30)'], timeout=0.05)
+    assert record['timedOut'] is True and record['exitCode'] == 124
+    assert record['ownedPid'] > 0
+
+
+def test_missing_real_materials_cannot_become_optional_or_oauth(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, 'REPO', tmp_path)
+    monkeypatch.setattr(runner, 'baseline', lambda _evidence: True)
+    monkeypatch.setattr(sys, 'argv', ['runner', '--oracle-preflight', '--output', str(tmp_path / 'evidence')])
+    monkeypatch.setattr(runner, 'execute_driver', lambda *_args: pytest.fail('real stage entered without materials'))
+    assert runner.main() == 2
+    data = json.loads((tmp_path / 'evidence/result.json').read_text())
+    assert data['decision'] == 'NO-GO'
+    assert all(item['status'] == 'BLOCKED' for item in data['results'].values())
+    assert data['commands'] == []
+
+
+def test_arbitrary_remote_shell_input_is_rejected_without_execution(tmp_path):
+    evidence = runner.Evidence(tmp_path / 'evidence')
+    assert runner.oracle_preflight(evidence, 'ubuntu@host; touch /tmp/not-allowed', '/safe') is False
+    assert runner.oracle_preflight(evidence, '-oProxyCommand=bad', '/safe') is False
+    assert not evidence.records
+
+
+def test_malformed_materials_stay_blocked(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, 'REPO', tmp_path)
+    directory = tmp_path / 'experiments/a8_joint_acceptance'
+    directory.mkdir(parents=True)
+    (directory / 'joint-materials.json').write_text(json.dumps({'version': 1, 'reviewer': 'Claude Code'}))
+    evidence = runner.Evidence(tmp_path / 'evidence')
+    data, reasons = runner.materials(evidence)
+    assert data is None and reasons
+
+
+def test_executed_driver_failure_is_fail_not_blocked_or_skipped(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, 'owned_env', lambda *_args: None)
+    monkeypatch.setattr(runner, 'REPO', tmp_path)
+    driver = tmp_path / 'failure.py'
+    driver.write_text('raise SystemExit(9)\n')
+    evidence = runner.Evidence(tmp_path / 'evidence')
+    results = runner.blocked()
+    assert runner.execute_driver(evidence, {'drivers': {'files': {'path': 'failure.py'}}}, 'files', tmp_path, tmp_path, results) is False
+    assert results['a12']['status'] == 'FAIL' and results['permissions']['status'] == 'FAIL'
+    assert results['oauth']['status'] == 'BLOCKED'
+    assert evidence.records[0]['exitCode'] == 9

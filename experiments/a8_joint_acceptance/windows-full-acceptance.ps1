@@ -1,0 +1,112 @@
+param(
+    [Parameter(Mandatory=$true)][ValidatePattern('^[a-f0-9]{40}$')][string]$SourceCommit,
+    [ValidateSet('Preflight','Full')][string]$Mode = 'Preflight',
+    [string]$OracleTarget = 'ubuntu@161.33.165.197',
+    [string]$OracleRoot = '/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-codex',
+    [string]$Binary = 'C:\Program Files\WindowsApps\OpenAI.Codex_26.1201.5006.0_x64__2p2nqsd0c76g0\app\resources\codex.exe'
+)
+$ErrorActionPreference = 'Stop'
+$account = [Security.Principal.WindowsIdentity]::GetCurrent().Name.Split('\')[-1]
+if ($account -ine 'CodexTest') { throw 'NO-GO: run only as CodexTest; nothing has been initialized.' }
+if ($env:OS -ne 'Windows_NT' -or -not [Environment]::Is64BitProcess) { throw 'NO-GO: actual Windows x64 required.' }
+$profile = [Environment]::GetFolderPath('UserProfile')
+$parent = Join-Path $profile 'AA-Fork-Joint-Acceptance'
+$ancestor = $profile
+while ($ancestor) {
+    $item = Get-Item -LiteralPath $ancestor -Force
+    if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'NO-GO: profile ancestor is a reparse point.' }
+    $next = Split-Path -Parent $ancestor
+    if ($next -eq $ancestor) { break }
+    $ancestor = $next
+}
+if ((Test-Path $parent) -and ((Get-Item $parent -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+    throw 'NO-GO: acceptance parent is a reparse point.'
+}
+$run = Join-Path $parent ('run-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + [Guid]::NewGuid().ToString('N').Substring(0,8))
+New-Item -ItemType Directory -Path $run | Out-Null
+$bootstrap = New-Item -ItemType Directory -Path (Join-Path $run 'bootstrap')
+$oldLocation = Get-Location
+$oldPythonPath = $env:PYTHONPATH
+$records = @()
+$failure = $null
+function Capture([string]$Label, [string]$Command, [string[]]$Arguments) {
+    $out = Join-Path $bootstrap.FullName ($Label + '.stdout.log')
+    $err = Join-Path $bootstrap.FullName ($Label + '.stderr.log')
+    $started = [DateTime]::UtcNow.ToString('o')
+    $code = 125
+    try {
+        & $Command @Arguments 1> $out 2> $err
+        $code = $LASTEXITCODE
+    } catch {
+        [IO.File]::WriteAllText($err, ('launch failed: ' + $_.Exception.GetType().Name + "`n"))
+    }
+    if (-not (Test-Path $out)) { [IO.File]::WriteAllText($out, '') }
+    if (-not (Test-Path $err)) { [IO.File]::WriteAllText($err, '') }
+    $row = @{label=$Label; command=$Command; arguments=$Arguments; startedUTC=$started;
+        finishedUTC=[DateTime]::UtcNow.ToString('o'); exitCode=$code;
+        stdout=(Split-Path $out -Leaf); stderr=(Split-Path $err -Leaf);
+        stdoutSHA256=(Get-FileHash $out -Algorithm SHA256).Hash; stderrSHA256=(Get-FileHash $err -Algorithm SHA256).Hash}
+    $script:records += $row
+    if ($code -ne 0) { throw "NO-GO: $Label failed (exit $code); see bootstrap evidence." }
+}
+try {
+    $version = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
+    $app = Get-AppxPackage -Name OpenAI.Codex | Select-Object -First 1
+    $environment = @{account=$account; WindowsBuild=$version.CurrentBuildNumber; UBR=$version.UBR;
+        desktopVersion=if ($app) {$app.Version.ToString()} else {$null};
+        PowerShell=$PSVersionTable.PSVersion.ToString(); binary=$Binary; root=$run;
+        dailyProfilesRead=$false; OAuthStarted=$false}
+    [IO.File]::WriteAllText((Join-Path $bootstrap.FullName 'environment.json'), ($environment | ConvertTo-Json -Depth 5))
+    if ($version.CurrentBuildNumber -ne '26300' -or $version.UBR -ne 9974) { throw 'NO-GO: Windows build differs from the confirmed environment.' }
+    if (-not $app -or $app.Version.ToString() -ne '26.1201.5006.0') { throw 'NO-GO: Codex desktop registration/version differs for CodexTest.' }
+    if (-not (Test-Path -LiteralPath $Binary -PathType Leaf)) { throw 'NO-GO: actual codex.exe inaccessible.' }
+    $errors = $null; $tokens = $null
+    [Management.Automation.Language.Parser]::ParseFile($PSCommandPath, [ref]$tokens, [ref]$errors) | Out-Null
+    if ($errors.Count -gt 0) { throw 'NO-GO: PowerShell parse failed.' }
+    Capture 'git-version' 'git' @('--version')
+    Capture 'python-list' 'py' @('-0p')
+    $pythonLine = Get-Content (Join-Path $bootstrap.FullName 'python-list.stdout.log') | Where-Object { $_ -match '3\.12' } | Select-Object -First 1
+    if (-not $pythonLine -or $pythonLine -notmatch '(?<exe>[A-Za-z]:\\.+?python(?:3(?:\.12)?)?\.exe)\s*$') {
+        throw 'NO-GO: existing native Python 3.12 not found. No automatic runtime installation.'
+    }
+    $python = $Matches['exe']
+    Capture 'python-runtime' $python @('-I','-c','import sys,struct; print(sys.version); print(sys.executable); assert sys.version_info[:2]==(3,12) and struct.calcsize("P")==8')
+    Capture 'native-version' $Binary @('--version')
+    [IO.File]::WriteAllText((Join-Path $bootstrap.FullName 'native-SHA256.txt'), (Get-FileHash -LiteralPath $Binary -Algorithm SHA256).Hash)
+    Capture 'ssh-version' 'ssh' @('-V')
+    $checkout = Join-Path $run 'checkout'
+    Capture 'clone' 'git' @('clone','--no-checkout','https://github.com/zzyyaa916/Agents-Anywhere.git',$checkout)
+    Capture 'checkout' 'git' @('-C',$checkout,'checkout','--detach',$SourceCommit)
+    Set-Location $checkout
+    $env:PYTHONPATH = "$checkout;$checkout\connector"
+    # Stdlib-only gate FIRST: missing joint material must never trigger OAuth or pip dependency execution.
+    Capture 'joint-material-gate' $python @('-m','experiments.a8_joint_acceptance.runner','--output',(Join-Path $run 'gate-evidence'),
+        '--oracle-target',$OracleTarget,'--oracle-root',$OracleRoot,'--binary',$Binary)
+    $tools = Join-Path $run 'tools'
+        Capture 'venv' $python @('-m','venv',$tools)
+        $testPython = Join-Path $tools 'Scripts\python.exe'
+        Capture 'dependencies' $testPython @('-m','pip','--isolated','install','--index-url','https://pypi.org/simple','-r','experiments/a8_local_bridge/requirements-client.txt','./connector')
+        $isolatedProfile = Join-Path $run 'profile'
+        Capture 'isolated-profile' $testPython @('-m','experiments.a8_local_bridge.client_acceptance','prepare','--directory',$isolatedProfile,'--binary',$Binary)
+        Capture 'isolated-kernel-checks' $testPython @('-m','experiments.a8_local_bridge.client_acceptance','checks','--directory',$isolatedProfile)
+        Capture 'win32-endpoint-probe' $testPython @('-m','experiments.a8_local_bridge.client_acceptance','desktop-probe','--directory',$isolatedProfile)
+        Capture 'owned-process-termination' $testPython @('-I','-c','import subprocess,sys; p=subprocess.Popen([sys.executable,"-I","-c","import time; time.sleep(60)"]); print("owned PID",p.pid); p.terminate(); print("exit",p.wait(timeout=10))')
+    if ($Mode -eq 'Full') {
+        # This is the same invocation/window; interactive pauses occur only inside the coordinator.
+        & $testPython -m experiments.a8_joint_acceptance.runner --output (Join-Path $run 'evidence') --oracle-target $OracleTarget --oracle-root $OracleRoot --binary $Binary --full --profile-ready
+        if ($LASTEXITCODE -ne 0) { throw 'NO-GO: full joint run failed; consult categorized evidence and restoration result.' }
+    }
+} catch {
+    $failure = $_.Exception.Message
+    Write-Host $failure
+} finally {
+    $env:PYTHONPATH = $oldPythonPath
+    Set-Location $oldLocation
+    $result = @{decision=if ($failure) {'NO-GO'} else {'GO'}; failure=$failure;
+        mode=$Mode; commands=$records; root=$run; productionDeploymentAuthorized=$false}
+    [IO.File]::WriteAllText((Join-Path $bootstrap.FullName 'result.json'), ($result | ConvertTo-Json -Depth 10))
+    $hashes = Get-ChildItem $bootstrap.FullName -File | ForEach-Object { (Get-FileHash $_.FullName -Algorithm SHA256).Hash + '  ' + $_.Name }
+    [IO.File]::WriteAllLines((Join-Path $bootstrap.FullName 'SHA256SUMS'), $hashes)
+    Write-Host "Evidence retained: $run"
+}
+if ($failure) { exit 2 }
