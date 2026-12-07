@@ -79,6 +79,7 @@ try {
     Capture 'checkout' 'git' @('-C',$checkout,'checkout','--detach',$SourceCommit)
     Set-Location $checkout
     $env:PYTHONPATH = "$checkout;$checkout\connector"
+    Capture 'native-protocol-inventory' $python @('-m','experiments.a8_joint_acceptance.native_inventory','--binary',$Binary,'--root',(Join-Path $run 'native-protocol'))
     # Stdlib-only gate FIRST: missing joint material must never trigger OAuth or pip dependency execution.
     Capture 'joint-material-gate' $python @('-m','experiments.a8_joint_acceptance.runner','--output',(Join-Path $run 'gate-evidence'),
         '--oracle-target',$OracleTarget,'--oracle-root',$OracleRoot,'--binary',$Binary)
@@ -90,7 +91,7 @@ try {
         Capture 'isolated-profile' $testPython @('-m','experiments.a8_local_bridge.client_acceptance','prepare','--directory',$isolatedProfile,'--binary',$Binary)
         Capture 'isolated-kernel-checks' $testPython @('-m','experiments.a8_local_bridge.client_acceptance','checks','--directory',$isolatedProfile)
         Capture 'win32-endpoint-probe' $testPython @('-m','experiments.a8_local_bridge.client_acceptance','desktop-probe','--directory',$isolatedProfile)
-        Capture 'owned-process-tree-checks' $testPython @('-m','pytest','-q','experiments/a8_joint_acceptance/test_runner.py')
+        Capture 'owned-process-tree-checks' $testPython @('-m','pytest','-q','experiments/a8_joint_acceptance/test_runner.py','experiments/a8_joint_acceptance/test_desktop_observation.py','experiments/a8_joint_acceptance/test_native_inventory.py')
     if ($Mode -eq 'Full') {
         # This is the same invocation/window; interactive pauses occur only inside the coordinator.
         & $testPython -m experiments.a8_joint_acceptance.runner --output (Join-Path $run 'evidence') --oracle-target $OracleTarget --oracle-root $OracleRoot --binary $Binary --full --profile-ready
