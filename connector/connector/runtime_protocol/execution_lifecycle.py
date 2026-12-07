@@ -99,7 +99,7 @@ class ExecutionLifecycleReporter:
     async def terminal(self, *, runtime: str, session_id: str, native_execution_id: str,
                        outcome: str, normal_source: str | None) -> None:
         active = self._active.get(session_id)
-        if active is None or active.native_execution_id != native_execution_id or active.binding is None:
+        if active is None or active.native_execution_id != native_execution_id:
             # Unbound (autonomous) executions are reported to the Server as
             # nativeStarted only; they cannot be completed without a binding.
             return
@@ -109,7 +109,7 @@ class ExecutionLifecycleReporter:
             outcome, normal_source = ("unknown" if outcome == "normal" else outcome), None
         active.terminal_reported = True
         await self._send({**self._base(runtime, active.runtime_id, session_id, native_execution_id),
-                          "event": "terminal", "executionBinding": active.binding,
+                          "event": "terminal", **_binding(active),
                           "outcome": outcome, "normalSource": normal_source})
 
     async def drained(self, *, runtime: str, session_id: str, native_execution_id: str,
@@ -118,11 +118,11 @@ class ExecutionLifecycleReporter:
         active = self._active.get(session_id)
         if active is None or active.native_execution_id != native_execution_id:
             return
-        if local_work_pending or not active.terminal_reported or active.binding is None:
+        if local_work_pending or not active.terminal_reported:
             return
         self._active.pop(session_id, None)
         await self._send({**self._base(runtime, active.runtime_id, session_id, native_execution_id),
-                          "event": "drained", "executionBinding": active.binding})
+                          "event": "drained", **_binding(active)})
 
     def _base(self, runtime, runtime_id, session_id, native_execution_id):
         return {"sessionId": session_id, "runtime": runtime, "runtimeId": runtime_id,
@@ -131,3 +131,9 @@ class ExecutionLifecycleReporter:
 
     async def _send(self, payload: dict[str, Any]) -> None:
         await self._notify(METHOD, payload)
+
+
+def _binding(active: _Active) -> dict[str, Any]:
+    # Host-originated executions (Goal continuation, IPC) have no Server binding;
+    # the Server binds them by nativeExecutionId + hostEpoch + trusted instance.
+    return {"executionBinding": active.binding} if active.binding is not None else {}

@@ -50,6 +50,15 @@ class ReviewLoopRepositoryMixin:
                 .where(connectors.c.user_id == user_id,
                        session_goals.c.status.not_in(["complete", "failed", "cleared", "replaced"]))
             )).scalars().all())
+            # TA-02: a Goal that ended failed/cleared (user cancellation) stops execution.
+            goal_outcomes = {sid: (status, ended) for sid, status, ended in (await conn.execute(
+                select(session_goal_state.c.session_id, session_goals.c.status, session_goals.c.ended_at)
+                .join(session_goals, and_(session_goals.c.session_id == session_goal_state.c.session_id,
+                                          session_goals.c.goal_id == session_goal_state.c.last_outcome_goal_id))
+                .join(sessions, sessions.c.id == session_goal_state.c.session_id)
+                .join(connectors, connectors.c.id == sessions.c.connector_id)
+                .where(connectors.c.user_id == user_id, session_goals.c.status.in_(["failed", "cleared"]))
+            )).all()}
             # A configured switch is not evidence of scheduled recovery.
             recoveries = (await conn.execute(
                 select(session_auto_resumes.c.session_id, session_auto_resumes.c.payload,
@@ -122,7 +131,8 @@ class ReviewLoopRepositoryMixin:
             reg = lifecycles.get(sid)
             return {
                 "executionFinished": lc.execution_finished_normally(reg),
-                "executionStopped": lc.stopped_abnormally(reg),
+                "executionStopped": lc.stopped_abnormally(reg) or _goal_stopped_current_work(
+                    reg, goal_outcomes.get(sid)),
                 "reviewRequired": bool(reg and reg["work"]["reviewRequired"]),
                 "workRevision": reg["serverRevision"] if reg else None,
                 "workId": reg["work"]["workId"] if reg else None,
@@ -137,7 +147,8 @@ class ReviewLoopRepositoryMixin:
                   "goalOpen": sid in open_goals,
                   "queuedWork": sid in queued,
                   **lifecycle_facts(sid)}
-            for sid in work.keys() | passed.keys() | recovering | pending | queued | lifecycles.keys() | open_goals
+            for sid in (work.keys() | passed.keys() | recovering | pending | queued | lifecycles.keys()
+                        | open_goals | goal_outcomes.keys())
         }
 
     async def create_review_loop(self, state):
@@ -496,3 +507,19 @@ def _review_matches_work(register, reviewed_work_id):
     if register is None:
         return True
     return reviewed_work_id is not None and reviewed_work_id == register["work"]["workId"]
+
+
+def _goal_stopped_current_work(register, outcome):
+    """A failed/cleared Goal stops the current work only if it ended after that work began."""
+    if register is None or outcome is None:
+        return False
+    from datetime import datetime
+
+    _status, ended_at = outcome
+    if not ended_at:
+        return True
+    try:
+        ended = datetime.fromisoformat(ended_at).timestamp()
+    except ValueError:
+        return True  # unreadable: never let it complete
+    return ended >= register["work"]["acceptedAt"]

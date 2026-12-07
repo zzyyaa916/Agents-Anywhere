@@ -194,3 +194,51 @@ def test_transition_inputs_reject_wrong_types():
         lc.record_terminal(reg, ev_at(ev, 2), outcome=[], normal_source=None)
     degraded = lc.record_terminal(reg, ev_at(ev, 2), outcome="normal", normal_source=["codex.turn.completed"])
     assert degraded["terminal"]["outcome"] == "unknown"
+
+
+# TA-02: host-originated (Goal/IPC) executions finish through native identity.
+def _native(reg=None, native="goal-1", seq=1, instance="inst"):
+    return lc.record_native_start(reg, accepted_at=1.0, instance_id=instance, host_epoch=instance,
+                                  native_execution_id=native, observation_seq=seq, source="goal")
+
+
+def _ident(native="goal-1", seq=2, instance="inst"):
+    return {"instance_id": instance, "host_epoch": instance, "native_execution_id": native, "observation_seq": seq}
+
+
+def test_native_goal_turn_completes_with_whitelisted_terminal_and_drain():
+    reg = _native()
+    reg = lc.record_native_terminal(reg, outcome="normal", normal_source="codex.turn.completed", **_ident(seq=2))
+    assert not lc.execution_finished_normally(reg)
+    reg = lc.record_native_drain(reg, **_ident(seq=3))
+    assert lc.execution_finished_normally(reg)
+
+
+@pytest.mark.parametrize("outcome", ["failed", "cancelled", "interrupted", "unknown"])
+def test_native_goal_turn_non_normal_never_completes(outcome):
+    reg = lc.record_native_terminal(_native(), outcome=outcome, normal_source=None, **_ident(seq=2))
+    reg = lc.record_native_drain(reg, **_ident(seq=3))
+    assert not lc.execution_finished_normally(reg) and lc.stopped_abnormally(reg)
+
+
+def test_native_terminal_rejected_for_other_execution_host_or_server_work():
+    reg = _native()
+    for bad in (_ident(native="other"), _ident(instance="other")):
+        with pytest.raises(lc.LifecycleRejected):
+            lc.record_native_terminal(reg, outcome="normal", normal_source="codex.turn.completed", **bad)
+    with pytest.raises(lc.LifecycleRejected):
+        lc.record_native_terminal(reg, outcome="normal", normal_source="codex.turn.completed",
+                                  trusted_instance="someone-else", **_ident())
+    dispatched, _ = started()
+    with pytest.raises(lc.LifecycleRejected):
+        lc.record_native_terminal(dispatched, outcome="normal", normal_source="codex.turn.completed",
+                                  **_ident(native="n1", instance="inst"))
+
+
+def test_new_goal_turn_invalidates_previous_goal_completion():
+    reg = lc.record_native_drain(lc.record_native_terminal(
+        _native(), outcome="normal", normal_source="codex.turn.completed", **_ident(seq=2)), **_ident(seq=3))
+    nxt = _native(reg, native="goal-2", seq=4)
+    assert not lc.execution_finished_normally(nxt)
+    with pytest.raises(lc.LifecycleRejected):
+        lc.record_native_drain(nxt, **_ident(native="goal-1", seq=5))  # late event of the old turn

@@ -1875,7 +1875,7 @@ class ExecutionLifecycleNotificationHandler:
                 raise ValueError("observationSeq")
             if event == "nativeStarted":
                 source = params.get("source", "native")
-                if source not in {"native", "goal"}:
+                if not isinstance(source, str) or source not in {"native", "goal"}:
                     raise ValueError("source")
                 fn = lambda cur: lc.record_native_start(
                     cur, accepted_at=datetime.now(UTC).timestamp(), instance_id=instance_id,
@@ -1883,21 +1883,32 @@ class ExecutionLifecycleNotificationHandler:
                     trusted_instance=trusted)
             else:
                 binding = params.get("executionBinding")
-                if (not isinstance(binding, dict) or binding.get("version") != 1
-                        or set(binding) != {"version", "workId", "attemptId"}):
-                    raise ValueError("executionBinding")
-                ev = lc.HostEvent(_bounded(binding.get("workId"), 256), _bounded(binding.get("attemptId"), 256),
-                                  instance_id, epoch, native, seq)
-                if event == "started":
-                    fn = lambda cur: lc.record_start(cur, ev, trusted_instance=trusted)
-                elif event == "terminal":
-                    outcome = params.get("outcome")
-                    normal_source = params.get("normalSource")
-                    if outcome not in lc.OUTCOMES or (normal_source is not None and not isinstance(normal_source, str)):
-                        raise ValueError("outcome")
-                    fn = lambda cur: lc.record_terminal(cur, ev, outcome=outcome, normal_source=normal_source)
+                outcome = params.get("outcome")
+                normal_source = params.get("normalSource")
+                if event == "terminal" and (not isinstance(outcome, str) or outcome not in lc.OUTCOMES
+                                            or (normal_source is not None and not isinstance(normal_source, str))):
+                    raise ValueError("outcome")
+                if binding is None and event in {"terminal", "drained"}:
+                    # TA-02: host-originated execution (Goal continuation, IPC).
+                    identity = {"instance_id": instance_id, "host_epoch": epoch,
+                                "native_execution_id": native, "observation_seq": seq}
+                    if event == "terminal":
+                        fn = lambda cur: lc.record_native_terminal(
+                            cur, outcome=outcome, normal_source=normal_source, trusted_instance=trusted, **identity)
+                    else:
+                        fn = lambda cur: lc.record_native_drain(cur, trusted_instance=trusted, **identity)
                 else:
-                    fn = lambda cur: lc.record_drain(cur, ev)
+                    if (not isinstance(binding, dict) or binding.get("version") != 1
+                            or set(binding) != {"version", "workId", "attemptId"}):
+                        raise ValueError("executionBinding")
+                    ev = lc.HostEvent(_bounded(binding.get("workId"), 256), _bounded(binding.get("attemptId"), 256),
+                                      instance_id, epoch, native, seq)
+                    if event == "started":
+                        fn = lambda cur: lc.record_start(cur, ev, trusted_instance=trusted)
+                    elif event == "terminal":
+                        fn = lambda cur: lc.record_terminal(cur, ev, outcome=outcome, normal_source=normal_source)
+                    else:
+                        fn = lambda cur: lc.record_drain(cur, ev)
         except ValueError as exc:
             raise NotificationValidationError("invalid_execution_lifecycle", str(exc)) from exc
         try:

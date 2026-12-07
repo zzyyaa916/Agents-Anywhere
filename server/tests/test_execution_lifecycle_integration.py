@@ -355,3 +355,72 @@ def test_review_pass_binds_to_reviewed_work():
     assert not _review_matches_work(reg, None)
     newer = lc.accept_work(reg, source="user", accepted_at=2.0)
     assert not _review_matches_work(newer, reg["work"]["workId"])
+
+
+def _goal(store, sid, status, *, current, ended_at=None):
+    async def run():
+        async with store._engine.begin() as conn:
+            await conn.execute(text("DELETE FROM session_goal_state WHERE session_id=:s"), {"s": sid})
+            await conn.execute(text("DELETE FROM session_goals WHERE session_id=:s"), {"s": sid})
+            await conn.execute(text(
+                "INSERT INTO session_goals(session_id,goal_id,status,source_revision,payload,created_at,updated_at,"
+                "ended_at) VALUES (:s,'g1',:st,1,'{}','t','t',:e)"), {"s": sid, "st": status, "e": ended_at})
+            await conn.execute(text(
+                "INSERT INTO session_goal_state(session_id,current_goal_id,last_outcome_goal_id,payload,observed_at,"
+                "updated_at) VALUES (:s,:c,:o,'{}','t','t')"),
+                {"s": sid, "c": "g1" if current else None, "o": None if current else "g1"})
+    asyncio.run(run())
+
+
+def _goal_turn(store, device, sid, native, base, outcome="normal"):
+    notify(store, device, sid, "nativeStarted", seq=base, native=native, source="goal")
+    notify(store, device, sid, "terminal", seq=base + 1, native=native, outcome=outcome,
+           normalSource="codex.turn.completed" if outcome == "normal" else None)
+    notify(store, device, sid, "drained", seq=base + 2, native=native)
+
+
+def test_ta02_goal_completes_only_after_goal_complete_and_drained_turn(r1):
+    client, headers, store, device, sid = r1
+    _goal(store, sid, "active", current=True)
+    _goal_turn(store, device, sid, "goal-turn-1", 1)
+    assert column(client, headers, sid)[0] != "done"  # Goal still open
+    _goal(store, sid, "complete", current=True, ended_at="2999-01-01T00:00:00Z")
+    assert column(client, headers, sid)[0] == "done"
+    # A new Goal continuation turn invalidates the completion until it drains.
+    notify(store, device, sid, "nativeStarted", seq=10, native="goal-turn-2", source="goal")
+    assert column(client, headers, sid)[0] != "done"
+    notify(store, device, sid, "terminal", seq=11, native="goal-turn-2", outcome="normal",
+           normalSource="codex.turn.completed")
+    notify(store, device, sid, "drained", seq=12, native="goal-turn-2")
+    assert column(client, headers, sid)[0] == "done"
+    # New user work invalidates the Goal completion.
+    accept(store, sid)
+    assert column(client, headers, sid)[0] != "done"
+
+
+@pytest.mark.parametrize("status", ["failed", "cleared"])
+def test_ta02_failed_or_cancelled_goal_goes_to_review(r1, status):
+    client, headers, store, device, sid = r1
+    _goal_turn(store, device, sid, "goal-turn-1", 1)
+    _goal(store, sid, status, current=False, ended_at="2999-01-01T00:00:00Z")
+    assert column(client, headers, sid)[0] == "review"
+
+
+def test_ta02_non_normal_goal_turn_never_completes(r1):
+    client, headers, store, device, sid = r1
+    _goal(store, sid, "complete", current=True, ended_at="2999-01-01T00:00:00Z")
+    _goal_turn(store, device, sid, "goal-turn-1", 1, outcome="interrupted")
+    assert column(client, headers, sid)[0] == "review"
+
+
+def test_ta02_unbound_terminal_rejected_for_dispatched_work_and_untrusted_host(r1):
+    _client, _headers, store, device, sid = r1
+    binding = accept(store, sid)
+    notify(store, device, sid, "started", binding, seq=1)
+    notify(store, device, sid, "terminal", seq=2, outcome="normal", normalSource="codex.turn.completed")
+    reg, _ = asyncio.run(store.read_execution_lifecycle(sid))
+    assert reg["terminal"] is None  # Server-dispatched work requires its binding
+    asyncio.run(store.record_connector_connection(device, instance_id="host-2"))
+    _goal_turn(store, device, sid, "goal-x", 3)  # reported by the retired host-1
+    reg2, _ = asyncio.run(store.read_execution_lifecycle(sid))
+    assert reg2 == reg

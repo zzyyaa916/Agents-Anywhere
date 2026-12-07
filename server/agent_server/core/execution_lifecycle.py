@@ -358,6 +358,36 @@ def record_drain(current: dict | None, ev: HostEvent) -> dict:
     return validate(nxt)
 
 
+def _native_event(current: dict | None, *, instance_id: str, host_epoch: str, native_execution_id: str,
+                  observation_seq: int, trusted_instance: str | None) -> HostEvent:
+    """TA-02: bind an unbound terminal/drain to work opened by nativeStarted.
+
+    Accepted only when the current work was host-originated (native/goal) and its
+    confirmed execution is exactly this native execution on this host epoch.
+    """
+    if current is None or current["execution"] is None:
+        raise LifecycleRejected("no host-originated execution")
+    _host_trusted(current, instance_id, host_epoch, trusted_instance)
+    work, execution = current["work"], current["execution"]
+    if work["source"] not in {"native", "goal"}:
+        raise LifecycleRejected("Server-dispatched work requires its execution binding")
+    if (execution["nativeExecutionId"], execution["hostEpoch"], execution["instanceId"]) != (
+            native_execution_id, host_epoch, instance_id):
+        raise LifecycleRejected("event does not match the current host-originated execution")
+    return HostEvent(work["workId"], work["attemptId"], instance_id, host_epoch, native_execution_id,
+                     observation_seq)
+
+
+def record_native_terminal(current: dict | None, *, outcome: str, normal_source: str | None,
+                           trusted_instance: str | None = None, **identity) -> dict:
+    return record_terminal(current, _native_event(current, trusted_instance=trusted_instance, **identity),
+                           outcome=outcome, normal_source=normal_source)
+
+
+def record_native_drain(current: dict | None, *, trusted_instance: str | None = None, **identity) -> dict:
+    return record_drain(current, _native_event(current, trusted_instance=trusted_instance, **identity))
+
+
 def record_control(current: dict | None, *, kind: str, work_id: str | None = None,
                    operation_id_hash: str | None = None) -> dict | None:
     """Server-accepted control (cancel/interrupt/failed dispatch) on current work."""

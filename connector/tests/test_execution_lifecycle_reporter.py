@@ -36,7 +36,8 @@ def test_bound_execution_reports_start_terminal_drain_in_sequence():
     assert sent[1][1]["outcome"] == "normal"
 
 
-def test_unbound_native_start_is_autonomous_and_never_terminal():
+def test_unbound_native_execution_reports_terminal_and_drain_without_binding():
+    # TA-02: Goal/IPC turns are bound by native identity on the trusted host.
     r, sent = reporter()
 
     async def run():
@@ -46,8 +47,10 @@ def test_unbound_native_start_is_autonomous_and_never_terminal():
         await r.drained(runtime="codex", session_id="s1", native_execution_id="goal-2", local_work_pending=False)
 
     asyncio.run(run())
-    assert [p["event"] for _, p in sent] == ["nativeStarted"]
+    assert [p["event"] for _, p in sent] == ["nativeStarted", "terminal", "drained"]
     assert sent[0][1]["source"] == "goal"
+    assert all("executionBinding" not in p for _, p in sent)
+    assert sent[1][1]["nativeExecutionId"] == sent[2][1]["nativeExecutionId"] == "goal-2"
 
 
 def test_non_whitelisted_normal_degrades_and_pending_work_blocks_drain():
