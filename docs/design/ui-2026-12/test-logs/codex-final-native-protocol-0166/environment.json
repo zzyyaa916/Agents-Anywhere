@@ -1,0 +1,47 @@
+{
+  "records": [
+    {
+      "command": [
+        "/opt/ai-runtimes/codex",
+        "--version"
+      ],
+      "exitCode": 0,
+      "stdout": "codex-cli 0.166.0\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/opt/node24/bin/node",
+        "--version"
+      ],
+      "exitCode": 0,
+      "stdout": "v24.21.0\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/python",
+        "--version"
+      ],
+      "exitCode": 0,
+      "stdout": "Python 3.12.16\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "-C",
+        "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/upstream-codex-0166",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exitCode": 0,
+      "stdout": "6ff1e1ca3b30fc8b914720681fcf5fe62e95f856\n",
+      "stderr": ""
+    }
+  ],
+  "TZ": "Asia/Shanghai",
+  "WindowsActual": false,
+  "OAuthActual": false,
+  "inference": "unmodified native binary to loopback synthetic supplier only"
+}

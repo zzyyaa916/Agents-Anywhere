@@ -1,0 +1,3 @@
+DIRECT_NATIVE_ACCOUNT_PROOF {'binary': '/opt/ai-runtimes/codex', 'bridgeUsed': False, 'supplier': 'loopback synthetic only', 'requestUsedFixtureAccount': True, 'currentAccountAfterLogout': None, 'originalTurnStillRunning': True, 'publicTurnContainsExecutionAccount': False, 'realOAuth': False, 'creditCalls': 0}
+.
+1 passed in 17.70s

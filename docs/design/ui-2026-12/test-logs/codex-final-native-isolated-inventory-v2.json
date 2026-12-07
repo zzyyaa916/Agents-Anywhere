@@ -1,0 +1,35 @@
+{
+  "command": [
+    "../.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "experiments.a8_joint_acceptance.native_inventory",
+    "--binary",
+    "/opt/ai-runtimes/codex",
+    "--root",
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/native-path-inventory-v2"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+  "sourceCommit": "eaacf087c0cb4d6afe547f889711431e5ec61442",
+  "diffSHA256": "f25f43148743d1654aefd494dd02d583913f1fa06bb85d4878ffe9dd03e65034",
+  "startedUTC": "2026-12-07T08:03:02.100214+00:00",
+  "finishedUTC": "2026-12-07T08:03:02.601030+00:00",
+  "exitCode": 0,
+  "log": "codex-final-native-isolated-inventory-v2.log",
+  "SHA256": "6bc257ce29b63b93a516bca376cb8f71eb22badb3f172f569ec94c0882c3bfa1",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "Linux orchestration/preflight only; no Windows, OAuth, model request, production service or card debit",
+  "prototypeFilesSHA256": {
+    "experiments/a8_joint_acceptance/test_desktop_observation.py": "1f47f56e33a6a51e45eafcec115e6556bcd1154e64b70d953476957a242da7dc",
+    "experiments/a8_joint_acceptance/MATERIALS.md": "fca516126e365aa509f2b16848c31116989aa3355c6ef0bec79d0c06eb405f68",
+    "experiments/a8_joint_acceptance/desktop_observation.py": "ffb7da84faf62e578d3389d2cd051ecf9cbbb9d8c8d7c1da1279a1e730d7c40f",
+    "experiments/a8_joint_acceptance/runner.py": "c2739065fd4dd5742091f672f0f21664f6496d421987fef72f3e73795aa2b0ec",
+    "experiments/a8_joint_acceptance/test_runner.py": "ee6ef4e62efe72fa7e25971bcdd89d4960c651a37a30535f4f7722301348f52f",
+    "experiments/a8_joint_acceptance/test_native_inventory.py": "c048ee17114bb18e45dfc1bcd7d67bf4f9bc01a169441c327aa83648ee8dc169",
+    "experiments/a8_joint_acceptance/test_native_identity.py": "423dd0791f24e4b8aa126b05b69fdc9cfdfa3174795766e1702c95e8f4702700",
+    "experiments/a8_joint_acceptance/fault_actions.py": "7dc48f8fd863e2d075ffadf3ae806c301a966271f1e2cf48db7a8355b27d5801",
+    "experiments/a8_joint_acceptance/windows-full-acceptance.ps1": "da225951b45ea4a7ffa18c1b787fed61784bde28059d3704ad5580467839ee2a",
+    "experiments/a8_joint_acceptance/owned_process.py": "27faeb083233f755ab6b09ec2c8690182d6f18a13fc0cf61eb9dced00b3887c9",
+    "experiments/a8_joint_acceptance/native_inventory.py": "8ac55af4277d060b99a955337ce9cb64103f0a8dc3deb3e1c7c6f9161204912a"
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "command": [
+    "/opt/ai-runtimes/codex",
+    "app-server",
+    "generate-json-schema",
+    "--experimental",
+    "--out",
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/native-path-inventory-v2/schema"
+  ],
+  "startedUTC": "2026-12-07T08:03:02.140590+00:00",
+  "finishedUTC": "2026-12-07T08:03:02.204739+00:00",
+  "exitCode": 0,
+  "ownedProcessCleanup": true,
+  "actualPlatform": "posix",
+  "binarySHA256": "f2e6c980c937e734644bed1b4a9a018d3e63a0ccbe71aafc85c86a8c6e4b462a",
+  "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "scope": "isolated schema generation only; no login or inference; no authentication environment inherited",
+  "schema": {
+    "TurnStartedNotification": {
+      "present": true,
+      "properties": [
+        "threadId",
+        "turn"
+      ],
+      "SHA256": "f5b0ea97eea0d28c8b009a82b9ede7bba5c194dc5bbf91b8e268b2874e0d9eee"
+    },
+    "Turn": {
+      "properties": [
+        "completedAt",
+        "durationMs",
+        "error",
+        "id",
+        "items",
+        "itemsView",
+        "rootTurnId",
+        "startedAt",
+        "status"
+      ]
+    },
+    "AccountUpdatedNotification": {
+      "present": true,
+      "properties": [
+        "authMode",
+        "planType"
+      ],
+      "SHA256": "963599d45751f44b79b668d521fc8e2f1a4a7201fc1f7411a36b391bc941f941"
+    },
+    "GetAccountResponse": {
+      "present": true,
+      "properties": [
+        "account",
+        "requiresOpenaiAuth",
+        "workspaceRouting"
+      ],
+      "SHA256": "7abd8b4da37ad1ea748df40adb47d30529afb16eba71d190f8fff5322e9520ab"
+    },
+    "GetAccountRateLimitsResponse": {
+      "present": true,
+      "properties": [
+        "accountId",
+        "ordinaryUsageAllowed",
+        "rateLimitResetCredits",
+        "rateLimitUpsell",
+        "rateLimits",
+        "rateLimitsByLimitId"
+      ],
+      "SHA256": "9c0def7f8ab2396122af939dffbf01b34b8d66082fe4129dd20917bfd4313fdc"
+    },
+    "GetAccountTokenUsageResponse": {
+      "present": true,
+      "properties": [
+        "dailyUsageBuckets",
+        "summary",
+        "threadUsage"
+      ],
+      "SHA256": "e725ed04b39667eec1494f1f269d4afc7b27034477c1f5429a3051b8721741de"
+    },
+    "ThreadUsage": {
+      "properties": [
+        "estimatedUsageCreditsMicros",
+        "estimatedUsageUsdMicros",
+        "groups",
+        "nativeUsageUsdMicros",
+        "threadId"
+      ]
+    },
+    "ThreadTokenUsageUpdatedNotification": {
+      "present": true,
+      "properties": [
+        "threadId",
+        "tokenUsage",
+        "turnId"
+      ],
+      "SHA256": "aba4f6c7e4a19b2b842c08ee793b57000c07dafd57b922ad0d8e7c76609108c2"
+    },
+    "externalAuthDeclaredInternalOnly": true,
+    "executionAccountBinding": "UNVERIFIED: schema observation never authorizes consumption"
+  }
+}

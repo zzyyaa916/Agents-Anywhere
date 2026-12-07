@@ -1,0 +1,81 @@
+{
+  "verifiedUTC": "2026-12-07T11:17:24.977341+00:00",
+  "exitCode": 0,
+  "ledgerItems": 51,
+  "changedItems": [
+    "A-7b",
+    "A-8-existing",
+    "A8-windows-kit",
+    "A8-joint-controller"
+  ],
+  "ownersUnchanged": true,
+  "closedItemsPreserved": true,
+  "nativeSchemaFilesVerified": 15,
+  "originalLogPairsVerified": [
+    {
+      "metadata": "codex-final-closeout-native-scope-confirm-v1.json",
+      "exitCode": 0,
+      "logSHA256": "2a337c110d8f3fbc1c8be508aa29b6f44253ee92de5b4857022caee2e91bb742"
+    },
+    {
+      "metadata": "codex-final-closeout-preparation-confirm-v5.json",
+      "exitCode": 0,
+      "logSHA256": "f3acb114d24663104137acc407f1cb3f9327309dc63dfd33793c5c1c3e38e47f"
+    },
+    {
+      "metadata": "codex-final-connector-network-receipts-v1.json",
+      "exitCode": 0,
+      "logSHA256": "ce1f519fa6e1b452010290282332dcf806e510c2abc5a75bbaf2ada555b13993"
+    },
+    {
+      "metadata": "codex-final-desktop-network-static-v3.json",
+      "exitCode": 0,
+      "logSHA256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "metadata": "codex-final-desktop-preparation-final-v4.json",
+      "exitCode": 0,
+      "logSHA256": "754042da4a7f51f3da0055d491db284de5651994397bc6f8a5373868f2310c47"
+    },
+    {
+      "metadata": "codex-final-native-direct-account-evidence-v1.json",
+      "exitCode": 1,
+      "logSHA256": "16775f2c2ec5130e2e424f03046ee992443cda05d32e390057c2ef4c62967863"
+    },
+    {
+      "metadata": "codex-final-native-direct-account-evidence-v2.json",
+      "exitCode": 1,
+      "logSHA256": "7990b0a8317884b78188d4a38b88aefc11e5d5f3b49a06067f960611b92618af"
+    },
+    {
+      "metadata": "codex-final-native-direct-account-evidence-v3.json",
+      "exitCode": 0,
+      "logSHA256": "59571670b9cdffeaba179943a20060b7ea316b80469f2daa24a71cdafa6ca591"
+    },
+    {
+      "metadata": "codex-final-native-isolated-inventory-v2.json",
+      "exitCode": 0,
+      "logSHA256": "6bc257ce29b63b93a516bca376cb8f71eb22badb3f172f569ec94c0882c3bfa1"
+    },
+    {
+      "metadata": "codex-final-native-path-schema-v1.json",
+      "exitCode": 0,
+      "logSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "gitDiffCheckExitCode": 0,
+  "productSourceChangedThisRecovery": false,
+  "sourceCommits": [
+    "89d221d6",
+    "20c373b8",
+    "20debb66"
+  ],
+  "limitations": [
+    "No Windows hardware execution",
+    "No real OAuth or supplier debit",
+    "A7 positive re-evaluation and A8 trusted native execution proof still blocked",
+    "No independent self-approval; overall NO-GO"
+  ],
+  "stagedNonLogDiffCheckExitCode": 0,
+  "originalLogWhitespace": "git diff --cached --check reports eight original pytest trailing-whitespace lines in native-direct-account-evidence-v1.log; original bytes and SHA intentionally preserved, not source lint defects"
+}

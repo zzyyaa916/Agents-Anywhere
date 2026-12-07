@@ -1,0 +1,88 @@
+F
+=================================== FAILURES ===================================
+__ test_current_login_is_not_identity_of_an_already_running_request[asyncio] ___
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-codex/pytest-70/test_current_login_is_not_iden0')
+
+    @pytest.mark.anyio
+    async def test_current_login_is_not_identity_of_an_already_running_request(tmp_path):
+        supplier = DirectSupplier()
+        supplier.model_gate.clear()
+        async with serve(supplier.app) as (origin, _), Native(tmp_path / 'direct', origin, synthetic_chatgpt=True) as native:
+            thread = await native.thread()
+            turn = await native.start(thread)
+            try:
+                async with asyncio.timeout(20):
+                    while supplier.requests == 0:
+>                       await asyncio.sleep(0.01)
+
+experiments/a8_joint_acceptance/test_native_identity.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+delay = 0.01, result = None
+
+    async def sleep(delay, result=None):
+        """Coroutine that completes after a given time (in seconds)."""
+        if delay <= 0:
+            await __sleep0()
+            return result
+    
+        loop = events.get_running_loop()
+        future = loop.create_future()
+        h = loop.call_later(delay,
+                            futures._set_result_unless_cancelled,
+                            future, result)
+        try:
+>           return await future
+                   ^^^^^^^^^^^^
+E           asyncio.exceptions.CancelledError
+
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/tasks.py:665: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-codex/pytest-70/test_current_login_is_not_iden0')
+
+    @pytest.mark.anyio
+    async def test_current_login_is_not_identity_of_an_already_running_request(tmp_path):
+        supplier = DirectSupplier()
+        supplier.model_gate.clear()
+        async with serve(supplier.app) as (origin, _), Native(tmp_path / 'direct', origin, synthetic_chatgpt=True) as native:
+            thread = await native.thread()
+            turn = await native.start(thread)
+            try:
+>               async with asyncio.timeout(20):
+                           ^^^^^^^^^^^^^^^^^^^
+
+experiments/a8_joint_acceptance/test_native_identity.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0xe10c12b75440>
+
+    async def __aexit__(
+        self,
+        exc_type: Optional[Type[BaseException]],
+        exc_val: Optional[BaseException],
+        exc_tb: Optional[TracebackType],
+    ) -> Optional[bool]:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is exceptions.CancelledError:
+                # Since there are no new cancel requests, we're
+                # handling this.
+>               raise TimeoutError from exc_val
+E               TimeoutError
+
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/timeouts.py:115: TimeoutError
+=========================== short test summary info ============================
+FAILED experiments/a8_joint_acceptance/test_native_identity.py::test_current_login_is_not_identity_of_an_already_running_request[asyncio]
+1 failed in 22.43s

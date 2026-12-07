@@ -1,0 +1,33 @@
+{
+  "command": [
+    "../.ui-pr0-tools/venv/bin/ruff",
+    "check",
+    "experiments/a8_joint_acceptance"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+  "sourceCommit": "20c373b815629f4a5a6c32edbcd8f91595e80779",
+  "diffSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "startedUTC": "2026-12-07T08:19:17.651071+00:00",
+  "finishedUTC": "2026-12-07T08:19:17.674277+00:00",
+  "exitCode": 0,
+  "log": "codex-final-desktop-network-static-v3.log",
+  "SHA256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "Linux orchestration/preflight only; no Windows, OAuth, model request, production service or card debit",
+  "prototypeFilesSHA256": {
+    "experiments/a8_joint_acceptance/test_desktop_observation.py": "1f47f56e33a6a51e45eafcec115e6556bcd1154e64b70d953476957a242da7dc",
+    "experiments/a8_joint_acceptance/test_connector_network.py": "98c72a859573da07df0aebd8c99b114fec6bba66f483d87866b4ce122f79512b",
+    "experiments/a8_joint_acceptance/MATERIALS.md": "fca516126e365aa509f2b16848c31116989aa3355c6ef0bec79d0c06eb405f68",
+    "experiments/a8_joint_acceptance/connector_network.py": "5db9d9e4526975b203b5718ba3048abde3f66a60273e042e8f945210f0226dcd",
+    "experiments/a8_joint_acceptance/desktop_observation.py": "ffb7da84faf62e578d3389d2cd051ecf9cbbb9d8c8d7c1da1279a1e730d7c40f",
+    "experiments/a8_joint_acceptance/runner.py": "c2739065fd4dd5742091f672f0f21664f6496d421987fef72f3e73795aa2b0ec",
+    "experiments/a8_joint_acceptance/test_runner.py": "ee6ef4e62efe72fa7e25971bcdd89d4960c651a37a30535f4f7722301348f52f",
+    "experiments/a8_joint_acceptance/test_native_inventory.py": "8482656eba9dca3b19e930d232c3ad6c459104a8049943ee9ea1ee92b5672113",
+    "experiments/a8_joint_acceptance/test_native_identity.py": "423dd0791f24e4b8aa126b05b69fdc9cfdfa3174795766e1702c95e8f4702700",
+    "experiments/a8_joint_acceptance/fault_actions.py": "7dc48f8fd863e2d075ffadf3ae806c301a966271f1e2cf48db7a8355b27d5801",
+    "experiments/a8_joint_acceptance/windows-full-acceptance.ps1": "da225951b45ea4a7ffa18c1b787fed61784bde28059d3704ad5580467839ee2a",
+    "experiments/a8_joint_acceptance/owned_process.py": "27faeb083233f755ab6b09ec2c8690182d6f18a13fc0cf61eb9dced00b3887c9",
+    "experiments/a8_joint_acceptance/native_inventory.py": "41e7cd55553fa3d550db07aa26f29c8605cfeefb8359b8115b947963295f7b7c"
+  }
+}

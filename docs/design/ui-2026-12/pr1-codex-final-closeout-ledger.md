@@ -2,7 +2,7 @@
 
 2026-12-07；当前施工分支 `feat/pr1-final-codex`。本表取代此前报告中的待同步条目作为本仓库唯一当前状态索引；不覆盖或修改历史报告。总指挥外部正式清单不可访问，未声称已同步外部系统。
 
-开工实查 Codex `f4bc4e12`，整合分支 `ee5ba0ea`，工作区干净、独立可写。最新远端及完整本轮提交见同目录集成准备报告/原始 Git 清单。未合并 Claude WIP。冻结稿 SHA256 `01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7` 保持不变。
+开工实查 Codex `f4bc4e12`，整合分支 `ee5ba0ea`，工作区干净、独立可写。本次恢复核查源码与远端均为20debb66；新增证据及恢复信息见pr1-codex-final-closeout-receipt.md。最新远端及完整本轮提交见同目录集成准备报告/原始 Git 清单。未合并 Claude WIP。冻结稿 SHA256 `01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7` 保持不变。
 
 “独立审核通过”只表示所列审核的范围，不能与真实环境、最终关单混同。Claude `58cbee09` 明确仅源码审核，没有重跑自测。A-7c/A-8a/C-01a/b已获得该独立源码结论，不再错误登记为待首次审核。C-01用户已正式关单。本轮新增修复均交原审核人，未由作者关单。所有已知P0～P3均保留，无自行接受延期。
 
@@ -324,27 +324,27 @@
 
 - 状态：施工未完成。
 - 实际施工负责人：Codex。
-- 源码提交：产品缺口仍在turn actions；原型ab124e28/ef49ce52。
-- 证据提交/入口：ee5ba0ea P2-A7b；8b0bae6e/b34f865b。
+- 源码提交：既有原型ab124e28/ef49ce52；产品撤销防护89d221d6；正向补判未完成。
+- 证据提交/入口：eaacf087；codex-final-native-direct-account-evidence-v1/v2/v3；closeout-native-scope-confirm-v1（49通过）。
 - 施工完成：否（只限本项，不能抵销其他阻断）。
-- 独立审核：产品未实现；原型待Claude审核。
-- 真实环境验证：原型迟到身份受代次/真实运行保护的替身测试，不等于产品接线。
-- 尚存缺陷/依赖：本地桥未获正式接线批准，缺真实OAuth/Windows桌面证明；不能用当前登录补绑旧执行。
+- 独立审核：原结论保留；89d221d6及新增证据待Claude独立复审，未关单。
+- 真实环境验证：未修改官方CLI0.166.0直连本地合成供应商：真实原生turn登出后仍运行，当前account已为空；非真实OAuth/Windows。
+- 尚存缺陷/依赖：公开原生事实未提供逐执行账号/认证代次；不能用迟到当前登录补绑。具体接口、原始schema和反例见pr1-native-path-proof-blocker.md。保留50ms预算，缺证明拒绝消费；等待实机原生能力及Claude稳定work/attempt。
 - 是否阻断上线：是。
-- 后续负责人：Codex负责；总指挥裁定最小接线及现有消费范围。
+- 后续负责人：Codex继续负责；当前原生技术阻断提交用户裁定事实来源，正式桥仍未批准。
 
 ## A-8-existing：现有统一消费入口及真实执行身份
 
 - 状态：施工未完成。
 - 实际施工负责人：Codex。
-- 源码提交：5a343833；消费helper67e476dc；IPC调查5d2277c2/563abd30。
-- 证据提交/入口：75e88fe0/ad0adc00；94b0f412；563abd30。
+- 源码提交：既有5a343833/67e476dc；撤销防护89d221d6；原生能力调查20c373b8。
+- 证据提交/入口：eaacf087；native-path-schema-v1与native-protocol-0166原件；native-direct-account-evidence-v3；本轮49项专项。
 - 施工完成：否（只限本项，不能抵销其他阻断）。
-- 独立审核：ee5ba0ea实现范围通过，但指出IPC漏项；58cbee09 A8a源码通过。
-- 真实环境验证：现有策略PG/并发/幂等自测；真实OAuth account_id/user_id和桌面尚未验证。
-- 尚存缺陷/依赖：不得宣称全来源产品贯通；现有AA发送由桌面持有的IPC账号证明仍缺，正式桥接未批准。
+- 独立审核：原ee5ba0ea/58cbee09范围保留；新增撤销防护和原生技术证据待Claude复审。
+- 真实环境验证：Linux官方原生直连合成供应商反例通过；未证明Windows真实执行账号/workspace；没有生产消费。
+- 尚存缺陷/依赖：缺原生真实宿主/认证代次/turn/账号/workspace可信事实，现有消费链路不能读取不存在的证明；IPC逻辑owner/follower不得替代。保持原生路径、既有消费门禁及A8a，不正式接桥。
 - 是否阻断上线：是。
-- 后续负责人：Codex调查/修复；总指挥确认当前产品范围和正式接线。
+- 后续负责人：Codex保持施工责任；用户裁定缺事实来源，Claude稳定协议到齐后接线。
 
 ## A-8-new-sources：新增Goal/自动续跑/队列消费入口
 
@@ -532,27 +532,27 @@
 
 - 状态：等待真实环境验证。
 - 实际施工负责人：Codex。
-- 源码提交：ef49ce52/def7b010。
-- 证据提交/入口：b34f865b。
+- 源码提交：ef49ce52/def7b010；OAuth清理804263df；原生预登录schema采集20c373b8。
+- 证据提交/入口：b34f865b/037e985f；native-isolated-inventory-v2；closeout-preparation-confirm-v5。
 - 施工完成：是。
-- 独立审核：Claude58cbee09源码审核；具体缺陷另列，不以整体原型通过代替。
+- 独立审核：Claude58cbee09原范围保留；新增schema采集及804263df清理修复待复审。
 - 真实环境验证：既有Linux原生二进制+合成OAuth/上游，非Windows/真实OAuth/桌面。
-- 尚存缺陷/依赖：原型不接产品；缺陷修复及Windows实测、稳定执行器仍须完成；不新建另一套主控。
+- 尚存缺陷/依赖：同一个Windows入口OAuth前采集实际官方程序schema，不提前登录。Linux隔离与合成测试通过不代表Windows内核/OAuth/桌面通过；无实机控制通道，尚未执行。
 - 是否阻断上线：是。
 - 后续负责人：Codex修本方缺陷；Claude复审；用户实机。
 
 ## A8-joint-controller：一次窗口主控
 
-- 状态：等待真实环境验证。
+- 状态：施工未完成。
 - 实际施工负责人：Codex。
-- 源码提交：77899747/4cd9fe43。
-- 证据提交/入口：f4bc4e12。
-- 施工完成：是。
-- 独立审核：Claude58cbee09源码审核；具体缺陷另列，不以整体原型通过代替。
-- 真实环境验证：既有Linux原生二进制+合成OAuth/上游，非Windows/真实OAuth/桌面。
-- 尚存缺陷/依赖：原型不接产品；缺陷修复及Windows实测、稳定执行器仍须完成；不新建另一套主控。
+- 源码提交：77899747/4cd9fe43；2a08d586/ce85ea29/37607568；新增部件20c373b8/20debb66。
+- 证据提交/入口：现有原始证据保留；closeout-preparation-confirm-v5（26通过）；desktop-preparation-final-v4；connector-network-receipts-v1。
+- 施工完成：否（只限本项，不能抵销其他阻断）。
+- 独立审核：Claude58cbee09原范围保留；新部件和修复待原审核方复审。
+- 真实环境验证：Linux26项通过；含未修改官方CLI直连合成上游；非Windows、OAuth或完整新旧版联网通过。
+- 尚存缺陷/依赖：已具备有界桌面观测、持有测试进程故障动作、原生schema采集、legacy/current/rollback联网RPC收据部件；完整desktop/faults驱动仍未完成，依赖可信宿主事实与稳定联合协议。oracle/files及审定manifest未齐。准备门禁只要求代码/隔离材料/独立审核，实机结果窗内产生，禁止循环门禁。
 - 是否阻断上线：是。
-- 后续负责人：Codex修本方缺陷；Claude复审；用户实机。
+- 后续负责人：Codex继续desktop/faults接入；Claude交付稳定oracle/files与R1/A9/A12，原方复审后同一Windows入口实测。
 
 ## B-CR-01：私有worker重置身份不同步P3
 
@@ -660,7 +660,7 @@
 
 ## 总体结论
 
-NO-GO。源码修复、自测、独立审核、真实验收分别记录；不能据局部已通过宣布全部清零。Codex自己的A7长任务/现有IPC消费身份仍为产品缺口，正式桥接需审批及真实证明；最新命令取消的是“新增Goal/自动续跑/队列消费入口”，不能扩大解释为取消所有A8。R1/A9/A12由Claude继续施工，不接管、不合WIP。Win32内核、官方桌面owner/follower、真实OAuth与真实旧客户端联网必须在同一个最终Windows窗口实测，不能由Linux替身替代，也不要求这些结果在启动该窗口前已经通过。
+NO-GO。源码修复、自测、独立审核、真实验收分别记录；不能据局部已通过宣布全部清零。Codex自己的A7长任务/现有IPC消费身份仍为产品缺口，已查0.166.0原生接口缺逐执行账号事实，具体证据见pr1-native-path-proof-blocker.md；正式桥接尚未批准；最新命令取消的是“新增Goal/自动续跑/队列消费入口”，不能扩大解释为取消所有A8。R1/A9/A12由Claude继续施工，不接管、不合WIP。Win32内核、官方桌面owner/follower、真实OAuth与真实旧客户端联网必须在同一个最终Windows窗口实测，不能由Linux替身替代，也不要求这些结果在启动该窗口前已经通过。
 
 ## P3-E3：组合日志尚未关闭即写入清单
 

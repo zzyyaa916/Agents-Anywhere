@@ -1,6 +1,6 @@
 # Codex最终收尾专项回执
 
-本轮可独立实施的修复、专项验证、证据及总账已推送。整体 **NO-GO**，不关单、不部署、不发布、不执行真实OAuth/模型/扣卡；隔离CLI测试仅用合成供应商。最新远端和完整本轮提交见最终封存配套Git记录，取样时Codex源码/证据已至980e127b。
+本轮可独立实施的修复、专项验证、证据及总账已推送。整体 **NO-GO**，不关单、不部署、不发布、不执行真实OAuth/模型/扣卡；隔离CLI测试仅用合成供应商。下文“本次续施工封存”更新源码/远端、证据及技术阻断；较早阶段记录保留。
 
 ## 已交付
 
@@ -28,7 +28,7 @@
 
 ## 未完成与责任
 
-唯一总账 `pr1-codex-final-closeout-ledger.md/.json` 共50项，逐项登记作者、源码、证据、施工/独立/真实结果、剩余、阻断和下一负责人；没有把自测提升为独立通过。
+唯一总账 `pr1-codex-final-closeout-ledger.md/.json` 共51项，逐项登记作者、源码、证据、施工/独立/真实结果、剩余、阻断和下一负责人；没有把自测提升为独立通过。
 
 1. Codex A7长任务迟到可信身份、现有IPC路径真实执行账号证明仍未完成正式产品接线。本地桥仅隔离原型，正式接线尚未批准。最新命令不新增Goal/自动续跑/队列消费入口，不能借此取消现有消费缺陷，也不能用事后登录补绑历史回合。需总指挥明确最小正式接线裁定。
 2. Claude继续R1/A9/A12。实查dc94198a和新A12分支cfc0ca63，后者含WIP祖先且缺稳定总交付；未提前合并或改写Claude产品源码。稳定协议、迁移/回滚、真实双Server/Redis/Connector/浏览器、Windows执行材料和oracle/files driver尚待交付，详见集成准备报告。
@@ -37,3 +37,25 @@
 5. 本轮修复及新证据等原审核方复审；共同作者范围交非作者DSH。B-WS-01其他合法帧仍需真实桌面确认，不自行关闭问题。
 
 当前只能申请对应独立复审并继续收齐稳定材料，不能建议正式上线。正式构建必须等完整整合与回归后生成，开发wheel不发版。
+
+## 本次续施工封存（2026-12-07）
+
+本次恢复基线及当时远端均为 `20debb668128608cdef9a5e377ccbb0af97a5c9a`。稳定源码已经提交：`89d221d6` 旧账号绑定随观测认证/传输变化撤销；`20c373b8` 有界桌面观测、持有测试进程故障动作、OAuth前原生schema采集；`20debb66` legacy/current/rollback隔离联网RPC收据部件。新增部分仍待Claude非作者复审，不将本方自测列为独立通过。
+
+**A-7/A-8实际状态：未完成，保留阻断。** 撤销保护已交付，49项相关复核通过。正向重新判断和现有消费链路读取逐执行可信证明仍缺事实生产者；不是再查当前登录即可修复。原生0.166.0直连本地合成供应商的真实请求/turn实测表明：请求用合成账号A执行，account/logout后当前account为空，同一原生turn仍运行；公开Turn没有逐执行账号/认证代次字段。实际二进制schema原件及官方只读源码定位见 `pr1-native-path-proof-blocker.md` 和 `test-logs/codex-final-native-protocol-0166/`。不能据此推断Windows版本必然缺同样能力。现有50ms预算、资源治理、消费入口、A8a和失败关闭保持；没有引入正式桥或生产消费。
+
+**本次测试和证据：**
+
+- `codex-final-closeout-native-scope-confirm-v1.log/.json`：49通过，exit 0；日志SHA256 `2a337c110d8f3fbc1c8be508aa29b6f44253ee92de5b4857022caee2e91bb742`。
+- `codex-final-closeout-preparation-confirm-v5.log/.json`：联合准备目录全量26通过，exit 0；日志SHA256 `f3acb114d24663104137acc407f1cb3f9327309dc63dfd33793c5c1c3e38e47f`。其中真实官方原生CLI只连接本地合成供应商。
+- `native-direct-account-evidence-v1/v2` 的失败原件保留；v3反例通过。`desktop-preparation-final-v4`、`connector-network-receipts-v1`、`desktop-network-static-v3`、`native-isolated-inventory-v2` 的日志和命令记录补入同一test-logs，均保留原始字节，不以本次运行冒名。v1/v2是夹具修正过程，不是已消失的产品阻断；正向事实缺口仍在。
+- 本次首次shell命令 `python ...` 因无python别名exit127，在任何测试启动前失败；改用python3后得到上述两组正式结果。未修改测试来跳过失败。
+- 本批逐文件SHA及配对日志复核见 `codex-final-continuation-SHA256SUMS` 与 `codex-final-continuation-verification.json`。历史日志不重写。
+
+**Windows准备与结果严格分开。** 沿用 `experiments/a8_joint_acceptance/windows-full-acceptance.ps1`；OAuth前以临时HOME采集实机官方程序schema，不要求用户提前登录。已备部件不能称为完整desktop/faults driver；真实桌面隔离配置、实际推理宿主/账号、双向WS/工具/取消/重连、Job树、账号切换和新旧版完整联网升级回滚均未实机验收。启动前缺的是稳定代码、隔离服务/测试设备、四driver及审定manifest，不是要求这些实机结果事先通过。当前Linux环境无Windows二进制或控制通道。本次没有启动验收窗口、OAuth、生产服务或部署。
+
+**等待Claude的具体依赖不变。** 只读核查R1/A9仍为 `dc94198a`，A12为 `cfc0ca63`（分支含WIP祖先），正式复审材料仍为 `58cbee09`，没有新的正式复审缺陷可处理。需稳定交付commit与完整报告；R1 execution host/epoch、thread/turn、workId/attemptId、事件序列和退休语义；A9队列/审核/派发回归；A12全文件通道、撤销与传输中止、Windows句柄测试、v2_73/v2_74迁移回滚协调与旧版降级；真实隔离双Server/Redis/Connector/浏览器材料；oracle/files driver与非秘密审定manifest。Codex收到稳定材料后进行非作者审核及本方最小适配，不接管、不合WIP，也不安排人员交接。滑块无新缺陷证据，未改源码，继续等待DSH最终独立复审。
+
+**恢复施工所需信息。** 唯一总账仍为 `pr1-codex-final-closeout-ledger.md/.json` 的原51项，ID/负责人不变；本次仅更新A-7b、A-8-existing、A8-windows-kit、A8-joint-controller实际进度。工作分支 `feat/pr1-final-codex`，源码位置与调用链见 `pr1-codex-remaining-product-gaps.md`，失效修复见 `pr1-native-account-invalidation-implementation.md`。后续先用同一实机入口核查Windows原生事实能力，再按稳定R1字段接线；如仍无逐执行事实，按技术阻断报告由用户裁定受支持事实来源。正式桥仍未批准，不得自行接入。不要重跑旧总账生成器覆盖这些状态。Linux复核可用工作区 `.ui-pr0-tools/venv/bin/python`，PYTHONPATH含仓库与connector，保持隔离HOME；无需生产凭据或数据库。原始执行脚本/本地历史材料保存在 `.ui-final-codex-tools/`，远端已保存所需源码、日志、SHA与恢复说明，后续不得依赖未提交缓存恢复结论。
+
+以上不是关单或架构变更批准。整体NO-GO，责任人不变；技术阻断及证据提交用户裁定，当前未建议部署。

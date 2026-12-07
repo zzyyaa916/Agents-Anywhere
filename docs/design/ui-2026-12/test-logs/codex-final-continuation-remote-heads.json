@@ -1,0 +1,16 @@
+{
+  "sampledUTC": "2026-12-07T11:16:57.975825+00:00",
+  "command": [
+    "git",
+    "ls-remote",
+    "origin",
+    "refs/heads/feat/pr1-final-codex",
+    "refs/heads/feat/pr1-final-claude",
+    "refs/heads/feat/pr1-a12-claude"
+  ],
+  "exitCode": 0,
+  "stdout": "cfc0ca63830d59ccc781297e2b0fd1aadc88070a\trefs/heads/feat/pr1-a12-claude\ndc94198a1f300b668b6ca9c05ad795020fff7c61\trefs/heads/feat/pr1-final-claude\n20debb668128608cdef9a5e377ccbb0af97a5c9a\trefs/heads/feat/pr1-final-codex\n",
+  "stderr": "",
+  "sourceHead": "20debb668128608cdef9a5e377ccbb0af97a5c9a",
+  "scope": "read only; no WIP merge"
+}

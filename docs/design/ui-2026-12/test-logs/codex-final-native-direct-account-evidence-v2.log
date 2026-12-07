@@ -1,0 +1,27 @@
+F
+=================================== FAILURES ===================================
+__ test_current_login_is_not_identity_of_an_already_running_request[asyncio] ___
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-codex/pytest-71/test_current_login_is_not_iden0')
+
+    @pytest.mark.anyio
+    async def test_current_login_is_not_identity_of_an_already_running_request(tmp_path):
+        supplier = DirectSupplier()
+        supplier_websocket(supplier)
+        supplier.model_gate.clear()
+        async with serve(supplier.app) as (origin, _), Native(tmp_path / 'direct', origin, synthetic_chatgpt=True) as native:
+            thread = await native.thread()
+            turn = await native.start(thread)
+            try:
+                async with asyncio.timeout(20):
+                    while supplier.requests == 0:
+                        await asyncio.sleep(0.01)
+                assert supplier.used_fixture_account is True
+>               assert thread in native.live
+E               AssertionError: assert '01a24f7f-12ad-7de1-9ebd-8ebd5748f558' in {}
+E                +  where {} = <experiments.a8_local_bridge.native.Native object at 0xe89eb4f9b4a0>.live
+
+experiments/a8_joint_acceptance/test_native_identity.py:33: AssertionError
+=========================== short test summary info ============================
+FAILED experiments/a8_joint_acceptance/test_native_identity.py::test_current_login_is_not_identity_of_an_already_running_request[asyncio]
+1 failed in 2.59s
