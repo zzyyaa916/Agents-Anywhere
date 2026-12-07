@@ -83,33 +83,27 @@ def test_unexpected_controller_exception_still_writes_no_go_and_hashes(tmp_path,
 
 
 def test_timeout_cleans_registered_child_tree(tmp_path):
-    import os
-    import time
-
     import psutil
 
-    childfile = tmp_path / 'child.pid'
-    code = 'import subprocess,sys,time,pathlib; p=subprocess.Popen([sys.executable,"-c","import time; time.sleep(60)"]); pathlib.Path(sys.argv[1]).write_text(str(p.pid)); time.sleep(60)'
+    childfile = tmp_path / 'child.json'
+    code = 'import subprocess,sys,time,pathlib,json,psutil; p=subprocess.Popen([sys.executable,"-c","import time; time.sleep(60)"]); owned=psutil.Process(p.pid); pathlib.Path(sys.argv[1]).write_text(json.dumps({"pid":p.pid,"created":owned.create_time(),"exe":owned.exe()})); time.sleep(60)'
     evidence = runner.Evidence(tmp_path / 'evidence')
     record = evidence.run('tree-timeout', [sys.executable, '-c', code, str(childfile)], timeout=0.8)
     assert record['exitCode'] == 124
-    pid = int(childfile.read_text())
+    identity = json.loads(childfile.read_text())
+    def owned_alive():
+        try:
+            process = psutil.Process(identity['pid'])
+            return (process.create_time() == identity['created'] and process.exe() == identity['exe']
+                    and process.status() != psutil.STATUS_ZOMBIE)
+        except psutil.NoSuchProcess:
+            return False
     try:
-        alive = psutil.pid_exists(pid) and psutil.Process(pid).status() != psutil.STATUS_ZOMBIE
-        if alive:
-            process = psutil.Process(pid)
-            created = process.create_time()
-            try:
-                assert not alive, 'owned descendant survived its executor timeout'
-            finally:
-                if process.is_running() and process.create_time() == created:
-                    process.kill()
-        time.sleep(0.02)
-        assert not (psutil.pid_exists(pid) and psutil.Process(pid).status() != psutil.STATUS_ZOMBIE)
+        assert not owned_alive(), 'owned descendant survived its executor timeout'
     finally:
-        if os.name == 'nt' and psutil.pid_exists(pid):
-            process = psutil.Process(pid)
-            if process.status() != psutil.STATUS_ZOMBIE:
+        if owned_alive():
+            process = psutil.Process(identity['pid'])
+            if process.create_time() == identity['created'] and process.exe() == identity['exe']:
                 process.kill()
 
 
