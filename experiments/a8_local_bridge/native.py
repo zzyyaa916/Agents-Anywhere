@@ -114,6 +114,8 @@ class Native:
                 self.live.pop(thread, None)
                 if self.bridge:
                     self.bridge.finished(self.epoch, thread, turn)
+            elif method == 'account/updated' and self.bridge:
+                self.bridge.invalidate_identity()
             elif method == 'item/agentMessage/delta':
                 self.deltas += 1  # Never retain message text.
             elif method == 'item/completed':

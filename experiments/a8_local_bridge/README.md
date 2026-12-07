@@ -14,3 +14,6 @@ PYTHONPATH="$PWD:$PWD/connector" python -m pytest -q experiments/a8_local_bridge
 仅正常模型请求的原生元数据用于候选关联，还必须匹配控制器从可信原生事件登记的当前回合、宿主epoch与实际调用进程。供应商2xx推理响应与同份凭据的认证用量响应都成立后才能给出身份。请求头不独立充当执行证明。不保留提示词、模型输出或认证秘密；凭据仅在当前有界候选内存里，结束/撤销/重启清除。
 
 WebSocket通过显式install_websocket(bridge)仅增加原生Responses固定端点，真实CLI专项已通过；原生传输能力保持开启。尚未声称支持真实OAuth、Windows实机来源校验或官方桌面IPC。它们必须单独实测，失败时不得据HTTP原型通过接线产品。桥硬故障不能承诺在原生请求中途无损切回；已用原生thread/unsubscribe及thread/resume在空闲后恢复同会话直连，无需重启宿主；运行中拒绝切换。尚未验证桥进程硬崩溃后的完整恢复，不自动重启用户正在执行的任务。
+
+
+Windows/真实OAuth准备入口：windows-acceptance.ps1及client_acceptance.py。仅prepare/checks可在本人登录前使用；login由官方客户端交互完成，live才发送正常供应商模型请求，绝不扣重置卡。requirements-client.txt及隔离工具venv安装Connector依赖仅供验收。package_acceptance.py复用已有真实旧tag包循环。不得对已有用户profile运行prepare；不得把CLI结果、router PID探针或Linux自测冒充Windows/桌面通过。详细操作及影响范围见docs/design/ui-2026-12/pr1-a8-real-client-user-test-steps.md。

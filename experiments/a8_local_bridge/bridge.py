@@ -71,6 +71,7 @@ class LocalBridge:
         self.port = None
         self.authorized = set()
         self.running = {}
+        self.revoked_turns = {}
         self.candidates = {}
         self.client = None
         self.tasks = set()
@@ -97,6 +98,7 @@ class LocalBridge:
                 await asyncio.gather(*tasks, return_exceptions=True)
                 self.candidates.clear()
                 self.running.clear()
+                self.revoked_turns.clear()
                 self.client = None
 
     def register_host(self, pid: int):
@@ -112,6 +114,7 @@ class LocalBridge:
         self.host = None
         self.authorized.clear()
         self.running.clear()
+        self.revoked_turns.clear()
         self.candidates.clear()
         self.epoch = secrets.token_hex(16)
         self.nonce = secrets.token_urlsafe(32)
@@ -127,6 +130,8 @@ class LocalBridge:
     def started(self, epoch: str, thread: str, turn: str, *, attempt: str):
         if epoch != self.epoch or thread not in self.authorized:
             return
+        if self.revoked_turns.get(thread) != turn:
+            self.revoked_turns.pop(thread, None)
         self.running[thread] = (turn, attempt, True)
         candidate = self.candidates.get(thread)
         if candidate and candidate.turn != turn:
@@ -145,10 +150,17 @@ class LocalBridge:
     def finished(self, epoch: str, thread: str, turn: str):
         if epoch == self.epoch and self.running.get(thread, (None,))[0] == turn:
             self.running.pop(thread, None)
+            self.revoked_turns.pop(thread, None)
+            self._discard(thread)
+
+    def invalidate_identity(self):
+        self.revoked_turns.update((thread, run[0]) for thread, run in self.running.items())
+        for thread in tuple(self.candidates):
             self._discard(thread)
 
     def revoke_thread(self, thread):
         self.authorized.discard(thread)
+        self.revoked_turns.pop(thread, None)
         self.running.pop(thread, None)
         self._discard(thread)
 
@@ -173,7 +185,7 @@ class LocalBridge:
 
     def _verify_when_bound(self, thread):
         candidate = self.candidates.get(thread)
-        if (candidate is None or not candidate.accepted or candidate.task is not None or len(self.tasks) >= 32
+        if (candidate is None or self.revoked_turns.get(thread) == candidate.turn or not candidate.accepted or candidate.task is not None or len(self.tasks) >= 32
                 or self.running.get(thread, (None,))[0] != candidate.turn
                 or not self.running[thread][2]):
             return
@@ -205,6 +217,7 @@ class LocalBridge:
         candidate = self.candidates.get(thread)
         run = self.running.get(thread)
         if (candidate is None or self.host is None or candidate.epoch != self.epoch
+                or self.revoked_turns.get(thread) == turn
                 or run is None or run[0] != turn or not run[2] or candidate.turn != turn
                 or candidate.identity != expected_identity or candidate.verified_at is None
                 or not 0 <= time.monotonic() - candidate.verified_at <= 120):

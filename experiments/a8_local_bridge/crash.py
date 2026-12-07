@@ -62,6 +62,9 @@ class ProcessBridge:
     def waiting(self, *args):
         self._send('waiting', *args)
 
+    def invalidate_identity(self):
+        self._send('invalidate_identity')
+
     def revoke_thread(self, thread):
         self._send('revoke_thread', thread)
 

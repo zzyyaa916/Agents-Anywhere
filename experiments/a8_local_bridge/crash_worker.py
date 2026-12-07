@@ -25,7 +25,7 @@ async def main():
                 await bridge.reset_host()
             elif method == 'barrier':
                 print('{}', flush=True)
-            elif method in {'register_host', 'authorize_thread', 'waiting', 'finished', 'revoke_thread'}:
+            elif method in {'register_host', 'authorize_thread', 'waiting', 'finished', 'revoke_thread', 'invalidate_identity'}:
                 getattr(bridge, method)(*args)
             else:
                 raise ValueError('unknown private control operation')
