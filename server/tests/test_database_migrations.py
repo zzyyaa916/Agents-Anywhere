@@ -1031,9 +1031,9 @@ def test_unversioned_runtime_schema_is_classified_by_actual_columns(tmp_path,
     )
 
 
-def test_current_schema_version_is_v2_73() -> None:
-    assert CURRENT_SCHEMA_REVISION == "v2_73"
-    assert CURRENT_SCHEMA_VERSION == "2.73"
+def test_current_schema_version_is_v2_74() -> None:
+    assert CURRENT_SCHEMA_REVISION == "v2_74"
+    assert CURRENT_SCHEMA_VERSION == "2.74"
 
 
 def test_v2_49_tracks_inventory_scans_without_rewriting_sessions(
@@ -2886,7 +2886,7 @@ def test_pr1_skillsmp_device_migration_chain_round_trip(fresh_database_url):
     try:
         assert additions | {"group_links", "committee_attachments"} <= set(inspect(engine).get_table_names())
         with engine.begin() as connection:
-            assert connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "v2_73"
+            assert connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "v2_74"
             _insert_required(connection, "users", {"id": "migration-owner"})
         command.downgrade(_alembic_config(url), "v2_69")
         assert not additions & set(inspect(engine).get_table_names())

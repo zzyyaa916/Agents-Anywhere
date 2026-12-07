@@ -204,10 +204,10 @@ def test_v2_73_migration_round_trip(fresh_database_url):
         finally:
             await engine.dispose()
 
-    assert asyncio.run(columns()) == (1, 2, "v2_73")
+    assert asyncio.run(columns()) == (1, 2, "v2_74")
     command.downgrade(_alembic_config(fresh_database_url), "v2_72")
     assert asyncio.run(columns()) == (0, 0, "v2_72")
-    command.upgrade(_alembic_config(fresh_database_url), "head")
+    command.upgrade(_alembic_config(fresh_database_url), "v2_73")
     assert asyncio.run(columns()) == (1, 2, "v2_73")
 
 
@@ -274,7 +274,7 @@ def test_unversioned_v2_73_only_recognised_when_complete(fresh_database_url, dam
 
     upgrade_database_url = fresh_database_url
     from agent_server.infra.db.migrations import upgrade_database
-    upgrade_database(db_url=upgrade_database_url, revision="head")
+    upgrade_database(db_url=upgrade_database_url, revision="v2_73")
     engine = create_engine(_sync_url(fresh_database_url))
     try:
         with engine.begin() as conn:
