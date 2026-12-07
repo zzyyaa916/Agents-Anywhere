@@ -1,0 +1,49 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+________ test_private_worker_reset_reports_authoritative_epoch[asyncio] ________
+
+    @pytest.mark.anyio
+    async def test_private_worker_reset_reports_authoritative_epoch():
+        supplier = Supplier()
+        async with serve(supplier.app) as (origin, _), await ProcessBridge.launch(origin) as bridge:
+            before = bridge.epoch
+            await bridge.reset_host()
+            state = await bridge.barrier()
+>           assert state is not None, 'private worker must return its authoritative reset state'
+E           AssertionError: private worker must return its authoritative reset state
+E           assert None is not None
+
+experiments/a8_local_bridge/test_crash.py:167: AssertionError
+_____ test_normal_supplier_websocket_close_is_not_internal_error[asyncio] ______
+
+    @pytest.mark.anyio
+    async def test_normal_supplier_websocket_close_is_not_internal_error():
+        from fastapi import FastAPI
+    
+        supplier = FastAPI()
+    
+        @supplier.websocket('/responses')
+        async def completed(socket: WebSocket):
+            await socket.accept()
+            await socket.close(code=1000)
+    
+        async with serve(supplier) as (origin, _):
+            bridge = LocalBridge(Path(sys.executable), test_targets=(origin, origin + '/usage'))
+            install_websocket(bridge)
+            async with serve(bridge.app) as (_, port):
+                bridge.port = port
+                bridge.register_host(os.getpid())
+                async with connect(f'ws://127.0.0.1:{port}/aa/{bridge.nonce}/responses', proxy=None) as socket:
+                    with pytest.raises(ConnectionClosed) as failure:
+                        await socket.recv()
+>                   assert failure.value.rcvd.code == 1000
+E                   AssertionError: assert 1011 == 1000
+E                    +  where 1011 = Close(code=1011, reason='').code
+E                    +    where Close(code=1011, reason='') = ConnectionClosedError(Close(code=1011, reason=''), Close(code=1011, reason=''), True).rcvd
+E                    +      where ConnectionClosedError(Close(code=1011, reason=''), Close(code=1011, reason=''), True) = <ExceptionInfo ConnectionClosedError(Close(code=1011, reason=''), Close(code=1011, reason=''), True) tblen=2>.value
+
+experiments/a8_local_bridge/test_websocket.py:276: AssertionError
+=========================== short test summary info ============================
+FAILED experiments/a8_local_bridge/test_crash.py::test_private_worker_reset_reports_authoritative_epoch[asyncio]
+FAILED experiments/a8_local_bridge/test_websocket.py::test_normal_supplier_websocket_close_is_not_internal_error[asyncio]
+2 failed, 14 deselected in 9.74s
