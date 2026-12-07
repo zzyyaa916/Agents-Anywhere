@@ -31,7 +31,7 @@ def supplier_websocket(supplier):
     supplier.ws_inference_turns = []
 
     async def endpoint(socket: WebSocket):
-        await socket.accept()
+        await socket.accept(headers=[(b'x-codex-turn-state', b'fixture-affinity')])
         supplier.ws_connections += 1
         try:
             while True:
@@ -121,6 +121,7 @@ async def test_websocket_bounds_warmup_invalid_frames_and_epoch():
         bridge.started(bridge.epoch, 'thread', 'turn', attempt='attempt')
         url = f'ws://127.0.0.1:{bridge.port}/aa/{bridge.nonce}/responses'
         async with connect(url, additional_headers=headers(), proxy=None) as socket:
+            assert socket.response.headers['x-codex-turn-state'] == 'fixture-affinity'
             await socket.send(frame(generate=False))
             while json.loads(await socket.recv()).get('type') != 'response.completed':
                 pass
@@ -215,3 +216,38 @@ async def test_websocket_credentials_reconnect_and_unmanaged_frame_rejection():
             with pytest.raises(ConnectionClosed):
                 await socket.recv()
         assert supplier.requests == count and not bridge.candidates
+
+
+@pytest.mark.anyio
+async def test_supplier_websocket_redirect_never_reaches_another_listener():
+    from fastapi import FastAPI
+    from fastapi.responses import Response
+
+    received = []
+    trap = FastAPI()
+
+    @trap.websocket('/responses')
+    async def forbidden(socket: WebSocket):
+        received.append(True)
+        await socket.accept()
+        await socket.close()
+
+    async with serve(trap) as (trap_origin, _):
+        supplier = FastAPI()
+
+        @supplier.websocket('/responses')
+        async def redirected(socket: WebSocket):
+            await socket.send_denial_response(Response(status_code=307,
+                headers={'Location': trap_origin.replace('http:', 'ws:') + '/responses'}))
+
+        async with serve(supplier) as (origin, _):
+            bridge = LocalBridge(Path(sys.executable), test_targets=(origin, origin + '/usage'))
+            install_websocket(bridge)
+            async with serve(bridge.app) as (_, port):
+                bridge.port = port
+                bridge.register_host(os.getpid())
+                with pytest.raises(InvalidStatus):
+                    async with connect(f'ws://127.0.0.1:{port}/aa/{bridge.nonce}/responses',
+                                       additional_headers=headers(), proxy=None):
+                        pytest.fail('supplier redirect followed')
+                assert not received

@@ -13,6 +13,11 @@ from websockets.exceptions import ConnectionClosed, InvalidHandshake
 from experiments.a8_local_bridge.bridge import HOP, MAX_BODY, Candidate
 
 
+class FixedUpstream(connect):
+    def process_redirect(self, error):
+        return error  # Even same-origin redirects fall outside the fixed native endpoint.
+
+
 def install_websocket(bridge):
     async def relay(socket: WebSocket):
         if socket.path_params['nonce'] != bridge.nonce or not bridge.source_allowed(socket.client):
@@ -34,10 +39,13 @@ def install_websocket(bridge):
                                                query=urlencode(list(socket.query_params.multi_items()))))
             headers = {key: value for key, value in socket.headers.items()
                        if key.lower() not in HOP and not key.lower().startswith('sec-websocket-')}
-            async with connect(target, additional_headers=headers, proxy=None, compression=None,
+            async with FixedUpstream(target, additional_headers=headers, proxy=None, compression=None,
                                max_size=MAX_BODY, max_queue=1, write_limit=65536,
                                open_timeout=5, close_timeout=1) as upstream:
-                await socket.accept()
+                response_headers = [(key.encode('ascii'), value.encode('latin-1'))
+                                    for key, value in upstream.response.headers.raw_items()
+                                    if key.lower() not in HOP and not key.lower().startswith('sec-websocket-')]
+                await socket.accept(headers=response_headers)
                 bridge.metrics['ws_connections'] += 1
 
                 async def to_supplier():
