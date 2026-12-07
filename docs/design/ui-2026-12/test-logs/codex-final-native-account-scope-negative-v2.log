@@ -1,0 +1,80 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_changed_scope_does_not_requalify_old_execution[asyncio-account/updated] _
+
+event = 'account/updated'
+
+    @pytest.mark.anyio
+    @pytest.mark.parametrize('event', ['account/updated', 'transport'])
+    async def test_changed_scope_does_not_requalify_old_execution(event):
+        client, actions, runtime, key = context()
+        await actions._bind_account('sid', 'turn', key)
+        assert await running_executions(runtime, key) == [{'sessionId': 'sid', 'turnId': 'turn'}]
+        if event == 'transport':
+            client._clear_native_ownership()
+        else:
+            await client._emit({'method': event, 'params': {'authMode': None}})
+            await client._emit({'method': event, 'params': {'authMode': 'chatgpt'}})
+>       assert await running_executions(runtime, key) == [], 'same current account cannot revive a retired execution'
+E       AssertionError: same current account cannot revive a retired execution
+E       assert [{'sessionId'...nId': 'turn'}] == []
+E         
+E         Left contains one more item: {'sessionId': 'sid', 'turnId': 'turn'}
+E         Use -v to get more diff
+
+tests/test_codex_account_scope.py:37: AssertionError
+____ test_changed_scope_does_not_requalify_old_execution[asyncio-transport] ____
+
+event = 'transport'
+
+    @pytest.mark.anyio
+    @pytest.mark.parametrize('event', ['account/updated', 'transport'])
+    async def test_changed_scope_does_not_requalify_old_execution(event):
+        client, actions, runtime, key = context()
+        await actions._bind_account('sid', 'turn', key)
+        assert await running_executions(runtime, key) == [{'sessionId': 'sid', 'turnId': 'turn'}]
+        if event == 'transport':
+            client._clear_native_ownership()
+        else:
+            await client._emit({'method': event, 'params': {'authMode': None}})
+            await client._emit({'method': event, 'params': {'authMode': 'chatgpt'}})
+>       assert await running_executions(runtime, key) == [], 'same current account cannot revive a retired execution'
+E       AssertionError: same current account cannot revive a retired execution
+E       assert [{'sessionId'...nId': 'turn'}] == []
+E         
+E         Left contains one more item: {'sessionId': 'sid', 'turnId': 'turn'}
+E         Use -v to get more diff
+
+tests/test_codex_account_scope.py:37: AssertionError
+_____ test_auth_change_while_binding_response_is_late_cannot_bind[asyncio] _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfac6daa1b620>
+
+    @pytest.mark.anyio
+    async def test_auth_change_while_binding_response_is_late_cannot_bind(monkeypatch):
+        import connector.runtimes.codex.account_activity as activity
+        client, actions, _runtime, key = context()
+        gate = asyncio.Event()
+        async def read(_client):
+            await gate.wait()
+            return key
+        monkeypatch.setattr(activity, 'execution_account_key', read)
+        task = asyncio.create_task(actions._bind_account('sid', 'turn', key))
+        await asyncio.sleep(0)
+        await client._emit({'method': 'account/updated', 'params': {'authMode': None}})
+        gate.set()
+        await task
+>       assert actions.turn_accounts == {}
+E       AssertionError: assert {'sid': ('tur...c8f02f2a225')} == {}
+E         
+E         Left contains 1 more item:
+E         {'sid': ('turn',
+E                  '59760811319e9fd88a82fad22461db246423016b981bea99776d1c8f02f2a225')}
+E         Use -v to get more diff
+
+tests/test_codex_account_scope.py:54: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_codex_account_scope.py::test_changed_scope_does_not_requalify_old_execution[asyncio-account/updated]
+FAILED tests/test_codex_account_scope.py::test_changed_scope_does_not_requalify_old_execution[asyncio-transport]
+FAILED tests/test_codex_account_scope.py::test_auth_change_while_binding_response_is_late_cannot_bind[asyncio]
+3 failed in 1.87s

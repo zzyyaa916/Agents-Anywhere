@@ -1,0 +1,15 @@
+c905cc1462f6b6bf08799cf3c1e4f1ec4d2a39c5b7b9e7a8f7b15baf91d3b85c  docs/design/ui-2026-12/pr1-native-account-invalidation-implementation.md
+272634d684434f73eeb233116999cfb033fcef8ca0a8d78696e1f775c707af45  docs/design/ui-2026-12/test-logs/codex-final-native-account-scope-fixed-v1.json
+26b65f7aa42253f841cd8c70e27d535e20b9ccae219e9f28dd80146e852f24ff  docs/design/ui-2026-12/test-logs/codex-final-native-account-scope-fixed-v1.log
+b84bed3d7ace40d571d8e1ab390c0010468562bc25e894800c26742d2a32193f  docs/design/ui-2026-12/test-logs/codex-final-native-account-scope-negative-v1.launch-failure.json
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  docs/design/ui-2026-12/test-logs/codex-final-native-account-scope-negative-v1.log
+583731ffdf331b8c0cfd0a7d99c4c652210b65e62e4c7cbead09ec4a7c5ba49d  docs/design/ui-2026-12/test-logs/codex-final-native-account-scope-negative-v2.json
+3987fcd112c987bb4e68975d2dea082da8737f8ade9bed8c209f7f495e5ecfcc  docs/design/ui-2026-12/test-logs/codex-final-native-account-scope-negative-v2.log
+6fd0a6b6039baf927125a55e772da42100115bb73827ec7e76d0550f0922bedf  docs/design/ui-2026-12/test-logs/codex-final-native-account-scope-regression-v2.json
+621e4756695013257fb1631908c8857fe90ab0b2e1bf64fc8243fef6321b6092  docs/design/ui-2026-12/test-logs/codex-final-native-account-scope-regression-v2.log
+60a166d505541268d517a1522e093c66840669f66d85697b03bc282fad99daf3  docs/design/ui-2026-12/test-logs/codex-final-native-account-scope-regression-v3.json
+7f95b8edbb8aa5819291119510e846842250e9a424f91d2586ca1c72bfa15ce8  docs/design/ui-2026-12/test-logs/codex-final-native-account-scope-regression-v3.log
+849fbab383a96104d985c36d03aefd6ba9692837ee0aa423b2399c0c2cadc753  docs/design/ui-2026-12/test-logs/codex-final-native-account-scope-ruff-v1.json
+02183031df0d6c6b401b1a48fdaccab0836ef0c415009a1ecd9ed34e7c98fae1  docs/design/ui-2026-12/test-logs/codex-final-native-account-scope-ruff-v1.log
+792b38f510c4f65a12caa5ddacd35fb05b68b5a00140a3e8d4e0f0cb3c2527b3  docs/design/ui-2026-12/test-logs/codex-final-native-account-scope-ruff-v2.json
+82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18  docs/design/ui-2026-12/test-logs/codex-final-native-account-scope-ruff-v2.log

@@ -1,0 +1,23 @@
+{
+  "command": [
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/test_codex_account_scope.py",
+    "tests/test_codex_account_activity.py",
+    "tests/test_codex_account_query.py",
+    "tests/test_codex_sdk_client.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex/connector",
+  "sourceCommit": "bd1d66e8ad6cadfedad5eece185ba5a5974fe955",
+  "diffSHA256": "c8b5c3fe8968ca9a5beff33acbb248c55cd9c3b43bf17356cfd9ba3ebe10c0af",
+  "startedUTC": "2026-12-07T07:49:27.871247+00:00",
+  "finishedUTC": "2026-12-07T07:49:31.644028+00:00",
+  "exitCode": 0,
+  "log": "codex-final-native-account-scope-fixed-v1.log",
+  "SHA256": "26b65f7aa42253f841cd8c70e27d535e20b9ccae219e9f28dd80146e852f24ff",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit"
+}

@@ -1,0 +1,22 @@
+I001 [*] Import block is un-sorted or un-formatted
+  --> connector/runtimes/codex/turns/actions.py:60:9
+   |
+59 |     async def _bind_account(self, session_id, turn_id, account_before, scope=None):
+60 |         from connector.runtimes.codex.account_activity import execution_account_key, execution_scope
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+61 |
+62 |         if scope is None:
+   |
+help: Organize imports
+   |
+59 |     async def _bind_account(self, session_id, turn_id, account_before, scope=None):
+   -         from connector.runtimes.codex.account_activity import execution_account_key, execution_scope
+60 +         from connector.runtimes.codex.account_activity import (
+61 +             execution_account_key,
+62 +             execution_scope,
+63 +         )
+64 |
+   |
+
+Found 1 error.
+[*] 1 fixable with `--fix`.

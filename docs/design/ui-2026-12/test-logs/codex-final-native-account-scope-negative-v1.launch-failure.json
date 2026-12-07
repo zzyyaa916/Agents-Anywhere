@@ -1,0 +1,16 @@
+{
+  "command": [
+    "python3",
+    "../.ui-final-codex-tools/run.py",
+    "native-account-scope-negative-v1",
+    "connector",
+    "../.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/test_codex_account_scope.py"
+  ],
+  "exitCode": 1,
+  "errorType": "FileNotFoundError",
+  "detail": "tool Python path was resolved from connector cwd; no test started; empty original .log retained; launch traceback was returned in execution-tool output"
+}
