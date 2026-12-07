@@ -11,7 +11,7 @@ import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, RedirectResponse, StreamingResponse
 
-from experiments.a8_local_bridge.bridge import decode_payload
+from experiments.a8_local_bridge.bridge import MAX_BODY, decode_payload
 
 
 def fake_tokens(label='A'):
@@ -33,7 +33,8 @@ async def serve(app, *, port=0):
     sock.setblocking(False)
     port = sock.getsockname()[1]
     server = uvicorn.Server(uvicorn.Config(app, host='127.0.0.1', port=port, access_log=False,
-        log_level='critical', timeout_graceful_shutdown=1, limit_concurrency=40, proxy_headers=False))
+        log_level='critical', timeout_graceful_shutdown=1, limit_concurrency=40, proxy_headers=False,
+        ws_max_size=MAX_BODY, ws_max_queue=1))
     task = asyncio.create_task(server.serve(sockets=[sock]))
     async with asyncio.timeout(5):
         while not server.started:

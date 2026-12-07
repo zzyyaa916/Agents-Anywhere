@@ -13,4 +13,4 @@ PYTHONPATH="$PWD:$PWD/connector" python -m pytest -q experiments/a8_local_bridge
 
 仅正常模型请求的原生元数据用于候选关联，还必须匹配控制器从可信原生事件登记的当前回合、宿主epoch与实际调用进程。供应商2xx推理响应与同份凭据的认证用量响应都成立后才能给出身份。请求头不独立充当执行证明。不保留提示词、模型输出或认证秘密；凭据仅在当前有界候选内存里，结束/撤销/重启清除。
 
-尚未声称支持WebSocket、真实OAuth、Windows来源校验或官方桌面IPC。它们必须单独实测，失败时不得据HTTP原型通过接线产品。桥硬故障不能承诺在原生请求中途无损切回；已用原生thread/unsubscribe及thread/resume在空闲后恢复同会话直连，无需重启宿主；运行中拒绝切换。尚未验证桥进程硬崩溃后的完整恢复，不自动重启用户正在执行的任务。
+WebSocket通过显式install_websocket(bridge)仅增加原生Responses固定端点，真实CLI专项已通过；原生传输能力保持开启。尚未声称支持真实OAuth、Windows实机来源校验或官方桌面IPC。它们必须单独实测，失败时不得据HTTP原型通过接线产品。桥硬故障不能承诺在原生请求中途无损切回；已用原生thread/unsubscribe及thread/resume在空闲后恢复同会话直连，无需重启宿主；运行中拒绝切换。尚未验证桥进程硬崩溃后的完整恢复，不自动重启用户正在执行的任务。
