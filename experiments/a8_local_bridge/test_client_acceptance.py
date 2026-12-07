@@ -146,7 +146,9 @@ def test_official_logout_removes_only_owned_file_credentials(tmp_path, monkeypat
         auth.unlink()
         return SimpleNamespace(returncode=0)
     monkeypatch.setattr(kit.subprocess, 'run', logout)
-    assert kit.cleanup_login(root)['restored'] is True
+    result = kit.cleanup_login(root)
+    assert result['restored'] is True
+    assert result['cleanupStatus'] == 'succeeded'
     assert session.read_text() == 'session'
 
 
@@ -158,4 +160,36 @@ def test_logout_success_with_remaining_credentials_is_not_restored(tmp_path, mon
     (tmp_path / 'codex/auth.json').write_text('synthetic fixture, never read')
     monkeypatch.setattr(kit, 'load_root', lambda _: (tmp_path, tmp_path / 'codex.exe'))
     monkeypatch.setattr(kit.subprocess, 'run', lambda *_args, **_kwargs: SimpleNamespace(returncode=0))
-    assert kit.cleanup_login(tmp_path)['restored'] is False
+    result = kit.cleanup_login(tmp_path)
+    assert result['restored'] is False
+    assert result['cleanupStatus'] == 'failed'
+
+
+def test_cleanup_without_login_is_not_required(tmp_path, monkeypatch):
+    from experiments.a8_local_bridge import client_acceptance as kit
+
+    (tmp_path / 'codex').mkdir()
+    monkeypatch.setattr(kit, 'load_root', lambda _: (tmp_path, tmp_path / 'codex.exe'))
+    def unexpected_logout(*_args, **_kwargs):
+        raise AssertionError('no file-store login exists to clean up')
+    monkeypatch.setattr(kit.subprocess, 'run', unexpected_logout)
+    assert kit.cleanup_login(tmp_path) == {
+        'cleanupStatus': 'not_required', 'officialLogoutExitCode': None,
+        'credentialFileAbsent': True, 'restored': True, 'credentialContentsRead': False}
+
+
+def test_cleanup_nonzero_logout_is_failed_even_if_file_disappears(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from experiments.a8_local_bridge import client_acceptance as kit
+    (tmp_path / 'codex').mkdir()
+    auth = tmp_path / 'codex/auth.json'
+    auth.write_text('synthetic fixture, never read')
+    monkeypatch.setattr(kit, 'load_root', lambda _: (tmp_path, tmp_path / 'codex.exe'))
+    def logout(*_args, **_kwargs):
+        auth.unlink()
+        return SimpleNamespace(returncode=1)
+    monkeypatch.setattr(kit.subprocess, 'run', logout)
+    result = kit.cleanup_login(tmp_path)
+    assert result['cleanupStatus'] == 'failed'
+    assert result['restored'] is False

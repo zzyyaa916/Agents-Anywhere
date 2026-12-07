@@ -199,12 +199,18 @@ def cleanup_login(directory):
     home = root / 'codex'
     if home.resolve() != home.absolute() or not home.is_dir():
         raise ValueError('owned credential directory was redirected')
+    auth = home / 'auth.json'
+    if not auth.exists() and not auth.is_symlink():
+        return {'cleanupStatus': 'not_required', 'officialLogoutExitCode': None,
+                'credentialFileAbsent': True, 'restored': True, 'credentialContentsRead': False}
     result = subprocess.run([str(binary), '-c', 'cli_auth_credentials_store="file"', 'logout'],
         cwd=root, env=isolated_env(root, binary), stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL, timeout=30, check=False)
-    absent = not (home / 'auth.json').exists() and not (home / 'auth.json').is_symlink()
-    return {'officialLogoutExitCode': result.returncode, 'credentialFileAbsent': absent,
-            'restored': result.returncode == 0 and absent, 'credentialContentsRead': False}
+    absent = not auth.exists() and not auth.is_symlink()
+    restored = result.returncode == 0 and absent
+    return {'cleanupStatus': 'succeeded' if restored else 'failed',
+            'officialLogoutExitCode': result.returncode, 'credentialFileAbsent': absent,
+            'restored': restored, 'credentialContentsRead': False}
 
 
 def main():
