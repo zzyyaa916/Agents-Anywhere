@@ -1,6 +1,7 @@
 "use client"
 
 import { useFileAccessSessionId } from "@/features/files/file-access-session"
+import { FileAccessGrants } from "@/components/panels/file-access-grants"
 import * as React from "react"
 import {
   ArrowLeft,
@@ -82,6 +83,7 @@ export function SessionFilesPanel({
   const [treeError, setTreeError] = React.useState("")
   const requested = React.useRef(new Set<string>())
   const generation = React.useRef(0)
+  const [treeEpoch, setTreeEpoch] = React.useState(0)
   const [preview, setPreview] = React.useState<FilePreviewState | null>(null)
 
   const loadDir = React.useCallback(async (path: string) => {
@@ -116,7 +118,7 @@ export function SessionFilesPanel({
   React.useEffect(() => {
     if (tab !== "all" || rootPath !== null) return
     void loadDir(".")
-  }, [loadDir, rootPath, tab])
+  }, [loadDir, rootPath, tab, treeEpoch])
 
   React.useEffect(() => {
     if (selection?.kind !== "file") {
@@ -318,6 +320,19 @@ export function SessionFilesPanel({
           <X className="size-4" />
         </button>
       </div>
+
+      {tab === "all" && !selection ? (
+        <FileAccessGrants token={token ?? null} sessionId={fileSessionId} onChanged={() => {
+          // Authorized roots changed: drop cached listings and reload from the root.
+          generation.current += 1
+          requested.current.clear()
+          setDirs(new Map())
+          setTreeLoading(false)
+          setTreeError("")
+          setRootPath(null)
+          setTreeEpoch((value) => value + 1)
+        }} />
+      ) : null}
 
       <div className="min-h-0 flex-1 overflow-auto">
         {selection ? (

@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { dashboardApi, type FileGrant, type FileGrantList } from "@/features/dashboard/api"
 import { ApiError } from "@/lib/api/errors"
+import "./runtime-panel.css"
 
 /**
  * A-12: shows which directories the file panel may access for this session,
