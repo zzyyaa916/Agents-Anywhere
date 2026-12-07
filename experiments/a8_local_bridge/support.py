@@ -26,9 +26,9 @@ def fake_tokens(label='A'):
 
 
 @asynccontextmanager
-async def serve(app):
+async def serve(app, *, port=0):
     sock = socket.socket()
-    sock.bind(('127.0.0.1', 0))
+    sock.bind(('127.0.0.1', port))
     sock.listen(32)
     sock.setblocking(False)
     port = sock.getsockname()[1]

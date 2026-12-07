@@ -27,6 +27,7 @@ class Native:
         self.deltas = 0
         self.command_successes = 0
         self.failure_categories = []
+        self.retry_notifications = 0
         self.epoch = bridge.epoch if bridge else None
 
     async def __aenter__(self):
@@ -36,9 +37,11 @@ class Native:
         self.original_config = b'model="aa-fixture"\n'
         base = (f'http://127.0.0.1:{self.bridge.port}/aa/{self.bridge.nonce}'
                 if self.bridge else self.direct_origin)
-        config = self.original_config + (f'openai_base_url="{base}"\nchatgpt_base_url="{self.direct_origin}"\n'
-            'cli_auth_credentials_store="file"\n').encode()
-        (home / 'config.toml').write_bytes(config)
+        # Process-scoped overrides leave no dead bridge URL after controller SIGKILL.
+        (home / 'config.toml').write_bytes(self.original_config)
+        overrides = ['-c', 'openai_base_url=' + json.dumps(base),
+                     '-c', 'chatgpt_base_url=' + json.dumps(self.direct_origin),
+                     '-c', 'cli_auth_credentials_store="file"']
         tokens = fake_tokens()
         if self.synthetic_chatgpt:
             auth = {'auth_mode': 'chatgpt', 'tokens': {**tokens, 'id_token': tokens['access_token'],
@@ -49,7 +52,7 @@ class Native:
         env = {'PATH': '/usr/bin:/bin', 'HOME': str(self.directory), 'CODEX_HOME': str(home),
                'TZ': 'Asia/Shanghai', 'CODEX_EXEC_SERVER_PATH': '/opt/ai-runtimes/codex-exec-server',
                'CODEX_CODE_MODE_HOST_PATH': '/opt/ai-runtimes/codex-code-mode-host'}
-        self.process = await asyncio.create_subprocess_exec(str(BINARY), 'app-server', cwd=self.directory,
+        self.process = await asyncio.create_subprocess_exec(str(BINARY), *overrides, 'app-server', cwd=self.directory,
             env=env, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.DEVNULL, start_new_session=True)
         if self.bridge:
@@ -96,6 +99,8 @@ class Native:
             params = row.get('params') or {}
             thread = params.get('threadId')
             turn = (params.get('turn') or {}).get('id')
+            if method == 'error' and params.get('willRetry') is True:
+                self.retry_notifications += 1
             if method == 'turn/started':
                 self.live[thread] = turn
                 self.starts.append((thread, turn))
