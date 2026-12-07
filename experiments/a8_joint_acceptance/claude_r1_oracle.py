@@ -34,6 +34,12 @@ R1_TESTS = ["unit_tests/test_execution_lifecycle.py", "unit_tests/test_codex_ind
             "tests/test_task_board.py", "tests/test_board_review_integration.py"]
 
 
+def _new_token() -> str:
+    import secrets
+
+    return "aajoint-" + secrets.token_hex(16)
+
+
 def _safe_inputs():
     if not re.fullmatch(r"aa_joint_test_[a-z0-9_]+", DATABASE) or DATABASE in {"agents_anywhere", "agents_anywhere_fork"}:
         raise ValueError("a dedicated aa_joint_test_* database is required")
@@ -41,20 +47,68 @@ def _safe_inputs():
         raise ValueError("invalid Oracle SSH target")
     if not ROOT.startswith("/"):
         raise ValueError("AA_JOINT_ORACLE_ROOT must be the absolute checkout path on Oracle")
-    if not PG_URL_HOST.startswith(("127.0.0.1:", "[::1]:")):
+    if not re.fullmatch(r"(127\.0\.0\.1|\[::1\]):[0-9]{2,5}", PG_URL_HOST):
         raise ValueError("PostgreSQL must be reached on Oracle loopback")
+    if not re.fullmatch(r"[a-z_][a-z0-9_]{0,62}", PG_USER):
+        raise ValueError("invalid PostgreSQL role name")
+    if not re.fullmatch(r"[0-9]{2,5}", REDIS_PORT):
+        raise ValueError("invalid Redis port")
 
 
-def _ssh(remote: str, log_stem: Path, timeout: int) -> dict:
-    argv = ["ssh", "-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", TARGET, remote]
+TRANSPORT = os.environ.get("AA_JOINT_TRANSPORT", "ssh")  # "ssh" (Windows window) or "ai-ssh" (verified Linux)
+REMOTE_LIMIT = 1500  # hard remote deadline (seconds); always shorter than the local wait
+KILL_AFTER = 15
+CLEANUP_GRACE = 30
+
+
+def _transport(remote: str) -> list[str]:
+    if TRANSPORT == "ssh":
+        return ["ssh", "-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", TARGET, remote]
+    if TRANSPORT == "ai-ssh":
+        return ["ai-ssh", TARGET, remote]
+    raise ValueError("unsupported transport")
+
+
+def _ssh(remote: str, log_stem: Path, timeout: int, *, token: str | None = None,
+         remote_deadline: int | None = None) -> dict:
+    """Run one remote step; on local timeout/cancel, prove the remote task ended.
+
+    The remote task is bounded by its own `timeout -k` deadline, so it ends even if
+    this transport dies. After a local timeout we wait past that deadline and look
+    for processes of our own UID carrying this run's unique token; the receipt says
+    'terminated', 'still_running' or 'unknown' — never assumed.
+    """
+    argv = _transport(remote)
     out, err = log_stem.with_suffix(".stdout.log"), log_stem.with_suffix(".stderr.log")
+    cleanup = "not_needed"
     with out.open("xb") as so, err.open("xb") as se:
         try:
             code = subprocess.run(argv, stdout=so, stderr=se, timeout=timeout, check=False).returncode
-        except subprocess.TimeoutExpired:
+        except (subprocess.TimeoutExpired, KeyboardInterrupt):
             code = 124
+            cleanup = _confirm_remote_gone(token, remote_deadline) if token else "unknown"
     digest = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (out, err)}
-    return {"argv": argv, "exitCode": code, "logs": [out.name, err.name], "sha256": digest}
+    return {"argv": [a if a != remote else "<remote command>" for a in argv], "exitCode": code,
+            "logs": [out.name, err.name], "sha256": digest, "remoteCleanup": cleanup}
+
+
+def _confirm_remote_gone(token: str, remote_deadline: int | None) -> str:
+    import time
+
+    if remote_deadline is not None:
+        time.sleep(max(0, remote_deadline + KILL_AFTER + 5 - time.monotonic()))
+    probe = ("set -eu; if pgrep -u \"$(id -u)\" -f -- " + shlex.quote(token) + " >/dev/null; "
+             "then echo still_running; else echo terminated; fi")
+    for _ in range(3):
+        try:
+            result = subprocess.run(_transport(probe), capture_output=True, text=True, timeout=CLEANUP_GRACE,
+                                    check=False)
+        except subprocess.TimeoutExpired:
+            continue
+        state = result.stdout.strip().splitlines()[-1:] if result.returncode == 0 else []
+        if state and state[0] in {"terminated", "still_running"}:
+            return state[0]
+    return "unknown"
 
 
 def _expected_commit() -> str:
@@ -66,32 +120,45 @@ def _expected_commit() -> str:
     return head
 
 
-def _remote(body: str, *, admitted: bool) -> str:
-    """Strict remote shell: any failure aborts; checkout and baseline are verified first.
+def _env_argv(token: str) -> list[str]:
+    """Non-secret parameters travel inside the admitted argv (aa-task-run's sudo drops
+    the caller environment); the test signing secret is generated inside the task."""
+    url = f"postgresql+asyncpg://{PG_USER}@{PG_URL_HOST}/{DATABASE}"
+    return ["/usr/bin/env", f"AGENT_SERVER_TEST_DB_URL={url}",
+            f"AGENT_SERVER_REDIS_URL=redis://127.0.0.1:{REDIS_PORT}/0", "TZ=Asia/Shanghai",
+            f"AA_JOINT_RUN_TOKEN={token}"]
 
-    Heavy test work goes through the existing aa-task-run admission (no new scheduler);
-    if admission is unavailable the step fails instead of bypassing it.
+
+def _remote(test_argv: list[str], *, admitted: bool, token: str, limit: int = REMOTE_LIMIT) -> str:
+    """Strict remote shell: checkout and baseline verified first; any failure aborts.
+
+    Heavy work runs through the existing aa-task-run admission (failing, never
+    bypassing, if unavailable) under a hard `timeout -k` deadline.
     """
-    runner = "aa-task-run --class heavy -- " if admitted else ""
+    inner = _env_argv(token) + ["sh", "-c",
+                                'AGENT_SERVER_SECRET="$(openssl rand -hex 32)"; export AGENT_SERVER_SECRET; '
+                                'exec "$@"', "aa-joint"] + test_argv
+    bounded = ["timeout", "-k", str(KILL_AFTER), str(limit)] + inner
+    runner = ["aa-task-run", "--class", "heavy", "--"] if admitted else []
     return ("set -eu; cd " + shlex.quote(ROOT + "/server") + "; "
             "test \"$(git rev-parse HEAD)\" = " + shlex.quote(_expected_commit()) + "; "
-            + _remote_env() + runner + body)
-
-
-def _remote_env() -> str:
-    url = f"postgresql+asyncpg://{PG_USER}@{PG_URL_HOST}/{DATABASE}"
-    return (f"export AGENT_SERVER_TEST_DB_URL={shlex.quote(url)} "
-            f"AGENT_SERVER_REDIS_URL=redis://127.0.0.1:{REDIS_PORT}/0 TZ=Asia/Shanghai; ")
+            + shlex.join(runner + bounded))
 
 
 def preflight(evidence: Path) -> int:
     _safe_inputs()
-    remote = _remote("grep -q 'CURRENT_SCHEMA_REVISION = \"v2_74\"' agent_server/infra/db/migrations.py && "
-              "redis-cli -p " + shlex.quote(REDIS_PORT) + " PING | grep -q PONG && "
-              ".venv/bin/python -c \"import asyncio,os,asyncpg;"
-              "u=os.environ['AGENT_SERVER_TEST_DB_URL'].replace('+asyncpg','');"
-              "asyncio.run(asyncpg.connect(u)).is_closed() is False or exit(1)\"", admitted=False)
-    record = _ssh(remote, evidence / "oracle-preflight", 60)
+    token = _new_token()
+    probe = ("import asyncio,os,asyncpg,pathlib,sys\n"
+             "assert 'CURRENT_SCHEMA_REVISION = \"v2_74\"' in pathlib.Path('agent_server/infra/db/migrations.py').read_text()\n"
+             "u=os.environ['AGENT_SERVER_TEST_DB_URL'].replace('+asyncpg','')\n"
+             "async def main():\n"
+             "    c=await asyncpg.connect(u)\n"
+             "    await c.execute('SET default_transaction_read_only = on')\n"
+             "    await c.close()\n"
+             "asyncio.run(main())\n")
+    remote = _remote([".venv/bin/python", "-c", probe], admitted=True, token=token, limit=60) + \
+        "; redis-cli -p " + shlex.quote(REDIS_PORT) + " PING | grep -q PONG"
+    record = _ssh(remote, evidence / "oracle-preflight", 120, token=token)
     print(json.dumps({"preflight": record["exitCode"] == 0}))
     return 0 if record["exitCode"] == 0 else 2
 
@@ -99,12 +166,17 @@ def preflight(evidence: Path) -> int:
 def run(receipt: Path) -> int:
     _safe_inputs()
     evidence = receipt.parent
-    remote = _remote(".venv/bin/python -m pytest -q -p no:cacheprovider " + " ".join(map(shlex.quote, R1_TESTS)),
-                     admitted=True)
-    record = _ssh(remote, evidence / "oracle-r1-suite", 1800)
+    import time
+
+    token = _new_token()
+    remote = _remote([".venv/bin/python", "-m", "pytest", "-q", "-p", "no:cacheprovider", *R1_TESTS],
+                     admitted=True, token=token)
+    deadline = int(time.monotonic()) + REMOTE_LIMIT
+    record = _ssh(remote, evidence / "oracle-r1-suite", REMOTE_LIMIT + 120, token=token, remote_deadline=deadline)
     ok = record["exitCode"] == 0
     item = {"status": "PASS" if ok else "FAIL", "provenance": "real" if ok else "unproved",
             "evidence": record["logs"], "exitCode": record["exitCode"], "sha256": record["sha256"],
+            "remoteCleanup": record["remoteCleanup"],
             "scope": ("single-process Server test suites (TestClient + handler) on Oracle real PostgreSQL; "
                       "NOT dual-Server/Redis interleaving (TA-03) and NOT desktop/runtime execution")}
     payload = {"driver": "oracle", "author": "Claude Code",

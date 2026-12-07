@@ -52,9 +52,14 @@ def run(receipt: Path) -> int:
     windows_skipped = bool(re.search(r"SKIPPED.*test_secure_fs_windows", output))
     a12_ok = connector["exitCode"] == 0 and sys.platform == "win32" and not windows_skipped
     oracle._safe_inputs()
-    remote = oracle._remote(".venv/bin/python -m pytest -q -p no:cacheprovider " + " ".join(SERVER_TESTS),
-                            admitted=True)
-    server = oracle._ssh(remote, evidence / "files-server-authorization", 1800)
+    import time
+
+    token = oracle._new_token()
+    remote = oracle._remote([".venv/bin/python", "-m", "pytest", "-q", "-p", "no:cacheprovider", *SERVER_TESTS],
+                            admitted=True, token=token)
+    deadline = int(time.monotonic()) + oracle.REMOTE_LIMIT
+    server = oracle._ssh(remote, evidence / "files-server-authorization", oracle.REMOTE_LIMIT + 120,
+                         token=token, remote_deadline=deadline)
     perm_ok = server["exitCode"] == 0
     payload = {"driver": "files", "author": "Claude Code", "results": {
         "a12": {"status": "PASS" if a12_ok else "FAIL", "provenance": "real" if a12_ok else "unproved",
@@ -64,6 +69,7 @@ def run(receipt: Path) -> int:
                 "scope": "Connector file boundary on this host's real filesystem"},
         "permissions": {"status": "PASS" if perm_ok else "FAIL", "provenance": "real" if perm_ok else "unproved",
                         "evidence": server["logs"], "exitCode": server["exitCode"], "sha256": server["sha256"],
+                        "remoteCleanup": server["remoteCleanup"],
                         "scope": ("single-process Server authorization suites on Oracle real PostgreSQL; "
                                   "Connector side covered by the a12 category on this host")},
     }}
