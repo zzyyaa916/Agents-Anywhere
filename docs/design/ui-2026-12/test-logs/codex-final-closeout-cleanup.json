@@ -1,0 +1,19 @@
+{
+  "registered": [
+    [
+      2917477,
+      1796620987.76,
+      "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/bin/python3.12"
+    ]
+  ],
+  "failures": [
+    {
+      "role": "web",
+      "errorType": "AssertionError"
+    }
+  ],
+  "remaining": [],
+  "pgStopped": true,
+  "restored": false,
+  "preserved": "raw evidence and task database files only; no production services touched"
+}

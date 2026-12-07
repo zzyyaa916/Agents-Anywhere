@@ -1,0 +1,586 @@
+{
+  "policy": "Only exact ephemeral fixture credentials redacted; original bytes retained privately, original and published hashes distinct. No auth files copied.",
+  "records": [
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/raw/codex-final-closeout-history-inventory-v1.json",
+      "published": "codex-final-closeout-history-inventory-v1.json",
+      "originalSHA256": "1257f51dcea92298bbc325debfe20c5ebb629ab81bfbafd2d8fc95ff78c44dd3",
+      "publishedSHA256": "1257f51dcea92298bbc325debfe20c5ebb629ab81bfbafd2d8fc95ff78c44dd3",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/raw/codex-final-closeout-history-inventory-v1.log",
+      "published": "codex-final-closeout-history-inventory-v1.log",
+      "originalSHA256": "72c2af9542a278be0bc09820d4ee8e48655d411ed17cac6b12df4b59290bf5e9",
+      "publishedSHA256": "72c2af9542a278be0bc09820d4ee8e48655d411ed17cac6b12df4b59290bf5e9",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/raw/codex-final-closeout-sliders-cleanup-confirm-v1.json",
+      "published": "codex-final-closeout-sliders-cleanup-confirm-v1.json",
+      "originalSHA256": "48ff475b4bf6d7b54b7d2f0e293f9b97ca51229eb07d0da8efc249bceb69133a",
+      "publishedSHA256": "48ff475b4bf6d7b54b7d2f0e293f9b97ca51229eb07d0da8efc249bceb69133a",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/raw/codex-final-closeout-sliders-cleanup-confirm-v1.log",
+      "published": "codex-final-closeout-sliders-cleanup-confirm-v1.log",
+      "originalSHA256": "a11ab0a41abe7e3415a5fa5a91952c63fa1d5bf0c85e591af12c49a1b9e6220a",
+      "publishedSHA256": "a11ab0a41abe7e3415a5fa5a91952c63fa1d5bf0c85e591af12c49a1b9e6220a",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/raw/codex-final-closeout-sliders-cleanup-v1.json",
+      "published": "codex-final-closeout-sliders-cleanup-v1.json",
+      "originalSHA256": "3997a6c286a659fbeb23b31beafbd25c73ce5030a628b9d1342ed474a6d3f0b2",
+      "publishedSHA256": "3997a6c286a659fbeb23b31beafbd25c73ce5030a628b9d1342ed474a6d3f0b2",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/raw/codex-final-closeout-sliders-cleanup-v1.log",
+      "published": "codex-final-closeout-sliders-cleanup-v1.log",
+      "originalSHA256": "587be3d1a4277948f20c9acdbe91f5b169bb2cff9daf1c5607ea0f7c000fa840",
+      "publishedSHA256": "587be3d1a4277948f20c9acdbe91f5b169bb2cff9daf1c5607ea0f7c000fa840",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/raw/codex-final-closeout-sliders-five-viewports-v1.json",
+      "published": "codex-final-closeout-sliders-five-viewports-v1.json",
+      "originalSHA256": "44f904dfa9cd74c1c33c3c997e18913a3395ca0e93de6c6bda26ee0d85f57e3e",
+      "publishedSHA256": "44f904dfa9cd74c1c33c3c997e18913a3395ca0e93de6c6bda26ee0d85f57e3e",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/raw/codex-final-closeout-sliders-five-viewports-v1.log",
+      "published": "codex-final-closeout-sliders-five-viewports-v1.log",
+      "originalSHA256": "0141ad2bc2045d24f527c6592959053c24622d8a1a53adb4d491a14049fd312f",
+      "publishedSHA256": "0141ad2bc2045d24f527c6592959053c24622d8a1a53adb4d491a14049fd312f",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/raw/codex-final-closeout-sliders-pg-v1.json",
+      "published": "codex-final-closeout-sliders-pg-v1.json",
+      "originalSHA256": "de62bac8a1f5794ac46b4cac0abdd0d85e8ced5dbf41f70ea29ffc13a98627ee",
+      "publishedSHA256": "de62bac8a1f5794ac46b4cac0abdd0d85e8ced5dbf41f70ea29ffc13a98627ee",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/raw/codex-final-closeout-sliders-pg-v1.log",
+      "published": "codex-final-closeout-sliders-pg-v1.log",
+      "originalSHA256": "03d4b1edf58c55684793eae8be8ce10c64cfa879c162e6109962d70b2cc53119",
+      "publishedSHA256": "03d4b1edf58c55684793eae8be8ce10c64cfa879c162e6109962d70b2cc53119",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/raw/codex-final-closeout-sliders-real-accounts-v2.json",
+      "published": "codex-final-closeout-sliders-real-accounts-v2.json",
+      "originalSHA256": "73925fb345fb230835db2ce3dabca0d04c9c501b2dfc1d06e496e1c3b9346098",
+      "publishedSHA256": "73925fb345fb230835db2ce3dabca0d04c9c501b2dfc1d06e496e1c3b9346098",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/raw/codex-final-closeout-sliders-real-accounts-v2.log",
+      "published": "codex-final-closeout-sliders-real-accounts-v2.log",
+      "originalSHA256": "23dba31f9d8ea035c78f0f4d4ec5e6dae45e1ef15f39d3a276bc3012cddab4b1",
+      "publishedSHA256": "23dba31f9d8ea035c78f0f4d4ec5e6dae45e1ef15f39d3a276bc3012cddab4b1",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/raw/codex-final-closeout-sliders-real-accounts-v3.json",
+      "published": "codex-final-closeout-sliders-real-accounts-v3.json",
+      "originalSHA256": "c61c7ee6495f1683b1f9bd655b0ae63c5150b8978e50c8bd6fafbbb78736fd40",
+      "publishedSHA256": "c61c7ee6495f1683b1f9bd655b0ae63c5150b8978e50c8bd6fafbbb78736fd40",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/raw/codex-final-closeout-sliders-real-accounts-v3.log",
+      "published": "codex-final-closeout-sliders-real-accounts-v3.log",
+      "originalSHA256": "39f147a8bfb63b7edad4b8fd4802ca03b0a33809bb862b907767088e8c423fa2",
+      "publishedSHA256": "39f147a8bfb63b7edad4b8fd4802ca03b0a33809bb862b907767088e8c423fa2",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/raw/codex-final-closeout-sliders-two-contexts-v1.json",
+      "published": "codex-final-closeout-sliders-two-contexts-v1.json",
+      "originalSHA256": "bf8727a176084b990e9494da84a23f2189c8bb5ce12e078cb8b5aa4988b22a07",
+      "publishedSHA256": "bf8727a176084b990e9494da84a23f2189c8bb5ce12e078cb8b5aa4988b22a07",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/raw/codex-final-closeout-sliders-two-contexts-v1.log",
+      "published": "codex-final-closeout-sliders-two-contexts-v1.log",
+      "originalSHA256": "fcbcaa7bc41f3cbb81875e04723e27a7fd0a4b6a23c318eaacc6d00f6da1a5ac",
+      "publishedSHA256": "fcbcaa7bc41f3cbb81875e04723e27a7fd0a4b6a23c318eaacc6d00f6da1a5ac",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/raw/codex-final-closeout-web-build-v1.json",
+      "published": "codex-final-closeout-web-build-v1.json",
+      "originalSHA256": "5372a34d65c13710a107805cea92a88233fb06d4056389218af9aa68447162f9",
+      "publishedSHA256": "5372a34d65c13710a107805cea92a88233fb06d4056389218af9aa68447162f9",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/raw/codex-final-closeout-web-build-v1.log",
+      "published": "codex-final-closeout-web-build-v1.log",
+      "originalSHA256": "05c7c703f50419183a8fb94b07670e3a9acfb62b6320098fd20a85391f518d2f",
+      "publishedSHA256": "05c7c703f50419183a8fb94b07670e3a9acfb62b6320098fd20a85391f518d2f",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/raw/codex-final-closeout-web-suite-v1.json",
+      "published": "codex-final-closeout-web-suite-v1.json",
+      "originalSHA256": "9da93be116c38935201715da2df98b31a74f8d2fa86ad0a0b3551617566284bc",
+      "publishedSHA256": "9da93be116c38935201715da2df98b31a74f8d2fa86ad0a0b3551617566284bc",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/raw/codex-final-closeout-web-suite-v1.log",
+      "published": "codex-final-closeout-web-suite-v1.log",
+      "originalSHA256": "ecef180ae2e65f618875befce306898fe242cae2e19f21c84cf883cfa3461a1a",
+      "publishedSHA256": "ecef180ae2e65f618875befce306898fe242cae2e19f21c84cf883cfa3461a1a",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/raw/codex-final-closeout-web-warmup-v1.json",
+      "published": "codex-final-closeout-web-warmup-v1.json",
+      "originalSHA256": "69daa9ac559246cac8c522b48f637d45a65de9f93064251f91d4c709fa228258",
+      "publishedSHA256": "69daa9ac559246cac8c522b48f637d45a65de9f93064251f91d4c709fa228258",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/raw/codex-final-closeout-web-warmup-v1.log",
+      "published": "codex-final-closeout-web-warmup-v1.log",
+      "originalSHA256": "95a540f4b34bf978a290c6f5ed52194f22a90f9a0badce15c6e3932c8b434215",
+      "publishedSHA256": "95a540f4b34bf978a290c6f5ed52194f22a90f9a0badce15c6e3932c8b434215",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/environment.json",
+      "published": "codex-final-closeout-environment.json",
+      "originalSHA256": "ab9c61a6b2885d2376cc844a79ba331e6903552ebecd26890cddd389d2e2155e",
+      "publishedSHA256": "ab9c61a6b2885d2376cc844a79ba331e6903552ebecd26890cddd389d2e2155e",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/cleanup.json",
+      "published": "codex-final-closeout-cleanup.json",
+      "originalSHA256": "43ffe56fba4bf30a1ea84aa3c5c422b64bf86271d04ca06899c6c0b01b9543ec",
+      "publishedSHA256": "43ffe56fba4bf30a1ea84aa3c5c422b64bf86271d04ca06899c6c0b01b9543ec",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/cleanup-confirm.json",
+      "published": "codex-final-closeout-cleanup-confirm.json",
+      "originalSHA256": "efda547689e93758ce6017cb94e432c5156851ad43c32d0211812cc83b3d9233",
+      "publishedSHA256": "efda547689e93758ce6017cb94e432c5156851ad43c32d0211812cc83b3d9233",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/agents-restoration.json",
+      "published": "codex-final-closeout-agents-restoration.json",
+      "originalSHA256": "64b91ab9b30e647db85ff6425a701828b2b8abda993aa85bf6acc2170f183b75",
+      "publishedSHA256": "64b91ab9b30e647db85ff6425a701828b2b8abda993aa85bf6acc2170f183b75",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/history-inventory.json",
+      "published": "codex-final-closeout-history-inventory.json",
+      "originalSHA256": "2926fc9761e8ffab9b2411af32d0a79f6e4173b3096fe6b9a3cf3ed3fae81515",
+      "publishedSHA256": "2926fc9761e8ffab9b2411af32d0a79f6e4173b3096fe6b9a3cf3ed3fae81515",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/two_accounts.py",
+      "published": "codex-final-closeout-two-accounts.py",
+      "originalSHA256": "209ebcaf0da8c706e0a479c0cf649bb1fa8556915627851d423aa63bc3cf4449",
+      "publishedSHA256": "209ebcaf0da8c706e0a479c0cf649bb1fa8556915627851d423aa63bc3cf4449",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/sliders_browser.py",
+      "published": "codex-final-closeout-sliders-browser.py",
+      "originalSHA256": "d67f31c1c03d6a7feb2acafe4da13d5b50334def6bee8ccb1beb975f30c341a6",
+      "publishedSHA256": "d67f31c1c03d6a7feb2acafe4da13d5b50334def6bee8ccb1beb975f30c341a6",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/two_devices.py",
+      "published": "codex-final-closeout-two-devices.py",
+      "originalSHA256": "789f25071403de70e45d31110a8cce559ffa4d2e0ad1f8800f3cb9ebfba69c20",
+      "publishedSHA256": "789f25071403de70e45d31110a8cce559ffa4d2e0ad1f8800f3cb9ebfba69c20",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/history_inventory.py",
+      "published": "codex-final-closeout-history-inventory.py",
+      "originalSHA256": "24d8b3ad52c3230e9342175a568614a35ad85921c8720f34339577744ce55c2d",
+      "publishedSHA256": "24d8b3ad52c3230e9342175a568614a35ad85921c8720f34339577744ce55c2d",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/cleanup.py",
+      "published": "codex-final-closeout-cleanup.py",
+      "originalSHA256": "a50caa8a83bd7ec5972723df874b8e9a6a11a05dc364bc4aade02b197a19e18d",
+      "publishedSHA256": "a50caa8a83bd7ec5972723df874b8e9a6a11a05dc364bc4aade02b197a19e18d",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/cleanup-confirm.py",
+      "published": "codex-final-closeout-cleanup-confirm.py",
+      "originalSHA256": "df46a76c242b412f44af1877d706a15f150e3ba270ae7e28c03ff56d870c5558",
+      "publishedSHA256": "df46a76c242b412f44af1877d706a15f150e3ba270ae7e28c03ff56d870c5558",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/browser_app.py",
+      "published": "codex-final-closeout-browser-app.py",
+      "originalSHA256": "c170589ca09016f15ef38fb3980b88155bb6129a4859755b6e8ad8380249995d",
+      "publishedSHA256": "c170589ca09016f15ef38fb3980b88155bb6129a4859755b6e8ad8380249995d",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-0-0-1280x720.png",
+      "published": "codex-closeout-sliders-sliders-0-0-1280x720.png",
+      "originalSHA256": "0c96160e16b02519a6ffe459d8f623e2a6f7775c13f79748aea6516a42df209a",
+      "publishedSHA256": "0c96160e16b02519a6ffe459d8f623e2a6f7775c13f79748aea6516a42df209a",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-0-0-1440x600.png",
+      "published": "codex-closeout-sliders-sliders-0-0-1440x600.png",
+      "originalSHA256": "241d04e80c0377cf4cfced8ad8f7c39f34363d663a11a58003ecd925e28f023b",
+      "publishedSHA256": "241d04e80c0377cf4cfced8ad8f7c39f34363d663a11a58003ecd925e28f023b",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-0-0-1440x768.png",
+      "published": "codex-closeout-sliders-sliders-0-0-1440x768.png",
+      "originalSHA256": "b5fd8b8cc923108a49dddb0b0d8b235e6d1a1579ac8afd6cfa90550bca15c6c3",
+      "publishedSHA256": "b5fd8b8cc923108a49dddb0b0d8b235e6d1a1579ac8afd6cfa90550bca15c6c3",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-0-0-1440x900.png",
+      "published": "codex-closeout-sliders-sliders-0-0-1440x900.png",
+      "originalSHA256": "08134fe76abd19edf5000871ce43e481509ae9c6b3fc48933d078e4cddd6eac3",
+      "publishedSHA256": "08134fe76abd19edf5000871ce43e481509ae9c6b3fc48933d078e4cddd6eac3",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-0-0-390x844.png",
+      "published": "codex-closeout-sliders-sliders-0-0-390x844.png",
+      "originalSHA256": "5790ec94d4c3a33a5511dc1375cc53c30c09d979daaece7ca6e6e20d30d88b01",
+      "publishedSHA256": "5790ec94d4c3a33a5511dc1375cc53c30c09d979daaece7ca6e6e20d30d88b01",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-10-120-1280x720.png",
+      "published": "codex-closeout-sliders-sliders-10-120-1280x720.png",
+      "originalSHA256": "be7eee1d7dc9b469510fcd1c0d843633d6a6a891b56ecda851fe392be708e312",
+      "publishedSHA256": "be7eee1d7dc9b469510fcd1c0d843633d6a6a891b56ecda851fe392be708e312",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-10-120-1440x600.png",
+      "published": "codex-closeout-sliders-sliders-10-120-1440x600.png",
+      "originalSHA256": "bd19c85ee707e1c05e501477036e9339ce8ce279c5314bf940685b7117694728",
+      "publishedSHA256": "bd19c85ee707e1c05e501477036e9339ce8ce279c5314bf940685b7117694728",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-10-120-1440x768.png",
+      "published": "codex-closeout-sliders-sliders-10-120-1440x768.png",
+      "originalSHA256": "60530590da75373b36964c30a81d049149f0209ec0bb0cc30fc8573e703910b2",
+      "publishedSHA256": "60530590da75373b36964c30a81d049149f0209ec0bb0cc30fc8573e703910b2",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-10-120-1440x900.png",
+      "published": "codex-closeout-sliders-sliders-10-120-1440x900.png",
+      "originalSHA256": "6135681ba27a84e1bbec02e15bfa1092d64e0211262ce60335bab208770e8860",
+      "publishedSHA256": "6135681ba27a84e1bbec02e15bfa1092d64e0211262ce60335bab208770e8860",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-10-120-390x844.png",
+      "published": "codex-closeout-sliders-sliders-10-120-390x844.png",
+      "originalSHA256": "bc74f25f1fd5e2b850012c151a8017dbf8b06ed966a044d14fc0cf6f9725254e",
+      "publishedSHA256": "bc74f25f1fd5e2b850012c151a8017dbf8b06ed966a044d14fc0cf6f9725254e",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-8-48-1280x720.png",
+      "published": "codex-closeout-sliders-sliders-8-48-1280x720.png",
+      "originalSHA256": "2390374c9e3ca47eec1a1462c6c274324ab3765857c5423a7fbbfed686206724",
+      "publishedSHA256": "2390374c9e3ca47eec1a1462c6c274324ab3765857c5423a7fbbfed686206724",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-8-48-1440x600.png",
+      "published": "codex-closeout-sliders-sliders-8-48-1440x600.png",
+      "originalSHA256": "5b1c6cbc7cd38e60cb6d5417b60bf784158557f243c4217ca801fc741fd4e9c5",
+      "publishedSHA256": "5b1c6cbc7cd38e60cb6d5417b60bf784158557f243c4217ca801fc741fd4e9c5",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-8-48-1440x768.png",
+      "published": "codex-closeout-sliders-sliders-8-48-1440x768.png",
+      "originalSHA256": "f294b84b520b5cfff82b19798a630aa02c808fa8ed08b32c6c05e18b651880d7",
+      "publishedSHA256": "f294b84b520b5cfff82b19798a630aa02c808fa8ed08b32c6c05e18b651880d7",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-8-48-1440x900.png",
+      "published": "codex-closeout-sliders-sliders-8-48-1440x900.png",
+      "originalSHA256": "a4d359f7038ce6985458edf197ee1511c951375fc21b2e8641d3f1c01e471ad7",
+      "publishedSHA256": "a4d359f7038ce6985458edf197ee1511c951375fc21b2e8641d3f1c01e471ad7",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-8-48-390x844.png",
+      "published": "codex-closeout-sliders-sliders-8-48-390x844.png",
+      "originalSHA256": "0896aaddf0363901a7a7c1974d542dbbb793b3f987398c56e382ceeffb743634",
+      "publishedSHA256": "0896aaddf0363901a7a7c1974d542dbbb793b3f987398c56e382ceeffb743634",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-default-1280x720.png",
+      "published": "codex-closeout-sliders-sliders-default-1280x720.png",
+      "originalSHA256": "d98e57bd321f8de57e2de391bb95c000bc9b52b170a9b618cc76d616462ddf03",
+      "publishedSHA256": "d98e57bd321f8de57e2de391bb95c000bc9b52b170a9b618cc76d616462ddf03",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-default-1440x600.png",
+      "published": "codex-closeout-sliders-sliders-default-1440x600.png",
+      "originalSHA256": "fc0b1b9cab3ec385f81d72f87c263c3f3b9349f06491dbf0f19d7534ecc81061",
+      "publishedSHA256": "fc0b1b9cab3ec385f81d72f87c263c3f3b9349f06491dbf0f19d7534ecc81061",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-default-1440x768.png",
+      "published": "codex-closeout-sliders-sliders-default-1440x768.png",
+      "originalSHA256": "07a12844a6a79126e536bda2c394d09fdf4147db564afbbe3c140a1591d959f7",
+      "publishedSHA256": "07a12844a6a79126e536bda2c394d09fdf4147db564afbbe3c140a1591d959f7",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-default-1440x900.png",
+      "published": "codex-closeout-sliders-sliders-default-1440x900.png",
+      "originalSHA256": "828de920ed2b3b2f6e592f05b998486d73e16f08b6346287368676c799e36750",
+      "publishedSHA256": "828de920ed2b3b2f6e592f05b998486d73e16f08b6346287368676c799e36750",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-default-390x844.png",
+      "published": "codex-closeout-sliders-sliders-default-390x844.png",
+      "originalSHA256": "3f353db853480ad3c6107e9b2ae9b72e0a69fa2cc9fef6d96d8c460c800e76ee",
+      "publishedSHA256": "3f353db853480ad3c6107e9b2ae9b72e0a69fa2cc9fef6d96d8c460c800e76ee",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-off-1280x720.png",
+      "published": "codex-closeout-sliders-sliders-off-1280x720.png",
+      "originalSHA256": "3045321b6a15c7b4391baa137e1e92e093fb50969f6fbb1547bbea6c96c06f83",
+      "publishedSHA256": "3045321b6a15c7b4391baa137e1e92e093fb50969f6fbb1547bbea6c96c06f83",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-off-1440x600.png",
+      "published": "codex-closeout-sliders-sliders-off-1440x600.png",
+      "originalSHA256": "600931f7d60457d752c51fd50ee082e7653eb3f5ffca63ec07f9559aef45cd58",
+      "publishedSHA256": "600931f7d60457d752c51fd50ee082e7653eb3f5ffca63ec07f9559aef45cd58",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-off-1440x768.png",
+      "published": "codex-closeout-sliders-sliders-off-1440x768.png",
+      "originalSHA256": "5faf2e37d4278c9d6cf97740604982b67f9ab59e005c8d2126b38088f54b354a",
+      "publishedSHA256": "5faf2e37d4278c9d6cf97740604982b67f9ab59e005c8d2126b38088f54b354a",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-off-1440x900.png",
+      "published": "codex-closeout-sliders-sliders-off-1440x900.png",
+      "originalSHA256": "f6bd9b389fb3a424ae686a06d701e7efc18a886c158eb2c5cae02c25fad91290",
+      "publishedSHA256": "f6bd9b389fb3a424ae686a06d701e7efc18a886c158eb2c5cae02c25fad91290",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-off-390x844.png",
+      "published": "codex-closeout-sliders-sliders-off-390x844.png",
+      "originalSHA256": "625c5bb6ebf087b560ecba91f42d771b5f6e85dcfc08caff39461aa52a2f7cd0",
+      "publishedSHA256": "625c5bb6ebf087b560ecba91f42d771b5f6e85dcfc08caff39461aa52a2f7cd0",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-relogin.png",
+      "published": "codex-closeout-sliders-sliders-relogin.png",
+      "originalSHA256": "bda85f97925117f1ce459d95dc12de55afb9d4d0014b6e2bf5f0bd53beb373e5",
+      "publishedSHA256": "bda85f97925117f1ce459d95dc12de55afb9d4d0014b6e2bf5f0bd53beb373e5",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-save-failed-1280x720.png",
+      "published": "codex-closeout-sliders-sliders-save-failed-1280x720.png",
+      "originalSHA256": "d74225a5e3052b25dfe4ecd8bf7a3af0dd30e6b0990aa495167e440875af9f8a",
+      "publishedSHA256": "d74225a5e3052b25dfe4ecd8bf7a3af0dd30e6b0990aa495167e440875af9f8a",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-save-failed-1440x600.png",
+      "published": "codex-closeout-sliders-sliders-save-failed-1440x600.png",
+      "originalSHA256": "c8f5d9ef1133b1f665fc8db5068c1447a18e778a3a6854b6a322d800bc3013bb",
+      "publishedSHA256": "c8f5d9ef1133b1f665fc8db5068c1447a18e778a3a6854b6a322d800bc3013bb",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-save-failed-1440x768.png",
+      "published": "codex-closeout-sliders-sliders-save-failed-1440x768.png",
+      "originalSHA256": "f9e321ec82de9c91a92b218db726a37aa7389c394bbe94797353edd3965224e2",
+      "publishedSHA256": "f9e321ec82de9c91a92b218db726a37aa7389c394bbe94797353edd3965224e2",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-save-failed-1440x900.png",
+      "published": "codex-closeout-sliders-sliders-save-failed-1440x900.png",
+      "originalSHA256": "99bceacdf75119520d530e581dbf32bce50406704ef3bab00e0682bb1e8c9aff",
+      "publishedSHA256": "99bceacdf75119520d530e581dbf32bce50406704ef3bab00e0682bb1e8c9aff",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-sliders-sliders-save-failed-390x844.png",
+      "published": "codex-closeout-sliders-sliders-save-failed-390x844.png",
+      "originalSHA256": "521e9d49f0f94264e9e06e6d7617cc17ddd7a11326df4781857eb5e5fffa3c47",
+      "publishedSHA256": "521e9d49f0f94264e9e06e6d7617cc17ddd7a11326df4781857eb5e5fffa3c47",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-two-account-failure-1280x720.png",
+      "published": "codex-closeout-two-account-failure-1280x720.png",
+      "originalSHA256": "826e4b4c182f5b9f6f6e5eca54bfd6cc839cfabdc1d6b59e128c8d9ec983b8bf",
+      "publishedSHA256": "826e4b4c182f5b9f6f6e5eca54bfd6cc839cfabdc1d6b59e128c8d9ec983b8bf",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-two-account-failure-1440x600.png",
+      "published": "codex-closeout-two-account-failure-1440x600.png",
+      "originalSHA256": "230b87d6bd3695de64e3c0b9f5c775f813463edd29236081e39141bef8d55ce2",
+      "publishedSHA256": "230b87d6bd3695de64e3c0b9f5c775f813463edd29236081e39141bef8d55ce2",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-two-account-failure-1440x768.png",
+      "published": "codex-closeout-two-account-failure-1440x768.png",
+      "originalSHA256": "6c87df2231ddecf64faa8f608e07c2d018433b753e16c156748f9830b0388ce6",
+      "publishedSHA256": "6c87df2231ddecf64faa8f608e07c2d018433b753e16c156748f9830b0388ce6",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-two-account-failure-1440x900.png",
+      "published": "codex-closeout-two-account-failure-1440x900.png",
+      "originalSHA256": "c1973eadbee3f41eef60e14c9ff83354b5482881f5e53a7ad3b8ae6b6b70b1c3",
+      "publishedSHA256": "c1973eadbee3f41eef60e14c9ff83354b5482881f5e53a7ad3b8ae6b6b70b1c3",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-two-account-failure-390x844.png",
+      "published": "codex-closeout-two-account-failure-390x844.png",
+      "originalSHA256": "7244cd89f6cc89e24871cc7db9bf11eb39efc39ad6c8b61e22867c3ca0406297",
+      "publishedSHA256": "7244cd89f6cc89e24871cc7db9bf11eb39efc39ad6c8b61e22867c3ca0406297",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-two-account-success-1280x720.png",
+      "published": "codex-closeout-two-account-success-1280x720.png",
+      "originalSHA256": "826e4b4c182f5b9f6f6e5eca54bfd6cc839cfabdc1d6b59e128c8d9ec983b8bf",
+      "publishedSHA256": "826e4b4c182f5b9f6f6e5eca54bfd6cc839cfabdc1d6b59e128c8d9ec983b8bf",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-two-account-success-1440x600.png",
+      "published": "codex-closeout-two-account-success-1440x600.png",
+      "originalSHA256": "230b87d6bd3695de64e3c0b9f5c775f813463edd29236081e39141bef8d55ce2",
+      "publishedSHA256": "230b87d6bd3695de64e3c0b9f5c775f813463edd29236081e39141bef8d55ce2",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-two-account-success-1440x768.png",
+      "published": "codex-closeout-two-account-success-1440x768.png",
+      "originalSHA256": "6c87df2231ddecf64faa8f608e07c2d018433b753e16c156748f9830b0388ce6",
+      "publishedSHA256": "6c87df2231ddecf64faa8f608e07c2d018433b753e16c156748f9830b0388ce6",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-two-account-success-1440x900.png",
+      "published": "codex-closeout-two-account-success-1440x900.png",
+      "originalSHA256": "c1973eadbee3f41eef60e14c9ff83354b5482881f5e53a7ad3b8ae6b6b70b1c3",
+      "publishedSHA256": "c1973eadbee3f41eef60e14c9ff83354b5482881f5e53a7ad3b8ae6b6b70b1c3",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-two-account-success-390x844.png",
+      "published": "codex-closeout-two-account-success-390x844.png",
+      "originalSHA256": "7244cd89f6cc89e24871cc7db9bf11eb39efc39ad6c8b61e22867c3ca0406297",
+      "publishedSHA256": "7244cd89f6cc89e24871cc7db9bf11eb39efc39ad6c8b61e22867c3ca0406297",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-two-contexts-device-a.png",
+      "published": "codex-closeout-two-contexts-device-a.png",
+      "originalSHA256": "4e0ef1662d963dfce5b6724270e00e274c96bcf79b20c150fa0fc85aca9e2715",
+      "publishedSHA256": "4e0ef1662d963dfce5b6724270e00e274c96bcf79b20c150fa0fc85aca9e2715",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/codex-closeout-two-contexts-device-b.png",
+      "published": "codex-closeout-two-contexts-device-b.png",
+      "originalSHA256": "cc562eb9875a9faf610f856ebb3d078416e1f75316038065ce1e97ee8792a7f0",
+      "publishedSHA256": "cc562eb9875a9faf610f856ebb3d078416e1f75316038065ce1e97ee8792a7f0",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/joint-preflight-raw/codex-final-closeout-runner-review-negative-v1.json",
+      "published": "codex-final-closeout-runner-review-negative-v1.json",
+      "originalSHA256": "381ced2913ad9cd7b5a94cc46529e54413d10da89877bf4b487d046d1ffcdccb",
+      "publishedSHA256": "381ced2913ad9cd7b5a94cc46529e54413d10da89877bf4b487d046d1ffcdccb",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/joint-preflight-raw/codex-final-closeout-runner-review-negative-v1.log",
+      "published": "codex-final-closeout-runner-review-negative-v1.log",
+      "originalSHA256": "5f437928c85bf297bf13c87a97ea86c07cb1ed97812ade61178862fb450cf95b",
+      "publishedSHA256": "5f437928c85bf297bf13c87a97ea86c07cb1ed97812ade61178862fb450cf95b",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/joint-preflight-raw/codex-final-closeout-runner-review-fixed-v1.json",
+      "published": "codex-final-closeout-runner-review-fixed-v1.json",
+      "originalSHA256": "343f90ff45d0ffcc01d6bc09f4ee233b266acd46f5a1ea1f773e5c5116861651",
+      "publishedSHA256": "343f90ff45d0ffcc01d6bc09f4ee233b266acd46f5a1ea1f773e5c5116861651",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/joint-preflight-raw/codex-final-closeout-runner-review-fixed-v1.log",
+      "published": "codex-final-closeout-runner-review-fixed-v1.log",
+      "originalSHA256": "43b86cb74637b814d9b98f33626435200357994398b99a832389efc5bd70ce60",
+      "publishedSHA256": "43b86cb74637b814d9b98f33626435200357994398b99a832389efc5bd70ce60",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/joint-preflight-raw/codex-final-closeout-runner-review-final-v1.json",
+      "published": "codex-final-closeout-runner-review-final-v1.json",
+      "originalSHA256": "a4900d986cb6c47c4403611e7833e097c472116d365de2c8aeeed10fb2828819",
+      "publishedSHA256": "a4900d986cb6c47c4403611e7833e097c472116d365de2c8aeeed10fb2828819",
+      "exactCredentialRedactions": 0
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/joint-preflight-raw/codex-final-closeout-runner-review-final-v1.log",
+      "published": "codex-final-closeout-runner-review-final-v1.log",
+      "originalSHA256": "5642a44fedefce12ec3447335fa825f87559bb544e1c680454f1c15002c91902",
+      "publishedSHA256": "5642a44fedefce12ec3447335fa825f87559bb544e1c680454f1c15002c91902",
+      "exactCredentialRedactions": 0
+    }
+  ]
+}

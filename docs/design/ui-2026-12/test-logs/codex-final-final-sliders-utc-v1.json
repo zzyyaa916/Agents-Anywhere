@@ -1,0 +1,21 @@
+{
+  "command": [
+    "env",
+    "TZ=UTC",
+    "/opt/node24/bin/node",
+    "--test",
+    "test/codex-auto-reset.test.mjs",
+    "test/codex-auto-reset-drafts.test.mjs"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex/web-next",
+  "sourceCommit": "e5f0bd6cb50ee3e94e786b4aa5c2a3747f5cfcb5",
+  "diffSHA256": "a9b03089cf01692812cdacb7cb9871616cd8be919a28c8c3f47eb943668c592e",
+  "startedUTC": "2026-12-07T05:25:09.605804+00:00",
+  "finishedUTC": "2026-12-07T05:25:13.885138+00:00",
+  "exitCode": 0,
+  "log": "codex-final-final-sliders-utc-v1.log",
+  "SHA256": "60b867aa5e16b2fadf3f6ad891817fd9794449682ae4819d0b7fdfeda1edd7b7",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit"
+}

@@ -1,0 +1,19 @@
+{
+  "command": [
+    "../.ui-pr0-tools/venv/bin/python",
+    "-c",
+    "import httpx; r=httpx.get(\"http://127.0.0.1:18877/\",timeout=180); print(\"isolated Web warmup HTTP\",r.status_code);r.raise_for_status()"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+  "sourceCommit": "e5f0bd6cb50ee3e94e786b4aa5c2a3747f5cfcb5",
+  "diffSHA256": "a9b03089cf01692812cdacb7cb9871616cd8be919a28c8c3f47eb943668c592e",
+  "startedUTC": "2026-12-07T05:26:43.897536+00:00",
+  "finishedUTC": "2026-12-07T05:28:23.052436+00:00",
+  "exitCode": 0,
+  "log": "codex-final-closeout-web-warmup-v1.log",
+  "SHA256": "95a540f4b34bf978a290c6f5ed52194f22a90f9a0badce15c6e3932c8b434215",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit",
+  "scriptSHA256": {}
+}

@@ -1,0 +1,12 @@
+{
+  "priorCleanup": "cleanup.json retained as failed",
+  "registeredWebPid": 2999574,
+  "createTime": 1796621571.04,
+  "portsClosed": {
+    "18876": true,
+    "18877": true,
+    "56469": true
+  },
+  "restored": true,
+  "processIdentity": "exact recorded PID, start time, executable, owned cwd and listener; next changes process title so port absent from argv"
+}

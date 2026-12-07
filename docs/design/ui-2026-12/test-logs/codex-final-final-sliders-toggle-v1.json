@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/opt/node24/bin/node",
+    "--test",
+    "test/codex-auto-reset.test.mjs",
+    "test/codex-auto-reset-drafts.test.mjs"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex/web-next",
+  "sourceCommit": "f4bc4e1289ab8514901b16c018595a7cfa6b910b",
+  "diffSHA256": "6b6f5c52e62b9146edd403abcfa4aec8452e12ecc8b18911126f7c870189cb92",
+  "startedUTC": "2026-12-07T05:21:09.273290+00:00",
+  "finishedUTC": "2026-12-07T05:21:11.464102+00:00",
+  "exitCode": 0,
+  "log": "codex-final-final-sliders-toggle-v1.log",
+  "SHA256": "61cd1e6a20bd7904a1b76824743ee599fc894b94a2acaaa86a06f90a86843fab",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit"
+}

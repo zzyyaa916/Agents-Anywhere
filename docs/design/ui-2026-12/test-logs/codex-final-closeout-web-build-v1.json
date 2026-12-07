@@ -1,0 +1,22 @@
+{
+  "command": [
+    "env",
+    "AGENTS_ANYWHERE_API=http://127.0.0.1:18876",
+    "NEXT_TELEMETRY_DISABLED=1",
+    "/opt/node24/bin/node",
+    "node_modules/next/dist/bin/next",
+    "build"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex/web-next",
+  "sourceCommit": "898c87d7899ceaff154bf344e9a0d3b538353b02",
+  "diffSHA256": "a9b03089cf01692812cdacb7cb9871616cd8be919a28c8c3f47eb943668c592e",
+  "startedUTC": "2026-12-07T05:30:21.776099+00:00",
+  "finishedUTC": "2026-12-07T05:31:26.815658+00:00",
+  "exitCode": 0,
+  "log": "codex-final-closeout-web-build-v1.log",
+  "SHA256": "05c7c703f50419183a8fb94b07670e3a9acfb62b6320098fd20a85391f518d2f",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit",
+  "scriptSHA256": {}
+}

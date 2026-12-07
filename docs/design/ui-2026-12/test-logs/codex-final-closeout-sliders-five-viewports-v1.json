@@ -1,0 +1,20 @@
+{
+  "command": [
+    "../.ui-pr0-tools/venv/bin/python",
+    "../.ui-final-codex-tools/sliders-final-v1/sliders_browser.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+  "sourceCommit": "898c87d7899ceaff154bf344e9a0d3b538353b02",
+  "diffSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "startedUTC": "2026-12-07T05:34:09.133523+00:00",
+  "finishedUTC": "2026-12-07T05:35:20.950967+00:00",
+  "exitCode": 0,
+  "log": "codex-final-closeout-sliders-five-viewports-v1.log",
+  "SHA256": "0141ad2bc2045d24f527c6592959053c24622d8a1a53adb4d491a14049fd312f",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit",
+  "scriptSHA256": {
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-final-codex-tools/sliders-final-v1/sliders_browser.py": "d67f31c1c03d6a7feb2acafe4da13d5b50334def6bee8ccb1beb975f30c341a6"
+  }
+}

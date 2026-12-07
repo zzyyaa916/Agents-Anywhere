@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/bin/bash",
+    "-c",
+    "/opt/node24/bin/node --test test/*.test.mjs"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex/web-next",
+  "sourceCommit": "898c87d7899ceaff154bf344e9a0d3b538353b02",
+  "diffSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "startedUTC": "2026-12-07T05:33:44.072975+00:00",
+  "finishedUTC": "2026-12-07T05:35:13.671426+00:00",
+  "exitCode": 0,
+  "log": "codex-final-closeout-web-suite-v1.log",
+  "SHA256": "ecef180ae2e65f618875befce306898fe242cae2e19f21c84cf883cfa3461a1a",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit",
+  "scriptSHA256": {}
+}
