@@ -57,8 +57,11 @@ class _Active:
 class ExecutionLifecycleReporter:
     def __init__(self, notify: Notifier, *, instance_id: str | None = None) -> None:
         self._notify = notify
+        # One random identity per process. The Server only trusts the instance
+        # registered by the current live connection, so a retired process's
+        # buffered or replayed facts are rejected.
         self.instance_id = instance_id or _token()
-        self.host_epoch = _token()
+        self.host_epoch = self.instance_id
         self._seq = itertools.count(1)
         # Keyed by Server session id (globally unique); runtimeId is remembered
         # from the dispatch so reports carry the Server's session binding.

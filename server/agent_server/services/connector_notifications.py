@@ -1859,6 +1859,13 @@ class ExecutionLifecycleNotificationHandler:
         if not await _session_matches_runtime(self._store, session_id, runtime, runtime_id,
                                               connector_id=connector_id):
             return IngestEffect()
+        # R1-CX-02: only the process registered by the current live connection
+        # may report facts; a retired host's late/replayed events never reopen work.
+        current = getattr(self._store, "current_lifecycle_instance", None)
+        trusted = await current(connector_id) if current is not None else None
+        if trusted is None or params.get("instanceId") != trusted or params.get("hostEpoch") != trusted:
+            logger.info("dropped lifecycle event from untrusted host session_id={} event={}", session_id, event)
+            return IngestEffect()
         try:
             instance_id = _bounded(params.get("instanceId"), 256)
             epoch = _bounded(params.get("hostEpoch"), 128)
@@ -1870,9 +1877,10 @@ class ExecutionLifecycleNotificationHandler:
                 source = params.get("source", "native")
                 if source not in {"native", "goal"}:
                     raise ValueError("source")
-                fn = lambda cur: lc.record_native_start(  # noqa: E731
+                fn = lambda cur: lc.record_native_start(
                     cur, accepted_at=datetime.now(UTC).timestamp(), instance_id=instance_id,
-                    host_epoch=epoch, native_execution_id=native, observation_seq=seq, source=source)
+                    host_epoch=epoch, native_execution_id=native, observation_seq=seq, source=source,
+                    trusted_instance=trusted)
             else:
                 binding = params.get("executionBinding")
                 if (not isinstance(binding, dict) or binding.get("version") != 1
@@ -1881,15 +1889,15 @@ class ExecutionLifecycleNotificationHandler:
                 ev = lc.HostEvent(_bounded(binding.get("workId"), 256), _bounded(binding.get("attemptId"), 256),
                                   instance_id, epoch, native, seq)
                 if event == "started":
-                    fn = lambda cur: lc.record_start(cur, ev)  # noqa: E731
+                    fn = lambda cur: lc.record_start(cur, ev, trusted_instance=trusted)
                 elif event == "terminal":
                     outcome = params.get("outcome")
                     normal_source = params.get("normalSource")
                     if outcome not in lc.OUTCOMES or (normal_source is not None and not isinstance(normal_source, str)):
                         raise ValueError("outcome")
-                    fn = lambda cur: lc.record_terminal(cur, ev, outcome=outcome, normal_source=normal_source)  # noqa: E731
+                    fn = lambda cur: lc.record_terminal(cur, ev, outcome=outcome, normal_source=normal_source)
                 else:
-                    fn = lambda cur: lc.record_drain(cur, ev)  # noqa: E731
+                    fn = lambda cur: lc.record_drain(cur, ev)
         except ValueError as exc:
             raise NotificationValidationError("invalid_execution_lifecycle", str(exc)) from exc
         try:

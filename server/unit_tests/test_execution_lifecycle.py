@@ -148,3 +148,49 @@ def test_parse_rejects_extra_keys_and_bool_as_int():
 def test_oversize_rejected():
     with pytest.raises(lc.LifecycleInvalid):
         lc.parse(" " * 9000)
+
+
+# R1-CX-01: valid JSON with wrong value types must degrade to unknown, never raise.
+@pytest.mark.parametrize("path,value", [
+    (("work", "source"), []), (("work", "source"), {}), (("work", "source"), 1), (("work", "source"), None),
+    (("work", "workId"), []), (("work", "attemptId"), {}), (("work", "acceptedAt"), "1"),
+    (("work", "reviewRequired"), 0), (("version",), "1"), (("serverRevision",), []),
+    (("host",), []), (("execution",), "x"),
+])
+def test_malformed_value_types_read_as_unknown(path, value):
+    reg, _ = finished()
+    bad = json.loads(json.dumps(reg))
+    target = bad
+    for key in path[:-1]:
+        target = target[key]
+    target[path[-1]] = value
+    assert lc.parse_or_unknown(json.dumps(bad)) == (None, False)
+
+
+@pytest.mark.parametrize("field,value", [
+    ("outcome", []), ("outcome", {"a": 1}), ("normalSource", ["codex.turn.completed"]), ("conflict", "no"),
+])
+def test_malformed_terminal_types_read_as_unknown(field, value):
+    reg, _ = finished()
+    bad = json.loads(json.dumps(reg))
+    bad["terminal"][field] = value
+    assert lc.parse_or_unknown(json.dumps(bad)) == (None, False)
+
+
+def test_malformed_control_and_deep_nesting_read_as_unknown():
+    reg, _ = started()
+    reg = lc.record_control(reg, kind="cancelled")
+    bad = json.loads(json.dumps(reg))
+    bad["control"]["kind"] = ["cancelled"]
+    assert lc.parse_or_unknown(json.dumps(bad)) == (None, False)
+    assert lc.parse_or_unknown("[" * 5000 + "]" * 5000) == (None, False)
+
+
+def test_transition_inputs_reject_wrong_types():
+    with pytest.raises(lc.LifecycleInvalid):
+        lc.accept_work(None, source=[], accepted_at=1.0)
+    reg, ev = started()
+    with pytest.raises(lc.LifecycleInvalid):
+        lc.record_terminal(reg, ev_at(ev, 2), outcome=[], normal_source=None)
+    degraded = lc.record_terminal(reg, ev_at(ev, 2), outcome="normal", normal_source=["codex.turn.completed"])
+    assert degraded["terminal"]["outcome"] == "unknown"

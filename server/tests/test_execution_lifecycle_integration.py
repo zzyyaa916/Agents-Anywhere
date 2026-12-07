@@ -25,6 +25,8 @@ def r1(api):
     sid = add_session(client, device, project, "native-r1")
     store = client.app.state.store
     asyncio.run(store.set_session_status(sid, "idle"))
+    # The live connection registers its process as the trusted lifecycle host.
+    asyncio.run(store.record_connector_connection(device, instance_id="host-1"))
     return client, headers, store, device, sid
 
 
@@ -35,9 +37,9 @@ def column(client, headers, sid):
     return card["automaticColumn"], card["workRevision"]
 
 
-def notify(store, device, sid, event, binding=None, *, seq, native="turn-1", epoch="epoch-1", **extra):
+def notify(store, device, sid, event, binding=None, *, seq, native="turn-1", host="host-1", **extra):
     params = {"sessionId": sid, "runtime": "codex", "runtimeId": "codex", "event": event,
-              "instanceId": "host-1", "hostEpoch": epoch, "nativeExecutionId": native,
+              "instanceId": host, "hostEpoch": host, "nativeExecutionId": native,
               "observationSeq": seq, **extra}
     if binding:
         params["executionBinding"] = {"version": 1, **binding}
@@ -288,3 +290,24 @@ def test_unversioned_v2_73_only_recognised_when_complete(fresh_database_url, dam
         engine.dispose()
     expected = UnversionedDatabase("v2", "v2_73") if damage == "none" else UnversionedDatabase("unknown")
     assert asyncio.run(classify_database(fresh_database_url)) == expected
+
+
+
+def test_retired_host_cannot_reopen_after_reconnect(r1):
+    """R1-CX-02 on real PG: only the live connection's registered process is trusted."""
+    _client, _headers, store, device, sid = r1
+    notify(store, device, sid, "nativeStarted", seq=1, native="old-turn")
+    old, _ = asyncio.run(store.read_execution_lifecycle(sid))
+    # Connector restarts: the new connection registers a new process instance.
+    asyncio.run(store.record_connector_connection(device, instance_id="host-2"))
+    notify(store, device, sid, "nativeStarted", seq=1, native="new-turn", host="host-2")
+    current, _ = asyncio.run(store.read_execution_lifecycle(sid))
+    assert current["work"]["workId"] != old["work"]["workId"]
+    # Late/replayed facts from the retired process are dropped.
+    notify(store, device, sid, "nativeStarted", seq=99, native="old-turn", host="host-1")
+    after, _ = asyncio.run(store.read_execution_lifecycle(sid))
+    assert after == current
+    # A connection that registers no instance (older Connector) trusts nobody.
+    asyncio.run(store.record_connector_connection(device, instance_id=None))
+    notify(store, device, sid, "nativeStarted", seq=100, native="x", host="host-2")
+    assert asyncio.run(store.read_execution_lifecycle(sid))[0] == current

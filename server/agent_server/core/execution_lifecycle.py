@@ -30,7 +30,7 @@ _HEX64 = re.compile(r"[0-9a-f]{64}")
 
 _TOP = ("version", "serverRevision", "work", "host", "execution", "terminal", "drain", "control")
 _WORK = ("workId", "attemptId", "source", "acceptedAt", "reviewRequired")
-_HOST = ("instanceId", "hostEpoch", "observationSeq")
+_HOST = ("instanceId", "hostEpoch", "observationSeq", "retiredInstanceId")
 _EXEC = ("workId", "attemptId", "instanceId", "hostEpoch", "nativeExecutionId")
 _TERM = ("workId", "attemptId", "hostEpoch", "nativeExecutionId", "observationSeq", "outcome", "normalSource", "conflict")
 _DRAIN = ("workId", "attemptId", "hostEpoch", "nativeExecutionId", "observationSeq")
@@ -70,6 +70,12 @@ def _seq(value):
         raise LifecycleInvalid("sequence must be a strictly positive integer")
 
 
+def _enum(value, allowed, name):
+    # Type first: a list/dict is valid JSON but unhashable for set membership.
+    if not isinstance(value, str) or value not in allowed:
+        raise LifecycleInvalid(f"invalid {name}")
+
+
 def _exact(obj, keys, name):
     if not isinstance(obj, dict) or tuple(sorted(obj)) != tuple(sorted(keys)):
         raise LifecycleInvalid(f"{name} has unexpected shape")
@@ -85,8 +91,7 @@ def validate(reg: dict) -> dict:
     _exact(work, _WORK, "work")
     _ident(work["workId"])
     _ident(work["attemptId"], nullable=True)
-    if work["source"] not in SOURCES:
-        raise LifecycleInvalid("unknown work source")
+    _enum(work["source"], SOURCES, "work source")
     if type(work["acceptedAt"]) not in (int, float) or not math.isfinite(work["acceptedAt"]):
         raise LifecycleInvalid("acceptedAt must be finite")
     if type(work["reviewRequired"]) is not bool:
@@ -96,6 +101,7 @@ def validate(reg: dict) -> dict:
         _ident(reg["host"]["instanceId"])
         _ident(reg["host"]["hostEpoch"], limit=128)
         _seq(reg["host"]["observationSeq"])
+        _ident(reg["host"]["retiredInstanceId"], nullable=True)
     if reg["execution"] is not None:
         e = reg["execution"]
         _exact(e, _EXEC, "execution")
@@ -109,12 +115,13 @@ def validate(reg: dict) -> dict:
             _ident(t[k])
         _ident(t["hostEpoch"], limit=128)
         _seq(t["observationSeq"])
-        if t["outcome"] not in OUTCOMES or type(t["conflict"]) is not bool:
-            raise LifecycleInvalid("invalid terminal outcome")
+        _enum(t["outcome"], OUTCOMES, "terminal outcome")
+        if type(t["conflict"]) is not bool:
+            raise LifecycleInvalid("invalid terminal conflict flag")
         if (t["outcome"] == "normal") != (t["normalSource"] is not None):
             raise LifecycleInvalid("normalSource only with normal outcome")
-        if t["normalSource"] is not None and t["normalSource"] not in NORMAL_SOURCES:
-            raise LifecycleInvalid("normalSource not whitelisted")
+        if t["normalSource"] is not None:
+            _enum(t["normalSource"], NORMAL_SOURCES, "normalSource")
     if reg["drain"] is not None:
         d = reg["drain"]
         _exact(d, _DRAIN, "drain")
@@ -130,8 +137,7 @@ def validate(reg: dict) -> dict:
         if c["operationIdHash"] is not None and not (
                 isinstance(c["operationIdHash"], str) and _HEX64.fullmatch(c["operationIdHash"])):
             raise LifecycleInvalid("operationIdHash must be sha256 hex")
-        if c["kind"] not in CONTROL_KINDS:
-            raise LifecycleInvalid("invalid control kind")
+        _enum(c["kind"], CONTROL_KINDS, "control kind")
     if len(encode(reg).encode()) > MAX_BYTES:
         raise LifecycleInvalid("register too large")
     return reg
@@ -150,7 +156,7 @@ def parse(raw: str | None) -> dict | None:
     try:
         value = json.loads(raw, object_pairs_hook=_no_duplicates,
                            parse_constant=lambda c: (_ for _ in ()).throw(LifecycleInvalid(c)))
-    except json.JSONDecodeError as exc:
+    except (ValueError, RecursionError) as exc:  # JSONDecodeError is a ValueError
         raise LifecycleInvalid("register is not JSON") from exc
     return validate(value)
 
@@ -170,8 +176,7 @@ def accept_work(current: dict | None, *, source: str, accepted_at: float,
                 review_required: bool = False, work_id: str | None = None,
                 attempt_id: str | None = None) -> dict:
     """New effective work: new workId, clear execution facts, keep host cursor."""
-    if source not in SOURCES:
-        raise LifecycleInvalid("unknown work source")
+    _enum(source, SOURCES, "work source")
     return validate({
         "version": VERSION,
         "serverRevision": current["serverRevision"] if current else 0,
@@ -232,12 +237,17 @@ def _host_order(current: dict, ev: HostEvent, *, allow_new_epoch: bool) -> None:
 
 
 def _advance_host(nxt: dict, ev: HostEvent) -> None:
+    previous = nxt["host"]
+    retired = previous["retiredInstanceId"] if previous else None
+    if previous and previous["instanceId"] != ev.instance_id:
+        retired = previous["instanceId"]  # bounded: only the immediately previous host
     nxt["host"] = {"instanceId": ev.instance_id, "hostEpoch": ev.host_epoch,
-                   "observationSeq": ev.observation_seq}
+                   "observationSeq": ev.observation_seq, "retiredInstanceId": retired}
 
 
-def record_start(current: dict | None, ev: HostEvent) -> dict:
+def record_start(current: dict | None, ev: HostEvent, *, trusted_instance: str | None = None) -> dict:
     _bound(current, ev)
+    _host_trusted(current, ev.instance_id, ev.host_epoch, trusted_instance)
     e = current["execution"]
     if e is not None:
         same = (e["nativeExecutionId"], e["hostEpoch"], e["instanceId"]) == (
@@ -255,14 +265,32 @@ def record_start(current: dict | None, ev: HostEvent) -> dict:
     return validate(nxt)
 
 
+def _host_trusted(current: dict | None, instance_id: str, host_epoch: str,
+                  trusted_instance: str | None) -> None:
+    """R1-CX-02: a retired host can never supersede the current host's work.
+
+    Authoritative: trusted_instance, the process registered by the live
+    connection (always supplied by the notification handler). Defence in
+    depth without it: the immediately previous host is remembered as retired.
+    """
+    if trusted_instance is not None:
+        if instance_id != trusted_instance:
+            raise LifecycleRejected("event from a host that is not the current live instance")
+        return
+    host = current["host"] if current else None
+    if host is not None and host["retiredInstanceId"] == instance_id and host["instanceId"] != instance_id:
+        raise LifecycleRejected("event from a retired host")
+
+
 def record_native_start(current: dict | None, *, accepted_at: float, instance_id: str,
                         host_epoch: str, native_execution_id: str, observation_seq: int,
-                        source: str = "native") -> dict:
+                        source: str = "native", trusted_instance: str | None = None) -> dict:
     """Host-originated autonomous execution (Goal continuation, desktop IPC).
 
     Invalidates any prior completion and opens a server-issued generation bound
     to the reported native execution. Duplicate reports are idempotent.
     """
+    _host_trusted(current, instance_id, host_epoch, trusted_instance)
     if current is not None:
         e = current["execution"]
         if e and (e["nativeExecutionId"], e["hostEpoch"]) == (native_execution_id, host_epoch):
@@ -283,9 +311,8 @@ def record_native_start(current: dict | None, *, accepted_at: float, instance_id
 def record_terminal(current: dict | None, ev: HostEvent, *, outcome: str,
                     normal_source: str | None) -> dict:
     _bound(current, ev)
-    if outcome not in OUTCOMES:
-        raise LifecycleInvalid("invalid outcome")
-    if outcome != "normal" or normal_source not in NORMAL_SOURCES:
+    _enum(outcome, OUTCOMES, "outcome")
+    if outcome != "normal" or not isinstance(normal_source, str) or normal_source not in NORMAL_SOURCES:
         # Anything not on the native whitelist cannot be a normal completion.
         outcome, normal_source = ("unknown" if outcome == "normal" else outcome), None
     e = current["execution"]
