@@ -1,0 +1,265 @@
+{
+  "atUTC": "2026-12-07T12:28:12.424721+00:00",
+  "exitCode": 0,
+  "claudeCommit": "086b89a159d61a584d6c4e1183613e070eb0dfc7",
+  "claudeWorkingTree": "",
+  "reviewReportsInherited": [
+    {
+      "revision": "469e3df3",
+      "file": "ui-pr1-final-codex/docs/design/ui-2026-12/pr1-final-codex-claude-task-b-rereview.md",
+      "SHA256": "62597393f2b5eb42b0852107b25a72da9b4d55208d36ce84410263d74ead73a9"
+    },
+    {
+      "revision": "e46439ad",
+      "file": "ui-pr1-final-codex/docs/design/ui-2026-12/pr1-auto-reset-third-party-final-closeout.md",
+      "SHA256": "e13fc03182e56386ea2225394010aa6c194e278cacd095cefde28968566a7e23"
+    }
+  ],
+  "historicalSHAEntriesChecked": [
+    {
+      "file": "claude-final-task-a/./a12-403.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-403b.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-con-final.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-con-full-436b6c89.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-con-win.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-e2e/a12-api-matrix-result.json",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-e2e/a12-api-run1.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-e2e/a12-api-run2.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-e2e/a12-browser-result.json",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-e2e/a12-browser-run1.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-e2e/a12-browser-run2.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-e2e/a12-browser-run3.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-e2e/a12-browser-run4.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-e2e/a12_api_matrix.py",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-e2e/a12_browser.py",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-e2e/connector.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-e2e/mk_session.py",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-e2e/server.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-e2e/shots/01-workdir-not-authorized-1440x900.png",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-e2e/shots/02-workdir-authorized-1440x900.png",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-e2e/shots/03-broad-root-warning-1440x900.png",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-e2e/shots/04-extra-granted-1440x900.png",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-e2e/shots/05-viewport-1280x720.png",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-e2e/shots/05-viewport-1440x600.png",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-e2e/shots/05-viewport-1440x768.png",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-e2e/shots/05-viewport-1440x900.png",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-e2e/shots/05-viewport-390x844.png",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-e2e/shots/06-extra-revoked-1440x900.png",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-fix8.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-fix8b.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-rb-1.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-revoke.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-securefs-1.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-server-full-436b6c89.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-server-full-b147fb43.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-srv-1.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-srv-2.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-srv-3.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-srv-6.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-web-build-436b6c89-r2.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-web-build-436b6c89.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-web-proto-436b6c89.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-web-test-436b6c89.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./a12-web-tsc-436b6c89.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./r1/r1fix-con.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./r1/r1fix-pg.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./r1/r1fix-unit.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./r1/r1fix-unit2.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./r1/r1fix-unit3.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./r1/r1src-1.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./r1/r1src-2.log",
+      "matches": true
+    },
+    {
+      "file": "claude-final-task-a/./r1/server-full-3326416e.log",
+      "matches": true
+    }
+  ],
+  "reviewedSourceSHA256": {
+    "server/agent_server/services/connector_notifications.py": "74939aabaa1fc4907b24e11f6432a86f42b3562277cb443a941ba3e30df767e9",
+    "server/agent_server/infra/repositories/execution_lifecycle.py": "9933d54e26753bef6061603cce041956ef64482ecbbb60b323c1b584e281fdca",
+    "connector/connector/local/secure_fs_windows.py": "561d8985fd01dfa205693cbc23c4cbff74b6f1c2b4d08303fe2f37e0509d2457",
+    "server/agent_server/infra/db/migrations.py": "2af844d54594b63ba686471217cd6cd6a0439497832b783f2a887f583c901cdb",
+    "experiments/a8_joint_acceptance/claude_r1_oracle.py": "08f3329e54af6884a713b161e5b6cea25f11b00d929ffbdfe600210bf9d184d0",
+    "experiments/a8_joint_acceptance/claude_a12_files.py": "be54021fd934195315d908a8159a285b11bbee7f6bc83892c523b0fa253e0efe",
+    "connector/tests/test_secure_fs.py": "5b7846528312c9460fa3ec6eacda5753deca992e9e1db5ae254d1f401c665444",
+    "server/tests/test_backend_mvp.py": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6",
+    "server/tests/test_auth.py": "42069ec95264f2b876da64785eaf0c6f90e20ccaaacaf15b8f3e69c478f7a226",
+    "server/agent_server/core/auth.py": "f0b545a0956dd16bed8e65c9f6b8e717ea99ee185f6575befdc182fcc1bace7a",
+    "server/tests/conftest.py": "d38167d3ae2499693452f1a19dd6e816a711a38710baf697f66924c9b84ff7f0"
+  },
+  "webTestSetReconciliation": {
+    "commonBase": "ee5ba0ea",
+    "Codex": 755,
+    "Claude": 732,
+    "CodexOnlyTests": {
+      "slider": 2,
+      "markdown": 22
+    },
+    "ClaudeOnlyTests": {
+      "boardModel": 1
+    },
+    "expectedUnion": 756,
+    "basis": "source test cases and vector counts; not executed integrated result"
+  },
+  "TA07": {
+    "historicalLog": "claude-final-r1-stage2-a9/server-full-run4-timing-flake.log",
+    "notificationElapsedMs": 5932.5,
+    "pollDeadlineSeconds": 5,
+    "runtimeDiscoveryRequestedTimeoutSeconds": 0.2,
+    "observedDiscoveryWallMs": 5652,
+    "directCause": "notification completed after the polling deadline, before the metadata update was tested",
+    "underlyingSchedulingOrDatabaseCause": "not established; no current admitted rerun, cannot attribute solely to CPU load or SIGSTOP"
+  },
+  "admission": "aa-task-run --class light -- /bin/true exit 1, no-new-privileges; no broad tests bypassed"
+}

@@ -1,0 +1,25 @@
+{
+  "exitCode": 0,
+  "check": "read-only candidate SHA and JSON inspection; not execution of test/driver gates",
+  "manifestSHA256": "7bab56e1ae8e81155f78af85ce08e379197f0079b5a605a56481a06aac052149",
+  "readiness": "BLOCKED",
+  "requiredDriverNames": [
+    "oracle",
+    "files",
+    "desktop",
+    "faults"
+  ],
+  "missingDrivers": [
+    "desktop",
+    "faults"
+  ],
+  "reviewerAbsent": true,
+  "serviceValuesUnverified": true,
+  "existingGateExpectedResult": "NO-GO: independent review metadata missing; never reaches OAuth",
+  "existingGateActuallyExecuted": false,
+  "reason": "aa-task-run admission denied; no bypass",
+  "candidateSourcesVerified": {
+    "oracle": true,
+    "files": true
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "startedUTC": "2026-12-07T12:33:29.045944+00:00",
+  "finishedUTC": "2026-12-07T12:33:29.057379+00:00",
+  "exitCode": 0,
+  "commandDescription": "readonly JSON, original log digest and git diff --check validation; not tests",
+  "log": "codex-final-final-readonly-seal.log",
+  "SHA256": "957cf9f910f7781546db80330563540ad14f92fd63f4b543aa747b3268303dbe",
+  "sourceHead": "c9ccc6b8b3134188706678712f63556ee1f2e4fd",
+  "nodeVersion": "v24.21.0",
+  "timezone": "Etc/UTC audit; Asia/Shanghai B2-02 fixture test log",
+  "scope": "No product integration, no model/provider/OAuth/production card calls"
+}

@@ -1,5 +1,5 @@
 {
-  "asOfUTC": "2026-12-07T11:15:26Z",
+  "asOfUTC": "2026-12-07T12:30:51.582209+00:00",
   "branch": "feat/pr1-final-codex",
   "initialHead": "f4bc4e1289ab8514901b16c018595a7cfa6b910b",
   "independentReview": "58cbee096f53dd09cf72fd39d8169aa223573199",
@@ -245,11 +245,11 @@
       "evidence": "75e88fe0；2014cae7",
       "status": "已完成且独立审核通过",
       "constructionComplete": true,
-      "independentReview": "DSH 6dd98dbf源码通过；Claude仅可集成验证",
+      "independentReview": "DSH e46439ad最终独立复审五项全部通过；旧6dd98dbf及2014cae7链继承",
       "realEnvironment": "本轮35单位、真实双账号10组合/五视口、真实PG85；待DSH复核新原始证据",
-      "remaining": "不能把自测当DSH真实验收；D2-A逐项如下",
+      "remaining": "建议关单，等待用户最终裁定；无新缺陷，不重复施工",
       "releaseBlock": false,
-      "nextOwner": "DSH非作者复审新证据；总指挥关单"
+      "nextOwner": "用户最终裁定；Codex仅保留已通过源码"
     },
     {
       "id": "D2-A-01",
@@ -257,13 +257,13 @@
       "owner": "Codex修复；历史组件共同作者",
       "source": "c2a3b555/5a343833；新增测试e5f0bd6c",
       "evidence": "75e88fe0；2014cae7",
-      "status": "已完成施工，等待独立审核",
+      "status": "已完成且独立审核通过",
       "constructionComplete": true,
-      "independentReview": "DSH 6dd98dbf已有源码通过；本轮新增两例及真实运行证据待DSH复核",
+      "independentReview": "DSH e46439ad最终独立复审五项全部通过；旧6dd98dbf及2014cae7链继承",
       "realEnvironment": "35单位，上海/UTC各35；真实双账号×五视口，触摸/键盘/刷新/网络失败；双context不是双物理设备",
-      "remaining": "等待DSH复审2014cae7；无新增滑块产品缺陷",
-      "releaseBlock": true,
-      "nextOwner": "DSH原非作者审核方；总指挥最终裁定"
+      "remaining": "建议关单，等待用户最终裁定；无新缺陷，不重复施工",
+      "releaseBlock": false,
+      "nextOwner": "用户最终裁定；Codex仅保留已通过源码"
     },
     {
       "id": "D2-A-02",
@@ -271,13 +271,13 @@
       "owner": "Codex修复；历史组件共同作者",
       "source": "c2a3b555/5a343833；新增测试e5f0bd6c",
       "evidence": "75e88fe0；2014cae7",
-      "status": "已完成施工，等待独立审核",
+      "status": "已完成且独立审核通过",
       "constructionComplete": true,
-      "independentReview": "DSH 6dd98dbf已有源码通过；本轮新增两例及真实运行证据待DSH复核",
+      "independentReview": "DSH e46439ad最终独立复审五项全部通过；旧6dd98dbf及2014cae7链继承",
       "realEnvironment": "35单位，上海/UTC各35；真实双账号×五视口，触摸/键盘/刷新/网络失败；双context不是双物理设备",
-      "remaining": "等待DSH复审2014cae7；无新增滑块产品缺陷",
-      "releaseBlock": true,
-      "nextOwner": "DSH原非作者审核方；总指挥最终裁定"
+      "remaining": "建议关单，等待用户最终裁定；无新缺陷，不重复施工",
+      "releaseBlock": false,
+      "nextOwner": "用户最终裁定；Codex仅保留已通过源码"
     },
     {
       "id": "D2-A-03",
@@ -285,13 +285,13 @@
       "owner": "Codex修复；历史组件共同作者",
       "source": "c2a3b555/5a343833；新增测试e5f0bd6c",
       "evidence": "75e88fe0；2014cae7",
-      "status": "已完成施工，等待独立审核",
+      "status": "已完成且独立审核通过",
       "constructionComplete": true,
-      "independentReview": "DSH 6dd98dbf已有源码通过；本轮新增两例及真实运行证据待DSH复核",
+      "independentReview": "DSH e46439ad最终独立复审五项全部通过；旧6dd98dbf及2014cae7链继承",
       "realEnvironment": "35单位，上海/UTC各35；真实双账号×五视口，触摸/键盘/刷新/网络失败；双context不是双物理设备",
-      "remaining": "等待DSH复审2014cae7；无新增滑块产品缺陷",
-      "releaseBlock": true,
-      "nextOwner": "DSH原非作者审核方；总指挥最终裁定"
+      "remaining": "建议关单，等待用户最终裁定；无新缺陷，不重复施工",
+      "releaseBlock": false,
+      "nextOwner": "用户最终裁定；Codex仅保留已通过源码"
     },
     {
       "id": "D2-A-04",
@@ -299,13 +299,13 @@
       "owner": "Codex修复；历史组件共同作者",
       "source": "c2a3b555/5a343833；新增测试e5f0bd6c",
       "evidence": "75e88fe0；2014cae7",
-      "status": "已完成施工，等待独立审核",
+      "status": "已完成且独立审核通过",
       "constructionComplete": true,
-      "independentReview": "DSH 6dd98dbf已有源码通过；本轮新增两例及真实运行证据待DSH复核",
+      "independentReview": "DSH e46439ad最终独立复审五项全部通过；旧6dd98dbf及2014cae7链继承",
       "realEnvironment": "35单位，上海/UTC各35；真实双账号×五视口，触摸/键盘/刷新/网络失败；双context不是双物理设备",
-      "remaining": "等待DSH复审2014cae7；无新增滑块产品缺陷",
-      "releaseBlock": true,
-      "nextOwner": "DSH原非作者审核方；总指挥最终裁定"
+      "remaining": "建议关单，等待用户最终裁定；无新缺陷，不重复施工",
+      "releaseBlock": false,
+      "nextOwner": "用户最终裁定；Codex仅保留已通过源码"
     },
     {
       "id": "D2-A-05",
@@ -313,13 +313,13 @@
       "owner": "Codex修复；历史组件共同作者",
       "source": "c2a3b555/5a343833；新增测试e5f0bd6c",
       "evidence": "75e88fe0；2014cae7",
-      "status": "已完成施工，等待独立审核",
+      "status": "已完成且独立审核通过",
       "constructionComplete": true,
-      "independentReview": "DSH 6dd98dbf已有源码通过；本轮新增两例及真实运行证据待DSH复核",
+      "independentReview": "DSH e46439ad最终独立复审五项全部通过；旧6dd98dbf及2014cae7链继承",
       "realEnvironment": "35单位，上海/UTC各35；真实双账号×五视口，触摸/键盘/刷新/网络失败；双context不是双物理设备",
-      "remaining": "等待DSH复审2014cae7；无新增滑块产品缺陷",
-      "releaseBlock": true,
-      "nextOwner": "DSH原非作者审核方；总指挥最终裁定"
+      "remaining": "建议关单，等待用户最终裁定；无新缺陷，不重复施工",
+      "releaseBlock": false,
+      "nextOwner": "用户最终裁定；Codex仅保留已通过源码"
     },
     {
       "id": "A-7a",
@@ -371,11 +371,18 @@
       "evidence": "eaacf087；native-path-schema-v1与native-protocol-0166原件；native-direct-account-evidence-v3；本轮49项专项",
       "status": "施工未完成",
       "constructionComplete": false,
-      "independentReview": "原ee5ba0ea/58cbee09范围保留；新增撤销防护和原生技术证据待Claude复审",
+      "independentReview": "旧范围保留；89d221d6撤销防护及部件获469e3df3源码通过；原生逐执行证明缺口仍在",
       "realEnvironment": "Linux官方原生直连合成供应商反例通过；未证明Windows真实执行账号/workspace；没有生产消费",
       "remaining": "缺原生真实宿主/认证代次/turn/账号/workspace可信事实，现有消费链路不能读取不存在的证明；IPC逻辑owner/follower不得替代。保持原生路径、既有消费门禁及A8a，不正式接桥",
       "releaseBlock": true,
-      "nextOwner": "Codex保持施工责任；用户裁定缺事实来源，Claude稳定协议到齐后接线"
+      "nextOwner": "Codex保持施工责任；用户裁定缺事实来源，Claude稳定协议到齐后接线",
+      "relatedFindings": [
+        {
+          "id": "B2-01",
+          "status": "待Windows一次性验证",
+          "description": "真实登出是否触发account/updated；不使用晚到当前登录补绑"
+        }
+      ]
     },
     {
       "id": "A-8-new-sources",
@@ -409,15 +416,15 @@
       "id": "A-9",
       "title": "暂停队列/候选审核与派发能力",
       "owner": "Claude Code（现责任）",
-      "source": "旧5a343833；Claude f3c802be/825a6ba7；当前dc94198a",
-      "evidence": "旧75e88fe0；Claude 5b451ebb",
-      "status": "等待其他施工方交付",
-      "constructionComplete": false,
-      "independentReview": "旧ee5ba0ea发现P2-A9；Claude新交付待Codex独立审核",
+      "source": "Claude稳定086b89a159d61a584d6c4e1183613e070eb0dfc7；已有提交历史继承",
+      "evidence": "Claude任务A086b89a1的52份SHA已核对；Codex pr1-final-claude-codex-independent-review.md与independent-*-verification.json",
+      "status": "等待真实环境验证",
+      "constructionComplete": true,
+      "independentReview": "Codex源码及修改断言审核：未发现新的A9阻断源码缺陷；原作者PG/HTTP59自测保留，当前未复跑",
       "realEnvironment": "Claude自测真实PG/HTTP；尚需稳定源证据、五视口及实际联合链路",
-      "remaining": "不得把旧历史queued当真实运行；Codex不修改Claude产品代码",
+      "remaining": "等待R1整改、最终整合后全量及双Server真实Redis；不把旧queued镜像当实际运行",
       "releaseBlock": true,
-      "nextOwner": "Claude完成稳定交付，Codex非作者复审"
+      "nextOwner": "Claude整改本方缺陷并稳定交付；Codex非作者复审，不接管源码"
     },
     {
       "id": "A-10",
@@ -425,12 +432,12 @@
       "owner": "Codex",
       "source": "原c2a3b555；修复827125b6",
       "evidence": "旧75e88fe0；898c87d7",
-      "status": "已完成施工，等待独立审核",
+      "status": "已完成且独立审核通过",
       "constructionComplete": true,
-      "independentReview": "原ee5ba0ea发现P3；本次交原Claude复审",
+      "independentReview": "Claude469e3df3源码复审通过；具体Windows结果仍按原范围登记",
       "realEnvironment": "旧源码失败；新31用例通过，Web755/构建通过；既有真实RPC边界保留",
-      "remaining": "缺少独立复审；打开文件不等于新增行号导航",
-      "releaseBlock": true,
+      "remaining": "已通过源码不重做；Windows实际结果在一次性联合窗口验证，B2-02另在本项关联登记",
+      "releaseBlock": false,
       "nextOwner": "Claude原审核方"
     },
     {
@@ -451,29 +458,82 @@
       "id": "A-12",
       "title": "所有文件访问通道双层授权",
       "owner": "Claude Code",
-      "source": "feat/pr1-a12-claude cfc0ca63；含6129380d等WIP祖先",
-      "evidence": "尚无稳定专项总报告；旧越权负测75e88fe0/ee5ba0ea",
-      "status": "等待其他施工方交付",
+      "source": "Claude稳定086b89a159d61a584d6c4e1183613e070eb0dfc7；已有提交历史继承",
+      "evidence": "Claude任务A086b89a1的52份SHA已核对；Codex pr1-final-claude-codex-independent-review.md与independent-*-verification.json",
+      "status": "审核发现缺陷，等待修复",
       "constructionComplete": false,
-      "independentReview": "Codex尚未审核当前新分支；Windows实现未实测",
+      "independentReview": "Codex非作者源码/52份原证据审核已完成，8项旧测试语义修改未见掩盖回归；Windows祖先reparse及v274结构识别有缺陷",
       "realEnvironment": "旧真实越权确实失败；Claude新Linux/PG自测须稳定材料交接，Windows待实机",
-      "remaining": "Server+Connector、撤销、传输中止、Windows句柄、v2_74迁移、旧版降级及files执行器均需稳定交付",
+      "remaining": "TA-04 Windows授权根祖先junction缺保护；A12-MIG-01无版本结构识别缺约束；TA-05真实2.8联网未验；TA-06公开默认密钥签发的历史JWT尚未过期，影响声明须更正；无生产验证或操作",
       "releaseBlock": true,
-      "nextOwner": "Claude施工；Codex非作者审核，用户Windows窗口"
+      "nextOwner": "Claude整改本方缺陷并稳定交付；Codex非作者复审，不接管源码",
+      "relatedFindings": [
+        {
+          "id": "TA-04",
+          "status": "Windows祖先reparse源码缺陷，待修复及实机",
+          "severity": "P2"
+        },
+        {
+          "id": "A12-MIG-01",
+          "status": "v274列名不足以识别完整安全约束",
+          "severity": "P2"
+        },
+        {
+          "id": "TA-05",
+          "status": "真实旧2.8完整联网兼容未验",
+          "severity": "P2"
+        },
+        {
+          "id": "TA-06",
+          "status": "已证实历史JWT匹配公开开发默认key且尚未过期；不能声称任意部署无效",
+          "severity": "P3"
+        }
+      ]
     },
     {
       "id": "R1",
       "title": "普通任务生命周期最终定义",
       "owner": "Claude Code；Codex仅前期方案/SQL原型",
-      "source": "前期9f52404d等方案；Claude16305879/06b08a5b/9dd626a6/2b11884f/3326416e/dc94198a",
-      "evidence": "前期75e88fe0/审批文档；Claude f7887515/5b451ebb",
-      "status": "等待其他施工方交付",
+      "source": "Claude稳定086b89a159d61a584d6c4e1183613e070eb0dfc7；已有提交历史继承",
+      "evidence": "Claude任务A086b89a1的52份SHA已核对；Codex pr1-final-claude-codex-independent-review.md与independent-*-verification.json",
+      "status": "审核发现缺陷，等待修复",
       "constructionComplete": false,
-      "independentReview": "方案批准不等于产品通过；Codex 8dce4592两P2，3326416e宣称修复待复审",
+      "independentReview": "Codex已完成源码/原证据审核；core R1-CX-01整改通过，通知入口及R1-CX-02原子边界仍缺陷；没有新PG/双Server复跑",
       "realEnvironment": "Claude阶段自测PG18.6；双Server/真实Redis/Connector浏览器材料仍需收齐",
-      "remaining": "当前dc94198a入口/continue/review绑定新增尚待完整报告；不得混淆Connector hostEpoch与官方推理宿主；v2_73由Claude协调",
+      "remaining": "R1-CX-01通知枚举TypeError；R1-CX-02可信宿主读取与CAS竞态；TA-02 Goal安全降级待用户裁定、TA-03双Server真实Redis未验；TA-07直接超时明确而底层原因待准入复测",
       "releaseBlock": true,
-      "nextOwner": "Claude稳定交付；Codex非作者复审"
+      "nextOwner": "Claude整改本方缺陷并稳定交付；Codex非作者复审，不接管源码",
+      "relatedFindings": [
+        {
+          "id": "R1-CX-01",
+          "status": "入口整改不完整",
+          "severity": "P2"
+        },
+        {
+          "id": "R1-CX-02",
+          "status": "并发原子边界仍缺陷",
+          "severity": "P2"
+        },
+        {
+          "id": "TA-02",
+          "status": "Goal会话不自动完成，待用户裁定",
+          "severity": "P2"
+        },
+        {
+          "id": "TA-03",
+          "status": "双Server及真实Redis未实测",
+          "severity": "P2"
+        },
+        {
+          "id": "TA-07",
+          "status": "5.93秒通知处理超过5秒阈值；底层等待未定",
+          "severity": "P3"
+        },
+        {
+          "id": "TA-08",
+          "status": "继承SIGSTOP/137记录；当前准入exit1，禁止绕过"
+        }
+      ]
     },
     {
       "id": "C-01",
@@ -593,13 +653,20 @@
       "owner": "Codex",
       "source": "77899747/4cd9fe43；2a08d586/ce85ea29/37607568；新增部件20c373b8/20debb66",
       "evidence": "现有原始证据保留；closeout-preparation-confirm-v5（26通过）；desktop-preparation-final-v4；connector-network-receipts-v1",
-      "status": "施工未完成",
+      "status": "审核发现缺陷，等待修复",
       "constructionComplete": false,
-      "independentReview": "Claude58cbee09原范围保留；新部件和修复待原审核方复审",
+      "independentReview": "原已通过范围继承469e3df3；Claude新driver非作者审核未通过，详见统一整改报告",
       "realEnvironment": "Linux26项通过；含未修改官方CLI直连合成上游；非Windows、OAuth或完整新旧版联网通过",
-      "remaining": "已具备有界桌面观测、持有测试进程故障动作、原生schema采集、legacy/current/rollback联网RPC收据部件；完整desktop/faults驱动仍未完成，依赖可信宿主事实与稳定联合协议。oracle/files及审定manifest未齐。准备门禁只要求代码/隔离材料/独立审核，实机结果窗内产生，禁止循环门禁",
+      "remaining": "Claude f6f93bf0 oracle/files已交付但TA-01审核有缺陷；Codex须补六变量环境、独立审核元数据及完整desktop/faults适配；生成BLOCKED manifest未伪造参数。aa-task-run因no-new-privileges不可用；禁止循环实机门禁",
       "releaseBlock": true,
-      "nextOwner": "Codex继续desktop/faults接入；Claude交付稳定oracle/files与R1/A9/A12，原方复审后同一Windows入口实测"
+      "nextOwner": "Claude修本方driver；Codex继续本方接入并复审；用户裁定执行准入授权，DSH仍待命",
+      "relatedFindings": [
+        {
+          "id": "TA-01",
+          "status": "已交付执行器审核有缺陷，材料阻断",
+          "severity": "P1"
+        }
+      ]
     },
     {
       "id": "B-CR-01",
@@ -607,12 +674,12 @@
       "owner": "Codex",
       "source": "14828075；追加真实双宿主测试bf208c72",
       "evidence": "1893d830；980e127b",
-      "status": "已完成施工，等待独立审核",
+      "status": "已完成且独立审核通过",
       "constructionComplete": true,
-      "independentReview": "Claude58cbee09提出；等待原方复审",
+      "independentReview": "Claude469e3df3源码复审通过；具体Windows结果仍按原范围登记",
       "realEnvironment": "旧2失败/修复4通过的相关专项，见报告",
-      "remaining": "不因自测自行关单",
-      "releaseBlock": true,
+      "remaining": "已通过源码不重做；Windows实际结果在一次性联合窗口验证，B2-02另在本项关联登记",
+      "releaseBlock": false,
       "nextOwner": "Claude原审核方"
     },
     {
@@ -621,27 +688,36 @@
       "owner": "Codex",
       "source": "14828075；追加真实双宿主测试bf208c72",
       "evidence": "1893d830；980e127b",
-      "status": "已完成施工，等待独立审核",
+      "status": "已完成且独立审核通过",
       "constructionComplete": true,
-      "independentReview": "Claude58cbee09提出；等待原方复审",
+      "independentReview": "Claude469e3df3源码复审通过；具体Windows结果仍按原范围登记",
       "realEnvironment": "真实本地WebSocket正常结束1000专项通过，非桌面实机",
-      "remaining": "不因自测自行关单",
-      "releaseBlock": true,
+      "remaining": "已通过源码不重做；Windows实际结果在一次性联合窗口验证，B2-02另在本项关联登记",
+      "releaseBlock": false,
       "nextOwner": "Claude原审核方"
     },
     {
       "id": "B-KIT-01",
       "title": "官方logout及凭据不存在确认P2",
       "owner": "Codex",
-      "source": "804263df",
+      "source": "804263df；B2-02修复c9ccc6b8",
       "evidence": "037e985f",
       "status": "已完成施工，等待独立审核",
       "constructionComplete": true,
-      "independentReview": "Claude58cbee09提出；等待原方复审",
+      "independentReview": "B-KIT-01原整改获469e3df3通过；新B2-02修复待Claude独立复审",
       "realEnvironment": "旧模块2失败，新2通过（替身命令），无OAuth",
-      "remaining": "真实官方logout结果在Windows窗口采集",
+      "remaining": "B2-02已区分not_required/succeeded/failed，5项自测通过；新修复待复审，未关单",
       "releaseBlock": true,
-      "nextOwner": "Claude复审；用户窗口"
+      "nextOwner": "Claude复审；用户窗口",
+      "relatedFindings": [
+        {
+          "id": "B2-02",
+          "status": "已修复待Claude复审",
+          "source": "c9ccc6b8",
+          "test": "5 passed, exit0",
+          "evidence": "codex-final-final-b2-02-v1.log/.json"
+        }
+      ]
     },
     {
       "id": "B-RUN-01/02",
@@ -649,12 +725,12 @@
       "owner": "Codex",
       "source": "2a08d586；调用点ce85ea29；PID测试37607568",
       "evidence": "1e453401；980e127b",
-      "status": "已完成施工，等待独立审核",
+      "status": "已完成且独立审核通过",
       "constructionComplete": true,
-      "independentReview": "Claude58cbee09提出；等待原方复审",
+      "independentReview": "Claude469e3df3源码复审通过；具体Windows结果仍按原范围登记",
       "realEnvironment": "旧2失败；新10通过；Linux实际树超时和Win32调用次序替身，Windows Job未实机",
-      "remaining": "Windows真实Job与权限仍须窗内验证；无模型请求无OAuth",
-      "releaseBlock": true,
+      "remaining": "已通过源码不重做；Windows实际结果在一次性联合窗口验证，B2-02另在本项关联登记",
+      "releaseBlock": false,
       "nextOwner": "Claude原审核方；用户窗口"
     },
     {
@@ -663,13 +739,20 @@
       "owner": "Claude Code",
       "source": "尚缺joint-materials.json与对应稳定driver",
       "evidence": "58cbee09正式确认该交付依赖",
-      "status": "等待其他施工方交付",
+      "status": "审核发现缺陷，等待修复",
       "constructionComplete": false,
-      "independentReview": "源码门禁失败关闭行为正确，不降级为可选",
+      "independentReview": "原已通过范围继承469e3df3；Claude新driver非作者审核未通过，详见统一整改报告",
       "realEnvironment": "尚未完成；Linux不能替代Windows",
-      "remaining": "稳定字段、migration、隔离服务/设备和真实receipt，须非作者审核登记",
+      "remaining": "Claude f6f93bf0 oracle/files已交付但TA-01审核有缺陷；Codex须补六变量环境、独立审核元数据及完整desktop/faults适配；生成BLOCKED manifest未伪造参数。aa-task-run因no-new-privileges不可用；禁止循环实机门禁",
       "releaseBlock": true,
-      "nextOwner": "Claude提供；Codex集成审核"
+      "nextOwner": "Claude修本方driver；Codex继续本方接入并复审；用户裁定执行准入授权，DSH仍待命",
+      "relatedFindings": [
+        {
+          "id": "TA-01",
+          "status": "已交付执行器审核有缺陷，材料阻断",
+          "severity": "P1"
+        }
+      ]
     },
     {
       "id": "B-WS-01",
@@ -727,5 +810,10 @@
       "releaseBlock": true,
       "nextOwner": "Claude非作者核验；总指挥关单"
     }
-  ]
+  ],
+  "latestIndependentReviews": {
+    "Claude": "469e3df3ce6108e8ef0cae545f57166d28911bb0",
+    "DSH": "e46439ad608b80148719b7903ce13e9d7a8f7513",
+    "CodexClaudeAudit": "pr1-final-claude-codex-independent-review.md"
+  }
 }

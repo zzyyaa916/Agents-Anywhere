@@ -1,0 +1,119 @@
+{
+  "auditedCommit": "086b89a159d61a584d6c4e1183613e070eb0dfc7",
+  "auditedUTC": "2026-12-07T12:27:01.042393+00:00",
+  "operation": "read-only artifact, signature and readiness inspection; no credentials submitted to any service; no production settings read",
+  "historicalJWTs": [
+    {
+      "tokenSHA256": "4e5c889b6d4d08bb1efdc207e0cdd606f5b53a629817fc13f4ecd27e0d306ee8",
+      "expiredAtAudit": false,
+      "expiresUTC": "2026-12-13T23:05:10+00:00",
+      "publicKnownSigningKeyMatches": [
+        "public-dev-default"
+      ],
+      "subjectPresent": true
+    }
+  ],
+  "JWTLocations": [
+    {
+      "file": "docs/design/ui-2026-12/test-logs/claude-final-r1-stage1/http-binding-run1-fixture-fail.log",
+      "jwtCount": 1,
+      "fileSHA256": "38d0471b573a1b6f770fb64d7eddb267eff2707e72ae22134d58a0ab888110b8"
+    }
+  ],
+  "setupTokenMentionFiles": [],
+  "TA07HistoricalMatches": [
+    {
+      "file": "docs/design/ui-2026-12/test-logs/claude-final-r1-stage2-a9/server-full-run4-timing-flake.log",
+      "fileSHA256": "1a9361d0ac5e1d67c2fc8a4aed5ea0bd5e0f71cbaf85a0321f7abd4e338d5022",
+      "matchingLineNumbers": [
+        29,
+        33,
+        62,
+        80,
+        225
+      ]
+    }
+  ],
+  "readinessCommands": [
+    {
+      "argv": [
+        "aa-task-run",
+        "--class",
+        "light",
+        "--",
+        "/bin/true"
+      ],
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "sudo: The \"no new privileges\" flag is set, which prevents sudo from running as root.\nsudo: If sudo is running in a container, you may need to adjust the container configuration to disable the flag.\n"
+    },
+    {
+      "argv": [
+        "ss",
+        "-ltn"
+      ],
+      "exitCode": 0,
+      "stdout": "State  Recv-Q Send-Q                          Local Address:Port  Peer Address:Port\nLISTEN 0      4096                  100.98.63.18%tailscale0:40232      0.0.0.0:*   \nLISTEN 0      4096                            127.0.0.53%lo:53         0.0.0.0:*   \nLISTEN 0      511                                   0.0.0.0:56502      0.0.0.0:*   \nLISTEN 0      4096                                  0.0.0.0:631        0.0.0.0:*   \nLISTEN 0      4096                                  0.0.0.0:22         0.0.0.0:*   \nLISTEN 0      4096                                  0.0.0.0:111        0.0.0.0:*   \nLISTEN 0      511                                 127.0.0.1:38443      0.0.0.0:*   \nLISTEN 0      200                                 127.0.0.1:56501      0.0.0.0:*   \nLISTEN 0      4096                               127.0.0.54:53         0.0.0.0:*   \nLISTEN 0      511                                 127.0.0.1:3082       0.0.0.0:*   \nLISTEN 0      511                                 127.0.0.1:35955      0.0.0.0:*   \nLISTEN 0      128                                 127.0.0.1:2223       0.0.0.0:*   \nLISTEN 0      511                                      [::]:56502         [::]:*   \nLISTEN 0      4096                                     [::]:631           [::]:*   \nLISTEN 0      4096                                     [::]:22            [::]:*   \nLISTEN 0      4096                                     [::]:111           [::]:*   \nLISTEN 0      4096   [fd7a:115c:a1e0::7731:3f13]%tailscale0:48471         [::]:*   \n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/opt/node24/bin/node",
+        "--version"
+      ],
+      "exitCode": 0,
+      "stdout": "v24.21.0\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "ls-remote",
+        "origin",
+        "refs/heads/feat/pr1-final-codex",
+        "refs/heads/feat/pr1-final-claude",
+        "refs/heads/review/pr1-final-codex-claude-b",
+        "refs/heads/review/auto-reset-third-party-closeout"
+      ],
+      "exitCode": 0,
+      "stdout": "086b89a159d61a584d6c4e1183613e070eb0dfc7\trefs/heads/feat/pr1-final-claude\n3fdb384aad882bdee5e5ce316cf8fa00a9f80c02\trefs/heads/feat/pr1-final-codex\ne46439ad608b80148719b7903ce13e9d7a8f7513\trefs/heads/review/auto-reset-third-party-closeout\n469e3df3ce6108e8ef0cae545f57166d28911bb0\trefs/heads/review/pr1-final-codex-claude-b\n",
+      "stderr": ""
+    }
+  ],
+  "existingRedis56502": {
+    "ping": "+PONG"
+  },
+  "oracleParameters": {
+    "AA_JOINT_ORACLE_TARGET": {
+      "candidate": "ubuntu@161.33.165.197",
+      "basis": "existing entry and Claude driver default; Windows SSH access unverified"
+    },
+    "AA_JOINT_ORACLE_ROOT": {
+      "candidate": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-codex",
+      "basis": "existing entry; not final integrated source and no server/.venv"
+    },
+    "AA_JOINT_TEST_DATABASE": {
+      "value": null,
+      "basis": "no verified aa_joint_test_* DB; prior Codex aa_final_a8a_test is a different name and cluster is stopped"
+    },
+    "AA_JOINT_PG_HOSTPORT": {
+      "candidate": "127.0.0.1:56501",
+      "basis": "existing Claude PostgreSQL listener, no authorization inferred to truncate current DBs"
+    },
+    "AA_JOINT_PG_USER": {
+      "value": null,
+      "basis": "not supplied in stable materials; no credential/config read or guessed login"
+    },
+    "AA_JOINT_REDIS_PORT": {
+      "candidate": "56502",
+      "basis": "existing Redis PING; listens on 0.0.0.0 and ::, dedicated-instance suitability not proved"
+    }
+  },
+  "exitCode": 0,
+  "limitations": [
+    "Does not verify actual deployment signing secret",
+    "Does not prove historical JWT can authenticate against any live deployment",
+    "No true root cause proved for TA07 by timing speculation",
+    "Admission unavailable, no heavy regression or service writes performed"
+  ]
+}

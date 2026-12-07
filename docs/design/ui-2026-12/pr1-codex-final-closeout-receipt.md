@@ -59,3 +59,21 @@
 **恢复施工所需信息。** 唯一总账仍为 `pr1-codex-final-closeout-ledger.md/.json` 的原51项，ID/负责人不变；本次仅更新A-7b、A-8-existing、A8-windows-kit、A8-joint-controller实际进度。工作分支 `feat/pr1-final-codex`，源码位置与调用链见 `pr1-codex-remaining-product-gaps.md`，失效修复见 `pr1-native-account-invalidation-implementation.md`。后续先用同一实机入口核查Windows原生事实能力，再按稳定R1字段接线；如仍无逐执行事实，按技术阻断报告由用户裁定受支持事实来源。正式桥仍未批准，不得自行接入。不要重跑旧总账生成器覆盖这些状态。Linux复核可用工作区 `.ui-pr0-tools/venv/bin/python`，PYTHONPATH含仓库与connector，保持隔离HOME；无需生产凭据或数据库。原始执行脚本/本地历史材料保存在 `.ui-final-codex-tools/`，远端已保存所需源码、日志、SHA与恢复说明，后续不得依赖未提交缓存恢复结论。
 
 以上不是关单或架构变更批准。整体NO-GO，责任人不变；技术阻断及证据提交用户裁定，当前未建议部署。
+
+## 最终收尾命令本次执行回执（Claude稳定086b89a1后）
+
+远端开工基准已核实：Codex3fdb384a、Claude086b89a1、复审469e3df3、DSH e46439ad。自身B2-02稳定源码提交c9ccc6b8，5项回归通过、exit0，待Claude复审。当前证据封存提交/远端HEAD由本轮最终Git回执给出；未合并Claude产品代码，未提前做最终构建。
+
+Claude成果已完成非作者源码与历史证据独立审核，52项原SHA一致；统一整改回单为pr1-final-claude-codex-independent-review.md。R1-CX-01入口类型漏项、R1-CX-02可信宿主写入竞态、TA-04 Windows授权根祖先junction及A12-MIG-01无版本库识别列名不足均需Claude修复。TA-01执行器还有Windows通用测试、远端目录失败继续执行、准入/超时清理问题，不能登记联合材料ready。没有修改Claude产品或执行器源码。TA-06发现历史JWT未过期且匹配公开开发默认key，已用不含原令牌的摘要记录；没有登录任何实际服务或读取生产secret。TA-07已从原日志确认通知5.93秒超过5秒阈值，底层延迟原因仍待合法准入复测。
+
+独立报告附件包含可直接交给Claude的最小复现测试，标明本轮未执行；不得把它计为已运行负测。旧core修复、A9断言语义、8项A12旧断言调整的通过范围与尚缺真实验证明确分开。DSH滑块五项全部通过，现有总账建议关单待用户裁定，不重新开发。
+
+Web集合差异已解释：Codex755=共同731+滑块2+Markdown22，Claude732=共同731+board1，并集预计756，未实跑最终整合。冻结设计稿及两份滑块产品源码在两稳定分支和当前HEAD字节一致，SHA见test-logs/codex-final-final-preservation.json。
+
+六项Oracle参数的候选/缺失及证据见codex-final-independent-audit.json。现有PG56501、Redis56502可见且后者PING成功，但未确认专用aa_joint_test_*库、PG角色、Redis专用性/回环隔离；未猜参数或截断现有库。当前没有server/.venv的已整合checkout。joint-materials.json已生成诚实BLOCKED记录，包含两Claude driver源码候选SHA但无假审核或假service值；现有门禁应拒绝，实际门禁运行受准入阻断，JSON/Git源码摘要只读核对通过。
+
+任务准入aa-task-run连light /bin/true都返回1：当前no-new-privileges禁止其sudo，不能自行修复进程权限或绕过启动测试。故未执行整合后Web全量/typecheck/protocol/build、Server/Connector全量、双Server真实Redis、UTC/上海扩展；本次已执行的5项发生在发现准入阻断前，结果不提升为整合回归。后续首先需用户裁定由现有准入授权方恢复执行条件；目前不能证明必须启用DSH或新建任何服务。DSH仍待命，无任务安排。
+
+唯一Windows入口仍为experiments/a8_joint_acceptance/windows-full-acceptance.ps1。最终稳定整合并审定后只运行一次：`powershell.exe -NoProfile -File .\experiments\a8_joint_acceptance\windows-full-acceptance.ps1 -SourceCommit <审定后的完整40位源码提交> -Mode Full`。本轮提交不是最终审定整合版本，当前不可执行验收；不应把当前HEAD硬填为已ready。真实启动条件：CodexTest、既定Windows26300.9974/Codex26.1201.5006.0、可访问官方exe、原生x64 Python3.12/Git/SSH、Oracle只读预检可达、稳定已审四driver和非秘密manifest、合法准入可执行。账号切换/官方logout通知、实际逐执行账号能力、Windows边界/Job/WS/旧版完整联网等结果只在窗内取得，不要求事先通过或提前登录OAuth。若实机仍缺A7/A8可信证明，再凭采集事实提交最小方案裁定，不接正式桥、不扩消费入口。
+
+恢复点：分支feat/pr1-final-codex，B2-02为c9ccc6b8，Claude审查固定独立checkout ui-pr1-claude-final-audit@086b89a1（干净）。完整未完成事项在原51项总账及统一整改报告；TA-01～08按关联原编号登记。先收Claude整改/复审B2-02，恢复合法准入并确认隔离资源，然后做本方env/manifest非作者元数据/desktop/faults最小适配；缺陷整改并复审后才整合、保留预计756项测试并集、运行既定全量。没有安排人员交接、修改负责人、启动后台服务或消费生产卡。

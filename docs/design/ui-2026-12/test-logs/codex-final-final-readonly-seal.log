@@ -1,0 +1,5 @@
+PASS ledger: exactly 51 original item IDs and unchanged owners (preservation record)
+PASS preparation truthfulness: manifest BLOCKED; no claimed independent approval or service values
+PASS original B2-02 log SHA256 and exitCode=0; 5 passed, not broad regression
+PASS tracked diff whitespace check
+NOT RUN broad regression, reproduction attachment or Windows gate: task admission denied; no bypass

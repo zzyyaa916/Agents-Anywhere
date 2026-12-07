@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "readiness": "BLOCKED",
+  "reviewer": null,
+  "reviewEvidenceCommit": null,
+  "reviewReport": "docs/design/ui-2026-12/pr1-final-claude-codex-independent-review.md",
+  "protocolFields": [
+    "instanceId",
+    "hostEpoch",
+    "nativeExecutionId",
+    "workId",
+    "attemptId",
+    "observationSeq",
+    "source",
+    "authorWorkId"
+  ],
+  "service": {
+    "database": null,
+    "redisScope": null,
+    "listenHost": null
+  },
+  "drivers": {
+    "oracle": {
+      "path": "experiments/a8_joint_acceptance/claude_r1_oracle.py",
+      "sourceCommit": "f6f93bf053b60f3862af9e1bdc226dc6525b1598",
+      "sha256": "08f3329e54af6884a713b161e5b6cea25f11b00d929ffbdfe600210bf9d184d0",
+      "reviewStatus": "defects-found",
+      "availableInCurrentCodexCheckout": false
+    },
+    "files": {
+      "path": "experiments/a8_joint_acceptance/claude_a12_files.py",
+      "sourceCommit": "f6f93bf053b60f3862af9e1bdc226dc6525b1598",
+      "sha256": "be54021fd934195315d908a8159a285b11bbee7f6bc83892c523b0fa253e0efe",
+      "reviewStatus": "defects-found",
+      "availableInCurrentCodexCheckout": false
+    }
+  },
+  "missing": [
+    "Claude R1/A12 driver defects require correction and independent rereview",
+    "complete reviewed Codex desktop and faults drivers",
+    "verified dedicated aa_joint_test_* database and PG role",
+    "dedicated Redis instance suitability and loopback isolation",
+    "approved task admission works (current no-new-privileges prevents aa-task-run)",
+    "stable integrated checkout with actual server/.venv",
+    "independent per-author review metadata; existing gate requires Claude Code globally"
+  ],
+  "scope": "Incomplete preparation record; must fail existing gate before OAuth. No fabricated service values or PASS receipts. No final integration authorization."
+}

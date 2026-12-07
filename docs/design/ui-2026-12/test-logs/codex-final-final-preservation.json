@@ -1,0 +1,38 @@
+{
+  "atUTC": "2026-12-07T12:32:56.115486+00:00",
+  "exitCode": 0,
+  "ledgerItemCount": 51,
+  "ledgerIdsAndOwnersUnchanged": true,
+  "frozenAndSliderBytes": {
+    "docs/design/ui-2026-12/aa-fork-ui-design.html": {
+      "3fdb384a": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7",
+      "086b89a1": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7",
+      "HEAD": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7"
+    },
+    "web-next/src/components/codex-auto-reset-settings.tsx": {
+      "3fdb384a": "0850308e0c92f793661a4648c1876cf361b2d0d3fe1054f346f20b4e11b250a7",
+      "086b89a1": "0850308e0c92f793661a4648c1876cf361b2d0d3fe1054f346f20b4e11b250a7",
+      "HEAD": "0850308e0c92f793661a4648c1876cf361b2d0d3fe1054f346f20b4e11b250a7"
+    },
+    "web-next/src/features/codex-credits/auto-reset.ts": {
+      "3fdb384a": "3d5dbad9f2e5482e75bff839ae1a1342c4cf829e3046a19433e9e30843116db0",
+      "086b89a1": "3d5dbad9f2e5482e75bff839ae1a1342c4cf829e3046a19433e9e30843116db0",
+      "HEAD": "3d5dbad9f2e5482e75bff839ae1a1342c4cf829e3046a19433e9e30843116db0"
+    }
+  },
+  "auditCheckoutClean": true,
+  "pythonAuditVersion": "Python 3.14.4",
+  "testPythonVersion": "Python 3.12.16",
+  "nodeVersion": "v24.21.0",
+  "auditProcessTimezone": [
+    "UTC",
+    "UTC"
+  ],
+  "testTimezone": "Asia/Shanghai (B2-02); UTC dedicated regression NOT RUN",
+  "bootstrapFailure": "first read-only audit script used wrong parent directory and exited1 before service inspection; corrected then exit0; no historical artifact modified",
+  "DSHAssigned": false,
+  "productIntegrationPerformed": false,
+  "broadRegressionExecuted": false,
+  "reason": "review defects and task admission failure; no bypass",
+  "DSHOriginalEvidenceFilesVerified": 5
+}
