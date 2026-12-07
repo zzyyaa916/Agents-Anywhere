@@ -617,7 +617,7 @@ export function openSessionFilePreview(
     })
     return
   }
-  openNativeFilePreviewWindow({
+  openNativeFilePreviewWindow({ sessionId: session.id,
     token,
     connectorId: session.connectorId,
     root: session.cwd || ".",

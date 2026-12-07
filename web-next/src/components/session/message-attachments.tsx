@@ -1,5 +1,6 @@
 "use client"
 
+import { useFileAccessSessionId } from "@/features/files/file-access-session"
 import { useCallback, useEffect, useRef, useState } from "react"
 import {
   ChevronLeft,
@@ -181,7 +182,7 @@ function MessageAttachmentItem({
           openFilePreview(previewTarget)
           return
         }
-        openNativeFilePreviewWindow({
+        openNativeFilePreviewWindow({ sessionId: session.id,
           token,
           connectorId: session.connectorId,
           root: previewTarget.root,
@@ -279,6 +280,7 @@ function useDeviceAttachmentFile({
   path?: string
   fallbackName: string
 }): DeviceAttachmentFileState {
+  const fileSessionId = useFileAccessSessionId()
   const objectUrlRef = useRef<string | null>(null)
   const [state, setState] = useState<DeviceAttachmentFileState>({ status: "idle", objectUrl: null })
 
@@ -297,7 +299,7 @@ function useDeviceAttachmentFile({
 
     async function load() {
       try {
-        const response = await dashboardApi.connectorFsRead(token, connectorId, root, devicePath)
+        const response = await dashboardApi.connectorFsRead(token, connectorId, root, devicePath, fileSessionId)
         const file = response.result
         const blob = await dashboardApi.downloadBlob(token, file.downloadUrl)
         if (cancelled) return
@@ -329,7 +331,7 @@ function useDeviceAttachmentFile({
         objectUrlRef.current = null
       }
     }
-  }, [connectorId, fallbackName, root, path, token])
+  }, [connectorId, fallbackName, root, path, token, fileSessionId])
 
   return state
 }
