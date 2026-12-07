@@ -1,0 +1,8 @@
+{
+  "sourceCommit": "5084cef1",
+  "files": {
+    "experiments/a8_local_bridge/bridge.py": "4514485efae74cf37c730f1bfb13d3c19986ea4d98d10032bb884cfad3ad74ba",
+    "experiments/a8_local_bridge/support.py": "2da4aa4cce4d37caccdd88455e30f71471d23e2b2499746e349546dce9f4f6a6",
+    "experiments/a8_local_bridge/test_bridge.py": "3756c545319f98a1b698dad2218d76e18146a2297641a7397fcb38fb10de0a6f"
+  }
+}
