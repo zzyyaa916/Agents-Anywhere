@@ -56,7 +56,8 @@ def _safe_inputs():
 
 
 TRANSPORT = os.environ.get("AA_JOINT_TRANSPORT", "ssh")  # "ssh" (Windows window) or "ai-ssh" (verified Linux)
-REMOTE_LIMIT = 1500  # hard remote deadline (seconds); always shorter than the local wait
+REMOTE_LIMIT = 1200  # hard deadline for the admitted test itself (seconds)
+ADMISSION_WAIT = 300  # additional bound for waiting in the heavy admission queue
 KILL_AFTER = 15
 CLEANUP_GRACE = 30
 
@@ -126,21 +127,25 @@ def _confirm_remote_gone(token: str, remote_deadline: int | None) -> str:
         time.sleep(max(0, remote_deadline + KILL_AFTER + 5 - time.monotonic()))
     # Exact match on the run token in the environment of OUR OWN processes only; the
     # probe itself does not carry the variable, so it can never match itself.
+    # The token arrives on stdin (never in the probe's argv), so the probe cannot
+    # match itself. cmdline of every process catches a queued root-owned admission
+    # waiter; environ of our own processes catches the running task.
     scan = ("import os,sys\n"
-            "want=b'AA_JOINT_RUN_TOKEN='+sys.argv[1].encode()\n"
-            "uid=os.getuid();hits=0\n"
+            "want=sys.stdin.readline().strip().encode()\n"
+            "me=str(os.getpid());uid=os.getuid();hits=0\n"
             "for pid in filter(str.isdigit, os.listdir('/proc')):\n"
+            "    if pid==me: continue\n"
             "    try:\n"
-            "        if os.stat('/proc/'+pid).st_uid!=uid: continue\n"
-            "        env=open('/proc/'+pid+'/environ','rb').read().split(b'\\0')\n"
+            "        if want in open('/proc/'+pid+'/cmdline','rb').read(): hits+=1; continue\n"
+            "        if os.stat('/proc/'+pid).st_uid==uid and b'AA_JOINT_RUN_TOKEN='+want in "
+            "open('/proc/'+pid+'/environ','rb').read().split(b'\\0'): hits+=1\n"
             "    except OSError: continue\n"
-            "    hits+= want in env\n"
             "print('still_running' if hits else 'terminated')\n")
-    probe = shlex.join(["python3", "-c", scan, token])
+    probe = shlex.join(["python3", "-c", scan])
     for _ in range(3):
         try:
-            result = subprocess.run(_transport(probe), capture_output=True, text=True, timeout=CLEANUP_GRACE,
-                                    check=False)
+            result = subprocess.run(_transport(probe), input=token + "\n", capture_output=True, text=True,
+                                    timeout=CLEANUP_GRACE, check=False)
         except subprocess.TimeoutExpired:
             continue
         state = result.stdout.strip().splitlines()[-1:] if result.returncode == 0 else []
@@ -202,7 +207,11 @@ def _remote(test_argv: list[str], *, admitted: bool, token: str, limit: int = RE
                                 ('AGENT_SERVER_SECRET="$(openssl rand -hex 32)"; export AGENT_SERVER_SECRET; '
                                 'exec "$@"'), "aa-joint"] + test_argv
     bounded = ["timeout", "-k", str(KILL_AFTER), str(limit)] + inner
-    runner = ["aa-task-run", "--class", "heavy", "--"] if admitted else []
+    # The outer bound covers admission queueing as well: a queued aa-task-run waiter
+    # (sudo keeps the caller's real UID, so the caller may signal it) can never
+    # start the task after this run has been given up.
+    runner = (["timeout", "-k", str(KILL_AFTER), str(limit + ADMISSION_WAIT), "aa-task-run", "--class", "heavy",
+               "--"] if admitted else [])
     return ("set -eu; cd " + shlex.quote(ROOT + "/server") + "; "
             "test \"$(git rev-parse HEAD)\" = " + shlex.quote(_expected_commit()) + "; "
             + shlex.join(runner + bounded))
@@ -234,8 +243,8 @@ def run(receipt: Path) -> int:
     token = _new_token()
     remote = _remote([".venv/bin/python", "-m", "pytest", "-q", "-p", "no:cacheprovider", *R1_TESTS],
                      admitted=True, token=token)
-    deadline = int(time.monotonic()) + REMOTE_LIMIT
-    record = _ssh(remote, evidence / "oracle-r1-suite", REMOTE_LIMIT + 120, token=token, remote_deadline=deadline)
+    deadline = int(time.monotonic()) + REMOTE_LIMIT + ADMISSION_WAIT + KILL_AFTER
+    record = _ssh(remote, evidence / "oracle-r1-suite", REMOTE_LIMIT + ADMISSION_WAIT + 2 * KILL_AFTER + 60, token=token, remote_deadline=deadline)
     ok = record["exitCode"] == 0
     item = {"status": "PASS" if ok else "FAIL", "provenance": "real" if ok else "unproved",
             "evidence": record["logs"], "exitCode": record["exitCode"], "sha256": record["sha256"],

@@ -57,8 +57,8 @@ def run(receipt: Path) -> int:
     token = oracle._new_token()
     remote = oracle._remote([".venv/bin/python", "-m", "pytest", "-q", "-p", "no:cacheprovider", *SERVER_TESTS],
                             admitted=True, token=token)
-    deadline = int(time.monotonic()) + oracle.REMOTE_LIMIT
-    server = oracle._ssh(remote, evidence / "files-server-authorization", oracle.REMOTE_LIMIT + 120,
+    deadline = int(time.monotonic()) + oracle.REMOTE_LIMIT + oracle.ADMISSION_WAIT + oracle.KILL_AFTER
+    server = oracle._ssh(remote, evidence / "files-server-authorization", oracle.REMOTE_LIMIT + oracle.ADMISSION_WAIT + 2 * oracle.KILL_AFTER + 60,
                          token=token, remote_deadline=deadline)
     perm_ok = server["exitCode"] == 0
     payload = {"driver": "files", "author": "Claude Code", "results": {
