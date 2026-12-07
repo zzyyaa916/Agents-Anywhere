@@ -1,0 +1,11 @@
+{
+  "sourceCommit": "615d296f6299d70c6e2bfb979ed65a5eff33aff9",
+  "legacyCommit": "60bc4697adbdace34af1d3ef036ac5d0b7b92cad",
+  "actualPlatform": "linux",
+  "newWheelSHA256": "031ae54a52ec2a2e7f79a6959a4417e82f3f46aaa57d59fe2b32f97474cb7e97",
+  "logSHA256": "62ad52023feb93a248041ae0da469b59db4c7e19ae4ea39466c07768aba1e618",
+  "productionConnectorChanged": false,
+  "realNetworkCompatibilityTested": false,
+  "artifactStatus": "development acceptance only; not final integrated release",
+  "exitCode": 0
+}

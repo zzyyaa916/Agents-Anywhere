@@ -1,0 +1,8 @@
+usage: package_acceptance.py [-h] --directory DIRECTORY
+
+Build and exercise genuine old/new wheels inside an operator-owned acceptance
+directory only.
+
+options:
+  -h, --help            show this help message and exit
+  --directory DIRECTORY

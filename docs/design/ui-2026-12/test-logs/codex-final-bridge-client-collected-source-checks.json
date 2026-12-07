@@ -1,0 +1,17 @@
+{
+  "command": [
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex/../.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "experiments/a8_local_bridge/test_bridge.py",
+    "experiments/a8_local_bridge/test_websocket.py",
+    "experiments/a8_local_bridge/test_client_acceptance.py",
+    "-k",
+    "not native_websocket_turn and not live_runner and not real_native_logout and not prepare_refuses"
+  ],
+  "exitCode": 0,
+  "system": "Linux",
+  "windows_actual": false,
+  "logSHA256": "3b86a5cf4ce04b9afded4a6bbd6038b58cea3a1259dc13cdd3f82468ac579911"
+}

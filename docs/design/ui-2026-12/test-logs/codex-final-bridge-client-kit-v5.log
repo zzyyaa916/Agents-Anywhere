@@ -1,0 +1,30 @@
+.F.....
+=================================== FAILURES ===================================
+_ test_live_runner_with_real_binary_but_synthetic_oauth_and_supplier[asyncio] __
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-codex/pytest-40/test_live_runner_with_real_bin0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf9c2757673b0>
+
+    @pytest.mark.anyio
+    async def test_live_runner_with_real_binary_but_synthetic_oauth_and_supplier(tmp_path, monkeypatch):
+        supplier = Supplier()
+        supplier_websocket(supplier)
+        root = tmp_path / 'profile'
+        kit.prepare(root, BINARY)
+        async with serve(supplier.app) as (origin, _):
+            # Official-style storage supplied by this isolated test, never read by the acceptance runner.
+            (root / 'codex/auth.json').write_text(json.dumps({'auth_mode': 'chatgpt',
+                'tokens': {**fake_tokens(), 'id_token': fake_tokens()['access_token'],
+                           'refresh_token': 'synthetic-never-refresh'}, 'last_refresh': '2099-01-01T00:00:00Z'}))
+            config = f'model="aa-fixture"\nopenai_base_url="{origin}"\nchatgpt_base_url="{origin}"\n'.encode()
+            (root / 'codex/config.toml').write_bytes(config)
+            monkeypatch.setattr(kit, 'MODEL_ORIGIN', origin)
+            monkeypatch.setattr(kit, 'LocalBridge', lambda binary: LocalBridge(binary, test_targets=(origin, origin + '/usage')))
+            results = await kit.live(root, BINARY)
+>           assert results['cli_passed'] and results['complete_acceptance'] is False
+E           assert (False)
+
+experiments/a8_local_bridge/test_client_acceptance.py:46: AssertionError
+=========================== short test summary info ============================
+FAILED experiments/a8_local_bridge/test_client_acceptance.py::test_live_runner_with_real_binary_but_synthetic_oauth_and_supplier[asyncio]
+1 failed, 6 passed in 33.76s

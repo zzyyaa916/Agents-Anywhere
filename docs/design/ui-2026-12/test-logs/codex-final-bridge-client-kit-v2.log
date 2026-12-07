@@ -1,0 +1,3 @@
+.LIVE_KIT_FIXTURE {'mode': 'operator_live_runner', 'desktop_ipc': 'not tested by this CLI runner', 'production_connector': 'not installed', 'reset_credit_calls': 0, 'direct': {'completed': True, 'elapsed_ms': 175, 'verified_running_identity_count': 0}, 'bridge': {'completed': True, 'elapsed_ms': 193, 'verified_running_identity_count': 1, 'terminal_proof_cleared': True, 'goal_native_turn_observed': True, 'direct_restore': True, 'restored_turn_completed': True, 'restored_turn_bypassed_bridge': True, 'ws_connections': 1}, 'config_unchanged': True, 'cli_passed': True, 'complete_acceptance': False}
+...
+4 passed in 20.69s
