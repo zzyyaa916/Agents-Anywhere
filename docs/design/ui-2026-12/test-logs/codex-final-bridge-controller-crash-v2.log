@@ -1,0 +1,4 @@
+HARD_CRASH {'scenario': 'actual_bind_failure', 'fallback': 'direct before any work'}
+.HARD_CRASH {'scenario': 'SIGKILL isolated Connector-role controller', 'native_and_bridge_exited': True, 'persistent_override': False, 'production_connector_tested': False}
+.
+2 passed, 5 deselected in 29.33s

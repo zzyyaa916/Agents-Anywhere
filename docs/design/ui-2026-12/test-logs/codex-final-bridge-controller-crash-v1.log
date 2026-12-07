@@ -1,0 +1,99 @@
+HARD_CRASH {'scenario': 'actual_bind_failure', 'fallback': 'direct before any work'}
+.F
+=================================== FAILURES ===================================
+__ test_sigkill_connector_role_controller_leaves_no_bridge_override[asyncio] ___
+
+predicate = <function test_sigkill_connector_role_controller_leaves_no_bridge_override.<locals>.<lambda> at 0xefe35f458ea0>
+
+    async def until(predicate):
+        async with asyncio.timeout(3):
+            while not predicate():
+>               await asyncio.sleep(0.005)
+
+experiments/a8_local_bridge/test_bridge.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+delay = 0.005, result = None
+
+    async def sleep(delay, result=None):
+        """Coroutine that completes after a given time (in seconds)."""
+        if delay <= 0:
+            await __sleep0()
+            return result
+    
+        loop = events.get_running_loop()
+        future = loop.create_future()
+        h = loop.call_later(delay,
+                            futures._set_result_unless_cancelled,
+                            future, result)
+        try:
+>           return await future
+                   ^^^^^^^^^^^^
+E           asyncio.exceptions.CancelledError
+
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/tasks.py:665: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-codex/pytest-23/test_sigkill_connector_role_co0')
+
+                assert await native.wait(await native.start(thread)) == 'completed'
+                assert supplier.requests == 1
+                assert (native.directory / 'codex/config.toml').read_bytes() == native.original_config
+            print('HARD_CRASH', {'scenario': 'actual_bind_failure', 'fallback': 'direct before any work'})
+    
+    
+    @pytest.mark.anyio
+    async def test_sigkill_connector_role_controller_leaves_no_bridge_override(tmp_path):
+        import json
+        import sys
+    
+        import psutil
+    
+        supplier = Supplier()
+        supplier.model_gate.clear()
+        directory = tmp_path / 'controller'
+        children = []
+        async with serve(supplier.app) as (origin, _):
+            controller = await asyncio.create_subprocess_exec(
+                sys.executable, '-m', 'experiments.a8_local_bridge.crash_controller', str(directory), origin,
+>               stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/a8_local_bridge/test_crash.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+experiments/a8_local_bridge/test_bridge.py:43: in until
+    async with asyncio.timeout(3):
+               ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0xefe35f2aa380>
+
+    async def __aexit__(
+        self,
+        exc_type: Optional[Type[BaseException]],
+        exc_val: Optional[BaseException],
+        exc_tb: Optional[TracebackType],
+    ) -> Optional[bool]:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is exceptions.CancelledError:
+                # Since there are no new cancel requests, we're
+                # handling this.
+>               raise TimeoutError from exc_val
+E               TimeoutError
+
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/timeouts.py:115: TimeoutError
+=========================== short test summary info ============================
+FAILED experiments/a8_local_bridge/test_crash.py::test_sigkill_connector_role_controller_leaves_no_bridge_override[asyncio]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 1 passed, 5 deselected in 19.80s

@@ -1,0 +1,100 @@
+HARD_CRASH {'scenario': 'idle', 'signal': 'SIGKILL', 'interrupted': 0, 'statuses': [], 'native_retry_notifications': 8, 'supplier_requests_before': 1, 'supplier_requests_after_recovery': 2, 'recovery': 'explicit idle override; same native host; new turns only'}
+.F
+=================================== FAILURES ===================================
+___ test_native_recovers_direct_after_actual_bridge_sigkill[asyncio-stream] ____
+
+predicate = <function test_native_recovers_direct_after_actual_bridge_sigkill.<locals>.<lambda> at 0xe1cfd6fd7e20>
+
+    async def until(predicate):
+        async with asyncio.timeout(3):
+            while not predicate():
+>               await asyncio.sleep(0.005)
+
+experiments/a8_local_bridge/test_bridge.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+delay = 0.005, result = None
+
+    async def sleep(delay, result=None):
+        """Coroutine that completes after a given time (in seconds)."""
+        if delay <= 0:
+            await __sleep0()
+            return result
+    
+        loop = events.get_running_loop()
+        future = loop.create_future()
+        h = loop.call_later(delay,
+                            futures._set_result_unless_cancelled,
+                            future, result)
+        try:
+>           return await future
+                   ^^^^^^^^^^^^
+E           asyncio.exceptions.CancelledError
+
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/tasks.py:665: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-codex/pytest-22/test_native_recovers_direct_af1')
+mode = 'stream'
+
+    @pytest.mark.anyio
+    @pytest.mark.parametrize('mode', ['idle', 'stream', 'goal', 'concurrent', 'startup_failure'])
+    async def test_native_recovers_direct_after_actual_bridge_sigkill(tmp_path, mode):
+        supplier = Supplier()
+        async with (serve(supplier.app) as (origin, _),
+                    await ProcessBridge.launch(origin) as bridge,
+                    Native(tmp_path / mode, origin, bridge) as native):
+            thread = await native.thread()
+            await bridge.barrier()
+            if mode == 'idle':
+                assert await native.wait(await native.start(thread)) == 'completed'
+            threads, turns = [thread], []
+            if mode not in {'idle', 'startup_failure'}:
+                supplier.model_delay = 0.6  # The bridge must die after an actual text delta, not before streaming.
+                turns = [await native.start(thread)]
+                if mode == 'goal':
+                    await native.rpc('thread/goal/set', {'threadId': thread, 'objective': 'Continue fixture.', 'status': 'active'})
+                if mode == 'concurrent':
+                    threads += [await native.thread() for _ in range(2)]
+                    await bridge.barrier()
+                    turns += [await native.start(item) for item in threads[1:]]
+>               await until(lambda: native.deltas > 0 and supplier.requests >= len(threads))
+
+experiments/a8_local_bridge/test_crash.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+experiments/a8_local_bridge/test_bridge.py:43: in until
+    async with asyncio.timeout(3):
+               ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0xe1cfd6ff7880>
+
+    async def __aexit__(
+        self,
+        exc_type: Optional[Type[BaseException]],
+        exc_val: Optional[BaseException],
+        exc_tb: Optional[TracebackType],
+    ) -> Optional[bool]:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is exceptions.CancelledError:
+                # Since there are no new cancel requests, we're
+                # handling this.
+>               raise TimeoutError from exc_val
+E               TimeoutError
+
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/timeouts.py:115: TimeoutError
+=========================== short test summary info ============================
+FAILED experiments/a8_local_bridge/test_crash.py::test_native_recovers_direct_after_actual_bridge_sigkill[asyncio-stream]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 1 passed in 23.45s
