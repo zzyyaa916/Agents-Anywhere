@@ -599,7 +599,9 @@ function isMarkdownFilePath(href: string): boolean {
   if (!href || href.startsWith("#") || href.startsWith("//") || href.startsWith("\\\\")) return false
   // A drive path is a filesystem path; other schemes (including file:) require
   // a separate authorized URI implementation and must never enter file RPC here.
-  return /^[a-z]:[\\\\/]/i.test(href) || !/^[a-z][a-z0-9+.-]*:/i.test(href)
+  return /^[a-z]:[\\\\/]/i.test(href)
+    || /^[^/\\:]+\.[A-Za-z0-9]+:\d+(?::\d+)?$/.test(href.split(/[?#]/, 1)[0] ?? "")
+    || !/^[a-z][a-z0-9+.-]*:/i.test(href)
 }
 
 export function openSessionFilePreview(
