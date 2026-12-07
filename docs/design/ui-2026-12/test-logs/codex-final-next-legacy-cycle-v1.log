@@ -1,0 +1,79 @@
+Processing /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-codex-tools/legacy-cycle-v1/anywhere_cli-2.8.0-py3-none-any.whl
+Installing collected packages: anywhere-cli
+  Attempting uninstall: anywhere-cli
+    Found existing installation: anywhere-cli 2.9.0
+    Not uninstalling anywhere-cli at /home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages, outside environment /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-codex-tools/legacy-cycle-v1/isolated-venv
+    Can't uninstall 'anywhere-cli'. No files were found to uninstall.
+Successfully installed anywhere-cli-2.8.0
+Installed real Connector version: 2.8.0
+usage: anywhere-cli [-h] {start,pair,configure,rpc,prepare-pi,fork-login} ...
+
+Agent Server Codex connector CLI
+
+positional arguments:
+  {start,pair,configure,rpc,prepare-pi,fork-login}
+    fork-login          log in to an isolated Fork native account locally
+    enroll              register using a one-time enrollment token
+    start               start the connector
+    pair                pair with a backend, save credentials, and start the
+                        connector
+    configure           save connector credentials to local JSON
+    rpc                 serve the local control API (MeshCall) for the desktop
+                        app and plugins
+    prepare-pi          prepare the Pi ACP adapter and dependencies
+
+options:
+  -h, --help            show this help message and exit
+Processing /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-codex-tools/c01ab-install-v1/anywhere_cli-2.9.0-py3-none-any.whl
+Installing collected packages: anywhere-cli
+  Attempting uninstall: anywhere-cli
+    Found existing installation: anywhere-cli 2.8.0
+    Uninstalling anywhere-cli-2.8.0:
+      Successfully uninstalled anywhere-cli-2.8.0
+Successfully installed anywhere-cli-2.9.0
+Installed real Connector version: 2.9.0
+usage: anywhere-cli [-h] {start,pair,configure,rpc,prepare-pi,fork-login} ...
+
+Agent Server Codex connector CLI
+
+positional arguments:
+  {start,pair,configure,rpc,prepare-pi,fork-login}
+    fork-login          log in to an isolated Fork native account locally
+    enroll              register using a one-time enrollment token
+    start               start the connector
+    pair                pair with a backend, save credentials, and start the
+                        connector
+    configure           save connector credentials to local JSON
+    rpc                 serve the local control API (MeshCall) for the desktop
+                        app and plugins
+    prepare-pi          prepare the Pi ACP adapter and dependencies
+
+options:
+  -h, --help            show this help message and exit
+Processing /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-codex-tools/legacy-cycle-v1/anywhere_cli-2.8.0-py3-none-any.whl
+Installing collected packages: anywhere-cli
+  Attempting uninstall: anywhere-cli
+    Found existing installation: anywhere-cli 2.9.0
+    Uninstalling anywhere-cli-2.9.0:
+      Successfully uninstalled anywhere-cli-2.9.0
+Successfully installed anywhere-cli-2.8.0
+Installed real Connector version: 2.8.0
+usage: anywhere-cli [-h] {start,pair,configure,rpc,prepare-pi,fork-login} ...
+
+Agent Server Codex connector CLI
+
+positional arguments:
+  {start,pair,configure,rpc,prepare-pi,fork-login}
+    fork-login          log in to an isolated Fork native account locally
+    enroll              register using a one-time enrollment token
+    start               start the connector
+    pair                pair with a backend, save credentials, and start the
+                        connector
+    configure           save connector credentials to local JSON
+    rpc                 serve the local control API (MeshCall) for the desktop
+                        app and plugins
+    prepare-pi          prepare the Pi ACP adapter and dependencies
+
+options:
+  -h, --help            show this help message and exit
+{"platform": "linux", "taggedLegacySource": "60bc4697adbdace34af1d3ef036ac5d0b7b92cad", "legacyWheelSHA256": "f7ec45584323a1b995b4f77e8b6e45fcbb7721613c807b628233d15e4b2253dc", "currentWheelSHA256": "031ae54a52ec2a2e7f79a6959a4417e82f3f46aaa57d59fe2b32f97474cb7e97", "results": [{"stage": "install-old", "version": "2.8.0", "syntheticExternalStateUnchanged": true}, {"stage": "upgrade-current", "version": "2.9.0", "syntheticExternalStateUnchanged": true}, {"stage": "rollback-old", "version": "2.8.0", "syntheticExternalStateUnchanged": true}], "realServerConnectionTested": false, "runningConnectorChanged": false, "scope": "actual package install/upgrade/rollback; synthetic state fixtures, no actual native session or production data"}

@@ -1,0 +1,17 @@
+{
+  "command": [
+    "../.ui-pr0-tools/venv/bin/python",
+    "docs/design/ui-2026-12/test-logs/codex-next-environment-v1.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+  "sourceCommit": "560ca7aaf89de8d2b933733c00b056f6e9376825",
+  "diffSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "startedUTC": "2026-12-07T00:07:00.797161+00:00",
+  "finishedUTC": "2026-12-07T00:07:01.707394+00:00",
+  "exitCode": 0,
+  "log": "codex-final-next-environment-v1.log",
+  "SHA256": "6ef0d96ce94c36918bb712a33fbaa8871696c349237d3cd44518e31a8c59f7d6",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit"
+}
