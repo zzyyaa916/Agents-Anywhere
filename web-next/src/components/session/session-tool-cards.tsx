@@ -431,7 +431,7 @@ function FileChangeRow({
     setCodeLoading(true)
     setCodeError(null)
     try {
-      const response = await dashboardApi.connectorFsReadText(token, session.connectorId, session.cwd ?? ".", path, 512 * 1024)
+      const response = await dashboardApi.connectorFsReadText(token, session.connectorId, session.cwd ?? ".", path, 512 * 1024, session.id)
       setCodeContent(response.content)
     } catch (error) {
       setCodeError(error instanceof Error ? error.message : tSession("loadCodeFailed"))

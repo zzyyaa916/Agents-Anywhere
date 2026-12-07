@@ -1,5 +1,6 @@
 "use client"
 
+import { useFileAccessSessionId } from "@/features/files/file-access-session"
 import * as React from "react"
 import { useSessionFilePreviewOpener } from "@/components/session/session-file-preview-context"
 import { useCompactPanel } from "@/hooks/use-compact-panel"
@@ -422,6 +423,7 @@ function ReviewFileSection({
   onSelect: () => void
   onOpenChange: (open: boolean) => void
 }) {
+  const fileSessionId = useFileAccessSessionId()
   const openInSidebar = useSessionFilePreviewOpener()
   const t = useTranslations("dashboard.session.tools")
 
@@ -431,14 +433,14 @@ function ReviewFileSection({
       openInSidebar({ source: "workspace", root, name: file.name, path: file.path })
       return
     }
-    openNativeFilePreviewWindow({
+    openNativeFilePreviewWindow({ sessionId: fileSessionId,
       token,
       connectorId,
       root,
       file: { name: file.name, path: file.path },
       onBlocked: () => toast.error(t("reviewPreviewBlocked")),
     })
-  }, [connectorId, file.name, file.path, onSelect, openInSidebar, root, t, token])
+  }, [connectorId, file.name, file.path, onSelect, openInSidebar, root, t, token, fileSessionId])
 
   return (
     <Collapsible open={open} onOpenChange={onOpenChange} asChild>

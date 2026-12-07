@@ -1,5 +1,6 @@
 "use client"
 
+import { useFileAccessSessionId } from "@/features/files/file-access-session"
 import * as React from "react"
 import { FilesPanelBody } from "@/components/panels/files-panel"
 import { FilePreviewSurface } from "@/components/file-preview-page"
@@ -57,13 +58,14 @@ const FileDocument = React.memo(function FileDocument({ tab, active, token, conn
   onDirtyChange: Props["onDirtyChange"]
 }) {
   const file = tab.filePreview!
+  const fileSessionId = useFileAccessSessionId()
   const dirty = React.useCallback((value: boolean) => onDirtyChange(tab.id, value), [onDirtyChange, tab.id])
   return (
     <div className={`absolute inset-0 ${active ? "" : "invisible pointer-events-none"}`}
       aria-hidden={!active} inert={!active || undefined} data-file-tab-id={tab.id}>
       <FilePreviewSurface token={token ?? ""} connectorId={connectorId ?? ""} root={file.root}
         initialPath={file.path} initialName={file.name} mode="embedded" onDirtyChange={dirty}
-        onOpenExternal={() => openNativeFilePreviewWindow({ token, connectorId, root: file.root, file })} />
+        onOpenExternal={() => openNativeFilePreviewWindow({ sessionId: fileSessionId, token, connectorId, root: file.root, file })} />
     </div>
   )
 })

@@ -1,5 +1,6 @@
 "use client"
 
+import { useFileAccessSessionId } from "@/features/files/file-access-session"
 import * as React from "react"
 import {
   ArrowLeft,
@@ -59,6 +60,7 @@ export function SessionFilesPanel({
   turnInProgress?: boolean
   onClose: () => void
 }) {
+  const fileSessionId = useFileAccessSessionId()
   const t = useTranslations("dashboard.session.filesPanel")
   const { appendPathToComposer } = useWorkspace()
   const isWindows = connectorDeviceOs === "windows"
@@ -91,7 +93,7 @@ export function SessionFilesPanel({
     setTreeLoading(true)
     setTreeError("")
     try {
-      const response = await dashboardApi.connectorFsList(token, connectorId, { root, path: key })
+      const response = await dashboardApi.connectorFsList(token, connectorId, { root, path: key }, fileSessionId)
       if (requestGeneration !== generation.current) return
       const resolved = response.result.path || key
       setDirs((current) => {
@@ -109,7 +111,7 @@ export function SessionFilesPanel({
     } finally {
       if (requestGeneration === generation.current) setTreeLoading(false)
     }
-  }, [connectorId, root, token])
+  }, [connectorId, root, token, fileSessionId])
 
   React.useEffect(() => {
     if (tab !== "all" || rootPath !== null) return
@@ -129,7 +131,7 @@ export function SessionFilesPanel({
     }
     setPreview({ path: target.path, text: "", binary: false, loading: true, error: "" })
     void dashboardApi
-      .connectorFsReadText(token, connectorId, root, target.path, PREVIEW_MAX_BYTES)
+      .connectorFsReadText(token, connectorId, root, target.path, PREVIEW_MAX_BYTES, fileSessionId)
       .then((result) => {
         if (!cancelled) {
           setPreview({
@@ -155,7 +157,7 @@ export function SessionFilesPanel({
     return () => {
       cancelled = true
     }
-  }, [connectorId, root, selection, token])
+  }, [connectorId, root, selection, token, fileSessionId])
 
   const selectedChange = selection?.kind === "diff"
     ? changes.find((file) => file.path === selection.path) ?? null

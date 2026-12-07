@@ -1,6 +1,7 @@
 "use client"
 
 
+import { FileAccessSessionProvider } from "@/features/files/file-access-session"
 import * as React from "react"
 import "./session-tool-sidebar.css"
 import { createPortal } from "react-dom"
@@ -416,6 +417,7 @@ function PersistentSessionToolSidebar({
   if (!context) return null
 
   return (
+    <FileAccessSessionProvider sessionId={sessionId}>
     <SessionToolSidebar
       sessionId={sessionId}
       controller={controller}
@@ -436,6 +438,7 @@ function PersistentSessionToolSidebar({
       }}
       onOpenTool={handleOpenTool}
     />
+    </FileAccessSessionProvider>
   )
 }
 

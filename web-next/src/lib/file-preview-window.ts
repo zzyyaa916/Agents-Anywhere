@@ -10,10 +10,12 @@ export function nativeFilePreviewUrl({
   connectorId,
   root,
   file,
+  sessionId,
 }: {
   connectorId?: string | null
   root: string
   file: PickedFile
+  sessionId?: string | null
 }) {
   const search = new URLSearchParams({
     connectorId: connectorId ?? "",
@@ -21,6 +23,7 @@ export function nativeFilePreviewUrl({
     path: file.path,
     name: file.name,
   })
+  if (sessionId) search.set("sessionId", sessionId)
   if (file.sourceUrl) search.set("sourceUrl", file.sourceUrl)
   if (file.mediaType) search.set("mediaType", file.mediaType)
   if (typeof file.size === "number") search.set("size", String(file.size))
@@ -32,15 +35,17 @@ export function openNativeFilePreviewWindow({
   root,
   file,
   onBlocked,
+  sessionId,
 }: {
   token?: string | null
   connectorId?: string | null
   root: string
   file: PickedFile
   onBlocked?: () => void
+  sessionId?: string | null
 }) {
   const child = window.open(
-    nativeFilePreviewUrl({ connectorId, root, file }),
+    nativeFilePreviewUrl({ connectorId, root, file, sessionId }),
     "_blank",
     "width=980,height=720,resizable=yes,scrollbars=yes",
   )
