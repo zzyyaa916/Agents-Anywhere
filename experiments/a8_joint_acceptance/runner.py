@@ -12,6 +12,8 @@ import sys
 import time
 from pathlib import Path
 
+from experiments.a8_joint_acceptance.owned_process import OwnedCommand
+
 BASE = 'b34f865b6d8353f91c94b8ea439bf0176ffda52c'
 REPO = Path(__file__).resolve().parents[2]
 DOCS = ['docs/design/ui-2026-12/pr1-a8-real-client-user-test-steps.md',
@@ -41,6 +43,7 @@ class Evidence:
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=False)
         self.records = []
+        self.owned_commands = []
 
     def run(self, label, argv, *, env=None, interactive=False, timeout=180):
         started = now()
@@ -53,19 +56,21 @@ class Evidence:
             if interactive:
                 out.write(b'Official interactive output intentionally not captured; it may contain login secrets.\n')
             try:
-                process = subprocess.Popen(argv, cwd=REPO, env=env,
+                owned = OwnedCommand(argv, cwd=REPO, env=env,
                                            stdout=None if interactive else out, stderr=None if interactive else err)
+                self.owned_commands.append(owned)
+                process = owned.process
                 owned_pid = process.pid
                 try:
                     process.wait(timeout=timeout)
                 except subprocess.TimeoutExpired:
-                    process.kill()  # Popen retains the exact owned Windows process handle.
-                    process.wait()
+                    if not owned.terminate_tree():
+                        raise OSError("owned process tree cleanup unproved")
                     raise
                 code = process.returncode
             except subprocess.TimeoutExpired:
                 timed_out, code = True, 124
-                err.write(b'Owned command timed out; subprocess.run terminated its exact child, not a process-name group.\n')
+                err.write(b'Owned command timed out; the registered executor process tree was terminated.\n')
             except OSError as failure:
                 err.write(('launch failed: ' + type(failure).__name__ + '\n').encode())
         record = {'label': label, 'argv': list(argv), 'cwd': str(REPO), 'startedUTC': started,
@@ -77,7 +82,19 @@ class Evidence:
             stream.write(json.dumps(record, ensure_ascii=False) + '\n')
         return record
 
+    def cleanup_owned(self):
+        restored = True
+        for owned in self.owned_commands:
+            try:
+                restored = owned.terminate_tree() and restored
+            except OSError:
+                restored = False
+        return restored
+
     def summary(self, results, reasons):
+        if not self.cleanup_owned():
+            reasons.append('registered command tree cleanup failed')
+            results['restoration'] = {'status': 'FAIL', 'reason': 'owned descendants remain or cleanup unproved'}
         data = {'decision': 'NO-GO' if reasons else 'GO', 'timeUTC': now(), 'reasons': reasons,
                 'results': results, 'commands': self.records, 'baseline': BASE,
                 'scope': 'joint acceptance; never deployment or reset-credit consumption'}
@@ -97,7 +114,7 @@ def blocked():
 
 def baseline(evidence):
     record = evidence.run('baseline', ['git', 'diff', '--exit-code', BASE, '--',
-                                      'experiments/a8_local_bridge', *DOCS])
+                                      *DOCS])
     clean = evidence.run('checkout-clean', ['git', 'status', '--porcelain', '--untracked-files=normal'])
     status = (evidence.root / clean['stdout']).read_bytes()
     return record['exitCode'] == 0 and clean['exitCode'] == 0 and not status.strip()
@@ -192,6 +209,18 @@ def main():
     parser.add_argument('--profile-ready', action='store_true')
     args = parser.parse_args()
     evidence = Evidence(args.output)
+    try:
+        return run_acceptance(args, evidence)
+    except (Exception, KeyboardInterrupt) as error:  # noqa: BLE001 -- final evidence boundary, no exception text.
+        restored = evidence.cleanup_owned()
+        results = blocked()
+        results["restoration"] = {"status": "BLOCKED" if restored else "FAIL", "reason": "unexpected controller failure; restoration not established"}
+        if not (evidence.root / "result.json").exists():
+            evidence.summary(results, ["unexpected controller failure: " + type(error).__name__])
+        return 2
+
+
+def run_acceptance(args, evidence):
     results, reasons = blocked(), []
     if not baseline(evidence):
         reasons.append('baseline drift or checkout not clean')
@@ -269,19 +298,28 @@ def main():
         print('故障执行器将提示必要的官方账号切换；仅操作登记的测试进程。', flush=True)
         if not execute_driver(evidence, data, 'faults', profile, args.binary, results):
             raise RuntimeError('real fault/account/version test failed')
-    except (OSError, RuntimeError, ValueError, KeyError, TypeError, ImportError, KeyboardInterrupt, EOFError) as error:
+    except (Exception, KeyboardInterrupt) as error:  # noqa: BLE001 -- stop dependent real phases, never retain secret exception text.
         failure = type(error).__name__
         reasons.append('dependent phases stopped: ' + failure)
     finally:
-        # A reviewed real fault executor must implement exact-owned-PID cleanup, not process-name killing.
-        cleanup = evidence.run('safe-cleanup', [sys.executable,
-            str(REPO / data['drivers']['faults']['path']), '--cleanup-only', '--profile', str(profile),
-            '--receipt', str(evidence.root / 'restoration.json')], env=owned_env(profile, args.binary), timeout=90)
+        restored = False
         try:
+            cleanup = evidence.run('safe-cleanup', [sys.executable,
+                str(REPO / data['drivers']['faults']['path']), '--cleanup-only', '--profile', str(profile),
+                '--receipt', str(evidence.root / 'restoration.json')], env=owned_env(profile, args.binary), timeout=90)
             restoration = json.loads((evidence.root / 'restoration.json').read_text())
             restored = cleanup['exitCode'] == 0 and restoration['restored'] is True
-        except (OSError, ValueError, KeyError):
-            restored = False
+        except Exception as error:  # noqa: BLE001 -- cleanup must continue to job termination and official logout.
+            reasons.append('delegated cleanup failed: ' + type(error).__name__)
+        trees_restored = evidence.cleanup_owned()
+        logout = {'restored': False, 'reason': 'official logout did not complete'}
+        try:
+            from experiments.a8_local_bridge.client_acceptance import cleanup_login
+            logout = cleanup_login(profile)
+        except Exception as error:  # noqa: BLE001 -- persist restoration failure without authentication exception text.
+            logout['failureType'] = type(error).__name__
+        (evidence.root / 'official-logout.json').write_text(json.dumps(logout, indent=2) + '\n')
+        restored = restored and trees_restored and logout['restored']
         results['restoration'] = {'status': 'PASS' if restored else 'FAIL', 'provenance': 'real' if restored else 'unproved'}
         if not restored:
             reasons.append('restoration failed or is unproved; environment is NOT declared restored')

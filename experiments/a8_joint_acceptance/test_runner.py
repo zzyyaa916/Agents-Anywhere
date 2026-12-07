@@ -68,3 +68,90 @@ def test_executed_driver_failure_is_fail_not_blocked_or_skipped(tmp_path, monkey
     assert results['a12']['status'] == 'FAIL' and results['permissions']['status'] == 'FAIL'
     assert results['oauth']['status'] == 'BLOCKED'
     assert evidence.records[0]['exitCode'] == 9
+
+
+def test_unexpected_controller_exception_still_writes_no_go_and_hashes(tmp_path, monkeypatch):
+    def broken(_evidence):
+        raise AttributeError('synthetic unexpected failure; do not expose this text')
+    monkeypatch.setattr(runner, 'baseline', broken)
+    monkeypatch.setattr(sys, 'argv', ['runner', '--oracle-preflight', '--output', str(tmp_path / 'evidence')])
+    assert runner.main() == 2
+    result = json.loads((tmp_path / 'evidence/result.json').read_text())
+    assert result['decision'] == 'NO-GO'
+    assert (tmp_path / 'evidence/SHA256SUMS').is_file()
+    assert 'do not expose this text' not in (tmp_path / 'evidence/result.json').read_text()
+
+
+def test_timeout_cleans_registered_child_tree(tmp_path):
+    import os
+    import time
+
+    import psutil
+
+    childfile = tmp_path / 'child.pid'
+    code = 'import subprocess,sys,time,pathlib; p=subprocess.Popen([sys.executable,"-c","import time; time.sleep(60)"]); pathlib.Path(sys.argv[1]).write_text(str(p.pid)); time.sleep(60)'
+    evidence = runner.Evidence(tmp_path / 'evidence')
+    record = evidence.run('tree-timeout', [sys.executable, '-c', code, str(childfile)], timeout=0.8)
+    assert record['exitCode'] == 124
+    pid = int(childfile.read_text())
+    try:
+        alive = psutil.pid_exists(pid) and psutil.Process(pid).status() != psutil.STATUS_ZOMBIE
+        if alive:
+            process = psutil.Process(pid)
+            created = process.create_time()
+            try:
+                assert not alive, 'owned descendant survived its executor timeout'
+            finally:
+                if process.is_running() and process.create_time() == created:
+                    process.kill()
+        time.sleep(0.02)
+        assert not (psutil.pid_exists(pid) and psutil.Process(pid).status() != psutil.STATUS_ZOMBIE)
+    finally:
+        if os.name == 'nt' and psutil.pid_exists(pid):
+            process = psutil.Process(pid)
+            if process.status() != psutil.STATUS_ZOMBIE:
+                process.kill()
+
+
+def test_baseline_freezes_user_criteria_not_authorized_prototype_repairs(tmp_path):
+    class FakeEvidence:
+        root = tmp_path
+        def __init__(self):
+            self.calls = []
+        def run(self, label, argv):
+            self.calls.append(argv)
+            path = tmp_path / (label + '.log')
+            path.write_bytes(b'')
+            return {'exitCode': 0, 'stdout': path.name}
+    evidence = FakeEvidence()
+    assert runner.baseline(evidence)
+    assert evidence.calls[0][-len(runner.DOCS):] == runner.DOCS
+    assert 'experiments/a8_local_bridge' not in evidence.calls[0]
+
+
+def test_windows_job_assigns_suspended_executor_before_resume(monkeypatch):
+    import types
+
+    from experiments.a8_joint_acceptance import owned_process as owned
+    events = []
+    class Function:
+        def __init__(self, name): self.name = name
+        def __call__(self, *args):
+            events.append(self.name)
+            return 99 if self.name == 'CreateJobObjectW' else 1
+    api = types.SimpleNamespace(**{name: Function(name) for name in (
+        'CreateJobObjectW', 'SetInformationJobObject', 'AssignProcessToJobObject',
+        'TerminateJobObject', 'QueryInformationJobObject', 'CloseHandle',
+        'CreateToolhelp32Snapshot', 'Thread32First', 'Thread32Next', 'OpenThread', 'ResumeThread')})
+    monkeypatch.setattr(owned, 'os', types.SimpleNamespace(name='nt'))
+    monkeypatch.setattr(owned.c, 'WinDLL', lambda *_a, **_k: api, raising=False)
+    def popen(*_args, **kwargs):
+        assert kwargs['creationflags'] == 4
+        events.append('suspended-launch')
+        return types.SimpleNamespace(pid=123, _handle=123)
+    monkeypatch.setattr(owned.subprocess, 'Popen', popen)
+    monkeypatch.setattr(owned.OwnedCommand, '_resume_owned_threads', lambda _self: events.append('resume'))
+    command = owned.OwnedCommand(['synthetic.exe'])
+    assert command.job == 99
+    assert events == ['CreateJobObjectW', 'SetInformationJobObject', 'suspended-launch',
+                      'AssignProcessToJobObject', 'resume']
