@@ -1,0 +1,37 @@
+RPC_START initialize
+RPC_END initialize
+RPC_START account/read
+RPC_END account/read
+RPC_START thread/start
+RPC_END thread/start
+RPC_START turn/start
+RPC_END turn/start
+RPC_START initialize
+RPC_END initialize
+RPC_START account/read
+RPC_END account/read
+RPC_START thread/start
+RPC_END thread/start
+RPC_START turn/start
+RPC_END turn/start
+RPC_START thread/goal/set
+RPC_END thread/goal/set
+RPC_START thread/goal/set
+RPC_END thread/goal/set
+RPC_START turn/interrupt
+RPC_END turn/interrupt
+RPC_START thread/unsubscribe
+RPC_END thread/unsubscribe
+RPC_START thread/resume
+RPC_END thread/resume
+RPC_START turn/start
+RPC_END turn/start
+LIVE_KIT_FIXTURE {'mode': 'operator_live_runner', 'desktop_ipc': 'not tested by this CLI runner', 'production_connector': 'not installed', 'reset_credit_calls': 0, 'windows_actual': False, 'real_account_switch_tested': False, 'direct': {'completed': True, 'elapsed_ms': 707, 'verified_running_identity_count': 0}, 'bridge': {'completed': True, 'elapsed_ms': 742, 'verified_running_identity_count': 2, 'terminal_proof_cleared': True, 'goal_native_turn_observed': True, 'goal_completed_turn_observed': True, 'goal_model_request_observed': True, 'direct_restore': True, 'restored_turn_completed': True, 'restored_turn_bypassed_bridge': True, 'ws_connections': 1}, 'config_unchanged': True, 'cli_passed': True, 'complete_acceptance': False}
+.
+=============================== warnings summary ===============================
+../.ui-pr0-tools/venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1507
+  /home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1507: PytestAssertRewriteWarning: Module already imported so cannot be rewritten; anyio
+    self._mark_plugins_for_rewrite(hook, disable_autoload)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 8 deselected, 1 warning in 4.96s

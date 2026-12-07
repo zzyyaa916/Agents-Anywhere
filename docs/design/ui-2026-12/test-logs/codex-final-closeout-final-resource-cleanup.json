@@ -1,0 +1,9 @@
+{
+  "credentialScanFiles": 158,
+  "exactFixtureCredentialMatches": 0,
+  "removedOnlyTaskOwnedDatabaseCluster": true,
+  "removedEphemeralAccountCredentialFiles": 3,
+  "privateOriginalLogsRetained": true,
+  "dailyProfilesTouched": false,
+  "servicesAlreadyStopped": true
+}

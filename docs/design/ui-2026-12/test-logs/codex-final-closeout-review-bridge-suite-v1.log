@@ -1,0 +1,5 @@
+.................
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! KeyboardInterrupt !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/uvicorn/server.py:346: KeyboardInterrupt
+(to show a full traceback on KeyboardInterrupt use --full-trace)
+17 passed in 232.26s (0:03:52)

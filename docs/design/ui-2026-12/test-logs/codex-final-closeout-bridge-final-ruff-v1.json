@@ -1,0 +1,35 @@
+{
+  "command": [
+    "../.ui-pr0-tools/venv/bin/ruff",
+    "check",
+    "experiments/a8_local_bridge/test_crash.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex",
+  "sourceCommit": "ce85ea29fe4aff178e9cd15f085e35fca2df99d0",
+  "diffSHA256": "10197e93ca330f9086fba518a08dc5d68944df3871168809d172209d9a3f4530",
+  "startedUTC": "2026-12-07T06:04:51.594781+00:00",
+  "finishedUTC": "2026-12-07T06:04:51.615933+00:00",
+  "exitCode": 0,
+  "log": "codex-final-closeout-bridge-final-ruff-v1.log",
+  "SHA256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit",
+  "prototypeFilesSHA256": {
+    "experiments/a8_local_bridge/package_acceptance.py": "17e86943333e104b448698315bcf6eeca5d5bfffab8133c9aa440cc268b4980b",
+    "experiments/a8_local_bridge/crash_worker.py": "c3d2be8d2622e51a80e56cfc22ab4c312d4ece6f28087e7025773251cbf7525e",
+    "experiments/a8_local_bridge/test_client_acceptance.py": "4942f430729368bb14458613650c5026e46678883d9b8ae8d40c939ba7777d9a",
+    "experiments/a8_local_bridge/websocket.py": "acbdf29e395d1f2cb50f6c3dc763a9eeec8818a4b94742506e55c19f90aef47a",
+    "experiments/a8_local_bridge/test_bridge.py": "ce1df7305eaafa3d9d31cfad92a8fca76ae896b7e75d2057ce1bae64bfc97c00",
+    "experiments/a8_local_bridge/native.py": "df1b3af6290dae5feb8846f0f3889e0cd7c6c41cbec9c5d66351255236736ccb",
+    "experiments/a8_local_bridge/support.py": "66047b8f84c5aa3c36e3f010b22c999dfc061c77e13fd6796f4d86318632562b",
+    "experiments/a8_local_bridge/crash.py": "794b8d24a7b60a9f0c8bce78900c626f018c32dc7ff370e0cf73ec88f9b3568d",
+    "experiments/a8_local_bridge/client_acceptance.py": "6b105a5b06242cf6474fa329aa527233d0c93bb086c7c9d7ef723fe236cee257",
+    "experiments/a8_local_bridge/test_websocket.py": "d3ab9b88a94faae1d10420cad80d4e9095970de1b95a325b7c817e08f52a1c14",
+    "experiments/a8_local_bridge/windows_probe.py": "6269385858c00f8de6950f3564f5ca72f5d69c186a2762c5b2dc4b887fcac370",
+    "experiments/a8_local_bridge/crash_controller.py": "dfb940c941409b658534a3f8ec56deb528d60809726959fee03ef63b31e9fff4",
+    "experiments/a8_local_bridge/test_crash.py": "00d4de578f19ea8d2df1ae06cabf219d0072d709363ff6904e5736619a184db4",
+    "experiments/a8_local_bridge/bridge.py": "860252a0cbc300c9310ec5ee55509745acf99347ca865b6e8ee413f0e527e2ae",
+    "experiments/a8_local_bridge/test_native.py": "8caa1ae344af9604335aa3de47fd6b1685ba0e00b22c53549e17b6b17c7e52fc"
+  }
+}

@@ -1,0 +1,9 @@
+HARD_CRASH {'scenario': 'SIGKILL isolated Connector-role controller', 'native_and_bridge_exited': True, 'persistent_override': False, 'production_connector_tested': False}
+.
+=============================== warnings summary ===============================
+../.ui-pr0-tools/venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1507
+  /home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1507: PytestAssertRewriteWarning: Module already imported so cannot be rewritten; anyio
+    self._mark_plugins_for_rewrite(hook, disable_autoload)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 8 deselected, 1 warning in 19.47s

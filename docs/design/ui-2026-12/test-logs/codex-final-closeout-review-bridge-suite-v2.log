@@ -1,0 +1,19 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-codex/../.ui-pr0-tools/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-codex
+plugins: xdist-3.8.0, testmon-2.4.1, platformdirs-4.14.9, anyio-4.16.0
+collecting ... collected 25 items
+
+experiments/a8_local_bridge/test_crash.py::test_native_recovers_direct_after_actual_bridge_sigkill[asyncio-idle] PASSED [  4%]
+experiments/a8_local_bridge/test_crash.py::test_native_recovers_direct_after_actual_bridge_sigkill[asyncio-stream] PASSED [  8%]
+experiments/a8_local_bridge/test_crash.py::test_native_recovers_direct_after_actual_bridge_sigkill[asyncio-goal] PASSED [ 12%]
+experiments/a8_local_bridge/test_crash.py::test_native_recovers_direct_after_actual_bridge_sigkill[asyncio-concurrent] PASSED [ 16%]
+experiments/a8_local_bridge/test_crash.py::test_native_recovers_direct_after_actual_bridge_sigkill[asyncio-startup_failure] PASSED [ 20%]
+experiments/a8_local_bridge/test_crash.py::test_real_bridge_bind_failure_chooses_direct_before_work[asyncio] PASSED [ 24%]
+experiments/a8_local_bridge/test_crash.py::test_sigkill_connector_role_controller_leaves_no_bridge_override[asyncio] 
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! KeyboardInterrupt !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/uvicorn/server.py:346: KeyboardInterrupt
+(to show a full traceback on KeyboardInterrupt use --full-trace)
+======================== 6 passed in 180.13s (0:03:00) =========================

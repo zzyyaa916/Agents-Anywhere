@@ -1,0 +1,5 @@
+{
+  "remainingFixtureCandidates": [],
+  "killedByThisCheck": false,
+  "scope": "read-only inspect named fixture cwd; not a blanket process-name cleanup"
+}
