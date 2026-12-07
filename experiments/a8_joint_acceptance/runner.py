@@ -5,6 +5,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import os
 import re
 import shlex
 import subprocess
@@ -126,10 +127,20 @@ def materials(evidence):
         return None, ['stable reviewed Oracle/R1/A-12/desktop/fault executors and service manifest are missing']
     try:
         data = json.loads(path.read_text(encoding='utf-8'))
-        if data.get('version') != 1 or data.get('reviewer') != 'Claude Code':
+        if data.get('version') != 1:
             raise ValueError('independent review metadata missing')
         for key in DRIVERS:
             item = data['drivers'][key]
+            if 'reviewer' in item:
+                names = {'Codex', 'Claude Code', 'DSH'}
+                if (item.get('author') not in names or item['reviewer'] not in names
+                        or item['reviewer'] == item['author']):
+                    raise ValueError('driver review must be by a non-author')
+            elif (data.get('reviewer') != 'Claude Code'
+                  or item.get('author') not in (None, 'Codex', 'DSH')):
+                raise ValueError('independent review metadata missing')
+            if not re.fullmatch(r'[a-f0-9]{40}', item.get('reviewEvidenceCommit', data.get('reviewEvidenceCommit', '')) or ''):
+                raise ValueError('independent review evidence missing')
             relative = Path(item['path'])
             candidate = (REPO / relative).resolve()
             if relative.is_absolute() or not candidate.is_relative_to(REPO) or candidate.suffix != '.py':
@@ -146,7 +157,7 @@ def materials(evidence):
                 or service['database'] in {'agents_anywhere', 'agents_anywhere_fork'}
                 or service['listenHost'] not in {'127.0.0.1', '::1'}):
             raise ValueError('dedicated database/Redis/loopback proof missing')
-        if not re.fullmatch(r'[a-f0-9]{40}', data.get('reviewEvidenceCommit', '')) or not data.get('protocolFields'):
+        if not data.get('protocolFields'):
             raise ValueError('independent review or R1 exact field material missing')
         return data, []
     except (OSError, ValueError, KeyError, TypeError):
@@ -167,7 +178,12 @@ def oracle_preflight(evidence, target, root):
 def owned_env(profile, binary):
     # Import the existing kit only after all material gates and dependency checks.
     from experiments.a8_local_bridge.client_acceptance import isolated_env
-    return isolated_env(profile, binary)
+    env = isolated_env(profile, binary)
+    for name in ('AA_JOINT_ORACLE_TARGET', 'AA_JOINT_ORACLE_ROOT', 'AA_JOINT_TEST_DATABASE',
+                 'AA_JOINT_PG_HOSTPORT', 'AA_JOINT_PG_USER', 'AA_JOINT_REDIS_PORT'):
+        if name in os.environ:
+            env[name] = os.environ[name]
+    return env
 
 
 def execute_driver(evidence, data, key, profile, binary, results):

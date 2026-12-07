@@ -7,6 +7,58 @@ import pytest
 from experiments.a8_joint_acceptance import runner
 
 
+def test_owned_env_passes_only_the_six_joint_service_settings(tmp_path, monkeypatch):
+    settings = {
+        'AA_JOINT_ORACLE_TARGET': 'fixture@oracle', 'AA_JOINT_ORACLE_ROOT': '/fixture/checkout',
+        'AA_JOINT_TEST_DATABASE': 'aa_joint_test_fixture', 'AA_JOINT_PG_HOSTPORT': '127.0.0.1:6543',
+        'AA_JOINT_PG_USER': 'fixture', 'AA_JOINT_REDIS_PORT': '6390',
+    }
+    for name, value in settings.items():
+        monkeypatch.setenv(name, value)
+    monkeypatch.setenv('AGENT_SERVER_SECRET', 'synthetic-not-for-propagation')
+    monkeypatch.setenv('AA_JOINT_UNRELATED', 'synthetic-not-for-propagation')
+    env = runner.owned_env(tmp_path, tmp_path / 'codex.exe')
+    assert all(env[name] == value for name, value in settings.items())
+    assert 'AGENT_SERVER_SECRET' not in env and 'AA_JOINT_UNRELATED' not in env
+    assert env['CODEX_HOME'] == str(tmp_path / 'codex')
+
+
+@pytest.mark.parametrize('mode', ['independent', 'self', 'legacy-self'])
+def test_materials_checks_independent_review_per_driver(tmp_path, monkeypatch, mode):
+    monkeypatch.setattr(runner, 'REPO', tmp_path)
+    directory = tmp_path / 'experiments/a8_joint_acceptance'
+    directory.mkdir(parents=True)
+    drivers = {}
+    for key in runner.DRIVERS:
+        script = directory / (key + '.py')
+        script.write_text('# synthetic material fixture; never an executable acceptance driver\n')
+        author = 'Claude Code' if key in {'oracle', 'files'} else 'Codex'
+        reviewer = 'Codex' if author == 'Claude Code' else 'Claude Code'
+        drivers[key] = {'path': str(script.relative_to(tmp_path)), 'sha256': runner.digest(script),
+                        'sourceCommit': 'a' * 40, 'author': author,
+                        'reviewer': author if mode == 'self' else reviewer, 'reviewEvidenceCommit': 'b' * 40}
+    data = {'version': 1, 'drivers': drivers, 'protocolFields': ['workId'],
+            'service': {'database': 'aa_joint_test_fixture', 'redisScope': 'dedicated-test-instance',
+                        'listenHost': '127.0.0.1'}}
+    if mode == 'legacy-self':
+        data['reviewer'] = 'Claude Code'
+        for item in drivers.values():
+            item.pop('reviewer')
+    (directory / 'joint-materials.json').write_text(json.dumps(data))
+
+    class Evidence:
+        root = tmp_path
+        def run(self, label, argv):
+            script = tmp_path / argv[-1].split(':', 1)[1]
+            output = tmp_path / (label + '.log')
+            output.write_bytes(script.read_bytes())
+            return {'exitCode': 0, 'stdout': output.name}
+
+    actual, reasons = runner.materials(Evidence())
+    assert (actual is None) is (mode != 'independent')
+    assert bool(reasons) is (mode != 'independent')
+
+
 def test_command_receipt_retains_failure_exit_and_both_raw_streams(tmp_path):
     evidence = runner.Evidence(tmp_path / 'evidence')
     record = evidence.run('failed', [sys.executable, '-c',
