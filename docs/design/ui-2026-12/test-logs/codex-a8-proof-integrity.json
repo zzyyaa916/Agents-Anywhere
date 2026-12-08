@@ -1,0 +1,9 @@
+{
+  "atUTC": "2026-12-06T13:50:03.947341+00:00",
+  "protectedDesignEvidenceFiles": 1847,
+  "mismatches": [],
+  "previousRoundManifestEntriesVerified": 498,
+  "frozenSHA256": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7",
+  "productionCodeSchemaProtocolUnchanged": true,
+  "reviewBaseline": "75e88fe02e585082ee66a7596a3557c3f7638f4b"
+}

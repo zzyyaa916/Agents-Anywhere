@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "d7ddeae31346799f2738f11fce4fa5c095902175",
+  "trackedDiffSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "command": [
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-a8-account-proof/../.ui-pr0-tools/venv/bin/ruff",
+    "check",
+    "tests/test_a8_account_proof_investigation.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-a8-account-proof/connector",
+  "startedAtUTC": "2026-12-06T13:47:30.720443+00:00",
+  "finishedAtUTC": "2026-12-06T13:47:30.746383+00:00",
+  "exitCode": 0,
+  "log": "codex-a8-proof-new-test-ruff.log",
+  "logSHA256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+  "timezone": "Asia/Shanghai",
+  "scope": "Isolated investigation only; no production debit, no actual ChatGPT account/desktop client test",
+  "environmentIsolation": "allowlist env, private HOME, no auth environment inherited"
+}

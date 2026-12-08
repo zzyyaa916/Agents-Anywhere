@@ -1,0 +1,176 @@
+{
+  "binary": "/opt/ai-runtimes/codex",
+  "version": "codex-cli 0.166.0",
+  "binarySHA256": "f2e6c980c937e734644bed1b4a9a018d3e63a0ccbe71aafc85c86a8c6e4b462a",
+  "generationCommand": [
+    "/opt/ai-runtimes/codex",
+    "app-server",
+    "generate-json-schema",
+    "--experimental",
+    "--out",
+    "PRIVATE_SCHEMA_DIR"
+  ],
+  "scope": "Observed installed binary schemas only; absence here is not a universal claim about future/private upstream methods",
+  "schemas": [
+    {
+      "file": "GetAccountResponse.json",
+      "sha256": "7abd8b4da37ad1ea748df40adb47d30529afb16eba71d190f8fff5322e9520ab",
+      "rootKeys": [
+        "account",
+        "requiresOpenaiAuth",
+        "workspaceRouting"
+      ],
+      "definitions": {}
+    },
+    {
+      "file": "AccountSessionsResponse.json",
+      "sha256": "1e41127e4152ab035300d1304982d085cf00579d65102f428ecc1eabec53c10e",
+      "rootKeys": [
+        "activeSessionId",
+        "sessions"
+      ],
+      "definitions": {
+        "AccountSession": [
+          "displayName",
+          "email",
+          "imageUrl",
+          "isActive",
+          "lastUsedAt",
+          "selectedWorkspaceAccountId",
+          "sessionId",
+          "userId",
+          "workspaces"
+        ]
+      }
+    },
+    {
+      "file": "GetAccountRateLimitsResponse.json",
+      "sha256": "9c0def7f8ab2396122af939dffbf01b34b8d66082fe4129dd20917bfd4313fdc",
+      "rootKeys": [
+        "accountId",
+        "ordinaryUsageAllowed",
+        "rateLimitResetCredits",
+        "rateLimitUpsell",
+        "rateLimits",
+        "rateLimitsByLimitId"
+      ],
+      "definitions": {}
+    },
+    {
+      "file": "TurnStartedNotification.json",
+      "sha256": "f5b0ea97eea0d28c8b009a82b9ede7bba5c194dc5bbf91b8e268b2874e0d9eee",
+      "rootKeys": [
+        "threadId",
+        "turn"
+      ],
+      "definitions": {
+        "Turn": [
+          "completedAt",
+          "durationMs",
+          "error",
+          "id",
+          "items",
+          "itemsView",
+          "rootTurnId",
+          "startedAt",
+          "status"
+        ]
+      }
+    },
+    {
+      "file": "TurnStartResponse.json",
+      "sha256": "85da8d16c86432da14440504ae1e76d13527058920d4ed81632dd50c3fbd054d",
+      "rootKeys": [
+        "turn"
+      ],
+      "definitions": {
+        "Turn": [
+          "completedAt",
+          "durationMs",
+          "error",
+          "id",
+          "items",
+          "itemsView",
+          "rootTurnId",
+          "startedAt",
+          "status"
+        ]
+      }
+    },
+    {
+      "file": "ThreadReadResponse.json",
+      "sha256": "25f3eb2888f592c7810420b054aba8ffb5fa134dd2a2d1cce5a90c2f038be7f6",
+      "rootKeys": [
+        "readState",
+        "thread"
+      ],
+      "definitions": {
+        "Thread": [
+          "agentNickname",
+          "agentRole",
+          "canAcceptDirectInput",
+          "cliVersion",
+          "createdAt",
+          "cwd",
+          "daybreakEnabled",
+          "environments",
+          "ephemeral",
+          "extra",
+          "forkedFromId",
+          "gitInfo",
+          "historyMode",
+          "id",
+          "model",
+          "modelProvider",
+          "name",
+          "originator",
+          "parentThreadId",
+          "path",
+          "preview",
+          "projectId",
+          "reasoningEffort",
+          "recencyAt",
+          "section",
+          "sectionEnteredAt",
+          "sessionId",
+          "source",
+          "status",
+          "threadSource",
+          "turns",
+          "updatedAt"
+        ],
+        "Turn": [
+          "completedAt",
+          "durationMs",
+          "error",
+          "id",
+          "items",
+          "itemsView",
+          "rootTurnId",
+          "startedAt",
+          "status"
+        ]
+      }
+    },
+    {
+      "file": "AccountUpdatedNotification.json",
+      "sha256": "963599d45751f44b79b668d521fc8e2f1a4a7201fc1f7411a36b391bc941f941",
+      "rootKeys": [
+        "authMode",
+        "planType"
+      ],
+      "definitions": {}
+    },
+    {
+      "file": "AccountLoginCompletedNotification.json",
+      "sha256": "d81e8821fd5a4a9ad118dfc3506ea156d32dcb18da388b336501bbc6a5ccb4a6",
+      "rootKeys": [
+        "error",
+        "loginId",
+        "onboardingEntrypoint",
+        "success"
+      ],
+      "definitions": {}
+    }
+  ]
+}

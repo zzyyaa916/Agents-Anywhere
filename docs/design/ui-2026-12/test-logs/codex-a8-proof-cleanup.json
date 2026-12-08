@@ -1,0 +1,12 @@
+{
+  "atUTC": "2026-12-06T13:50:03.948165+00:00",
+  "nativeProbe": "Every probe uses TemporaryDirectory; native process terminate/wait, HTTP shutdown and thread join in finally; temporary HOME/auth/project removed.",
+  "removedPrivateEmptyHomes": [
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-a8-proof-tools/native-home",
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-a8-proof-tools/test-home"
+  ],
+  "postgres": "No cluster created or used this investigation",
+  "credentials": "Synthetic non-provider API-key string only; no real ChatGPT account/token or production card",
+  "services": "No persistent Server/Web/Connector service started. Existing review services/worktrees untouched.",
+  "retained": "Only schema/source hash evidence and private runner/snapshot remain."
+}

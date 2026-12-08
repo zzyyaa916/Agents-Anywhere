@@ -1,0 +1,12 @@
+{
+  "sourceCommit": "75e88fe02e585082ee66a7596a3557c3f7638f4b",
+  "command": [
+    "../.ui-pr0-tools/venv/bin/python",
+    "docs/design/ui-2026-12/test-logs/codex-a8-proof-native-probe-v2.py"
+  ],
+  "exitCode": 0,
+  "startedAtUTC": "2026-12-06T13:44:14.890235+00:00",
+  "scriptSHA256": "c865c2dc413b790b0893cca93c55efe1f67b427190b5790b3d2b85fdbcc74dc6",
+  "logSHA256": "3ae28c464ab0bcba6ef00c79858606cd292ac7aefdb7335c4bd9929f6702a1b5",
+  "scope": "Actual native binary with local synthetic model; not real ChatGPT execution or desktopIPC"
+}
