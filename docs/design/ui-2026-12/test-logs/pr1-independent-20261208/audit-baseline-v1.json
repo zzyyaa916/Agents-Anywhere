@@ -1,0 +1,104 @@
+{
+  "recordedUTC": "2026-12-08T02:00:23.439998+00:00",
+  "exitCode": 0,
+  "remoteHeadCommand": [
+    "git",
+    "ls-remote",
+    "origin",
+    "refs/heads/feat/pr1-final-codex",
+    "refs/heads/feat/pr1-final-claude",
+    "refs/heads/fix/pr1-b3-claude",
+    "refs/heads/review/pr1-final-codex-claude-b"
+  ],
+  "remoteHeads": "e2903ac32810805ed6bd971edfc4f1d087b3a0ee\trefs/heads/feat/pr1-final-claude\n02aa234e8c74e56e44e1874b8604ceb1156059a4\trefs/heads/feat/pr1-final-codex\nec8aecf72400dccf10a00d917b86b5f692d46cf5\trefs/heads/fix/pr1-b3-claude\n9f14b372fc23a2afd871c5027e4ef1ff114664ed\trefs/heads/review/pr1-final-codex-claude-b\n",
+  "reviewScopeCommits": [
+    {
+      "commit": "62d9c8a14081803b5e3d3dd569cb22d22ada466b",
+      "gitAuthor": "Claude",
+      "gitEmail": "noreply@anthropic.com",
+      "subject": "fix(con): B3-01/02/03 joint runner review identity and explicit SSH trust"
+    },
+    {
+      "commit": "4ef673f6139a79c1d4731c8dfd745a674e5e91d4",
+      "gitAuthor": "Claude",
+      "gitEmail": "noreply@anthropic.com",
+      "subject": "fix(test): B3-03 oracle executor SSH uses the explicit trust config"
+    },
+    {
+      "commit": "ec8aecf72400dccf10a00d917b86b5f692d46cf5",
+      "gitAuthor": "Claude",
+      "gitEmail": "noreply@anthropic.com",
+      "subject": "docs: append Claude 2026-12-08 closeout status to the single ledger"
+    },
+    {
+      "commit": "735a0612566bfeb16551717d474644787b2ec320",
+      "gitAuthor": "Codex",
+      "gitEmail": "codex@openai.com",
+      "subject": "fix(con): pass joint service settings and verify per-driver independent review"
+    },
+    {
+      "commit": "e4f2fa99b8662a589a13e2e9283fc0d45f5402c4",
+      "gitAuthor": "Claude",
+      "gitEmail": "noreply@anthropic.com",
+      "subject": "fix(test): TA-01 admitted env via argv and bounded remote task lifecycle"
+    },
+    {
+      "commit": "3148f87c34f839a6fb1160b3a0f9f81f01884cbe",
+      "gitAuthor": "Claude",
+      "gitEmail": "noreply@anthropic.com",
+      "subject": "fix(test): TA-01 exact environ token check for remote cleanup; executor regression tests"
+    },
+    {
+      "commit": "9066151be9d00dc3e946df9f1ea53a10cc0d0517",
+      "gitAuthor": "Claude",
+      "gitEmail": "noreply@anthropic.com",
+      "subject": "fix(test): bound admission queueing and detect queued root-owned waiters in remote cleanup"
+    },
+    {
+      "commit": "8ae01c3f18706dbc154ab17af8448a95ce6c98b6",
+      "gitAuthor": "Claude",
+      "gitEmail": "noreply@anthropic.com",
+      "subject": "fix(test): executors work under the joint runner's isolated env (git HEAD from .git, explicit ssh, local preflight on Oracle)"
+    },
+    {
+      "commit": "6eca734a98c42e547cae6c6e1da25dda4280acc2",
+      "gitAuthor": "Claude",
+      "gitEmail": "noreply@anthropic.com",
+      "subject": "fix(test): explicit ai-ssh transport is never replaced by local execution"
+    },
+    {
+      "commit": "c950ab10c7e944164d02b4f0dad1a6163034e761",
+      "gitAuthor": "Claude",
+      "gitEmail": "noreply@anthropic.com",
+      "subject": "fix(test): TA-01 remote script on stdin so ai-task-guard cannot self-deadlock admission"
+    },
+    {
+      "commit": "2bbd1428b6e4b01acd4ac056409c154617aaafc1",
+      "gitAuthor": "Claude",
+      "gitEmail": "noreply@anthropic.com",
+      "subject": "fix(test): TA-01 R1 single-process suites run without AGENT_SERVER_REDIS_URL"
+    },
+    {
+      "commit": "0df5eb04cdf01d730f71d9081144de1d6799e18b",
+      "gitAuthor": "Claude",
+      "gitEmail": "noreply@anthropic.com",
+      "subject": "fix(test): A-12 files driver runs its Connector stage admitted on the Linux verification host"
+    }
+  ],
+  "excludedSelfAuthored": [
+    "735a0612566bfeb16551717d474644787b2ec320"
+  ],
+  "priorReviewForExcluded": "9f14b372fc23a2afd871c5027e4ef1ff114664ed",
+  "sourceWorktreesClean": {
+    "ui-pr1-b3-codex-audit": true,
+    "ui-pr1-claude-final-audit": true
+  },
+  "ledgerDocumentationCommitEc8Preserves51ItemIds": true,
+  "independentNodeVersion": "v24.21.0",
+  "independentPythonVersion": "Python 3.12.16",
+  "independentTestsTZ": "Asia/Shanghai",
+  "auditRecordedTZ": "Etc/UTC",
+  "productSourceChanged": false,
+  "productionOperations": false,
+  "DSHCalled": false
+}

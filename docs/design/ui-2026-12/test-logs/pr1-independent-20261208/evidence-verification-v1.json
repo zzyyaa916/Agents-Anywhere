@@ -1,0 +1,655 @@
+{
+  "verifiedUTC": "2026-12-08T01:58:19.450298+00:00",
+  "exitCode": 0,
+  "manifestEntries": [
+    {
+      "checkout": "ui-pr1-b3-codex-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/b3-claude-20261208/SHA256SUMS",
+      "file": "run1.log",
+      "SHA256": "3faae56c948853f8abb18c8fd9256cefd432efe0cc0fc731bada93878dbfb782",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-b3-codex-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/b3-claude-20261208/SHA256SUMS",
+      "file": "run1.meta",
+      "SHA256": "622c61c402fcc289a4fb23a48f69790991d5daad91faca0685f23cedb97ebbec",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-b3-codex-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/b3-claude-20261208/SHA256SUMS",
+      "file": "run2.log",
+      "SHA256": "10de090dba560acee9e4411161ae6d449b3df08f29ebf6053b63801c4bd8a8a4",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-b3-codex-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/b3-claude-20261208/SHA256SUMS",
+      "file": "run2.meta",
+      "SHA256": "7a33efda1db058b655f94f4d781b0738e5348e138b393f487fd193892707e6da",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/b3-claude-20261208/SHA256SUMS",
+      "file": "claude-executors-run1-fail.log",
+      "SHA256": "547e216ef5665233a98cc3e7ede5828aac76d062674483c177aab859a05f5eb6",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/b3-claude-20261208/SHA256SUMS",
+      "file": "claude-executors-run1-fail.meta",
+      "SHA256": "2a634f7c63bb917e1fbd9bf21da817589cf08586ca0277d73b2402b37659221b",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/b3-claude-20261208/SHA256SUMS",
+      "file": "claude-executors-run2.log",
+      "SHA256": "22e80099d4f53aacd4bd6dc7f3aebfc4e23f5b5f197c5814fc4c8c363ed98f29",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/b3-claude-20261208/SHA256SUMS",
+      "file": "claude-executors-run2.meta",
+      "SHA256": "4fbdefcef9f21205c6b4d97ecf15d73a0cca1d4e3ca4403835e55c0b002e764d",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/SHA256SUMS",
+      "file": "./A.stderr.log",
+      "SHA256": "12d9bb94fad17e730d40211ab5449e0803ba0ad8f6ccd3a8c5c01cd52ac8df6b",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/SHA256SUMS",
+      "file": "./A.stdout.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/SHA256SUMS",
+      "file": "./B.stderr.log",
+      "SHA256": "dbd4e3d39d8f38d6bc7385b8cfd100bda0c598a37d183b89893df7a9a76f932a",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/SHA256SUMS",
+      "file": "./B.stdout.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/SHA256SUMS",
+      "file": "./control.stderr.log",
+      "SHA256": "4e441f27905a9f876f5f6f93f9bfb9eced4f84585bb7bf05a707d39f3cad08eb",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/SHA256SUMS",
+      "file": "./control.stdout.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/SHA256SUMS",
+      "file": "./env.stderr.log",
+      "SHA256": "448cac81ba3014f5a92e07c217f5a636fd720102d1f9cf2e90ab8c79c6729a77",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/SHA256SUMS",
+      "file": "./env.stdout.log",
+      "SHA256": "c447360e239c23cddbaf3a1d4a29347a0cf30c452ebab36d4ea537755886f92e",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/SHA256SUMS",
+      "file": "./oracle-run1-FAILED-local-transport/oracle-r1-suite.stderr.log",
+      "SHA256": "d6f52ee0a598ed69e751482abd1cabce3f0139ba1b2ed66ec487455ff0106015",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/SHA256SUMS",
+      "file": "./oracle-run1-FAILED-local-transport/oracle-r1-suite.stdout.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/SHA256SUMS",
+      "file": "./oracle-run1-FAILED-local-transport/receipt-oracle.json",
+      "SHA256": "04c7b961081e5aa41cf70bd9fd14db5b06f6e0f182f0620a302fb061f7491a2c",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/SHA256SUMS",
+      "file": "./oracle-run2-FAILED-admission-queue/oracle-r1-suite.stderr.log",
+      "SHA256": "2f5c9679aa4b4c5a912b7134bf807db62470135d8ee349fdb3b9440272ee97ab",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/SHA256SUMS",
+      "file": "./oracle-run2-FAILED-admission-queue/oracle-r1-suite.stdout.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/SHA256SUMS",
+      "file": "./oracle-run2-FAILED-admission-queue/receipt-oracle.json",
+      "SHA256": "df73b11c232d00090867e7096f0a2d6e31942a1559e0729b6001ea7eb8a06b3e",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/SHA256SUMS",
+      "file": "./oracle-run3-BLOCKED-admission-occupied/heavy-slot-holders-snapshot.txt",
+      "SHA256": "9e4f00d016bc5d7f7b4323807811a732ed9411b8cc62b1bedfe989f8b8dfc2dd",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/SHA256SUMS",
+      "file": "./oracle-run3-BLOCKED-admission-occupied/oracle-r1-suite.stderr.log",
+      "SHA256": "e34684a1eef82b7d2b7e5a8e1d3983bdd3c2005506edbc23ed711a30a6af7aec",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/SHA256SUMS",
+      "file": "./oracle-run3-BLOCKED-admission-occupied/oracle-r1-suite.stdout.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/SHA256SUMS",
+      "file": "./oracle-run3-BLOCKED-admission-occupied/receipt-oracle.json",
+      "SHA256": "24823ca07487e68496e578abfd6a11db2d62e804b4af5248db9bc3862caf1d0a",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/SHA256SUMS",
+      "file": "./probe-run.log",
+      "SHA256": "d98d7f07b8eff07cd54c92f9c0378d5aee34868d0eb36c2a57c455b790c94d01",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/SHA256SUMS",
+      "file": "./probe.py",
+      "SHA256": "09c09996ec976a6c621f7501b49bc704bb7f5ceaf9af6f10ee3821302ee89fc7",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/SHA256SUMS",
+      "file": "./queue-probe-run.log",
+      "SHA256": "95cf37c8b18703121dc79bf7220dd77f984350af429c37de2345fa06db097db2",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/SHA256SUMS",
+      "file": "./queue_probe.py",
+      "SHA256": "8144475f29e1d35c0ad8d4ba7fa09e5edbdd2e3d9016ccaaa9556f110cd78781",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/SHA256SUMS",
+      "file": "./queued.stderr.log",
+      "SHA256": "4d5209fa8ba3be7d1ad59ac97e2fb4595fb62b36623c8c9e7f6c5302e1778e8b",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/SHA256SUMS",
+      "file": "./queued.stdout.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/SHA256SUMS",
+      "file": "./timeout.stderr.log",
+      "SHA256": "2a4f7b712eddbce9f64f7dea90308a5daf40359b76895b060854d814e7738ef6",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/SHA256SUMS",
+      "file": "./timeout.stdout.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run3-FAILED-operator-shell-adopted/SHA256SUMS",
+      "file": "./deadlock-snapshot.txt",
+      "SHA256": "3c13dfe2f30f1eaaaa2bc865e8149ff278cee0626659d41cf785b2df3c3e21ba",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run3-FAILED-operator-shell-adopted/SHA256SUMS",
+      "file": "./driver.stderr.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run3-FAILED-operator-shell-adopted/SHA256SUMS",
+      "file": "./driver.stdout.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run3-FAILED-operator-shell-adopted/SHA256SUMS",
+      "file": "./files-connector-boundary.stderr.log",
+      "SHA256": "5a5e8e10b33c8f80b9232708936cfb68cfc76fe6208e12e05868849b1a4149b8",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run3-FAILED-operator-shell-adopted/SHA256SUMS",
+      "file": "./files-connector-boundary.stdout.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run3-FAILED-operator-shell-adopted/SHA256SUMS",
+      "file": "./run.meta",
+      "SHA256": "c2b5867ccf4cdcab59ccea6f43f2aab77d75aa1c62115b760b4094be4340a51c",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/oracle-run6-20261208/SHA256SUMS",
+      "file": "./driver.stderr.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/oracle-run6-20261208/SHA256SUMS",
+      "file": "./driver.stdout.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/oracle-run6-20261208/SHA256SUMS",
+      "file": "./oracle-r1-suite.stderr.log",
+      "SHA256": "0e515457543b6348ca710465e87b91a9d625f9a42c0294c4e9764977d86ced8b",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/oracle-run6-20261208/SHA256SUMS",
+      "file": "./oracle-r1-suite.stdout.log",
+      "SHA256": "311007b4d868dca9e2e7befbad838936be887550d6f0933f4a2cec76d7c4ed4c",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/oracle-run6-20261208/SHA256SUMS",
+      "file": "./receipt-oracle.json",
+      "SHA256": "15ab147cf4bcefd57b578496ad982939564b3dfc775b1c1b1ed6e3e0cfe8ada0",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/oracle-run6-20261208/SHA256SUMS",
+      "file": "./run.meta",
+      "SHA256": "2dd641d637f3f052a6caf348fdf8800c2ad1cec6c933e78d581fc573637d3116",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run2-FAILED-guard-adopted-local-pytest/SHA256SUMS",
+      "file": "./deadlock-snapshot.txt",
+      "SHA256": "c718c07527c0426066b59dfc1c1db869b96cecb274b5bf962949284e48314a8e",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run2-FAILED-guard-adopted-local-pytest/SHA256SUMS",
+      "file": "./driver.stderr.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run2-FAILED-guard-adopted-local-pytest/SHA256SUMS",
+      "file": "./driver.stdout.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run2-FAILED-guard-adopted-local-pytest/SHA256SUMS",
+      "file": "./files-connector-boundary.stderr.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run2-FAILED-guard-adopted-local-pytest/SHA256SUMS",
+      "file": "./files-connector-boundary.stdout.log",
+      "SHA256": "1d3a0035eba3a9a90187c79673ef39ed3cb5ec6c74a538681eeabe96576e3ade",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run2-FAILED-guard-adopted-local-pytest/SHA256SUMS",
+      "file": "./files-server-authorization.stderr.log",
+      "SHA256": "8013655831495b3a7fd0f815c7f9bc99511933a4e7d28f28c5ca14a5b3c0d5db",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run2-FAILED-guard-adopted-local-pytest/SHA256SUMS",
+      "file": "./files-server-authorization.stdout.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run2-FAILED-guard-adopted-local-pytest/SHA256SUMS",
+      "file": "./receipt-files.json",
+      "SHA256": "0e187d952a6409c6ac70ff06b539faa952f2d9cb8df12c70e2404ea68a1363da",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run2-FAILED-guard-adopted-local-pytest/SHA256SUMS",
+      "file": "./run.meta",
+      "SHA256": "339b04c6c0d732eced3e73303a56434bd57fe3f2e33b080ad909ce9df328bf7a",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run1-FAILED-env-stale-connector-no-pytest/SHA256SUMS",
+      "file": "./driver.stderr.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run1-FAILED-env-stale-connector-no-pytest/SHA256SUMS",
+      "file": "./driver.stdout.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run1-FAILED-env-stale-connector-no-pytest/SHA256SUMS",
+      "file": "./files-connector-boundary.stderr.log",
+      "SHA256": "b72695fcb3e2889d64484497e2ea8079822f1532c2505f226cde970957bedf7d",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run1-FAILED-env-stale-connector-no-pytest/SHA256SUMS",
+      "file": "./files-connector-boundary.stdout.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run1-FAILED-env-stale-connector-no-pytest/SHA256SUMS",
+      "file": "./files-server-authorization.stderr.log",
+      "SHA256": "8243fdb03ed2482a0481a980cdc43cf99a794bfb2cddae3479ac1bd7aac7d6c3",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run1-FAILED-env-stale-connector-no-pytest/SHA256SUMS",
+      "file": "./files-server-authorization.stdout.log",
+      "SHA256": "f21ef1901776d4bdacce2fd879f306346dfc5df40d61ff5f750edaf36c487b9b",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run1-FAILED-env-stale-connector-no-pytest/SHA256SUMS",
+      "file": "./receipt-files.json",
+      "SHA256": "d38ccf94cc62df2038c90216c510deaee929921d366ccde3bc05a1fa6f40f4b8",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run1-FAILED-env-stale-connector-no-pytest/SHA256SUMS",
+      "file": "./run.meta",
+      "SHA256": "018de490b94d3b52910ceed8a3a7dc790382a18a6202448e624b8dff83112821",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/oracle-run5-FAILED-redis-url-in-single-process-suites/SHA256SUMS",
+      "file": "./REDACTION.txt",
+      "SHA256": "80cf2a12c1c758fca7ad33ddf9038e5ac83e1c17c48adc1807943126fa217d12",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/oracle-run5-FAILED-redis-url-in-single-process-suites/SHA256SUMS",
+      "file": "./driver.stderr.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/oracle-run5-FAILED-redis-url-in-single-process-suites/SHA256SUMS",
+      "file": "./driver.stdout.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/oracle-run5-FAILED-redis-url-in-single-process-suites/SHA256SUMS",
+      "file": "./oracle-r1-suite.stderr.log",
+      "SHA256": "8dd4ec6a7f64bfe503e48d35a08bb821ce2a7532c37081a65db3e756d0ceb3ea",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/oracle-run5-FAILED-redis-url-in-single-process-suites/SHA256SUMS",
+      "file": "./oracle-r1-suite.stdout.log",
+      "SHA256": "1ecb42c26464d2841e61d3af2ae5b973f14c7b5a54882e53ba7e679277f3c7a4",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/oracle-run5-FAILED-redis-url-in-single-process-suites/SHA256SUMS",
+      "file": "./receipt-oracle.json",
+      "SHA256": "c28b5c7c19f4080619a989c2f198f2a5f4c48998aacddcd61c2a196a2cedf22d",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/oracle-run5-FAILED-redis-url-in-single-process-suites/SHA256SUMS",
+      "file": "./run.meta",
+      "SHA256": "7656ced0eb161dd4754ea8d98265a7dcf20a50f2fca769b6009643a51645c4d1",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run4-20261208/SHA256SUMS",
+      "file": "./driver.stderr.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run4-20261208/SHA256SUMS",
+      "file": "./driver.stdout.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run4-20261208/SHA256SUMS",
+      "file": "./files-connector-boundary.stderr.log",
+      "SHA256": "9a9a6def5099aa7bc4fa6334ced7783c6aa5b0dde3d42481024c10aac8f2df6f",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run4-20261208/SHA256SUMS",
+      "file": "./files-connector-boundary.stdout.log",
+      "SHA256": "9c336a1f790e96f7ff1eef364b7a44fee1da2d4bfd6cc19f4b790eb370c1e8d8",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run4-20261208/SHA256SUMS",
+      "file": "./files-server-authorization.stderr.log",
+      "SHA256": "6f877860c35693d7b8a27361f27312d60d905483d63e40d7726790d028d2de93",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run4-20261208/SHA256SUMS",
+      "file": "./files-server-authorization.stdout.log",
+      "SHA256": "afe81edd2056a60345bf48258b3dfdaae7a2eafda5bb914911a6539d97820505",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run4-20261208/SHA256SUMS",
+      "file": "./receipt-files.json",
+      "SHA256": "821691ee987bac6e383a76841a5c6caba5e86cba96d572cfcefa300764527895",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run4-20261208/SHA256SUMS",
+      "file": "./run.meta",
+      "SHA256": "8e8cb3f0b56b39694e21a28be51eee6f5a734ffb2caafcccb44a57e6dfc809d8",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/oracle-run4-FAILED-guard-self-deadlock/SHA256SUMS",
+      "file": "./deadlock-snapshot.txt",
+      "SHA256": "ab3b0eb582976008038724f63bed01cf245b3ea0d2cf3104777e5bc80b832ccf",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/oracle-run4-FAILED-guard-self-deadlock/SHA256SUMS",
+      "file": "./driver.stderr.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/oracle-run4-FAILED-guard-self-deadlock/SHA256SUMS",
+      "file": "./driver.stdout.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/oracle-run4-FAILED-guard-self-deadlock/SHA256SUMS",
+      "file": "./oracle-r1-suite.stderr.log",
+      "SHA256": "36d1cdf4ba0f7800340b5b6fd02c54a1d1ed32dc47d691affb1acc7921e4d942",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/oracle-run4-FAILED-guard-self-deadlock/SHA256SUMS",
+      "file": "./oracle-r1-suite.stdout.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/oracle-run4-FAILED-guard-self-deadlock/SHA256SUMS",
+      "file": "./receipt-oracle.json",
+      "SHA256": "b060540104a61bb0380b8775290deaa6af75f33cba63946fe9991bb7ef60ac55",
+      "matches": true
+    },
+    {
+      "checkout": "ui-pr1-claude-final-audit",
+      "manifest": "docs/design/ui-2026-12/test-logs/claude-final-ta01-real/oracle-run4-FAILED-guard-self-deadlock/SHA256SUMS",
+      "file": "./run.meta",
+      "SHA256": "12ee4b2aba9ffe38a81388d3f0cd09d12ac7f99450a2efa1160eed40c814736b",
+      "matches": true
+    }
+  ],
+  "mismatches": [],
+  "receipts": {
+    "R1-run6": {
+      "receiptSHA256": "15ab147cf4bcefd57b578496ad982939564b3dfc775b1c1b1ed6e3e0cfe8ada0",
+      "results": {
+        "oracle_server": {
+          "status": "PASS",
+          "exitCode": 0,
+          "scope": "single-process Server test suites (TestClient + handler) on Oracle real PostgreSQL; NOT dual-Server/Redis interleaving (TA-03) and NOT desktop/runtime execution",
+          "platform": null,
+          "windowsBoundaryTestsSkipped": null
+        },
+        "r1": {
+          "status": "PASS",
+          "exitCode": 0,
+          "scope": "single-process Server test suites (TestClient + handler) on Oracle real PostgreSQL; NOT dual-Server/Redis interleaving (TA-03) and NOT desktop/runtime execution",
+          "platform": null,
+          "windowsBoundaryTestsSkipped": null
+        }
+      },
+      "sourceBytesUnchangedSinceRun": true,
+      "sourceCommit": "2bbd1428b6e4b01acd4ac056409c154617aaafc1",
+      "interpretation": "author-executed logs independently checked; NOT a new independently executed 112/33 test run"
+    },
+    "files-run4": {
+      "receiptSHA256": "821691ee987bac6e383a76841a5c6caba5e86cba96d572cfcefa300764527895",
+      "results": {
+        "a12": {
+          "status": "FAIL",
+          "exitCode": 0,
+          "scope": "Connector file boundary on this host's real filesystem",
+          "platform": "linux",
+          "windowsBoundaryTestsSkipped": true
+        },
+        "permissions": {
+          "status": "PASS",
+          "exitCode": 0,
+          "scope": "single-process Server authorization suites on Oracle real PostgreSQL; Connector side covered by the a12 category on this host",
+          "platform": null,
+          "windowsBoundaryTestsSkipped": null
+        }
+      },
+      "sourceBytesUnchangedSinceRun": true,
+      "sourceCommit": "0df5eb04cdf01d730f71d9081144de1d6799e18b",
+      "interpretation": "author-executed logs independently checked; NOT a new independently executed 112/33 test run"
+    }
+  },
+  "inheritedProductFilesChangedSince45205570": [],
+  "B3AndOracleSshTrustByteIdentical": true,
+  "selfAuthored735a0612": "excluded from independent review; inherited Claude9f14b372 conclusions and B3 reported corrections only",
+  "HEADs": {
+    "ui-pr1-b3-codex-audit": "ec8aecf72400dccf10a00d917b86b5f692d46cf5",
+    "ui-pr1-claude-final-audit": "e2903ac32810805ed6bd971edfc4f1d087b3a0ee"
+  }
+}

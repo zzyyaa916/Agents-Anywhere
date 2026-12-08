@@ -1,0 +1,15 @@
+[20261208T015603-1174124-25764] class=heavy start=2026-12-08T01:56:03+00:00 cmd=/usr/bin/python3 /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-codex-tools/independent-review-20261208/run.py b3-negative
+[20261208T015603-1174124-25764] admitted avail=21266MB psi_full60=0.00 disk=25G waited=0s
+[20261208T015603-1174124-25764] launching scope=aa-task-20261208T015603-1174124-25764
+{"command": ["/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python", "-m", "pytest", "-q", "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-independent-codex/docs/design/ui-2026-12/test-logs/pr1-independent-20261208/audit_regressions.py", "-k", "b3_explicit"], "sourceHEAD": "ec8aecf72400dccf10a00d917b86b5f692d46cf5", "sourceClean": true, "startedUTC": "2026-12-08T01:56:03.233512+00:00", "finishedUTC": "2026-12-08T01:56:03.923420+00:00", "exitCode": 1, "TZ": "Asia/Shanghai", "admission": "ai-ssh arm -> aa-task-run heavy", "randomSigningKeyGeneratedInsideScope": true, "log": "b3-negative-v1.log", "SHA256": "a8149669e24427cef68641ef9dd70e577189b7e91ac6e8f07bea4119f42d274c", "scope": "independent targeted tests, no production settings or reset card use; Linux SSH fixture is not actual Windows"}
+        known = [path for item in values.get('userknownhostsfile', []) for path in item.split()
+                 if Path(path).is_file()]
+        if not known:
+>           raise SshTrustError('known-hosts-missing')
+E           experiments.a8_joint_acceptance.ssh_trust.SshTrustError: known-hosts-missing
+
+experiments/a8_joint_acceptance/ssh_trust.py:68: SshTrustError
+=========================== short test summary info ============================
+FAILED ../ui-pr1-independent-codex/docs/design/ui-2026-12/test-logs/pr1-independent-20261208/audit_regressions.py::test_b3_explicit_known_hosts_path_with_spaces
+1 failed, 1 deselected in 0.24s
+[20261208T015603-1174124-25764] exit=1 reason=ok end=2026-12-08T01:56:03+00:00

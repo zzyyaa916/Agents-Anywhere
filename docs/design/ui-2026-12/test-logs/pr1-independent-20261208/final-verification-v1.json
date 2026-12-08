@@ -1,0 +1,30 @@
+{
+  "verifiedUTC": "2026-12-08T02:02:54.863906+00:00",
+  "exitCode": 0,
+  "verifiedIndependentLogEntries": 16,
+  "sourceFileSHA256": {
+    "ui-pr1-b3-codex-audit/runner.py": "d4f8d4dd1758e6d9ad3db57700cb71032a115b23cdd17ee6204995e90f3f2b7b",
+    "ui-pr1-b3-codex-audit/ssh_trust.py": "7391fcd5dcf683c67c86bb00c38b8e21a35e0ca749743616321abb2dd3583abf",
+    "ui-pr1-claude-final-audit/claude_r1_oracle.py": "6c1fefbfabe95c3b1d4ce2d97a969b1f3e512e31425dfc6dd6b9ffde29711b24",
+    "ui-pr1-claude-final-audit/claude_a12_files.py": "5dea4441b3de402ab3538da8c81168a3f7a65c03ec1efa9e85db246482b8c89f",
+    "ui-pr1-claude-final-audit/ssh_trust.py": "7391fcd5dcf683c67c86bb00c38b8e21a35e0ca749743616321abb2dd3583abf"
+  },
+  "sourceCheckoutsClean": true,
+  "noProductModifications": true,
+  "independentPassedTests": {
+    "B3": 34,
+    "TA01": 21,
+    "B3NewSshConfigCompatibility": 1
+  },
+  "independentReproducedFailures": {
+    "B3-03Residual": 1,
+    "TA-01Residual": 1
+  },
+  "independentLifecycleProbe": "running and queue cleanup pass; expected local timeout124, overall probe0",
+  "authorRunEvidence": "112 and33 SHA verified, not independently rerun",
+  "reportConclusion": "P2=1/P3=1, no unconditional final integration approval",
+  "selfAuthored735a0612Excluded": true,
+  "productionOperations": false,
+  "deployment": false,
+  "cardConsumption": false
+}

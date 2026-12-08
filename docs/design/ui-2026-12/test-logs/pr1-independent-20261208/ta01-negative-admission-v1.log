@@ -1,0 +1,15 @@
+[20261208T015652-1175506-23832] class=heavy start=2026-12-08T01:56:52+00:00 cmd=/usr/bin/python3 /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-codex-tools/independent-review-20261208/run.py ta01-negative
+[20261208T015652-1175506-23832] admitted avail=21220MB psi_full60=0.00 disk=25G waited=5s
+[20261208T015652-1175506-23832] launching scope=aa-task-20261208T015652-1175506-23832
+{"command": ["/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python", "-m", "pytest", "-q", "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-independent-codex/docs/design/ui-2026-12/test-logs/pr1-independent-20261208/audit_regressions.py", "-k", "ta01_linux"], "sourceHEAD": "e2903ac32810805ed6bd971edfc4f1d087b3a0ee", "sourceClean": true, "startedUTC": "2026-12-08T01:56:57.149469+00:00", "finishedUTC": "2026-12-08T01:56:57.838998+00:00", "exitCode": 1, "TZ": "Asia/Shanghai", "admission": "ai-ssh arm -> aa-task-run heavy", "randomSigningKeyGeneratedInsideScope": true, "log": "ta01-negative-v1.log", "SHA256": "79d818c6e693a19d7ac65647e495872a51149bfcaebb056e07872aa854672876", "scope": "independent targeted tests, no production settings or reset card use; Linux SSH fixture is not actual Windows"}
+kwargs = {}
+
+    def forbidden(*args, **kwargs):
+>       pytest.fail('Linux default ssh path dispatched local pytest without aa-task-run; intercepted before launch')
+E       Failed: Linux default ssh path dispatched local pytest without aa-task-run; intercepted before launch
+
+../ui-pr1-independent-codex/docs/design/ui-2026-12/test-logs/pr1-independent-20261208/audit_regressions.py:38: Failed
+=========================== short test summary info ============================
+FAILED ../ui-pr1-independent-codex/docs/design/ui-2026-12/test-logs/pr1-independent-20261208/audit_regressions.py::test_ta01_linux_default_transport_must_not_dispatch_unadmitted_tests
+1 failed, 1 deselected in 0.23s
+[20261208T015652-1175506-23832] exit=1 reason=ok end=2026-12-08T01:56:57+00:00

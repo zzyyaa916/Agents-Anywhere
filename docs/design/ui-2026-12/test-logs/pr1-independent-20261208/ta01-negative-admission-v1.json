@@ -1,0 +1,12 @@
+{
+  "command": [
+    "ai-ssh",
+    "arm",
+    "aa-task-run --class heavy -- /usr/bin/python3 '/home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-codex-tools/independent-review-20261208/run.py' ta01-negative"
+  ],
+  "startedUTC": "2026-12-08T01:56:51.776635+00:00",
+  "finishedUTC": "2026-12-08T01:56:57.901400+00:00",
+  "exitCode": 1,
+  "log": "ta01-negative-admission-v1.log",
+  "SHA256": "417317004ef1badfa2783b833450d9eadde50bd0e3e09f513e1fe7575e525f15"
+}

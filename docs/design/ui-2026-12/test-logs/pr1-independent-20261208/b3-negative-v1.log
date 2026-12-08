@@ -1,0 +1,62 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_b3_explicit_known_hosts_path_with_spaces _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-codex/pytest-87/test_b3_explicit_known_hosts_p0')
+
+    def test_b3_explicit_known_hosts_path_with_spaces(tmp_path):
+        from experiments.a8_joint_acceptance import ssh_trust
+    
+        directory = tmp_path / 'SSH Trust Files'
+        directory.mkdir()
+        identity = directory / 'identity'
+        known = directory / 'known_hosts'
+        identity.write_text('placeholder only; never used for authentication')
+        known.write_text('')
+        config = directory / 'ssh_config'
+        config.write_text(f'Host audit-host\n  HostName 127.0.0.1\n  IdentitiesOnly yes\n'
+                          f'  IdentityFile "{identity}"\n  UserKnownHostsFile "{known}"\n')
+>       facts = ssh_trust.resolve('audit-host', {'PATH': '/usr/bin:/bin', 'AA_JOINT_SSH_CONFIG': str(config)})
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../ui-pr1-independent-codex/docs/design/ui-2026-12/test-logs/pr1-independent-20261208/audit_regressions.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+target = 'audit-host'
+env = {'PATH': '/usr/bin:/bin', 'AA_JOINT_SSH_CONFIG': '/tmp/pytest-of-ai-codex/pytest-87/test_b3_explicit_known_hosts_p0/SSH Trust Files/ssh_config'}
+
+    def resolve(target: str, env=None) -> dict:
+        """Validate the explicit trust configuration; return the secret-free facts used."""
+        env = dict(os.environ if env is None else env)
+        config = env.get(VARIABLE, '')
+        if not config or not Path(config).is_absolute() or not Path(config).is_file():
+            raise SshTrustError('config-missing')
+        ssh = ssh_binary(env)
+        try:
+            process = subprocess.run([ssh, '-G', '-F', config, *FORCED, target], capture_output=True,
+                                     text=True, timeout=20, env=env, check=False)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            raise SshTrustError('config-invalid') from error
+        if process.returncode:
+            raise SshTrustError('config-invalid')
+        values: dict[str, list[str]] = {}
+        for line in process.stdout.splitlines():
+            key, _, value = line.partition(' ')
+            values.setdefault(key.lower(), []).append(value.strip().strip('"'))
+        if values.get('stricthostkeychecking', [''])[0] not in {'true', 'yes'}:
+            raise SshTrustError('host-key-checking-not-strict')
+        if values.get('identitiesonly', [''])[0] != 'yes':
+            raise SshTrustError('agent-identity-not-pinned')
+        identities = [path for path in values.get('identityfile', []) if Path(path).is_file()]
+        if not identities:
+            raise SshTrustError('identity-missing')
+        known = [path for item in values.get('userknownhostsfile', []) for path in item.split()
+                 if Path(path).is_file()]
+        if not known:
+>           raise SshTrustError('known-hosts-missing')
+E           experiments.a8_joint_acceptance.ssh_trust.SshTrustError: known-hosts-missing
+
+experiments/a8_joint_acceptance/ssh_trust.py:68: SshTrustError
+=========================== short test summary info ============================
+FAILED ../ui-pr1-independent-codex/docs/design/ui-2026-12/test-logs/pr1-independent-20261208/audit_regressions.py::test_b3_explicit_known_hosts_path_with_spaces
+1 failed, 1 deselected in 0.24s

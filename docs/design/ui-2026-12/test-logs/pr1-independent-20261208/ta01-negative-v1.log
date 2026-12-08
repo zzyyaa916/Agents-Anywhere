@@ -1,0 +1,49 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_ta01_linux_default_transport_must_not_dispatch_unadmitted_tests _____
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-codex/pytest-89/test_ta01_linux_default_transp0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xec25655c6720>
+
+    def test_ta01_linux_default_transport_must_not_dispatch_unadmitted_tests(tmp_path, monkeypatch):
+        from experiments.a8_joint_acceptance import claude_a12_files as files
+        from experiments.a8_joint_acceptance import claude_r1_oracle as oracle
+    
+        if sys.platform == 'win32':
+            pytest.skip('this case inspects the Linux admission boundary')
+        monkeypatch.setattr(oracle, 'TRANSPORT', 'ssh')
+        monkeypatch.setattr(oracle, 'ROOT', str(oracle.REPO))
+    
+        def forbidden(*args, **kwargs):
+            pytest.fail('Linux default ssh path dispatched local pytest without aa-task-run; intercepted before launch')
+    
+        def admitted(stem):
+            out, err = stem.with_suffix('.stdout.log'), stem.with_suffix('.stderr.log')
+            out.write_text('fixture; Windows boundary tests not executed')
+            err.write_text('')
+            return {'exitCode': 0, 'logs': [out.name, err.name], 'sha256': {}, 'argv': []}
+    
+        monkeypatch.setattr(files, '_local', forbidden)
+        monkeypatch.setattr(files, '_admitted_connector', admitted)
+        monkeypatch.setattr(oracle, '_ssh', lambda *a, **k: {
+            'exitCode': 1, 'logs': [], 'sha256': {}, 'argv': [], 'remoteCleanup': 'not_needed'})
+>       assert files.run(tmp_path / 'receipt.json') == 1  # no actual network, PG, or Connector process
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../ui-pr1-independent-codex/docs/design/ui-2026-12/test-logs/pr1-independent-20261208/audit_regressions.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+experiments/a8_joint_acceptance/claude_a12_files.py:68: in run
+    connector = _local([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rs", *CONNECTOR_TESTS],
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = (['/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python', '-m', 'pytest', '-q', '-p', 'no:cacheprovider',.../files-connector-boundary'), PosixPath('/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-claude-final-audit/connector'), 900)
+kwargs = {}
+
+    def forbidden(*args, **kwargs):
+>       pytest.fail('Linux default ssh path dispatched local pytest without aa-task-run; intercepted before launch')
+E       Failed: Linux default ssh path dispatched local pytest without aa-task-run; intercepted before launch
+
+../ui-pr1-independent-codex/docs/design/ui-2026-12/test-logs/pr1-independent-20261208/audit_regressions.py:38: Failed
+=========================== short test summary info ============================
+FAILED ../ui-pr1-independent-codex/docs/design/ui-2026-12/test-logs/pr1-independent-20261208/audit_regressions.py::test_ta01_linux_default_transport_must_not_dispatch_unadmitted_tests
+1 failed, 1 deselected in 0.23s

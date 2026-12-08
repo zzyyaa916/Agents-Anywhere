@@ -1,0 +1,21 @@
+{
+  "command": [
+    "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-ra",
+    "experiments/a8_joint_acceptance/test_claude_executors.py"
+  ],
+  "sourceHEAD": "e2903ac32810805ed6bd971edfc4f1d087b3a0ee",
+  "sourceClean": true,
+  "startedUTC": "2026-12-08T01:54:02.437011+00:00",
+  "finishedUTC": "2026-12-08T01:54:03.083540+00:00",
+  "exitCode": 0,
+  "TZ": "Asia/Shanghai",
+  "admission": "ai-ssh arm -> aa-task-run heavy",
+  "randomSigningKeyGeneratedInsideScope": true,
+  "log": "ta01-v1.log",
+  "SHA256": "f45e0e8db2e1a88c2d333e3218651c0051b8ccb928bd2760f465f389fb531492",
+  "scope": "independent targeted tests, no production settings or reset card use; Linux SSH fixture is not actual Windows"
+}

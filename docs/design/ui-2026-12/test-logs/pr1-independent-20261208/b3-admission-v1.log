@@ -1,0 +1,7 @@
+[20261208T015324-1168832-3455] class=heavy start=2026-12-08T01:53:24+00:00 cmd=/usr/bin/python3 /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-codex-tools/independent-review-20261208/run.py b3
+[20261208T015324-1168832-3455] admitted avail=21241MB psi_full60=0.00 disk=25G waited=0s
+[20261208T015324-1168832-3455] launching scope=aa-task-20261208T015324-1168832-3455
+{"command": ["/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python", "-m", "pytest", "-q", "-ra", "experiments/a8_joint_acceptance/test_b3_review_identity.py", "experiments/a8_joint_acceptance/test_ssh_trust.py"], "sourceHEAD": "ec8aecf72400dccf10a00d917b86b5f692d46cf5", "sourceClean": true, "startedUTC": "2026-12-08T01:53:24.516084+00:00", "finishedUTC": "2026-12-08T01:53:28.312820+00:00", "exitCode": 0, "TZ": "Asia/Shanghai", "admission": "ai-ssh arm -> aa-task-run heavy", "randomSigningKeyGeneratedInsideScope": true, "log": "b3-v1.log", "SHA256": "b8662e8c77606338910503a3467eb0be87bc272ecf0d45cff9dc9e46dd36b3c8", "scope": "independent targeted tests, no production settings or reset card use; Linux SSH fixture is not actual Windows"}
+..................................                                       [100%]
+34 passed in 2.87s
+[20261208T015324-1168832-3455] exit=0 reason=ok end=2026-12-08T01:53:28+00:00

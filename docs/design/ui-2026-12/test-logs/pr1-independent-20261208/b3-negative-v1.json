@@ -1,0 +1,22 @@
+{
+  "command": [
+    "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-independent-codex/docs/design/ui-2026-12/test-logs/pr1-independent-20261208/audit_regressions.py",
+    "-k",
+    "b3_explicit"
+  ],
+  "sourceHEAD": "ec8aecf72400dccf10a00d917b86b5f692d46cf5",
+  "sourceClean": true,
+  "startedUTC": "2026-12-08T01:56:03.233512+00:00",
+  "finishedUTC": "2026-12-08T01:56:03.923420+00:00",
+  "exitCode": 1,
+  "TZ": "Asia/Shanghai",
+  "admission": "ai-ssh arm -> aa-task-run heavy",
+  "randomSigningKeyGeneratedInsideScope": true,
+  "log": "b3-negative-v1.log",
+  "SHA256": "a8149669e24427cef68641ef9dd70e577189b7e91ac6e8f07bea4119f42d274c",
+  "scope": "independent targeted tests, no production settings or reset card use; Linux SSH fixture is not actual Windows"
+}
