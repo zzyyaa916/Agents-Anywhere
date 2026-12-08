@@ -1,0 +1,137 @@
+node(in task): v24.21.0 tz=Asia/Shanghai
+No entry for terminal type "unknown";
+using dumb terminal settings.
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/testenv312/bin/python
+rootdir: /tmp/aa-claude-launch/pre64-b3
+plugins: anyio-4.16.0
+collecting ... collected 24 items
+
+experiments/a8_joint_acceptance/test_runner.py::test_owned_env_passes_only_the_joint_service_settings PASSED [  4%]
+experiments/a8_joint_acceptance/test_runner.py::test_materials_checks_independent_review_per_driver[independent] PASSED [  8%]
+experiments/a8_joint_acceptance/test_runner.py::test_materials_checks_independent_review_per_driver[self] PASSED [ 12%]
+experiments/a8_joint_acceptance/test_runner.py::test_materials_checks_independent_review_per_driver[legacy-self] PASSED [ 16%]
+experiments/a8_joint_acceptance/test_runner.py::test_command_receipt_retains_failure_exit_and_both_raw_streams PASSED [ 20%]
+experiments/a8_joint_acceptance/test_runner.py::test_timeout_terminates_exact_owned_command_and_is_not_success PASSED [ 25%]
+experiments/a8_joint_acceptance/test_runner.py::test_missing_real_materials_cannot_become_optional_or_oauth PASSED [ 29%]
+experiments/a8_joint_acceptance/test_runner.py::test_arbitrary_remote_shell_input_is_rejected_without_execution PASSED [ 33%]
+experiments/a8_joint_acceptance/test_runner.py::test_malformed_materials_stay_blocked PASSED [ 37%]
+experiments/a8_joint_acceptance/test_runner.py::test_executed_driver_failure_is_fail_not_blocked_or_skipped PASSED [ 41%]
+experiments/a8_joint_acceptance/test_runner.py::test_unexpected_controller_exception_still_writes_no_go_and_hashes PASSED [ 45%]
+experiments/a8_joint_acceptance/test_runner.py::test_timeout_cleans_registered_child_tree PASSED [ 50%]
+experiments/a8_joint_acceptance/test_runner.py::test_baseline_freezes_user_criteria_not_authorized_prototype_repairs PASSED [ 54%]
+experiments/a8_joint_acceptance/test_runner.py::test_windows_job_assigns_suspended_executor_before_resume PASSED [ 58%]
+experiments/a8_joint_acceptance/test_runner.py::test_oracle_preflight_states_target_and_admission_explicitly[aa-task-run] PASSED [ 62%]
+experiments/a8_joint_acceptance/test_runner.py::test_oracle_preflight_states_target_and_admission_explicitly[direct] PASSED [ 66%]
+experiments/a8_joint_acceptance/test_runner.py::test_oracle_preflight_unknown_admission_mode_refused_before_connecting[] PASSED [ 70%]
+experiments/a8_joint_acceptance/test_runner.py::test_oracle_preflight_unknown_admission_mode_refused_before_connecting[none] PASSED [ 75%]
+experiments/a8_joint_acceptance/test_runner.py::test_oracle_preflight_unknown_admission_mode_refused_before_connecting[off] PASSED [ 79%]
+experiments/a8_joint_acceptance/test_runner.py::test_direct_preflight_requires_the_explicitly_named_target[None] FAILED [ 83%]
+experiments/a8_joint_acceptance/test_runner.py::test_direct_preflight_requires_the_explicitly_named_target[] FAILED [ 87%]
+experiments/a8_joint_acceptance/test_runner.py::test_direct_preflight_requires_the_explicitly_named_target[other@host] FAILED [ 91%]
+experiments/a8_joint_acceptance/test_runner.py::test_direct_preflight_requires_the_explicitly_named_target[ user@host] FAILED [ 95%]
+experiments/a8_joint_acceptance/test_runner.py::test_admission_mode_preflight_keeps_entry_default_target PASSED [100%]
+
+=================================== FAILURES ===================================
+_______ test_direct_preflight_requires_the_explicitly_named_target[None] _______
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-34/test_direct_preflight_requires0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf57fb1ded490>
+named = None
+
+    @pytest.mark.parametrize('named', [None, '', 'other@host', ' user@host'])
+    def test_direct_preflight_requires_the_explicitly_named_target(tmp_path, monkeypatch, named):
+        """DIRECT-02: the entry script's default --oracle-target is not an operator choice."""
+        monkeypatch.setenv('AA_JOINT_ADMISSION', 'direct')
+        if named is None:
+            monkeypatch.delenv('AA_JOINT_ORACLE_TARGET', raising=False)
+        else:
+            monkeypatch.setenv('AA_JOINT_ORACLE_TARGET', named)
+        evidence = runner.Evidence(tmp_path / 'evidence')
+        assert runner.oracle_preflight(evidence, 'user@host', '/srv/aa') is False
+>       assert not evidence.records and not (evidence.root / 'ssh-trust.json').exists()
+E       AssertionError: assert (not [] and not True)
+E        +  where [] = <experiments.a8_joint_acceptance.runner.Evidence object at 0xf57fb1ded7c0>.records
+E        +  and   True = exists()
+E        +    where exists = (PosixPath('/tmp/pytest-of-ai-claude/pytest-34/test_direct_preflight_requires0/evidence') / 'ssh-trust.json').exists
+E        +      where PosixPath('/tmp/pytest-of-ai-claude/pytest-34/test_direct_preflight_requires0/evidence') = <experiments.a8_joint_acceptance.runner.Evidence object at 0xf57fb1ded7c0>.root
+
+experiments/a8_joint_acceptance/test_runner.py:247: AssertionError
+_________ test_direct_preflight_requires_the_explicitly_named_target[] _________
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-34/test_direct_preflight_requires1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf57fb1ded910>
+named = ''
+
+    @pytest.mark.parametrize('named', [None, '', 'other@host', ' user@host'])
+    def test_direct_preflight_requires_the_explicitly_named_target(tmp_path, monkeypatch, named):
+        """DIRECT-02: the entry script's default --oracle-target is not an operator choice."""
+        monkeypatch.setenv('AA_JOINT_ADMISSION', 'direct')
+        if named is None:
+            monkeypatch.delenv('AA_JOINT_ORACLE_TARGET', raising=False)
+        else:
+            monkeypatch.setenv('AA_JOINT_ORACLE_TARGET', named)
+        evidence = runner.Evidence(tmp_path / 'evidence')
+        assert runner.oracle_preflight(evidence, 'user@host', '/srv/aa') is False
+>       assert not evidence.records and not (evidence.root / 'ssh-trust.json').exists()
+E       AssertionError: assert (not [] and not True)
+E        +  where [] = <experiments.a8_joint_acceptance.runner.Evidence object at 0xf57fb1ded550>.records
+E        +  and   True = exists()
+E        +    where exists = (PosixPath('/tmp/pytest-of-ai-claude/pytest-34/test_direct_preflight_requires1/evidence') / 'ssh-trust.json').exists
+E        +      where PosixPath('/tmp/pytest-of-ai-claude/pytest-34/test_direct_preflight_requires1/evidence') = <experiments.a8_joint_acceptance.runner.Evidence object at 0xf57fb1ded550>.root
+
+experiments/a8_joint_acceptance/test_runner.py:247: AssertionError
+____ test_direct_preflight_requires_the_explicitly_named_target[other@host] ____
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-34/test_direct_preflight_requires2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf57fb1def950>
+named = 'other@host'
+
+    @pytest.mark.parametrize('named', [None, '', 'other@host', ' user@host'])
+    def test_direct_preflight_requires_the_explicitly_named_target(tmp_path, monkeypatch, named):
+        """DIRECT-02: the entry script's default --oracle-target is not an operator choice."""
+        monkeypatch.setenv('AA_JOINT_ADMISSION', 'direct')
+        if named is None:
+            monkeypatch.delenv('AA_JOINT_ORACLE_TARGET', raising=False)
+        else:
+            monkeypatch.setenv('AA_JOINT_ORACLE_TARGET', named)
+        evidence = runner.Evidence(tmp_path / 'evidence')
+        assert runner.oracle_preflight(evidence, 'user@host', '/srv/aa') is False
+>       assert not evidence.records and not (evidence.root / 'ssh-trust.json').exists()
+E       AssertionError: assert (not [] and not True)
+E        +  where [] = <experiments.a8_joint_acceptance.runner.Evidence object at 0xf57fb1def5f0>.records
+E        +  and   True = exists()
+E        +    where exists = (PosixPath('/tmp/pytest-of-ai-claude/pytest-34/test_direct_preflight_requires2/evidence') / 'ssh-trust.json').exists
+E        +      where PosixPath('/tmp/pytest-of-ai-claude/pytest-34/test_direct_preflight_requires2/evidence') = <experiments.a8_joint_acceptance.runner.Evidence object at 0xf57fb1def5f0>.root
+
+experiments/a8_joint_acceptance/test_runner.py:247: AssertionError
+____ test_direct_preflight_requires_the_explicitly_named_target[ user@host] ____
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-34/test_direct_preflight_requires3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf57fb1dedc40>
+named = ' user@host'
+
+    @pytest.mark.parametrize('named', [None, '', 'other@host', ' user@host'])
+    def test_direct_preflight_requires_the_explicitly_named_target(tmp_path, monkeypatch, named):
+        """DIRECT-02: the entry script's default --oracle-target is not an operator choice."""
+        monkeypatch.setenv('AA_JOINT_ADMISSION', 'direct')
+        if named is None:
+            monkeypatch.delenv('AA_JOINT_ORACLE_TARGET', raising=False)
+        else:
+            monkeypatch.setenv('AA_JOINT_ORACLE_TARGET', named)
+        evidence = runner.Evidence(tmp_path / 'evidence')
+        assert runner.oracle_preflight(evidence, 'user@host', '/srv/aa') is False
+>       assert not evidence.records and not (evidence.root / 'ssh-trust.json').exists()
+E       AssertionError: assert (not [] and not True)
+E        +  where [] = <experiments.a8_joint_acceptance.runner.Evidence object at 0xf57fb1dee2d0>.records
+E        +  and   True = exists()
+E        +    where exists = (PosixPath('/tmp/pytest-of-ai-claude/pytest-34/test_direct_preflight_requires3/evidence') / 'ssh-trust.json').exists
+E        +      where PosixPath('/tmp/pytest-of-ai-claude/pytest-34/test_direct_preflight_requires3/evidence') = <experiments.a8_joint_acceptance.runner.Evidence object at 0xf57fb1dee2d0>.root
+
+experiments/a8_joint_acceptance/test_runner.py:247: AssertionError
+=========================== short test summary info ============================
+FAILED experiments/a8_joint_acceptance/test_runner.py::test_direct_preflight_requires_the_explicitly_named_target[None]
+FAILED experiments/a8_joint_acceptance/test_runner.py::test_direct_preflight_requires_the_explicitly_named_target[]
+FAILED experiments/a8_joint_acceptance/test_runner.py::test_direct_preflight_requires_the_explicitly_named_target[other@host]
+FAILED experiments/a8_joint_acceptance/test_runner.py::test_direct_preflight_requires_the_explicitly_named_target[ user@host]
+========================= 4 failed, 20 passed in 3.34s =========================

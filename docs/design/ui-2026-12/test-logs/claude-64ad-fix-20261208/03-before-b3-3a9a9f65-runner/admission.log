@@ -1,0 +1,4 @@
+[20261208T042416-1406333-20302] class=heavy start=2026-12-08T04:24:16+00:00 cmd=timeout -k 15 600 /usr/bin/env -C /tmp/aa-claude-launch/pre64-b3 PATH=/opt/node24/bin:/usr/local/bin:/usr/bin:/bin PYTHONPATH=/tmp/aa-claude-launch/pre64-b3:/tmp/aa-claude-launch/pre64-b3/connector:/tmp/aa-claude-launch/pre64-b3/server TZ=Asia/Shanghai sh -c echo "node(in task): $(node -v) tz=$TZ"; exec "$@" x /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/testenv312/bin/python -m pytest -v -p no:cacheprovider --rootdir=/tmp/aa-claude-launch/pre64-b3 experiments/a8_joint_acceptance/test_runner.py
+[20261208T042416-1406333-20302] admitted avail=20764MB psi_full60=0.00 disk=25G waited=0s
+[20261208T042416-1406333-20302] launching scope=aa-task-20261208T042416-1406333-20302
+[20261208T042416-1406333-20302] exit=1 reason=ok end=2026-12-08T04:24:20+00:00

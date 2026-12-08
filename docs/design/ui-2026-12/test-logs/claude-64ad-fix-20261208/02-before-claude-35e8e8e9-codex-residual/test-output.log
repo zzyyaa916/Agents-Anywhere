@@ -1,0 +1,54 @@
+node(in task): v24.21.0 tz=Asia/Shanghai
+No entry for terminal type "unknown";
+using dumb terminal settings.
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/testenv312/bin/python
+rootdir: /tmp/aa-claude-launch/codex64
+plugins: anyio-4.16.0
+collecting ... collected 2 items
+
+../codex64/residual_checks.py::test_guard_detection_error_must_refuse_direct FAILED [ 50%]
+../codex64/residual_checks.py::test_direct_requires_operator_to_name_remote_target FAILED [100%]
+
+=================================== FAILURES ===================================
+________________ test_guard_detection_error_must_refuse_direct _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-33/test_guard_detection_error_mus0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xeda8a151b590>
+
+    def test_guard_detection_error_must_refuse_direct(tmp_path, monkeypatch):
+        monkeypatch.setattr(oracle, 'ADMISSION', 'direct')
+        fake = tmp_path / 'pgrep'
+        fake.write_text('#!/bin/sh\nexit 2\n')
+        fake.chmod(0o700)
+        marker = tmp_path / 'body-executed'
+        script = oracle._governed(['/usr/bin/touch', str(marker)], 2)
+        env = {'PATH': str(tmp_path) + os.pathsep + '/usr/bin:/bin'}
+        result = subprocess.run(['/bin/bash', '-c', 'set -eu; ' + script], env=env,
+                                capture_output=True, text=True, timeout=5, check=False)
+>       assert result.returncode != 0 and not marker.exists(), (
+            'pgrep ERROR was treated as guard absent: direct marker executed despite unproved governance state')
+E       AssertionError: pgrep ERROR was treated as guard absent: direct marker executed despite unproved governance state
+E       assert (0 != 0)
+E        +  where 0 = CompletedProcess(args=['/bin/bash', '-c', 'set -eu; if pgrep -f \'[a]i-task-guard\' >/dev/null; then echo "AA_JOINT_GOVERNANCE refused: direct mode but the OOM guard is active on target" >&2; exit 98; fi; echo "AA_JOINT_GOVERNANCE target=$(hostname) transport=ssh admission=direct" >&2; /usr/bin/touch /tmp/pytest-of-ai-claude/pytest-33/test_guard_detection_error_mus0/body-executed'], returncode=0, stdout='', stderr='AA_JOINT_GOVERNANCE target=tokyo-arm-01 transport=ssh admission=direct\n').returncode
+
+../codex64/residual_checks.py:26: AssertionError
+_____________ test_direct_requires_operator_to_name_remote_target ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xeda8a1518c50>
+
+    def test_direct_requires_operator_to_name_remote_target(monkeypatch):
+        monkeypatch.setenv('AA_JOINT_ADMISSION', 'direct')
+        monkeypatch.setenv('AA_JOINT_TRANSPORT', 'ssh')
+        monkeypatch.setenv('AA_JOINT_ORACLE_ROOT', '/fixture/no-connection')
+        monkeypatch.delenv('AA_JOINT_ORACLE_TARGET', raising=False)
+        fresh = runpy.run_path(str(Path(oracle.__file__)))
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+../codex64/residual_checks.py:36: Failed
+=========================== short test summary info ============================
+FAILED ../codex64/residual_checks.py::test_guard_detection_error_must_refuse_direct
+FAILED ../codex64/residual_checks.py::test_direct_requires_operator_to_name_remote_target
+============================== 2 failed in 0.05s ===============================

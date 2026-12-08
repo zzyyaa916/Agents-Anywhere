@@ -1,0 +1,4 @@
+[20261208T041244-1384706-28205] class=heavy start=2026-12-08T04:12:44+00:00 cmd=timeout -k 15 600 /usr/bin/env -C /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-b3-claude PATH=/opt/node24/bin:/usr/local/bin:/usr/bin:/bin PYTHONPATH=/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-b3-claude:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-b3-claude/connector:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-b3-claude/server TZ=Asia/Shanghai /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/testenv312/bin/python -m pytest -v -p no:cacheprovider --rootdir=/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-b3-claude experiments/a8_joint_acceptance/test_runner.py experiments/a8_joint_acceptance/test_ssh_trust.py
+[20261208T041244-1384706-28205] admitted avail=21256MB psi_full60=0.00 disk=25G waited=0s
+[20261208T041244-1384706-28205] launching scope=aa-task-20261208T041244-1384706-28205
+[20261208T041244-1384706-28205] exit=0 reason=ok end=2026-12-08T04:12:52+00:00
