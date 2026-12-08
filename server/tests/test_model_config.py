@@ -176,7 +176,10 @@ def test_profile_key_is_write_only(tmp_path, server_secret):
 
 
 def test_profiles_need_a_server_secret(tmp_path, monkeypatch):
+    # TA-06: only the explicit local-development mode can run without a secret;
+    # even there the secret box must refuse to keep keys.
     monkeypatch.delenv("AGENT_SERVER_SECRET", raising=False)
+    monkeypatch.setenv("AGENT_SERVER_INSECURE_DEV_SECRET", "1")
     client, _rpc, _connector_id, headers = _client(tmp_path, CODEX_LIKE)
 
     response = client.post(

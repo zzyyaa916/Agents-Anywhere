@@ -20,7 +20,12 @@ sys.path[:0] = [str(ROOT / "server"), str(ROOT / "connector")]
 # own database from AGENT_SERVER_TEST_DB_URL below.
 os.environ.pop("AGENT_SERVER_DB_URL", None)
 
+import secrets as _secrets
+
 import httpx
+
+# TA-06: probe Servers sign with a random per-process secret, never a published one.
+os.environ.setdefault("AGENT_SERVER_SECRET", _secrets.token_hex(32))
 from agent_server.app import create_app
 from agent_server.core.auth import create_connector_access_token
 from dsh_probe_database import fresh_server_database

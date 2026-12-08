@@ -16,6 +16,11 @@ from dsh_probe_transport import IngestTransport
 import httpx
 from jsonschema import Draft202012Validator
 
+import os
+import secrets as _secrets
+
+# TA-06: probe Servers sign with a random per-process secret, never a published one.
+os.environ.setdefault("AGENT_SERVER_SECRET", _secrets.token_hex(32))
 from agent_server.app import create_app
 from agent_server.core.auth import create_connector_access_token, create_user_access_token
 
