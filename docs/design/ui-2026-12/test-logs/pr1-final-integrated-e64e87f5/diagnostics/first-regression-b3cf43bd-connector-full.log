@@ -1,0 +1,150 @@
+[20261208T091423-1946450-31378] class=heavy start=2026-12-08T09:14:23+00:00 cmd=timeout -k 30 3600 /tmp/aa-claude-int/bin/con.sh
+[20261208T091423-1946450-31378] admitted avail=21000MB psi_full60=0.38 disk=22G waited=0s
+[20261208T091423-1946450-31378] launching scope=aa-task-20261208T091423-1946450-31378
+No entry for terminal type "unknown";
+using dumb terminal settings.
+F....FFFFF.............................................................. [  3%]
+........................................................................ [  6%]
+........................................................................ [ 10%]
+........................................................................ [ 13%]
+........................................................................ [ 16%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+................................................s....................... [ 26%]
+........................................................................ [ 30%]
+........................................................................ [ 33%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 47%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+.....................................................................s.. [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 74%]
+.....................s.................................................. [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 91%]
+...................................................ssssssssssss......... [ 94%]
+........................................................................ [ 97%]
+................................................                         [100%]
+=================================== FAILURES ===================================
+___ test_50ms_timeout_cancels_query_not_a_recoverable_pending_proof[asyncio] ___
+
+    @pytest.mark.anyio
+    async def test_50ms_timeout_cancels_query_not_a_recoverable_pending_proof():
+        low = ControlledNative()
+        low.gate = asyncio.Event()
+        rt = runtime(low)
+        assert await execution_account_key(rt.client, timeout=0.05) is None
+>       assert low.cancelled
+E       assert False
+E        +  where False = <test_a8_account_proof_investigation.ControlledNative object at 0xfd61a6e0b3e0>.cancelled
+
+tests/test_a8_account_proof_investigation.py:53: AssertionError
+______ test_existing_binding_is_rechecked_during_execution[asyncio-idle] _______
+
+state = 'idle'
+
+    @pytest.mark.anyio
+    @pytest.mark.parametrize("state", ["idle", "waiting_approval", "waiting", "error", "limited"])
+    async def test_existing_binding_is_rechecked_during_execution(state):
+        low = ControlledNative()
+        key = identity("codex", low.email)["account_key"]
+        rt = runtime(low, {"session": ("native-turn", key)})
+>       assert await running_executions(rt, key) == [{"sessionId": "session", "turnId": "native-turn"}]
+E       AssertionError: assert [] == [{'sessionId'...native-turn'}]
+E         
+E         Right contains one more item: {'sessionId': 'session', 'turnId': 'native-turn'}
+E         Use -v to get more diff
+
+tests/test_a8_account_proof_investigation.py:88: AssertionError
+_ test_existing_binding_is_rechecked_during_execution[asyncio-waiting_approval] _
+
+state = 'waiting_approval'
+
+    @pytest.mark.anyio
+    @pytest.mark.parametrize("state", ["idle", "waiting_approval", "waiting", "error", "limited"])
+    async def test_existing_binding_is_rechecked_during_execution(state):
+        low = ControlledNative()
+        key = identity("codex", low.email)["account_key"]
+        rt = runtime(low, {"session": ("native-turn", key)})
+>       assert await running_executions(rt, key) == [{"sessionId": "session", "turnId": "native-turn"}]
+E       AssertionError: assert [] == [{'sessionId'...native-turn'}]
+E         
+E         Right contains one more item: {'sessionId': 'session', 'turnId': 'native-turn'}
+E         Use -v to get more diff
+
+tests/test_a8_account_proof_investigation.py:88: AssertionError
+_____ test_existing_binding_is_rechecked_during_execution[asyncio-waiting] _____
+
+state = 'waiting'
+
+    @pytest.mark.anyio
+    @pytest.mark.parametrize("state", ["idle", "waiting_approval", "waiting", "error", "limited"])
+    async def test_existing_binding_is_rechecked_during_execution(state):
+        low = ControlledNative()
+        key = identity("codex", low.email)["account_key"]
+        rt = runtime(low, {"session": ("native-turn", key)})
+>       assert await running_executions(rt, key) == [{"sessionId": "session", "turnId": "native-turn"}]
+E       AssertionError: assert [] == [{'sessionId'...native-turn'}]
+E         
+E         Right contains one more item: {'sessionId': 'session', 'turnId': 'native-turn'}
+E         Use -v to get more diff
+
+tests/test_a8_account_proof_investigation.py:88: AssertionError
+______ test_existing_binding_is_rechecked_during_execution[asyncio-error] ______
+
+state = 'error'
+
+    @pytest.mark.anyio
+    @pytest.mark.parametrize("state", ["idle", "waiting_approval", "waiting", "error", "limited"])
+    async def test_existing_binding_is_rechecked_during_execution(state):
+        low = ControlledNative()
+        key = identity("codex", low.email)["account_key"]
+        rt = runtime(low, {"session": ("native-turn", key)})
+>       assert await running_executions(rt, key) == [{"sessionId": "session", "turnId": "native-turn"}]
+E       AssertionError: assert [] == [{'sessionId'...native-turn'}]
+E         
+E         Right contains one more item: {'sessionId': 'session', 'turnId': 'native-turn'}
+E         Use -v to get more diff
+
+tests/test_a8_account_proof_investigation.py:88: AssertionError
+_____ test_existing_binding_is_rechecked_during_execution[asyncio-limited] _____
+
+state = 'limited'
+
+    @pytest.mark.anyio
+    @pytest.mark.parametrize("state", ["idle", "waiting_approval", "waiting", "error", "limited"])
+    async def test_existing_binding_is_rechecked_during_execution(state):
+        low = ControlledNative()
+        key = identity("codex", low.email)["account_key"]
+        rt = runtime(low, {"session": ("native-turn", key)})
+>       assert await running_executions(rt, key) == [{"sessionId": "session", "turnId": "native-turn"}]
+E       AssertionError: assert [] == [{'sessionId'...native-turn'}]
+E         
+E         Right contains one more item: {'sessionId': 'session', 'turnId': 'native-turn'}
+E         Use -v to get more diff
+
+tests/test_a8_account_proof_investigation.py:88: AssertionError
+=============================== warnings summary ===============================
+tests/test_codex_runtime.py::test_codex_runtime_reads_raw_snapshot_from_turn_pages
+  /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/connector/.venv/lib/python3.12/site-packages/pydantic/main.py:520: UserWarning: Pydantic serializer warnings:
+    PydanticSerializationUnexpectedValue(Expected `enum` - serialized value may not be as expected [field_name='history_mode', input_value='legacy', input_type=str])
+    return self.__pydantic_serializer__.to_python(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_a8_account_proof_investigation.py::test_50ms_timeout_cancels_query_not_a_recoverable_pending_proof[asyncio]
+FAILED tests/test_a8_account_proof_investigation.py::test_existing_binding_is_rechecked_during_execution[asyncio-idle]
+FAILED tests/test_a8_account_proof_investigation.py::test_existing_binding_is_rechecked_during_execution[asyncio-waiting_approval]
+FAILED tests/test_a8_account_proof_investigation.py::test_existing_binding_is_rechecked_during_execution[asyncio-waiting]
+FAILED tests/test_a8_account_proof_investigation.py::test_existing_binding_is_rechecked_during_execution[asyncio-error]
+FAILED tests/test_a8_account_proof_investigation.py::test_existing_binding_is_rechecked_during_execution[asyncio-limited]
+6 failed, 2115 passed, 15 skipped, 1 warning in 77.12s (0:01:17)
+[20261208T091423-1946450-31378] exit=1 reason=ok end=2026-12-08T09:15:42+00:00

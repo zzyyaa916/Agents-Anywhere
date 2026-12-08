@@ -696,3 +696,31 @@ NO-GO。本轮R1/TA02、A12-MIG01、Windows祖先链源码复审通过范围保�
 - TA-06：回退路径核实（新增：空串密钥）；只读检查已准备；结果=无法核实，待生产负责人。
 - TA-07：准入 10/10 通过，零暂停/零 >100ms 事件循环停顿，通知 234–266ms；根因强支持为 ai-task-guard SIGSTOP 未准入 pytest（测试环境，非产品源码）；待 root 只读 guard 日志确认，未关闭。
 - PG 56501 / Redis 56502：只读核查为本人一次性回环实例、无生产数据；复用许可待资源负责人确认。
+
+## 2026-12-08 统一候选核对（Claude Code，只追加，不改上文结论；施工方核对，非独立审核）
+
+候选：`feat/pr1-final-integrated`；Linux 结果基于代码提交 e64e87f5，详见 `pr1-final-integrated-delivery.md`。以下“Linux 已验”均指统一候选上的同一轮准入回归，不拼接分支结果。
+
+| 编号 | 统一候选上的状态 | 依据 |
+| --- | --- | --- |
+| D1–D4、R2、R3、PR-1–PR-5、A-1–A-6、D2-A-01–05、A-7a、A-7c、A-8a、A-10、A-11、C-01、C-01a/b、B-CR-01、B-WS-02、B-KIT-01、B-RUN-01/02 | 原“已完成且独立审核通过”保持；统一候选全量回归中相关测试全部通过 | final/server-full、connector-full、web-test、dsk-test |
+| A-8a 夹具 | 新发现：67e476dc 未更新两处旧自动消费夹具，Codex 线单独运行即 6 项失败；9cebd5f5 补夹具，产品闸门不变 | diagnostics/bisect-* |
+| A-7b、A-8-existing | 仍未完成；当前失败关闭；需批准宿主执行身份快照方案 | delivery §4 P1 |
+| A-8-new-sources | 用户裁定不实施，保持 | — |
+| A-9、R1 | Linux 已验：R1 执行器 112 passed；TA-03 双 Server 交错/并发 CAS 17/17 | final/oracle、final/ta03 |
+| A-12 | Server 侧 Linux 已验（permissions 33 passed）；Connector Windows 边界待 Windows 窗口 | final/files |
+| Connector-2.8、A8-prototype/crash/websocket/ws-handshake/windows-kit、B-WS-01 | Linux 侧测试 213 passed；真实环境待 Windows 窗口 | final/experiments |
+| A8-joint-controller | 执行器与 runner 测试通过；完整窗口待 DSH | — |
+| B-RUN-03 | 执行器已在统一候选实跑：oracle PASS、files permissions PASS；files a12 须 Windows；待 DSH 非作者复核 | final/oracle、final/files |
+| B3-01/02/03 | 已合入（ec0a410d、Claude 4ef673f6 等）；测试通过；Windows 实测待窗口 | final/experiments |
+| P3-E1 | Claude 非作者核验：1348/1348 SHA 一致 | delivery §9 |
+| P3-E2 | Claude 非作者核验：源码 runtime.start_turn 对 IPC 线程走 IPC 控制器、绕过 turn actions，更正属实 | delivery §9 |
+| P3-E3 | Claude 非作者核验：原清单 5ec1f7e7… 为未关闭日志，980e127b 完整日志与当前文件均为 8082dabc…，更正记录一致 | delivery §9 |
+| 89d221d6 账号/传输代次撤销 | 已在统一候选；相关测试全部通过 | delivery §4 |
+| TA-01 | 执行器在统一候选准入实跑 PASS | final/oracle |
+| TA-03 | Linux PASS（17/17） | final/ta03 |
+| TA-04 | Server 侧 PASS；Windows 边界待窗口 | final/files |
+| TA-06 | 产品修复 b3cf43bd/e738c5f8，回归与真实启动拒绝验证通过；生产密钥状态 UNKNOWN，上线前必须 SAFE | delivery §4 |
+| TA-07 | 准入 10/10（1.46–1.55 s）；根因确认仍需 root 只读 guard 日志 | final/ta07 |
+| 数据库迁移 | v2_72→head→v2_72→head 8/8，schema 一致 | final/dbround |
+| DSH-HANDOFF-01（新登记，P3，既有） | DSH 插件 local-device-handoff 2 项在 ee5ba0ea 已失败；Fork b5604ee3 机器状态路径与上游测试不一致；非 PR1 引入，本轮不施工 | diagnostics/dsh-handoff-* |

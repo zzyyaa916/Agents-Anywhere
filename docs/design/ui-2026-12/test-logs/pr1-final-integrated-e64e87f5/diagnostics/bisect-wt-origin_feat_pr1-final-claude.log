@@ -1,0 +1,8 @@
+[20261208T091822-1969162-15016] class=heavy start=2026-12-08T09:18:22+00:00 cmd=timeout -k 30 900 /tmp/aa-claude-int/bin/srvat.sh /tmp/aa-claude-int/wt-origin_feat_pr1-final-claude tests/test_reset_freshness.py tests/test_ui_backend.py -k real_pg_skew_cache or auto_reset_default_off_weekly
+[20261208T091822-1969162-15016] admitted avail=20496MB psi_full60=0.00 disk=22G waited=0s
+[20261208T091822-1969162-15016] launching scope=aa-task-20261208T091822-1969162-15016
+No entry for terminal type "unknown";
+using dumb terminal settings.
+.....................                                                    [100%]
+21 passed, 40 deselected in 18.04s
+[20261208T091822-1969162-15016] exit=0 reason=ok end=2026-12-08T09:18:43+00:00

@@ -1,0 +1,47 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/uvicorn/__main__.py", line 4, in <module>
+    uvicorn.main()
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/click/core.py", line 1653, in __call__
+    return self.main(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/click/core.py", line 1560, in main
+    rv = self.invoke(ctx)
+         ^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/click/core.py", line 1414, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/click/core.py", line 911, in invoke
+    return callback(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/uvicorn/main.py", line 468, in main
+    run(
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/uvicorn/main.py", line 655, in run
+    server.run()
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/uvicorn/server.py", line 86, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/uvicorn/server.py", line 90, in serve
+    await self._serve(sockets)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/uvicorn/server.py", line 97, in _serve
+    config.load()
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/uvicorn/config.py", line 515, in load
+    self.loaded_app = self.loaded_app()
+                      ^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/agent_server/app.py", line 143, in create_app
+    require_server_secret()
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/agent_server/core/auth.py", line 58, in require_server_secret
+    _secret()
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/agent_server/core/auth.py", line 53, in _secret
+    raise ServerSecretUnsafeError()
+agent_server.core.auth.ServerSecretUnsafeError: AGENT_SERVER_SECRET must be set to at least 32 characters and must not be a published default (set AGENT_SERVER_INSECURE_DEV_SECRET=1 only for local development)

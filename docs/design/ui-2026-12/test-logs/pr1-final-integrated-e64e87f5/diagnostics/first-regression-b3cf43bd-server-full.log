@@ -1,0 +1,754 @@
+[20261208T084813-1789321-639] class=heavy start=2026-12-08T08:48:13+00:00 cmd=timeout -k 30 3600 /tmp/aa-claude-int/bin/srv.sh -p no:randomly
+[20261208T084813-1789321-639] admitted avail=20911MB psi_full60=0.04 disk=22G waited=0s
+[20261208T084813-1789321-639] launching scope=aa-task-20261208T084813-1789321-639
+No entry for terminal type "unknown";
+using dumb terminal settings.
+........................................................................ [  3%]
+........................................................................ [  7%]
+........................................................................ [ 10%]
+............................................................s.ss........ [ 14%]
+..........s..............s.............................................. [ 17%]
+...s......................ssssss.s.s.................................... [ 21%]
+........................................................................ [ 24%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+...........s............................................................ [ 42%]
+........................................................................ [ 45%]
+.................................................................... [ 49%]
+....................F................................................... [ 52%]
+........................................................................ [ 56%]
+........................................................................ [ 59%]
+...FFFFF................................................................ [ 63%]
+........................................................................ [ 66%]
+........................................................................ [ 70%]
+................................................................... [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 91%]
+.............................F.......................................... [ 94%]
+........................................................................ [ 98%]
+.......................................                                  [100%]
+=================================== FAILURES ===================================
+______________________ test_profiles_need_a_server_secret ______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-44/test_profiles_need_a_server_se0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe1affffb02c0>
+
+    def test_profiles_need_a_server_secret(tmp_path, monkeypatch):
+        monkeypatch.delenv("AGENT_SERVER_SECRET", raising=False)
+>       client, _rpc, _connector_id, headers = _client(tmp_path, CODEX_LIKE)
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_model_config.py:180: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_model_config.py:47: in _client
+    client, rpc, connector_id, headers = _make_client(tmp_path)
+                                         ^^^^^^^^^^^^^^^^^^^^^^
+tests/test_runtime_config.py:186: in _make_client
+    app = create_app()
+          ^^^^^^^^^^^^
+agent_server/app.py:143: in create_app
+    require_server_secret()
+agent_server/core/auth.py:58: in require_server_secret
+    _secret()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _secret() -> bytes:
+        """Signing key; raises instead of signing with an empty or public value."""
+        value = os.environ.get("AGENT_SERVER_SECRET", "")
+        if server_secret_safe(value):
+            return value.encode("utf-8")
+        if insecure_dev_secret_enabled():
+            return (value if value.strip() else _DEV_SECRET).encode("utf-8")
+>       raise ServerSecretUnsafeError()
+E       agent_server.core.auth.ServerSecretUnsafeError: AGENT_SERVER_SECRET must be set to at least 32 characters and must not be a published default (set AGENT_SERVER_INSECURE_DEV_SECRET=1 only for local development)
+
+agent_server/core/auth.py:53: ServerSecretUnsafeError
+______ test_real_pg_skew_cache_and_concurrent_auto_consume[0-1--1000000] _______
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe1aff41580e0>, headers={'Authorization': 'Bearer eyJhbGciOiJIUz...ositories.facade.Store object at 0xe1aff4158e00>, connector='conn_yrwJLuzsN3CfTA', user='usr_481c20076c3413c5ba51fe4b')
+age = 0, expected = 1, offset = -1000000
+
+    @pytest.mark.parametrize('offset', [-1000000, -5, 0, 5, 1000000])
+    @pytest.mark.parametrize('age,expected', [(0, 1), (121, 0), (None, 0), (-1, 0)])
+    def test_real_pg_skew_cache_and_concurrent_auto_consume(device, age, expected, offset):
+        async def run():
+            d = device
+            now = 1796464984.1246083
+            from auto_reset_support import running_codex
+            executions = await running_codex(d)
+            calls = []
+            async def sources(user):
+                return {'a' * 64: {'connector_id': d.connector, 'runtime_id': 'codex'}}
+            async def request(connector, method, params, **kwargs):
+                calls.append(method)
+                if method == 'codexUsage.consume':
+                    await asyncio.sleep(0)
+                    return {'outcome': 'reset'}
+                return {'status': 'available', 'runningExecutions': executions, 'fetchedAt': (now + offset) * 1000,
+                        **({'ageSeconds': age} if age is not None else {}),
+                        'windows': [{'kind': 'weekly', 'resetTimeSource': 'provider', 'remainingPercent': 0,
+                                     'resetsAt': (now + 4 * 86400) * 1000}],
+                        'resetCredits': {'available': 1, 'credits': [{'id': 'clock-card', 'status': 'available'}]}}
+            service = CodexCreditsService(d.store, SimpleNamespace(request=request), clock=lambda: now)
+            service.sources = sources
+            await d.store.set_ai_preferences(d.user, {'autoConsumeResetCredit': True})
+            await asyncio.gather(service.automatic(d.user), service.automatic(d.user))
+            await service.automatic(d.user)
+            assert calls.count('codexUsage.consume') == expected
+            assert len(await d.store.notifications(d.user)) == expected
+>       asyncio.run(run())
+
+tests/test_reset_freshness.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run():
+        d = device
+        now = 1796464984.1246083
+        from auto_reset_support import running_codex
+        executions = await running_codex(d)
+        calls = []
+        async def sources(user):
+            return {'a' * 64: {'connector_id': d.connector, 'runtime_id': 'codex'}}
+        async def request(connector, method, params, **kwargs):
+            calls.append(method)
+            if method == 'codexUsage.consume':
+                await asyncio.sleep(0)
+                return {'outcome': 'reset'}
+            return {'status': 'available', 'runningExecutions': executions, 'fetchedAt': (now + offset) * 1000,
+                    **({'ageSeconds': age} if age is not None else {}),
+                    'windows': [{'kind': 'weekly', 'resetTimeSource': 'provider', 'remainingPercent': 0,
+                                 'resetsAt': (now + 4 * 86400) * 1000}],
+                    'resetCredits': {'available': 1, 'credits': [{'id': 'clock-card', 'status': 'available'}]}}
+        service = CodexCreditsService(d.store, SimpleNamespace(request=request), clock=lambda: now)
+        service.sources = sources
+        await d.store.set_ai_preferences(d.user, {'autoConsumeResetCredit': True})
+        await asyncio.gather(service.automatic(d.user), service.automatic(d.user))
+        await service.automatic(d.user)
+>       assert calls.count('codexUsage.consume') == expected
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of list object at 0xe1afeffa3fc0>('codexUsage.consume')
+E        +    where <built-in method count of list object at 0xe1afeffa3fc0> = ['codexUsage.read', 'codexUsage.read', 'codexUsage.read'].count
+
+tests/test_reset_freshness.py:55: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-08 17:02:11.684 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=1789342 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: -S8muOhQnj1VOxLjGYEdMiiQ
+
+  Expires at:  2026-12-08T09:17:11.780220Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-08 17:02:11.863 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-08
+2026-12-08 17:02:11.888 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_________ test_real_pg_skew_cache_and_concurrent_auto_consume[0-1--5] __________
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe1aff4071370>, headers={'Authorization': 'Bearer eyJhbGciOiJIUz...ositories.facade.Store object at 0xe1aff4132a50>, connector='conn_fTx_VQkphsuHsw', user='usr_dbc9b5ab4c54ef64912004e5')
+age = 0, expected = 1, offset = -5
+
+    @pytest.mark.parametrize('offset', [-1000000, -5, 0, 5, 1000000])
+    @pytest.mark.parametrize('age,expected', [(0, 1), (121, 0), (None, 0), (-1, 0)])
+    def test_real_pg_skew_cache_and_concurrent_auto_consume(device, age, expected, offset):
+        async def run():
+            d = device
+            now = 1796464984.1246083
+            from auto_reset_support import running_codex
+            executions = await running_codex(d)
+            calls = []
+            async def sources(user):
+                return {'a' * 64: {'connector_id': d.connector, 'runtime_id': 'codex'}}
+            async def request(connector, method, params, **kwargs):
+                calls.append(method)
+                if method == 'codexUsage.consume':
+                    await asyncio.sleep(0)
+                    return {'outcome': 'reset'}
+                return {'status': 'available', 'runningExecutions': executions, 'fetchedAt': (now + offset) * 1000,
+                        **({'ageSeconds': age} if age is not None else {}),
+                        'windows': [{'kind': 'weekly', 'resetTimeSource': 'provider', 'remainingPercent': 0,
+                                     'resetsAt': (now + 4 * 86400) * 1000}],
+                        'resetCredits': {'available': 1, 'credits': [{'id': 'clock-card', 'status': 'available'}]}}
+            service = CodexCreditsService(d.store, SimpleNamespace(request=request), clock=lambda: now)
+            service.sources = sources
+            await d.store.set_ai_preferences(d.user, {'autoConsumeResetCredit': True})
+            await asyncio.gather(service.automatic(d.user), service.automatic(d.user))
+            await service.automatic(d.user)
+            assert calls.count('codexUsage.consume') == expected
+            assert len(await d.store.notifications(d.user)) == expected
+>       asyncio.run(run())
+
+tests/test_reset_freshness.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run():
+        d = device
+        now = 1796464984.1246083
+        from auto_reset_support import running_codex
+        executions = await running_codex(d)
+        calls = []
+        async def sources(user):
+            return {'a' * 64: {'connector_id': d.connector, 'runtime_id': 'codex'}}
+        async def request(connector, method, params, **kwargs):
+            calls.append(method)
+            if method == 'codexUsage.consume':
+                await asyncio.sleep(0)
+                return {'outcome': 'reset'}
+            return {'status': 'available', 'runningExecutions': executions, 'fetchedAt': (now + offset) * 1000,
+                    **({'ageSeconds': age} if age is not None else {}),
+                    'windows': [{'kind': 'weekly', 'resetTimeSource': 'provider', 'remainingPercent': 0,
+                                 'resetsAt': (now + 4 * 86400) * 1000}],
+                    'resetCredits': {'available': 1, 'credits': [{'id': 'clock-card', 'status': 'available'}]}}
+        service = CodexCreditsService(d.store, SimpleNamespace(request=request), clock=lambda: now)
+        service.sources = sources
+        await d.store.set_ai_preferences(d.user, {'autoConsumeResetCredit': True})
+        await asyncio.gather(service.automatic(d.user), service.automatic(d.user))
+        await service.automatic(d.user)
+>       assert calls.count('codexUsage.consume') == expected
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of list object at 0xe1afefd21e40>('codexUsage.consume')
+E        +    where <built-in method count of list object at 0xe1afefd21e40> = ['codexUsage.read', 'codexUsage.read', 'codexUsage.read'].count
+
+tests/test_reset_freshness.py:55: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-08 17:02:12.359 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=1789342 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: v7_lQsH6uiBfZEzcp9X0n73C
+
+  Expires at:  2026-12-08T09:17:12.450139Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-08 17:02:12.536 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-08
+2026-12-08 17:02:12.562 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+__________ test_real_pg_skew_cache_and_concurrent_auto_consume[0-1-0] __________
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe1afefefffe0>, headers={'Authorization': 'Bearer eyJhbGciOiJIUz...ositories.facade.Store object at 0xe1aff417fd10>, connector='conn_a1X4Ru64QIMXfQ', user='usr_840e3878b33f37e893d895b3')
+age = 0, expected = 1, offset = 0
+
+    @pytest.mark.parametrize('offset', [-1000000, -5, 0, 5, 1000000])
+    @pytest.mark.parametrize('age,expected', [(0, 1), (121, 0), (None, 0), (-1, 0)])
+    def test_real_pg_skew_cache_and_concurrent_auto_consume(device, age, expected, offset):
+        async def run():
+            d = device
+            now = 1796464984.1246083
+            from auto_reset_support import running_codex
+            executions = await running_codex(d)
+            calls = []
+            async def sources(user):
+                return {'a' * 64: {'connector_id': d.connector, 'runtime_id': 'codex'}}
+            async def request(connector, method, params, **kwargs):
+                calls.append(method)
+                if method == 'codexUsage.consume':
+                    await asyncio.sleep(0)
+                    return {'outcome': 'reset'}
+                return {'status': 'available', 'runningExecutions': executions, 'fetchedAt': (now + offset) * 1000,
+                        **({'ageSeconds': age} if age is not None else {}),
+                        'windows': [{'kind': 'weekly', 'resetTimeSource': 'provider', 'remainingPercent': 0,
+                                     'resetsAt': (now + 4 * 86400) * 1000}],
+                        'resetCredits': {'available': 1, 'credits': [{'id': 'clock-card', 'status': 'available'}]}}
+            service = CodexCreditsService(d.store, SimpleNamespace(request=request), clock=lambda: now)
+            service.sources = sources
+            await d.store.set_ai_preferences(d.user, {'autoConsumeResetCredit': True})
+            await asyncio.gather(service.automatic(d.user), service.automatic(d.user))
+            await service.automatic(d.user)
+            assert calls.count('codexUsage.consume') == expected
+            assert len(await d.store.notifications(d.user)) == expected
+>       asyncio.run(run())
+
+tests/test_reset_freshness.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run():
+        d = device
+        now = 1796464984.1246083
+        from auto_reset_support import running_codex
+        executions = await running_codex(d)
+        calls = []
+        async def sources(user):
+            return {'a' * 64: {'connector_id': d.connector, 'runtime_id': 'codex'}}
+        async def request(connector, method, params, **kwargs):
+            calls.append(method)
+            if method == 'codexUsage.consume':
+                await asyncio.sleep(0)
+                return {'outcome': 'reset'}
+            return {'status': 'available', 'runningExecutions': executions, 'fetchedAt': (now + offset) * 1000,
+                    **({'ageSeconds': age} if age is not None else {}),
+                    'windows': [{'kind': 'weekly', 'resetTimeSource': 'provider', 'remainingPercent': 0,
+                                 'resetsAt': (now + 4 * 86400) * 1000}],
+                    'resetCredits': {'available': 1, 'credits': [{'id': 'clock-card', 'status': 'available'}]}}
+        service = CodexCreditsService(d.store, SimpleNamespace(request=request), clock=lambda: now)
+        service.sources = sources
+        await d.store.set_ai_preferences(d.user, {'autoConsumeResetCredit': True})
+        await asyncio.gather(service.automatic(d.user), service.automatic(d.user))
+        await service.automatic(d.user)
+>       assert calls.count('codexUsage.consume') == expected
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of list object at 0xe1afefaeda80>('codexUsage.consume')
+E        +    where <built-in method count of list object at 0xe1afefaeda80> = ['codexUsage.read', 'codexUsage.read', 'codexUsage.read'].count
+
+tests/test_reset_freshness.py:55: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-08 17:02:13.024 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=1789342 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: a71TJbD0qcqf_yozSq7RpWqD
+
+  Expires at:  2026-12-08T09:17:13.112171Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-08 17:02:13.205 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-08
+2026-12-08 17:02:13.221 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+__________ test_real_pg_skew_cache_and_concurrent_auto_consume[0-1-5] __________
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe1afefdefd40>, headers={'Authorization': 'Bearer eyJhbGciOiJIUz...ositories.facade.Store object at 0xe1afefd09880>, connector='conn_scLVfUO6RyKxAw', user='usr_cb6d78f7a78f7534d8698aec')
+age = 0, expected = 1, offset = 5
+
+    @pytest.mark.parametrize('offset', [-1000000, -5, 0, 5, 1000000])
+    @pytest.mark.parametrize('age,expected', [(0, 1), (121, 0), (None, 0), (-1, 0)])
+    def test_real_pg_skew_cache_and_concurrent_auto_consume(device, age, expected, offset):
+        async def run():
+            d = device
+            now = 1796464984.1246083
+            from auto_reset_support import running_codex
+            executions = await running_codex(d)
+            calls = []
+            async def sources(user):
+                return {'a' * 64: {'connector_id': d.connector, 'runtime_id': 'codex'}}
+            async def request(connector, method, params, **kwargs):
+                calls.append(method)
+                if method == 'codexUsage.consume':
+                    await asyncio.sleep(0)
+                    return {'outcome': 'reset'}
+                return {'status': 'available', 'runningExecutions': executions, 'fetchedAt': (now + offset) * 1000,
+                        **({'ageSeconds': age} if age is not None else {}),
+                        'windows': [{'kind': 'weekly', 'resetTimeSource': 'provider', 'remainingPercent': 0,
+                                     'resetsAt': (now + 4 * 86400) * 1000}],
+                        'resetCredits': {'available': 1, 'credits': [{'id': 'clock-card', 'status': 'available'}]}}
+            service = CodexCreditsService(d.store, SimpleNamespace(request=request), clock=lambda: now)
+            service.sources = sources
+            await d.store.set_ai_preferences(d.user, {'autoConsumeResetCredit': True})
+            await asyncio.gather(service.automatic(d.user), service.automatic(d.user))
+            await service.automatic(d.user)
+            assert calls.count('codexUsage.consume') == expected
+            assert len(await d.store.notifications(d.user)) == expected
+>       asyncio.run(run())
+
+tests/test_reset_freshness.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run():
+        d = device
+        now = 1796464984.1246083
+        from auto_reset_support import running_codex
+        executions = await running_codex(d)
+        calls = []
+        async def sources(user):
+            return {'a' * 64: {'connector_id': d.connector, 'runtime_id': 'codex'}}
+        async def request(connector, method, params, **kwargs):
+            calls.append(method)
+            if method == 'codexUsage.consume':
+                await asyncio.sleep(0)
+                return {'outcome': 'reset'}
+            return {'status': 'available', 'runningExecutions': executions, 'fetchedAt': (now + offset) * 1000,
+                    **({'ageSeconds': age} if age is not None else {}),
+                    'windows': [{'kind': 'weekly', 'resetTimeSource': 'provider', 'remainingPercent': 0,
+                                 'resetsAt': (now + 4 * 86400) * 1000}],
+                    'resetCredits': {'available': 1, 'credits': [{'id': 'clock-card', 'status': 'available'}]}}
+        service = CodexCreditsService(d.store, SimpleNamespace(request=request), clock=lambda: now)
+        service.sources = sources
+        await d.store.set_ai_preferences(d.user, {'autoConsumeResetCredit': True})
+        await asyncio.gather(service.automatic(d.user), service.automatic(d.user))
+        await service.automatic(d.user)
+>       assert calls.count('codexUsage.consume') == expected
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of list object at 0xe1afef823a00>('codexUsage.consume')
+E        +    where <built-in method count of list object at 0xe1afef823a00> = ['codexUsage.read', 'codexUsage.read', 'codexUsage.read'].count
+
+tests/test_reset_freshness.py:55: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-08 17:02:13.701 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=1789342 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: b-h6-aza6rrXMS69Tfe2CXJQ
+
+  Expires at:  2026-12-08T09:17:13.790579Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-08 17:02:13.874 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-08
+2026-12-08 17:02:13.900 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_______ test_real_pg_skew_cache_and_concurrent_auto_consume[0-1-1000000] _______
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe1afef642db0>, headers={'Authorization': 'Bearer eyJhbGciOiJIUz...ositories.facade.Store object at 0xe1afefafffb0>, connector='conn_e-1ch8yBz0tvdA', user='usr_4f164255e29f82e575c6a78b')
+age = 0, expected = 1, offset = 1000000
+
+    @pytest.mark.parametrize('offset', [-1000000, -5, 0, 5, 1000000])
+    @pytest.mark.parametrize('age,expected', [(0, 1), (121, 0), (None, 0), (-1, 0)])
+    def test_real_pg_skew_cache_and_concurrent_auto_consume(device, age, expected, offset):
+        async def run():
+            d = device
+            now = 1796464984.1246083
+            from auto_reset_support import running_codex
+            executions = await running_codex(d)
+            calls = []
+            async def sources(user):
+                return {'a' * 64: {'connector_id': d.connector, 'runtime_id': 'codex'}}
+            async def request(connector, method, params, **kwargs):
+                calls.append(method)
+                if method == 'codexUsage.consume':
+                    await asyncio.sleep(0)
+                    return {'outcome': 'reset'}
+                return {'status': 'available', 'runningExecutions': executions, 'fetchedAt': (now + offset) * 1000,
+                        **({'ageSeconds': age} if age is not None else {}),
+                        'windows': [{'kind': 'weekly', 'resetTimeSource': 'provider', 'remainingPercent': 0,
+                                     'resetsAt': (now + 4 * 86400) * 1000}],
+                        'resetCredits': {'available': 1, 'credits': [{'id': 'clock-card', 'status': 'available'}]}}
+            service = CodexCreditsService(d.store, SimpleNamespace(request=request), clock=lambda: now)
+            service.sources = sources
+            await d.store.set_ai_preferences(d.user, {'autoConsumeResetCredit': True})
+            await asyncio.gather(service.automatic(d.user), service.automatic(d.user))
+            await service.automatic(d.user)
+            assert calls.count('codexUsage.consume') == expected
+            assert len(await d.store.notifications(d.user)) == expected
+>       asyncio.run(run())
+
+tests/test_reset_freshness.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run():
+        d = device
+        now = 1796464984.1246083
+        from auto_reset_support import running_codex
+        executions = await running_codex(d)
+        calls = []
+        async def sources(user):
+            return {'a' * 64: {'connector_id': d.connector, 'runtime_id': 'codex'}}
+        async def request(connector, method, params, **kwargs):
+            calls.append(method)
+            if method == 'codexUsage.consume':
+                await asyncio.sleep(0)
+                return {'outcome': 'reset'}
+            return {'status': 'available', 'runningExecutions': executions, 'fetchedAt': (now + offset) * 1000,
+                    **({'ageSeconds': age} if age is not None else {}),
+                    'windows': [{'kind': 'weekly', 'resetTimeSource': 'provider', 'remainingPercent': 0,
+                                 'resetsAt': (now + 4 * 86400) * 1000}],
+                    'resetCredits': {'available': 1, 'credits': [{'id': 'clock-card', 'status': 'available'}]}}
+        service = CodexCreditsService(d.store, SimpleNamespace(request=request), clock=lambda: now)
+        service.sources = sources
+        await d.store.set_ai_preferences(d.user, {'autoConsumeResetCredit': True})
+        await asyncio.gather(service.automatic(d.user), service.automatic(d.user))
+        await service.automatic(d.user)
+>       assert calls.count('codexUsage.consume') == expected
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of list object at 0xe1afef51dd80>('codexUsage.consume')
+E        +    where <built-in method count of list object at 0xe1afef51dd80> = ['codexUsage.read', 'codexUsage.read', 'codexUsage.read'].count
+
+tests/test_reset_freshness.py:55: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-08 17:02:14.365 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=1789342 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: rpAnU1I5VuFvj5R7AN_PCBLW
+
+  Expires at:  2026-12-08T09:17:14.472398Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-08 17:02:14.563 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-08
+2026-12-08 17:02:14.598 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_______ test_auto_reset_default_off_weekly_gate_and_single_notification ________
+
+device = namespace(client=<conftest.ApiV2TestClient object at 0xe1af779939b0>, headers={'Authorization': 'Bearer eyJhbGciOiJIUz...ositories.facade.Store object at 0xe1af779b10a0>, connector='conn_LtFcOAT_mqGUhg', user='usr_6576a55a4e1ed3649e189687')
+
+    def test_auto_reset_default_off_weekly_gate_and_single_notification(device):
+        async def run():
+            d = device
+            now = time.time()
+            from auto_reset_support import running_codex
+            executions = await running_codex(d)
+            calls = []
+            source = {
+                "connector_id": d.connector,
+                "runtime_id": "codex",
+                "runtime_type": "codex",
+                "account_key": "a" * 64,
+            }
+    
+            async def sources(user):
+                return {"a" * 64: source}
+    
+            async def request(connector, method, params, **kwargs):
+                calls.append(method)
+                if method == "codexUsage.read":
+                    return {
+                        "status": "available",
+                        "fetchedAt": now * 1000,
+                        "ageSeconds": 0,
+                        "runningExecutions": executions,
+                        "windows": [
+                            {
+                                "kind": "weekly",
+                                "resetTimeSource": "provider",
+                                "remainingPercent": 0,
+                                "resetsAt": (now + 4 * 86400) * 1000,
+                            }
+                        ],
+                        "resetCredits": {
+                            "available": 1,
+                            "credits": [
+                                {"id": "fake-card", "status": "available", "expiresAt": (now + 5 * 86400) * 1000}
+                            ],
+                        },
+                    }
+                return {"outcome": "reset"}
+    
+            svc = CodexCreditsService(
+                d.store, SimpleNamespace(request=request), clock=lambda: now
+            )
+            svc.sources = sources
+            await svc.automatic(d.user)
+            assert calls == []
+            await d.store.set_ai_preferences(d.user, {"autoConsumeResetCredit": True})
+            await svc.automatic(d.user)
+            await svc.automatic(d.user)
+            assert calls.count("codexUsage.consume") == 1
+            notifications = await d.store.notifications(d.user)
+            assert (
+                len(notifications) == 1
+                and notifications[0]["type"] == "codex.reset_credit_consumed"
+            )
+    
+>       asyncio.run(run())
+
+tests/test_ui_backend.py:159: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run():
+        d = device
+        now = time.time()
+        from auto_reset_support import running_codex
+        executions = await running_codex(d)
+        calls = []
+        source = {
+            "connector_id": d.connector,
+            "runtime_id": "codex",
+            "runtime_type": "codex",
+            "account_key": "a" * 64,
+        }
+    
+        async def sources(user):
+            return {"a" * 64: source}
+    
+        async def request(connector, method, params, **kwargs):
+            calls.append(method)
+            if method == "codexUsage.read":
+                return {
+                    "status": "available",
+                    "fetchedAt": now * 1000,
+                    "ageSeconds": 0,
+                    "runningExecutions": executions,
+                    "windows": [
+                        {
+                            "kind": "weekly",
+                            "resetTimeSource": "provider",
+                            "remainingPercent": 0,
+                            "resetsAt": (now + 4 * 86400) * 1000,
+                        }
+                    ],
+                    "resetCredits": {
+                        "available": 1,
+                        "credits": [
+                            {"id": "fake-card", "status": "available", "expiresAt": (now + 5 * 86400) * 1000}
+                        ],
+                    },
+                }
+            return {"outcome": "reset"}
+    
+        svc = CodexCreditsService(
+            d.store, SimpleNamespace(request=request), clock=lambda: now
+        )
+        svc.sources = sources
+        await svc.automatic(d.user)
+        assert calls == []
+        await d.store.set_ai_preferences(d.user, {"autoConsumeResetCredit": True})
+        await svc.automatic(d.user)
+        await svc.automatic(d.user)
+>       assert calls.count("codexUsage.consume") == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of list object at 0xe1af7744be80>('codexUsage.consume')
+E        +    where <built-in method count of list object at 0xe1af7744be80> = ['codexUsage.read', 'codexUsage.read'].count
+
+tests/test_ui_backend.py:152: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-08 17:11:20.242 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=1789342 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: KKS5erR2T1cAGQ4rGH0WkTq4
+
+  Expires at:  2026-12-08T09:26:20.333450Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-08 17:11:20.413 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-08
+2026-12-08 17:11:20.442 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+=============================== warnings summary ===============================
+tests/test_attachment_streaming.py::test_large_jpeg_gets_thumbnail_after_draft_decode
+  /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/PIL/Image.py:3593: DecompressionBombWarning: Image size (48000000 pixels) exceeds limit of 32000000 pixels, could be decompression bomb DOS attack.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_model_config.py::test_profiles_need_a_server_secret - agent...
+FAILED tests/test_reset_freshness.py::test_real_pg_skew_cache_and_concurrent_auto_consume[0-1--1000000]
+FAILED tests/test_reset_freshness.py::test_real_pg_skew_cache_and_concurrent_auto_consume[0-1--5]
+FAILED tests/test_reset_freshness.py::test_real_pg_skew_cache_and_concurrent_auto_consume[0-1-0]
+FAILED tests/test_reset_freshness.py::test_real_pg_skew_cache_and_concurrent_auto_consume[0-1-5]
+FAILED tests/test_reset_freshness.py::test_real_pg_skew_cache_and_concurrent_auto_consume[0-1-1000000]
+FAILED tests/test_ui_backend.py::test_auto_reset_default_off_weekly_gate_and_single_notification
+7 failed, 2024 passed, 15 skipped, 1 warning, 9 subtests passed in 1418.36s (0:23:38)
+[20261208T084813-1789321-639] exit=1 reason=ok end=2026-12-08T09:14:22+00:00

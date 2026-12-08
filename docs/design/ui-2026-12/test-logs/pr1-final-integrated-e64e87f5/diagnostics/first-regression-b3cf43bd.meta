@@ -1,0 +1,10 @@
+head=b3cf43bd9e2ba77dc7a8c6e5ffb12d39dbbe1254 start=2026-12-08T08:48:11+00:00 node=v24.21.0 TZ=Asia/Shanghai
+server-full exit=1
+connector-full exit=1
+experiments exit=2
+web-test exit=0
+web-typecheck exit=0
+web-protocol exit=0
+dsk-test exit=0
+dsk-typecheck exit=0
+end=2026-12-08T09:17:50+00:00

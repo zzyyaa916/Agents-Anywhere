@@ -1,0 +1,5 @@
+AA_JOINT_GOVERNANCE target=tokyo-arm-01 transport=ai-ssh admission=aa-task-run
+[20261208T104618-2279291-9827] class=heavy start=2026-12-08T10:46:18+00:00 cmd=timeout -k 15 1200 /usr/bin/env AGENT_SERVER_TEST_DB_URL=postgresql+asyncpg://aa@127.0.0.1:56501/aa_joint_test_int TZ=Asia/Shanghai AA_JOINT_RUN_TOKEN=aajoint-6fc2fa190957d26810efbde43bbd70a0 sh -c AGENT_SERVER_SECRET="$(openssl rand -hex 32)"; export AGENT_SERVER_SECRET; exec "$@" aa-joint .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_file_access_integration.py unit_tests/test_file_access.py
+[20261208T104618-2279291-9827] admitted avail=21402MB psi_full60=0.00 disk=21G waited=0s
+[20261208T104618-2279291-9827] launching scope=aa-task-20261208T104618-2279291-9827
+[20261208T104618-2279291-9827] exit=0 reason=ok end=2026-12-08T10:46:44+00:00

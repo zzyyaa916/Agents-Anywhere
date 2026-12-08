@@ -3,6 +3,7 @@
 # Redis DB/prefix, random secret kept in a 0600 file, loopback only.
 # usage: windows_test_server.sh start|stop|status
 set -euo pipefail
+SELF=$(readlink -f "$0")
 W=$(cd "$(dirname "$0")/../.." && pwd)
 D=${AA_WIN_DIR:-/tmp/aa-claude-int/winsrv}; PORT=${AA_WIN_PORT:-56541}
 PG=${AA_WIN_PG:-postgresql://aa@127.0.0.1:56501}; DB=aa_win_accept_test
@@ -25,7 +26,7 @@ asyncio.run(m())"
   cd "$W/server"; nohup $PY -m uvicorn agent_server.app:create_app --factory --host 127.0.0.1 --port $PORT \
     --no-access-log > "$D/server.log" 2>&1 & echo $! > "$D/pid"
   for _ in $(seq 60); do curl -fsS "http://127.0.0.1:$PORT/api/v2/auth/config" >/dev/null 2>&1 && break; sleep 1; done
-  "$0" status ;;
+  "$SELF" status ;;
 stop) [ -f "$D/pid" ] && kill "$(cat "$D/pid")" 2>/dev/null; rm -f "$D/pid"; echo stopped ;;
 status)
   pid=$(cat "$D/pid" 2>/dev/null || true)

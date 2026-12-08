@@ -1,0 +1,429 @@
+[20261208T104105-2257288-77] class=heavy start=2026-12-08T10:41:05+00:00 cmd=timeout -k 30 2400 /tmp/aa-claude-int/bin/dsh.sh check
+[20261208T104105-2257288-77] admitted avail=21171MB psi_full60=0.00 disk=21G waited=0s
+[20261208T104105-2257288-77] launching scope=aa-task-20261208T104105-2257288-77
+ℹ tsdown v0.22.14 powered by rolldown v1.2.19
+ℹ config file: /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/dsh-bridge-next/tsdown.config.ts 
+ℹ [host] entry: src/host/index.ts
+ℹ [host] target: es2023
+ℹ [client] entry: src/client/index.tsx
+ℹ [client] target: es2023
+ℹ [host] tsconfig: tsconfig.host.json
+ℹ [client] tsconfig: tsconfig.client.json
+ℹ Build start
+ℹ [client] [CJS] lib/client.d.ts  0.18 kB │ gzip: 0.16 kB
+ℹ [client] [CJS] 1 files, total: 0.18 kB
+ℹ [client] Hint: consider adding deps.onlyBundle option to avoid unintended bundling of dependencies, or set deps.onlyBundle: false to disable this hint.
+See more at https://tsdown.dev/options/dependencies#deps-onlybundle
+Detected dependencies in bundle:
+- lucide-react
+- clsx
+ℹ [client] [CJS] lib/client.js      243.68 kB │ gzip: 110.33 kB
+ℹ [client] [CJS] lib/client.js.map  180.51 kB │ gzip:  45.25 kB
+ℹ [client] [CJS] 2 files, total: 424.19 kB
+node_modules/lucide-react/dist/esm/context.mjs (2:0) [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/lucide-react/dist/esm/context.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/lucide-react/dist/esm/context.mjs:2:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m2 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+node_modules/lucide-react/dist/esm/Icon.mjs (2:0) [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/lucide-react/dist/esm/Icon.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/lucide-react/dist/esm/Icon.mjs:2:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m2 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+✔ [client] Build complete in 3072ms
+ℹ [host] [ESM] lib/index.js      374.64 kB │ gzip:  96.55 kB
+ℹ [host] [ESM] lib/index.js.map  698.50 kB │ gzip: 171.34 kB
+ℹ [host] [ESM] lib/index.d.ts      0.78 kB │ gzip:   0.45 kB
+ℹ [host] [ESM] 3 files, total: 1.07 MB
+[33m[PLUGIN_TIMINGS] [0mJavaScript callbacks ran for 1.5s of this 3.0s build (50%).
+The slowest callbacks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+  - plugin rolldown-plugin-dts:generate load (37%, 1.1s, 7 calls)
+Additional callback time came from the callbacks below and from callbacks under 1s.
+1 callback is listed without a time. Its calls overlapped, so the time inside one call includes work from other calls. To find its cost, profile the build with `node --cpu-prof`:
+  - plugin rolldown-plugin-dts:resolver resolveId (18 calls)
+See https://rolldown.rs/reference/InputOptions.checks#bundlertimings for more details.
+
+✔ [host] Build complete in 3095ms
+已复制内部 Connector 源码；运行环境将在用户连接设备时准备。
+构建产物检查通过：Host、侧边栏入口与官方弹窗交互、注册与释放、CSS 热更新契约、类型声明和内部 Connector 源码。
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=3.61 call_id=4dd773334a754e2f96ff6a2a21f0e0b5 {"service":"aa.local.v2.Control","method":"getState","call_id":"4dd773334a754e2f96ff6a2a21f0e0b5"}
+INFO RPC call aa.local.v2.Control.start status=ok duration_ms=0.76 call_id=705dbefd4c6b4a26a7562142598a8fb8 {"service":"aa.local.v2.Control","method":"start","call_id":"705dbefd4c6b4a26a7562142598a8fb8"}
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=1.65 call_id=85a094efb5e0458b93cc245937da7e17 {"service":"aa.local.v2.Control","method":"getState","call_id":"85a094efb5e0458b93cc245937da7e17"}
+WARNING RPC call aa.local.v2.Control.events status=cancelled duration_ms=35.98 call_id=1bc4ddae535e4fd7b1791099153a0f01 {"service":"aa.local.v2.Control","method":"events","call_id":"1bc4ddae535e4fd7b1791099153a0f01"}
+INFO RPC call aa.local.v2.Control.stop status=ok duration_ms=0.69 call_id=f7c0ca51daab4b01a1dbf5218b537a08 {"service":"aa.local.v2.Control","method":"stop","call_id":"f7c0ca51daab4b01a1dbf5218b537a08"}
+✔ source Connector uses the MeshCall Control service and a private config, then exits on plugin stop (234.483682ms)
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.47 call_id=ada2c9b1ba7f48f79c4a4d0fa1e3f035 {"service":"aa.local.v2.Control","method":"getState","call_id":"ada2c9b1ba7f48f79c4a4d0fa1e3f035"}
+INFO RPC call aa.local.v2.Control.start status=ok duration_ms=0.45 call_id=5963f38e0ea2484193a79c85d1874fbb {"service":"aa.local.v2.Control","method":"start","call_id":"5963f38e0ea2484193a79c85d1874fbb"}
+WARNING RPC call aa.local.v2.Control.events status=cancelled duration_ms=2.54 call_id=f17f15716cca452ca09d1a516b2779c7 {"service":"aa.local.v2.Control","method":"events","call_id":"f17f15716cca452ca09d1a516b2779c7"}
+INFO RPC call aa.local.v2.Control.stop status=ok duration_ms=0.34 call_id=26af754492a84e18bbbbad46106ecc7c {"service":"aa.local.v2.Control","method":"stop","call_id":"26af754492a84e18bbbbad46106ecc7c"}
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.85 call_id=6c7af8c8138647668d9d6e616f4757ad {"service":"aa.local.v2.Control","method":"getState","call_id":"6c7af8c8138647668d9d6e616f4757ad"}
+INFO RPC call aa.local.v2.Control.start status=ok duration_ms=0.57 call_id=c12aaa8b77f84434ac61bd8c792ed9d1 {"service":"aa.local.v2.Control","method":"start","call_id":"c12aaa8b77f84434ac61bd8c792ed9d1"}
+WARNING RPC call aa.local.v2.Control.events status=cancelled duration_ms=4.05 call_id=61b88a3bd80e4c5e8cddec44cf105989 {"service":"aa.local.v2.Control","method":"events","call_id":"61b88a3bd80e4c5e8cddec44cf105989"}
+INFO RPC call aa.local.v2.Control.stop status=ok duration_ms=0.67 call_id=e19b3f7eb38d4af7a570bc5880aafcad {"service":"aa.local.v2.Control","method":"stop","call_id":"e19b3f7eb38d4af7a570bc5880aafcad"}
+✔ resetting the environment stops the child and drops only the venv and the project copy (152.646473ms)
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.35 call_id=95951f3eba8342a99995b1e0c2cda1ab {"service":"aa.local.v2.Control","method":"getState","call_id":"95951f3eba8342a99995b1e0c2cda1ab"}
+INFO RPC call aa.local.v2.Control.start status=ok duration_ms=0.32 call_id=7b721b5f99854583916170ac72209b2b {"service":"aa.local.v2.Control","method":"start","call_id":"7b721b5f99854583916170ac72209b2b"}
+WARNING RPC call aa.local.v2.Control.events status=cancelled duration_ms=0.42 call_id=57d1b002a5134dbebdac22bdbb7eb139 {"service":"aa.local.v2.Control","method":"events","call_id":"57d1b002a5134dbebdac22bdbb7eb139"}
+INFO RPC call aa.local.v2.Control.stop status=ok duration_ms=0.21 call_id=16fd4d5885b94917aa46ee7b3931fe7d {"service":"aa.local.v2.Control","method":"stop","call_id":"16fd4d5885b94917aa46ee7b3931fe7d"}
+✔ runtime state failure retains a reason and redacted diagnostics before the process is stopped (88.175727ms)
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.28 call_id=04f0b85ff0104981b577eb4a32aa11a7 {"service":"aa.local.v2.Control","method":"getState","call_id":"04f0b85ff0104981b577eb4a32aa11a7"}
+INFO RPC call aa.local.v2.Control.start status=ok duration_ms=0.26 call_id=de717739e579417fb6b4b70f2708c40a {"service":"aa.local.v2.Control","method":"start","call_id":"de717739e579417fb6b4b70f2708c40a"}
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.35 call_id=418446922c6b4c64ab4c15b91d014722 {"service":"aa.local.v2.Control","method":"getState","call_id":"418446922c6b4c64ab4c15b91d014722"}
+WARNING RPC call aa.local.v2.Control.events status=cancelled duration_ms=1.68 call_id=7a06acd1a34d4ef0970c51e2e2f79120 {"service":"aa.local.v2.Control","method":"events","call_id":"7a06acd1a34d4ef0970c51e2e2f79120"}
+INFO RPC call aa.local.v2.Control.stop status=ok duration_ms=0.31 call_id=d4d3d5dce3a34e74914d1d944ae623bf {"service":"aa.local.v2.Control","method":"stop","call_id":"d4d3d5dce3a34e74914d1d944ae623bf"}
+✔ locale initialization applies Aliyun before the first source Connector subprocess (76.92018ms)
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.64 call_id=e4e6cb17426b494a853469bb0e16bf77 {"service":"aa.local.v2.Control","method":"getState","call_id":"e4e6cb17426b494a853469bb0e16bf77"}
+INFO RPC call aa.local.v2.Control.start status=ok duration_ms=0.60 call_id=11875bf225a94d748903cf26b8c5fbf0 {"service":"aa.local.v2.Control","method":"start","call_id":"11875bf225a94d748903cf26b8c5fbf0"}
+WARNING RPC call aa.local.v2.Control.events status=cancelled duration_ms=3.33 call_id=fe971ba15d5040c1b4921425b21f3dff {"service":"aa.local.v2.Control","method":"events","call_id":"fe971ba15d5040c1b4921425b21f3dff"}
+INFO RPC call aa.local.v2.Control.stop status=ok duration_ms=0.58 call_id=db2f6da3e9364e69982cbdfbeba71503 {"service":"aa.local.v2.Control","method":"stop","call_id":"db2f6da3e9364e69982cbdfbeba71503"}
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.27 call_id=0c9712037ef84194a54f6cc4b537dac8 {"service":"aa.local.v2.Control","method":"getState","call_id":"0c9712037ef84194a54f6cc4b537dac8"}
+INFO RPC call aa.local.v2.Control.start status=ok duration_ms=0.26 call_id=e1bb66ee4e3942458e0db3fe426ae716 {"service":"aa.local.v2.Control","method":"start","call_id":"e1bb66ee4e3942458e0db3fe426ae716"}
+WARNING RPC call aa.local.v2.Control.events status=cancelled duration_ms=2.34 call_id=f52fec45348f4f15800cf6ba8a92e355 {"service":"aa.local.v2.Control","method":"events","call_id":"f52fec45348f4f15800cf6ba8a92e355"}
+INFO RPC call aa.local.v2.Control.stop status=ok duration_ms=0.37 call_id=f3f26e53f8e54ac68257cf6c8a49913c {"service":"aa.local.v2.Control","method":"stop","call_id":"f3f26e53f8e54ac68257cf6c8a49913c"}
+✔ saved scan interval and mirror reach the child while connection defaults stay fixed on every restart (127.553802ms)
+✔ a spawn error releases the child without waiting indefinitely (36.186456ms)
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.43 call_id=6931e679e2cf471caae6d2b104d06780 {"service":"aa.local.v2.Control","method":"getState","call_id":"6931e679e2cf471caae6d2b104d06780"}
+INFO RPC call aa.local.v2.Control.start status=ok duration_ms=0.25 call_id=485872ef2f394ac3b907b9a9b326ddf3 {"service":"aa.local.v2.Control","method":"start","call_id":"485872ef2f394ac3b907b9a9b326ddf3"}
+WARNING RPC call aa.local.v2.Control.events status=cancelled duration_ms=101.50 call_id=3c752f0f5a9c4bb6ac84e32966536d59 {"service":"aa.local.v2.Control","method":"events","call_id":"3c752f0f5a9c4bb6ac84e32966536d59"}
+INFO RPC call aa.local.v2.Control.stop status=ok duration_ms=0.28 call_id=ca27bbc43a344353b780616fb0718a6a {"service":"aa.local.v2.Control","method":"stop","call_id":"ca27bbc43a344353b780616fb0718a6a"}
+✔ auth failure is delivered over the unsolicited Control events stream while the process stays alive (166.930678ms)
+✔ cancelling a Connector that has not finished startup closes its owned process (59.893558ms)
+✔ the first request spends its own installation budget, not the ordinary request timeout (336.843453ms)
+✔ an interrupted installation reclaims the cache it half-filled, through the same uv (60.636603ms)
+✔ cancelling before startup does not launch a child or prune an untouched cache (12.070873ms)
+✔ cancellation during launch is observed before the request listener is installed (69.104613ms)
+✔ a prune that fails leaves the startup failure it was reclaiming after (58.013826ms)
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.30 call_id=d7f30cabbe0f41afbd74c03809ee35bd {"service":"aa.local.v2.Control","method":"getState","call_id":"d7f30cabbe0f41afbd74c03809ee35bd"}
+WARNING RPC call aa.local.v2.Control.start status=connector_already_running duration_ms=0.41 call_id=45ce5e65c0e94028a3ad3dd90aa8dbcc {"service":"aa.local.v2.Control","method":"start","call_id":"45ce5e65c0e94028a3ad3dd90aa8dbcc"}
+INFO RPC call aa.local.v2.Control.stop status=ok duration_ms=0.25 call_id=2c2dec82f91d4d0ba5dca2f5df345396 {"service":"aa.local.v2.Control","method":"stop","call_id":"2c2dec82f91d4d0ba5dca2f5df345396"}
+✔ source Connector preserves the RPC conflict identity and stops only its rejected child (71.87071ms)
+✔ startup exit 2 preserves uv diagnostics in the Connector journal (56.80042ms)
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.30 call_id=49b36f105b954fdbab837efb8b4dcf57 {"service":"aa.local.v2.Control","method":"getState","call_id":"49b36f105b954fdbab837efb8b4dcf57"}
+INFO RPC call aa.local.v2.Control.start status=ok duration_ms=0.25 call_id=73d8965aebe948d39fdb20fc6b8a8ebb {"service":"aa.local.v2.Control","method":"start","call_id":"73d8965aebe948d39fdb20fc6b8a8ebb"}
+INFO RPC call aa.local.v2.Control.stop status=ok duration_ms=0.26 call_id=1b177c3fc3cc43d79d9759103e706805 {"service":"aa.local.v2.Control","method":"stop","call_id":"1b177c3fc3cc43d79d9759103e706805"}
+✔ source Connector normalizes [::1] in child NO_PROXY and no_proxy without mutating parent process.env (63.57178ms)
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.29 call_id=22a54129908e403ebdbb3d0fccf4980a {"service":"aa.local.v2.Control","method":"getState","call_id":"22a54129908e403ebdbb3d0fccf4980a"}
+INFO RPC call aa.local.v2.Control.start status=ok duration_ms=0.24 call_id=8bb6a2216a874d27b32b07053e94fb94 {"service":"aa.local.v2.Control","method":"start","call_id":"8bb6a2216a874d27b32b07053e94fb94"}
+INFO RPC call aa.local.v2.Control.stop status=ok duration_ms=0.28 call_id=2b51d59862e54a30bb7e0133316f2aba {"service":"aa.local.v2.Control","method":"stop","call_id":"2b51d59862e54a30bb7e0133316f2aba"}
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.31 call_id=0cf37d0e0aed4b4ca656445180c0d1b2 {"service":"aa.local.v2.Control","method":"getState","call_id":"0cf37d0e0aed4b4ca656445180c0d1b2"}
+INFO RPC call aa.local.v2.Control.start status=ok duration_ms=0.31 call_id=c38f9a2da5554b049bd023aff42bbd19 {"service":"aa.local.v2.Control","method":"start","call_id":"c38f9a2da5554b049bd023aff42bbd19"}
+INFO RPC call aa.local.v2.Control.stop status=ok duration_ms=0.24 call_id=97cf305fefa34cdf9be21a839461ca31 {"service":"aa.local.v2.Control","method":"stop","call_id":"97cf305fefa34cdf9be21a839461ca31"}
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.29 call_id=dcd7ff10fe514fabab6dc7dc3610dfcb {"service":"aa.local.v2.Control","method":"getState","call_id":"dcd7ff10fe514fabab6dc7dc3610dfcb"}
+INFO RPC call aa.local.v2.Control.start status=ok duration_ms=0.29 call_id=b3a896c7588949e3adb758f000c0d359 {"service":"aa.local.v2.Control","method":"start","call_id":"b3a896c7588949e3adb758f000c0d359"}
+INFO RPC call aa.local.v2.Control.stop status=ok duration_ms=0.27 call_id=1a30c74f66d0485e893766ac6e834495 {"service":"aa.local.v2.Control","method":"stop","call_id":"1a30c74f66d0485e893766ac6e834495"}
+✔ source Connector takes its proxy from the setting, not from an inherited value (192.860633ms)
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.32 call_id=a04145c3d3bf4d998ec2cef16b8f4682 {"service":"aa.local.v2.Control","method":"getState","call_id":"a04145c3d3bf4d998ec2cef16b8f4682"}
+INFO RPC call aa.local.v2.Control.start status=ok duration_ms=0.28 call_id=2a580b86a6f14de2ba389f42615b4807 {"service":"aa.local.v2.Control","method":"start","call_id":"2a580b86a6f14de2ba389f42615b4807"}
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.38 call_id=9a003ddd53414d25bed7664311af2c73 {"service":"aa.local.v2.Control","method":"getState","call_id":"9a003ddd53414d25bed7664311af2c73"}
+WARNING RPC call aa.local.v2.Control.events status=cancelled duration_ms=1.97 call_id=22347a26381244c5a88600ec898cbd3e {"service":"aa.local.v2.Control","method":"events","call_id":"22347a26381244c5a88600ec898cbd3e"}
+INFO RPC call aa.local.v2.Control.stop status=ok duration_ms=0.25 call_id=66a9c2f282084248b98e86e49e7dab51 {"service":"aa.local.v2.Control","method":"stop","call_id":"66a9c2f282084248b98e86e49e7dab51"}
+✔ a slow answer during startup does not count as an unhealthy Connector (66.95656ms)
+✔ a Runtime config saved while DSH was offline creates sessions in the DSH default mode (9992.123599ms)
+✔ published Host is callable through the actual rc.1 Gateway and disposes its resources (555.4748ms)
+✔ a session DSH still holds is hidden at once and erased on the next start (769.424958ms)
+✔ a cold session is still erased immediately (211.862347ms)
+✔ the Bridge publishes an activity heartbeat for scheduled restarts (172.097508ms)
+✔ official image admission, image-only create, retries and cold history preserve AA attachments (800.561585ms)
+✔ unsupported types, forged bytes and unsafe staging never enqueue a user message (268.130163ms)
+✔ official admission refuses images for a text-only model with an actionable error (247.435439ms)
+✔ real Python Connector sends images and text with corrupt history present, including a cold restart (5113.568562ms)
+✔ platform files stream into an official new session, mix with images and survive retry and history reload (360.217713ms)
+✔ small text files are inlined into the prompt instead of going through DSH upload (250.592738ms)
+✔ a stalled DSH upload fails after the timeout instead of blocking the session (54.141603ms)
+✔ published Gateway carries questions, plan review and approvals into the existing AA form (332.147385ms)
+✖ plugin OAuth creation followed by Desktop first-login keeps exactly one device (571.658777ms)
+✖ plugin OAuth creation followed by Desktop deleted-local-device keeps exactly one device (878.42237ms)
+✔ Python Desktop and plugin race, CLI is excluded, and the same RPC channel retries after exit (9167.171949ms)
+✔ CLI ownership blocks both RPC launchers without killing their control channels (4934.973894ms)
+✔ the actual PNG decodes to the mobile scanner contract and confirms through existing auth endpoints (218.799947ms)
+✔ reject, expiration, regeneration, owner isolation and logout cannot reuse a QR flow (161.111963ms)
+✔ invalid owners and transient server failures remain recoverable; disposal aborts a pending create (21.053926ms)
+✔ real Python Connector groups DSH models by the provider that routes them (5268.212846ms)
+✔ connection failure diagnostics survive cleanup and clear after a successful retry (148.584168ms)
+✔ a Connector failure while recreating a deleted device is kept in startup diagnostics (94.907288ms)
+✔ Connector controls preserve identity and startup restores the connection despite retired settings (96.92702ms)
+✔ invalid configuration and unavailable executables leave a working Connector intact (42.931297ms)
+✔ device recovery remains explicit when starting from settings (41.466088ms)
+✔ reset preserves credentials on failed revoke and explicit local reset removes only plugin-owned data (63.214058ms)
+✔ reinstalling dependencies keeps the account and device, then starts the Connector again (28.624811ms)
+✔ reinstalling dependencies before sign-in only clears them (10.322741ms)
+✔ installed Desktop blocks every new standalone management and phone endpoint (10.229861ms)
+✔ OAuth callback pairs once, waits for actual online state, then redirects to Web without secrets (107.678364ms)
+✔ cancelled and disposed callbacks cannot register or start a device (18.686632ms)
+✔ OAuth resumes the first matching shared Desktop ID with a new token and continues Web onboarding (43.258979ms)
+✔ saved invalid credentials require explicit recovery after restart and retain the device across logout (83.422939ms)
+✔ a live auth-failure notification prompts reconnection of the same ID without logging out or silently rotating (29.977539ms)
+✔ reconfiguring a deleted device opens a fresh complete Web onboarding (restart: false) (31.668029ms)
+✔ reconfiguring a deleted device opens a fresh complete Web onboarding (restart: true) (68.58265ms)
+✔ a failed device lookup (401) never means the device was deleted (25.929075ms)
+✔ a failed device lookup (503) never means the device was deleted (34.112444ms)
+✔ a device deleted between the prompt and reconnect is reclassified without creating anything (28.31885ms)
+✔ a late device check cannot restore recovery UI after logout (36.287737ms)
+✔ Desktop presence or an invalid registry prevents the plugin from becoming another manager (11.502749ms)
+✔ startup and each inspect check Desktop before account management (signed in: false) (27.139082ms)
+✔ startup and each inspect check Desktop before account management (signed in: true) (14.192125ms)
+✔ repeated begin shares preparation, and disposal during preparation cannot open a callback (21.69985ms)
+✔ self-hosted and cloud login use separate targets and persist only the normalized backend (16.956141ms)
+✔ invalid or unavailable login targets preserve the connected account and backend (42.437094ms)
+✔ legacy Web settings are removed on load while the saved account continues onboarding at the derived origin (39.349916ms)
+✔ an existing local account without settings survives the new cloud default (37.638505ms)
+✔ signed-in snapshots expose a direct Web destination and live Connector process state without credentials (38.879872ms)
+✔ saved accounts get profile details in the background, and late results cannot undo logout (40.412162ms)
+✔ a Connector RPC conflict is shown and retry reuses the saved device (70.871024ms)
+✔ installed Desktop skips standalone Connector startup (8.946574ms)
+✔ installing Desktop stops the plugin Connector while its panel stays closed (1517.027787ms)
+✔ Desktop exit restores an already authorized plugin Connector (3022.238182ms)
+✔ failed device reconfiguration returns no browser destination and remains recoverable (32.743996ms)
+✔ openConnectorFolder uses Connector-returned logsPath and does not block behind in-flight Connector startup (20.953565ms)
+✔ Desktop appearing during pairing or mid-startup aborts and stops the plugin Connector (31.72223ms)
+✔ AA exposes and executes only compact even when UI-dependent commands are registered (196.804376ms)
+✔ AA does not invent compact when the native Agent has no compact command (92.386512ms)
+✔ command catalog uses actual scoped registry metadata and filters before applying limit (79.497915ms)
+✔ native execution preserves exact raw line, correlations and known errors without opening a turn (81.081284ms)
+✔ admission rejects mismatched IDs, malformed raw, ambiguous args and attachments without command logs (80.998244ms)
+✔ capability cannot advertise native commands after the actual registry unloads (72.762394ms)
+✔ raw-absent single free-form arg retains whitespace and native thrown/aborted handlers have unknown outcomes (91.93915ms)
+✔ registry change refreshes existing capability signals with a restart-safe catalog revision (183.589937ms)
+✔ compiled native Host and actual Python public adapters execute commands over authenticated transport (4886.744366ms)
+✔ AA creation overrides DSH defaults before the first request; live switches and retries preserve session choices (587.123869ms)
+✔ native-created sessions use the same official control state and changing permissions does not answer pending approval (300.316755ms)
+✔ partial initialization never sends a prompt; retry completes the same blank session and restart reads durable configuration (457.526934ms)
+✔ catalogs omit defaults, distinguish provider routes before filtering and tolerate one unavailable provider (216.207172ms)
+✔ Auto review contribution changes the live permission catalog and selection availability (178.207065ms)
+✔ a model catalog failure cannot disable text messaging and recovers on retry (786.938144ms)
+✔ interrupting a model without effort preserves the ability to select another model with effort (323.540253ms)
+✔ a model catalog without any reasoning options does not advertise effort selection (197.32902ms)
+✔ startup invalidation bursts stay bounded and state reads and messaging remain usable (825.395893ms)
+✔ one corrupt persisted session does not break inventory, healthy streaming or explicit recovery (475.09176ms)
+✔ fast mixed native events flush at 30 Hz with complete final text, tool results and ordered completion (511.771738ms)
+✔ baseline buffers native changes and archive events without syncing native projects (560.750431ms)
+✔ a streaming Agent during a slow startup scan neither overflows the feed nor loses chunks (626.592625ms)
+✔ changes that outpace a slow startup scan recalibrate the noisiest session instead of failing the feed (917.210042ms)
+✔ an unreachable Server retries the same batch and keeps the feed; any other failure still ends it (3270.576227ms)
+✔ new native drafts sync once after their first real user message, including attachment-only messages (568.83744ms)
+✔ startup and reconnect exclude persisted drafts and import messages sent through the native Agent (715.155154ms)
+✔ a stale inventory cannot erase a new session that sends its first message and leaves memory during the scan (330.002692ms)
+✔ fresh detail and send checks distinguish archives from persisted and blank sessions (399.290427ms)
+✔ real AgentLoop sends text once, streams before idle, queues followups and resumes persisted history (473.658111ms)
+✔ official native loop crosses Python and backend despite corrupt history, including two turns, lost ACK and reconnect (27300.432525ms)
+✔ a replacement feed uses Connector checkpoints and uploads only offline deltas (1348.078577ms)
+✔ checkpoint mismatches and active turns recalibrate only the affected session (1397.706953ms)
+✔ startup scan releases cold observations and evicted sessions resume from their durable checkpoints (857.097483ms)
+✔ feeds without durable checkpoints keep settled projections instead of re-uploading evicted sessions (802.132954ms)
+✔ uploads staged by Connectors before 2.0.3 are read from the legacy staging directory (18.278989ms)
+✔ Bridge DI logger crosses real Python Logs RPC and history survives Connector replacement (6204.14036ms)
+✔ a stale rendezvous {"version":2,"protocol": never blocks the manager lock, and a later owner takes over (56.121616ms)
+✔ a stale rendezvous {truncated never blocks the manager lock, and a later owner takes over (11.494909ms)
+✔ a stale rendezvous null never blocks the manager lock, and a later owner takes over (12.830997ms)
+✔ a crashed bridge releases the lease and a fresh instance reclaims the directory (841.191708ms)
+✔ concurrent starts cannot both manage the directory, and closing twice releases the lease (9.079174ms)
+✔ Bridge RPC failures stay sanitized and retryable, and a slow request never blocks the connection (306.095549ms)
+WARNING RPC call aa.dsh.v2.Sync.ingestBatch status=INTERNAL_ERROR duration_ms=0.87 call_id=960c52221faf4e898e1bebf3abc1a9d3 {"service":"aa.dsh.v2.Sync","method":"ingestBatch","call_id":"960c52221faf4e898e1bebf3abc1a9d3"}
+INFO RPC call aa.dsh.v2.Sync.ingestBatch status=ok duration_ms=1.00 call_id=52a11fc6c76749099dc51685d8c418dd {"service":"aa.dsh.v2.Sync","method":"ingestBatch","call_id":"52a11fc6c76749099dc51685d8c418dd"}
+INFO RPC call aa.dsh.v2.Sync.loadCheckpoint status=ok duration_ms=1.17 call_id=fcb05113330846109a98b634b8cc75e8 {"service":"aa.dsh.v2.Sync","method":"loadCheckpoint","call_id":"fcb05113330846109a98b634b8cc75e8"}
+INFO RPC call aa.dsh.v2.Sync.ingestSnapshot status=ok duration_ms=3.13 call_id=65b9c2eff3c24010bd4a981c69d9bb63 {"service":"aa.dsh.v2.Sync","method":"ingestSnapshot","call_id":"65b9c2eff3c24010bd4a981c69d9bb63"}
+INFO RPC call aa.dsh.v2.Sync.ingestBatch status=ok duration_ms=0.28 call_id=fbbba9941b4d407891efb2a364eb4625 {"service":"aa.dsh.v2.Sync","method":"ingestBatch","call_id":"fbbba9941b4d407891efb2a364eb4625"}
+INFO RPC call aa.dsh.v2.Sync.saveCheckpoint status=ok duration_ms=1.16 call_id=110c93f8e86e4930984cb7368d9acd8a {"service":"aa.dsh.v2.Sync","method":"saveCheckpoint","call_id":"110c93f8e86e4930984cb7368d9acd8a"}
+INFO RPC call aa.dsh.v2.Sync.loadCheckpoint status=ok duration_ms=0.28 call_id=dcf5a0ff4dce4249939839e53c407bac {"service":"aa.dsh.v2.Sync","method":"loadCheckpoint","call_id":"dcf5a0ff4dce4249939839e53c407bac"}
+INFO RPC call aa.dsh.v2.Sync.ingestSnapshot status=ok duration_ms=41.23 call_id=9ec411a001f3479995ee2a057fd6e22c {"service":"aa.dsh.v2.Sync","method":"ingestSnapshot","call_id":"9ec411a001f3479995ee2a057fd6e22c"}
+INFO RPC call aa.dsh.v2.Sync.ingestBatch status=ok duration_ms=0.33 call_id=917125d6ccb94c03979671339cac0e17 {"service":"aa.dsh.v2.Sync","method":"ingestBatch","call_id":"917125d6ccb94c03979671339cac0e17"}
+INFO RPC call aa.dsh.v2.Sync.saveCheckpoint status=ok duration_ms=0.24 call_id=a01db1d57a8b43529455abd8615c8d88 {"service":"aa.dsh.v2.Sync","method":"saveCheckpoint","call_id":"a01db1d57a8b43529455abd8615c8d88"}
+INFO RPC call aa.dsh.v2.Sync.ingestBatch status=ok duration_ms=0.57 call_id=2b735587a59545be9c814054b8ee167c {"service":"aa.dsh.v2.Sync","method":"ingestBatch","call_id":"2b735587a59545be9c814054b8ee167c"}
+✔ a rejected sync delivery fails only the sync stream; the Bridge stays connected and a new subscription replaces it (795.607275ms)
+INFO RPC call aa.dsh.v2.Sync.ingestBatch status=ok duration_ms=0.35 call_id=949fc98ffc9d4d79bd83bc59a4f5f977 {"service":"aa.dsh.v2.Sync","method":"ingestBatch","call_id":"949fc98ffc9d4d79bd83bc59a4f5f977"}
+INFO RPC call aa.dsh.v2.Sync.ingestSnapshot status=ok duration_ms=1.79 call_id=266cec66988b4739baa9fb88affd9801 {"service":"aa.dsh.v2.Sync","method":"ingestSnapshot","call_id":"266cec66988b4739baa9fb88affd9801"}
+INFO RPC call aa.dsh.v2.Sync.ingestBatch status=ok duration_ms=0.26 call_id=fad1d02c9e0545f7b824f9713306746b {"service":"aa.dsh.v2.Sync","method":"ingestBatch","call_id":"fad1d02c9e0545f7b824f9713306746b"}
+INFO RPC call aa.dsh.v2.Sync.ingestSnapshot status=ok duration_ms=38.17 call_id=1ba6dd9d44614dbfb641b3bc8d73ffe9 {"service":"aa.dsh.v2.Sync","method":"ingestSnapshot","call_id":"1ba6dd9d44614dbfb641b3bc8d73ffe9"}
+INFO RPC call aa.dsh.v2.Sync.ingestBatch status=ok duration_ms=0.23 call_id=1f861c15598f4b56b939efaa877b4f38 {"service":"aa.dsh.v2.Sync","method":"ingestBatch","call_id":"1f861c15598f4b56b939efaa877b4f38"}
+INFO RPC call aa.dsh.v2.Sync.ingestSnapshot status=ok duration_ms=40.88 call_id=14a5a8e21ea44f7dbbdb462dd8cc0b57 {"service":"aa.dsh.v2.Sync","method":"ingestSnapshot","call_id":"14a5a8e21ea44f7dbbdb462dd8cc0b57"}
+INFO RPC call aa.dsh.v2.Sync.ingestBatch status=ok duration_ms=0.30 call_id=80cd76804ab44440be0de53bfae82a8d {"service":"aa.dsh.v2.Sync","method":"ingestBatch","call_id":"80cd76804ab44440be0de53bfae82a8d"}
+✔ a refused session snapshot is isolated and recovers without losing the healthy session (591.077053ms)
+✔ a busy local bridge keeps the management gateway available and can restart after release (2499.563579ms)
+✔ permission failures remain readable through the management RPC without Connector or writable log files (202.38385ms)
+✔ startup guidance distinguishes permission, storage and unknown failures without exposing raw exceptions (0.563963ms)
+✔ session.getState answers an unchanged log from cached facts (493.307628ms)
+✔ session.getState rereads a live session whose log changed (197.3651ms)
+✔ a blank visibility verdict is reused until that log changes (191.432224ms)
+✔ warm single-session RPC and concurrent startup inventories never relist the corpus (208.284124ms)
+✔ cold observation cache detects file changes without an inventory scan (205.553149ms)
+✔ session observation cache bounds retained logs by LRU capacity (446.465709ms)
+✔ paged snapshot reads survive a sync resubscription and end with the router (353.996635ms)
+✔ normalized history and live items pass the real Python adapter and UTF-8 serialization (2325.470538ms)
+✔ published Host + official SessionQuery/JSONL + actual Python adapter complete the read-only workflow (7847.050899ms)
+✔ only the Connector key can call the Bridge, and closing leaves the Connector rendezvous alone (151.696267ms)
+✔ a replacement Connector is followed, and a malformed rendezvous disconnects until a valid one appears (78.379748ms)
+✔ official restricted approval offers one-shot grant and rejection through the bridge interaction API (561.492275ms)
+✔ native answer and interruption withdraw remote approval; feed reconnect restores pending notices (345.102703ms)
+✔ consumer replacement replays the same native approval without granting on disconnect (251.886825ms)
+✔ never policy and invisible sessions cannot be granted by the remote approval consumer (217.984343ms)
+✔ published Host pauses the real ask_user_question tool, accepts platform answers and continues the agent (583.893489ms)
+✔ native answers, whole-request cancellation, pending replay and Connector feed reconnect use the official pending request (382.191484ms)
+✔ a question survives plugin consumer disposal and is replayed with the same ID; competing submissions resolve once (231.814745ms)
+✔ questions cross the Python adapter and existing backend notice/respond endpoints with takeover enforced (18868.875733ms)
+✔ plan review accepts approval, revision feedback and cancellation through the platform (251.325502ms)
+✔ DSH approval questions reach the platform in Chinese as a plain single choice without free text (228.514365ms)
+✔ OAuth retains account display details and publishes only the profile fields (27.168042ms)
+✔ missing or unsupported avatars use a local fallback without external image requests (0.234882ms)
+✔ server timeout during fetch produces a localized message (2.265293ms)
+✔ server timeout during body produces a localized message (0.347842ms)
+✔ caller cancellation takes precedence over a concurrent timeout (0.617484ms)
+✔ HTTP failures retain their status for device and login recovery (24.596107ms)
+✔ a read retries transient connection failures, then succeeds (2006.359752ms)
+✔ a read gives up after the last retry and reports the original failure (2002.056485ms)
+✔ a write repeats only when the request cannot have been sent (1003.319796ms)
+✔ HTTP errors and unrelated failures are not retried (0.677164ms)
+✔ cancelling during a retry wait stops at once (0.409242ms)
+✔ official balance true (26.560079ms)
+✔ official balance false (0.717204ms)
+✔ read failure never becomes a positive balance (1.138087ms)
+✔ Harness signed-in account adds recharge and bonus exactly without copying grants (1.804331ms)
+✔ API-key route never reads the signed-in account and account route never falls back (0.937245ms)
+✔ successful API response with 0 is insufficient (0.654284ms)
+✔ successful API response with 0.00 is insufficient (0.575564ms)
+✔ successful API response with -0.10 is insufficient (0.609484ms)
+✔ a deleted installation from a lost response is replaced with a fresh registration key (20.497003ms)
+✔ shared IDs are matched against this user, with local order winning over server order (30.731264ms)
+✔ a fresh login recreates a locally bound device deleted while signed out (15.754134ms)
+✔ list and renewal failures never fall back to registering a duplicate device (429.770928ms)
+✔ binding recovery keeps credentials and leaves history publication to Connector (existing: false) (432.799587ms)
+✔ binding recovery keeps credentials and leaves history publication to Connector (existing: true) (461.920961ms)
+✔ explicit reconnect only renews a confirmed invalid credential (true) (12.538914ms)
+✔ explicit reconnect only renews a confirmed invalid credential (false) (7.554165ms)
+✔ explicit reconnect only renews a confirmed invalid credential (network-error) (4.630948ms)
+✔ confirmed recreation retries the same registration key after a lost response, including a plugin restart (14.948209ms)
+✔ published client shows unified interleaved runtime logs, source filters, cursor pagination, and explicit pre-startup diagnostics boundary (682.303877ms)
+✔ bridgeDirectory keeps the per-user default when not configured (1.361848ms)
+✔ a configured bridgeDirectory is used verbatim and must be absolute (0.529523ms)
+✔ the plugin schema accepts bridgeDirectory and leaves it unset by default (0.880765ms)
+✔ npm uv resolves its native optional dependency with install scripts disabled (22.231373ms)
+✔ explicit uv overrides take priority over the npm dependency (1.72013ms)
+✔ the chosen PyPI mirror comes first and the official PyPI is the fallback (1.784211ms)
+✔ a bundled uv without its executable bit is repaired, or copied when it cannot be (10.958586ms)
+✔ Connector journal retains 10k lines, pages without gaps during appends, and survives restart (556.507766ms)
+✔ stderr framing preserves split unicode and redacts split credentials before persisting (7.607086ms)
+✔ starting after factory reset does not republish removed log history (8.643651ms)
+✔ mirrors the connector project outside the package and keeps the resolved lockfile (49.550776ms)
+✔ republishes a changed payload without deleting an aged mirror that may still be running (18.29895ms)
+✔ concurrent publishers return the same complete mirror and clean their own staging directories (41.694289ms)
+✔ rejects an incomplete packaged payload (8.095168ms)
+✔ first Host initialization persists a locale-based mirror without a Client (61.90649ms)
+✔ legacy mirror migration preserves user choices and factory reset reapplies the system default (16.912101ms)
+✔ the Connector network setting accepts the system, direct or a full proxy address (1.038846ms)
+✔ desktop detection carries the recorded launch arguments (31.127986ms)
+✔ the onboarding URL carries only a validated flow id (0.762204ms)
+✔ an installed Desktop is opened on its own onboarding entry (41.031845ms)
+✔ opening Desktop fails with the detection message when it is not installed (14.447846ms)
+✔ a launch failure is reported without leaking the command (9.768098ms)
+✔ matches only the installed Desktop main process, including development arguments (1.792451ms)
+✔ an empty Windows process query means no Desktop process, while unreadable output still fails (1.572449ms)
+✔ an installed Desktop is absent when no process has its executable name (83.003696ms)
+✔ the installed process appears and disappears without changing its installation record (164.332062ms)
+✔ cold native deletion preserves other sessions, takes a writer lease and is repeatable (12.212353ms)
+✔ repeated connection failures do not publish unchanged capabilities; recovery and disconnect do (1512.248719ms)
+✔ JSON byte accounting matches wire bytes without serializing payloads (1.843291ms)
+✔ remote control entry is bilingual without renaming phone pairing (0.943326ms)
+✔ English preserves interpolation parameters for every Chinese message (3.055659ms)
+✔ stored Host failures translate at render time without changing raw diagnostics (0.681924ms)
+✔ hosts read the history written by Python without changing order or file contents (1282.227184ms)
+✔ Desktop installation updates preserve a live Python Connector owner and history (3142.711223ms)
+✔ Desktop installation and Python ID publication serialize without losing either field (3369.816461ms)
+✔ read-only discovery leaves legacy migration to Python and preserves unknown fields (469.066924ms)
+✔ a call aborted while its open frame is still being written does not leave an unhandled rejection (123.411938ms)
+✔ a call whose local deadline passes while its open frame is being written does not leave an unhandled rejection (122.13161ms)
+✔ guarding is idempotent and leaves results unchanged (0.689404ms)
+✔ importing the Bridge service again, as a plugin reload does, does not collide in the schema registry (#468) (126.407396ms)
+✔ DSH questions use the unchanged inputRequest v1 form and return original labels (2.867577ms)
+✔ platform rules reject skipped, forged and conflicting answers before responding to DSH (0.882525ms)
+✔ plan review preserves the full plan and maps the declared approval option independently of position (0.659364ms)
+✔ approval questions show their Chinese copy as a plain single choice and answer with the native labels (1.605849ms)
+✔ injected diagnostics preserve safe error context without native content (6.643679ms)
+✔ RPC output retries stable event IDs with explicit source after lost acknowledgements and bounds offline memory (2.031453ms)
+✔ framework logger retains bound call context and excludes log-service feedback (0.817805ms)
+✔ log UI adapter preserves central sequence IDs, source identity, and method/outcome summaries (1.253727ms)
+✔ live and cold history normalize lone surrogates before hashing without changing native events (8.102969ms)
+✔ normalizing a partial streaming surrogate does not corrupt the completed emoji (0.936846ms)
+✔ rc.7 tool messages preserve call identity, all result blocks, empty output and failures in live and cold history (3.153019ms)
+✔ rc.7 PTC sub-calls preserve running state, parent links and structured errors (1.208687ms)
+✔ folds tool blocks, calls and user-role results into one canonical tool item (0.968246ms)
+✔ partial reasoning/text and completed output reuse IDs and ordering without duplicate messages (0.666244ms)
+✔ preserves nested CodeMode calls, structured contextual edits and historical approvals (1.308288ms)
+✔ native write creation with empty diffs becomes one added file in history and live events (2.904137ms)
+✔ write overwrite hunks remain modifications and do not invent a deleted empty line (0.625083ms)
+✔ unchanged overwrites, unknown acknowledgements and failed writes never become new files (1.393368ms)
+✔ cancelled streams drop undispatched tools and retain image references without fake attachment IDs (0.662204ms)
+✔ compaction keeps original messages and ignores internal informational events (0.470323ms)
+✔ canonical identities and hashes match the shared cross-language fixtures (15.308852ms)
+✔ read cursors capture one complete inventory and truncated snapshots are never marked complete (2.983337ms)
+✔ streamed tool JSON is parsed once per drain, not once per token (13.44636ms)
+✔ large replay yields to control work and observes cancellation before completing (16.000216ms)
+✔ rc.1 transient frames do not advance the durable cursor or reopen a settled reply (0.805925ms)
+✔ rc.1 failed attempts discard provisional blocks before the next attempt (0.554763ms)
+✔ multi-page list and snapshot captures release on final page or timer expiry without extra requests (209.760014ms)
+✔ final DSH counters survive cold replay with one stable billable unit (1.225687ms)
+✔ fork inherited context stays readable but its prior tokens are not charged to the child (1.016886ms)
+✔ two DSH model requests carry per-message counts, not session totals (0.816605ms)
+✔ server input follows Desktop normalization and derives OAuth without a stored Web URL (1.66125ms)
+✔ backend health check rejects wrong services, redirects and timeouts without sending credentials (76.289216ms)
+✔ defaults share the canonical root and explicit stateRoot remains untouched (1.929371ms)
+✔ full data copy preserves both agents checkpoints and KV, relocates config and retains source (71.868269ms)
+✔ new files win conflicts; logout and reset are not undone by later startups (29.631377ms)
+✔ first launch without legacy data and custom roots do not import later legacy files (8.808773ms)
+✔ running old instance blocks migration and release permits retry (31.941391ms)
+✔ copy failure leaves no completion receipt and retries missing files without overwriting new ones (28.992293ms)
+✔ symlinks fail explicitly instead of keeping checkpoint writes in the old directory (12.562595ms)
+✔ manager migrates before reading settings and serializes startup; failed migration prevents initialization (34.353645ms)
+✔ private atomic state and singleton ownership are scoped to the configured data directory (40.000919ms)
+✔ a dead owner is taken over even when its port is now held by something else (530.056568ms)
+✔ an owner whose record was replaced reports the loss instead of managing on (28.691891ms)
+✔ only one manager wins simultaneous acquisition attempts (10.495743ms)
+✔ an abruptly terminated process releases manager ownership without deleting a stale lock (198.172664ms)
+✔ Desktop discovery checks on every call and never rewrites the shared record (9.268535ms)
+ℹ tests 260
+ℹ suites 0
+ℹ pass 258
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 105712.324083
+
+✖ failing tests:
+
+test at tests/integration/local-device-handoff.test.ts:1:2761
+✖ plugin OAuth creation followed by Desktop first-login keeps exactly one device (571.658777ms)
+  AssertionError [ERR_ASSERTION]: Python startup must publish the plugin Connector ID
+      at TestContext.<anonymous> (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/dsh-bridge-next/tests/integration/local-device-handoff.test.ts:108:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/integration/local-device-handoff.test.ts:1:2761
+✖ plugin OAuth creation followed by Desktop deleted-local-device keeps exactly one device (878.42237ms)
+  AssertionError [ERR_ASSERTION]: Python startup must publish the plugin Connector ID
+      at TestContext.<anonymous> (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/dsh-bridge-next/tests/integration/local-device-handoff.test.ts:108:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+[20261208T104105-2257288-77] exit=1 reason=ok end=2026-12-08T10:43:31+00:00

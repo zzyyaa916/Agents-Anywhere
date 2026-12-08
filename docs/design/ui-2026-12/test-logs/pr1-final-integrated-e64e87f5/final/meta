@@ -1,0 +1,16 @@
+head=e64e87f56c8d13f94cb8b5318dba870fb6cdf473 start=2026-12-08T10:01:30+00:00 node=v24.21.0 TZ=Asia/Shanghai host=tokyo-arm-01
+server-full exit=0
+connector-full exit=0
+experiments exit=0
+web-test exit=0
+web-typecheck exit=0
+web-protocol exit=0
+dsk-test exit=0
+dsk-typecheck exit=0
+dsh-check exit=1
+ta03 exit=0
+db-roundtrip exit=0
+ta07-10x exit=0
+oracle-executor exit=0
+files-executor exit=1 (a12 FAIL by design off Windows)
+end=2026-12-08T10:46:44+00:00

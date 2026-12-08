@@ -1,0 +1,44 @@
+[20261208T104721-2283631-1648] class=heavy start=2026-12-08T10:47:21+00:00 cmd=timeout 600 /tmp/aa-claude-int/bin/dshone.sh /var/lib/ai-agents/claude/wt/963daec8 tests/integration/local-device-handoff.test.ts
+[20261208T104721-2283631-1648] admitted avail=21177MB psi_full60=0.09 disk=21G waited=0s
+[20261208T104721-2283631-1648] launching scope=aa-task-20261208T104721-2283631-1648
+✖ plugin OAuth creation followed by Desktop first-login keeps exactly one device (534.375273ms)
+✖ plugin OAuth creation followed by Desktop deleted-local-device keeps exactly one device (862.887797ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2389.422001
+
+✖ failing tests:
+
+test at tests/integration/local-device-handoff.test.ts:1:2761
+✖ plugin OAuth creation followed by Desktop first-login keeps exactly one device (534.375273ms)
+  AssertionError [ERR_ASSERTION]: Python startup must publish the plugin Connector ID
+      at TestContext.<anonymous> (/var/lib/ai-agents/claude/wt/963daec8/dsh-bridge-next/tests/integration/local-device-handoff.test.ts:108:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/integration/local-device-handoff.test.ts:1:2761
+✖ plugin OAuth creation followed by Desktop deleted-local-device keeps exactly one device (862.887797ms)
+  AssertionError [ERR_ASSERTION]: Python startup must publish the plugin Connector ID
+      at TestContext.<anonymous> (/var/lib/ai-agents/claude/wt/963daec8/dsh-bridge-next/tests/integration/local-device-handoff.test.ts:108:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+[20261208T104721-2283631-1648] exit=1 reason=ok end=2026-12-08T10:47:24+00:00

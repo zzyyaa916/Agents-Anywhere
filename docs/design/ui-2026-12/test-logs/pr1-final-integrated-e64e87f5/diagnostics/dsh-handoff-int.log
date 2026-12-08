@@ -1,0 +1,44 @@
+[20261208T104707-2282791-7182] class=heavy start=2026-12-08T10:47:07+00:00 cmd=timeout 600 /tmp/aa-claude-int/bin/dshone.sh /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated tests/integration/local-device-handoff.test.ts
+[20261208T104707-2282791-7182] admitted avail=21427MB psi_full60=0.00 disk=21G waited=0s
+[20261208T104707-2282791-7182] launching scope=aa-task-20261208T104707-2282791-7182
+✖ plugin OAuth creation followed by Desktop first-login keeps exactly one device (516.097805ms)
+✖ plugin OAuth creation followed by Desktop deleted-local-device keeps exactly one device (858.189209ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2393.236424
+
+✖ failing tests:
+
+test at tests/integration/local-device-handoff.test.ts:1:2761
+✖ plugin OAuth creation followed by Desktop first-login keeps exactly one device (516.097805ms)
+  AssertionError [ERR_ASSERTION]: Python startup must publish the plugin Connector ID
+      at TestContext.<anonymous> (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/dsh-bridge-next/tests/integration/local-device-handoff.test.ts:108:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/integration/local-device-handoff.test.ts:1:2761
+✖ plugin OAuth creation followed by Desktop deleted-local-device keeps exactly one device (858.189209ms)
+  AssertionError [ERR_ASSERTION]: Python startup must publish the plugin Connector ID
+      at TestContext.<anonymous> (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/dsh-bridge-next/tests/integration/local-device-handoff.test.ts:108:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+[20261208T104707-2282791-7182] exit=1 reason=ok end=2026-12-08T10:47:09+00:00

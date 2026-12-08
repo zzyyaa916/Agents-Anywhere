@@ -1,0 +1,31 @@
+INFO:     Started server process [2267111]
+INFO:     Waiting for application startup.
+2026-12-08 18:43:35.293 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=2267111 workers=1 event_workers=2
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: RDOjj0pQd7v1PTifYJlbUbiB
+
+  Expires at:  2026-12-08T10:58:35.809119Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:56532 (Press CTRL+C to quit)
+2026-12-08 18:43:35.827 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-08
+2026-12-08 18:43:35.829 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+INFO:     127.0.0.1:56726 - "WebSocket /api/v2/dashboard/ws?ticket=wst_fk6Vsjf3iPXdtLgLz7stGskqRwITU5b3nFBTFdzuqiM" [accepted]
+INFO:     connection open
+2026-12-08 18:43:45.705 +08:00 | INFO     | agent_server.services.connector_notifications:apply:1918 - dropped execution lifecycle event session_id=sess_zCztwEMTcKdPTQ event=drained reason=event binds to a superseded work or attempt
+INFO:     127.0.0.1:54962 - "WebSocket /api/v2/connector/ws" [accepted]
+INFO:     connection open
+2026-12-08 18:43:51.892 +08:00 | INFO     | agent_server.api.connector_ingress:connector_ws:643 - connector connected: conn_1JI4Wx_Ws-J6Zw
+2026-12-08 18:43:51.892 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_1JI4Wx_Ws-J6Zw method=runtime.discover request_id=rpc_7NbEWue5LR2zbw
+2026-12-08 18:43:53.078 +08:00 | INFO     | agent_server.api.connector_ingress:connector_ws:713 - connector disconnected: conn_1JI4Wx_Ws-J6Zw
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [2267111]

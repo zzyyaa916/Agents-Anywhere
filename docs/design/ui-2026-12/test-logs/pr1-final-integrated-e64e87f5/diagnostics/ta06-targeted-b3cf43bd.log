@@ -1,0 +1,9 @@
+[20261208T084547-1782817-26869] class=heavy start=2026-12-08T08:45:47+00:00 cmd=timeout 600 /tmp/aa-claude-int/bin/srv.sh tests/test_server_secret.py tests/test_auth.py
+[20261208T084547-1782817-26869] admitted avail=21263MB psi_full60=0.00 disk=25G waited=0s
+[20261208T084547-1782817-26869] launching scope=aa-task-20261208T084547-1782817-26869
+No entry for terminal type "unknown";
+using dumb terminal settings.
+........................................................................ [ 79%]
+...................                                                      [100%]
+91 passed in 29.37s
+[20261208T084547-1782817-26869] exit=0 reason=ok end=2026-12-08T08:46:20+00:00
