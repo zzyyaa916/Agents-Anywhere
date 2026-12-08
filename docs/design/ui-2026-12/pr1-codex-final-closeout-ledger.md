@@ -682,3 +682,17 @@
 ## 总体结论
 
 NO-GO。本轮R1/TA02、A12-MIG01、Windows祖先链源码复审通过范围保留；TA01仍有实际环境传递与远端超时清理缺陷，统一交Claude。735a0612已完成本方六参数/逐driver非作者元数据适配，14项合规自测，待复审。原准入阻断已通过既有ai-ssh arm heavy入口解除，本地NoNewPrivileges未关闭。PG当前身份鉴权失败，专用可销毁库/角色仍未核实；Redis隔离操作及正式密钥独立性未核实需用户裁定。TA07根因未定位，不以波动关单。DSH滑块五项和B2-02独立通过，待用户关单裁定。不最终合并的源码原因是TA01实证缺陷，绝不是要求Windows结果先产生。未部署、未扣卡、未调用DSH，原负责人不变。
+
+## 2026-12-08 Claude 收尾追加（只追加，不改上文任何结论；非独立审核）
+
+来源：`feat/pr1-final-claude` e2903ac3 的 `pr1-final-claude-final-closeout-receipt.md`；B3 修复在本分支 `fix/pr1-b3-claude` 62d9c8a1。
+
+- B3-01（P2）：已修复 62d9c8a1，待 Codex 复审；负向测试 16 项。
+- B3-02（P3）：已修复 62d9c8a1，待 Codex 复审；共享身份/未知身份失败关闭，operatorProven=false。
+- B3-03（P2）：已修复 62d9c8a1 + Claude 4ef673f6，待 Codex 复审；真实一次性 sshd 10 项；Windows 实测待窗口。
+- 新登记：test_runner.py::test_owned_env_* 在未改动 02aa234e 上即失败（connector.runtimes.codex.usage_protocol 缺失），负责人 Codex。
+- TA-01：oracle run6 准入 112 passed PASS；files run4 permissions 33 passed PASS、a12 按设计须 Windows；run3 归因更正为 ai-task-guard 对本人 ssh 客户端的自锁（c950ab10、0df5eb04 修复）；run4/run5/files run1-3 失败证据保留。待 Codex 复审执行器提交。
+- TA-03：未执行，状态不变。
+- TA-06：回退路径核实（新增：空串密钥）；只读检查已准备；结果=无法核实，待生产负责人。
+- TA-07：准入 10/10 通过，零暂停/零 >100ms 事件循环停顿，通知 234–266ms；根因强支持为 ai-task-guard SIGSTOP 未准入 pytest（测试环境，非产品源码）；待 root 只读 guard 日志确认，未关闭。
+- PG 56501 / Redis 56502：只读核查为本人一次性回环实例、无生产数据；复用许可待资源负责人确认。
