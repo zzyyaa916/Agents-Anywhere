@@ -1,0 +1,9 @@
+{
+  "reviewedCommit": "825a6ba7cd0672e6bebd9570b4f5c5cb3cbecdfc",
+  "productChanges": false,
+  "files": {
+    "server/unit_tests/test_codex_independent_r1_review.py": "64dd67c0a38c851b13a04cd0acc1de81c715cb709e044b0d5e1dde86b5ab7bfb",
+    "docs/design/ui-2026-12/test-logs/codex-final-r1-independent-unit-v1.log": "96c43c66b0bfbd702177ec3b164b31a190efc2b1f9cbde3d1c95379a032c3434",
+    "docs/design/ui-2026-12/test-logs/codex-final-r1-independent-unit-v1.json": "1bc8d77435ac91b7fd4bf4acea780cbca16df26d85ed3929d1c8397c60395113"
+  }
+}

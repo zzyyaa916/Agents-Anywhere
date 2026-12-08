@@ -1,0 +1,21 @@
+{
+  "command": [
+    "../.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "server/unit_tests/test_execution_lifecycle.py",
+    "server/unit_tests/test_codex_independent_r1_review.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-r1-codex-review",
+  "sourceCommit": "825a6ba7cd0672e6bebd9570b4f5c5cb3cbecdfc",
+  "diffSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "startedUTC": "2026-12-07T00:01:28.710389+00:00",
+  "finishedUTC": "2026-12-07T00:01:29.600596+00:00",
+  "exitCode": 1,
+  "log": "codex-final-r1-independent-unit-v1.log",
+  "SHA256": "96c43c66b0bfbd702177ec3b164b31a190efc2b1f9cbde3d1c95379a032c3434",
+  "TZ": "Asia/Shanghai",
+  "HOME": "isolated; no production credentials",
+  "scope": "isolation tests; no production services or supplier debit"
+}
