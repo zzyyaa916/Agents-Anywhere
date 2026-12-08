@@ -1,0 +1,42 @@
+{
+ "drivers": {
+  "oracle": {
+   "sha256MatchesFile": true,
+   "sha256MatchesSourceCommit": true,
+   "historyAuthorsMapped": [
+    "Claude Code"
+   ],
+   "authorNotReviewer": true,
+   "reviewEvidenceCommit": null
+  },
+  "files": {
+   "sha256MatchesFile": true,
+   "sha256MatchesSourceCommit": true,
+   "historyAuthorsMapped": [
+    "Claude Code"
+   ],
+   "authorNotReviewer": true,
+   "reviewEvidenceCommit": null
+  },
+  "desktop": {
+   "sha256MatchesFile": true,
+   "sha256MatchesSourceCommit": true,
+   "historyAuthorsMapped": [
+    "Claude Code"
+   ],
+   "authorNotReviewer": true,
+   "reviewEvidenceCommit": null
+  },
+  "faults": {
+   "sha256MatchesFile": true,
+   "sha256MatchesSourceCommit": true,
+   "historyAuthorsMapped": [
+    "Claude Code"
+   ],
+   "authorNotReviewer": true,
+   "reviewEvidenceCommit": null
+  }
+ },
+ "serviceAcceptedByGate": true,
+ "onlyOpenCondition": "drivers.*.reviewEvidenceCommit (DSH)"
+}

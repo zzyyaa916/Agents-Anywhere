@@ -1,0 +1,13 @@
+AA_JOINT_GOVERNANCE target=tokyo-arm-01 transport=local admission=aa-task-run
+[20261208T131645-2532044-20768] class=heavy start=2026-12-08T13:16:45+00:00 cmd=timeout -k 15 60 /usr/bin/env AGENT_SERVER_TEST_DB_URL=postgresql+asyncpg://aa_joint@127.0.0.1:56501/aa_joint_test_int TZ=Asia/Shanghai AA_JOINT_RUN_TOKEN=aajoint-3873655321932ccc9b016d9ec301f755 PGPASSFILE=/var/lib/ai-agents/claude/.aa-int-secrets/pgpass-aa_joint-copy sh -c AGENT_SERVER_SECRET="$(openssl rand -hex 32)"; export AGENT_SERVER_SECRET; exec "$@" aa-joint .venv/bin/python -c import asyncio,os,asyncpg,pathlib,sys
+assert 'CURRENT_SCHEMA_REVISION = "v2_74"' in pathlib.Path('agent_server/infra/db/migrations.py').read_text()
+u=os.environ['AGENT_SERVER_TEST_DB_URL'].replace('+asyncpg','')
+async def main():
+    c=await asyncpg.connect(u)
+    await c.execute('SET default_transaction_read_only = on')
+    await c.close()
+asyncio.run(main())
+
+[20261208T131645-2532044-20768] admitted avail=21173MB psi_full60=0.00 disk=21G waited=0s
+[20261208T131645-2532044-20768] launching scope=aa-task-20261208T131645-2532044-20768
+[20261208T131645-2532044-20768] exit=0 reason=ok end=2026-12-08T13:16:46+00:00
