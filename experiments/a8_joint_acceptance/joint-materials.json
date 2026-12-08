@@ -30,8 +30,8 @@
   "drivers": {
     "oracle": {
       "path": "experiments/a8_joint_acceptance/claude_r1_oracle.py",
-      "sourceCommit": "6aae06f7e4066dbd77efaaaa416b00ad24a3e7a8",
-      "sha256": "7cff40da254a2d63fcddf700da5b5b03a10d36027732172e89cb8c5470dfecb7",
+      "sourceCommit": "63cb75b5aa29a0e27d94491e439e48f263932d95",
+      "sha256": "5f33b4ded708b8a26aff03726c0d5f85af68671183ac0d8128ead032a9904b73",
       "author": "Claude Code",
       "reviewer": "DSH",
       "reviewEvidenceCommit": null,
@@ -39,7 +39,7 @@
     },
     "files": {
       "path": "experiments/a8_joint_acceptance/claude_a12_files.py",
-      "sourceCommit": "6aae06f7e4066dbd77efaaaa416b00ad24a3e7a8",
+      "sourceCommit": "63cb75b5aa29a0e27d94491e439e48f263932d95",
       "sha256": "3660e803bd6f54b043543b7a8b295f47028b046ffb073d8a90fcc0c2948cda12",
       "author": "Claude Code",
       "reviewer": "DSH",
@@ -48,7 +48,7 @@
     },
     "desktop": {
       "path": "experiments/a8_joint_acceptance/claude_desktop.py",
-      "sourceCommit": "6aae06f7e4066dbd77efaaaa416b00ad24a3e7a8",
+      "sourceCommit": "63cb75b5aa29a0e27d94491e439e48f263932d95",
       "sha256": "9cec2b73f9fd51b53c8c1f0ae456c9332f1eb5115f5b94112c4bbca3d429e6dc",
       "author": "Claude Code",
       "reviewer": "DSH",
@@ -57,7 +57,7 @@
     },
     "faults": {
       "path": "experiments/a8_joint_acceptance/claude_faults.py",
-      "sourceCommit": "6aae06f7e4066dbd77efaaaa416b00ad24a3e7a8",
+      "sourceCommit": "63cb75b5aa29a0e27d94491e439e48f263932d95",
       "sha256": "3450368544b5362a4e2f98fa7f272c9055f20f7128f4728e56bc7b1c5d61d7cf",
       "author": "Claude Code",
       "reviewer": "DSH",
@@ -65,7 +65,7 @@
       "reviewStatus": "awaiting DSH directed independent review (non-author)"
     }
   },
-  "candidateCommit": "6aae06f7e4066dbd77efaaaa416b00ad24a3e7a8",
+  "candidateCommit": "63cb75b5aa29a0e27d94491e439e48f263932d95",
   "admission": {
     "status": "available",
     "LinuxEntry": "aa-task-run --class heavy on tokyo-arm-01",
