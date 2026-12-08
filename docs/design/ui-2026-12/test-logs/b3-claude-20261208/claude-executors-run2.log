@@ -1,0 +1,27 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.15, pytest-9.2.0, pluggy-1.7.0 -- /var/lib/ai-agents/claude/.cache/uv/builds-v0/.tmpWmlHiA/bin/python
+rootdir: /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude
+plugins: anyio-4.16.0
+collecting ... collected 19 items
+
+experiments/a8_joint_acceptance/test_claude_executors.py::test_production_or_unprefixed_database_refused[agents_anywhere] PASSED [  5%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_production_or_unprefixed_database_refused[agents_anywhere_fork] PASSED [ 10%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_production_or_unprefixed_database_refused[aa_r1] PASSED [ 15%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_production_or_unprefixed_database_refused[prod] PASSED [ 21%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_non_loopback_postgres_and_bad_target_refused PASSED [ 26%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_failed_remote_run_never_reports_pass PASSED [ 31%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_a12_cannot_pass_off_windows PASSED [ 36%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_executors_import_when_run_by_path PASSED [ 42%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_admitted_command_carries_env_in_argv_without_secret_values PASSED [ 47%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_malformed_parameters_stop[PG_USER-a b] PASSED [ 52%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_malformed_parameters_stop[PG_USER-x;rm] PASSED [ 57%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_malformed_parameters_stop[REDIS_PORT-6379;x] PASSED [ 63%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_malformed_parameters_stop[PG_URL_HOST-127.0.0.1:5432@evil] PASSED [ 68%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_malformed_parameters_stop[REDIS_PORT-] PASSED [ 73%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_transport_refused PASSED [ 78%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_local_timeout_without_token_reports_unknown PASSED [ 84%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_git_head_is_read_without_git_binary PASSED [ 89%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_driver_on_oracle_checkout_runs_locally PASSED [ 94%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_b3_03_ssh_transport_requires_explicit_trust_config PASSED [100%]
+
+============================== 19 passed in 0.23s ==============================

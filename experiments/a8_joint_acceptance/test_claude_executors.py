@@ -98,6 +98,7 @@ def test_local_timeout_without_token_reports_unknown(monkeypatch, tmp_path):
         raise oracle.subprocess.TimeoutExpired("ssh", 1)
 
     monkeypatch.setattr(oracle.subprocess, "run", slow)
+    monkeypatch.setattr(oracle, "TRANSPORT", "ai-ssh")  # B3-03: plain ssh now needs a trust config first
     record = oracle._ssh("true", tmp_path / "x", 1)
     assert record["exitCode"] == 124 and record["remoteCleanup"] == "unknown"
 
@@ -119,3 +120,21 @@ def test_driver_on_oracle_checkout_runs_locally(monkeypatch):
     monkeypatch.setattr(oracle, "ROOT", "/elsewhere")
     monkeypatch.setattr(oracle, "TRANSPORT", "ai-ssh")
     assert oracle._transport("true")[0] == "ai-ssh"
+
+
+def test_b3_03_ssh_transport_requires_explicit_trust_config(monkeypatch, tmp_path):
+    monkeypatch.setattr(oracle, "TRANSPORT", "ssh")
+    monkeypatch.setattr(oracle, "ROOT", "/elsewhere")
+    monkeypatch.delenv("AA_JOINT_SSH_CONFIG", raising=False)
+    with pytest.raises(ValueError, match="config-missing"):
+        oracle._transport("true")
+    # Placeholder files: existence is checked, contents are never read.
+    (tmp_path / "id").write_text("")
+    (tmp_path / "known_hosts").write_text("")
+    config = tmp_path / "ssh_config"
+    config.write_text(f"Host *\n  IdentityFile {tmp_path}/id\n  IdentitiesOnly yes\n"
+                      f"  UserKnownHostsFile {tmp_path}/known_hosts\n  StrictHostKeyChecking no\n")
+    monkeypatch.setenv("AA_JOINT_SSH_CONFIG", str(config))
+    argv = oracle._transport("true")
+    assert argv[1:3] == ["-F", str(config)] and "StrictHostKeyChecking=yes" in argv
+    assert argv[-2:] == [oracle.TARGET, "true"]

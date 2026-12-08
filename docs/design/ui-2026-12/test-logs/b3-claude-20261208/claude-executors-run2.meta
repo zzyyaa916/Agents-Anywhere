@@ -1,0 +1,5 @@
+cmd: uv run --no-project --python 3.12 --with pytest --with psutil python -m pytest -v -p no:cacheprovider experiments/a8_joint_acceptance/test_claude_executors.py
+node: v22.22.1
+tz: UTC+0000 2026-12-08T01:07:05Z
+base: 4c4bdb68 + B3-03 executor change (pre-commit)
+exit: 0

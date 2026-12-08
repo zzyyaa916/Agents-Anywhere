@@ -65,18 +65,14 @@ CLEANUP_GRACE = 30
 REPO = Path(__file__).resolve().parents[2]
 
 
-def _ssh_binary() -> str:
-    """The joint runner's isolated PATH may omit OpenSSH; locate it explicitly."""
-    import shutil
-
-    found = shutil.which("ssh")
-    if found:
-        return found
-    system_root = os.environ.get("SystemRoot") or os.environ.get("WINDIR")
-    candidate = Path(system_root, "System32", "OpenSSH", "ssh.exe") if system_root else None
-    if candidate is not None and candidate.is_file():
-        return str(candidate)
-    raise ValueError("OpenSSH client not found")
+def _ssh_trust():
+    """B3-03: the shared explicit SSH trust source (AA_JOINT_SSH_CONFIG, strict host keys)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    try:
+        import ssh_trust
+    finally:
+        sys.path.pop(0)
+    return ssh_trust
 
 
 def _runs_on_oracle() -> bool:
@@ -91,7 +87,7 @@ def _transport(remote: str) -> list[str]:
     if TRANSPORT == "ssh" and _runs_on_oracle():
         return ["bash", "-c", remote]
     if TRANSPORT == "ssh":
-        return [_ssh_binary(), "-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", TARGET, remote]
+        return _ssh_trust().argv(TARGET, remote)
     if TRANSPORT == "ai-ssh":
         return ["ai-ssh", TARGET, remote]
     raise ValueError("unsupported transport")
