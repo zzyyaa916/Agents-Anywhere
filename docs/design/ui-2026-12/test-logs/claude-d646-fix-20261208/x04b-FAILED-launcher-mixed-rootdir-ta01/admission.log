@@ -1,0 +1,4 @@
+[20261208T024003-1242071-5525] class=heavy start=2026-12-08T02:40:03+00:00 cmd=timeout -k 15 600 /usr/bin/env -C /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude PYTHONPATH=/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude TZ=Asia/Shanghai /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/testenv312/bin/python -m pytest -v -p no:cacheprovider experiments/a8_joint_acceptance/test_claude_executors.py /tmp/aa-claude-launch/audit_regressions.py
+[20261208T024003-1242071-5525] admitted avail=20840MB psi_full60=0.00 disk=25G waited=0s
+[20261208T024003-1242071-5525] launching scope=aa-task-20261208T024003-1242071-5525
+[20261208T024003-1242071-5525] exit=4 reason=ok end=2026-12-08T02:40:03+00:00

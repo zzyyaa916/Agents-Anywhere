@@ -1,0 +1,16 @@
+cmd: python3 experiments/a8_joint_acceptance/claude_r1_oracle.py --profile /tmp/aa-05-oracle-run7-admission-on-profile --receipt docs/design/ui-2026-12/test-logs/claude-d646-fix-20261208/05-oracle-run7-admission-on/receipt-oracle.json --run-id 05-oracle-run7-admission-on
+AA_JOINT_ADMISSION=aa-task-run
+AA_JOINT_ORACLE_ROOT=/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude
+AA_JOINT_ORACLE_TARGET=arm
+AA_JOINT_PG_HOSTPORT=127.0.0.1:56501
+AA_JOINT_PG_USER=aa_joint
+AA_JOINT_REDIS_PORT=56502
+AA_JOINT_TEST_DATABASE=aa_joint_test_r1
+AA_JOINT_TRANSPORT=ai-ssh
+head: a80c07039903e9e7a161c43df5a396bac9d6b329
+node: v22.22.1
+python: Python 3.14.4
+tz: UTC+0000
+start: 2026-12-08T02:41:57Z
+exit: 0
+end: 2026-12-08T02:43:01Z

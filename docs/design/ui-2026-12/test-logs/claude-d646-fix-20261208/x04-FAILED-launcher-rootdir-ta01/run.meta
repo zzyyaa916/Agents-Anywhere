@@ -1,0 +1,10 @@
+remote(stdin to ai-ssh arm bash -s): set -eu; cd /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude; timeout -k 15 900 aa-task-run --class heavy -- timeout -k 15 600 /usr/bin/env PYTHONPATH=/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude TZ=Asia/Shanghai /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/testenv312/bin/python -m pytest -v -p no:cacheprovider experiments/a8_joint_acceptance/test_claude_executors.py /tmp/aa-claude-launch/audit_regressions.py 
+checkout: /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude
+head: a80c07039903e9e7a161c43df5a396bac9d6b329
+dirty: 1 paths
+python: Python 3.12.16
+node: v22.22.1
+tz(host): UTC+0000; tz(test): Asia/Shanghai
+start: 2026-12-08T02:39:40Z
+exit: 4
+end: 2026-12-08T02:39:41Z
