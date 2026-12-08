@@ -25,6 +25,8 @@ class RuntimeHostClient(ABC):
 
     # Hosts that implement sync_state_* use this to opt into durable session pins.
     supports_sync_state = False
+    # R1 executionLifecycleV1 reporter; None when the host cannot report facts.
+    execution_lifecycle = None
 
     async def prepare_goal_creation(
         self, session_id, external_id, content, attachments, operation_id

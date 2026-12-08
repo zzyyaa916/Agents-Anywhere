@@ -427,11 +427,13 @@ export class DashboardApi {
     token: string,
     connectorId: string,
     body: { root: string; path?: string | null },
+    sessionId?: string | null,
   ): Promise<RpcResponse<FsListResult>> {
+    // Without a session only subdirectory names are returned (workspace picker).
     return this.client.post<RpcResponse<FsListResult>>(
       `/connectors/${encodeURIComponent(connectorId)}/fs/list`,
       body,
-      { token },
+      { token, ...(sessionId ? { query: { sessionId } } : {}) },
     );
   }
 
@@ -441,11 +443,12 @@ export class DashboardApi {
     root: string,
     path: string,
     maxBytes: number,
+    sessionId?: string | null,
   ): Promise<FsReadTextResult> {
     return this.client.post<FsReadTextResult>(
       `/connectors/${encodeURIComponent(connectorId)}/fs/readText`,
       { path, maxBytes },
-      { token, query: { root } },
+      { token, query: { root, ...(sessionId ? { sessionId } : {}) } },
     );
   }
 
@@ -454,11 +457,12 @@ export class DashboardApi {
     connectorId: string,
     root: string,
     path: string,
+    sessionId?: string | null,
   ): Promise<RpcResponse<FsReadFileResult>> {
     return this.client.post<RpcResponse<FsReadFileResult>>(
       `/connectors/${encodeURIComponent(connectorId)}/fs/read`,
       { path },
-      { token, query: { root } },
+      { token, query: { root, ...(sessionId ? { sessionId } : {}) } },
     );
   }
 
@@ -467,11 +471,12 @@ export class DashboardApi {
     connectorId: string,
     root: string,
     path: string,
+    sessionId?: string | null,
   ): Promise<FsPreviewTokenCreateResponse> {
     return this.client.post<FsPreviewTokenCreateResponse>(
       `/connectors/${encodeURIComponent(connectorId)}/fs/preview-token`,
       { path },
-      { token, query: { root } },
+      { token, query: { root, ...(sessionId ? { sessionId } : {}) } },
     );
   }
 
@@ -504,11 +509,31 @@ export class DashboardApi {
     connectorId: string,
     root: string,
     body: { path: string; content: string; ifMatch?: string },
+    sessionId?: string | null,
   ): Promise<RpcResponse<FsWriteResult>> {
     return this.client.post<RpcResponse<FsWriteResult>>(
       `/connectors/${encodeURIComponent(connectorId)}/fs/write`,
       body,
-      { token, query: { root } },
+      { token, query: { root, ...(sessionId ? { sessionId } : {}) } },
+    );
+  }
+
+  listFileGrants(token: string, sessionId: string): Promise<FileGrantList> {
+    return this.client.get<FileGrantList>(`/sessions/${encodeURIComponent(sessionId)}/file-grants`, { token });
+  }
+
+  createFileGrant(
+    token: string,
+    sessionId: string,
+    body: { kind: "workdir" | "extra"; root: string; confirmBroad?: boolean },
+  ): Promise<{ grant: FileGrant }> {
+    return this.client.post<{ grant: FileGrant }>(`/sessions/${encodeURIComponent(sessionId)}/file-grants`, body, { token });
+  }
+
+  revokeFileGrant(token: string, sessionId: string, grantId: string): Promise<{ revoked: boolean }> {
+    return this.client.delete<{ revoked: boolean }>(
+      `/sessions/${encodeURIComponent(sessionId)}/file-grants/${encodeURIComponent(grantId)}`,
+      { token },
     );
   }
 
@@ -976,3 +1001,6 @@ export class DashboardApi {
 }
 
 export const dashboardApi = new DashboardApi();
+
+export type FileGrant = { id: string; root: string; kind: "workdir" | "extra"; createdAt?: string }
+export type FileGrantList = { grants: FileGrant[]; sessionCwd: string | null; workdirAuthorized: boolean }

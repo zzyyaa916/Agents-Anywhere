@@ -98,6 +98,7 @@ class ConnectorNotificationService:
             SessionStateNotificationHandler(store),
             PlanningNotificationHandler(store),
             GoalNotificationHandler(store),
+            ExecutionLifecycleNotificationHandler(store),
             SessionTurnEndedNotificationHandler(
                 store, timeline_write_buffer, usage_recorder=usage
             ),
@@ -1828,3 +1829,99 @@ class AccountUsageEventNotificationHandler:
             raise NotificationValidationError("invalid_usage_event", "invalid usage metadata") from None
         await self.store.record_claude_usage_event(connector_id, event)
         return IngestEffect()
+
+
+class ExecutionLifecycleNotificationHandler:
+    """R1 executionLifecycleV1: bound execution facts from the host.
+
+    Identity comes from the authenticated connection; a remote-claimed owner is
+    ignored. Stale, replayed, or cross-generation events are dropped silently:
+    they must never complete or reopen the current work.
+    """
+
+    _EVENTS = frozenset({"started", "terminal", "drained", "nativeStarted"})
+
+    def __init__(self, store):
+        self._store = store
+
+    async def apply(self, *, connector_id, method, params):
+        if method != "session.executionLifecycle":
+            return None
+        from datetime import UTC, datetime
+
+        from agent_server.core import execution_lifecycle as lc
+
+        event = params.get("event")
+        session_id = params.get("sessionId")
+        if (not isinstance(event, str) or event not in self._EVENTS
+                or not isinstance(session_id, str) or not session_id):
+            raise NotificationValidationError("invalid_execution_lifecycle", "invalid lifecycle event")
+        runtime, runtime_id = runtime_identity_from_params(params)
+        if not await _session_matches_runtime(self._store, session_id, runtime, runtime_id,
+                                              connector_id=connector_id):
+            return IngestEffect()
+        # R1-CX-02: the event's own host must be the live registered instance;
+        # the repository verifies this atomically with the CAS write.
+        trusted = params.get("instanceId")
+        if not isinstance(trusted, str) or params.get("hostEpoch") != trusted:
+            logger.info("dropped lifecycle event from untrusted host session_id={} event={}", session_id, event)
+            return IngestEffect()
+        try:
+            instance_id = _bounded(params.get("instanceId"), 256)
+            epoch = _bounded(params.get("hostEpoch"), 128)
+            native = _bounded(params.get("nativeExecutionId"), 256)
+            seq = params.get("observationSeq")
+            if type(seq) is not int or not 1 <= seq <= lc.MAX_REVISION:
+                raise ValueError("observationSeq")
+            if event == "nativeStarted":
+                source = params.get("source", "native")
+                if not isinstance(source, str) or source not in {"native", "goal"}:
+                    raise ValueError("source")
+                fn = lambda cur: lc.record_native_start(
+                    cur, accepted_at=datetime.now(UTC).timestamp(), instance_id=instance_id,
+                    host_epoch=epoch, native_execution_id=native, observation_seq=seq, source=source,
+                    trusted_instance=trusted)
+            else:
+                binding = params.get("executionBinding")
+                outcome = params.get("outcome")
+                normal_source = params.get("normalSource")
+                if event == "terminal" and (not isinstance(outcome, str) or outcome not in lc.OUTCOMES
+                                            or (normal_source is not None and not isinstance(normal_source, str))):
+                    raise ValueError("outcome")
+                if binding is None and event in {"terminal", "drained"}:
+                    # TA-02: host-originated execution (Goal continuation, IPC).
+                    identity = {"instance_id": instance_id, "host_epoch": epoch,
+                                "native_execution_id": native, "observation_seq": seq}
+                    if event == "terminal":
+                        fn = lambda cur: lc.record_native_terminal(
+                            cur, outcome=outcome, normal_source=normal_source, trusted_instance=trusted, **identity)
+                    else:
+                        fn = lambda cur: lc.record_native_drain(cur, trusted_instance=trusted, **identity)
+                else:
+                    if (not isinstance(binding, dict) or binding.get("version") != 1
+                            or set(binding) != {"version", "workId", "attemptId"}):
+                        raise ValueError("executionBinding")
+                    ev = lc.HostEvent(_bounded(binding.get("workId"), 256), _bounded(binding.get("attemptId"), 256),
+                                      instance_id, epoch, native, seq)
+                    if event == "started":
+                        fn = lambda cur: lc.record_start(cur, ev, trusted_instance=trusted)
+                    elif event == "terminal":
+                        fn = lambda cur: lc.record_terminal(cur, ev, outcome=outcome, normal_source=normal_source)
+                    else:
+                        fn = lambda cur: lc.record_drain(cur, ev)
+        except ValueError as exc:
+            raise NotificationValidationError("invalid_execution_lifecycle", str(exc)) from exc
+        try:
+            await self._store.transition_execution_lifecycle(session_id, fn, connector_id=connector_id,
+                                                             required_instance=trusted)
+        except (lc.LifecycleRejected, KeyError) as exc:
+            logger.info("dropped execution lifecycle event session_id={} event={} reason={}",
+                        session_id, event, exc)
+            return IngestEffect()
+        return IngestEffect(session_id=session_id, dashboard_changed=True)
+
+
+def _bounded(value, limit):
+    if not isinstance(value, str) or not 1 <= len(value.encode()) <= limit:
+        raise ValueError("bounded identifier required")
+    return value

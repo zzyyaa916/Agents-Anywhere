@@ -1,0 +1,9 @@
+cmd: connector/.venv/bin/python experiments/a8_joint_acceptance/claude_a12_files.py --profile /tmp/aa-files-run4-20261208-profile --receipt docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run4-20261208/receipt-files.json --run-id files-run4-20261208
+launcher: /tmp/aa-claude-launch/files-run.sh (keeps heavy keywords out of the invoking shell argv)
+head: 0df5eb04cdf01d730f71d9081144de1d6799e18b
+node: v22.22.1
+python: Python 3.12.16
+tz: UTC+0000
+start: 2026-12-08T01:35:30Z
+exit: 1
+end: 2026-12-08T01:35:56Z

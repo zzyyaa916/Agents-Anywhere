@@ -1,0 +1,47 @@
+node(in task): v24.21.0 tz=Asia/Shanghai
+No entry for terminal type "unknown";
+using dumb terminal settings.
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/testenv312/bin/python
+rootdir: /tmp/aa-claude-launch/codex64
+plugins: anyio-4.16.0
+collecting ... collected 2 items
+
+../../../../../../tmp/aa-claude-launch/codex64/residual_checks.py::test_guard_detection_error_must_refuse_direct FAILED [ 50%]
+../../../../../../tmp/aa-claude-launch/codex64/residual_checks.py::test_direct_requires_operator_to_name_remote_target PASSED [100%]
+
+=================================== FAILURES ===================================
+________________ test_guard_detection_error_must_refuse_direct _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-36/test_guard_detection_error_mus0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xeac2374195b0>
+
+    def test_guard_detection_error_must_refuse_direct(tmp_path, monkeypatch):
+        monkeypatch.setattr(oracle, 'ADMISSION', 'direct')
+        fake = tmp_path / 'pgrep'
+        fake.write_text('#!/bin/sh\nexit 2\n')
+        fake.chmod(0o700)
+        marker = tmp_path / 'body-executed'
+>       script = oracle._governed(['/usr/bin/touch', str(marker)], 2)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tmp/aa-claude-launch/codex64/residual_checks.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+experiments/a8_joint_acceptance/claude_r1_oracle.py:250: in _governed
+    _safe_modes()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _safe_modes():
+        if TRANSPORT not in TRANSPORTS:
+            raise ValueError("AA_JOINT_TRANSPORT must be one of " + ", ".join(TRANSPORTS))
+        if ADMISSION not in ADMISSIONS:
+            raise ValueError("AA_JOINT_ADMISSION must be one of " + ", ".join(ADMISSIONS))
+        if ADMISSION == "direct" and TRANSPORT != "local":
+            if not TARGET_EXPLICIT:
+>               raise ValueError("direct mode requires AA_JOINT_ORACLE_TARGET to be set explicitly")
+E               ValueError: direct mode requires AA_JOINT_ORACLE_TARGET to be set explicitly
+
+experiments/a8_joint_acceptance/claude_r1_oracle.py:52: ValueError
+=========================== short test summary info ============================
+FAILED ../../../../../../tmp/aa-claude-launch/codex64/residual_checks.py::test_guard_detection_error_must_refuse_direct
+========================= 1 failed, 1 passed in 0.04s ==========================

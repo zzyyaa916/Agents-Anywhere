@@ -1,0 +1,199 @@
+........................................................................ [ 47%]
+........................................................................ [ 94%]
+.FF.....                                                                 [100%]
+=================================== FAILURES ===================================
+______ test_combined_real_review_feedback_route_delivers_exactly_once[1] _______
+
+setup = namespace(client=<conftest.ApiV2TestClient object at 0xe0c565180b60>, headers={'Authorization': 'Bearer <redacted>/pytest-228/test_combined_real_review_feed0'), path='/sessions/sess_l92Utwd-N_x3iA/inline-comments')
+count = 1
+
+    @pytest.mark.parametrize("count", [1, 3])
+    def test_combined_real_review_feedback_route_delivers_exactly_once(setup, count):
+        """Run in the temporary combination tree, against the actual dependency router/service."""
+        import importlib.util
+    
+        if importlib.util.find_spec("agent_server.core.review_loop") is None:
+            pytest.skip(
+                "requires the unmerged feat/review/loop dependency; run combination suite"
+            )
+        from agent_server.services.review.loop import ReviewLoopService
+    
+        s = setup
+        calls = []
+    
+        class Runs:
+            async def send_message(self, session_id, payload, *, user_id, automation):
+                calls.append(payload)
+                assert session_id == s.session and automation
+                for seq, role, identifier in [
+                    (1, "user", "feedback-echo"),
+                    (2, "assistant", "normal-ai-reply"),
+                ]:
+                    await s.store.upsert_timeline_item(
+                        session_id=session_id,
+                        item=TimelineItemIn(
+                            id=identifier,
+                            sessionId=session_id,
+                            type="message",
+                            role=role,
+                            status="done",
+                            orderSeq=seq,
+                            content={
+                                "text": payload.content
+                                if role == "user"
+                                else "逐条回应：接受，将正常修改"
+                            },
+                            contentHash=identifier,
+                            source={
+                                "runtime": "codex",
+                                "clientMessageId": payload.clientMessageId
+                                if role == "user"
+                                else None,
+                            },
+                        ),
+                    )
+                return SimpleNamespace(ok=True)
+    
+        s.client.app.state.review_factory = lambda: ReviewLoopService(
+            s.store, s.svc.rpc, Runs()
+        )
+        body = request(s, count)
+        if count == 3:
+            (s.root / "test.txt").write_text("later code\n")
+        prepared = prepare(s, body)
+        path = f"/sessions/{s.session}/review-feedback"
+        for _ in range(3):
+            response = s.client.post(path, headers=s.headers, json=prepared["feedback"])
+            assert response.status_code == 200, response.text
+>           assert response.json()["status"] == "sent"
+E           AssertionError: assert 'unknown' == 'sent'
+E             
+E             - sent
+E             + unknown
+
+tests/test_inline_comments.py:319: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-07 13:27:31.241 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=2908319 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T05:42:31.350308Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-07 13:27:31.437 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-07
+2026-12-07 13:27:31.491 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+______ test_combined_real_review_feedback_route_delivers_exactly_once[3] _______
+
+setup = namespace(client=<conftest.ApiV2TestClient object at 0xe0c564cbac60>, headers={'Authorization': 'Bearer <redacted>/pytest-228/test_combined_real_review_feed1'), path='/sessions/sess_dcWqnsDRnLJh4A/inline-comments')
+count = 3
+
+    @pytest.mark.parametrize("count", [1, 3])
+    def test_combined_real_review_feedback_route_delivers_exactly_once(setup, count):
+        """Run in the temporary combination tree, against the actual dependency router/service."""
+        import importlib.util
+    
+        if importlib.util.find_spec("agent_server.core.review_loop") is None:
+            pytest.skip(
+                "requires the unmerged feat/review/loop dependency; run combination suite"
+            )
+        from agent_server.services.review.loop import ReviewLoopService
+    
+        s = setup
+        calls = []
+    
+        class Runs:
+            async def send_message(self, session_id, payload, *, user_id, automation):
+                calls.append(payload)
+                assert session_id == s.session and automation
+                for seq, role, identifier in [
+                    (1, "user", "feedback-echo"),
+                    (2, "assistant", "normal-ai-reply"),
+                ]:
+                    await s.store.upsert_timeline_item(
+                        session_id=session_id,
+                        item=TimelineItemIn(
+                            id=identifier,
+                            sessionId=session_id,
+                            type="message",
+                            role=role,
+                            status="done",
+                            orderSeq=seq,
+                            content={
+                                "text": payload.content
+                                if role == "user"
+                                else "逐条回应：接受，将正常修改"
+                            },
+                            contentHash=identifier,
+                            source={
+                                "runtime": "codex",
+                                "clientMessageId": payload.clientMessageId
+                                if role == "user"
+                                else None,
+                            },
+                        ),
+                    )
+                return SimpleNamespace(ok=True)
+    
+        s.client.app.state.review_factory = lambda: ReviewLoopService(
+            s.store, s.svc.rpc, Runs()
+        )
+        body = request(s, count)
+        if count == 3:
+            (s.root / "test.txt").write_text("later code\n")
+        prepared = prepare(s, body)
+        path = f"/sessions/{s.session}/review-feedback"
+        for _ in range(3):
+            response = s.client.post(path, headers=s.headers, json=prepared["feedback"])
+            assert response.status_code == 200, response.text
+>           assert response.json()["status"] == "sent"
+E           AssertionError: assert 'unknown' == 'sent'
+E             
+E             - sent
+E             + unknown
+
+tests/test_inline_comments.py:319: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-07 13:27:32.251 +08:00 | INFO     | agent_server.app:lifespan:155 - server concurrency pid=2908319 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+2026-12-07 13:27:32.364 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-07
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T05:42:32.676915Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-07 13:27:32.799 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+=========================== short test summary info ============================
+FAILED tests/test_inline_comments.py::test_combined_real_review_feedback_route_delivers_exactly_once[1]
+FAILED tests/test_inline_comments.py::test_combined_real_review_feedback_route_delivers_exactly_once[3]
+2 failed, 150 passed in 320.18s (0:05:20)
+exit_code=1

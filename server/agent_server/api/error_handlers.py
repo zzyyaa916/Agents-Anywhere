@@ -4,6 +4,7 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 
 from agent_server.services.connector_rpc import (
+    ConnectorAccessDeniedError,
     ConnectorProtocolError,
     ConnectorRequestTimeoutError,
     ConnectorServiceError,
@@ -20,7 +21,9 @@ async def connector_service_error_handler(
     _request: Request,
     exc: ConnectorServiceError,
 ) -> JSONResponse:
-    if isinstance(exc, ConnectorUnavailableError):
+    if isinstance(exc, ConnectorAccessDeniedError):
+        status_code = 403
+    elif isinstance(exc, ConnectorUnavailableError):
         status_code = 409
     elif isinstance(exc, ConnectorRequestTimeoutError):
         status_code = 504

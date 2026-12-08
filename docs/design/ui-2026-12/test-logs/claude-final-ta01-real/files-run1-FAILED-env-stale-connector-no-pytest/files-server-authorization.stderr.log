@@ -1,0 +1,4 @@
+[20261208T011355-1099922-31994] class=heavy start=2026-12-08T01:13:55+00:00 cmd=timeout -k 15 1200 /usr/bin/env AGENT_SERVER_TEST_DB_URL=postgresql+asyncpg://aa_joint@127.0.0.1:56501/aa_joint_test_r1 TZ=Asia/Shanghai AA_JOINT_RUN_TOKEN=aajoint-e07e0659f7b74200ddf7868034440a88 sh -c AGENT_SERVER_SECRET="$(openssl rand -hex 32)"; export AGENT_SERVER_SECRET; exec "$@" aa-joint .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_file_access_integration.py unit_tests/test_file_access.py
+[20261208T011355-1099922-31994] admitted avail=21170MB psi_full60=0.00 disk=26G waited=0s
+[20261208T011355-1099922-31994] launching scope=aa-task-20261208T011355-1099922-31994
+[20261208T011355-1099922-31994] exit=2 reason=ok end=2026-12-08T01:13:58+00:00

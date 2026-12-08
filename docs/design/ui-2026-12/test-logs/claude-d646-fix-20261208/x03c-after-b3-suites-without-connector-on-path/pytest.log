@@ -1,0 +1,133 @@
+No entry for terminal type "unknown";
+using dumb terminal settings.
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/testenv312/bin/python
+rootdir: /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-b3-claude
+plugins: anyio-4.16.0
+collecting ... collected 69 items
+
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_normal_connection_uses_only_the_named_config PASSED [  1%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_config_missing_is_refused_before_connecting[None] PASSED [  2%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_config_missing_is_refused_before_connecting[relative/ssh_config] PASSED [  4%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_config_missing_is_refused_before_connecting[/nonexistent/ssh_config] PASSED [  5%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_identity_missing_is_refused PASSED [  7%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_known_hosts_missing_is_refused PASSED [  8%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_agent_identity_must_be_pinned PASSED [ 10%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_host_key_mismatch_is_refused_and_not_learned PASSED [ 11%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_unknown_host_is_not_trusted_automatically PASSED [ 13%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_config_cannot_disable_host_key_checking PASSED [ 14%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_spaced_paths_resolve_and_connect PASSED [ 15%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_spaced_path_among_several_known_hosts_files PASSED [ 17%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_unquoted_spaced_path_is_two_files_for_ssh_and_is_refused PASSED [ 18%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_spaced_path_host_key_mismatch_is_refused PASSED [ 20%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_spaced_path_unknown_host_is_not_trusted PASSED [ 21%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_spaced_path_config_cannot_disable_checking PASSED [ 23%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_known_hosts_command_is_forbidden PASSED [ 24%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_non_absolute_known_hosts_is_refused[~/known_hosts] PASSED [ 26%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_non_absolute_known_hosts_is_refused[relative/known_hosts] PASSED [ 27%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_directive_resolved_by_ssh_must_match_the_written_one PASSED [ 28%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_openssh_tokenisation["/a b/kh" /c-expected0] PASSED [ 30%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_openssh_tokenisation[C:\\Users\\x\\kh-expected1] PASSED [ 31%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_openssh_tokenisation["C:\\Program Files\\ssh\\kh"-expected2] PASSED [ 33%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_openssh_tokenisation[/a\\ b/kh  # comment-expected3] PASSED [ 34%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_unterminated_quote_is_invalid PASSED [ 36%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_audit_d646c299_known_hosts_path_with_spaces PASSED [ 37%]
+experiments/a8_joint_acceptance/test_b3_review_identity.py::test_positive_declared_and_git_consistent PASSED [ 39%]
+experiments/a8_joint_acceptance/test_b3_review_identity.py::test_b3_01_missing_empty_malformed_or_same_identity_is_rejected[change0] PASSED [ 40%]
+experiments/a8_joint_acceptance/test_b3_review_identity.py::test_b3_01_missing_empty_malformed_or_same_identity_is_rejected[change1] PASSED [ 42%]
+experiments/a8_joint_acceptance/test_b3_review_identity.py::test_b3_01_missing_empty_malformed_or_same_identity_is_rejected[change2] PASSED [ 43%]
+experiments/a8_joint_acceptance/test_b3_review_identity.py::test_b3_01_missing_empty_malformed_or_same_identity_is_rejected[change3] PASSED [ 44%]
+experiments/a8_joint_acceptance/test_b3_review_identity.py::test_b3_01_missing_empty_malformed_or_same_identity_is_rejected[change4] PASSED [ 46%]
+experiments/a8_joint_acceptance/test_b3_review_identity.py::test_b3_01_missing_empty_malformed_or_same_identity_is_rejected[change5] PASSED [ 47%]
+experiments/a8_joint_acceptance/test_b3_review_identity.py::test_b3_01_missing_empty_malformed_or_same_identity_is_rejected[change6] PASSED [ 49%]
+experiments/a8_joint_acceptance/test_b3_review_identity.py::test_b3_01_missing_empty_malformed_or_same_identity_is_rejected[change7] PASSED [ 50%]
+experiments/a8_joint_acceptance/test_b3_review_identity.py::test_b3_01_missing_empty_malformed_or_same_identity_is_rejected[change8] PASSED [ 52%]
+experiments/a8_joint_acceptance/test_b3_review_identity.py::test_b3_01_missing_empty_malformed_or_same_identity_is_rejected[change9] PASSED [ 53%]
+experiments/a8_joint_acceptance/test_b3_review_identity.py::test_b3_01_missing_empty_malformed_or_same_identity_is_rejected[change10] PASSED [ 55%]
+experiments/a8_joint_acceptance/test_b3_review_identity.py::test_b3_01_missing_empty_malformed_or_same_identity_is_rejected[change11] PASSED [ 56%]
+experiments/a8_joint_acceptance/test_b3_review_identity.py::test_b3_01_missing_empty_malformed_or_same_identity_is_rejected[change12] PASSED [ 57%]
+experiments/a8_joint_acceptance/test_b3_review_identity.py::test_b3_01_missing_empty_malformed_or_same_identity_is_rejected[change13] PASSED [ 59%]
+experiments/a8_joint_acceptance/test_b3_review_identity.py::test_b3_01_top_level_reviewer_cannot_stand_in PASSED [ 60%]
+experiments/a8_joint_acceptance/test_b3_review_identity.py::test_b3_01_driver_entry_must_be_an_object PASSED [ 62%]
+experiments/a8_joint_acceptance/test_b3_review_identity.py::test_b3_02_git_records_must_support_the_declaration[authors0-Codex-overrides0] PASSED [ 63%]
+experiments/a8_joint_acceptance/test_b3_review_identity.py::test_b3_02_git_records_must_support_the_declaration[authors1-Codex-overrides1] PASSED [ 65%]
+experiments/a8_joint_acceptance/test_b3_review_identity.py::test_b3_02_git_records_must_support_the_declaration[authors2-Codex-overrides2] PASSED [ 66%]
+experiments/a8_joint_acceptance/test_b3_review_identity.py::test_b3_02_git_records_must_support_the_declaration[authors3-Codex-overrides3] PASSED [ 68%]
+experiments/a8_joint_acceptance/test_b3_review_identity.py::test_b3_02_git_records_must_support_the_declaration[authors4-Claude-overrides4] PASSED [ 69%]
+experiments/a8_joint_acceptance/test_b3_review_identity.py::test_b3_02_git_records_must_support_the_declaration[authors5-zzyyaa916-overrides5] PASSED [ 71%]
+experiments/a8_joint_acceptance/test_b3_review_identity.py::test_b3_02_git_records_must_support_the_declaration[authors6-Codex-overrides6] PASSED [ 72%]
+experiments/a8_joint_acceptance/test_runner.py::test_owned_env_passes_only_the_joint_service_settings FAILED [ 73%]
+experiments/a8_joint_acceptance/test_runner.py::test_materials_checks_independent_review_per_driver[independent] PASSED [ 75%]
+experiments/a8_joint_acceptance/test_runner.py::test_materials_checks_independent_review_per_driver[self] PASSED [ 76%]
+experiments/a8_joint_acceptance/test_runner.py::test_materials_checks_independent_review_per_driver[legacy-self] PASSED [ 78%]
+experiments/a8_joint_acceptance/test_runner.py::test_command_receipt_retains_failure_exit_and_both_raw_streams PASSED [ 79%]
+experiments/a8_joint_acceptance/test_runner.py::test_timeout_terminates_exact_owned_command_and_is_not_success PASSED [ 81%]
+experiments/a8_joint_acceptance/test_runner.py::test_missing_real_materials_cannot_become_optional_or_oauth PASSED [ 82%]
+experiments/a8_joint_acceptance/test_runner.py::test_arbitrary_remote_shell_input_is_rejected_without_execution PASSED [ 84%]
+experiments/a8_joint_acceptance/test_runner.py::test_malformed_materials_stay_blocked PASSED [ 85%]
+experiments/a8_joint_acceptance/test_runner.py::test_executed_driver_failure_is_fail_not_blocked_or_skipped PASSED [ 86%]
+experiments/a8_joint_acceptance/test_runner.py::test_unexpected_controller_exception_still_writes_no_go_and_hashes PASSED [ 88%]
+experiments/a8_joint_acceptance/test_runner.py::test_timeout_cleans_registered_child_tree PASSED [ 89%]
+experiments/a8_joint_acceptance/test_runner.py::test_baseline_freezes_user_criteria_not_authorized_prototype_repairs PASSED [ 91%]
+experiments/a8_joint_acceptance/test_runner.py::test_windows_job_assigns_suspended_executor_before_resume PASSED [ 92%]
+experiments/a8_joint_acceptance/test_runner.py::test_oracle_preflight_states_target_and_admission_explicitly[aa-task-run] PASSED [ 94%]
+experiments/a8_joint_acceptance/test_runner.py::test_oracle_preflight_states_target_and_admission_explicitly[direct] PASSED [ 95%]
+experiments/a8_joint_acceptance/test_runner.py::test_oracle_preflight_unknown_admission_mode_refused_before_connecting[] PASSED [ 97%]
+experiments/a8_joint_acceptance/test_runner.py::test_oracle_preflight_unknown_admission_mode_refused_before_connecting[none] PASSED [ 98%]
+experiments/a8_joint_acceptance/test_runner.py::test_oracle_preflight_unknown_admission_mode_refused_before_connecting[off] PASSED [100%]
+
+=================================== FAILURES ===================================
+____________ test_owned_env_passes_only_the_joint_service_settings _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-18/test_owned_env_passes_only_the0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfba06fb90950>
+
+    def test_owned_env_passes_only_the_joint_service_settings(tmp_path, monkeypatch):
+        settings = {
+            'AA_JOINT_ORACLE_TARGET': 'fixture@oracle', 'AA_JOINT_ORACLE_ROOT': '/fixture/checkout',
+            'AA_JOINT_TEST_DATABASE': 'aa_joint_test_fixture', 'AA_JOINT_PG_HOSTPORT': '127.0.0.1:6543',
+            'AA_JOINT_PG_USER': 'fixture', 'AA_JOINT_REDIS_PORT': '6390',
+        }
+        for name, value in settings.items():
+            monkeypatch.setenv(name, value)
+        monkeypatch.setenv('AGENT_SERVER_SECRET', 'synthetic-not-for-propagation')
+        monkeypatch.setenv('AA_JOINT_UNRELATED', 'synthetic-not-for-propagation')
+>       env = runner.owned_env(tmp_path, tmp_path / 'codex.exe')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/a8_joint_acceptance/test_runner.py:20: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+experiments/a8_joint_acceptance/runner.py:248: in owned_env
+    from experiments.a8_local_bridge.client_acceptance import isolated_env
+experiments/a8_local_bridge/client_acceptance.py:14: in <module>
+    from experiments.a8_local_bridge.bridge import MODEL_ORIGIN, LocalBridge
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Isolated A-8 HTTP/SSE prototype. No product hooks, credential persistence or debit endpoint."""
+    from __future__ import annotations
+    
+    import asyncio
+    import hashlib
+    import io
+    import ipaddress
+    import json
+    import secrets
+    import time
+    from contextlib import asynccontextmanager
+    from dataclasses import dataclass, field
+    from pathlib import Path
+    from urllib.parse import urlsplit
+    
+    import httpx
+    import psutil
+    import zstandard
+>   from connector.runtimes.codex.usage_protocol import (
+        consumption_identity,
+        consumption_tokens,
+    )
+E   ModuleNotFoundError: No module named 'connector.runtimes'
+
+experiments/a8_local_bridge/bridge.py:19: ModuleNotFoundError
+=========================== short test summary info ============================
+FAILED experiments/a8_joint_acceptance/test_runner.py::test_owned_env_passes_only_the_joint_service_settings
+========================= 1 failed, 68 passed in 6.34s =========================

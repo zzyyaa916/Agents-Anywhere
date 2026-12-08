@@ -1,0 +1,23 @@
+11:  * if the slot is occupied, SIGSTOP the newcomer (queued) and SIGCONT when free
+35:SCAN_INTERVAL = 0.5
+147:        os.kill(pid, signal.SIGSTOP)
+155:        os.kill(pid, signal.SIGCONT)
+203:def release_shared_lock():
+217:    log({"kind": "start", "slot_mem_max": SLOT_MEM_MAX, "interval": SCAN_INTERVAL})
+288:            time.sleep(SCAN_INTERVAL)
+291:            time.sleep(2)
+MAX_QUEUE_SEC = 1800
+HEAVY_LOCK = Path("/run/aa-task/heavy.lock.d")                # give up waiting after 30 min
+
+HEAVY = re.compile(
+    r"(pytest|py\.test|next(-server)?\s+build|next\s+build|webpack|turbo\s+run|"
+    r"gradle|gradlew|android.*build|tsc\s+-b|vitest|jest|playwright|cypress|"
+    r"esbuild|rollup|vite\s+build|cargo\s+build|go\s+build)",
+    re.IGNORECASE,
+)
+# never adopt the runtime/app-server themselves
+NEVER = re.compile(r"(app-server|anywhere-cli|codex-code-mode|dsh/lib/bin\.js|broker serve)")
+
+
+def now():
+    return datetime.datetime.now().isoformat(timespec="seconds")

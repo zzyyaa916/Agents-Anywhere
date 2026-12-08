@@ -1,0 +1,1 @@
+raw sha256 ee03cfb63a998e7f6df334d80aafc87287f8432ab7f8c01755ac935d49e52a8d (kept outside git, /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-private/run5-raw, mode 700); committed copy has JWT signatures/payloads redacted; tokens were signed with a per-run random test secret generated inside the admitted task and never stored

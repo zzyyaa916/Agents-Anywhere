@@ -1,0 +1,1 @@
+operator error: invoking tool shell (pid 1385392) referenced the launcher's output log, whose file name contained the heavy keyword; ai-task-guard adopted the shell; ended by SIGTERM to own timeout pid 1385427. Launcher log renamed to test-output.log afterwards.

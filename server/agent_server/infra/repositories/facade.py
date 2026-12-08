@@ -41,6 +41,8 @@ from agent_server.infra.repositories.committee import CommitteeRepositoryMixin
 from agent_server.infra.repositories.cost_stats import CostStatsRepositoryMixin
 from agent_server.infra.repositories.extensions import ExtensionsRepositoryMixin
 from agent_server.infra.repositories.goals import GoalRepositoryMixin
+from agent_server.infra.repositories.execution_lifecycle import ExecutionLifecycleRepositoryMixin
+from agent_server.infra.repositories.file_grants import FileGrantRepositoryMixin
 from agent_server.infra.repositories.history_deletion import (
     HistoryDeletionRepositoryMixin,
 )
@@ -59,6 +61,8 @@ from agent_server.infra.repositories.tokens_links import TokensLinkRepositoryMix
 
 
 class Store(
+    ExecutionLifecycleRepositoryMixin,
+    FileGrantRepositoryMixin,
     DeviceSystemRepositoryMixin,
     EnrollmentRepositoryMixin,
     SkillsMpCacheRepositoryMixin,

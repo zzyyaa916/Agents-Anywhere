@@ -1,0 +1,627 @@
+[
+  {
+    "run": 1,
+    "argv": [
+      "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-claude/server/.venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "-s",
+      "-p",
+      "no:cacheprovider",
+      "-p",
+      "ta07_lagprobe",
+      "tests/test_backend_mvp.py::test_session_metadata_update_does_not_clear_unread_turn_end"
+    ],
+    "cpuBefore": {
+      "usage_usec": "72308",
+      "user_usec": "55315",
+      "system_usec": "16993",
+      "nice_usec": "0",
+      "core_sched.force_idle_usec": "0",
+      "nr_periods": "1",
+      "nr_throttled": "0",
+      "throttled_usec": "0",
+      "nr_bursts": "0",
+      "burst_usec": "0",
+      "cgroup": "/ai.slice/aa-task-20261208T013614-1142109-10457.scope"
+    },
+    "startUTC": "2026-12-08T01:36:14Z",
+    "ctx": {
+      "voluntary_ctxt_switches": 1283,
+      "nonvoluntary_ctxt_switches": 48
+    },
+    "runDelayNsTotal": 2661080,
+    "stoppedSamples": 0,
+    "maxRunDelayStepMs": 1.4,
+    "pgActiveWaits": 0,
+    "pgWaitSamples": [],
+    "redisPingMaxMs": 4.08,
+    "redisPingSamples": 83,
+    "exitCode": 0,
+    "wallS": 4.37,
+    "cpuAfter": {
+      "usage_usec": "4134881",
+      "user_usec": "3742741",
+      "system_usec": "392139",
+      "nice_usec": "0",
+      "core_sched.force_idle_usec": "0",
+      "nr_periods": "45",
+      "nr_throttled": "0",
+      "throttled_usec": "0",
+      "nr_bursts": "0",
+      "burst_usec": "0",
+      "cgroup": "/ai.slice/aa-task-20261208T013614-1142109-10457.scope"
+    },
+    "notificationElapsedMs": [
+      237.5,
+      162.3
+    ],
+    "loopLagOver100ms": 0,
+    "loopLagMaxMs": 0
+  },
+  {
+    "run": 2,
+    "argv": [
+      "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-claude/server/.venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "-s",
+      "-p",
+      "no:cacheprovider",
+      "-p",
+      "ta07_lagprobe",
+      "tests/test_backend_mvp.py::test_session_metadata_update_does_not_clear_unread_turn_end"
+    ],
+    "cpuBefore": {
+      "usage_usec": "4135886",
+      "user_usec": "3743746",
+      "system_usec": "392139",
+      "nice_usec": "0",
+      "core_sched.force_idle_usec": "0",
+      "nr_periods": "45",
+      "nr_throttled": "0",
+      "throttled_usec": "0",
+      "nr_bursts": "0",
+      "burst_usec": "0",
+      "cgroup": "/ai.slice/aa-task-20261208T013614-1142109-10457.scope"
+    },
+    "startUTC": "2026-12-08T01:36:19Z",
+    "ctx": {
+      "voluntary_ctxt_switches": 1298,
+      "nonvoluntary_ctxt_switches": 27
+    },
+    "runDelayNsTotal": 1707480,
+    "stoppedSamples": 0,
+    "maxRunDelayStepMs": 1.5,
+    "pgActiveWaits": 0,
+    "pgWaitSamples": [],
+    "redisPingMaxMs": 1.16,
+    "redisPingSamples": 85,
+    "exitCode": 0,
+    "wallS": 4.36,
+    "cpuAfter": {
+      "usage_usec": "8082548",
+      "user_usec": "7353187",
+      "system_usec": "729361",
+      "nice_usec": "0",
+      "core_sched.force_idle_usec": "0",
+      "nr_periods": "88",
+      "nr_throttled": "0",
+      "throttled_usec": "0",
+      "nr_bursts": "0",
+      "burst_usec": "0",
+      "cgroup": "/ai.slice/aa-task-20261208T013614-1142109-10457.scope"
+    },
+    "notificationElapsedMs": [
+      236.1,
+      154.2
+    ],
+    "loopLagOver100ms": 0,
+    "loopLagMaxMs": 0
+  },
+  {
+    "run": 3,
+    "argv": [
+      "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-claude/server/.venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "-s",
+      "-p",
+      "no:cacheprovider",
+      "-p",
+      "ta07_lagprobe",
+      "tests/test_backend_mvp.py::test_session_metadata_update_does_not_clear_unread_turn_end"
+    ],
+    "cpuBefore": {
+      "usage_usec": "8082548",
+      "user_usec": "7353187",
+      "system_usec": "729361",
+      "nice_usec": "0",
+      "core_sched.force_idle_usec": "0",
+      "nr_periods": "88",
+      "nr_throttled": "0",
+      "throttled_usec": "0",
+      "nr_bursts": "0",
+      "burst_usec": "0",
+      "cgroup": "/ai.slice/aa-task-20261208T013614-1142109-10457.scope"
+    },
+    "startUTC": "2026-12-08T01:36:23Z",
+    "ctx": {
+      "voluntary_ctxt_switches": 1265,
+      "nonvoluntary_ctxt_switches": 33
+    },
+    "runDelayNsTotal": 2098920,
+    "stoppedSamples": 0,
+    "maxRunDelayStepMs": 1.4,
+    "pgActiveWaits": 2,
+    "pgWaitSamples": [
+      {
+        "t": 1796693785.955488,
+        "wait_event_type": "IO",
+        "wait_event": "WalWrite",
+        "state": "active",
+        "age": "-1 day, 23:59:59.999928"
+      },
+      {
+        "t": 1796693786.7246046,
+        "wait_event_type": "IO",
+        "wait_event": "DataFileExtend",
+        "state": "active",
+        "age": "0:00:00.000161"
+      }
+    ],
+    "redisPingMaxMs": 1.14,
+    "redisPingSamples": 85,
+    "exitCode": 0,
+    "wallS": 4.36,
+    "cpuAfter": {
+      "usage_usec": "12048321",
+      "user_usec": "11010576",
+      "system_usec": "1037744",
+      "nice_usec": "0",
+      "core_sched.force_idle_usec": "0",
+      "nr_periods": "132",
+      "nr_throttled": "0",
+      "throttled_usec": "0",
+      "nr_bursts": "0",
+      "burst_usec": "0",
+      "cgroup": "/ai.slice/aa-task-20261208T013614-1142109-10457.scope"
+    },
+    "notificationElapsedMs": [
+      239.5,
+      158.1
+    ],
+    "loopLagOver100ms": 0,
+    "loopLagMaxMs": 0
+  },
+  {
+    "run": 4,
+    "argv": [
+      "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-claude/server/.venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "-s",
+      "-p",
+      "no:cacheprovider",
+      "-p",
+      "ta07_lagprobe",
+      "tests/test_backend_mvp.py::test_session_metadata_update_does_not_clear_unread_turn_end"
+    ],
+    "cpuBefore": {
+      "usage_usec": "12049306",
+      "user_usec": "11011561",
+      "system_usec": "1037744",
+      "nice_usec": "0",
+      "core_sched.force_idle_usec": "0",
+      "nr_periods": "132",
+      "nr_throttled": "0",
+      "throttled_usec": "0",
+      "nr_bursts": "0",
+      "burst_usec": "0",
+      "cgroup": "/ai.slice/aa-task-20261208T013614-1142109-10457.scope"
+    },
+    "startUTC": "2026-12-08T01:36:27Z",
+    "ctx": {
+      "voluntary_ctxt_switches": 1247,
+      "nonvoluntary_ctxt_switches": 47
+    },
+    "runDelayNsTotal": 5784680,
+    "stoppedSamples": 0,
+    "maxRunDelayStepMs": 6.4,
+    "pgActiveWaits": 0,
+    "pgWaitSamples": [],
+    "redisPingMaxMs": 1.13,
+    "redisPingSamples": 87,
+    "exitCode": 0,
+    "wallS": 4.46,
+    "cpuAfter": {
+      "usage_usec": "16110557",
+      "user_usec": "14708505",
+      "system_usec": "1402051",
+      "nice_usec": "0",
+      "core_sched.force_idle_usec": "0",
+      "nr_periods": "176",
+      "nr_throttled": "0",
+      "throttled_usec": "0",
+      "nr_bursts": "0",
+      "burst_usec": "0",
+      "cgroup": "/ai.slice/aa-task-20261208T013614-1142109-10457.scope"
+    },
+    "notificationElapsedMs": [
+      247.2,
+      164.9
+    ],
+    "loopLagOver100ms": 0,
+    "loopLagMaxMs": 0
+  },
+  {
+    "run": 5,
+    "argv": [
+      "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-claude/server/.venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "-s",
+      "-p",
+      "no:cacheprovider",
+      "-p",
+      "ta07_lagprobe",
+      "tests/test_backend_mvp.py::test_session_metadata_update_does_not_clear_unread_turn_end"
+    ],
+    "cpuBefore": {
+      "usage_usec": "16111556",
+      "user_usec": "14708505",
+      "system_usec": "1403050",
+      "nice_usec": "0",
+      "core_sched.force_idle_usec": "0",
+      "nr_periods": "176",
+      "nr_throttled": "0",
+      "throttled_usec": "0",
+      "nr_bursts": "0",
+      "burst_usec": "0",
+      "cgroup": "/ai.slice/aa-task-20261208T013614-1142109-10457.scope"
+    },
+    "startUTC": "2026-12-08T01:36:32Z",
+    "ctx": {
+      "voluntary_ctxt_switches": 1300,
+      "nonvoluntary_ctxt_switches": 27
+    },
+    "runDelayNsTotal": 953400,
+    "stoppedSamples": 0,
+    "maxRunDelayStepMs": 1.5,
+    "pgActiveWaits": 0,
+    "pgWaitSamples": [],
+    "redisPingMaxMs": 1.3,
+    "redisPingSamples": 86,
+    "exitCode": 0,
+    "wallS": 4.41,
+    "cpuAfter": {
+      "usage_usec": "20137069",
+      "user_usec": "18408083",
+      "system_usec": "1728986",
+      "nice_usec": "0",
+      "core_sched.force_idle_usec": "0",
+      "nr_periods": "221",
+      "nr_throttled": "0",
+      "throttled_usec": "0",
+      "nr_bursts": "0",
+      "burst_usec": "0",
+      "cgroup": "/ai.slice/aa-task-20261208T013614-1142109-10457.scope"
+    },
+    "notificationElapsedMs": [
+      240.8,
+      155.9
+    ],
+    "loopLagOver100ms": 0,
+    "loopLagMaxMs": 0
+  },
+  {
+    "run": 6,
+    "argv": [
+      "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-claude/server/.venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "-s",
+      "-p",
+      "no:cacheprovider",
+      "-p",
+      "ta07_lagprobe",
+      "tests/test_backend_mvp.py::test_session_metadata_update_does_not_clear_unread_turn_end"
+    ],
+    "cpuBefore": {
+      "usage_usec": "20138068",
+      "user_usec": "18409082",
+      "system_usec": "1728986",
+      "nice_usec": "0",
+      "core_sched.force_idle_usec": "0",
+      "nr_periods": "221",
+      "nr_throttled": "0",
+      "throttled_usec": "0",
+      "nr_bursts": "0",
+      "burst_usec": "0",
+      "cgroup": "/ai.slice/aa-task-20261208T013614-1142109-10457.scope"
+    },
+    "startUTC": "2026-12-08T01:36:36Z",
+    "ctx": {
+      "voluntary_ctxt_switches": 1281,
+      "nonvoluntary_ctxt_switches": 18
+    },
+    "runDelayNsTotal": 687720,
+    "stoppedSamples": 0,
+    "maxRunDelayStepMs": 2.3,
+    "pgActiveWaits": 0,
+    "pgWaitSamples": [],
+    "redisPingMaxMs": 1.44,
+    "redisPingSamples": 84,
+    "exitCode": 0,
+    "wallS": 4.31,
+    "cpuAfter": {
+      "usage_usec": "24067839",
+      "user_usec": "21992158",
+      "system_usec": "2075681",
+      "nice_usec": "0",
+      "core_sched.force_idle_usec": "0",
+      "nr_periods": "264",
+      "nr_throttled": "0",
+      "throttled_usec": "0",
+      "nr_bursts": "0",
+      "burst_usec": "0",
+      "cgroup": "/ai.slice/aa-task-20261208T013614-1142109-10457.scope"
+    },
+    "notificationElapsedMs": [
+      234.2,
+      163.9
+    ],
+    "loopLagOver100ms": 0,
+    "loopLagMaxMs": 0
+  },
+  {
+    "run": 7,
+    "argv": [
+      "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-claude/server/.venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "-s",
+      "-p",
+      "no:cacheprovider",
+      "-p",
+      "ta07_lagprobe",
+      "tests/test_backend_mvp.py::test_session_metadata_update_does_not_clear_unread_turn_end"
+    ],
+    "cpuBefore": {
+      "usage_usec": "24068714",
+      "user_usec": "21993033",
+      "system_usec": "2075681",
+      "nice_usec": "0",
+      "core_sched.force_idle_usec": "0",
+      "nr_periods": "264",
+      "nr_throttled": "0",
+      "throttled_usec": "0",
+      "nr_bursts": "0",
+      "burst_usec": "0",
+      "cgroup": "/ai.slice/aa-task-20261208T013614-1142109-10457.scope"
+    },
+    "startUTC": "2026-12-08T01:36:41Z",
+    "ctx": {
+      "voluntary_ctxt_switches": 1233,
+      "nonvoluntary_ctxt_switches": 83
+    },
+    "runDelayNsTotal": 16193520,
+    "stoppedSamples": 0,
+    "maxRunDelayStepMs": 7.3,
+    "pgActiveWaits": 0,
+    "pgWaitSamples": [],
+    "redisPingMaxMs": 1.41,
+    "redisPingSamples": 89,
+    "exitCode": 0,
+    "wallS": 4.58,
+    "cpuAfter": {
+      "usage_usec": "28188622",
+      "user_usec": "25780492",
+      "system_usec": "2408130",
+      "nice_usec": "0",
+      "core_sched.force_idle_usec": "0",
+      "nr_periods": "309",
+      "nr_throttled": "0",
+      "throttled_usec": "0",
+      "nr_bursts": "0",
+      "burst_usec": "0",
+      "cgroup": "/ai.slice/aa-task-20261208T013614-1142109-10457.scope"
+    },
+    "notificationElapsedMs": [
+      266.2,
+      180.4
+    ],
+    "loopLagOver100ms": 0,
+    "loopLagMaxMs": 0
+  },
+  {
+    "run": 8,
+    "argv": [
+      "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-claude/server/.venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "-s",
+      "-p",
+      "no:cacheprovider",
+      "-p",
+      "ta07_lagprobe",
+      "tests/test_backend_mvp.py::test_session_metadata_update_does_not_clear_unread_turn_end"
+    ],
+    "cpuBefore": {
+      "usage_usec": "28188622",
+      "user_usec": "25780492",
+      "system_usec": "2408130",
+      "nice_usec": "0",
+      "core_sched.force_idle_usec": "0",
+      "nr_periods": "309",
+      "nr_throttled": "0",
+      "throttled_usec": "0",
+      "nr_bursts": "0",
+      "burst_usec": "0",
+      "cgroup": "/ai.slice/aa-task-20261208T013614-1142109-10457.scope"
+    },
+    "startUTC": "2026-12-08T01:36:45Z",
+    "ctx": {
+      "voluntary_ctxt_switches": 1256,
+      "nonvoluntary_ctxt_switches": 23
+    },
+    "runDelayNsTotal": 992920,
+    "stoppedSamples": 0,
+    "maxRunDelayStepMs": 2.1,
+    "pgActiveWaits": 0,
+    "pgWaitSamples": [],
+    "redisPingMaxMs": 2.54,
+    "redisPingSamples": 85,
+    "exitCode": 0,
+    "wallS": 4.36,
+    "cpuAfter": {
+      "usage_usec": "32163719",
+      "user_usec": "29395820",
+      "system_usec": "2767898",
+      "nice_usec": "0",
+      "core_sched.force_idle_usec": "0",
+      "nr_periods": "353",
+      "nr_throttled": "0",
+      "throttled_usec": "0",
+      "nr_bursts": "0",
+      "burst_usec": "0",
+      "cgroup": "/ai.slice/aa-task-20261208T013614-1142109-10457.scope"
+    },
+    "notificationElapsedMs": [
+      250.6,
+      160.8
+    ],
+    "loopLagOver100ms": 0,
+    "loopLagMaxMs": 0
+  },
+  {
+    "run": 9,
+    "argv": [
+      "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-claude/server/.venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "-s",
+      "-p",
+      "no:cacheprovider",
+      "-p",
+      "ta07_lagprobe",
+      "tests/test_backend_mvp.py::test_session_metadata_update_does_not_clear_unread_turn_end"
+    ],
+    "cpuBefore": {
+      "usage_usec": "32164719",
+      "user_usec": "29396820",
+      "system_usec": "2767898",
+      "nice_usec": "0",
+      "core_sched.force_idle_usec": "0",
+      "nr_periods": "353",
+      "nr_throttled": "0",
+      "throttled_usec": "0",
+      "nr_bursts": "0",
+      "burst_usec": "0",
+      "cgroup": "/ai.slice/aa-task-20261208T013614-1142109-10457.scope"
+    },
+    "startUTC": "2026-12-08T01:36:50Z",
+    "ctx": {
+      "voluntary_ctxt_switches": 1284,
+      "nonvoluntary_ctxt_switches": 23
+    },
+    "runDelayNsTotal": 1556400,
+    "stoppedSamples": 0,
+    "maxRunDelayStepMs": 1.7,
+    "pgActiveWaits": 0,
+    "pgWaitSamples": [],
+    "redisPingMaxMs": 1.82,
+    "redisPingSamples": 85,
+    "exitCode": 0,
+    "wallS": 4.36,
+    "cpuAfter": {
+      "usage_usec": "36134582",
+      "user_usec": "33043988",
+      "system_usec": "3090594",
+      "nice_usec": "0",
+      "core_sched.force_idle_usec": "0",
+      "nr_periods": "397",
+      "nr_throttled": "0",
+      "throttled_usec": "0",
+      "nr_bursts": "0",
+      "burst_usec": "0",
+      "cgroup": "/ai.slice/aa-task-20261208T013614-1142109-10457.scope"
+    },
+    "notificationElapsedMs": [
+      235.7,
+      152.6
+    ],
+    "loopLagOver100ms": 0,
+    "loopLagMaxMs": 0
+  },
+  {
+    "run": 10,
+    "argv": [
+      "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-claude/server/.venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "-s",
+      "-p",
+      "no:cacheprovider",
+      "-p",
+      "ta07_lagprobe",
+      "tests/test_backend_mvp.py::test_session_metadata_update_does_not_clear_unread_turn_end"
+    ],
+    "cpuBefore": {
+      "usage_usec": "36134582",
+      "user_usec": "33043988",
+      "system_usec": "3090594",
+      "nice_usec": "0",
+      "core_sched.force_idle_usec": "0",
+      "nr_periods": "397",
+      "nr_throttled": "0",
+      "throttled_usec": "0",
+      "nr_bursts": "0",
+      "burst_usec": "0",
+      "cgroup": "/ai.slice/aa-task-20261208T013614-1142109-10457.scope"
+    },
+    "startUTC": "2026-12-08T01:36:54Z",
+    "ctx": {
+      "voluntary_ctxt_switches": 1280,
+      "nonvoluntary_ctxt_switches": 22
+    },
+    "runDelayNsTotal": 890480,
+    "stoppedSamples": 0,
+    "maxRunDelayStepMs": 2.1,
+    "pgActiveWaits": 0,
+    "pgWaitSamples": [],
+    "redisPingMaxMs": 1.17,
+    "redisPingSamples": 84,
+    "exitCode": 0,
+    "wallS": 4.3,
+    "cpuAfter": {
+      "usage_usec": "40045664",
+      "user_usec": "36607417",
+      "system_usec": "3438247",
+      "nice_usec": "0",
+      "core_sched.force_idle_usec": "0",
+      "nr_periods": "440",
+      "nr_throttled": "0",
+      "throttled_usec": "0",
+      "nr_bursts": "0",
+      "burst_usec": "0",
+      "cgroup": "/ai.slice/aa-task-20261208T013614-1142109-10457.scope"
+    },
+    "notificationElapsedMs": [
+      241.1,
+      150.6
+    ],
+    "loopLagOver100ms": 0,
+    "loopLagMaxMs": 0
+  }
+]

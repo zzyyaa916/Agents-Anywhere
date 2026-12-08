@@ -1,5 +1,6 @@
 "use client"
 
+import { useFileAccessSessionId } from "@/features/files/file-access-session"
 import * as React from "react"
 import { useCompactPanel } from "@/hooks/use-compact-panel"
 import { useDiscardFileChanges } from "@/components/discard-file-changes-dialog"
@@ -53,6 +54,7 @@ import {
 } from "@/components/ui/resizable"
 import { FilePathBreadcrumb, FilePreviewSurface } from "@/components/file-preview-page"
 import { LazyFileTree } from "@/components/panels/lazy-file-tree"
+import { FileAccessGrants } from "@/components/panels/file-access-grants"
 import { filePathBreadcrumbParent } from "@/lib/file-path-breadcrumb"
 import { FileBreadcrumbPicker } from "@/components/panels/file-breadcrumb-picker"
 import type { SessionFilePreviewTarget, OpenSessionFilePreview } from "@/components/session/session-file-preview-context"
@@ -108,6 +110,7 @@ export function FilesPanelBody({
   onKeepFileOpen,
   previewContent,
 }: FilesPanelBodyProps) {
+  const fileSessionId = useFileAccessSessionId()
   const { ref: panelRef, compact } = useCompactPanel()
   const t = useTranslations("dashboard.panels.files")
   const { appendPathToComposer } = useWorkspace()
@@ -177,7 +180,7 @@ export function FilesPanelBody({
         const response = await dashboardApi.connectorFsList(token, connectorId, {
           root: effectiveRoot,
           path: target,
-        })
+        }, fileSessionId)
         if (requestId !== loadRequestIdRef.current) return
         const resolvedPath = response.result.path || target
         setEntries(response.result.entries)
@@ -243,7 +246,7 @@ export function FilesPanelBody({
           const response = await dashboardApi.connectorFsList(token, connectorId, {
             root: effectiveRoot,
             path: initialPath,
-          })
+          }, fileSessionId)
           if (requestId !== loadRequestIdRef.current) return
           const resolvedPath = response.result.path || initialPath
           setPath(resolvedPath)
@@ -257,7 +260,7 @@ export function FilesPanelBody({
         const targetResponse = await dashboardApi.connectorFsList(token, connectorId, {
           root: effectiveRoot,
           path: initialFile.path,
-        })
+        }, fileSessionId)
         if (requestId !== loadRequestIdRef.current) return
 
         directoryContextRef.current = directoryContext
@@ -298,12 +301,12 @@ export function FilesPanelBody({
           dashboardApi.connectorFsList(token, connectorId, {
             root: effectiveRoot,
             path: ".",
-          }),
+          }, fileSessionId),
           needsCanonicalHome && initialFile.path.trim() !== "~"
             ? dashboardApi.connectorFsList(token, connectorId, {
                 root: effectiveRoot,
                 path: "~",
-              })
+              }, fileSessionId).catch(() => null)
             : Promise.resolve(null),
         ])
         if (requestId !== loadRequestIdRef.current) return
@@ -370,7 +373,7 @@ export function FilesPanelBody({
     }
 
     void initialize()
-  }, [canLoad, connectorId, directoryContext, effectiveRoot, initialFile, isWindowsConnector, loadDir, treeAllowed])
+  }, [canLoad, connectorId, directoryContext, effectiveRoot, initialFile, isWindowsConnector, loadDir, treeAllowed, fileSessionId])
 
   const parentPath = React.useMemo(
     () => sessionFileParentPath(currentPath || path),
@@ -396,7 +399,7 @@ export function FilesPanelBody({
       const response = await dashboardApi.connectorFsList(token, connectorId, {
         root: effectiveRoot,
         path: directoryPath,
-      })
+      }, fileSessionId)
       return response.result
     },
     [connectorId, effectiveRoot, t, token],
@@ -444,7 +447,7 @@ export function FilesPanelBody({
         setPanelTitle(file.name)
         return
       }
-      openNativeFilePreviewWindow({
+      openNativeFilePreviewWindow({ sessionId: fileSessionId,
         token,
         connectorId,
         root: effectiveRoot,
@@ -474,7 +477,7 @@ export function FilesPanelBody({
   const downloadEntry = async () => {
     if (!token || !connectorId || !contextEntry || !contextIsFile) return
     try {
-      const response = await dashboardApi.connectorFsRead(token, connectorId, effectiveRoot, contextEntry.path)
+      const response = await dashboardApi.connectorFsRead(token, connectorId, effectiveRoot, contextEntry.path, fileSessionId)
       const blob = await dashboardApi.downloadBlob(token, response.result.downloadUrl)
       downloadBlob(blob, response.result.name || contextEntry.name)
     } catch (err) {
@@ -516,6 +519,7 @@ export function FilesPanelBody({
     <ContextMenu>
       <ContextMenuTrigger asChild>
         <div className="flex min-h-0 flex-1 flex-col" onContextMenu={updateContextTarget}>
+          <FileAccessGrants token={token ?? null} sessionId={fileSessionId} onChanged={() => void loadDir(path)} />
           <ScrollArea className="aa-fs-browser">
             <div className="aa-fs-browser-inner">
               {!canLoad ? <div className="aa-rt-empty">{t("noConnector")}</div> : null}
@@ -685,7 +689,7 @@ export function FilesPanelBody({
             onDirtyChange={handleDirtyChange}
             mode="embedded"
             onOpenExternal={() => {
-              openNativeFilePreviewWindow({
+              openNativeFilePreviewWindow({ sessionId: fileSessionId,
                 token,
                 connectorId,
                 root: effectiveRoot,

@@ -885,3 +885,11 @@
   padding: 24px;
   text-align: center;
 }
+
+/* A-12 file access grants: compact rows in the existing panel language. */
+.aa-fs-access { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border-bottom: 1px solid #e6e6e1; font-size: 12px; color: #1c1c1a; }
+.aa-fs-access-head { display: flex; align-items: center; gap: 6px; font-weight: 600; color: #55554f; }
+.aa-fs-access-row { display: flex; align-items: center; gap: 6px; min-height: 26px; }
+.aa-fs-access-input { height: 26px; border: 1px solid #e6e6e1; border-radius: 6px; padding: 0 8px; font-size: 12px; background: #fff; }
+.aa-fs-access-warning { border: 1px solid #f0c2bd; background: #fdf3f2; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.aa-fs-access-error { color: #b42318; }

@@ -24,6 +24,8 @@ export type BoardApiCard = {
   runtimes: string[]
   lastActivityAt: string | null
   automaticColumn?: BoardColumnKey
+  /** R1: server work revision for session cards; never moves backwards. */
+  workRevision?: number | null
 }
 
 export type BoardApiColumn = {
@@ -184,4 +186,39 @@ export function runtimeTypeFor(
 
 export function boardCardKey(card: BoardCard): string {
   return `${card.kind}:${card.id}`
+}
+
+/**
+ * R1 stale-snapshot guard. A session card whose workRevision is lower than one
+ * already shown belongs to an older snapshot (the newer one has seen new work),
+ * so the previously shown card is kept instead of a stale completion.
+ */
+export function mergeBoardSnapshot(previous: BoardApiResponse | null, next: BoardApiResponse): BoardApiResponse {
+  if (!previous?.columns || !next.columns) return next
+  const known = new Map<string, { card: BoardApiCard; column: BoardApiColumn }>()
+  for (const column of previous.columns) {
+    for (const card of column.cards) known.set(`${card.kind}:${card.id}`, { card, column })
+  }
+  const stale = new Set<string>()
+  for (const column of next.columns) {
+    for (const card of column.cards) {
+      const before = known.get(`${card.kind}:${card.id}`)?.card.workRevision
+      if (typeof before === "number" && typeof card.workRevision === "number" && card.workRevision < before) {
+        stale.add(`${card.kind}:${card.id}`)
+      }
+    }
+  }
+  if (!stale.size) return next
+  const columns = next.columns.map((column) => ({
+    ...column,
+    cards: column.cards.filter((card) => !stale.has(`${card.kind}:${card.id}`)),
+  }))
+  for (const key of stale) {
+    const kept = known.get(key)
+    if (!kept) continue
+    const target = columns.find((column) => column.state === kept.column.state)
+    if (target) target.cards.push(kept.card)
+    else columns.push({ ...kept.column, cards: [kept.card] })
+  }
+  return { ...next, columns }
 }

@@ -1,0 +1,227 @@
+........................................................................ [  3%]
+........................................................................ [  7%]
+........................................................................ [ 11%]
+.........................................................s.ss........... [ 14%]
+.......s..............s.............................................F... [ 18%]
+s......................ssssss.s.s....................................... [ 22%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 33%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+...s.................................................................... [ 44%]
+........................................................................ [ 48%]
+.................................................................... [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 63%]
+........................................................................ [ 66%]
+........................................................................ [ 70%]
+................................................................... [ 73%]
+........................................................................ [ 77%]
+........................................................................ [ 81%]
+........................................................................ [ 85%]
+........................................................................ [ 88%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+.......................................................................  [100%]
+=================================== FAILURES ===================================
+_________ test_session_metadata_update_does_not_clear_unread_turn_end __________
+
+tmp_path = PosixPath('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-203/test_session_metadata_update_d0')
+
+    def test_session_metadata_update_does_not_clear_unread_turn_end(tmp_path):
+        client = make_client(tmp_path)
+        connector_id, access_token, session_id, headers = create_connector_and_session(client)
+        read_session = client.post("/sessions/read", headers=headers, json=[session_id]).json()["sessions"][0]
+        read_seq = read_session["lastReadSeq"]
+    
+        with client.websocket_connect(
+            "/connector/ws",
+            headers={"Authorization": f"Bearer {access_token}"},
+        ) as ws:
+            ws.send_json(
+                {
+                    "type": "notification",
+                    "method": "session.turnEnded",
+                    "params": {
+                        "sessionId": session_id,
+                        "runtime": "codex",
+                        "runtimeId": "codex",
+                        "externalSessionId": f"thr_{connector_id}_demo",
+                        "turnId": "turn_1",
+                        "outcome": "completed",
+                    },
+                }
+            )
+>           wait_for(lambda: client.get("/sessions", headers=headers).json()["sessions"][0]["unread"])
+
+tests/test_backend_mvp.py:8650: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+predicate = <function test_session_metadata_update_does_not_clear_unread_turn_end.<locals>.<lambda> at 0xf974c9c9b9c0>
+timeout = 5.0, interval = 0.01
+
+    def wait_for(predicate, *, timeout: float = 5.0, interval: float = 0.01):
+        """Poll ``predicate`` until it returns a truthy value and return that value.
+    
+        The budget is wall-clock time, not a number of polls: three connector
+        notifications already take about 0.3 s on an idle machine, and a fixed
+        20-poll budget ran out whenever the test database was busy. Running out
+        fails the test here instead of handing ``None`` to the caller.
+        """
+        deadline = time.monotonic() + timeout
+        while True:
+            value = predicate()
+            if value:
+                return value
+            if time.monotonic() >= deadline:
+>               raise AssertionError(f"condition not met within {timeout:g} s: {predicate!r}")
+E               AssertionError: condition not met within 5 s: <function test_session_metadata_update_does_not_clear_unread_turn_end.<locals>.<lambda> at 0xf974c9c9b9c0>
+
+tests/test_backend_mvp.py:460: AssertionError
+----------------------------- Captured stderr call -----------------------------
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: 2L_a3T0bIUzsllsBv42k0dwv
+
+  Expires at:  2026-12-06T23:55:39.533497Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-07 07:40:40.260 +08:00 | INFO     | agent_server.api.connector_ingress:connector_ws:639 - connector connected: conn_TFP3CLOkHSkdeg
+2026-12-07 07:40:40.261 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_TFP3CLOkHSkdeg method=runtime.discover request_id=rpc_3GQxu-c_bLuwZQ
+2026-12-07 07:40:45.913 +08:00 | ERROR    | agent_server.api.connector_ingress:_discover_runtimes:787 - runtime discovery crashed connector_id=conn_TFP3CLOkHSkdeg connection_id=cnx_dxsXvuWrrqi4jyXOksv5OQ
+Traceback (most recent call last):
+
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+                 └ <Future cancelled>
+
+asyncio.exceptions.CancelledError
+
+
+The above exception was the direct cause of the following exception:
+
+
+Traceback (most recent call last):
+
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/threading.py", line 1032, in _bootstrap
+    self._bootstrap_inner()
+    │    └ <function Thread._bootstrap_inner at 0xf97530ab2de0>
+    └ <Thread(asyncio-portal-f974c9be8e30, started daemon 274280024568160)>
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+    │    └ <function Thread.run at 0xf97530ab2ac0>
+    └ <Thread(asyncio-portal-f974c9be8e30, started daemon 274280024568160)>
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+    │    │        │    │        │    └ {}
+    │    │        │    │        └ <Thread(asyncio-portal-f974c9be8e30, started daemon 274280024568160)>
+    │    │        │    └ ()
+    │    │        └ <Thread(asyncio-portal-f974c9be8e30, started daemon 274280024568160)>
+    │    └ <function start_blocking_portal.<locals>.run_blocking_portal at 0xf974c9ee7600>
+    └ <Thread(asyncio-portal-f974c9be8e30, started daemon 274280024568160)>
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude/server/.venv/lib/python3.12/site-packages/anyio/from_thread.py", line 639, in run_blocking_portal
+    run_eventloop(
+    └ <function run at 0xf9752ff3e700>
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude/server/.venv/lib/python3.12/site-packages/anyio/_core/_eventloop.py", line 83, in run
+    return async_backend.run(func, args, {}, backend_options)
+           │             │   │     │         └ {}
+           │             │   │     └ ()
+           │             │   └ <function start_blocking_portal.<locals>.run_portal at 0xf974c9fc0040>
+           │             └ <classmethod(<function AsyncIOBackend.run at 0xf9752fd96980>)>
+           └ <class 'anyio._backends._asyncio.AsyncIOBackend'>
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude/server/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 2621, in run
+    return runner.run(wrapper())
+           │      │   └ <function start_blocking_portal.<locals>.run_portal at 0xf974c9d9e2a0>
+           │      └ <function Runner.run at 0xf9752fe46ac0>
+           └ <asyncio.runners.Runner object at 0xf974c9be8ce0>
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           │    │     │                  └ <Task pending name='anyio.from_thread.start_blocking_portal.<locals>.run_portal' coro=<start_blocking_portal.<locals>.run_por...
+           │    │     └ <function BaseEventLoop.run_until_complete at 0xf9752fe44540>
+           │    └ <_UnixSelectorEventLoop running=True closed=False debug=False>
+           └ <asyncio.runners.Runner object at 0xf974c9be8ce0>
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 678, in run_until_complete
+    self.run_forever()
+    │    └ <function BaseEventLoop.run_forever at 0xf9752fe444a0>
+    └ <_UnixSelectorEventLoop running=True closed=False debug=False>
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 645, in run_forever
+    self._run_once()
+    │    └ <function BaseEventLoop._run_once at 0xf9752fe462a0>
+    └ <_UnixSelectorEventLoop running=True closed=False debug=False>
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 1999, in _run_once
+    handle._run()
+    │      └ <function Handle._run at 0xf9752ffc9760>
+    └ <Handle Task.task_wakeup(<Future cancelled>)>
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+    │    │            │    │           │    └ <member '_args' of 'Handle' objects>
+    │    │            │    │           └ <Handle Task.task_wakeup(<Future cancelled>)>
+    │    │            │    └ <member '_callback' of 'Handle' objects>
+    │    │            └ <Handle Task.task_wakeup(<Future cancelled>)>
+    │    └ <member '_context' of 'Handle' objects>
+    └ <Handle Task.task_wakeup(<Future cancelled>)>
+
+> File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude/server/agent_server/api/connector_ingress.py", line 773, in _discover_runtimes
+    return await runtime_service.discover_connection(connector_id, connection)
+                 │               │                   │             └ ConnectorConnection(connector_id='conn_TFP3CLOkHSkdeg', connection_id='cnx_dxsXvuWrrqi4jyXOksv5OQ', websocket=<starlette.webs...
+                 │               │                   └ 'conn_TFP3CLOkHSkdeg'
+                 │               └ <function DeviceRuntimeService.discover_connection at 0xf9752cb26840>
+                 └ <agent_server.services.device_runtimes.DeviceRuntimeService object at 0xf974ca07eea0>
+
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude/server/agent_server/services/device_runtimes.py", line 235, in discover_connection
+    return await self._discover(
+                 │    └ <function DeviceRuntimeService._discover at 0xf9752cb26ac0>
+                 └ <agent_server.services.device_runtimes.DeviceRuntimeService object at 0xf974ca07eea0>
+
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude/server/agent_server/services/device_runtimes.py", line 270, in _discover
+    result, connection_id = await self._request_discovery(
+                                  │    └ <function DeviceRuntimeService._request_discovery at 0xf9752cb26b60>
+                                  └ <agent_server.services.device_runtimes.DeviceRuntimeService object at 0xf974ca07eea0>
+
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude/server/agent_server/services/device_runtimes.py", line 300, in _request_discovery
+    result = await self._manager.request_on_connection(
+                   │    │        └ <function ConnectorRpcManager.request_on_connection at 0xf9752db7a8e0>
+                   │    └ <agent_server.infra.connector_rpc.ConnectorRpcManager object at 0xf974ca07d2e0>
+                   └ <agent_server.services.device_runtimes.DeviceRuntimeService object at 0xf974ca07eea0>
+
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude/server/agent_server/infra/connector_rpc.py", line 409, in request_on_connection
+    return await self._request_local(
+                 │    └ <function ConnectorRpcManager._request_local at 0xf9752db7aac0>
+                 └ <agent_server.infra.connector_rpc.ConnectorRpcManager object at 0xf974ca07d2e0>
+
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude/server/agent_server/infra/connector_rpc.py", line 498, in _request_local
+    response = await asyncio.wait_for(future, timeout=timeout)
+                     │       │        │               └ 0.2
+                     │       │        └ <Future cancelled>
+                     │       └ <function wait_for at 0xf9752fe30a40>
+                     └ <module 'asyncio' from '/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asy...
+
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/tasks.py", line 519, in wait_for
+    async with timeouts.timeout(timeout):
+               │        │       └ 0.2
+               │        └ <function timeout at 0xf9752fe1eca0>
+               └ <module 'asyncio.timeouts' from '/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/pytho...
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/timeouts.py", line 115, in __aexit__
+    raise TimeoutError from exc_val
+                            └ CancelledError()
+
+TimeoutError
+2026-12-07 07:40:45.941 +08:00 | INFO     | agent_server.api.connector_ingress:connector_ws:709 - connector disconnected: conn_TFP3CLOkHSkdeg
+2026-12-07 07:40:46.194 +08:00 | INFO     | agent_server.api.connector_ingress:_handle:374 - connector notification handled connector_id=conn_TFP3CLOkHSkdeg method=session.turnEnded session_id=sess_7a7JWuk6zngq3w elapsed_ms=5932.5
+=============================== warnings summary ===============================
+tests/test_attachment_streaming.py::test_large_jpeg_gets_thumbnail_after_draft_decode
+  /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude/server/.venv/lib/python3.12/site-packages/PIL/Image.py:3593: DecompressionBombWarning: Image size (48000000 pixels) exceeds limit of 32000000 pixels, could be decompression bomb DOS attack.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_backend_mvp.py::test_session_metadata_update_does_not_clear_unread_turn_end
+1 failed, 1918 passed, 15 skipped, 1 warning, 9 subtests passed in 1375.46s (0:22:55)
+exit_code=1

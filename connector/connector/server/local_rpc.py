@@ -15,6 +15,8 @@ class LocalRpcHandler:
     METHODS: ClassVar[set[str]] = {
         "system.info",
         "system.logs",
+        "fs.accessInfo",
+        "fs.listDirectories",
         "fs.prepareDownload",
         "fs.uploadPreparedDownload",
         "fs.writeFile",
@@ -105,6 +107,14 @@ class LocalRpcHandler:
                 "worktree.merge": worktrees.merge,
             }[method]
             return await asyncio.to_thread(operation, params)
+        if method == "fs.accessInfo":
+            from connector.local import secure_fs
+
+            return {"fileAccessAuthorizationV1": secure_fs.SUPPORTED}
+        if method == "fs.listDirectories":
+            from connector.local.file_ops import list_directories
+
+            return await asyncio.to_thread(list_directories, params)
         if method == "fs.prepareDownload":
             return await self.local_ops.prepare_download(params)
         if method == "fs.uploadPreparedDownload":

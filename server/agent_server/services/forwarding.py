@@ -52,6 +52,7 @@ class ForwardingService:
                         clientMessageId="forward-" + payload.operationId,
                     ),
                     user_id=user_id,
+                    lifecycle_source="forward",
                 )
                 identifier = target.id
             else:

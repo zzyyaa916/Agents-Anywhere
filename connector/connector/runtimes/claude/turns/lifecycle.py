@@ -404,7 +404,10 @@ class ClaudeTurnRunner:
                     client_message_id=client_message_id,
                     attachments=attachment_mappings,
                 )
+                await self._report_started(session, turn_id, scheduled=False)
                 await query_client(client, effective_content)
+            else:
+                await self._report_started(session, turn_id, scheduled=True)
 
             emitted_final_assistant_content = False
             stream_accumulator = ClaudeStreamAccumulator()
@@ -675,6 +678,42 @@ class ClaudeTurnRunner:
                         else:
                             connection.arm_idle()
                         await self.refresh_idle_connection(session)
+                # R1: drain only after finish_execution released the slot, the
+                # queue hand-off ran, and the connection was settled above.
+                await self._report_end(session, turn_id, terminal, connection)
+
+    async def _report_started(self, session, turn_id, *, scheduled):
+        # Scheduled (host-originated) turns have no Server binding -> nativeStarted.
+        reporter = getattr(self.host, "execution_lifecycle", None)
+        if reporter is None or not turn_id:
+            return
+        try:
+            await reporter.started(runtime="claude", session_id=session.session_id,
+                                   native_execution_id=turn_id)
+        except Exception:  # noqa: BLE001 - reporting must never break a turn
+            logger.exception("execution lifecycle start report failed session_id={}", session.session_id)
+
+    async def _report_end(self, session, turn_id, terminal, connection):
+        reporter = getattr(self.host, "execution_lifecycle", None)
+        if reporter is None or not turn_id or terminal is None:
+            return
+        if terminal.status == "completed":
+            outcome = "normal" if terminal.native_success else "unknown"
+        else:
+            outcome = "interrupted" if terminal.status == "interrupted" else "failed"
+        pending = bool(
+            session.execution is not None
+            or session.queued_execution is not None
+            or (connection is not None and (connection.pending is not None or connection.background.active_ids))
+        )
+        try:
+            await reporter.terminal(runtime="claude", session_id=session.session_id,
+                                    native_execution_id=turn_id, outcome=outcome,
+                                    normal_source="claude.result.success" if outcome == "normal" else None)
+            await reporter.drained(runtime="claude", session_id=session.session_id,
+                                   native_execution_id=turn_id, local_work_pending=pending)
+        except Exception:  # noqa: BLE001
+            logger.exception("execution lifecycle end report failed session_id={}", session.session_id)
 
     async def publish_replayed_user_message(
         self,

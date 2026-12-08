@@ -275,6 +275,8 @@ class BackendRpcClient:
             additional_headers={
                 "Authorization": f"Bearer {access_token}",
                 "X-Device-OS": device_os(),
+                # R1: registers this process as the only trusted lifecycle host.
+                **_lifecycle_instance_header(self.agent_runtime_host),
             },
             **self._egress.websocket_options(websocket_url),
         ) as ws:
@@ -509,7 +511,7 @@ class BackendRpcClient:
     async def upload_prepared_download(self, params: dict[str, Any]) -> dict[str, Any]:
         return await upload_backend_prepared_download(
             server_url=self.config.server_url,
-            prepared_path=self.local_ops.prepared_download_path(params),
+            prepared_file=self.local_ops.open_prepared_download(params),
             params=params,
             access_token_provider=self.ensure_access_token,
             http_client_factory=self._new_http_client,
@@ -613,3 +615,9 @@ def runtime_switch_directory(config: ConnectorConfig) -> Path:
         / "runtime-switch"
         / safe_file_stem(config.connector_id or "default")
     )
+
+
+def _lifecycle_instance_header(host: Any) -> dict[str, str]:
+    reporter = getattr(host, "execution_lifecycle", None)
+    instance = getattr(reporter, "instance_id", None)
+    return {"X-Connector-Instance-Id": instance} if isinstance(instance, str) and instance else {}

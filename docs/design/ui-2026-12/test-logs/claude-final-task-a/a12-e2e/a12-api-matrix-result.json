@@ -1,0 +1,172 @@
+[
+  {
+    "check": "relative path inside workdir",
+    "status": 200,
+    "expected": 200,
+    "pass": true
+  },
+  {
+    "check": "absolute path inside workdir",
+    "status": 200,
+    "expected": 200,
+    "pass": true
+  },
+  {
+    "check": "Chinese, space and literal percent filename",
+    "status": 200,
+    "expected": 200,
+    "pass": true
+  },
+  {
+    "check": "encoded path is not decoded again (no such file)",
+    "status": 502,
+    "expected": 502,
+    "pass": true
+  },
+  {
+    "check": "parent traversal",
+    "status": 403,
+    "expected": 403,
+    "pass": true
+  },
+  {
+    "check": "nested traversal",
+    "status": 403,
+    "expected": 403,
+    "pass": true
+  },
+  {
+    "check": "absolute sibling directory",
+    "status": 403,
+    "expected": 403,
+    "pass": true
+  },
+  {
+    "check": "forged directory prefix",
+    "status": 403,
+    "expected": 403,
+    "pass": true
+  },
+  {
+    "check": "symlink file escape (Connector refusal)",
+    "status": 403,
+    "expected": 403,
+    "pass": true
+  },
+  {
+    "check": "symlink directory escape (Connector refusal)",
+    "status": 403,
+    "expected": 403,
+    "pass": true
+  },
+  {
+    "check": "NUL byte",
+    "status": 403,
+    "expected": 403,
+    "pass": true
+  },
+  {
+    "check": "client root without session",
+    "status": 403,
+    "expected": 403,
+    "pass": true
+  },
+  {
+    "check": "client root is ignored with session",
+    "status": 502,
+    "expected": 502,
+    "pass": true
+  },
+  {
+    "check": "write outside",
+    "status": 403,
+    "expected": 403,
+    "pass": true
+  },
+  {
+    "check": "write through symlink",
+    "status": 403,
+    "expected": 403,
+    "pass": true
+  },
+  {
+    "check": "write inside",
+    "status": 200,
+    "expected": 200,
+    "pass": true
+  },
+  {
+    "check": "list outside",
+    "status": 403,
+    "expected": 403,
+    "pass": true
+  },
+  {
+    "check": "list inside",
+    "status": 200,
+    "expected": 200,
+    "pass": true
+  },
+  {
+    "check": "picker returns directory names only",
+    "pass": true
+  },
+  {
+    "check": "download outside",
+    "status": 403,
+    "expected": 403,
+    "pass": true
+  },
+  {
+    "check": "preview token outside",
+    "status": 403,
+    "expected": 403,
+    "pass": true
+  },
+  {
+    "check": "download prepare inside",
+    "status": 200,
+    "expected": 200,
+    "pass": true
+  },
+  {
+    "check": "download transfer bytes inside",
+    "pass": true
+  },
+  {
+    "check": "grant extra",
+    "status": 200,
+    "expected": 200,
+    "pass": true
+  },
+  {
+    "check": "read extra after grant",
+    "status": 200,
+    "expected": 200,
+    "pass": true
+  },
+  {
+    "check": "preview session",
+    "status": 200,
+    "expected": 200,
+    "pass": true
+  },
+  {
+    "check": "read extra after revoke",
+    "status": 403,
+    "expected": 403,
+    "pass": true
+  },
+  {
+    "check": "outstanding preview token after revoke",
+    "status": 403,
+    "expected": 403,
+    "pass": true
+  },
+  {
+    "check": "transfer prepared before revoke cannot start after revoke",
+    "status": 403,
+    "expected": 403,
+    "pass": true
+  }
+]

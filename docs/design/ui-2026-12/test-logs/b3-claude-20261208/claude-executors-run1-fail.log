@@ -1,0 +1,69 @@
+Installed 6 packages in 6ms
+============================= test session starts ==============================
+platform linux -- Python 3.12.15, pytest-9.2.0, pluggy-1.7.0 -- /var/lib/ai-agents/claude/.cache/uv/builds-v0/.tmp9ld7K8/bin/python
+rootdir: /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude
+plugins: anyio-4.16.0
+collecting ... collected 19 items
+
+experiments/a8_joint_acceptance/test_claude_executors.py::test_production_or_unprefixed_database_refused[agents_anywhere] PASSED [  5%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_production_or_unprefixed_database_refused[agents_anywhere_fork] PASSED [ 10%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_production_or_unprefixed_database_refused[aa_r1] PASSED [ 15%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_production_or_unprefixed_database_refused[prod] PASSED [ 21%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_non_loopback_postgres_and_bad_target_refused PASSED [ 26%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_failed_remote_run_never_reports_pass PASSED [ 31%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_a12_cannot_pass_off_windows PASSED [ 36%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_executors_import_when_run_by_path PASSED [ 42%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_admitted_command_carries_env_in_argv_without_secret_values PASSED [ 47%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_malformed_parameters_stop[PG_USER-a b] PASSED [ 52%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_malformed_parameters_stop[PG_USER-x;rm] PASSED [ 57%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_malformed_parameters_stop[REDIS_PORT-6379;x] PASSED [ 63%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_malformed_parameters_stop[PG_URL_HOST-127.0.0.1:5432@evil] PASSED [ 68%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_malformed_parameters_stop[REDIS_PORT-] PASSED [ 73%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_transport_refused PASSED [ 78%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_local_timeout_without_token_reports_unknown FAILED [ 84%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_git_head_is_read_without_git_binary PASSED [ 89%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_driver_on_oracle_checkout_runs_locally PASSED [ 94%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_b3_03_ssh_transport_requires_explicit_trust_config PASSED [100%]
+
+=================================== FAILURES ===================================
+_______________ test_local_timeout_without_token_reports_unknown _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe24cb6620800>
+tmp_path = PosixPath('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-263/test_local_timeout_without_tok0')
+
+    def test_local_timeout_without_token_reports_unknown(monkeypatch, tmp_path):
+        def slow(*args, **kwargs):
+            raise oracle.subprocess.TimeoutExpired("ssh", 1)
+    
+        monkeypatch.setattr(oracle.subprocess, "run", slow)
+>       record = oracle._ssh("true", tmp_path / "x", 1)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/a8_joint_acceptance/test_claude_executors.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+experiments/a8_joint_acceptance/claude_r1_oracle.py:105: in _ssh
+    argv = _transport(remote)
+           ^^^^^^^^^^^^^^^^^^
+experiments/a8_joint_acceptance/claude_r1_oracle.py:90: in _transport
+    return _ssh_trust().argv(TARGET, remote)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+experiments/a8_joint_acceptance/ssh_trust.py:74: in argv
+    facts = resolve(target, env)
+            ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+target = 'ubuntu@161.33.165.197'
+env = {'AI_AGENT': 'claude-code_2-1-314_agent', 'AI_OPS_IDENTITY': 'claude', 'CLAUDECODE': '1', 'CLAUDE_AGENT_SDK_VERSION': '0.2.179', ...}
+
+    def resolve(target: str, env=None) -> dict:
+        """Validate the explicit trust configuration; return the secret-free facts used."""
+        env = dict(os.environ if env is None else env)
+        config = env.get(VARIABLE, '')
+        if not config or not Path(config).is_absolute() or not Path(config).is_file():
+>           raise SshTrustError('config-missing')
+E           ssh_trust.SshTrustError: config-missing
+
+experiments/a8_joint_acceptance/ssh_trust.py:45: SshTrustError
+=========================== short test summary info ============================
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_local_timeout_without_token_reports_unknown
+========================= 1 failed, 18 passed in 0.26s =========================

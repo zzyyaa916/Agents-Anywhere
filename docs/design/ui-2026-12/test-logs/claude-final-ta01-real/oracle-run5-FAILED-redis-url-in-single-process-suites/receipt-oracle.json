@@ -1,0 +1,36 @@
+{
+  "driver": "oracle",
+  "author": "Claude Code",
+  "results": {
+    "oracle_server": {
+      "status": "FAIL",
+      "provenance": "unproved",
+      "evidence": [
+        "oracle-r1-suite.stdout.log",
+        "oracle-r1-suite.stderr.log"
+      ],
+      "exitCode": 1,
+      "sha256": {
+        "oracle-r1-suite.stdout.log": "ee03cfb63a998e7f6df334d80aafc87287f8432ab7f8c01755ac935d49e52a8d",
+        "oracle-r1-suite.stderr.log": "8dd4ec6a7f64bfe503e48d35a08bb821ce2a7532c37081a65db3e756d0ceb3ea"
+      },
+      "remoteCleanup": "not_needed",
+      "scope": "single-process Server test suites (TestClient + handler) on Oracle real PostgreSQL; NOT dual-Server/Redis interleaving (TA-03) and NOT desktop/runtime execution"
+    },
+    "r1": {
+      "status": "FAIL",
+      "provenance": "unproved",
+      "evidence": [
+        "oracle-r1-suite.stdout.log",
+        "oracle-r1-suite.stderr.log"
+      ],
+      "exitCode": 1,
+      "sha256": {
+        "oracle-r1-suite.stdout.log": "ee03cfb63a998e7f6df334d80aafc87287f8432ab7f8c01755ac935d49e52a8d",
+        "oracle-r1-suite.stderr.log": "8dd4ec6a7f64bfe503e48d35a08bb821ce2a7532c37081a65db3e756d0ceb3ea"
+      },
+      "remoteCleanup": "not_needed",
+      "scope": "single-process Server test suites (TestClient + handler) on Oracle real PostgreSQL; NOT dual-Server/Redis interleaving (TA-03) and NOT desktop/runtime execution"
+    }
+  }
+}

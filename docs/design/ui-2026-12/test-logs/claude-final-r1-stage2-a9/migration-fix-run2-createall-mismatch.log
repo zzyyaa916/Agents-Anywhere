@@ -1,0 +1,42 @@
+...........................F............................................ [ 38%]
+........................................................................ [ 77%]
+..........................................                               [100%]
+=================================== FAILURES ===================================
+__________ test_unversioned_v2_database_is_stamped_without_rebuilding __________
+
+fresh_database_url = 'postgresql+asyncpg://aa@127.0.0.1:56501/aa_test_f37ddca1d32f'
+
+    def test_unversioned_v2_database_is_stamped_without_rebuilding(fresh_database_url) -> None:
+        url = fresh_database_url
+        engine = create_engine(_sync_url(url))
+        metadata.create_all(engine)
+        try:
+            with engine.begin() as connection:
+                connection.execute(
+                    text(
+                        "INSERT INTO connectors "
+                        "(id, user_id, name, status, token_hash, token_prefix, revoked, created_at, updated_at) "
+                        "VALUES ('conn_v2', 'user_v2', 'Current', 'offline', 'hash', 'cxt_', 0, :now, :now)"
+                    ),
+                    {"now": "2026-07-22T00:00:00Z"},
+                )
+        finally:
+            engine.dispose()
+    
+>       assert asyncio.run(classify_database(url)) == UnversionedDatabase("v2", CURRENT_SCHEMA_REVISION)
+E       AssertionError: assert UnversionedDa...revision=None) == UnversionedDa...ision='v2_73')
+E         
+E         Differing attributes:
+E         ['kind', 'revision']
+E         
+E         Drill down into differing attribute kind:
+E           kind: 'unknown' != 'v2'
+E           - v2...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/test_database_migrations.py:126: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_database_migrations.py::test_unversioned_v2_database_is_stamped_without_rebuilding
+1 failed, 185 passed in 142.15s (0:02:22)
+exit_code=1

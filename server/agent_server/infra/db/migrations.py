@@ -21,8 +21,8 @@ from sqlalchemy.pool import NullPool
 from agent_server.infra.db.engine import resolve_db_url
 
 BASELINE_V2_REVISION = "v2_0"
-CURRENT_SCHEMA_REVISION = "v2_72"
-CURRENT_SCHEMA_VERSION = "2.72"
+CURRENT_SCHEMA_REVISION = "v2_74"
+CURRENT_SCHEMA_VERSION = "2.74"
 POSTGRES_MIGRATION_LOCK_ID = 0x414147454E545332
 DEFAULT_MIGRATION_LOCK_TIMEOUT_SECONDS = 120.0
 
@@ -729,6 +729,17 @@ def _classify_sync(connection) -> UnversionedDatabase:
                 if revision != "v2_71":
                     return UnversionedDatabase("unknown")
                 revision = "v2_72"
+            if "execution_lifecycle_json" in _column_names(inspector, "sessions"):
+                # Only the complete, validated v2_73 structure is recognised;
+                # a column with missing/unvalidated constraints stays unknown.
+                if revision != "v2_72" or not _lifecycle_constraints_complete(connection):
+                    return UnversionedDatabase("unknown")
+                revision = "v2_73"
+            if "session_file_grants" in tables:
+                # A12-MIG-01: recognise only the complete, validated structure.
+                if revision != "v2_73" or not _file_grants_complete(connection):
+                    return UnversionedDatabase("unknown")
+                revision = "v2_74"
             return UnversionedDatabase("v2", revision)
         if "approvals" in tables:
             if {"presence_instance_id", "presence_connection_id"}.issubset(
@@ -739,6 +750,57 @@ def _classify_sync(connection) -> UnversionedDatabase:
                 revision = BASELINE_V2_REVISION
             return UnversionedDatabase("v2", revision)
     return UnversionedDatabase("unknown")
+
+
+_FILE_GRANT_CONSTRAINTS = {
+    ("p", "PRIMARY KEY (id)"),
+    ("f", "FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE"),
+    ("f", "FOREIGN KEY (connector_id) REFERENCES connectors(id) ON DELETE CASCADE"),
+    ("f", "FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE"),
+    ("c", "CHECK ((kind = ANY (ARRAY['workdir'::text, 'extra'::text])))"),
+    ("c", "CHECK (((octet_length(root) >= 1) AND (octet_length(root) <= 4096)))"),
+}
+_FILE_GRANT_NOT_NULL = {"id": True, "user_id": True, "connector_id": True, "session_id": True,
+                        "root": True, "kind": True, "created_at": True, "revoked_at": False}
+
+
+def _file_grants_complete(connection) -> bool:
+    constraints = connection.execute(text(
+        "SELECT contype::text, convalidated, pg_get_constraintdef(oid) FROM pg_constraint "
+        "WHERE conrelid = 'session_file_grants'::regclass AND contype IN ('p', 'f', 'c')"
+    )).all()
+    present = {(kind, definition) for kind, valid, definition in constraints if valid}
+    if not _FILE_GRANT_CONSTRAINTS.issubset(present):
+        return False
+    columns = dict(connection.execute(text(
+        "SELECT attname, attnotnull FROM pg_attribute WHERE attrelid = 'session_file_grants'::regclass "
+        "AND attnum > 0 AND NOT attisdropped"
+    )).all())
+    if any(columns.get(name) is not required for name, required in _FILE_GRANT_NOT_NULL.items()):
+        return False
+    indexes = connection.execute(text(
+        "SELECT indisvalid, indisunique, pg_get_indexdef(indexrelid) FROM pg_index "
+        "WHERE indrelid = 'session_file_grants'::regclass"
+    )).all()
+    return any(valid and unique and definition.endswith("(session_id, root) WHERE (revoked_at IS NULL)")
+               for valid, unique, definition in indexes)
+
+
+def _lifecycle_constraints_complete(connection) -> bool:
+    rows = connection.execute(text(
+        "SELECT conname, convalidated, pg_get_constraintdef(oid) FROM pg_constraint "
+        "WHERE conrelid = 'sessions'::regclass AND conname IN "
+        "('ck_sessions_execution_lifecycle_size', 'ck_sessions_execution_lifecycle_object')"
+    )).all()
+    defs = {name: (valid, definition) for name, valid, definition in rows}
+    size = defs.get("ck_sessions_execution_lifecycle_size")
+    obj = defs.get("ck_sessions_execution_lifecycle_object")
+    return bool(
+        size and obj and size[0] and obj[0]
+        and "octet_length(execution_lifecycle_json) <= 8192" in size[1]
+        and "pg_input_is_valid(execution_lifecycle_json, 'jsonb'::text)" in obj[1]
+        and "jsonb_typeof((execution_lifecycle_json)::jsonb) = 'object'::text" in obj[1]
+    )
 
 
 def _column_names(inspector, table: str) -> set[str]:

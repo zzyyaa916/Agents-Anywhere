@@ -1,0 +1,10 @@
+source_commit=16305879
+base=ee5ba0ea830d3186abaad0cf1b5dda160d612c45
+date=2026-12-06T23:05:54+00:00
+TZ=Asia/Shanghai (tests)
+Linux tokyo-arm-01 7.0.0-1016-oracle #18-Ubuntu SMP PREEMPT Wed Oct 28 15:40:18 UTC 2026 aarch64 GNU/Linux
+Python 3.12.16
+PostgreSQL 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1) on aarch64-unknown-linux-gnu, compiled by gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 64-bit
+Redis server v=8.0.5 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=d47fc40702b1fad8
+test_db=postgresql+asyncpg://aa@127.0.0.1:56501/aa_r1_test (disposable, loopback)
+runner=/tmp/aa-claude-final/bin/runpy.sh (resumes externally SIGSTOPped test processes; see report)

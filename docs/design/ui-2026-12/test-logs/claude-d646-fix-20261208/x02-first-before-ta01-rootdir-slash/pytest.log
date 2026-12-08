@@ -1,0 +1,461 @@
+No entry for terminal type "unknown";
+using dumb terminal settings.
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/testenv312/bin/python
+rootdir: /tmp/aa-claude-launch
+plugins: anyio-4.16.0
+collecting ... collected 47 items
+
+experiments/a8_joint_acceptance/test_claude_executors.py::test_production_or_unprefixed_database_refused[agents_anywhere] PASSED [  2%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_production_or_unprefixed_database_refused[agents_anywhere_fork] PASSED [  4%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_production_or_unprefixed_database_refused[aa_r1] PASSED [  6%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_production_or_unprefixed_database_refused[prod] PASSED [  8%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_non_loopback_postgres_and_bad_target_refused PASSED [ 10%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_failed_remote_run_never_reports_pass PASSED [ 12%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_a12_cannot_pass_off_windows PASSED [ 14%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_executors_import_when_run_by_path PASSED [ 17%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_admitted_command_carries_env_in_argv_without_secret_values PASSED [ 19%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_malformed_parameters_stop[PG_USER-a b] PASSED [ 21%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_malformed_parameters_stop[PG_USER-x;rm] PASSED [ 23%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_malformed_parameters_stop[REDIS_PORT-6379;x] PASSED [ 25%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_malformed_parameters_stop[PG_URL_HOST-127.0.0.1:5432@evil] PASSED [ 27%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_malformed_parameters_stop[REDIS_PORT-] PASSED [ 29%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_transport_refused PASSED [ 31%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_local_timeout_without_token_reports_unknown PASSED [ 34%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_git_head_is_read_without_git_binary PASSED [ 36%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_local_execution_only_when_explicitly_requested FAILED [ 38%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_b3_03_ssh_transport_requires_explicit_trust_config PASSED [ 40%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_run4_local_transport_argv_never_carries_heavy_test_argv PASSED [ 42%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_run5_single_process_suites_get_no_redis_url PASSED [ 44%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_audit_d646c299_linux_default_transport_never_dispatches_local ERROR [ 46%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_default_mode_is_admission_and_default_target_is_not_local FAILED [ 48%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_oom_protection_on_every_heavy_stage_goes_through_aa_task_run ERROR [ 51%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_oom_protection_off_runs_directly_on_the_explicit_target ERROR [ 53%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_mode_switch_leaves_the_test_command_byte_identical FAILED [ 55%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[ADMISSION-] ERROR [ 57%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[ADMISSION-none] ERROR [ 59%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[ADMISSION-AA-TASK-RUN] ERROR [ 61%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[TRANSPORT-] ERROR [ 63%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[TRANSPORT-bash] ERROR [ 65%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[TRANSPORT-LOCAL] ERROR [ 68%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_missing_or_invalid_parameters_launch_nothing[ROOT-] ERROR [ 70%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_missing_or_invalid_parameters_launch_nothing[ROOT-relative] ERROR [ 72%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_missing_or_invalid_parameters_launch_nothing[DATABASE-agents_anywhere] ERROR [ 74%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_missing_or_invalid_parameters_launch_nothing[PG_URL_HOST-10.0.0.5:5432] ERROR [ 76%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_ssh_trust_failure_fails_closed_without_local_fallback[aa-task-run] ERROR [ 78%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_ssh_trust_failure_fails_closed_without_local_fallback[direct] ERROR [ 80%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_ssh_launch_error_propagates_without_local_fallback[aa-task-run] ERROR [ 82%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_ssh_launch_error_propagates_without_local_fallback[direct] ERROR [ 85%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_timeout_is_fail_not_local_retry[aa-task-run] ERROR [ 87%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_timeout_is_fail_not_local_retry[direct] ERROR [ 89%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_governance_mismatch_on_target_refuses_real_shell[aa-task-run-97] FAILED [ 91%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_governance_mismatch_on_target_refuses_real_shell[direct-98] FAILED [ 93%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_direct_mode_runs_when_target_has_no_guard FAILED [ 95%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_unadmitted_remote_variant_is_refused FAILED [ 97%]
+../audit_regressions.py::test_ta01_linux_default_transport_must_not_dispatch_unadmitted_tests FAILED [100%]
+
+==================================== ERRORS ====================================
+_ ERROR at setup of test_audit_d646c299_linux_default_transport_never_dispatches_local _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe969fd347260>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+>       monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre-ta01/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'ADMISSION'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:183: AttributeError
+_ ERROR at setup of test_oom_protection_on_every_heavy_stage_goes_through_aa_task_run _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe969fd347d40>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+>       monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre-ta01/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'ADMISSION'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:183: AttributeError
+_ ERROR at setup of test_oom_protection_off_runs_directly_on_the_explicit_target _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe969fd36e2d0>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+>       monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre-ta01/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'ADMISSION'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:183: AttributeError
+_ ERROR at setup of test_unknown_mode_or_target_fails_closed_before_launch[ADMISSION-] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe969fd36f4d0>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+>       monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre-ta01/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'ADMISSION'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:183: AttributeError
+_ ERROR at setup of test_unknown_mode_or_target_fails_closed_before_launch[ADMISSION-none] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe969fd36c1a0>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+>       monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre-ta01/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'ADMISSION'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:183: AttributeError
+_ ERROR at setup of test_unknown_mode_or_target_fails_closed_before_launch[ADMISSION-AA-TASK-RUN] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe969fd36da00>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+>       monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre-ta01/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'ADMISSION'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:183: AttributeError
+_ ERROR at setup of test_unknown_mode_or_target_fails_closed_before_launch[TRANSPORT-] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe969fd36fc50>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+>       monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre-ta01/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'ADMISSION'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:183: AttributeError
+_ ERROR at setup of test_unknown_mode_or_target_fails_closed_before_launch[TRANSPORT-bash] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe969fd371bb0>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+>       monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre-ta01/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'ADMISSION'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:183: AttributeError
+_ ERROR at setup of test_unknown_mode_or_target_fails_closed_before_launch[TRANSPORT-LOCAL] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe969fd371160>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+>       monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre-ta01/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'ADMISSION'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:183: AttributeError
+__ ERROR at setup of test_missing_or_invalid_parameters_launch_nothing[ROOT-] __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe969fd373b60>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+>       monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre-ta01/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'ADMISSION'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:183: AttributeError
+_ ERROR at setup of test_missing_or_invalid_parameters_launch_nothing[ROOT-relative] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe969fd36d8b0>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+>       monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre-ta01/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'ADMISSION'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:183: AttributeError
+_ ERROR at setup of test_missing_or_invalid_parameters_launch_nothing[DATABASE-agents_anywhere] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe969fd36c1a0>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+>       monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre-ta01/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'ADMISSION'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:183: AttributeError
+_ ERROR at setup of test_missing_or_invalid_parameters_launch_nothing[PG_URL_HOST-10.0.0.5:5432] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe969fd36deb0>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+>       monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre-ta01/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'ADMISSION'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:183: AttributeError
+_ ERROR at setup of test_ssh_trust_failure_fails_closed_without_local_fallback[aa-task-run] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe969fd36f290>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+>       monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre-ta01/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'ADMISSION'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:183: AttributeError
+_ ERROR at setup of test_ssh_trust_failure_fails_closed_without_local_fallback[direct] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe969fd347ec0>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+>       monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre-ta01/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'ADMISSION'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:183: AttributeError
+_ ERROR at setup of test_ssh_launch_error_propagates_without_local_fallback[aa-task-run] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe969fd3472f0>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+>       monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre-ta01/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'ADMISSION'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:183: AttributeError
+_ ERROR at setup of test_ssh_launch_error_propagates_without_local_fallback[direct] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe969fd3733b0>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+>       monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre-ta01/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'ADMISSION'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:183: AttributeError
+_____ ERROR at setup of test_timeout_is_fail_not_local_retry[aa-task-run] ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe969fd373050>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+>       monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre-ta01/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'ADMISSION'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:183: AttributeError
+________ ERROR at setup of test_timeout_is_fail_not_local_retry[direct] ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe969fd371370>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+>       monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre-ta01/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'ADMISSION'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:183: AttributeError
+=================================== FAILURES ===================================
+_____________ test_local_execution_only_when_explicitly_requested ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe969fd31e420>
+
+    def test_local_execution_only_when_explicitly_requested(monkeypatch):
+        """d646c299: a checkout that happens to be on this machine no longer switches to local."""
+        monkeypatch.delenv("AA_JOINT_SSH_CONFIG", raising=False)
+        monkeypatch.setattr(oracle, "ROOT", str(oracle.REPO))
+        monkeypatch.setattr(oracle, "TRANSPORT", "ssh")
+>       with pytest.raises(ValueError, match="config-missing"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+experiments/a8_joint_acceptance/test_claude_executors.py:123: Failed
+________ test_default_mode_is_admission_and_default_target_is_not_local ________
+
+    def test_default_mode_is_admission_and_default_target_is_not_local():
+>       assert oracle.ADMISSION in oracle.ADMISSIONS and oracle.TRANSPORT in oracle.TRANSPORTS
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'experiments.a8_joint_acceptance.claude_r1_oracle' has no attribute 'ADMISSION'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:221: AttributeError
+___________ test_mode_switch_leaves_the_test_command_byte_identical ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe969fd36e270>
+
+    def test_mode_switch_leaves_the_test_command_byte_identical(monkeypatch):
+        """Only the admission wrapper differs; the product test invocation does not."""
+        monkeypatch.setattr(oracle, "ROOT", "/srv/aa")
+        monkeypatch.setattr(oracle, "_expected_commit", lambda: "a" * 40)
+        inner = shlex.join(oracle._env_argv("aajoint-x"))
+        bodies = {}
+>       for mode in oracle.ADMISSIONS:
+                    ^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'experiments.a8_joint_acceptance.claude_r1_oracle' has no attribute 'ADMISSIONS'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:279: AttributeError
+____ test_governance_mismatch_on_target_refuses_real_shell[aa-task-run-97] _____
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-15/test_governance_mismatch_on_ta0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe969fd371d30>
+mode = 'aa-task-run', code = 97
+
+    @pytest.mark.parametrize("mode,code", [("aa-task-run", 97), ("direct", 98)])
+    def test_governance_mismatch_on_target_refuses_real_shell(tmp_path, monkeypatch, mode, code):
+        """Real bash runs the prelude against a fake target state (PATH has no aa-task-run;
+        a process named like the guard is alive) and must refuse with the mode's exit code."""
+>       monkeypatch.setattr(oracle, "ADMISSION", mode)
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre-ta01/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'ADMISSION'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:355: AttributeError
+_______ test_governance_mismatch_on_target_refuses_real_shell[direct-98] _______
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-15/test_governance_mismatch_on_ta1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe969fd124140>
+mode = 'direct', code = 98
+
+    @pytest.mark.parametrize("mode,code", [("aa-task-run", 97), ("direct", 98)])
+    def test_governance_mismatch_on_target_refuses_real_shell(tmp_path, monkeypatch, mode, code):
+        """Real bash runs the prelude against a fake target state (PATH has no aa-task-run;
+        a process named like the guard is alive) and must refuse with the mode's exit code."""
+>       monkeypatch.setattr(oracle, "ADMISSION", mode)
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre-ta01/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'ADMISSION'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:355: AttributeError
+________________ test_direct_mode_runs_when_target_has_no_guard ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-15/test_direct_mode_runs_when_tar0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe969fd126120>
+
+    def test_direct_mode_runs_when_target_has_no_guard(tmp_path, monkeypatch):
+>       monkeypatch.setattr(oracle, "ADMISSION", "direct")
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre-ta01/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'ADMISSION'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:374: AttributeError
+__________________ test_unadmitted_remote_variant_is_refused ___________________
+
+    def test_unadmitted_remote_variant_is_refused():
+>       with pytest.raises(ValueError, match="admission"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+experiments/a8_joint_acceptance/test_claude_executors.py:384: Failed
+_____ test_ta01_linux_default_transport_must_not_dispatch_unadmitted_tests _____
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-15/test_ta01_linux_default_transp0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe969fd5c7050>
+
+    def test_ta01_linux_default_transport_must_not_dispatch_unadmitted_tests(tmp_path, monkeypatch):
+        from experiments.a8_joint_acceptance import claude_a12_files as files
+        from experiments.a8_joint_acceptance import claude_r1_oracle as oracle
+    
+        if sys.platform == 'win32':
+            pytest.skip('this case inspects the Linux admission boundary')
+        monkeypatch.setattr(oracle, 'TRANSPORT', 'ssh')
+        monkeypatch.setattr(oracle, 'ROOT', str(oracle.REPO))
+    
+        def forbidden(*args, **kwargs):
+            pytest.fail('Linux default ssh path dispatched local pytest without aa-task-run; intercepted before launch')
+    
+        def admitted(stem):
+            out, err = stem.with_suffix('.stdout.log'), stem.with_suffix('.stderr.log')
+            out.write_text('fixture; Windows boundary tests not executed')
+            err.write_text('')
+            return {'exitCode': 0, 'logs': [out.name, err.name], 'sha256': {}, 'argv': []}
+    
+        monkeypatch.setattr(files, '_local', forbidden)
+        monkeypatch.setattr(files, '_admitted_connector', admitted)
+        monkeypatch.setattr(oracle, '_ssh', lambda *a, **k: {
+            'exitCode': 1, 'logs': [], 'sha256': {}, 'argv': [], 'remoteCleanup': 'not_needed'})
+>       assert files.run(tmp_path / 'receipt.json') == 1  # no actual network, PG, or Connector process
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../audit_regressions.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+experiments/a8_joint_acceptance/claude_a12_files.py:68: in run
+    connector = _local([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rs", *CONNECTOR_TESTS],
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = (['/home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/testenv312/bin/python', '-m', 'pytest', '-q', '-p', 'no:...test_ta01_linux_default_transp0/files-connector-boundary'), PosixPath('/tmp/aa-claude-launch/pre-ta01/connector'), 900)
+kwargs = {}
+
+    def forbidden(*args, **kwargs):
+>       pytest.fail('Linux default ssh path dispatched local pytest without aa-task-run; intercepted before launch')
+E       Failed: Linux default ssh path dispatched local pytest without aa-task-run; intercepted before launch
+
+../audit_regressions.py:38: Failed
+=========================== short test summary info ============================
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_local_execution_only_when_explicitly_requested
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_default_mode_is_admission_and_default_target_is_not_local
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_mode_switch_leaves_the_test_command_byte_identical
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_governance_mismatch_on_target_refuses_real_shell[aa-task-run-97]
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_governance_mismatch_on_target_refuses_real_shell[direct-98]
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_direct_mode_runs_when_target_has_no_guard
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_unadmitted_remote_variant_is_refused
+FAILED ../audit_regressions.py::test_ta01_linux_default_transport_must_not_dispatch_unadmitted_tests
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_audit_d646c299_linux_default_transport_never_dispatches_local
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_oom_protection_on_every_heavy_stage_goes_through_aa_task_run
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_oom_protection_off_runs_directly_on_the_explicit_target
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[ADMISSION-]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[ADMISSION-none]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[ADMISSION-AA-TASK-RUN]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[TRANSPORT-]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[TRANSPORT-bash]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[TRANSPORT-LOCAL]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_missing_or_invalid_parameters_launch_nothing[ROOT-]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_missing_or_invalid_parameters_launch_nothing[ROOT-relative]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_missing_or_invalid_parameters_launch_nothing[DATABASE-agents_anywhere]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_missing_or_invalid_parameters_launch_nothing[PG_URL_HOST-10.0.0.5:5432]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_ssh_trust_failure_fails_closed_without_local_fallback[aa-task-run]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_ssh_trust_failure_fails_closed_without_local_fallback[direct]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_ssh_launch_error_propagates_without_local_fallback[aa-task-run]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_ssh_launch_error_propagates_without_local_fallback[direct]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_timeout_is_fail_not_local_retry[aa-task-run]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_timeout_is_fail_not_local_retry[direct]
+=================== 8 failed, 20 passed, 19 errors in 0.51s ====================

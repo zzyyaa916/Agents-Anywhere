@@ -1,0 +1,1 @@
+operator error: invoking tool shell (pid 1369410) argv contained the heavy keyword inside a heredoc; ai-task-guard adopted it into slot0 and held the lock; ended by SIGTERM to own timeout pid 1369475

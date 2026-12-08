@@ -1,0 +1,8 @@
+cmd: python3 experiments/a8_joint_acceptance/claude_a12_files.py --profile /tmp/aa-files1-profile --receipt docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run1-20261208/receipt-files.json --run-id files1-20261208
+head: 2bbd1428b6e4b01acd4ac056409c154617aaafc1
+node: v22.22.1
+python: Python 3.14.4
+tz: UTC+0000
+start: 2026-12-08T01:13:54Z
+exit: 1
+end: 2026-12-08T01:13:58Z

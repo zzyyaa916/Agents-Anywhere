@@ -1,0 +1,4 @@
+[20261208T042415-1406201-20868] class=heavy start=2026-12-08T04:24:15+00:00 cmd=timeout -k 15 600 /usr/bin/env -C /tmp/aa-claude-launch/pre64-claude PATH=/opt/node24/bin:/usr/local/bin:/usr/bin:/bin PYTHONPATH=/tmp/aa-claude-launch/pre64-claude:/tmp/aa-claude-launch/pre64-claude/connector:/tmp/aa-claude-launch/pre64-claude/server TZ=Asia/Shanghai sh -c echo "node(in task): $(node -v) tz=$TZ"; exec "$@" x /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/testenv312/bin/python -m pytest -v -p no:cacheprovider --rootdir=/tmp/aa-claude-launch/codex64 /tmp/aa-claude-launch/codex64/residual_checks.py
+[20261208T042415-1406201-20868] admitted avail=20788MB psi_full60=0.00 disk=25G waited=0s
+[20261208T042415-1406201-20868] launching scope=aa-task-20261208T042415-1406201-20868
+[20261208T042415-1406201-20868] exit=1 reason=ok end=2026-12-08T04:24:15+00:00

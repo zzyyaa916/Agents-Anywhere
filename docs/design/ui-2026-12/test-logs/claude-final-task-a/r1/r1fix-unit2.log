@@ -1,0 +1,46 @@
+.........................................F                               [100%]
+=================================== FAILURES ===================================
+______ test_retired_host_native_start_cannot_supersede_new_host_execution ______
+
+    def test_retired_host_native_start_cannot_supersede_new_host_execution():
+        old = lc.record_native_start(None, accepted_at=0, instance_id='old-instance', host_epoch='old-epoch',
+                                    native_execution_id='old-turn', observation_seq=1)
+>       current = lc.record_native_start(old, accepted_at=1, instance_id='new-instance', host_epoch='new-epoch',
+                                        native_execution_id='new-turn', observation_seq=1)
+
+unit_tests/test_codex_independent_r1_review.py:16: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+agent_server/core/execution_lifecycle.py:293: in record_native_start
+    _host_trusted(current, instance_id, host_epoch, trusted_instance)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+current = {'version': 1, 'serverRevision': 0, 'work': {'workId': 'm-0uySaEow9JTKR4M7xBjQ', 'attemptId': 'eNC12inhiTZMg0RytEu0Sg'...', 'acceptedAt': 0.0, ...}, 'host': {'instanceId': 'old-instance', 'hostEpoch': 'old-epoch', 'observationSeq': 1}, ...}
+instance_id = 'new-instance', host_epoch = 'new-epoch', trusted_instance = None
+
+    def _host_trusted(current: dict | None, instance_id: str, host_epoch: str,
+                      trusted_instance: str | None) -> None:
+        """R1-CX-02: a retired host can never supersede the current host's work.
+    
+        With a trusted_instance (the process registered by the live connection)
+        only that host is accepted. Without it, a different host may not replace
+        an execution the current host still has open.
+        """
+        if trusted_instance is not None:
+            if instance_id != trusted_instance:
+                raise LifecycleRejected("event from a host that is not the current live instance")
+            return
+        if current is None or current["host"] is None:
+            return
+        host = current["host"]
+        if (host["instanceId"], host["hostEpoch"]) == (instance_id, host_epoch):
+            return
+        e, t = current["execution"], current["terminal"]
+        if e is not None and (e["instanceId"], e["hostEpoch"]) == (host["instanceId"], host["hostEpoch"]) and t is None:
+>           raise LifecycleRejected("another host cannot supersede an open execution")
+E           agent_server.core.execution_lifecycle.LifecycleRejected: another host cannot supersede an open execution
+
+agent_server/core/execution_lifecycle.py:282: LifecycleRejected
+=========================== short test summary info ============================
+FAILED unit_tests/test_codex_independent_r1_review.py::test_retired_host_native_start_cannot_supersede_new_host_execution
+1 failed, 41 passed in 0.09s
+exit_code=1

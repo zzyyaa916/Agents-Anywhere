@@ -306,6 +306,7 @@ class ScheduledJobsService:
                         content=job["content"], clientMessageId=message_id
                     ),
                     user_id=job["userId"],
+                    lifecycle_source="scheduled",
                 )
                 if not response.ok:
                     raise ValueError("Runtime did not confirm execution")

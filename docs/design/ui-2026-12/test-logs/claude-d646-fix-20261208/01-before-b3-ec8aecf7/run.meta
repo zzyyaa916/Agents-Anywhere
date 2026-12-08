@@ -1,0 +1,10 @@
+remote(stdin to ai-ssh arm bash -s): set -eu; cd /tmp/aa-claude-launch/pre-b3; timeout -k 15 900 aa-task-run --class heavy -- timeout -k 15 600 /usr/bin/env -C /tmp/aa-claude-launch/pre-b3 PYTHONPATH=/tmp/aa-claude-launch/pre-b3 TZ=Asia/Shanghai /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/testenv312/bin/python -m pytest -v -p no:cacheprovider experiments/a8_joint_acceptance/test_ssh_trust.py /tmp/aa-claude-launch/audit_regressions.py::test_b3_explicit_known_hosts_path_with_spaces 
+checkout: /tmp/aa-claude-launch/pre-b3
+head: ec8aecf72400dccf10a00d917b86b5f692d46cf5
+dirty: 1 paths
+python: Python 3.12.16
+node: v22.22.1
+tz(host): UTC+0000; tz(test): Asia/Shanghai
+start: 2026-12-08T02:39:56Z
+exit: 1
+end: 2026-12-08T02:40:00Z

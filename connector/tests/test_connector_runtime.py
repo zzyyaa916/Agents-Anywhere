@@ -3010,9 +3010,11 @@ async def _exercise_local_ops(tmp_path) -> None:
     outside.write_text("outside\n", encoding="utf-8")
 
     client = _client()
+    root = str(workspace.resolve())
+    access = {"version": 1, "grants": [root], "workdir": root}
     prepared = await client.dispatch(
         "fs.prepareDownload",
-        {"root": str(workspace), "sessionId": "sess_1", "path": "hello.txt"},
+        {"fileAccess": access, "sessionId": "sess_1", "path": "hello.txt"},
     )
     assert prepared == {
         "path": str(workspace / "hello.txt"),
@@ -3024,13 +3026,13 @@ async def _exercise_local_ops(tmp_path) -> None:
 
     write_result = await client.dispatch(
         "fs.writeFile",
-        {"root": str(workspace), "path": "created.txt", "content": "created"},
+        {"fileAccess": access, "path": "created.txt", "content": "created"},
     )
     assert write_result["bytesWritten"] == len("created")
     assert (workspace / "created.txt").read_text(encoding="utf-8") == "created"
 
     list_result = await client.dispatch(
-        "fs.readDir", {"root": str(workspace), "path": "."}
+        "fs.readDir", {"fileAccess": access, "path": "."}
     )
     assert [entry["name"] for entry in list_result["entries"]] == [
         "created.txt",
@@ -3039,9 +3041,14 @@ async def _exercise_local_ops(tmp_path) -> None:
 
     fallback_list_result = await client.dispatch(
         "fs.readDir",
-        {"root": str(workspace), "path": "missing/deleted"},
+        {"fileAccess": access, "path": "missing/deleted"},
     )
-    assert fallback_list_result["path"] == str(workspace)
+    assert fallback_list_result["path"] == root
+    # A-12: the sibling file outside the granted root is unreachable.
+    with pytest.raises(PermissionError):
+        await client.dispatch("fs.readText", {"fileAccess": access, "path": "../outside.txt"})
+    with pytest.raises(PermissionError):
+        await client.dispatch("fs.readText", {"root": str(tmp_path), "path": "outside.txt"})
     assert [entry["name"] for entry in fallback_list_result["entries"]] == [
         "created.txt",
         "hello.txt",
@@ -3094,11 +3101,11 @@ async def _exercise_local_ops(tmp_path) -> None:
     assert notifications[-1][1]["status"] == "completed"
     assert notifications[-1][1]["result"]["stdout"].strip() == str(workspace)
 
-    outside_result = await client.dispatch(
-        "fs.prepareDownload",
-        {"root": str(workspace), "sessionId": "sess_1", "path": "../outside.txt"},
-    )
-    assert outside_result["path"] == str(outside)
+    # A-12: escaping the granted root (or omitting the grant) is refused.
+    for params in ({"fileAccess": access, "sessionId": "sess_1", "path": "../outside.txt"},
+                   {"root": str(workspace), "sessionId": "sess_1", "path": "../outside.txt"}):
+        with pytest.raises(PermissionError):
+            await client.dispatch("fs.prepareDownload", params)
 
 
 async def _exercise_terminal_cwd_fallback(tmp_path) -> None:

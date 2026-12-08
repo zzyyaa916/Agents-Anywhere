@@ -17,16 +17,48 @@ from agent_server.infra.db.schema import (
 class ReviewLoopRepositoryMixin:
     async def board_session_progress(self, *, user_id):
         """Read durable work and completed review receipts, without changing review state."""
-        from sqlalchemy import and_, func, or_
+        from sqlalchemy import and_, func
 
+        from agent_server.core import execution_lifecycle as lc
         from agent_server.infra.db.schema import (
             connectors,
             session_active_runs,
             session_auto_resumes,
+            session_goal_state,
+            session_goals,
             session_resume_queue,
         )
 
         async with self._engine.connect() as conn:
+            # R1: every fact and obligation comes from one consistent snapshot.
+            await conn.execution_options(isolation_level="REPEATABLE READ", postgresql_readonly=True)
+            await conn.begin()
+            lifecycles = {}
+            for sid, raw in (await conn.execute(
+                select(sessions.c.id, sessions.c.execution_lifecycle_json)
+                .join(connectors, connectors.c.id == sessions.c.connector_id)
+                .where(connectors.c.user_id == user_id, connectors.c.revoked == 0,
+                       sessions.c.execution_lifecycle_json.is_not(None))
+            )).all():
+                lifecycles[sid] = lc.parse_or_unknown(raw)[0]
+            open_goals = set((await conn.execute(
+                select(session_goal_state.c.session_id)
+                .join(session_goals, and_(session_goals.c.session_id == session_goal_state.c.session_id,
+                                          session_goals.c.goal_id == session_goal_state.c.current_goal_id))
+                .join(sessions, sessions.c.id == session_goal_state.c.session_id)
+                .join(connectors, connectors.c.id == sessions.c.connector_id)
+                .where(connectors.c.user_id == user_id,
+                       session_goals.c.status.not_in(["complete", "failed", "cleared", "replaced"]))
+            )).scalars().all())
+            # TA-02: a Goal that ended failed/cleared (user cancellation) stops execution.
+            goal_outcomes = {sid: (status, ended) for sid, status, ended in (await conn.execute(
+                select(session_goal_state.c.session_id, session_goals.c.status, session_goals.c.ended_at)
+                .join(session_goals, and_(session_goals.c.session_id == session_goal_state.c.session_id,
+                                          session_goals.c.goal_id == session_goal_state.c.last_outcome_goal_id))
+                .join(sessions, sessions.c.id == session_goal_state.c.session_id)
+                .join(connectors, connectors.c.id == sessions.c.connector_id)
+                .where(connectors.c.user_id == user_id, session_goals.c.status.in_(["failed", "cleared"]))
+            )).all()}
             # A configured switch is not evidence of scheduled recovery.
             recoveries = (await conn.execute(
                 select(session_auto_resumes.c.session_id, session_auto_resumes.c.payload,
@@ -45,20 +77,28 @@ class ReviewLoopRepositoryMixin:
                         and event.get("externalSessionId") == external_id
                         and event.get("runtimeId") == runtime_id):
                     recovering.add(sid)
-            pending = set((await conn.execute(
-                select(session_resume_queue.c.session_id)
+            # A-9: a queued mirror row is not executable by itself. It is real
+            # pending work only with a Server-side dispatcher: a running
+            # activeRun claiming it, or a valid-generation recovery event.
+            queue_rows = (await conn.execute(
+                select(session_resume_queue.c.session_id, session_resume_queue.c.state,
+                       session_active_runs.c.status, session_active_runs.c.runtime,
+                       session_active_runs.c.runtime_id, session_active_runs.c.external_session_id,
+                       sessions.c.runtime, sessions.c.runtime_id, sessions.c.external_session_id)
                 .join(sessions, sessions.c.id == session_resume_queue.c.session_id)
                 .join(connectors, connectors.c.id == sessions.c.connector_id)
                 .outerjoin(session_active_runs, session_active_runs.c.session_id == sessions.c.id)
                 .where(connectors.c.user_id == user_id, connectors.c.revoked == 0,
                        sessions.c.archived == 0,
-                       or_(session_resume_queue.c.state == "queued",
-                           and_(session_resume_queue.c.state == "sending",
-                                session_active_runs.c.status == "running",
-                                session_active_runs.c.runtime == sessions.c.runtime,
-                                session_active_runs.c.runtime_id == sessions.c.runtime_id,
-                                session_active_runs.c.external_session_id == sessions.c.external_session_id)))
-            )).scalars().all())
+                       session_resume_queue.c.state.in_(["queued", "sending"]))
+            )).all()
+            pending, queued = set(), set()
+            for sid, state, run_status, run_rt, run_rid, run_ext, rt, rid, ext in queue_rows:
+                dispatching = state == "sending" and run_status == "running" and (run_rt, run_rid, run_ext) == (rt, rid, ext)
+                if dispatching or (state == "queued" and sid in recovering):
+                    pending.add(sid)
+                elif state == "queued":
+                    queued.add(sid)
             work = dict((await conn.execute(
                 select(timeline_items.c.session_id, func.max(timeline_items.c.updated_seq))
                 .join(sessions, sessions.c.id == timeline_items.c.session_id)
@@ -70,7 +110,7 @@ class ReviewLoopRepositoryMixin:
             loops = (await conn.execute(
                 select(review_loops.c.payload).where(review_loops.c.user_id == user_id)
             )).scalars().all()
-            passed = {}
+            passed, reviewed_work = {}, {}
             for payload in loops:
                 loop = json.loads(payload)
                 if (not loop.get("supersededBy") and not loop.get("enabled")
@@ -78,6 +118,7 @@ class ReviewLoopRepositoryMixin:
                     passed[loop["authorSessionId"]] = (
                         f"review-consensus-{loop['id']}-{loop['history'][-1]['round']}"
                     )
+                    reviewed_work[loop["authorSessionId"]] = loop["history"][-1].get("authorWorkId")
             markers = dict((await conn.execute(
                 select(timeline_items.c.session_id, timeline_items.c.updated_seq)
                 .join(sessions, sessions.c.id == timeline_items.c.session_id)
@@ -85,13 +126,29 @@ class ReviewLoopRepositoryMixin:
                 .where(connectors.c.user_id == user_id,
                        timeline_items.c.id.in_(list(passed.values())))
             )).all()) if passed else {}
+            await conn.rollback()
+        def lifecycle_facts(sid):
+            reg = lifecycles.get(sid)
+            return {
+                "executionFinished": lc.execution_finished_normally(reg),
+                "executionStopped": lc.stopped_abnormally(reg) or _goal_stopped_current_work(
+                    reg, goal_outcomes.get(sid)),
+                "reviewRequired": bool(reg and reg["work"]["reviewRequired"]),
+                "workRevision": reg["serverRevision"] if reg else None,
+                "workId": reg["work"]["workId"] if reg else None,
+            }
         return {
             sid: {"hasWork": sid in work,
                   "recovering": sid in recovering,
                   "pendingWork": sid in pending,
                   "reviewPassed": sid in passed and sid in markers
-                  and work.get(sid, 0) <= markers[sid]}
-            for sid in work.keys() | passed.keys() | recovering | pending
+                  and work.get(sid, 0) <= markers[sid]
+                  and _review_matches_work(lifecycles.get(sid), reviewed_work.get(sid)),
+                  "goalOpen": sid in open_goals,
+                  "queuedWork": sid in queued,
+                  **lifecycle_facts(sid)}
+            for sid in (work.keys() | passed.keys() | recovering | pending | queued | lifecycles.keys()
+                        | open_goals | goal_outcomes.keys())
         }
 
     async def create_review_loop(self, state):
@@ -440,3 +497,29 @@ class ReviewLoopRepositoryMixin:
                 .values(payload=json.dumps(state), revision=review_loops.c.revision + 1)
             )
         return True
+
+
+def _review_matches_work(register, reviewed_work_id):
+    """R1: with lifecycle facts, a pass counts only for the work it reviewed.
+
+    Sessions without lifecycle facts (legacy) keep the existing timeline rule.
+    """
+    if register is None:
+        return True
+    return reviewed_work_id is not None and reviewed_work_id == register["work"]["workId"]
+
+
+def _goal_stopped_current_work(register, outcome):
+    """A failed/cleared Goal stops the current work only if it ended after that work began."""
+    if register is None or outcome is None:
+        return False
+    from datetime import datetime
+
+    _status, ended_at = outcome
+    if not ended_at:
+        return True
+    try:
+        ended = datetime.fromisoformat(ended_at).timestamp()
+    except ValueError:
+        return True  # unreadable: never let it complete
+    return ended >= register["work"]["acceptedAt"]

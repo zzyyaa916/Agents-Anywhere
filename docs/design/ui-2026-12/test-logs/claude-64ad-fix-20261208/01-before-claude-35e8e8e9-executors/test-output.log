@@ -1,0 +1,1084 @@
+node(in task): v24.21.0 tz=Asia/Shanghai
+No entry for terminal type "unknown";
+using dumb terminal settings.
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/testenv312/bin/python
+rootdir: /tmp/aa-claude-launch/pre64-claude
+plugins: anyio-4.16.0
+collecting ... collected 79 items
+
+experiments/a8_joint_acceptance/test_claude_executors.py::test_production_or_unprefixed_database_refused[agents_anywhere] PASSED [  1%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_production_or_unprefixed_database_refused[agents_anywhere_fork] PASSED [  2%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_production_or_unprefixed_database_refused[aa_r1] PASSED [  3%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_production_or_unprefixed_database_refused[prod] PASSED [  5%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_non_loopback_postgres_and_bad_target_refused PASSED [  6%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_failed_remote_run_never_reports_pass PASSED [  7%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_a12_cannot_pass_off_windows PASSED [  8%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_executors_import_when_run_by_path PASSED [ 10%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_admitted_command_carries_env_in_argv_without_secret_values PASSED [ 11%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_malformed_parameters_stop[PG_USER-a b] PASSED [ 12%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_malformed_parameters_stop[PG_USER-x;rm] PASSED [ 13%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_malformed_parameters_stop[REDIS_PORT-6379;x] PASSED [ 15%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_malformed_parameters_stop[PG_URL_HOST-127.0.0.1:5432@evil] PASSED [ 16%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_malformed_parameters_stop[REDIS_PORT-] PASSED [ 17%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_transport_refused PASSED [ 18%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_local_timeout_without_token_reports_unknown PASSED [ 20%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_git_head_is_read_without_git_binary PASSED [ 21%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_local_execution_only_when_explicitly_requested PASSED [ 22%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_b3_03_ssh_transport_requires_explicit_trust_config PASSED [ 24%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_run4_local_transport_argv_never_carries_heavy_test_argv PASSED [ 25%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_run5_single_process_suites_get_no_redis_url PASSED [ 26%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_audit_d646c299_linux_default_transport_never_dispatches_local ERROR [ 27%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_default_mode_is_admission_and_default_target_is_not_local PASSED [ 29%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_oom_protection_on_every_heavy_stage_goes_through_aa_task_run ERROR [ 30%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_oom_protection_off_runs_directly_on_the_explicit_target ERROR [ 31%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_mode_switch_leaves_the_test_command_byte_identical FAILED [ 32%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[ADMISSION-] ERROR [ 34%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[ADMISSION-none] ERROR [ 35%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[ADMISSION-AA-TASK-RUN] ERROR [ 36%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[TRANSPORT-] ERROR [ 37%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[TRANSPORT-bash] ERROR [ 39%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[TRANSPORT-LOCAL] ERROR [ 40%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_missing_or_invalid_parameters_launch_nothing[ROOT-] ERROR [ 41%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_missing_or_invalid_parameters_launch_nothing[ROOT-relative] ERROR [ 43%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_missing_or_invalid_parameters_launch_nothing[DATABASE-agents_anywhere] ERROR [ 44%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_missing_or_invalid_parameters_launch_nothing[PG_URL_HOST-10.0.0.5:5432] ERROR [ 45%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_ssh_trust_failure_fails_closed_without_local_fallback[aa-task-run] ERROR [ 46%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_ssh_trust_failure_fails_closed_without_local_fallback[direct] ERROR [ 48%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_ssh_launch_error_propagates_without_local_fallback[aa-task-run] ERROR [ 49%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_ssh_launch_error_propagates_without_local_fallback[direct] ERROR [ 50%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_timeout_is_fail_not_local_retry[aa-task-run] ERROR [ 51%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_timeout_is_fail_not_local_retry[direct] ERROR [ 53%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_governance_mismatch_on_target_refuses_real_shell[aa-task-run-97] FAILED [ 54%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_governance_mismatch_on_target_refuses_real_shell[direct-98] FAILED [ 55%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_direct_mode_runs_when_target_has_no_guard FAILED [ 56%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_unadmitted_remote_variant_is_refused PASSED [ 58%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_guard_query_failures_refuse_direct[exit 2-pgrep query failed with exit 2] FAILED [ 59%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_guard_query_failures_refuse_direct[exit 3-pgrep query failed with exit 3] FAILED [ 60%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_guard_query_failures_refuse_direct[echo 'pgrep: Permission denied' >&2; exit 126-exit 126] FAILED [ 62%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_guard_query_failures_refuse_direct[exit 127-exit 127] FAILED [ 63%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_guard_query_failures_refuse_direct[kill -9 $$-exit 137] FAILED [ 64%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_guard_query_failures_refuse_direct[echo 'garbage'; exit 1-unexpected pgrep output] FAILED [ 65%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_guard_query_failures_refuse_direct[echo 'warning: something' >&2; exit 1-unexpected pgrep output] FAILED [ 67%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_guard_query_timeout_refuses_direct FAILED [ 68%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_missing_pgrep_refuses_direct FAILED [ 69%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_missing_timeout_refuses_direct FAILED [ 70%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_hidden_process_table_refuses_direct[missing] FAILED [ 72%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_hidden_process_table_refuses_direct[empty] FAILED [ 73%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_hidden_process_table_refuses_direct[unreadable] FAILED [ 74%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_guard_active_still_refuses_direct FAILED [ 75%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_guard_confirmed_absent_allows_direct FAILED [ 77%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_aa_task_run_mode_ignores_guard_query_entirely[exit 2] FAILED [ 78%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_aa_task_run_mode_ignores_guard_query_entirely[None] FAILED [ 79%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_aa_task_run_mode_ignores_guard_query_entirely[sleep 20] FAILED [ 81%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_codex_64ad6903_guard_detection_error_must_refuse_direct FAILED [ 82%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_codex_64ad6903_direct_requires_operator_to_name_remote_target[ssh] FAILED [ 83%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_codex_64ad6903_direct_requires_operator_to_name_remote_target[ai-ssh] FAILED [ 84%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_direct_rejects_empty_or_invalid_explicit_target[] PASSED [ 86%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_direct_rejects_empty_or_invalid_explicit_target[ ] PASSED [ 87%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_direct_rejects_empty_or_invalid_explicit_target[-oProxyCommand=x] PASSED [ 88%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_direct_rejects_empty_or_invalid_explicit_target[a b] PASSED [ 89%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_direct_rejects_empty_or_invalid_explicit_target[host;rm] PASSED [ 91%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_direct_rejects_empty_or_invalid_explicit_target[$(id)] PASSED [ 92%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_direct_rejects_empty_or_invalid_explicit_target[h\nx] PASSED [ 93%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_direct_with_explicit_target_is_accepted_and_recorded FAILED [ 94%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_direct_local_needs_no_remote_target PASSED [ 96%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_aa_task_run_mode_keeps_its_default_target FAILED [ 97%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_direct_without_target_launches_nothing[oracle] FAILED [ 98%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_direct_without_target_launches_nothing[files] FAILED [100%]
+
+==================================== ERRORS ====================================
+_ ERROR at setup of test_audit_d646c299_linux_default_transport_never_dispatches_local _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d77b00>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+        monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+        monkeypatch.setattr(oracle, "ROOT", str(oracle.REPO))
+        monkeypatch.setattr(oracle, "TARGET", "arm")
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)  # operator named the target
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:186: AttributeError
+_ ERROR at setup of test_oom_protection_on_every_heavy_stage_goes_through_aa_task_run _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d77170>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+        monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+        monkeypatch.setattr(oracle, "ROOT", str(oracle.REPO))
+        monkeypatch.setattr(oracle, "TARGET", "arm")
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)  # operator named the target
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:186: AttributeError
+_ ERROR at setup of test_oom_protection_off_runs_directly_on_the_explicit_target _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d75bb0>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+        monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+        monkeypatch.setattr(oracle, "ROOT", str(oracle.REPO))
+        monkeypatch.setattr(oracle, "TARGET", "arm")
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)  # operator named the target
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:186: AttributeError
+_ ERROR at setup of test_unknown_mode_or_target_fails_closed_before_launch[ADMISSION-] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7a5a0>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+        monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+        monkeypatch.setattr(oracle, "ROOT", str(oracle.REPO))
+        monkeypatch.setattr(oracle, "TARGET", "arm")
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)  # operator named the target
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:186: AttributeError
+_ ERROR at setup of test_unknown_mode_or_target_fails_closed_before_launch[ADMISSION-none] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7b4a0>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+        monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+        monkeypatch.setattr(oracle, "ROOT", str(oracle.REPO))
+        monkeypatch.setattr(oracle, "TARGET", "arm")
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)  # operator named the target
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:186: AttributeError
+_ ERROR at setup of test_unknown_mode_or_target_fails_closed_before_launch[ADMISSION-AA-TASK-RUN] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d787d0>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+        monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+        monkeypatch.setattr(oracle, "ROOT", str(oracle.REPO))
+        monkeypatch.setattr(oracle, "TARGET", "arm")
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)  # operator named the target
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:186: AttributeError
+_ ERROR at setup of test_unknown_mode_or_target_fails_closed_before_launch[TRANSPORT-] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d78770>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+        monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+        monkeypatch.setattr(oracle, "ROOT", str(oracle.REPO))
+        monkeypatch.setattr(oracle, "TARGET", "arm")
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)  # operator named the target
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:186: AttributeError
+_ ERROR at setup of test_unknown_mode_or_target_fails_closed_before_launch[TRANSPORT-bash] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7a690>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+        monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+        monkeypatch.setattr(oracle, "ROOT", str(oracle.REPO))
+        monkeypatch.setattr(oracle, "TARGET", "arm")
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)  # operator named the target
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:186: AttributeError
+_ ERROR at setup of test_unknown_mode_or_target_fails_closed_before_launch[TRANSPORT-LOCAL] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7e150>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+        monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+        monkeypatch.setattr(oracle, "ROOT", str(oracle.REPO))
+        monkeypatch.setattr(oracle, "TARGET", "arm")
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)  # operator named the target
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:186: AttributeError
+__ ERROR at setup of test_missing_or_invalid_parameters_launch_nothing[ROOT-] __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7cf50>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+        monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+        monkeypatch.setattr(oracle, "ROOT", str(oracle.REPO))
+        monkeypatch.setattr(oracle, "TARGET", "arm")
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)  # operator named the target
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:186: AttributeError
+_ ERROR at setup of test_missing_or_invalid_parameters_launch_nothing[ROOT-relative] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7f260>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+        monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+        monkeypatch.setattr(oracle, "ROOT", str(oracle.REPO))
+        monkeypatch.setattr(oracle, "TARGET", "arm")
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)  # operator named the target
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:186: AttributeError
+_ ERROR at setup of test_missing_or_invalid_parameters_launch_nothing[DATABASE-agents_anywhere] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7ce30>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+        monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+        monkeypatch.setattr(oracle, "ROOT", str(oracle.REPO))
+        monkeypatch.setattr(oracle, "TARGET", "arm")
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)  # operator named the target
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:186: AttributeError
+_ ERROR at setup of test_missing_or_invalid_parameters_launch_nothing[PG_URL_HOST-10.0.0.5:5432] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7bf50>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+        monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+        monkeypatch.setattr(oracle, "ROOT", str(oracle.REPO))
+        monkeypatch.setattr(oracle, "TARGET", "arm")
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)  # operator named the target
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:186: AttributeError
+_ ERROR at setup of test_ssh_trust_failure_fails_closed_without_local_fallback[aa-task-run] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d370e0>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+        monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+        monkeypatch.setattr(oracle, "ROOT", str(oracle.REPO))
+        monkeypatch.setattr(oracle, "TARGET", "arm")
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)  # operator named the target
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:186: AttributeError
+_ ERROR at setup of test_ssh_trust_failure_fails_closed_without_local_fallback[direct] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7a240>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+        monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+        monkeypatch.setattr(oracle, "ROOT", str(oracle.REPO))
+        monkeypatch.setattr(oracle, "TARGET", "arm")
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)  # operator named the target
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:186: AttributeError
+_ ERROR at setup of test_ssh_launch_error_propagates_without_local_fallback[aa-task-run] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d78e30>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+        monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+        monkeypatch.setattr(oracle, "ROOT", str(oracle.REPO))
+        monkeypatch.setattr(oracle, "TARGET", "arm")
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)  # operator named the target
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:186: AttributeError
+_ ERROR at setup of test_ssh_launch_error_propagates_without_local_fallback[direct] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7acc0>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+        monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+        monkeypatch.setattr(oracle, "ROOT", str(oracle.REPO))
+        monkeypatch.setattr(oracle, "TARGET", "arm")
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)  # operator named the target
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:186: AttributeError
+_____ ERROR at setup of test_timeout_is_fail_not_local_retry[aa-task-run] ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d19ac0>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+        monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+        monkeypatch.setattr(oracle, "ROOT", str(oracle.REPO))
+        monkeypatch.setattr(oracle, "TARGET", "arm")
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)  # operator named the target
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:186: AttributeError
+________ ERROR at setup of test_timeout_is_fail_not_local_retry[direct] ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d4e0f0>
+
+    @pytest.fixture
+    def linux_target(monkeypatch):
+        """Linux host, explicit local target, valid parameters; any local pytest is forbidden."""
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "TRANSPORT", "local")
+        monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
+        monkeypatch.setattr(oracle, "ROOT", str(oracle.REPO))
+        monkeypatch.setattr(oracle, "TARGET", "arm")
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)  # operator named the target
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:186: AttributeError
+=================================== FAILURES ===================================
+___________ test_mode_switch_leaves_the_test_command_byte_identical ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d78e60>
+
+    def test_mode_switch_leaves_the_test_command_byte_identical(monkeypatch):
+        """Only the admission wrapper differs; the product test invocation does not."""
+        monkeypatch.setattr(oracle, "ROOT", "/srv/aa")
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:279: AttributeError
+____ test_governance_mismatch_on_target_refuses_real_shell[aa-task-run-97] _____
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_governance_mismatch_on_ta0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d4d3d0>
+mode = 'aa-task-run', code = 97
+
+    @pytest.mark.parametrize("mode,code", [("aa-task-run", 97), ("direct", 98)])
+    def test_governance_mismatch_on_target_refuses_real_shell(tmp_path, monkeypatch, mode, code):
+        """Real bash runs the prelude against a fake target state (PATH has no aa-task-run;
+        a process named like the guard is alive) and must refuse with the mode's exit code."""
+        monkeypatch.setattr(oracle, "ADMISSION", mode)
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:360: AttributeError
+_______ test_governance_mismatch_on_target_refuses_real_shell[direct-98] _______
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_governance_mismatch_on_ta1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d773e0>
+mode = 'direct', code = 98
+
+    @pytest.mark.parametrize("mode,code", [("aa-task-run", 97), ("direct", 98)])
+    def test_governance_mismatch_on_target_refuses_real_shell(tmp_path, monkeypatch, mode, code):
+        """Real bash runs the prelude against a fake target state (PATH has no aa-task-run;
+        a process named like the guard is alive) and must refuse with the mode's exit code."""
+        monkeypatch.setattr(oracle, "ADMISSION", mode)
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:360: AttributeError
+________________ test_direct_mode_runs_when_target_has_no_guard ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_direct_mode_runs_when_tar0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d75640>
+
+    def test_direct_mode_runs_when_target_has_no_guard(tmp_path, monkeypatch):
+        monkeypatch.setattr(oracle, "ADMISSION", "direct")
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:380: AttributeError
+_ test_guard_query_failures_refuse_direct[exit 2-pgrep query failed with exit 2] _
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_guard_query_failures_refu0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7ea20>
+pgrep = 'exit 2', reason = 'pgrep query failed with exit 2'
+
+    @pytest.mark.parametrize("pgrep,reason", [
+        ("exit 2", "pgrep query failed with exit 2"),                       # syntax/query error
+        ("exit 3", "pgrep query failed with exit 3"),                       # fatal error
+        ("echo 'pgrep: Permission denied' >&2; exit 126", "exit 126"),       # permission error
+        ("exit 127", "exit 127"),                                           # broken binary
+        ("kill -9 $$", "exit 137"),                                         # crashed query
+        ("echo 'garbage'; exit 1", "unexpected pgrep output"),              # unparseable output
+        ("echo 'warning: something' >&2; exit 1", "unexpected pgrep output"),
+    ])
+    def test_guard_query_failures_refuse_direct(tmp_path, monkeypatch, pgrep, reason):
+>       result, ran = _direct(tmp_path, monkeypatch, _tool_dir(tmp_path, pgrep))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/a8_joint_acceptance/test_claude_executors.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_guard_query_failures_refu0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7ea20>
+bin_dir = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_guard_query_failures_refu0/bin')
+mode = 'direct'
+
+    def _direct(tmp_path, monkeypatch, bin_dir, *, mode="direct"):
+        monkeypatch.setattr(oracle, "ADMISSION", mode)
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:413: AttributeError
+_ test_guard_query_failures_refuse_direct[exit 3-pgrep query failed with exit 3] _
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_guard_query_failures_refu1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7e480>
+pgrep = 'exit 3', reason = 'pgrep query failed with exit 3'
+
+    @pytest.mark.parametrize("pgrep,reason", [
+        ("exit 2", "pgrep query failed with exit 2"),                       # syntax/query error
+        ("exit 3", "pgrep query failed with exit 3"),                       # fatal error
+        ("echo 'pgrep: Permission denied' >&2; exit 126", "exit 126"),       # permission error
+        ("exit 127", "exit 127"),                                           # broken binary
+        ("kill -9 $$", "exit 137"),                                         # crashed query
+        ("echo 'garbage'; exit 1", "unexpected pgrep output"),              # unparseable output
+        ("echo 'warning: something' >&2; exit 1", "unexpected pgrep output"),
+    ])
+    def test_guard_query_failures_refuse_direct(tmp_path, monkeypatch, pgrep, reason):
+>       result, ran = _direct(tmp_path, monkeypatch, _tool_dir(tmp_path, pgrep))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/a8_joint_acceptance/test_claude_executors.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_guard_query_failures_refu1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7e480>
+bin_dir = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_guard_query_failures_refu1/bin')
+mode = 'direct'
+
+    def _direct(tmp_path, monkeypatch, bin_dir, *, mode="direct"):
+        monkeypatch.setattr(oracle, "ADMISSION", mode)
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:413: AttributeError
+_ test_guard_query_failures_refuse_direct[echo 'pgrep: Permission denied' >&2; exit 126-exit 126] _
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_guard_query_failures_refu2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7ef30>
+pgrep = "echo 'pgrep: Permission denied' >&2; exit 126", reason = 'exit 126'
+
+    @pytest.mark.parametrize("pgrep,reason", [
+        ("exit 2", "pgrep query failed with exit 2"),                       # syntax/query error
+        ("exit 3", "pgrep query failed with exit 3"),                       # fatal error
+        ("echo 'pgrep: Permission denied' >&2; exit 126", "exit 126"),       # permission error
+        ("exit 127", "exit 127"),                                           # broken binary
+        ("kill -9 $$", "exit 137"),                                         # crashed query
+        ("echo 'garbage'; exit 1", "unexpected pgrep output"),              # unparseable output
+        ("echo 'warning: something' >&2; exit 1", "unexpected pgrep output"),
+    ])
+    def test_guard_query_failures_refuse_direct(tmp_path, monkeypatch, pgrep, reason):
+>       result, ran = _direct(tmp_path, monkeypatch, _tool_dir(tmp_path, pgrep))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/a8_joint_acceptance/test_claude_executors.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_guard_query_failures_refu2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7ef30>
+bin_dir = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_guard_query_failures_refu2/bin')
+mode = 'direct'
+
+    def _direct(tmp_path, monkeypatch, bin_dir, *, mode="direct"):
+        monkeypatch.setattr(oracle, "ADMISSION", mode)
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:413: AttributeError
+__________ test_guard_query_failures_refuse_direct[exit 127-exit 127] __________
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_guard_query_failures_refu3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d779e0>
+pgrep = 'exit 127', reason = 'exit 127'
+
+    @pytest.mark.parametrize("pgrep,reason", [
+        ("exit 2", "pgrep query failed with exit 2"),                       # syntax/query error
+        ("exit 3", "pgrep query failed with exit 3"),                       # fatal error
+        ("echo 'pgrep: Permission denied' >&2; exit 126", "exit 126"),       # permission error
+        ("exit 127", "exit 127"),                                           # broken binary
+        ("kill -9 $$", "exit 137"),                                         # crashed query
+        ("echo 'garbage'; exit 1", "unexpected pgrep output"),              # unparseable output
+        ("echo 'warning: something' >&2; exit 1", "unexpected pgrep output"),
+    ])
+    def test_guard_query_failures_refuse_direct(tmp_path, monkeypatch, pgrep, reason):
+>       result, ran = _direct(tmp_path, monkeypatch, _tool_dir(tmp_path, pgrep))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/a8_joint_acceptance/test_claude_executors.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_guard_query_failures_refu3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d779e0>
+bin_dir = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_guard_query_failures_refu3/bin')
+mode = 'direct'
+
+    def _direct(tmp_path, monkeypatch, bin_dir, *, mode="direct"):
+        monkeypatch.setattr(oracle, "ADMISSION", mode)
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:413: AttributeError
+_________ test_guard_query_failures_refuse_direct[kill -9 $$-exit 137] _________
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_guard_query_failures_refu4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d4dee0>
+pgrep = 'kill -9 $$', reason = 'exit 137'
+
+    @pytest.mark.parametrize("pgrep,reason", [
+        ("exit 2", "pgrep query failed with exit 2"),                       # syntax/query error
+        ("exit 3", "pgrep query failed with exit 3"),                       # fatal error
+        ("echo 'pgrep: Permission denied' >&2; exit 126", "exit 126"),       # permission error
+        ("exit 127", "exit 127"),                                           # broken binary
+        ("kill -9 $$", "exit 137"),                                         # crashed query
+        ("echo 'garbage'; exit 1", "unexpected pgrep output"),              # unparseable output
+        ("echo 'warning: something' >&2; exit 1", "unexpected pgrep output"),
+    ])
+    def test_guard_query_failures_refuse_direct(tmp_path, monkeypatch, pgrep, reason):
+>       result, ran = _direct(tmp_path, monkeypatch, _tool_dir(tmp_path, pgrep))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/a8_joint_acceptance/test_claude_executors.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_guard_query_failures_refu4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d4dee0>
+bin_dir = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_guard_query_failures_refu4/bin')
+mode = 'direct'
+
+    def _direct(tmp_path, monkeypatch, bin_dir, *, mode="direct"):
+        monkeypatch.setattr(oracle, "ADMISSION", mode)
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:413: AttributeError
+_ test_guard_query_failures_refuse_direct[echo 'garbage'; exit 1-unexpected pgrep output] _
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_guard_query_failures_refu5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d4d040>
+pgrep = "echo 'garbage'; exit 1", reason = 'unexpected pgrep output'
+
+    @pytest.mark.parametrize("pgrep,reason", [
+        ("exit 2", "pgrep query failed with exit 2"),                       # syntax/query error
+        ("exit 3", "pgrep query failed with exit 3"),                       # fatal error
+        ("echo 'pgrep: Permission denied' >&2; exit 126", "exit 126"),       # permission error
+        ("exit 127", "exit 127"),                                           # broken binary
+        ("kill -9 $$", "exit 137"),                                         # crashed query
+        ("echo 'garbage'; exit 1", "unexpected pgrep output"),              # unparseable output
+        ("echo 'warning: something' >&2; exit 1", "unexpected pgrep output"),
+    ])
+    def test_guard_query_failures_refuse_direct(tmp_path, monkeypatch, pgrep, reason):
+>       result, ran = _direct(tmp_path, monkeypatch, _tool_dir(tmp_path, pgrep))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/a8_joint_acceptance/test_claude_executors.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_guard_query_failures_refu5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d4d040>
+bin_dir = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_guard_query_failures_refu5/bin')
+mode = 'direct'
+
+    def _direct(tmp_path, monkeypatch, bin_dir, *, mode="direct"):
+        monkeypatch.setattr(oracle, "ADMISSION", mode)
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:413: AttributeError
+_ test_guard_query_failures_refuse_direct[echo 'warning: something' >&2; exit 1-unexpected pgrep output] _
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_guard_query_failures_refu6')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635ef3ef0>
+pgrep = "echo 'warning: something' >&2; exit 1"
+reason = 'unexpected pgrep output'
+
+    @pytest.mark.parametrize("pgrep,reason", [
+        ("exit 2", "pgrep query failed with exit 2"),                       # syntax/query error
+        ("exit 3", "pgrep query failed with exit 3"),                       # fatal error
+        ("echo 'pgrep: Permission denied' >&2; exit 126", "exit 126"),       # permission error
+        ("exit 127", "exit 127"),                                           # broken binary
+        ("kill -9 $$", "exit 137"),                                         # crashed query
+        ("echo 'garbage'; exit 1", "unexpected pgrep output"),              # unparseable output
+        ("echo 'warning: something' >&2; exit 1", "unexpected pgrep output"),
+    ])
+    def test_guard_query_failures_refuse_direct(tmp_path, monkeypatch, pgrep, reason):
+>       result, ran = _direct(tmp_path, monkeypatch, _tool_dir(tmp_path, pgrep))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/a8_joint_acceptance/test_claude_executors.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_guard_query_failures_refu6')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635ef3ef0>
+bin_dir = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_guard_query_failures_refu6/bin')
+mode = 'direct'
+
+    def _direct(tmp_path, monkeypatch, bin_dir, *, mode="direct"):
+        monkeypatch.setattr(oracle, "ADMISSION", mode)
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:413: AttributeError
+___________________ test_guard_query_timeout_refuses_direct ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_guard_query_timeout_refus0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7a870>
+
+    def test_guard_query_timeout_refuses_direct(tmp_path, monkeypatch):
+>       monkeypatch.setattr(oracle, "GUARD_QUERY_TIMEOUT", 1)
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'GUARD_QUERY_TIMEOUT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:437: AttributeError
+______________________ test_missing_pgrep_refuses_direct _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_missing_pgrep_refuses_dir0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d79610>
+
+    def test_missing_pgrep_refuses_direct(tmp_path, monkeypatch):
+>       result, ran = _direct(tmp_path, monkeypatch, _tool_dir(tmp_path, None))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/a8_joint_acceptance/test_claude_executors.py:443: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_missing_pgrep_refuses_dir0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d79610>
+bin_dir = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_missing_pgrep_refuses_dir0/bin')
+mode = 'direct'
+
+    def _direct(tmp_path, monkeypatch, bin_dir, *, mode="direct"):
+        monkeypatch.setattr(oracle, "ADMISSION", mode)
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:413: AttributeError
+_____________________ test_missing_timeout_refuses_direct ______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_missing_timeout_refuses_d0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d79b50>
+
+    def test_missing_timeout_refuses_direct(tmp_path, monkeypatch):
+>       result, ran = _direct(tmp_path, monkeypatch, _tool_dir(tmp_path, "exit 1", with_timeout=False))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/a8_joint_acceptance/test_claude_executors.py:448: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_missing_timeout_refuses_d0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d79b50>
+bin_dir = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_missing_timeout_refuses_d0/bin')
+mode = 'direct'
+
+    def _direct(tmp_path, monkeypatch, bin_dir, *, mode="direct"):
+        monkeypatch.setattr(oracle, "ADMISSION", mode)
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:413: AttributeError
+______________ test_hidden_process_table_refuses_direct[missing] _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_hidden_process_table_refu0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7f530>
+probe = 'missing'
+
+    @pytest.mark.parametrize("probe", ["missing", "empty", "unreadable"])
+    def test_hidden_process_table_refuses_direct(tmp_path, monkeypatch, probe):
+        path = tmp_path / "cmdline"
+        if probe != "missing":
+            path.write_bytes(b"" if probe == "empty" else b"/sbin/init\0")
+        if probe == "unreadable":
+            path.chmod(0)
+>       monkeypatch.setattr(oracle, "GUARD_VISIBILITY_PROBE", str(path))
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'GUARD_VISIBILITY_PROBE'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:459: AttributeError
+_______________ test_hidden_process_table_refuses_direct[empty] ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_hidden_process_table_refu1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7d5e0>
+probe = 'empty'
+
+    @pytest.mark.parametrize("probe", ["missing", "empty", "unreadable"])
+    def test_hidden_process_table_refuses_direct(tmp_path, monkeypatch, probe):
+        path = tmp_path / "cmdline"
+        if probe != "missing":
+            path.write_bytes(b"" if probe == "empty" else b"/sbin/init\0")
+        if probe == "unreadable":
+            path.chmod(0)
+>       monkeypatch.setattr(oracle, "GUARD_VISIBILITY_PROBE", str(path))
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'GUARD_VISIBILITY_PROBE'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:459: AttributeError
+_____________ test_hidden_process_table_refuses_direct[unreadable] _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_hidden_process_table_refu2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7e870>
+probe = 'unreadable'
+
+    @pytest.mark.parametrize("probe", ["missing", "empty", "unreadable"])
+    def test_hidden_process_table_refuses_direct(tmp_path, monkeypatch, probe):
+        path = tmp_path / "cmdline"
+        if probe != "missing":
+            path.write_bytes(b"" if probe == "empty" else b"/sbin/init\0")
+        if probe == "unreadable":
+            path.chmod(0)
+>       monkeypatch.setattr(oracle, "GUARD_VISIBILITY_PROBE", str(path))
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'GUARD_VISIBILITY_PROBE'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:459: AttributeError
+____________________ test_guard_active_still_refuses_direct ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_guard_active_still_refuse0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7e420>
+
+    def test_guard_active_still_refuses_direct(tmp_path, monkeypatch):
+>       result, ran = _direct(tmp_path, monkeypatch, _tool_dir(tmp_path, "echo 4242; exit 0"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/a8_joint_acceptance/test_claude_executors.py:469: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_guard_active_still_refuse0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7e420>
+bin_dir = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_guard_active_still_refuse0/bin')
+mode = 'direct'
+
+    def _direct(tmp_path, monkeypatch, bin_dir, *, mode="direct"):
+        monkeypatch.setattr(oracle, "ADMISSION", mode)
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:413: AttributeError
+__________________ test_guard_confirmed_absent_allows_direct ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_guard_confirmed_absent_al0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7f4a0>
+
+    def test_guard_confirmed_absent_allows_direct(tmp_path, monkeypatch):
+>       result, ran = _direct(tmp_path, monkeypatch, _tool_dir(tmp_path, "exit 1"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/a8_joint_acceptance/test_claude_executors.py:474: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_guard_confirmed_absent_al0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7f4a0>
+bin_dir = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_guard_confirmed_absent_al0/bin')
+mode = 'direct'
+
+    def _direct(tmp_path, monkeypatch, bin_dir, *, mode="direct"):
+        monkeypatch.setattr(oracle, "ADMISSION", mode)
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:413: AttributeError
+__________ test_aa_task_run_mode_ignores_guard_query_entirely[exit 2] __________
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_aa_task_run_mode_ignores_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7c8f0>
+pgrep = 'exit 2'
+
+    @pytest.mark.parametrize("pgrep", ["exit 2", None, "sleep 20"])
+    def test_aa_task_run_mode_ignores_guard_query_entirely(tmp_path, monkeypatch, pgrep):
+        """Admission mode never consults the guard; it only requires aa-task-run (97 if absent)."""
+        bin_dir = _tool_dir(tmp_path, pgrep)
+>       result, ran = _direct(tmp_path, monkeypatch, bin_dir, mode="aa-task-run")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/a8_joint_acceptance/test_claude_executors.py:482: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_aa_task_run_mode_ignores_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7c8f0>
+bin_dir = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_aa_task_run_mode_ignores_0/bin')
+mode = 'aa-task-run'
+
+    def _direct(tmp_path, monkeypatch, bin_dir, *, mode="direct"):
+        monkeypatch.setattr(oracle, "ADMISSION", mode)
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:413: AttributeError
+___________ test_aa_task_run_mode_ignores_guard_query_entirely[None] ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_aa_task_run_mode_ignores_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7ec90>
+pgrep = None
+
+    @pytest.mark.parametrize("pgrep", ["exit 2", None, "sleep 20"])
+    def test_aa_task_run_mode_ignores_guard_query_entirely(tmp_path, monkeypatch, pgrep):
+        """Admission mode never consults the guard; it only requires aa-task-run (97 if absent)."""
+        bin_dir = _tool_dir(tmp_path, pgrep)
+>       result, ran = _direct(tmp_path, monkeypatch, bin_dir, mode="aa-task-run")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/a8_joint_acceptance/test_claude_executors.py:482: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_aa_task_run_mode_ignores_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7ec90>
+bin_dir = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_aa_task_run_mode_ignores_1/bin')
+mode = 'aa-task-run'
+
+    def _direct(tmp_path, monkeypatch, bin_dir, *, mode="direct"):
+        monkeypatch.setattr(oracle, "ADMISSION", mode)
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:413: AttributeError
+_________ test_aa_task_run_mode_ignores_guard_query_entirely[sleep 20] _________
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_aa_task_run_mode_ignores_2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d378f0>
+pgrep = 'sleep 20'
+
+    @pytest.mark.parametrize("pgrep", ["exit 2", None, "sleep 20"])
+    def test_aa_task_run_mode_ignores_guard_query_entirely(tmp_path, monkeypatch, pgrep):
+        """Admission mode never consults the guard; it only requires aa-task-run (97 if absent)."""
+        bin_dir = _tool_dir(tmp_path, pgrep)
+>       result, ran = _direct(tmp_path, monkeypatch, bin_dir, mode="aa-task-run")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/a8_joint_acceptance/test_claude_executors.py:482: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_aa_task_run_mode_ignores_2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d378f0>
+bin_dir = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_aa_task_run_mode_ignores_2/bin')
+mode = 'aa-task-run'
+
+    def _direct(tmp_path, monkeypatch, bin_dir, *, mode="direct"):
+        monkeypatch.setattr(oracle, "ADMISSION", mode)
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:413: AttributeError
+_________ test_codex_64ad6903_guard_detection_error_must_refuse_direct _________
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_codex_64ad6903_guard_dete0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d797c0>
+
+    def test_codex_64ad6903_guard_detection_error_must_refuse_direct(tmp_path, monkeypatch):
+        """Verbatim from Codex residual_checks.py (fake pgrep exit 2 ahead of the system PATH)."""
+        import os
+    
+        monkeypatch.setattr(oracle, "ADMISSION", "direct")
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)  # DIRECT-02 now also requires a named target
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:495: AttributeError
+___ test_codex_64ad6903_direct_requires_operator_to_name_remote_target[ssh] ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d7baa0>
+transport = 'ssh'
+
+    @pytest.mark.parametrize("transport", ["ssh", "ai-ssh"])
+    def test_codex_64ad6903_direct_requires_operator_to_name_remote_target(monkeypatch, transport):
+        fresh = _fresh(monkeypatch, AA_JOINT_ADMISSION="direct", AA_JOINT_TRANSPORT=transport,
+                       AA_JOINT_ORACLE_ROOT="/fixture/no-connection")
+>       with pytest.raises(ValueError, match="AA_JOINT_ORACLE_TARGET"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+experiments/a8_joint_acceptance/test_claude_executors.py:523: Failed
+__ test_codex_64ad6903_direct_requires_operator_to_name_remote_target[ai-ssh] __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635d75640>
+transport = 'ai-ssh'
+
+    @pytest.mark.parametrize("transport", ["ssh", "ai-ssh"])
+    def test_codex_64ad6903_direct_requires_operator_to_name_remote_target(monkeypatch, transport):
+        fresh = _fresh(monkeypatch, AA_JOINT_ADMISSION="direct", AA_JOINT_TRANSPORT=transport,
+                       AA_JOINT_ORACLE_ROOT="/fixture/no-connection")
+>       with pytest.raises(ValueError, match="AA_JOINT_ORACLE_TARGET"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+experiments/a8_joint_acceptance/test_claude_executors.py:523: Failed
+__________ test_direct_with_explicit_target_is_accepted_and_recorded ___________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635b1f8c0>
+
+    def test_direct_with_explicit_target_is_accepted_and_recorded(monkeypatch):
+        fresh = _fresh(monkeypatch, AA_JOINT_ADMISSION="direct", AA_JOINT_TRANSPORT="ai-ssh",
+                       AA_JOINT_ORACLE_ROOT="/fixture/no-connection", AA_JOINT_ORACLE_TARGET="oom-off-host")
+        fresh["_safe_inputs"]()
+        record = fresh["execution_record"]()
+>       assert record["target"] == "oom-off-host" and record["targetSource"] == "AA_JOINT_ORACLE_TARGET"
+                                                      ^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'targetSource'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:540: KeyError
+________________ test_aa_task_run_mode_keeps_its_default_target ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635b1fce0>
+
+    def test_aa_task_run_mode_keeps_its_default_target(monkeypatch):
+        fresh = _fresh(monkeypatch, AA_JOINT_ORACLE_ROOT="/fixture/no-connection")
+        fresh["_safe_inputs"]()
+        record = fresh["execution_record"]()
+>       assert record["admission"] == "aa-task-run" and record["targetSource"].startswith("built-in default")
+                                                        ^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'targetSource'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:555: KeyError
+_____________ test_direct_without_target_launches_nothing[oracle] ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_direct_without_target_lau0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635b1c3e0>
+driver = 'oracle'
+
+    @pytest.mark.parametrize("driver", ["oracle", "files"])
+    def test_direct_without_target_launches_nothing(tmp_path, monkeypatch, driver):
+        files = _files_module()
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "ADMISSION", "direct")
+        monkeypatch.setattr(oracle, "TRANSPORT", "ai-ssh")
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", False)
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:564: AttributeError
+______________ test_direct_without_target_launches_nothing[files] ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-32/test_direct_without_target_lau1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf56635b1c9e0>
+driver = 'files'
+
+    @pytest.mark.parametrize("driver", ["oracle", "files"])
+    def test_direct_without_target_launches_nothing(tmp_path, monkeypatch, driver):
+        files = _files_module()
+        monkeypatch.setattr(oracle.sys, "platform", "linux")
+        monkeypatch.setattr(oracle, "ADMISSION", "direct")
+        monkeypatch.setattr(oracle, "TRANSPORT", "ai-ssh")
+>       monkeypatch.setattr(oracle, "TARGET_EXPLICIT", False)
+E       AttributeError: <module 'experiments.a8_joint_acceptance.claude_r1_oracle' from '/tmp/aa-claude-launch/pre64-claude/experiments/a8_joint_acceptance/claude_r1_oracle.py'> has no attribute 'TARGET_EXPLICIT'
+
+experiments/a8_joint_acceptance/test_claude_executors.py:564: AttributeError
+=========================== short test summary info ============================
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_mode_switch_leaves_the_test_command_byte_identical
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_governance_mismatch_on_target_refuses_real_shell[aa-task-run-97]
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_governance_mismatch_on_target_refuses_real_shell[direct-98]
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_direct_mode_runs_when_target_has_no_guard
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_guard_query_failures_refuse_direct[exit 2-pgrep query failed with exit 2]
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_guard_query_failures_refuse_direct[exit 3-pgrep query failed with exit 3]
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_guard_query_failures_refuse_direct[echo 'pgrep: Permission denied' >&2; exit 126-exit 126]
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_guard_query_failures_refuse_direct[exit 127-exit 127]
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_guard_query_failures_refuse_direct[kill -9 $$-exit 137]
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_guard_query_failures_refuse_direct[echo 'garbage'; exit 1-unexpected pgrep output]
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_guard_query_failures_refuse_direct[echo 'warning: something' >&2; exit 1-unexpected pgrep output]
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_guard_query_timeout_refuses_direct
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_missing_pgrep_refuses_direct
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_missing_timeout_refuses_direct
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_hidden_process_table_refuses_direct[missing]
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_hidden_process_table_refuses_direct[empty]
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_hidden_process_table_refuses_direct[unreadable]
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_guard_active_still_refuses_direct
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_guard_confirmed_absent_allows_direct
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_aa_task_run_mode_ignores_guard_query_entirely[exit 2]
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_aa_task_run_mode_ignores_guard_query_entirely[None]
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_aa_task_run_mode_ignores_guard_query_entirely[sleep 20]
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_codex_64ad6903_guard_detection_error_must_refuse_direct
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_codex_64ad6903_direct_requires_operator_to_name_remote_target[ssh]
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_codex_64ad6903_direct_requires_operator_to_name_remote_target[ai-ssh]
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_direct_with_explicit_target_is_accepted_and_recorded
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_aa_task_run_mode_keeps_its_default_target
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_direct_without_target_launches_nothing[oracle]
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_direct_without_target_launches_nothing[files]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_audit_d646c299_linux_default_transport_never_dispatches_local
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_oom_protection_on_every_heavy_stage_goes_through_aa_task_run
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_oom_protection_off_runs_directly_on_the_explicit_target
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[ADMISSION-]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[ADMISSION-none]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[ADMISSION-AA-TASK-RUN]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[TRANSPORT-]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[TRANSPORT-bash]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[TRANSPORT-LOCAL]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_missing_or_invalid_parameters_launch_nothing[ROOT-]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_missing_or_invalid_parameters_launch_nothing[ROOT-relative]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_missing_or_invalid_parameters_launch_nothing[DATABASE-agents_anywhere]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_missing_or_invalid_parameters_launch_nothing[PG_URL_HOST-10.0.0.5:5432]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_ssh_trust_failure_fails_closed_without_local_fallback[aa-task-run]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_ssh_trust_failure_fails_closed_without_local_fallback[direct]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_ssh_launch_error_propagates_without_local_fallback[aa-task-run]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_ssh_launch_error_propagates_without_local_fallback[direct]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_timeout_is_fail_not_local_retry[aa-task-run]
+ERROR experiments/a8_joint_acceptance/test_claude_executors.py::test_timeout_is_fail_not_local_retry[direct]
+=================== 29 failed, 31 passed, 19 errors in 0.95s ===================

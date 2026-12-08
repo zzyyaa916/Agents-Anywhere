@@ -1,0 +1,10 @@
+remote(stdin to ai-ssh arm bash -s): set -eu; export PATH=/opt/node24/bin:$PATH; cd /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude; timeout -k 15 900 aa-task-run --class heavy -- timeout -k 15 600 /usr/bin/env -C /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude PATH=/opt/node24/bin:/usr/local/bin:/usr/bin:/bin PYTHONPATH=/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude/connector:/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude/server TZ=Asia/Shanghai sh -c 'echo "node(in task): $(node -v) tz=$TZ"; exec "$@"' x /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/testenv312/bin/python -m pytest -v -p no:cacheprovider --rootdir=/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude experiments/a8_joint_acceptance/test_claude_executors.py 
+checkout: /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude
+head: 456740e4484994b9603043d78760b9317e1628c1
+dirty: 1 paths
+python: Python 3.12.16
+node: v24.21.0 (PATH-first in remote task)
+tz(host): UTC+0000; tz(test): Asia/Shanghai
+start: 2026-12-08T04:24:20Z
+exit: 0
+end: 2026-12-08T04:24:22Z

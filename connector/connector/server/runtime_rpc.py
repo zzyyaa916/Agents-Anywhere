@@ -472,7 +472,7 @@ class RuntimeRpcHandler:
             runtime = self._resolve_agent_runtime(params)
             return self._runtime_result(
                 runtime,
-                await dispatch_session_create(runtime, params),
+                await _with_execution_binding(runtime, params, dispatch_session_create),
             )
         if method == "session.sync":
             return self.accept_session_sync(params)
@@ -522,7 +522,7 @@ class RuntimeRpcHandler:
             runtime = self._resolve_agent_runtime(params)
             return self._runtime_result(
                 runtime,
-                await dispatch_session_send_message(runtime, params),
+                await _with_execution_binding(runtime, params, dispatch_session_send_message),
             )
         if method == "session.steer":
             runtime = self._resolve_agent_runtime(params)
@@ -626,3 +626,22 @@ class RuntimeRpcHandler:
             "runtime": scope.runtime_type,
             "runtimeId": scope.runtime_id,
         }
+
+
+async def _with_execution_binding(runtime, params, dispatch):
+    """R1: remember the Server work binding so the native start can report it."""
+    reporter = getattr(getattr(runtime, "host", None), "execution_lifecycle", None)
+    binding = params.get("executionBinding")
+    session_id = params.get("sessionId")
+    runtime_id = params.get("runtimeId") or params.get("runtime")
+    if reporter is None or binding is None or not isinstance(session_id, str):
+        return await dispatch(runtime, params)
+    reporter.bind(runtime_id, session_id, binding)
+    try:
+        result = await dispatch(runtime, params)
+    except BaseException:
+        reporter.discard_binding(runtime_id, session_id, binding)
+        raise
+    if isinstance(result, dict) and result.get("ok") is False:
+        reporter.discard_binding(runtime_id, session_id, binding)
+    return result

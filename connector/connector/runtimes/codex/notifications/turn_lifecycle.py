@@ -39,6 +39,9 @@ class CodexTurnLifecycleHandler:
         if turn_id is not None:
             self.active_turn_ids[session_id] = turn_id
             self.timeline.begin_turn(thread_id, turn_id)
+            reporter = getattr(self.host, "execution_lifecycle", None)
+            if reporter is not None:
+                await reporter.started(runtime="codex", session_id=session_id, native_execution_id=turn_id)
         await self.notice_handler.close_execution_errors_for_started_turn(session_id)
         await self.session_states.update(
             session_id=session_id,
@@ -98,6 +101,7 @@ class CodexTurnLifecycleHandler:
             status="idle",
             metadata={"source": f"codex.{method}"},
         )
+        await self._report_end(session_id, turn_id, *_native_outcome(method, event.params))
 
     async def handle_turn_failed(
         self,
@@ -160,6 +164,17 @@ class CodexTurnLifecycleHandler:
                 **({"turn_id": turn_id} if turn_id else {}),
             },
         )
+        await self._report_end(session_id, turn_id, "failed", None)
+
+    async def _report_end(self, session_id, turn_id, outcome, normal_source):
+        """R1: terminal, then drain once the turn slot is released and idle/error published."""
+        reporter = getattr(self.host, "execution_lifecycle", None)
+        if reporter is None or turn_id is None:
+            return
+        await reporter.terminal(runtime="codex", session_id=session_id, native_execution_id=turn_id,
+                                outcome=outcome, normal_source=normal_source)
+        await reporter.drained(runtime="codex", session_id=session_id, native_execution_id=turn_id,
+                               local_work_pending=session_id in self.active_turn_ids)
 
     async def _finish_superseded_turn(
         self, session_id: str, thread_id: str, turn_id: str | None, method: str
@@ -179,3 +194,16 @@ class CodexTurnLifecycleHandler:
             metadata={"source": f"codex.{method}"},
         )
         return True
+
+
+def _native_outcome(method: str, params) -> tuple[str, str | None]:
+    """Only an explicit native ``turn.status == "completed"`` is a normal end."""
+    turn = params.get("turn") if isinstance(params, dict) else None
+    status = turn.get("status") if isinstance(turn, dict) else None
+    if method != "turn/completed":
+        return {"turn/interrupted": "interrupted", "turn/cancelled": "cancelled"}.get(method, "unknown"), None
+    if status == "completed" and not (isinstance(turn, dict) and turn.get("error")):
+        return "normal", "codex.turn.completed"
+    if status in {"interrupted", "failed"}:
+        return status, None
+    return "unknown", None

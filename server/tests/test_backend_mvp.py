@@ -192,6 +192,16 @@ def _create_test_project(client, headers, connector_id, cwd="/repo") -> str:
     return response.json()["project"]["id"]
 
 
+
+def grant_workdir(client, session_id: str, root: str) -> dict[str, Any]:
+    """A-12: the user explicitly authorizes the session working directory."""
+    async def grant():
+        session = await client.app.state.store.get_session(session_id)
+        owner = (await client.app.state.store.get_connector(session.connectorId)).userId
+        await client.app.state.store.grant_file_root(session_id, user_id=owner, root=root, kind="workdir")
+    asyncio.run(grant())
+    return {"version": 1, "grants": [root], "workdir": root}
+
 def create_connector_and_session(
     client: TestClient,
     user_id: str = ADMIN_USER,
@@ -1397,6 +1407,9 @@ class FakeLocalRpc:
         *,
         timeout: float = 30,
     ) -> Any:
+        if method == "fs.accessInfo" and not self.fail:
+            # A-12 capability probe; not recorded so file-call assertions stay exact.
+            return {"fileAccessAuthorizationV1": True}
         self.requests.append((connector_id, method, params, timeout))
         if self.fail:
             raise ConnectorRpcError("codex_error", "request gone")
@@ -10740,46 +10753,42 @@ def test_failed_turn_creates_blocking_execution_error_interaction(tmp_path):
 
 def test_connector_fs_read_does_not_require_takeover(tmp_path):
     client = make_client(tmp_path)
-    connector_id, _, _session_id, headers = create_connector_and_session(client)
+    connector_id, _, session_id, headers = create_connector_and_session(client)
     fake_rpc = FakeLocalRpc()
     client.app.state.rpc = fake_rpc
     asyncio.run(client.app.state.store.set_connector_status(connector_id, "online"))
+    access = grant_workdir(client, session_id, "/repo")
 
     response = client.post(
-        f"/connectors/{connector_id}/fs/read?root=/repo",
+        f"/connectors/{connector_id}/fs/read?sessionId={session_id}",
         headers=headers,
         json={"path": "README.md"},
     )
 
     assert response.status_code == 200
     assert fake_rpc.requests[-1][1] == "fs.prepareDownload"
-    assert fake_rpc.requests[-1][2]["sessionId"] == f"browse_{connector_id}"
+    assert fake_rpc.requests[-1][2]["sessionId"] == session_id
+    assert fake_rpc.requests[-1][2]["fileAccess"] == access
 
 
-def test_connector_fs_read_allows_absolute_paths_outside_workspace_root(tmp_path):
+def test_connector_fs_read_rejects_absolute_paths_outside_authorized_roots(tmp_path):
+    # A-12 (user ruling): only the session working directory and explicitly
+    # authorized directories are reachable; this used to return 200.
     client = make_client(tmp_path)
-    connector_id, _, _session_id, headers = create_connector_and_session(client)
+    connector_id, _, session_id, headers = create_connector_and_session(client)
     fake_rpc = FakeLocalRpc()
     client.app.state.rpc = fake_rpc
     asyncio.run(client.app.state.store.set_connector_status(connector_id, "online"))
+    grant_workdir(client, session_id, "/repo")
 
-    response = client.post(
-        f"/connectors/{connector_id}/fs/read?root=/repo",
-        headers=headers,
-        json={"path": "/etc/passwd"},
-    )
-
-    assert response.status_code == 200
-    assert fake_rpc.requests[-1] == (
-        connector_id,
-        "fs.prepareDownload",
-        {
-            "sessionId": f"browse_{connector_id}",
-            "root": "/repo",
-            "path": "/etc/passwd",
-        },
-        30,
-    )
+    for query in (f"sessionId={session_id}", "root=/repo", f"sessionId={session_id}&root=/"):
+        response = client.post(
+            f"/connectors/{connector_id}/fs/read?{query}",
+            headers=headers,
+            json={"path": "/etc/passwd"},
+        )
+        assert response.status_code == 403, query
+    assert not [request for request in fake_rpc.requests if request[1] == "fs.prepareDownload"]
 
 
 def test_connector_fs_read_prepares_transfer_without_persisting(tmp_path):
@@ -10796,6 +10805,8 @@ def test_connector_fs_read_prepares_transfer_without_persisting(tmp_path):
             *,
             timeout: float = 30,
         ) -> Any:
+            if method == "fs.accessInfo":
+                return {"fileAccessAuthorizationV1": True}
             self.requests.append((connector_id, method, params, timeout))
             if method == "fs.prepareDownload":
                 return {
@@ -10813,8 +10824,9 @@ def test_connector_fs_read_prepares_transfer_without_persisting(tmp_path):
     client.app.state.rpc = fake_rpc
     asyncio.run(client.app.state.store.set_connector_status(connector_id, "online"))
 
+    access = grant_workdir(client, _session_id, "/repo")
     prepare_response = client.post(
-        f"/connectors/{connector_id}/fs/read?root=/repo",
+        f"/connectors/{connector_id}/fs/read?sessionId={_session_id}",
         headers=headers,
         json={"path": "payload.bin"},
     )
@@ -10823,7 +10835,7 @@ def test_connector_fs_read_prepares_transfer_without_persisting(tmp_path):
     assert prepared["downloadUrl"].startswith(f"/api/v2/connectors/{connector_id}/fs/transfers/")
     assert "contentBase64" not in prepared
     assert fake_rpc.requests[0][1] == "fs.prepareDownload"
-    assert fake_rpc.requests[0][2]["root"] == "/repo"
+    assert fake_rpc.requests[0][2]["fileAccess"] == access and "root" not in fake_rpc.requests[0][2]
     assert fake_rpc.requests[0][2]["path"] == "/repo/payload.bin"
 
 
@@ -10874,13 +10886,14 @@ def test_fs_and_shell_rpc_forward_validated_workspace_params(tmp_path):
     asyncio.run(client.app.state.store.set_connector_status(connector_id, "online"))
     assert client.post(f"/sessions/{session_id}/takeover", headers=headers).status_code == 200
 
+    access = grant_workdir(client, session_id, "/repo")
     write_response = client.post(
-        f"/connectors/{connector_id}/fs/write?root=/repo",
+        f"/connectors/{connector_id}/fs/write?sessionId={session_id}&root=/ignored",
         headers=headers,
         json={"path": "src/index.ts", "content": "hello"},
     )
     list_response = client.post(
-        f"/connectors/{connector_id}/fs/list?root=/repo",
+        f"/connectors/{connector_id}/fs/list?sessionId={session_id}",
         headers=headers,
         json={"path": "."},
     )
@@ -10903,8 +10916,8 @@ def test_fs_and_shell_rpc_forward_validated_workspace_params(tmp_path):
             connector_id,
             "fs.writeFile",
             {
-                "sessionId": f"browse_{connector_id}",
-                "root": "/repo",
+                "sessionId": session_id,
+                "fileAccess": access,
                 "path": "/repo/src/index.ts",
                 "content": "hello",
                 "encoding": "utf8",
@@ -10915,9 +10928,9 @@ def test_fs_and_shell_rpc_forward_validated_workspace_params(tmp_path):
             connector_id,
             "fs.readDir",
             {
-                "sessionId": f"browse_{connector_id}",
-                "root": "/repo",
-                "path": "/repo",
+                "sessionId": session_id,
+                "fileAccess": access,
+                "path": "",
             },
             30,
         ),
@@ -10962,13 +10975,14 @@ def test_fs_and_shell_rpc_forward_windows_workspace_params(tmp_path):
     )
     assert client.post(f"/sessions/{session.id}/takeover", headers=headers).status_code == 200
 
+    access = grant_workdir(client, session.id, r"C:\Users\admin")
     list_response = client.post(
-        f"/connectors/{connector_id}/fs/list?root=C%3A%5CUsers%5Cadmin",
+        f"/connectors/{connector_id}/fs/list?sessionId={session.id}",
         headers=headers,
         json={"path": "."},
     )
     slash_drive_response = client.post(
-        f"/connectors/{connector_id}/fs/read?root=C%3A%5CUsers%5Cadmin",
+        f"/connectors/{connector_id}/fs/read?sessionId={session.id}",
         headers=headers,
         json={"path": "/C:/Users/admin/agent-server/README.md"},
     )
@@ -10986,9 +11000,9 @@ def test_fs_and_shell_rpc_forward_windows_workspace_params(tmp_path):
             connector_id,
             "fs.readDir",
             {
-                "sessionId": f"browse_{connector_id}",
-                "root": r"C:\Users\admin",
-                "path": r"C:\Users\admin",
+                "sessionId": session.id,
+                "fileAccess": access,
+                "path": "",
             },
             30,
         ),
@@ -10996,8 +11010,8 @@ def test_fs_and_shell_rpc_forward_windows_workspace_params(tmp_path):
             connector_id,
             "fs.prepareDownload",
             {
-                "sessionId": f"browse_{connector_id}",
-                "root": r"C:\Users\admin",
+                "sessionId": session.id,
+                "fileAccess": access,
                 "path": r"C:\Users\admin\agent-server\README.md",
             },
             30,
@@ -11037,27 +11051,10 @@ def test_connector_fs_list_supports_body_and_query_roots(tmp_path):
 
     assert legacy_response.status_code == 200
     assert query_response.status_code == 200
+    # A-12 picker (no session): directory names only, never file reads.
     assert fake_rpc.requests[-2:] == [
-        (
-            connector_id,
-            "fs.readDir",
-            {
-                "sessionId": f"browse_{connector_id}",
-                "root": "~",
-                "path": "~",
-            },
-            30,
-        ),
-        (
-            connector_id,
-            "fs.readDir",
-            {
-                "sessionId": f"browse_{connector_id}",
-                "root": "/repo",
-                "path": "/repo/src",
-            },
-            30,
-        ),
+        (connector_id, "fs.listDirectories", {"path": "~"}, 30),
+        (connector_id, "fs.listDirectories", {"path": "/repo/src"}, 30),
     ]
 
 
@@ -11075,16 +11072,8 @@ def test_connector_fs_list_preserves_windows_empty_top_level(tmp_path):
     )
 
     assert response.status_code == 200
-    assert fake_rpc.requests[-1] == (
-        connector_id,
-        "fs.readDir",
-        {
-            "sessionId": f"browse_{connector_id}",
-            "root": r"C:\Users\admin",
-            "path": "",
-        },
-        30,
-    )
+    # A-12 picker: the Windows top level ("") is forwarded so the Connector lists drives.
+    assert fake_rpc.requests[-1] == (connector_id, "fs.listDirectories", {"path": ""}, 30)
 
 
 def test_shell_task_start_waits_for_connector_completion(tmp_path):

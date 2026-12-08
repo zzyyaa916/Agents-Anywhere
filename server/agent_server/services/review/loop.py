@@ -375,6 +375,7 @@ class ReviewLoopService:
                 MessageCreateRequest(content=content, clientMessageId=message_id),
                 user_id=state["userId"],
                 automation=True,
+                lifecycle_source="review",
             )
             if not response.ok:
                 raise ValueError(
@@ -462,6 +463,7 @@ class ReviewLoopService:
                 MessageCreateRequest(content=content, clientMessageId=identifier),
                 user_id=user_id,
                 automation=True,
+                lifecycle_source="review",
             )
             status = "sent" if result.ok else "failed"
         except Exception:  # noqa: BLE001 - preserve possibly paid delivery uncertainty
@@ -608,6 +610,7 @@ class ReviewLoopService:
             )
         if state.pop("hasPausedSnapshot", False):
             await self.rpc_call(state, "release_snapshot", root=state["root"])
+        history["authorWorkId"] = (state.get("current") or {}).get("authorWorkId")
         state["history"].append(history)
         state["segmentRounds"] += 1
         state["current"] = {}
@@ -879,7 +882,12 @@ class ReviewLoopService:
                         user_id=user_id,
                     )
                     state["reviewAttempt"] = state.get("reviewAttempt", 0) + 1
-                    state["current"] = {"preparing": True}
+                    # R1: a pass only satisfies the review obligation of the
+                    # work that was current when this round was prepared.
+                    read_lifecycle = getattr(self.store, "read_execution_lifecycle", None)
+                    lifecycle = (await read_lifecycle(author.id))[0] if read_lifecycle else None
+                    state["current"] = {"preparing": True,
+                                        "authorWorkId": lifecycle["work"]["workId"] if lifecycle else None}
                     await self.store.save_review_loop(state)
                     prepared = await self.rpc_call(
                         state,
@@ -895,7 +903,8 @@ class ReviewLoopService:
                             f"{identifier}:{state['round']}:{state['reviewAttempt']}:review".encode()
                         ).hexdigest()[:32]
                     )
-                    state["current"] = {**prepared, "reviewerSessionId": sid}
+                    state["current"] = {**prepared, "reviewerSessionId": sid,
+                                        "authorWorkId": state["current"].get("authorWorkId")}
                     state.update(state="reviewing", stage="reviewer")
                     await self.store.save_review_loop(state)
                     commands = [

@@ -588,9 +588,13 @@ async def connector_ws(
             connection.set_runtime_ingress_enabled = notification_pump.set_runtime_ingress_enabled
             try:
                 device_os = _connector_device_os(websocket.headers.get("x-device-os"))
+                instance_id = websocket.headers.get("x-connector-instance-id")
+                if instance_id is not None and not (1 <= len(instance_id.encode()) <= 128):
+                    instance_id = None
                 if not await db.record_connector_connection(
                     connector_id,
                     device_os=device_os,
+                    instance_id=instance_id,
                 ):
                     await websocket.close(code=1008, reason="connector was revoked")
                     return

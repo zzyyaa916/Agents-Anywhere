@@ -1,0 +1,28 @@
+{
+  "env": {
+    "exitCode": 0,
+    "stdoutTail": [
+      "{\"AGENT_SERVER_TEST_DB_URL\": true, \"AGENT_SERVER_REDIS_URL\": true, \"AGENT_SERVER_SECRET\": true, \"AA_JOINT_RUN_TOKEN\": true, \"secretLen\": 64}"
+    ]
+  },
+  "timeout": {
+    "exitCode": 124,
+    "remoteCleanup": "terminated",
+    "elapsed": 15.6
+  }
+}
+{
+  "control": {
+    "earlyState": "still_running",
+    "afterDeadlineState": "terminated",
+    "elapsed": 33.0
+  }
+}
+{
+  "queued": {
+    "earlyState": "still_running",
+    "afterDeadlineState": "terminated",
+    "elapsed": 39.5
+  }
+}
+exit=0 source=9066151b

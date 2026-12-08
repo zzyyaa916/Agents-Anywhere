@@ -1,0 +1,7 @@
+▲ Next.js 16.5.0 (Turbopack)
+✓ Running next.config.ts took 201ms
+- Experiments (use with caution):
+  · proxyClientMaxBodySize: 104857600
+
+  Creating an optimized production build ...
+exit_code=129

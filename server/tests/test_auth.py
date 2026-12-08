@@ -943,10 +943,36 @@ def test_fs_preview_token_is_consumed_once(tmp_path):
     client = make_client(tmp_path)
     token = admin_token(client)
     connector = client.post("/connectors", headers=bearer(token), json={"name": "Desktop"}).json()["connector"]
+    # A-12: preview tokens are session-bound and require an authorized root.
+    refused = client.post(f"/connectors/{connector['id']}/fs/preview-token", headers=bearer(token),
+                          params={"root": "/tmp/project"}, json={"path": "README.md"})
+    assert refused.status_code == 403
+
+    async def seed():
+        store = client.app.state.store
+        owner = (await store.get_connector(connector["id"])).userId
+        project = await store.create_project(user_id=owner, connector_id=connector["id"], name="p",
+                                             workspace_path="/tmp/project", manually_created=True)
+        session = await store.create_session(connector_id=connector["id"], project_id=project.id,
+                                             runtime="codex", external_session_id="thr_preview",
+                                             title="t", cwd="/tmp/project")
+        await store.grant_file_root(session.id, user_id=owner, root="/tmp/project", kind="workdir")
+        return session.id
+
+    session_id = asyncio.run(seed())
+
+    class Rpc:
+        async def request(self, *args, **kwargs):
+            return {"fileAccessAuthorizationV1": True}
+
+        async def is_online(self, connector_id):
+            return True
+
+    client.app.state.rpc = Rpc()
     created = client.post(
         f"/connectors/{connector['id']}/fs/preview-token",
         headers=bearer(token),
-        params={"root": "/tmp/project"},
+        params={"sessionId": session_id},
         json={"path": "README.md"},
     )
     assert created.status_code == 200, created.text

@@ -1,5 +1,6 @@
 "use client"
 
+import { FileAccessSessionProvider } from "@/features/files/file-access-session"
 import * as React from "react"
 import { useSessionForward } from "@/components/session/session-forward"
 import { SessionUsageNotice } from "@/components/account-usage"
@@ -195,7 +196,7 @@ export function SessionView() {
   }
 
   return (
-    <>
+    <FileAccessSessionProvider sessionId={activeSessionId ?? null}>
       <div
         ref={viewRef}
         data-slot="session-view"
@@ -284,7 +285,7 @@ export function SessionView() {
       </div>
 
       <PopupBlockedDialog />
-    </>
+    </FileAccessSessionProvider>
   )
 }
 

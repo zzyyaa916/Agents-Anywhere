@@ -19,6 +19,7 @@ from agent_server.core.auth import (
     verify_signed_token,
     verify_user_access_token,
 )
+from agent_server.core.file_access import FileAccessDenied, authorize
 from agent_server.core.models import (
     FsPreviewReadRequest,
     FsPreviewReadTextRequest,
@@ -44,6 +45,7 @@ from agent_server.infra.fs_downloads import FsDownloadRelayManager
 from agent_server.infra.repositories.facade import Store
 from agent_server.services.connector_files import ConnectorFileService
 from agent_server.services.connector_rpc import ConnectorServiceError
+from agent_server.services.file_access import FileAccessUnavailable, gate
 from agent_server.services.workspace import request_connector, resolve_workspace_path
 
 router = APIRouter(prefix="/connectors", tags=["connector-files"])
@@ -59,6 +61,7 @@ async def connector_fs_list(
     connector_id: str,
     payload: dict[str, Any] = Body(default_factory=dict),
     root: str | None = Query(default=None, min_length=1),
+    sessionId: str | None = Query(default=None, min_length=1),
     user_id: str = Depends(current_user_id),
     store: Store = Depends(get_store),
     manager: ConnectorRpcManager = Depends(get_rpc),
@@ -66,26 +69,31 @@ async def connector_fs_list(
     connector = await require_owned_online_connector(
         connector_id, user_id, store, manager
     )
+    session_id = sessionId or payload.get("sessionId")
     root_value = root or payload.get("root")
-    if not isinstance(root_value, str) or not root_value.strip():
-        raise HTTPException(status_code=422, detail="root is required")
     raw_path = payload.get("path", ".")
     if not isinstance(raw_path, str):
         raise HTTPException(status_code=422, detail="path must be a string")
-    path = (
-        ""
-        if connector.deviceOs == "windows" and raw_path == ""
-        else resolve_workspace_path(root_value, raw_path)
-    )
+    if not session_id:
+        # Workspace picker (no session yet): subdirectory names only.
+        if not isinstance(root_value, str) or not root_value.strip():
+            raise HTTPException(status_code=422, detail="root is required")
+        if connector.deviceOs == "windows" and raw_path == "":
+            target = ""  # Windows top level: the Connector lists drives
+        else:
+            target = root_value if raw_path in ("", ".") else resolve_workspace_path(root_value, raw_path)
+        result = await _picker_listing(manager, connector_id, target)
+        return RpcResponsePayload(ok=True, result=result)
+    if raw_path in ("", "."):
+        raw_path = ""
+    decision = await _gate(store, manager, user_id, connector, session_id,
+                           raw_path or ".", allow_workdir_default=True)
     result = await request_connector(
         manager,
         connector_id,
         "fs.readDir",
-        {
-            "sessionId": connector_scope_id(connector_id),
-            "root": root_value,
-            "path": path,
-        },
+        {"sessionId": session_id, "fileAccess": decision.policy,
+         "path": decision.path if raw_path else ""},
         timeout=30,
     )
     return RpcResponsePayload(ok=True, result=result)
@@ -95,20 +103,21 @@ async def connector_fs_list(
 async def connector_fs_read(
     connector_id: str,
     payload: FsReadRequest,
-    root: str = Query(..., min_length=1),
+    sessionId: str | None = Query(default=None, min_length=1),
     user_id: str = Depends(current_user_id),
     store: Store = Depends(get_store),
     manager: ConnectorRpcManager = Depends(get_rpc),
     files: ConnectorFileService = Depends(get_connector_file_service),
 ) -> RpcResponsePayload:
-    await require_owned_online_connector(connector_id, user_id, store, manager)
-    path = resolve_workspace_path(root, payload.path)
+    connector = await require_owned_online_connector(connector_id, user_id, store, manager)
+    decision = await _gate(store, manager, user_id, connector, sessionId, payload.path)
     try:
         prepared = await files.prepare_download(
             connector_id=connector_id,
-            scope_id=connector_scope_id(connector_id),
-            root=root,
-            path=path,
+            scope_id=decision.session_id,
+            root=decision.session_id,
+            path=decision.path,
+            file_access=decision.policy,
         )
     except ConnectorServiceError as exc:
         raise_connector_service_error(exc)
@@ -120,7 +129,7 @@ async def connector_fs_read(
             **result,
             "transferId": transfer.transfer_id,
             "token": transfer.token,
-            "downloadUrl": f"{api_v2_path(f'/connectors/{connector_id}/fs/transfers/{transfer.transfer_id}')}?token={transfer.token}",
+            "downloadUrl": f"{api_v2_path(f'/connectors/{connector_id}/fs/transfers/{transfer.transfer_id}')}?token={transfer.token}&sessionId={urllib.parse.quote(decision.session_id)}",
         },
     )
 
@@ -131,12 +140,15 @@ async def connector_fs_read(
 async def create_connector_fs_preview_token(
     connector_id: str,
     payload: FsReadRequest,
-    root: str = Query(..., min_length=1),
+    sessionId: str | None = Query(default=None, min_length=1),
     user_id: str = Depends(current_user_id),
     store: Store = Depends(get_store),
+    manager: ConnectorRpcManager = Depends(get_rpc),
 ) -> FsPreviewTokenCreateResponse:
-    await require_owned_connector(connector_id, user_id, store)
-    path = resolve_workspace_path(root, payload.path)
+    connector = await require_owned_connector(connector_id, user_id, store)
+    decision = await _gate(store, manager, user_id, connector, sessionId, payload.path)
+    path = decision.path
+    root = decision.root  # authorized root (display/compat); grants are re-checked at every use
     expires_at = _utc_now_plus_seconds(FS_PREVIEW_OPEN_EXPIRES_IN)
     preview_token = create_signed_token(
         FS_PREVIEW_OPEN_TOKEN_KIND,
@@ -145,6 +157,7 @@ async def create_connector_fs_preview_token(
             "connector_id": connector_id,
             "root": root,
             "path": path,
+            "session_id": decision.session_id,
         },
         FS_PREVIEW_OPEN_EXPIRES_IN,
     )
@@ -177,7 +190,8 @@ async def create_connector_fs_preview_session(
     connector_id = str(token_payload.get("connector_id") or "")
     root = str(token_payload.get("root") or "")
     path = str(token_payload.get("path") or "")
-    if not user_id or not connector_id or not root or not path:
+    session_id = str(token_payload.get("session_id") or "")
+    if not user_id or not connector_id or not root or not path or not session_id:
         raise HTTPException(status_code=400, detail="invalid preview token")
     consumed = await store.consume_fs_preview_token(
         token=payload.previewToken,
@@ -198,6 +212,7 @@ async def create_connector_fs_preview_session(
             "connector_id": connector_id,
             "root": root,
             "path": path,
+            "session_id": session_id,
         },
         FS_PREVIEW_ACCESS_EXPIRES_IN,
     )
@@ -219,19 +234,19 @@ async def connector_fs_preview_read_text(
 ) -> FsReadTextResponse:
     preview = _fs_preview_access_payload(payload.previewAccessToken)
     connector_id = preview["connector_id"]
-    root = preview["root"]
-    path = preview["path"]
-    await require_owned_online_connector(
+    connector = await require_owned_online_connector(
         connector_id, preview["user_id"], store, manager
     )
+    # Grants are re-read now: a revoked grant invalidates outstanding tokens.
+    decision = await _gate(store, manager, preview["user_id"], connector, preview["session_id"], preview["path"])
     result = await request_connector(
         manager,
         connector_id,
         "fs.readText",
         {
-            "sessionId": connector_scope_id(connector_id),
-            "root": root,
-            "path": path,
+            "sessionId": decision.session_id,
+            "fileAccess": decision.policy,
+            "path": decision.path,
             "maxBytes": payload.maxBytes,
         },
         timeout=30,
@@ -248,17 +263,17 @@ async def connector_fs_preview_read(
 ) -> RpcResponsePayload:
     preview = _fs_preview_access_payload(payload.previewAccessToken)
     connector_id = preview["connector_id"]
-    root = preview["root"]
-    path = preview["path"]
-    await require_owned_online_connector(
+    connector = await require_owned_online_connector(
         connector_id, preview["user_id"], store, manager
     )
+    decision = await _gate(store, manager, preview["user_id"], connector, preview["session_id"], preview["path"])
     try:
         prepared = await files.prepare_download(
             connector_id=connector_id,
-            scope_id=connector_scope_id(connector_id),
-            root=root,
-            path=path,
+            scope_id=decision.session_id,
+            root=decision.session_id,
+            path=decision.path,
+            file_access=decision.policy,
         )
     except ConnectorServiceError as exc:
         raise_connector_service_error(exc)
@@ -286,6 +301,7 @@ async def connector_fs_transfer_download(
     transfer_id: str,
     token: str,
     previewAccessToken: str | None = Query(default=None),
+    sessionId: str | None = Query(default=None, min_length=1),
     authorization: str | None = Header(None, alias="Authorization"),
     store: Store = Depends(get_store),
     manager: ConnectorRpcManager = Depends(get_rpc),
@@ -299,27 +315,33 @@ async def connector_fs_transfer_download(
             transfer is None
             or transfer.connector_id != connector_id
             or preview["connector_id"] != connector_id
-            or preview["root"] != transfer.root
+            or preview["session_id"] != transfer.root
             or preview["path"] != transfer.path
         ):
             raise HTTPException(status_code=404, detail="transfer not found")
         user_id = preview["user_id"]
+        session_id = preview["session_id"]
     else:
         user_id = _user_id_from_authorization(authorization)
-    await require_owned_online_connector(connector_id, user_id, store, manager)
-    if transfer is None or transfer.connector_id != connector_id:
+        session_id = sessionId
+    connector = await require_owned_online_connector(connector_id, user_id, store, manager)
+    if transfer is None or transfer.connector_id != connector_id or transfer.root != session_id:
         raise HTTPException(status_code=404, detail="transfer not found")
+    # Transfer start re-checks grants; a revoked root cannot start new bytes.
+    decision = await _gate(store, manager, user_id, connector, session_id, transfer.path)
     try:
         await files.request_upload(
             connector_id=connector_id,
-            scope_id=connector_scope_id(connector_id),
+            scope_id=decision.session_id,
+            file_access=decision.policy,
             transfer=transfer,
             upload_url=api_v2_path(f"/connector/fs/transfers/{transfer.transfer_id}"),
         )
     except ConnectorServiceError as exc:
         raise_connector_service_error(exc)
     return StreamingResponse(
-        downloads.stream(transfer_id=transfer_id, token=token),
+        _revocable(downloads.stream(transfer_id=transfer_id, token=token), store, user_id,
+                   decision.session_id, decision.path, getattr(connector, "deviceOs", None) == "windows"),
         media_type=transfer.media_type or "application/octet-stream",
         headers={
             "Content-Disposition": _content_disposition(
@@ -337,21 +359,21 @@ async def connector_fs_transfer_download(
 async def connector_fs_read_text(
     connector_id: str,
     payload: FsReadTextRequest,
-    root: str = Query(..., min_length=1),
+    sessionId: str | None = Query(default=None, min_length=1),
     user_id: str = Depends(current_user_id),
     store: Store = Depends(get_store),
     manager: ConnectorRpcManager = Depends(get_rpc),
 ) -> FsReadTextResponse:
-    await require_owned_online_connector(connector_id, user_id, store, manager)
-    path = resolve_workspace_path(root, payload.path)
+    connector = await require_owned_online_connector(connector_id, user_id, store, manager)
+    decision = await _gate(store, manager, user_id, connector, sessionId, payload.path)
     result = await request_connector(
         manager,
         connector_id,
         "fs.readText",
         {
-            "sessionId": connector_scope_id(connector_id),
-            "root": root,
-            "path": path,
+            "sessionId": decision.session_id,
+            "fileAccess": decision.policy,
+            "path": decision.path,
             "maxBytes": payload.maxBytes,
         },
         timeout=30,
@@ -363,17 +385,17 @@ async def connector_fs_read_text(
 async def connector_fs_write(
     connector_id: str,
     payload: FsWriteRequest,
-    root: str = Query(..., min_length=1),
+    sessionId: str | None = Query(default=None, min_length=1),
     user_id: str = Depends(current_user_id),
     store: Store = Depends(get_store),
     manager: ConnectorRpcManager = Depends(get_rpc),
 ) -> RpcResponsePayload:
-    await require_owned_online_connector(connector_id, user_id, store, manager)
-    path = resolve_workspace_path(root, payload.path)
+    connector = await require_owned_online_connector(connector_id, user_id, store, manager)
+    decision = await _gate(store, manager, user_id, connector, sessionId, payload.path)
     params: dict = {
-        "sessionId": connector_scope_id(connector_id),
-        "root": root,
-        "path": path,
+        "sessionId": decision.session_id,
+        "fileAccess": decision.policy,
+        "path": decision.path,
         "content": payload.content,
         "encoding": payload.encoding,
     }
@@ -423,13 +445,15 @@ def _fs_preview_access_payload(token: str) -> dict[str, str]:
     connector_id = str(payload.get("connector_id") or "")
     root = str(payload.get("root") or "")
     path = str(payload.get("path") or "")
-    if not user_id or not connector_id or not root or not path:
+    session_id = str(payload.get("session_id") or "")
+    if not user_id or not connector_id or not root or not path or not session_id:
         raise HTTPException(status_code=401, detail="invalid preview access token")
     return {
         "user_id": user_id,
         "connector_id": connector_id,
         "root": root,
         "path": path,
+        "session_id": session_id,
     }
 
 
@@ -439,3 +463,55 @@ def _utc_now_plus_seconds(seconds: int) -> str:
         .isoformat()
         .replace("+00:00", "Z")
     )
+
+
+async def _gate(store, manager, user_id, connector, session_id, path, *, allow_workdir_default=False):
+    try:
+        return await gate(store, manager, user_id=user_id, connector_id=connector.id,
+                          session_id=session_id, path=path,
+                          windows=getattr(connector, "deviceOs", None) == "windows")
+    except FileAccessDenied as exc:
+        raise HTTPException(status_code=403, detail={"code": "file_access_denied", "message": str(exc)}) from None
+    except FileAccessUnavailable as exc:
+        raise HTTPException(status_code=409, detail={"code": "file_access_unavailable",
+                                                     "message": str(exc)}) from None
+
+
+async def _picker_listing(manager, connector_id: str, path: str) -> dict:
+    """Directory names only, for choosing a working directory before a session exists."""
+    from agent_server.services.file_access import connector_supports_file_access
+
+    if await connector_supports_file_access(manager, connector_id):
+        return await request_connector(manager, connector_id, "fs.listDirectories", {"path": path}, timeout=30)
+    # Older Connector: reuse its listing but never return files or contents.
+    result = await request_connector(manager, connector_id, "fs.readDir",
+                                     {"sessionId": connector_scope_id(connector_id), "root": path, "path": path},
+                                     timeout=30)
+    entries = [e for e in result.get("entries", []) if isinstance(e, dict) and e.get("type") == "directory"]
+    return {**result, "entries": entries, "targetType": "directory"}
+
+
+GRANT_RECHECK_SECONDS = 1.0
+
+
+async def _revocable(chunks, store, user_id, session_id, path, windows):
+    """A-12: an in-flight transfer stops once the grant it relied on is revoked.
+
+    Grants are re-read at most once per second while streaming. Bytes already
+    delivered to the browser cannot be recalled; the remainder is not sent and
+    the response is aborted so the client sees an incomplete download.
+    """
+    import time
+
+    checked = time.monotonic()
+    async for chunk in chunks:
+        now = time.monotonic()
+        if now - checked >= GRANT_RECHECK_SECONDS:
+            checked = now
+            active = [g["root"] for g in await store.list_file_grants(session_id, user_id=user_id)]
+            try:
+                authorize(active, path, default_root=None, windows=windows)
+            except FileAccessDenied:
+                await chunks.aclose()
+                raise RuntimeError("file access grant revoked during transfer") from None
+        yield chunk

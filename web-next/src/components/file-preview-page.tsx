@@ -1,5 +1,6 @@
 "use client"
 
+import { FileAccessSessionProvider, useFileAccessSessionId } from "@/features/files/file-access-session"
 import * as React from "react"
 import { toast } from "sonner"
 import { copyText as copyToClipboard } from "@/lib/clipboard"
@@ -68,8 +69,10 @@ export function FilePreviewPage() {
   const sourceMediaType = params.get("mediaType") ?? ""
   const sourceSize = routeSourceSize(params.get("size"))
   const token = React.useMemo(() => loadStoredSession()?.accessToken ?? null, [])
+  const sessionId = params.get("sessionId") || null
 
   return (
+    <FileAccessSessionProvider sessionId={sessionId}>
     <FilePreviewSurface
       key={`${connectorId}:${root}:${routePath}:${previewToken}:${sourceUrl}`}
       token={token}
@@ -85,6 +88,7 @@ export function FilePreviewPage() {
       readOnly={Boolean(sourceUrl)}
       mode="window"
     />
+    </FileAccessSessionProvider>
   )
 }
 
@@ -176,6 +180,7 @@ export function FilePreviewSurface({
   onOpenExternal,
   onDirtyChange,
 }: FilePreviewSurfaceProps) {
+  const fileSessionId = useFileAccessSessionId()
   const t = useTranslations("preview")
   const tCommon = useTranslations("common")
   const tokenRef = React.useRef(token)
@@ -296,7 +301,7 @@ export function FilePreviewSurface({
       const text = scopedSession
         ? await dashboardApi.connectorFsPreviewReadText(scopedSession.previewAccessToken, TEXT_MAX_BYTES)
         : token
-          ? await dashboardApi.connectorFsReadText(token, connectorId, root, path, TEXT_MAX_BYTES)
+          ? await dashboardApi.connectorFsReadText(token, connectorId, root, path, TEXT_MAX_BYTES, fileSessionId)
           : null
       if (!requestIsCurrent()) return
       if (!text) {
@@ -310,7 +315,7 @@ export function FilePreviewSurface({
       const response = scopedSession
         ? await dashboardApi.connectorFsPreviewRead(scopedSession.previewAccessToken)
         : token
-          ? await dashboardApi.connectorFsRead(token, connectorId, root, path)
+          ? await dashboardApi.connectorFsRead(token, connectorId, root, path, fileSessionId)
           : null
       if (!requestIsCurrent()) return
       if (!response) {
@@ -339,7 +344,7 @@ export function FilePreviewSurface({
       if (!requestIsCurrent()) return
       if (!sourceUrl && !previewToken && token && connectorId && path) {
         try {
-          const response = await dashboardApi.connectorFsList(token, connectorId, { root, path })
+          const response = await dashboardApi.connectorFsList(token, connectorId, { root, path }, fileSessionId)
           if (!requestIsCurrent()) return
           if (samePath(response.result.path, path)) {
             setState({ kind: "directory", path: response.result.path, entries: response.result.entries })
@@ -357,8 +362,7 @@ export function FilePreviewSurface({
         setLoadingFile(false)
       }
     }
-  }, [
-    canLoad,
+  }, [canLoad,
     connectorId,
     name,
     path,
@@ -368,8 +372,7 @@ export function FilePreviewSurface({
     root,
     sourceMediaType,
     sourceSize,
-    sourceUrl,
-  ])
+    sourceUrl,, fileSessionId])
 
   React.useEffect(() => {
     void loadFile()
@@ -440,7 +443,7 @@ export function FilePreviewSurface({
         path,
         content,
         ifMatch: state.file.sha256,
-      })
+      }, fileSessionId)
       setState((current) =>
         current.kind === "text"
           ? {
@@ -466,7 +469,7 @@ export function FilePreviewSurface({
     } finally {
       setSaving(false)
     }
-  }, [connectorId, editMode, path, pendingFile, readOnlyPreview, root, state, t, token])
+  }, [connectorId, editMode, path, pendingFile, readOnlyPreview, root, state, t, token, fileSessionId])
 
   const handleEmbeddedEditModeChange = React.useCallback(
     (checked: boolean) => {
@@ -751,6 +754,7 @@ function DirectoryPreview({
   onOpenDirectory: (path: string) => void
   emptyLabel: string
 }) {
+  const fileSessionId = useFileAccessSessionId()
   const parent = parentPath(directory.path)
   const canGoParent = Boolean(parent && isPathInsideRoot(parent, root) && !samePath(parent, directory.path))
   const entries = directory.entries.slice().sort((left, right) => {
@@ -765,7 +769,7 @@ function DirectoryPreview({
       return
     }
     if ((entry.type === "file" || entry.type === "symlink") && token && connectorId) {
-      openNativeFilePreviewWindow({
+      openNativeFilePreviewWindow({ sessionId: fileSessionId,
         token,
         connectorId,
         root,

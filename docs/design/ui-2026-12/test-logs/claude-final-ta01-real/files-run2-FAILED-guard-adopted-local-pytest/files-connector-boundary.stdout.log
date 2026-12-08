@@ -1,0 +1,10 @@
+ssssssssssss....                                                         [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_secure_fs_windows.py:32: requires real Windows filesystem semantics
+SKIPPED [6] tests/test_secure_fs_windows.py:39: requires real Windows filesystem semantics
+SKIPPED [1] tests/test_secure_fs_windows.py:50: requires real Windows filesystem semantics
+SKIPPED [1] tests/test_secure_fs_windows.py:60: requires real Windows filesystem semantics
+SKIPPED [1] tests/test_secure_fs_windows.py:72: requires real Windows filesystem semantics
+SKIPPED [1] tests/test_secure_fs_windows.py:83: requires real Windows filesystem semantics
+SKIPPED [1] tests/test_secure_fs_windows.py:98: requires real Windows filesystem semantics
+4 passed, 12 skipped in 0.15s

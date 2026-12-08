@@ -5,12 +5,14 @@ import binascii
 import hashlib
 import json
 import re
+import time
 from collections.abc import Awaitable, Callable
 from contextlib import AbstractAsyncContextManager, nullcontext
 from dataclasses import dataclass
 from typing import Any
 from uuid import uuid4
 
+from agent_server.core import execution_lifecycle as lc
 from agent_server.core.api_namespace import api_v2_path
 from agent_server.core.capabilities import (
     CATALOG_MODEL,
@@ -334,6 +336,7 @@ class SessionRunService:
             selections=selections,
             takeover=True,
         )
+        await self._grant_created_workdir(session, payload.cwd, user_id=user_id)
         if payload.planningIntent is not None:
             await self._store.save_planning_creation(payload.connectorId, runtime_id, payload.planningIntent.operationId, {"sessionId": session.id})
         params: dict[str, Any] = {
@@ -400,6 +403,9 @@ class SessionRunService:
             await self._store.mark_goal_dispatched(
                 session.id, payload.goalIntent.operationId
             )
+        binding = await self._accept_execution_work(session.id, source="user")
+        if binding:
+            params["executionBinding"] = binding
         await self._store.start_active_run(
             session_id=session.id,
             runtime=payload.runtime,
@@ -650,6 +656,7 @@ class SessionRunService:
         *,
         user_id: str,
         automation: bool = False,
+        lifecycle_source: str = "user",
     ) -> RpcResponsePayload:
         try:
             session = await self._store.get_session(session_id, user_id=user_id)
@@ -675,8 +682,10 @@ class SessionRunService:
                     raise SessionRunConflictError(str(error)) from error
                 if claimed == "sent":
                     return RpcResponsePayload(ok=True, result={"queueConsumed":True})
+            source = "queue" if claimed == "claimed" else lifecycle_source
             try:
-                result = await self._send_message_admitted(session, payload, user_id=user_id)
+                result = await self._send_message_admitted(session, payload, user_id=user_id,
+                                                           lifecycle_source=source)
             except Exception:
                 if claimed == "claimed": await self._store.finish_manual_resume_queue(session_id,payload.clientMessageId,"unknown")
                 raise
@@ -689,6 +698,7 @@ class SessionRunService:
         payload: MessageCreateRequest,
         *,
         user_id: str,
+        lifecycle_source: str = "user",
     ) -> RpcResponsePayload:
         session_id = session.id
         if payload.skills and not payload.clientMessageId:
@@ -761,6 +771,11 @@ class SessionRunService:
             params["attachments"] = attachment_payloads
             params["timelineAttachments"] = [_timeline_attachment_payload(item) for item in attachment_payloads]
 
+        # R1: the new work is durably accepted in PG before dispatch or ACK.
+        binding = await self._accept_execution_work(session_id, source=lifecycle_source)
+        if binding:
+            # Older Connectors ignore unknown params; they never report bound facts.
+            params["executionBinding"] = binding
         try:
             await self._store.start_active_run(
                 session_id=session_id,
@@ -780,12 +795,15 @@ class SessionRunService:
             )
         except ConnectorOfflineError as exc:
             await self._store.clear_active_run(session_id)
+            await self._control_execution_work(session_id, binding, "failed")
             raise SessionRunConflictError(str(exc)) from exc
         except ConnectorRpcError as exc:
             await self._store.clear_active_run(session_id)
+            await self._control_execution_work(session_id, binding, "unknown")
             raise SessionRunUpstreamError(exc.message or exc.code) from exc
         if isinstance(result, dict) and result.get("ok") is False:
             await self._store.clear_active_run(session_id)
+            await self._control_execution_work(session_id, binding, "failed")
             await self._persist_operation_source_state(session, result)
             code = result.get("code")
             message = result.get("message")
@@ -811,6 +829,50 @@ class SessionRunService:
             )
         )
         return RpcResponsePayload(ok=True, result=result)
+
+    async def _grant_created_workdir(self, session, cwd, *, user_id: str) -> None:
+        """A-12: the user explicitly created this session in ``cwd``.
+
+        Broad roots (filesystem/drive root, top-level dirs, a home directory)
+        are never granted implicitly; the user must confirm them separately.
+        """
+        grant = getattr(self._store, "grant_file_root", None)
+        if grant is None or not cwd:
+            return
+        from agent_server.core.file_access import FileAccessDenied, is_broad_root, normalise_root
+
+        connector = await self._store.get_connector(session.connectorId)
+        windows = getattr(connector, "deviceOs", None) == "windows"
+        try:
+            root = normalise_root(cwd, windows=windows)
+        except FileAccessDenied:
+            return
+        if not is_broad_root(root, windows=windows):
+            await grant(session.id, user_id=user_id, root=root, kind="workdir")
+
+    async def _accept_execution_work(self, session_id: str, *, source: str) -> dict[str, Any] | None:
+        """Accept new effective work: new workId+attemptId, completion invalidated."""
+        transition = getattr(self._store, "transition_execution_lifecycle", None)
+        if transition is None:
+            return None
+        def admit(cur):
+            # Automatic recovery continues the same unfinished work with a new
+            # attempt; every other effective request is new work.
+            if source == "autoResume" and cur is not None and not lc.execution_finished_normally(cur):
+                return lc.continue_work(cur, work_id=cur["work"]["workId"], attempt_id=lc.new_id())
+            return lc.accept_work(cur, source=source, accepted_at=time.time(), attempt_id=lc.new_id())
+
+        reg = await transition(session_id, admit, repair_invalid=True)
+        return {"version": 1, "workId": reg["work"]["workId"], "attemptId": reg["work"]["attemptId"]}
+
+    async def _control_execution_work(self, session_id: str, binding, kind: str) -> None:
+        transition = getattr(self._store, "transition_execution_lifecycle", None)
+        if transition is None or not binding:
+            return
+        try:
+            await transition(session_id, lambda cur: lc.record_control(cur, kind=kind, work_id=binding.get("workId")))
+        except (lc.LifecycleRejected, KeyError):
+            pass  # superseded by newer work; nothing to mark
 
     async def _persist_operation_source_state(
         self,
@@ -1355,6 +1417,9 @@ class SessionRunService:
             "runtime": session.runtime,
             "runtimeId": _session_runtime_id(session),
         }
+        # A user stop is a server-accepted control on the current work: a late
+        # native "completed" for it can no longer yield automatic completion.
+        await self._control_execution_work(session_id, {"workId": None}, "interrupted")
         try:
             result = await self._manager.request(
                 session.connectorId,

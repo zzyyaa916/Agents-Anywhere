@@ -601,11 +601,15 @@ class ConnectorRepositoryMixin:
         connector_id: str,
         *,
         device_os: str | None = None,
+        instance_id: str | None = None,
     ) -> bool:
         now = utc_now()
         values: dict[str, Any] = {
             "last_seen_at": now,
             "updated_at": now,
+            # R1: the live process is the only trusted lifecycle host; a new
+            # connection without an instance id clears any previous trust.
+            "presence_instance_id": instance_id,
         }
         if device_os is not None:
             values["device_os"] = device_os
@@ -617,6 +621,13 @@ class ConnectorRepositoryMixin:
             )
         return result.rowcount > 0
 
+
+    async def current_lifecycle_instance(self, connector_id: str) -> str | None:
+        async with self._engine.connect() as conn:
+            return (await conn.execute(
+                select(connectors_t.c.presence_instance_id)
+                .where(connectors_t.c.id == connector_id, connectors_t.c.revoked == 0)
+            )).scalar_one_or_none()
 
     async def record_connector_activity(self, connector_id: str) -> None:
         now = utc_now()

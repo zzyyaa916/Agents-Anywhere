@@ -1,0 +1,44 @@
+......F........                                                          [100%]
+=================================== FAILURES ===================================
+__________________ test_symlink_escape_rejected_by_connector ___________________
+
+env = (<conftest.ApiV2TestClient object at 0xf4cd5b83b8c0>, {'Authorization': 'Bearer <redacted>('/var/lib/ai-agents/claude/tmp/pytest-of-ai-claude/pytest-230/test_symlink_escape_rejected_b0/project'), ...)
+
+    def test_symlink_escape_rejected_by_connector(env):
+        client, headers, connector, sid, *_ = env
+        r = read_text(client, headers, connector, sid, "link.txt")
+>       assert r.status_code == 403 and "secret" not in r.text  # Connector refusal maps to 403
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert (502 == 403)
+E        +  where 502 = <Response [502 Bad Gateway]>.status_code
+
+tests/test_file_access_integration.py:123: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-07 13:29:34.081 +08:00 | INFO     | agent_server.app:lifespan:156 - server concurrency pid=2975756 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: <redacted>
+
+  Expires at:  2026-12-07T05:44:34.210915Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-07 13:29:34.370 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-07
+2026-12-07 13:29:34.413 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+=========================== short test summary info ============================
+FAILED tests/test_file_access_integration.py::test_symlink_escape_rejected_by_connector
+1 failed, 14 passed in 25.03s
+exit_code=1

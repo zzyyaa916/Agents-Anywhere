@@ -47,6 +47,7 @@ from agent_server.api import (
     session_planning,
     session_quota,
     sessions,
+    session_file_grants,
     sessions_fs,
     sessions_terminal,
     shares,
@@ -524,6 +525,7 @@ def create_app(
     app.include_router(session_planning.router, prefix=API_V2_PREFIX)
     app.include_router(session_goals.router, prefix=API_V2_PREFIX)
     app.include_router(sessions_fs.router, prefix=API_V2_PREFIX)
+    app.include_router(session_file_grants.router, prefix=API_V2_PREFIX)
     app.include_router(sessions_terminal.router, prefix=API_V2_PREFIX)
 
     static_dir = os.environ.get("AGENT_SERVER_STATIC_DIR")
