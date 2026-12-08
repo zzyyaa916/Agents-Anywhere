@@ -1,0 +1,10 @@
+remote(stdin to ai-ssh arm bash -s): set -eu; export PATH=/opt/node24/bin:$PATH; cd /tmp/aa-claude-launch/pre64-b3; timeout -k 15 900 aa-task-run --class heavy -- timeout -k 15 600 /usr/bin/env -C /tmp/aa-claude-launch/pre64-b3 PATH=/opt/node24/bin:/usr/local/bin:/usr/bin:/bin PYTHONPATH=/tmp/aa-claude-launch/pre64-b3:/tmp/aa-claude-launch/pre64-b3/connector:/tmp/aa-claude-launch/pre64-b3/server TZ=Asia/Shanghai sh -c 'echo "node(in task): $(node -v) tz=$TZ"; exec "$@"' x /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/testenv312/bin/python -m pytest -v -p no:cacheprovider --rootdir=/tmp/aa-claude-launch/pre64-b3 experiments/a8_joint_acceptance/test_runner.py 
+checkout: /tmp/aa-claude-launch/pre64-b3
+head: 3a9a9f650c9ed99f65ed8fe6367aff6efbb37fb8
+dirty: 1 paths
+python: Python 3.12.16
+node: v24.21.0 (PATH-first in remote task)
+tz(host): UTC+0000; tz(test): Asia/Shanghai
+start: 2026-12-08T04:24:15Z
+exit: 1
+end: 2026-12-08T04:24:20Z

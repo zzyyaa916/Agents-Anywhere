@@ -1,0 +1,22 @@
+{
+  "UTC": "2026-12-08T05:59:21.458763+00:00",
+  "sourceHEAD": "963daec8ebfe0f75e7748bf8e04802061057919e",
+  "command": [
+    "ai-ssh",
+    "arm",
+    "bash -s"
+  ],
+  "stdin": "_aa_refuse() { echo \"AA_JOINT_GOVERNANCE refused: $2\" >&2; exit \"$1\"; }; command -v pgrep >/dev/null 2>&1 || _aa_refuse 99 \"guard state unknown: pgrep unavailable\"; command -v timeout >/dev/null 2>&1 || _aa_refuse 99 \"guard state unknown: timeout unavailable\"; { [ -r /proc/1/cmdline ] && [ -n \"$(tr -d '\\000' < /proc/1/cmdline 2>/dev/null)\" ]; } || _aa_refuse 99 \"guard state unknown: process table not fully visible\"; _aa_rc=0; _aa_out=$(timeout 10 pgrep -f '[a]i-task-guard' 2>&1) || _aa_rc=$?; case \"$_aa_rc\" in 0) _aa_refuse 98 \"direct mode but the OOM guard is active on target\";; 1) [ -z \"$_aa_out\" ] || _aa_refuse 99 \"guard state unknown: unexpected pgrep output\";; *) _aa_refuse 99 \"guard state unknown: pgrep query failed with exit $_aa_rc\";; esac; echo \"AA_JOINT_GOVERNANCE guard=confirmed-absent\" >&2; echo \"AA_JOINT_GOVERNANCE target=$(hostname) transport=ai-ssh admission=direct\" >&2; /usr/bin/true",
+  "execution": {
+    "target": "arm",
+    "targetSource": "AA_JOINT_ORACLE_TARGET",
+    "transport": "ai-ssh",
+    "admission": "direct",
+    "path": "ai-ssh"
+  },
+  "exitCode": 98,
+  "expectedRefusal98": true,
+  "log": "guard-on-real.log",
+  "SHA256": "a98c6e320bee9e98454f65d60e7d3da253e04bf7d053cecc146e5768f126391e",
+  "scope": "actual Guard-on refusal on explicitly named arm; dummy true body; no heavy task, no DB access or protection change; not an OOM-off positive execution"
+}

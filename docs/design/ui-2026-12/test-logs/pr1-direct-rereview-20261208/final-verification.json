@@ -1,0 +1,34 @@
+{
+  "UTC": "2026-12-08T06:02:39.301148+00:00",
+  "exitCode": 0,
+  "remoteHEADs": "963daec8ebfe0f75e7748bf8e04802061057919e\trefs/heads/feat/pr1-final-claude\nec0a410dd4a3df4600e47d35816672e3c31ab768\trefs/heads/fix/pr1-b3-claude\n",
+  "sourceHEADs": {
+    "ui-pr1-claude-final-audit": "963daec8ebfe0f75e7748bf8e04802061057919e",
+    "ui-pr1-b3-codex-audit": "ec0a410dd4a3df4600e47d35816672e3c31ab768"
+  },
+  "sourceWorktreesClean": true,
+  "independentResults": {
+    "oracle": {
+      "exitCode": 0,
+      "logSHA256": "ae50db962a21305ec3d674158f5b7d303579c2c3c5b59db01bc36c089b4cc4f4",
+      "admissionLogSHA256": "a25b021a807b9611fead918bb009e074bd55a1ccb5977445a0b857b0b9bc43af"
+    },
+    "runner": {
+      "exitCode": 0,
+      "logSHA256": "835e598c37bbcbbd5293c50d59075a5c92f5440be34b57481b1dfc68decd6c2d",
+      "admissionLogSHA256": "e4de36051208506d7eec67d6a939fdd9dc2c25e93620f42143a931f105a09d7e"
+    },
+    "original": {
+      "exitCode": 0,
+      "logSHA256": "7e15266061ed0d31aa89e2241ce9ed802cf0173def79bf29c0398d727932d5d2",
+      "admissionLogSHA256": "3463457cecbcc980f2c1880d0301d0fc6506e9a7d803139f7867cafe94668b3f"
+    }
+  },
+  "guardOnRefused98": true,
+  "authorFileChecks": 70,
+  "tokenScan": "no complete JWT matches",
+  "scope": "report/evidence only; no product, Guard, cgroup, resource, production, deployment or history changes",
+  "realOomOffExecuted": false,
+  "realWindowsExecuted": false,
+  "GitIdentity": "per-command Codex identity already established in repository history; no shared config mutation"
+}

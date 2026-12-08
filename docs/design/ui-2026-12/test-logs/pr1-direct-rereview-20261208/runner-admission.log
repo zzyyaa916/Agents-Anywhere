@@ -1,0 +1,8 @@
+[20261208T055834-1546048-16925] class=heavy start=2026-12-08T05:58:34+00:00 cmd=/usr/bin/python3 /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-codex-tools/direct-review-20261208/run.py runner
+[20261208T055834-1546048-16925] admitted avail=21298MB psi_full60=0.00 disk=25G waited=0s
+[20261208T055834-1546048-16925] launching scope=aa-task-20261208T055834-1546048-16925
+{"command": ["/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python", "-m", "pytest", "-q", "-ra", "-p", "no:cacheprovider", "experiments/a8_joint_acceptance/test_runner.py", "-k", "direct_preflight or admission_mode_preflight or oracle_preflight_states_target or oracle_preflight_unknown"], "sourceHEAD": "ec0a410dd4a3df4600e47d35816672e3c31ab768", "sourceClean": true, "startUTC": "2026-12-08T05:58:34.785585+00:00", "endUTC": "2026-12-08T05:58:35.329919+00:00", "exitCode": 0, "Node": "v24.21.0", "Python": "Python 3.12.16", "TZ": "Asia/Shanghai", "admission": "ai-ssh arm -> aa-task-run --class heavy", "log": "runner.log", "SHA256": "835e598c37bbcbbd5293c50d59075a5c92f5440be34b57481b1dfc68decd6c2d", "realOomOffExecuted": false, "realWindowsExecuted": false}
+..........                                                               [100%]
+10 passed, 14 deselected in 0.07s
+
+[20261208T055834-1546048-16925] exit=0 reason=ok end=2026-12-08T05:58:35+00:00

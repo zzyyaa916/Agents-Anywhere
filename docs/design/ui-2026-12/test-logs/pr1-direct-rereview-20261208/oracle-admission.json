@@ -1,0 +1,12 @@
+{
+  "command": [
+    "ai-ssh",
+    "arm",
+    "aa-task-run --class heavy -- /usr/bin/python3 '/home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-codex-tools/direct-review-20261208/run.py' oracle"
+  ],
+  "startUTC": "2026-12-08T05:57:51.095556+00:00",
+  "endUTC": "2026-12-08T05:57:54.066886+00:00",
+  "exitCode": 0,
+  "log": "oracle-admission.log",
+  "SHA256": "a25b021a807b9611fead918bb009e074bd55a1ccb5977445a0b857b0b9bc43af"
+}

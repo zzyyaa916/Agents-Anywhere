@@ -1,0 +1,51 @@
+{
+  "driver": "files",
+  "author": "Claude Code",
+  "results": {
+    "a12": {
+      "status": "FAIL",
+      "provenance": "unproved",
+      "platform": "linux",
+      "evidence": [
+        "files-connector-boundary.stdout.log",
+        "files-connector-boundary.stderr.log"
+      ],
+      "exitCode": 0,
+      "windowsBoundaryTestsSkipped": true,
+      "sha256": {
+        "files-connector-boundary.stdout.log": "a9718558d5137f8bffbac0994253ba1be5cd5f832938e87d009807bc1bfd0196",
+        "files-connector-boundary.stderr.log": "730de981621236b54bfe45a7ea8794846f8ffd27d3d17fb7ce95fe1ffafaa67c"
+      },
+      "execution": {
+        "target": "arm",
+        "targetSource": "AA_JOINT_ORACLE_TARGET",
+        "transport": "ai-ssh",
+        "admission": "aa-task-run",
+        "path": "ai-ssh"
+      },
+      "scope": "Connector file boundary on this host's real filesystem"
+    },
+    "permissions": {
+      "status": "PASS",
+      "provenance": "real",
+      "evidence": [
+        "files-server-authorization.stdout.log",
+        "files-server-authorization.stderr.log"
+      ],
+      "exitCode": 0,
+      "sha256": {
+        "files-server-authorization.stdout.log": "a4612ef6cd526764b87c4fe0ae72ef7d32b17420d6ff016b2268c626e3968348",
+        "files-server-authorization.stderr.log": "82a45244859ce2a0547d076fc17947304c8b2d918f47e7f29405265f144b1642"
+      },
+      "remoteCleanup": "not_needed",
+      "execution": {
+        "target": "arm",
+        "targetSource": "AA_JOINT_ORACLE_TARGET",
+        "transport": "ai-ssh",
+        "admission": "aa-task-run",
+        "path": "ai-ssh"
+      },
+      "scope": "single-process Server authorization suites on Oracle real PostgreSQL; Connector side covered by the a12 category on this host"
+    }
+  }
+}

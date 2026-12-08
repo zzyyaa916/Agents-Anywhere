@@ -1,0 +1,9 @@
+[20261208T055751-1544489-2577] class=heavy start=2026-12-08T05:57:51+00:00 cmd=/usr/bin/python3 /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-codex-tools/direct-review-20261208/run.py oracle
+[20261208T055751-1544489-2577] admitted avail=21454MB psi_full60=0.00 disk=25G waited=0s
+[20261208T055751-1544489-2577] launching scope=aa-task-20261208T055751-1544489-2577
+{"command": ["/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python", "-m", "pytest", "-q", "-ra", "-p", "no:cacheprovider", "experiments/a8_joint_acceptance/test_claude_executors.py"], "sourceHEAD": "963daec8ebfe0f75e7748bf8e04802061057919e", "sourceClean": true, "startUTC": "2026-12-08T05:57:51.979439+00:00", "endUTC": "2026-12-08T05:57:53.977701+00:00", "exitCode": 0, "Node": "v24.21.0", "Python": "Python 3.12.16", "TZ": "Asia/Shanghai", "admission": "ai-ssh arm -> aa-task-run --class heavy", "log": "oracle.log", "SHA256": "ae50db962a21305ec3d674158f5b7d303579c2c3c5b59db01bc36c089b4cc4f4", "realOomOffExecuted": false, "realWindowsExecuted": false}
+........................................................................ [ 91%]
+.......                                                                  [100%]
+79 passed in 1.56s
+
+[20261208T055751-1544489-2577] exit=0 reason=ok end=2026-12-08T05:57:53+00:00

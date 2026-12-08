@@ -1,0 +1,25 @@
+{
+  "command": [
+    "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-ra",
+    "-p",
+    "no:cacheprovider",
+    "experiments/a8_joint_acceptance/test_claude_executors.py"
+  ],
+  "sourceHEAD": "963daec8ebfe0f75e7748bf8e04802061057919e",
+  "sourceClean": true,
+  "startUTC": "2026-12-08T05:57:51.979439+00:00",
+  "endUTC": "2026-12-08T05:57:53.977701+00:00",
+  "exitCode": 0,
+  "Node": "v24.21.0",
+  "Python": "Python 3.12.16",
+  "TZ": "Asia/Shanghai",
+  "admission": "ai-ssh arm -> aa-task-run --class heavy",
+  "log": "oracle.log",
+  "SHA256": "ae50db962a21305ec3d674158f5b7d303579c2c3c5b59db01bc36c089b4cc4f4",
+  "realOomOffExecuted": false,
+  "realWindowsExecuted": false
+}

@@ -1,0 +1,25 @@
+{
+  "command": [
+    "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-ra",
+    "-p",
+    "no:cacheprovider",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-independent-codex/docs/design/ui-2026-12/test-logs/pr1-last-two-review-20261208/residual_checks.py"
+  ],
+  "sourceHEAD": "963daec8ebfe0f75e7748bf8e04802061057919e",
+  "sourceClean": true,
+  "startUTC": "2026-12-08T05:59:28.266960+00:00",
+  "endUTC": "2026-12-08T05:59:28.956433+00:00",
+  "exitCode": 0,
+  "Node": "v24.21.0",
+  "Python": "Python 3.12.16",
+  "TZ": "Asia/Shanghai",
+  "admission": "ai-ssh arm -> aa-task-run --class heavy",
+  "log": "original.log",
+  "SHA256": "7e15266061ed0d31aa89e2241ce9ed802cf0173def79bf29c0398d727932d5d2",
+  "realOomOffExecuted": false,
+  "realWindowsExecuted": false
+}
