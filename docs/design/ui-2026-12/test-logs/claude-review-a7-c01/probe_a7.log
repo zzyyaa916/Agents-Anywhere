@@ -1,0 +1,21 @@
+{
+ "unresponsive50ms_wall_ms_max": 50.05,
+ "unresponsive50ms_wall_ms_min": 0.0,
+ "healthy5ms_10concurrent_succeeded": 1,
+ "dispatch_during_other_bind_result": null,
+ "bind_result": "ok",
+ "malformed_list_read_account": "raises ValidationError",
+ "after_late_reply_email": "fresh@example.invalid",
+ "waiters_after": 0,
+ "stuck_other_runtime_200_all_none": true,
+ "stuck_other_runtime_wall_ms": 4.21,
+ "stuck_threads": 1,
+ "file_ops_200_during_stuck_ms": 312.9,
+ "stuck_released": true,
+ "stuck_waiters_left": 0,
+ "recovered_after_unstick": true,
+ "cancel_worker_release_ms": 4.45,
+ "cancel_waiters": 0,
+ "seq1000_max_threads": 0,
+ "seq1000_waiters_left": 0
+}
