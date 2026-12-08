@@ -213,6 +213,7 @@ def test_windows_job_assigns_suspended_executor_before_resume(monkeypatch):
 def test_oracle_preflight_states_target_and_admission_explicitly(tmp_path, monkeypatch, mode):
     from experiments.a8_joint_acceptance import ssh_trust
     monkeypatch.setenv('AA_JOINT_ADMISSION', mode)
+    monkeypatch.setenv('AA_JOINT_ORACLE_TARGET', 'user@host')  # direct requires the named target
     monkeypatch.setattr(ssh_trust, 'resolve', lambda target, env=None: {'config': '/c'})
     monkeypatch.setattr(ssh_trust, 'argv', lambda target, remote, env=None: ['ssh', target, remote])
     seen = []
@@ -231,3 +232,29 @@ def test_oracle_preflight_unknown_admission_mode_refused_before_connecting(tmp_p
     evidence = runner.Evidence(tmp_path / 'evidence')
     assert runner.oracle_preflight(evidence, 'user@host', '/srv/aa') is False
     assert not evidence.records
+
+
+@pytest.mark.parametrize('named', [None, '', 'other@host', ' user@host'])
+def test_direct_preflight_requires_the_explicitly_named_target(tmp_path, monkeypatch, named):
+    """DIRECT-02: the entry script's default --oracle-target is not an operator choice."""
+    monkeypatch.setenv('AA_JOINT_ADMISSION', 'direct')
+    if named is None:
+        monkeypatch.delenv('AA_JOINT_ORACLE_TARGET', raising=False)
+    else:
+        monkeypatch.setenv('AA_JOINT_ORACLE_TARGET', named)
+    evidence = runner.Evidence(tmp_path / 'evidence')
+    assert runner.oracle_preflight(evidence, 'user@host', '/srv/aa') is False
+    assert not evidence.records and not (evidence.root / 'ssh-trust.json').exists()
+
+
+def test_admission_mode_preflight_keeps_entry_default_target(tmp_path, monkeypatch):
+    from experiments.a8_joint_acceptance import ssh_trust
+    monkeypatch.delenv('AA_JOINT_ADMISSION', raising=False)
+    monkeypatch.delenv('AA_JOINT_ORACLE_TARGET', raising=False)
+    monkeypatch.setattr(ssh_trust, 'resolve', lambda target, env=None: {'config': '/c'})
+    monkeypatch.setattr(ssh_trust, 'argv', lambda target, remote, env=None: ['ssh', target, remote])
+    class Evidence:
+        root = tmp_path
+        def run(self, label, argv, **kwargs):
+            return {'exitCode': 0}
+    assert runner.oracle_preflight(Evidence(), 'ubuntu@161.33.165.197', '/srv/aa') is True

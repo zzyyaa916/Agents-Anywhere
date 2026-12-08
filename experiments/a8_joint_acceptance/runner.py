@@ -222,6 +222,10 @@ def oracle_preflight(evidence, target, root):
     admission = os.environ.get('AA_JOINT_ADMISSION', 'aa-task-run')
     if admission not in ADMISSIONS:
         return False
+    # DIRECT-02: direct mode never relies on a built-in or entry-script default target. The
+    # operator names it in AA_JOINT_ORACLE_TARGET, and it must be the host we connect to.
+    if admission == 'direct' and os.environ.get('AA_JOINT_ORACLE_TARGET') != target:
+        return False
     # The Oracle side is told explicitly that it is the target (no implicit local switch),
     # and which resource-admission mode applies there (d646c299 TA-01).
     command = shlex.join(['env', 'AA_JOINT_TRANSPORT=local', 'AA_JOINT_ADMISSION=' + admission,
