@@ -47,15 +47,13 @@ def _safe_modes():
         raise ValueError("AA_JOINT_TRANSPORT must be one of " + ", ".join(TRANSPORTS))
     if ADMISSION not in ADMISSIONS:
         raise ValueError("AA_JOINT_ADMISSION must be one of " + ", ".join(ADMISSIONS))
-    if ADMISSION == "direct" and TRANSPORT != "local":
-        if not TARGET_EXPLICIT:
-            raise ValueError("direct mode requires AA_JOINT_ORACLE_TARGET to be set explicitly")
-        if not re.fullmatch(r"[A-Za-z0-9_.@:\[\]-]+", TARGET) or TARGET.startswith("-"):
-            raise ValueError("invalid Oracle SSH target")
 
 
 def _safe_inputs():
+    """Called first by preflight() and by both drivers' run(), before anything is launched."""
     _safe_modes()
+    if ADMISSION == "direct" and TRANSPORT != "local" and not TARGET_EXPLICIT:  # DIRECT-02
+        raise ValueError("direct mode requires AA_JOINT_ORACLE_TARGET to be set explicitly")
     if not re.fullmatch(r"aa_joint_test_[a-z0-9_]+", DATABASE) or DATABASE in {"agents_anywhere", "agents_anywhere_fork"}:
         raise ValueError("a dedicated aa_joint_test_* database is required")
     if not re.fullmatch(r"[A-Za-z0-9_.@:\[\]-]+", TARGET) or TARGET.startswith("-"):
