@@ -30,6 +30,7 @@ DRIVERS = {
 }
 
 REVIEWERS = ('Codex', 'Claude Code', 'DSH')
+ADMISSIONS = ('aa-task-run', 'direct')  # OOM protection on / off on the Oracle target
 # B3-02: git author names each agent commits under. Shared or unknown identities
 # (for example the account owner's own name, or GitHub web merges) are NOT mapped:
 # such commits cannot attribute authorship and therefore fail closed.
@@ -218,7 +219,13 @@ def git_identity(evidence, key, item, relative):
 def oracle_preflight(evidence, target, root):
     if not re.fullmatch(r'[A-Za-z0-9_.@:\[\]-]+', target) or target.startswith('-') or not root.startswith('/'):
         return False
-    command = shlex.join(['python3', '-m', 'experiments.a8_joint_acceptance.runner',
+    admission = os.environ.get('AA_JOINT_ADMISSION', 'aa-task-run')
+    if admission not in ADMISSIONS:
+        return False
+    # The Oracle side is told explicitly that it is the target (no implicit local switch),
+    # and which resource-admission mode applies there (d646c299 TA-01).
+    command = shlex.join(['env', 'AA_JOINT_TRANSPORT=local', 'AA_JOINT_ADMISSION=' + admission,
+                          'python3', '-m', 'experiments.a8_joint_acceptance.runner',
                           '--oracle-preflight', '--output', '/tmp/aa-joint-preflight-' + str(time.time_ns())])
     remote = 'cd ' + shlex.quote(root) + ' && ' + command
     from experiments.a8_joint_acceptance import ssh_trust
@@ -241,7 +248,8 @@ def owned_env(profile, binary):
     from experiments.a8_local_bridge.client_acceptance import isolated_env
     env = isolated_env(profile, binary)
     for name in ('AA_JOINT_ORACLE_TARGET', 'AA_JOINT_ORACLE_ROOT', 'AA_JOINT_TEST_DATABASE',
-                 'AA_JOINT_PG_HOSTPORT', 'AA_JOINT_PG_USER', 'AA_JOINT_REDIS_PORT', 'AA_JOINT_SSH_CONFIG'):
+                 'AA_JOINT_PG_HOSTPORT', 'AA_JOINT_PG_USER', 'AA_JOINT_REDIS_PORT', 'AA_JOINT_SSH_CONFIG',
+                 'AA_JOINT_TRANSPORT', 'AA_JOINT_ADMISSION'):
         if name in os.environ:
             env[name] = os.environ[name]
     return env

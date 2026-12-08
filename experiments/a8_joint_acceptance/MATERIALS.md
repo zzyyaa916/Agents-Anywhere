@@ -16,6 +16,8 @@ driver只能终止自己创建并登记的测试进程：PID+创建时间+exe+ru
 
 当前未提供任何“通过”样板manifest或空壳driver。A-12 WIP、R1未完成项、桌面实际owner/follower和强杀/新旧联网执行器均是硬阻断，主入口不是已经完成全部联合验收的声明。
 
-主控隔离子进程只额外透传七项非秘密参数：AA_JOINT_ORACLE_TARGET、AA_JOINT_ORACLE_ROOT、AA_JOINT_TEST_DATABASE、AA_JOINT_PG_HOSTPORT、AA_JOINT_PG_USER、AA_JOINT_REDIS_PORT、AA_JOINT_SSH_CONFIG；不透传父进程生产凭据或Server签名密钥。透传到driver不等于远端sudo后的测试环境已配置，后者须由远端执行器在既有准入内显式建立并验证。
+主控隔离子进程只额外透传九项非秘密参数：AA_JOINT_ORACLE_TARGET、AA_JOINT_ORACLE_ROOT、AA_JOINT_TEST_DATABASE、AA_JOINT_PG_HOSTPORT、AA_JOINT_PG_USER、AA_JOINT_REDIS_PORT、AA_JOINT_SSH_CONFIG、AA_JOINT_TRANSPORT、AA_JOINT_ADMISSION；不透传父进程生产凭据或Server签名密钥。透传到driver不等于远端sudo后的测试环境已配置，后者须由远端执行器在既有准入内显式建立并验证。
 
 SSH信任（B3-03）：隔离HOME/USERPROFILE下不再依赖默认`~/.ssh`。执行人用`AA_JOINT_SSH_CONFIG`指定一个绝对路径ssh_config，其中以绝对路径写明IdentityFile、UserKnownHostsFile并设IdentitiesOnly yes。入口用`ssh -G`解析（不联网、不读私钥），只检查文件存在；所有SSH调用强制`-F <该文件> -o BatchMode=yes -o StrictHostKeyChecking=yes -o UpdateHostKeys=no`，未知或不匹配的主机密钥一律拒绝，不自动信任、不写known_hosts。缺配置/缺身份/缺known_hosts在连接前拒绝，结果写入ssh-trust.json。
+
+资源治理模式（d646c299 TA-01）：执行目标与准入状态分别显式给出，互不推断。`AA_JOINT_TRANSPORT`=ssh/ai-ssh/local（local只能显式指定，不再因checkout位于本机自动切换）；`AA_JOINT_ADMISSION`=aa-task-run（默认，OOM防护开启，所有重型阶段经aa-task-run，目标缺少它则exit 97）或direct（防护关闭时显式选择，在指定目标直接运行；若目标上OOM guard仍在运行则exit 98拒绝）。SSH、准入、参数任一异常均失败关闭，不改为本机执行。两种模式下测试命令逐字节相同，模式只改变外层准入包装，不影响产品业务逻辑；收据记录target/transport/admission/path。

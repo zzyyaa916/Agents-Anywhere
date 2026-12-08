@@ -18,8 +18,10 @@ def test_owned_env_passes_only_the_joint_service_settings(tmp_path, monkeypatch)
     monkeypatch.setenv('AGENT_SERVER_SECRET', 'synthetic-not-for-propagation')
     monkeypatch.setenv('AA_JOINT_UNRELATED', 'synthetic-not-for-propagation')
     env = runner.owned_env(tmp_path, tmp_path / 'codex.exe')
-    monkeypatch.setenv('AA_JOINT_SSH_CONFIG', '/fixture/ssh_config')
-    settings['AA_JOINT_SSH_CONFIG'] = '/fixture/ssh_config'
+    for name, value in {'AA_JOINT_SSH_CONFIG': '/fixture/ssh_config', 'AA_JOINT_TRANSPORT': 'ai-ssh',
+                        'AA_JOINT_ADMISSION': 'direct'}.items():
+        monkeypatch.setenv(name, value)
+        settings[name] = value
     env = runner.owned_env(tmp_path, tmp_path / 'codex.exe')
     assert all(env[name] == value for name, value in settings.items())
     assert 'AGENT_SERVER_SECRET' not in env and 'AA_JOINT_UNRELATED' not in env
@@ -205,3 +207,27 @@ def test_windows_job_assigns_suspended_executor_before_resume(monkeypatch):
     assert command.job == 99
     assert events == ['CreateJobObjectW', 'SetInformationJobObject', 'suspended-launch',
                       'AssignProcessToJobObject', 'resume']
+
+
+@pytest.mark.parametrize('mode', ['aa-task-run', 'direct'])
+def test_oracle_preflight_states_target_and_admission_explicitly(tmp_path, monkeypatch, mode):
+    from experiments.a8_joint_acceptance import ssh_trust
+    monkeypatch.setenv('AA_JOINT_ADMISSION', mode)
+    monkeypatch.setattr(ssh_trust, 'resolve', lambda target, env=None: {'config': '/c'})
+    monkeypatch.setattr(ssh_trust, 'argv', lambda target, remote, env=None: ['ssh', target, remote])
+    seen = []
+    class Evidence:
+        root = tmp_path
+        def run(self, label, argv, **kwargs):
+            seen.append(argv)
+            return {'exitCode': 0}
+    assert runner.oracle_preflight(Evidence(), 'user@host', '/srv/aa') is True
+    assert 'env AA_JOINT_TRANSPORT=local AA_JOINT_ADMISSION=' + mode + ' python3' in seen[0][-1]
+
+
+@pytest.mark.parametrize('mode', ['', 'none', 'off'])
+def test_oracle_preflight_unknown_admission_mode_refused_before_connecting(tmp_path, monkeypatch, mode):
+    monkeypatch.setenv('AA_JOINT_ADMISSION', mode)
+    evidence = runner.Evidence(tmp_path / 'evidence')
+    assert runner.oracle_preflight(evidence, 'user@host', '/srv/aa') is False
+    assert not evidence.records
