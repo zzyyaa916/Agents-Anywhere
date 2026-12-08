@@ -41,7 +41,8 @@ def _local(argv, stem: Path, cwd: Path, timeout: int) -> dict:
         except subprocess.TimeoutExpired:
             code = 124
     digest = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (out, err)}
-    return {"argv": [str(a) for a in argv], "exitCode": code, "logs": [out.name, err.name], "sha256": digest}
+    return {"argv": [str(a) for a in argv], "exitCode": code, "logs": [out.name, err.name], "sha256": digest,
+            "inProcess": True}
 
 
 def _admitted_connector(log_stem: Path) -> dict:
@@ -49,28 +50,29 @@ def _admitted_connector(log_stem: Path) -> dict:
 
     command = ["timeout", "-k", str(oracle.KILL_AFTER), "900", ".venv/bin/python", "-m", "pytest", "-q",
                "-p", "no:cacheprovider", "-rs", *CONNECTOR_TESTS]
-    remote = ("set -eu; cd " + shlex.quote(oracle.ROOT + "/connector") + "; " + shlex.join(
-        ["timeout", "-k", str(oracle.KILL_AFTER), str(900 + oracle.ADMISSION_WAIT), "aa-task-run", "--class",
-         "heavy", "--", *command]))
+    remote = "set -eu; cd " + shlex.quote(oracle.ROOT + "/connector") + "; " + oracle._governed(command, 900)
     record = oracle._ssh(remote, log_stem, 900 + oracle.ADMISSION_WAIT + 2 * oracle.KILL_AFTER + 60)
-    return {"argv": record["argv"] + ["<stdin: admitted connector pytest>"], "exitCode": record["exitCode"],
+    return {"argv": record["argv"] + ["<stdin: governed connector tests>"], "exitCode": record["exitCode"],
             "logs": record["logs"], "sha256": record["sha256"]}
+
+
+def _connector_stage(evidence: Path) -> dict:
+    """The Windows window is itself the target of the Windows boundary tests, so it runs them
+    in-process there. On every other platform the stage goes to the explicitly configured
+    target under the configured admission mode; there is no local fallback (d646c299 TA-01)."""
+    if sys.platform == "win32" and oracle.TRANSPORT != "ai-ssh":
+        return _local([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rs", *CONNECTOR_TESTS],
+                      evidence / "files-connector-boundary", REPO / "connector", 900)
+    return _admitted_connector(evidence / "files-connector-boundary")
 
 
 def run(receipt: Path) -> int:
     evidence = receipt.parent
-    if oracle.TRANSPORT == "ai-ssh":
-        # Linux verification host: a direct local pytest would be adopted by ai-task-guard into
-        # the heavy slot together with this process tree, so the admitted Server step below
-        # would wait on our own lock (files-run2). Run this stage admitted as well.
-        connector = _admitted_connector(evidence / "files-connector-boundary")
-    else:
-        connector = _local([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rs", *CONNECTOR_TESTS],
-                           evidence / "files-connector-boundary", REPO / "connector", 900)
+    oracle._safe_inputs()  # missing/invalid parameters stop here, before anything is launched
+    connector = _connector_stage(evidence)
     output = (evidence / connector["logs"][0]).read_text(errors="replace")
     windows_skipped = bool(re.search(r"SKIPPED.*test_secure_fs_windows", output))
     a12_ok = connector["exitCode"] == 0 and sys.platform == "win32" and not windows_skipped
-    oracle._safe_inputs()
     import time
 
     token = oracle._new_token()
@@ -85,10 +87,12 @@ def run(receipt: Path) -> int:
                 "platform": "Windows" if sys.platform == "win32" else sys.platform,
                 "evidence": connector["logs"], "exitCode": connector["exitCode"],
                 "windowsBoundaryTestsSkipped": windows_skipped, "sha256": connector["sha256"],
+                "execution": ({"target": "this Windows window", "transport": "in-process", "admission": "none"}
+                              if connector.get("inProcess") else oracle.execution_record()),
                 "scope": "Connector file boundary on this host's real filesystem"},
         "permissions": {"status": "PASS" if perm_ok else "FAIL", "provenance": "real" if perm_ok else "unproved",
                         "evidence": server["logs"], "exitCode": server["exitCode"], "sha256": server["sha256"],
-                        "remoteCleanup": server["remoteCleanup"],
+                        "remoteCleanup": server["remoteCleanup"], "execution": oracle.execution_record(),
                         "scope": ("single-process Server authorization suites on Oracle real PostgreSQL; "
                                   "Connector side covered by the a12 category on this host")},
     }}

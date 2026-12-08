@@ -40,7 +40,15 @@ def _new_token() -> str:
     return "aajoint-" + secrets.token_hex(16)
 
 
+def _safe_modes():
+    if TRANSPORT not in TRANSPORTS:
+        raise ValueError("AA_JOINT_TRANSPORT must be one of " + ", ".join(TRANSPORTS))
+    if ADMISSION not in ADMISSIONS:
+        raise ValueError("AA_JOINT_ADMISSION must be one of " + ", ".join(ADMISSIONS))
+
+
 def _safe_inputs():
+    _safe_modes()
     if not re.fullmatch(r"aa_joint_test_[a-z0-9_]+", DATABASE) or DATABASE in {"agents_anywhere", "agents_anywhere_fork"}:
         raise ValueError("a dedicated aa_joint_test_* database is required")
     if not re.fullmatch(r"[A-Za-z0-9_.@:\[\]-]+", TARGET) or TARGET.startswith("-"):
@@ -55,7 +63,17 @@ def _safe_inputs():
         raise ValueError("invalid Redis port")
 
 
-TRANSPORT = os.environ.get("AA_JOINT_TRANSPORT", "ssh")  # "ssh" (Windows window) or "ai-ssh" (verified Linux)
+# Execution target and path, always explicit: "ssh" (explicit trust config), "ai-ssh"
+# (verified Linux), or "local" (the operator states that this machine is the target).
+# Nothing ever switches to local execution on its own (d646c299 TA-01).
+TRANSPORT = os.environ.get("AA_JOINT_TRANSPORT", "ssh")
+TRANSPORTS = ("ssh", "ai-ssh", "local")
+# Resource admission on the target, independent of the transport and of product code:
+# "aa-task-run" (OOM protection on; default, strictest) or "direct" (protection off; must be
+# stated explicitly). The test command itself is identical in both modes.
+ADMISSION = os.environ.get("AA_JOINT_ADMISSION", "aa-task-run")
+ADMISSIONS = ("aa-task-run", "direct")
+GUARD_PROCESS = "ai-task-guard"  # OOM protection daemon whose presence forbids direct mode
 REMOTE_LIMIT = 1200  # hard deadline for the admitted test itself (seconds)
 ADMISSION_WAIT = 300  # additional bound for waiting in the heavy admission queue
 KILL_AFTER = 15
@@ -76,16 +94,8 @@ def _ssh_trust():
     return ssh_trust
 
 
-def _runs_on_oracle() -> bool:
-    """The runner's --oracle-preflight executes this driver on the Oracle checkout itself."""
-    try:
-        return bool(ROOT) and Path(ROOT).resolve() == REPO
-    except OSError:
-        return False
-
-
 def _transport(remote: str) -> list[str]:
-    if TRANSPORT == "ssh" and _runs_on_oracle():
+    if TRANSPORT == "local":
         return ["bash", "-c", remote]
     if TRANSPORT == "ssh":
         return _ssh_trust().argv(TARGET, remote)
@@ -200,24 +210,52 @@ def _env_argv(token: str) -> list[str]:
             f"AA_JOINT_RUN_TOKEN={token}"]
 
 
+def _governance_check() -> str:
+    """Runs on the target before any heavy work; a mismatch exits (97/98), never falls back."""
+    if ADMISSION == "aa-task-run":
+        return ('command -v aa-task-run >/dev/null || { echo "AA_JOINT_GOVERNANCE refused: '
+                'aa-task-run unavailable on target" >&2; exit 97; }; ')
+    # "[a]i-task-guard" matches the daemon but not this script's own command line.
+    pattern = "[" + GUARD_PROCESS[0] + "]" + GUARD_PROCESS[1:]
+    return ('if pgrep -f ' + shlex.quote(pattern) + ' >/dev/null; then echo "AA_JOINT_GOVERNANCE '
+            'refused: direct mode but the OOM guard is active on target" >&2; exit 98; fi; ')
+
+
+def _governed(command: list[str], limit: int) -> str:
+    """Shell text running `command` on the target under the configured admission mode."""
+    _safe_modes()
+    banner = ('echo "AA_JOINT_GOVERNANCE target=$(hostname) transport=' + TRANSPORT + ' admission='
+              + ADMISSION + '" >&2; ')
+    prefix = (["timeout", "-k", str(KILL_AFTER), str(limit + ADMISSION_WAIT), "aa-task-run", "--class", "heavy",
+               "--"] if ADMISSION == "aa-task-run" else [])
+    return _governance_check() + banner + shlex.join(prefix + command)
+
+
+def execution_record() -> dict:
+    """Target, admission state and actual path are recorded separately in every receipt."""
+    return {"target": "this machine" if TRANSPORT == "local" else TARGET, "transport": TRANSPORT,
+            "admission": ADMISSION, "path": {"local": "bash on this machine", "ssh": "OpenSSH (explicit config)",
+                                             "ai-ssh": "ai-ssh"}[TRANSPORT]}
+
+
 def _remote(test_argv: list[str], *, admitted: bool, token: str, limit: int = REMOTE_LIMIT) -> str:
     """Strict remote shell: checkout and baseline verified first; any failure aborts.
 
     Heavy work runs through the existing aa-task-run admission (failing, never
     bypassing, if unavailable) under a hard `timeout -k` deadline.
     """
+    if admitted is not True:
+        raise ValueError("heavy remote work must go through the configured admission mode")
     inner = _env_argv(token) + ["sh", "-c",
                                 ('AGENT_SERVER_SECRET="$(openssl rand -hex 32)"; export AGENT_SERVER_SECRET; '
                                 'exec "$@"'), "aa-joint"] + test_argv
     bounded = ["timeout", "-k", str(KILL_AFTER), str(limit)] + inner
-    # The outer bound covers admission queueing as well: a queued aa-task-run waiter
-    # (sudo keeps the caller's real UID, so the caller may signal it) can never
-    # start the task after this run has been given up.
-    runner = (["timeout", "-k", str(KILL_AFTER), str(limit + ADMISSION_WAIT), "aa-task-run", "--class", "heavy",
-               "--"] if admitted else [])
+    # In aa-task-run mode the outer bound also covers admission queueing: a queued waiter
+    # (sudo keeps the caller's real UID, so the caller may signal it) can never start the
+    # task after this run has been given up.
     return ("set -eu; cd " + shlex.quote(ROOT + "/server") + "; "
             "test \"$(git rev-parse HEAD)\" = " + shlex.quote(_expected_commit()) + "; "
-            + shlex.join(runner + bounded))
+            + _governed(bounded, limit))
 
 
 def preflight(evidence: Path) -> int:
@@ -251,7 +289,7 @@ def run(receipt: Path) -> int:
     ok = record["exitCode"] == 0
     item = {"status": "PASS" if ok else "FAIL", "provenance": "real" if ok else "unproved",
             "evidence": record["logs"], "exitCode": record["exitCode"], "sha256": record["sha256"],
-            "remoteCleanup": record["remoteCleanup"],
+            "remoteCleanup": record["remoteCleanup"], "execution": execution_record(),
             "scope": ("single-process Server test suites (TestClient + handler) on Oracle real PostgreSQL; "
                       "NOT dual-Server/Redis interleaving (TA-03) and NOT desktop/runtime execution")}
     payload = {"driver": "oracle", "author": "Claude Code",
