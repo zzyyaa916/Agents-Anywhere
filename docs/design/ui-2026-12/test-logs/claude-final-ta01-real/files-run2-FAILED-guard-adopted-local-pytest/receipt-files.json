@@ -1,0 +1,37 @@
+{
+  "driver": "files",
+  "author": "Claude Code",
+  "results": {
+    "a12": {
+      "status": "FAIL",
+      "provenance": "unproved",
+      "platform": "linux",
+      "evidence": [
+        "files-connector-boundary.stdout.log",
+        "files-connector-boundary.stderr.log"
+      ],
+      "exitCode": 0,
+      "windowsBoundaryTestsSkipped": true,
+      "sha256": {
+        "files-connector-boundary.stdout.log": "1d3a0035eba3a9a90187c79673ef39ed3cb5ec6c74a538681eeabe96576e3ade",
+        "files-connector-boundary.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "scope": "Connector file boundary on this host's real filesystem"
+    },
+    "permissions": {
+      "status": "FAIL",
+      "provenance": "unproved",
+      "evidence": [
+        "files-server-authorization.stdout.log",
+        "files-server-authorization.stderr.log"
+      ],
+      "exitCode": 124,
+      "sha256": {
+        "files-server-authorization.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files-server-authorization.stderr.log": "8013655831495b3a7fd0f815c7f9bc99511933a4e7d28f28c5ca14a5b3c0d5db"
+      },
+      "remoteCleanup": "not_needed",
+      "scope": "single-process Server authorization suites on Oracle real PostgreSQL; Connector side covered by the a12 category on this host"
+    }
+  }
+}

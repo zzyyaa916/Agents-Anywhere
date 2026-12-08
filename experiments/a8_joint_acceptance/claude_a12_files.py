@@ -44,10 +44,29 @@ def _local(argv, stem: Path, cwd: Path, timeout: int) -> dict:
     return {"argv": [str(a) for a in argv], "exitCode": code, "logs": [out.name, err.name], "sha256": digest}
 
 
+def _admitted_connector(log_stem: Path) -> dict:
+    import shlex
+
+    command = ["timeout", "-k", str(oracle.KILL_AFTER), "900", ".venv/bin/python", "-m", "pytest", "-q",
+               "-p", "no:cacheprovider", "-rs", *CONNECTOR_TESTS]
+    remote = ("set -eu; cd " + shlex.quote(oracle.ROOT + "/connector") + "; " + shlex.join(
+        ["timeout", "-k", str(oracle.KILL_AFTER), str(900 + oracle.ADMISSION_WAIT), "aa-task-run", "--class",
+         "heavy", "--", *command]))
+    record = oracle._ssh(remote, log_stem, 900 + oracle.ADMISSION_WAIT + 2 * oracle.KILL_AFTER + 60)
+    return {"argv": record["argv"] + ["<stdin: admitted connector pytest>"], "exitCode": record["exitCode"],
+            "logs": record["logs"], "sha256": record["sha256"]}
+
+
 def run(receipt: Path) -> int:
     evidence = receipt.parent
-    connector = _local([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rs", *CONNECTOR_TESTS],
-                       evidence / "files-connector-boundary", REPO / "connector", 900)
+    if oracle.TRANSPORT == "ai-ssh":
+        # Linux verification host: a direct local pytest would be adopted by ai-task-guard into
+        # the heavy slot together with this process tree, so the admitted Server step below
+        # would wait on our own lock (files-run2). Run this stage admitted as well.
+        connector = _admitted_connector(evidence / "files-connector-boundary")
+    else:
+        connector = _local([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rs", *CONNECTOR_TESTS],
+                           evidence / "files-connector-boundary", REPO / "connector", 900)
     output = (evidence / connector["logs"][0]).read_text(errors="replace")
     windows_skipped = bool(re.search(r"SKIPPED.*test_secure_fs_windows", output))
     a12_ok = connector["exitCode"] == 0 and sys.platform == "win32" and not windows_skipped

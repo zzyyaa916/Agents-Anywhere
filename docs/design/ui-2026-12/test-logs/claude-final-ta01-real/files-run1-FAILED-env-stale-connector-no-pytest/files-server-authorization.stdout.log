@@ -1,0 +1,18 @@
+No entry for terminal type "unknown";
+using dumb terminal settings.
+
+==================================== ERRORS ====================================
+____________ ERROR collecting tests/test_file_access_integration.py ____________
+ImportError while importing test module '/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude/server/tests/test_file_access_integration.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_file_access_integration.py:12: in <module>
+    from connector.local.file_ops import FileOps, list_directories
+E   ImportError: cannot import name 'list_directories' from 'connector.local.file_ops' (/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude/server/.venv/lib/python3.12/site-packages/connector/local/file_ops.py)
+=========================== short test summary info ============================
+ERROR tests/test_file_access_integration.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 1.67s
