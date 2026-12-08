@@ -1,9 +1,12 @@
 {
   "version": 1,
   "readiness": "BLOCKED",
-  "reviewer": null,
+  "blockedOnlyBy": [
+    "DSH non-author review commit for each driver (drivers.*.reviewEvidenceCommit); until then the runner gate refuses by design"
+  ],
+  "reviewer": "DSH",
   "reviewEvidenceCommit": null,
-  "reviewReport": "docs/design/ui-2026-12/pr1-final-claude-codex-independent-review.md",
+  "reviewReport": "docs/design/ui-2026-12/pr1-final-integrated-windows-handoff.md",
   "protocolFields": [
     "instanceId",
     "hostEpoch",
@@ -15,48 +18,58 @@
     "authorWorkId"
   ],
   "service": {
-    "database": null,
-    "redisScope": null,
-    "listenHost": null
+    "database": "aa_joint_test_int",
+    "redisScope": "dedicated-test-instance",
+    "listenHost": "127.0.0.1",
+    "host": "tokyo-arm-01",
+    "postgres": "18.6 on 127.0.0.1:56501, SCRAM password auth only, role aa_joint (LOGIN CREATEDB, not superuser) valid 72h",
+    "redis": "127.0.0.1:56502 loopback only, no persistence, dedicated test instance; Server uses DB 8 prefix aa-win-accept",
+    "testServer": "http://127.0.0.1:56541 loopback only; reached from Windows through SSH -L",
+    "evidence": "docs/design/ui-2026-12/test-logs/pr1-final-closeout-materials/"
   },
   "drivers": {
     "oracle": {
       "path": "experiments/a8_joint_acceptance/claude_r1_oracle.py",
-      "sourceCommit": "82c30e03bcd12ffe50297d2a82384fd5354ffd65",
-      "sha256": "9dc99f21574b7be2cf8c39c47f5f8fe0cdce46cad9886ee3a444360ee88eff53",
-      "reviewStatus": "TA-01 actual admission environment loss requires author fix",
-      "availableInCurrentCodexCheckout": false,
+      "sourceCommit": "6aae06f7e4066dbd77efaaaa416b00ad24a3e7a8",
+      "sha256": "7cff40da254a2d63fcddf700da5b5b03a10d36027732172e89cb8c5470dfecb7",
       "author": "Claude Code",
-      "reviewer": "Codex",
-      "reviewEvidenceCommit": null
+      "reviewer": "DSH",
+      "reviewEvidenceCommit": null,
+      "reviewStatus": "awaiting DSH directed independent review (non-author)"
     },
     "files": {
       "path": "experiments/a8_joint_acceptance/claude_a12_files.py",
-      "sourceCommit": "82c30e03bcd12ffe50297d2a82384fd5354ffd65",
-      "sha256": "1093f9ef607b8a610c0583835d1dabbb12ee433da94cdecc187a086d4759effe",
-      "reviewStatus": "TA-01 actual admission environment loss requires author fix",
-      "availableInCurrentCodexCheckout": false,
+      "sourceCommit": "6aae06f7e4066dbd77efaaaa416b00ad24a3e7a8",
+      "sha256": "3660e803bd6f54b043543b7a8b295f47028b046ffb073d8a90fcc0c2948cda12",
       "author": "Claude Code",
-      "reviewer": "Codex",
-      "reviewEvidenceCommit": null
+      "reviewer": "DSH",
+      "reviewEvidenceCommit": null,
+      "reviewStatus": "awaiting DSH directed independent review (non-author)"
+    },
+    "desktop": {
+      "path": "experiments/a8_joint_acceptance/claude_desktop.py",
+      "sourceCommit": "6aae06f7e4066dbd77efaaaa416b00ad24a3e7a8",
+      "sha256": "9cec2b73f9fd51b53c8c1f0ae456c9332f1eb5115f5b94112c4bbca3d429e6dc",
+      "author": "Claude Code",
+      "reviewer": "DSH",
+      "reviewEvidenceCommit": null,
+      "reviewStatus": "awaiting DSH directed independent review (non-author)"
+    },
+    "faults": {
+      "path": "experiments/a8_joint_acceptance/claude_faults.py",
+      "sourceCommit": "6aae06f7e4066dbd77efaaaa416b00ad24a3e7a8",
+      "sha256": "3450368544b5362a4e2f98fa7f272c9055f20f7128f4728e56bc7b1c5d61d7cf",
+      "author": "Claude Code",
+      "reviewer": "DSH",
+      "reviewEvidenceCommit": null,
+      "reviewStatus": "awaiting DSH directed independent review (non-author)"
     }
   },
-  "missing": [
-    "TA-01: actual _remote test environment lost across sudo; argv env solution verified but Claude source not fixed",
-    "TA-01: remote timeout lifecycle needs confirmed cleanup",
-    "complete independently reviewed desktop/faults drivers",
-    "verified exclusively disposable aa_joint_test_* database and permitted role",
-    "resource owner confirmation/restriction of existing all-interface Redis",
-    "final integrated source and installed server/.venv",
-    "independent Claude review of Codex735a0612"
-  ],
-  "scope": "Incomplete preparation record; must fail existing gate before OAuth. No fabricated service values or PASS receipts. No final integration authorization.",
+  "candidateCommit": "6aae06f7e4066dbd77efaaaa416b00ad24a3e7a8",
   "admission": {
     "status": "available",
-    "LinuxEntry": "ai-ssh arm -> aa-task-run --class heavy",
-    "NoNewPrivilegesProtection": "unchanged; local direct sudo still unavailable",
-    "WindowsSSH": "not verified; must use reviewed target and existing trust configuration"
+    "LinuxEntry": "aa-task-run --class heavy on tokyo-arm-01",
+    "WindowsSSH": "operator account on tokyo-arm-01 with strict host keys (AA_JOINT_SSH_CONFIG); see handoff"
   },
-  "preparedByCodexCommit": "735a0612",
-  "serviceParameterEvidence": "docs/design/ui-2026-12/test-logs/codex-remediation-review-prerequisites-v1.json"
+  "scope": "Real service values verified on the target; no PASS receipts are recorded here. Final GO needs DSH review commits and a real Windows run."
 }
