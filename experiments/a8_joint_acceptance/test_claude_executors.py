@@ -182,6 +182,8 @@ def linux_target(monkeypatch):
     monkeypatch.setattr(oracle, "TRANSPORT", "local")
     monkeypatch.setattr(oracle, "ADMISSION", "aa-task-run")
     monkeypatch.setattr(oracle, "ROOT", str(oracle.REPO))
+    monkeypatch.setattr(oracle, "TARGET", "arm")
+    monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)  # operator named the target
     monkeypatch.setattr(oracle, "_expected_commit", lambda: "a" * 40)
     files = _files_module()
     monkeypatch.setattr(files, "_local", lambda *a, **k: pytest.fail("unadmitted in-process pytest dispatched"))
@@ -243,7 +245,8 @@ def test_oom_protection_on_every_heavy_stage_goes_through_aa_task_run(tmp_path, 
         assert script.index("aa-task-run --class heavy --") < script.index("pytest")
     receipt = json.loads((tmp_path / "receipt.json").read_text())
     for item in receipt["results"].values():
-        assert item["execution"] == {"target": "this machine", "transport": "local", "admission": "aa-task-run",
+        assert item["execution"] == {"target": "this machine", "targetSource": "local (explicit transport)",
+                                     "transport": "local", "admission": "aa-task-run",
                                      "path": "bash on this machine"}
 
 
@@ -263,7 +266,7 @@ def test_oom_protection_off_runs_directly_on_the_explicit_target(tmp_path, monke
     files.run(tmp_path / "receipt.json")
     assert len(scripts) == 2
     for script in scripts:
-        assert "aa-task-run" not in script and "command -v" not in script
+        assert "aa-task-run --class" not in script and "command -v aa-task-run" not in script
         assert "pgrep -f '[a]i-task-guard'" in script  # refuses (exit 98) if protection is actually on
     receipt = json.loads((tmp_path / "receipt.json").read_text())
     assert receipt["results"]["permissions"]["execution"]["admission"] == "direct"
@@ -273,6 +276,7 @@ def test_oom_protection_off_runs_directly_on_the_explicit_target(tmp_path, monke
 def test_mode_switch_leaves_the_test_command_byte_identical(monkeypatch):
     """Only the admission wrapper differs; the product test invocation does not."""
     monkeypatch.setattr(oracle, "ROOT", "/srv/aa")
+    monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)
     monkeypatch.setattr(oracle, "_expected_commit", lambda: "a" * 40)
     inner = shlex.join(oracle._env_argv("aajoint-x"))
     bodies = {}
@@ -353,6 +357,7 @@ def test_governance_mismatch_on_target_refuses_real_shell(tmp_path, monkeypatch,
     """Real bash runs the prelude against a fake target state (PATH has no aa-task-run;
     a process named like the guard is alive) and must refuse with the mode's exit code."""
     monkeypatch.setattr(oracle, "ADMISSION", mode)
+    monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)
     marker = tmp_path / "ran"
     guard = None
     if mode == "direct":
@@ -372,6 +377,7 @@ def test_governance_mismatch_on_target_refuses_real_shell(tmp_path, monkeypatch,
 
 def test_direct_mode_runs_when_target_has_no_guard(tmp_path, monkeypatch):
     monkeypatch.setattr(oracle, "ADMISSION", "direct")
+    monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)
     monkeypatch.setattr(oracle, "GUARD_PROCESS", "aa-absent-guard-" + tmp_path.name)
     marker = tmp_path / "ran"
     result = subprocess.run(["bash", "-c", oracle._governed(["touch", str(marker)], 5)],
@@ -383,3 +389,182 @@ def test_direct_mode_runs_when_target_has_no_guard(tmp_path, monkeypatch):
 def test_unadmitted_remote_variant_is_refused():
     with pytest.raises(ValueError, match="admission"):
         oracle._remote(["true"], admitted=False, token="aajoint-x")
+
+
+# --- 64ad6903 DIRECT-01: guard state must be confirmed, never inferred ---------------------
+
+def _tool_dir(tmp_path, pgrep=None, *, with_timeout=True):
+    """A PATH holding only what the prelude needs; `pgrep` is a fault-injecting fixture."""
+    import shutil
+
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    for tool in ("tr", "sleep", "cat") + (("timeout",) if with_timeout else ()):
+        (bin_dir / tool).symlink_to(shutil.which(tool))
+    if pgrep is not None:
+        fake = bin_dir / "pgrep"
+        fake.write_text("#!/bin/bash\n" + pgrep + "\n")
+        fake.chmod(0o700)
+    return bin_dir
+
+
+def _direct(tmp_path, monkeypatch, bin_dir, *, mode="direct"):
+    monkeypatch.setattr(oracle, "ADMISSION", mode)
+    monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)
+    marker = tmp_path / "body-executed"
+    script = oracle._governed(["/usr/bin/touch", str(marker)], 2)
+    result = subprocess.run(["/bin/bash", "-c", "set -eu; " + script], env={"PATH": str(bin_dir)},
+                            capture_output=True, text=True, timeout=30, check=False)
+    return result, marker.exists()
+
+
+@pytest.mark.parametrize("pgrep,reason", [
+    ("exit 2", "pgrep query failed with exit 2"),                       # syntax/query error
+    ("exit 3", "pgrep query failed with exit 3"),                       # fatal error
+    ("echo 'pgrep: Permission denied' >&2; exit 126", "exit 126"),       # permission error
+    ("exit 127", "exit 127"),                                           # broken binary
+    ("kill -9 $$", "exit 137"),                                         # crashed query
+    ("echo 'garbage'; exit 1", "unexpected pgrep output"),              # unparseable output
+    ("echo 'warning: something' >&2; exit 1", "unexpected pgrep output"),
+])
+def test_guard_query_failures_refuse_direct(tmp_path, monkeypatch, pgrep, reason):
+    result, ran = _direct(tmp_path, monkeypatch, _tool_dir(tmp_path, pgrep))
+    assert result.returncode == 99 and not ran
+    assert "guard state unknown" in result.stderr and reason in result.stderr
+
+
+def test_guard_query_timeout_refuses_direct(tmp_path, monkeypatch):
+    monkeypatch.setattr(oracle, "GUARD_QUERY_TIMEOUT", 1)
+    result, ran = _direct(tmp_path, monkeypatch, _tool_dir(tmp_path, "sleep 20; exit 1"))
+    assert result.returncode == 99 and not ran and "exit 124" in result.stderr
+
+
+def test_missing_pgrep_refuses_direct(tmp_path, monkeypatch):
+    result, ran = _direct(tmp_path, monkeypatch, _tool_dir(tmp_path, None))
+    assert result.returncode == 99 and not ran and "pgrep unavailable" in result.stderr
+
+
+def test_missing_timeout_refuses_direct(tmp_path, monkeypatch):
+    result, ran = _direct(tmp_path, monkeypatch, _tool_dir(tmp_path, "exit 1", with_timeout=False))
+    assert result.returncode == 99 and not ran and "timeout unavailable" in result.stderr
+
+
+@pytest.mark.parametrize("probe", ["missing", "empty", "unreadable"])
+def test_hidden_process_table_refuses_direct(tmp_path, monkeypatch, probe):
+    path = tmp_path / "cmdline"
+    if probe != "missing":
+        path.write_bytes(b"" if probe == "empty" else b"/sbin/init\0")
+    if probe == "unreadable":
+        path.chmod(0)
+    monkeypatch.setattr(oracle, "GUARD_VISIBILITY_PROBE", str(path))
+    try:
+        result, ran = _direct(tmp_path, monkeypatch, _tool_dir(tmp_path, "exit 1"))
+    finally:
+        if path.exists():
+            path.chmod(0o600)
+    assert result.returncode == 99 and not ran and "not fully visible" in result.stderr
+
+
+def test_guard_active_still_refuses_direct(tmp_path, monkeypatch):
+    result, ran = _direct(tmp_path, monkeypatch, _tool_dir(tmp_path, "echo 4242; exit 0"))
+    assert result.returncode == 98 and not ran and "OOM guard is active" in result.stderr
+
+
+def test_guard_confirmed_absent_allows_direct(tmp_path, monkeypatch):
+    result, ran = _direct(tmp_path, monkeypatch, _tool_dir(tmp_path, "exit 1"))
+    assert result.returncode == 0 and ran and "guard=confirmed-absent" in result.stderr
+
+
+@pytest.mark.parametrize("pgrep", ["exit 2", None, "sleep 20"])
+def test_aa_task_run_mode_ignores_guard_query_entirely(tmp_path, monkeypatch, pgrep):
+    """Admission mode never consults the guard; it only requires aa-task-run (97 if absent)."""
+    bin_dir = _tool_dir(tmp_path, pgrep)
+    result, ran = _direct(tmp_path, monkeypatch, bin_dir, mode="aa-task-run")
+    assert result.returncode == 97 and not ran and "pgrep" not in result.stderr
+    (bin_dir / "aa-task-run").write_text('#!/bin/bash\nwhile [ "$1" != "--" ]; do shift; done; shift; exec "$@"\n')
+    (bin_dir / "aa-task-run").chmod(0o700)
+    result, ran = _direct(tmp_path, monkeypatch, bin_dir, mode="aa-task-run")
+    assert result.returncode == 0 and ran
+
+
+def test_codex_64ad6903_guard_detection_error_must_refuse_direct(tmp_path, monkeypatch):
+    """Verbatim from Codex residual_checks.py (fake pgrep exit 2 ahead of the system PATH)."""
+    import os
+
+    monkeypatch.setattr(oracle, "ADMISSION", "direct")
+    monkeypatch.setattr(oracle, "TARGET_EXPLICIT", True)  # DIRECT-02 now also requires a named target
+    fake = tmp_path / "pgrep"
+    fake.write_text("#!/bin/sh\nexit 2\n")
+    fake.chmod(0o700)
+    marker = tmp_path / "body-executed"
+    script = oracle._governed(["/usr/bin/touch", str(marker)], 2)
+    env = {"PATH": str(tmp_path) + os.pathsep + "/usr/bin:/bin"}
+    result = subprocess.run(["/bin/bash", "-c", "set -eu; " + script], env=env,
+                            capture_output=True, text=True, timeout=5, check=False)
+    assert result.returncode != 0 and not marker.exists()
+
+
+# --- 64ad6903 DIRECT-02: direct needs an explicitly named target ---------------------------
+
+def _fresh(monkeypatch, **env):
+    import runpy
+
+    for name in ("AA_JOINT_ORACLE_TARGET", "AA_JOINT_ADMISSION", "AA_JOINT_TRANSPORT", "AA_JOINT_ORACLE_ROOT"):
+        monkeypatch.delenv(name, raising=False)
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+    return runpy.run_path(str(Path(oracle.__file__)))
+
+
+@pytest.mark.parametrize("transport", ["ssh", "ai-ssh"])
+def test_codex_64ad6903_direct_requires_operator_to_name_remote_target(monkeypatch, transport):
+    fresh = _fresh(monkeypatch, AA_JOINT_ADMISSION="direct", AA_JOINT_TRANSPORT=transport,
+                   AA_JOINT_ORACLE_ROOT="/fixture/no-connection")
+    with pytest.raises(ValueError, match="AA_JOINT_ORACLE_TARGET"):
+        fresh["_safe_inputs"]()
+
+
+@pytest.mark.parametrize("target", ["", " ", "-oProxyCommand=x", "a b", "host;rm", "$(id)", "h\nx"])
+def test_direct_rejects_empty_or_invalid_explicit_target(monkeypatch, target):
+    fresh = _fresh(monkeypatch, AA_JOINT_ADMISSION="direct", AA_JOINT_TRANSPORT="ai-ssh",
+                   AA_JOINT_ORACLE_ROOT="/fixture/no-connection", AA_JOINT_ORACLE_TARGET=target)
+    with pytest.raises(ValueError):
+        fresh["_safe_inputs"]()
+
+
+def test_direct_with_explicit_target_is_accepted_and_recorded(monkeypatch):
+    fresh = _fresh(monkeypatch, AA_JOINT_ADMISSION="direct", AA_JOINT_TRANSPORT="ai-ssh",
+                   AA_JOINT_ORACLE_ROOT="/fixture/no-connection", AA_JOINT_ORACLE_TARGET="oom-off-host")
+    fresh["_safe_inputs"]()
+    record = fresh["execution_record"]()
+    assert record["target"] == "oom-off-host" and record["targetSource"] == "AA_JOINT_ORACLE_TARGET"
+    assert record["admission"] == "direct"
+
+
+def test_direct_local_needs_no_remote_target(monkeypatch):
+    fresh = _fresh(monkeypatch, AA_JOINT_ADMISSION="direct", AA_JOINT_TRANSPORT="local",
+                   AA_JOINT_ORACLE_ROOT="/fixture/no-connection")
+    fresh["_safe_inputs"]()
+    assert fresh["execution_record"]()["target"] == "this machine"
+
+
+def test_aa_task_run_mode_keeps_its_default_target(monkeypatch):
+    fresh = _fresh(monkeypatch, AA_JOINT_ORACLE_ROOT="/fixture/no-connection")
+    fresh["_safe_inputs"]()
+    record = fresh["execution_record"]()
+    assert record["admission"] == "aa-task-run" and record["targetSource"].startswith("built-in default")
+
+
+@pytest.mark.parametrize("driver", ["oracle", "files"])
+def test_direct_without_target_launches_nothing(tmp_path, monkeypatch, driver):
+    files = _files_module()
+    monkeypatch.setattr(oracle.sys, "platform", "linux")
+    monkeypatch.setattr(oracle, "ADMISSION", "direct")
+    monkeypatch.setattr(oracle, "TRANSPORT", "ai-ssh")
+    monkeypatch.setattr(oracle, "TARGET_EXPLICIT", False)
+    monkeypatch.setattr(oracle, "ROOT", "/srv/aa")
+    monkeypatch.setattr(oracle.subprocess, "run", lambda *a, **k: pytest.fail("launched without a named target"))
+    monkeypatch.setattr(files, "_local", lambda *a, **k: pytest.fail("local fallback"))
+    with pytest.raises(ValueError, match="AA_JOINT_ORACLE_TARGET"):
+        (oracle if driver == "oracle" else files).run(tmp_path / "receipt.json")
+    assert not (tmp_path / "receipt.json").exists()

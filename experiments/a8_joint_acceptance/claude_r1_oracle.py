@@ -24,6 +24,8 @@ import sys
 from pathlib import Path
 
 TARGET = os.environ.get("AA_JOINT_ORACLE_TARGET", "ubuntu@161.33.165.197")
+# DIRECT-02: direct mode never uses the built-in default; the operator must name the target.
+TARGET_EXPLICIT = "AA_JOINT_ORACLE_TARGET" in os.environ
 ROOT = os.environ.get("AA_JOINT_ORACLE_ROOT", "")
 DATABASE = os.environ.get("AA_JOINT_TEST_DATABASE", "aa_joint_test_r1")
 PG_URL_HOST = os.environ.get("AA_JOINT_PG_HOSTPORT", "127.0.0.1:5432")
@@ -45,6 +47,11 @@ def _safe_modes():
         raise ValueError("AA_JOINT_TRANSPORT must be one of " + ", ".join(TRANSPORTS))
     if ADMISSION not in ADMISSIONS:
         raise ValueError("AA_JOINT_ADMISSION must be one of " + ", ".join(ADMISSIONS))
+    if ADMISSION == "direct" and TRANSPORT != "local":
+        if not TARGET_EXPLICIT:
+            raise ValueError("direct mode requires AA_JOINT_ORACLE_TARGET to be set explicitly")
+        if not re.fullmatch(r"[A-Za-z0-9_.@:\[\]-]+", TARGET) or TARGET.startswith("-"):
+            raise ValueError("invalid Oracle SSH target")
 
 
 def _safe_inputs():
@@ -74,6 +81,8 @@ TRANSPORTS = ("ssh", "ai-ssh", "local")
 ADMISSION = os.environ.get("AA_JOINT_ADMISSION", "aa-task-run")
 ADMISSIONS = ("aa-task-run", "direct")
 GUARD_PROCESS = "ai-task-guard"  # OOM protection daemon whose presence forbids direct mode
+GUARD_QUERY_TIMEOUT = 10  # seconds; a hung query is "state unknown", never "absent"
+GUARD_VISIBILITY_PROBE = "/proc/1/cmdline"  # unreadable when /proc hides other users' processes
 REMOTE_LIMIT = 1200  # hard deadline for the admitted test itself (seconds)
 ADMISSION_WAIT = 300  # additional bound for waiting in the heavy admission queue
 KILL_AFTER = 15
@@ -211,14 +220,29 @@ def _env_argv(token: str) -> list[str]:
 
 
 def _governance_check() -> str:
-    """Runs on the target before any heavy work; a mismatch exits (97/98), never falls back."""
+    """Runs on the target before any heavy work; a mismatch exits (97/98/99), never falls back."""
     if ADMISSION == "aa-task-run":
         return ('command -v aa-task-run >/dev/null || { echo "AA_JOINT_GOVERNANCE refused: '
                 'aa-task-run unavailable on target" >&2; exit 97; }; ')
+    # DIRECT-01: three outcomes only. pgrep exit 0 = guard active (98). Guard confirmed absent
+    # requires a full process view, pgrep exit 1 and empty output. Anything else (pgrep or
+    # timeout missing, hidden /proc, query timeout, other exit codes, unexpected output) is
+    # "state unknown" and refused (99); nothing is inferred from errors or empty defaults.
     # "[a]i-task-guard" matches the daemon but not this script's own command line.
     pattern = "[" + GUARD_PROCESS[0] + "]" + GUARD_PROCESS[1:]
-    return ('if pgrep -f ' + shlex.quote(pattern) + ' >/dev/null; then echo "AA_JOINT_GOVERNANCE '
-            'refused: direct mode but the OOM guard is active on target" >&2; exit 98; fi; ')
+    return ('_aa_refuse() { echo "AA_JOINT_GOVERNANCE refused: $2" >&2; exit "$1"; }; '
+            'command -v pgrep >/dev/null 2>&1 || _aa_refuse 99 "guard state unknown: pgrep unavailable"; '
+            'command -v timeout >/dev/null 2>&1 || _aa_refuse 99 "guard state unknown: timeout unavailable"; '
+            '{ [ -r ' + shlex.quote(GUARD_VISIBILITY_PROBE) + ' ] && [ -n "$(tr -d \'\\000\' < '
+            + shlex.quote(GUARD_VISIBILITY_PROBE) + ' 2>/dev/null)" ]; } '
+            '|| _aa_refuse 99 "guard state unknown: process table not fully visible"; '
+            '_aa_rc=0; _aa_out=$(timeout ' + str(GUARD_QUERY_TIMEOUT) + ' pgrep -f ' + shlex.quote(pattern)
+            + ' 2>&1) || _aa_rc=$?; '
+            'case "$_aa_rc" in '
+            '0) _aa_refuse 98 "direct mode but the OOM guard is active on target";; '
+            '1) [ -z "$_aa_out" ] || _aa_refuse 99 "guard state unknown: unexpected pgrep output";; '
+            '*) _aa_refuse 99 "guard state unknown: pgrep query failed with exit $_aa_rc";; '
+            'esac; echo "AA_JOINT_GOVERNANCE guard=confirmed-absent" >&2; ')
 
 
 def _governed(command: list[str], limit: int) -> str:
@@ -233,7 +257,10 @@ def _governed(command: list[str], limit: int) -> str:
 
 def execution_record() -> dict:
     """Target, admission state and actual path are recorded separately in every receipt."""
-    return {"target": "this machine" if TRANSPORT == "local" else TARGET, "transport": TRANSPORT,
+    return {"target": "this machine" if TRANSPORT == "local" else TARGET,
+            "targetSource": "local (explicit transport)" if TRANSPORT == "local" else
+            ("AA_JOINT_ORACLE_TARGET" if TARGET_EXPLICIT else "built-in default (aa-task-run mode only)"),
+            "transport": TRANSPORT,
             "admission": ADMISSION, "path": {"local": "bash on this machine", "ssh": "OpenSSH (explicit config)",
                                              "ai-ssh": "ai-ssh"}[TRANSPORT]}
 
