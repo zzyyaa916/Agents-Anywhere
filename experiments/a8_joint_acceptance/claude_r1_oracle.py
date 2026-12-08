@@ -23,7 +23,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-TARGET = os.environ.get("AA_JOINT_ORACLE_TARGET", "ubuntu@161.33.165.197")
+TARGET = os.environ.get("AA_JOINT_ORACLE_TARGET", "")  # no built-in host; must be named
 # DIRECT-02: direct mode never uses the built-in default; the operator must name the target.
 TARGET_EXPLICIT = "AA_JOINT_ORACLE_TARGET" in os.environ
 ROOT = os.environ.get("AA_JOINT_ORACLE_ROOT", "")
@@ -31,6 +31,7 @@ DATABASE = os.environ.get("AA_JOINT_TEST_DATABASE", "aa_joint_test_r1")
 PG_URL_HOST = os.environ.get("AA_JOINT_PG_HOSTPORT", "127.0.0.1:5432")
 PG_USER = os.environ.get("AA_JOINT_PG_USER", "aa_joint")
 REDIS_PORT = os.environ.get("AA_JOINT_REDIS_PORT", "6390")
+PGPASSFILE = os.environ.get("AA_JOINT_PGPASSFILE", "")
 R1_TESTS = ["unit_tests/test_execution_lifecycle.py", "unit_tests/test_codex_independent_r1_review.py",
             "tests/test_execution_lifecycle_integration.py", "tests/test_board_queue_dispatch.py",
             "tests/test_task_board.py", "tests/test_board_review_integration.py"]
@@ -64,6 +65,8 @@ def _safe_inputs():
         raise ValueError("PostgreSQL must be reached on Oracle loopback")
     if not re.fullmatch(r"[a-z_][a-z0-9_]{0,62}", PG_USER):
         raise ValueError("invalid PostgreSQL role name")
+    if PGPASSFILE and not re.fullmatch(r"/[A-Za-z0-9_./-]{1,200}", PGPASSFILE):
+        raise ValueError("AA_JOINT_PGPASSFILE must be an absolute plain path")
     if not re.fullmatch(r"[0-9]{2,5}", REDIS_PORT):
         raise ValueError("invalid Redis port")
 
@@ -214,7 +217,9 @@ def _env_argv(token: str) -> list[str]:
             # No AGENT_SERVER_REDIS_URL: these single-process suites reuse one app across event
             # loops and are not Redis-capable (run5); real Redis stays TA-03. Preflight PINGs it.
             "TZ=Asia/Shanghai",
-            f"AA_JOINT_RUN_TOKEN={token}"]
+            f"AA_JOINT_RUN_TOKEN={token}",
+            # Password auth: only the passfile PATH crosses (never the password itself).
+            *([f"PGPASSFILE={PGPASSFILE}"] if PGPASSFILE else [])]
 
 
 def _governance_check() -> str:

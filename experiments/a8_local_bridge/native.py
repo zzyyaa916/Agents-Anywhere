@@ -10,7 +10,7 @@ from pathlib import Path
 
 from experiments.a8_local_bridge.support import fake_tokens
 
-BINARY = Path('/opt/ai-runtimes/codex')
+BINARY = Path(os.environ.get('AA_BRIDGE_NATIVE_BINARY') or '/opt/ai-runtimes/codex')
 
 
 class Native:

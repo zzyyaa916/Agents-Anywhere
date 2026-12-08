@@ -1,8 +1,15 @@
 param(
     [Parameter(Mandatory=$true)][ValidatePattern('^[a-f0-9]{40}$')][string]$SourceCommit,
     [ValidateSet('Preflight','Full')][string]$Mode = 'Preflight',
-    [string]$OracleTarget = 'ubuntu@161.33.165.197',
-    [string]$OracleRoot = '/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-codex',
+    # No defaults: the old Oracle host/checkout must never be used silently.
+    [Parameter(Mandatory=$true)][ValidatePattern('^[A-Za-z0-9_.@:\[\]-]+$')][string]$OracleTarget,
+    [Parameter(Mandatory=$true)][ValidatePattern('^/')][string]$OracleRoot,
+    # Loopback end of the operator's SSH tunnel to the isolated test Server.
+    [Parameter(Mandatory=$true)][ValidatePattern('^http://(127\.0\.0\.1|\[::1\]):[0-9]{2,5}$')][string]$ServerUrl,
+    # Test-account credential FILE (outside the checkout); its content is never logged.
+    [Parameter(Mandatory=$true)][string]$ServerCredentials,
+    # Official Codex desktop executable launched by the desktop driver in the isolated profile.
+    [Parameter(Mandatory=$true)][string]$DesktopExe,
     [string]$Binary = 'C:\Program Files\WindowsApps\OpenAI.Codex_26.1201.5006.0_x64__2p2nqsd0c76g0\app\resources\codex.exe'
 )
 $ErrorActionPreference = 'Stop'
@@ -79,6 +86,13 @@ try {
     Capture 'checkout' 'git' @('-C',$checkout,'checkout','--detach',$SourceCommit)
     Set-Location $checkout
     $env:PYTHONPATH = "$checkout;$checkout\connector"
+    if (-not (Test-Path -LiteralPath $ServerCredentials -PathType Leaf)) { throw 'NO-GO: test credential file missing.' }
+    if (-not (Test-Path -LiteralPath $DesktopExe -PathType Leaf)) { throw 'NO-GO: official desktop executable missing.' }
+    $env:AA_JOINT_ORACLE_TARGET = $OracleTarget
+    $env:AA_JOINT_ORACLE_ROOT = $OracleRoot
+    $env:AA_JOINT_SERVER_URL = $ServerUrl
+    $env:AA_JOINT_SERVER_CREDENTIALS = (Resolve-Path -LiteralPath $ServerCredentials).Path
+    $env:AA_JOINT_DESKTOP_EXE = (Resolve-Path -LiteralPath $DesktopExe).Path
     Capture 'native-protocol-inventory' $python @('-m','experiments.a8_joint_acceptance.native_inventory','--binary',$Binary,'--root',(Join-Path $run 'native-protocol'))
     # Stdlib-only gate FIRST: missing joint material must never trigger OAuth or pip dependency execution.
     Capture 'joint-material-gate' $python @('-m','experiments.a8_joint_acceptance.runner','--output',(Join-Path $run 'gate-evidence'),
@@ -103,6 +117,9 @@ try {
 } finally {
     try {
         $env:PYTHONPATH = $oldPythonPath
+        foreach ($name in 'AA_JOINT_ORACLE_TARGET','AA_JOINT_ORACLE_ROOT','AA_JOINT_SERVER_URL','AA_JOINT_SERVER_CREDENTIALS','AA_JOINT_DESKTOP_EXE') {
+            Remove-Item -LiteralPath ('Env:' + $name) -ErrorAction SilentlyContinue
+        }
         Set-Location $oldLocation
     } catch {
         $failure = 'NO-GO: bootstrap environment/location restoration failed.'

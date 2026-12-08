@@ -252,8 +252,10 @@ def owned_env(profile, binary):
     from experiments.a8_local_bridge.client_acceptance import isolated_env
     env = isolated_env(profile, binary)
     for name in ('AA_JOINT_ORACLE_TARGET', 'AA_JOINT_ORACLE_ROOT', 'AA_JOINT_TEST_DATABASE',
-                 'AA_JOINT_PG_HOSTPORT', 'AA_JOINT_PG_USER', 'AA_JOINT_REDIS_PORT', 'AA_JOINT_SSH_CONFIG',
-                 'AA_JOINT_TRANSPORT', 'AA_JOINT_ADMISSION'):
+                 'AA_JOINT_PG_HOSTPORT', 'AA_JOINT_PG_USER', 'AA_JOINT_PGPASSFILE', 'AA_JOINT_REDIS_PORT', 'AA_JOINT_SSH_CONFIG',
+                 'AA_JOINT_TRANSPORT', 'AA_JOINT_ADMISSION',
+                 # desktop/faults drivers: tunnel URL, credential FILE path (never the secret), desktop exe
+                 'AA_JOINT_SERVER_URL', 'AA_JOINT_SERVER_CREDENTIALS', 'AA_JOINT_DESKTOP_EXE'):
         if name in os.environ:
             env[name] = os.environ[name]
     return env
@@ -291,8 +293,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--oracle-preflight', action='store_true')
-    parser.add_argument('--oracle-target', default='ubuntu@161.33.165.197')
-    parser.add_argument('--oracle-root', default=str(REPO))
+    # No built-in host or checkout: an old default must never be used silently.
+    parser.add_argument('--oracle-target', default=os.environ.get('AA_JOINT_ORACLE_TARGET'))
+    parser.add_argument('--oracle-root', default=os.environ.get('AA_JOINT_ORACLE_ROOT'))
     parser.add_argument('--binary', type=Path)
     parser.add_argument('--full', action='store_true')
     parser.add_argument('--profile-ready', action='store_true')
@@ -315,6 +318,8 @@ def run_acceptance(args, evidence):
         reasons.append('baseline drift or checkout not clean')
     data, missing = materials(evidence)
     reasons += missing
+    if not args.oracle_preflight and (not args.oracle_target or not args.oracle_root):
+        reasons.append('Oracle target and checkout root must be given explicitly (no defaults)')
     if args.oracle_preflight:
         if data is not None:
             probe = evidence.run('oracle-real-readiness', [sys.executable,
@@ -332,7 +337,7 @@ def run_acceptance(args, evidence):
         account_name = (evidence.root / account['stdout']).read_text(errors='replace').strip().split('\\')[-1]
         if account['exitCode'] or account_name.casefold() != 'codextest':
             reasons.append('must run under CodexTest')
-        if not oracle_preflight(evidence, args.oracle_target, args.oracle_root):
+        if not (args.oracle_target and args.oracle_root) or not oracle_preflight(evidence, args.oracle_target, args.oracle_root):
             reasons.append('Oracle SSH or isolated-service preflight did not establish readiness')
     if reasons or not args.full:
         if not reasons:
