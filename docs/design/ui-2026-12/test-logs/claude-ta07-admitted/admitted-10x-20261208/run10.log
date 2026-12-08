@@ -1,0 +1,147 @@
+No entry for terminal type "unknown";
+using dumb terminal settings.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: 8xTR8phGOiJh1hpP5R1PXW-g
+
+  Expires at:  2026-12-08T01:51:56.693825Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-08 09:36:57.365 +08:00 | INFO     | agent_server.api.connector_ingress:connector_ws:643 - connector connected: conn__m8rcp6ZwEqNow
+2026-12-08 09:36:57.367 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn__m8rcp6ZwEqNow method=runtime.discover request_id=rpc_RpqlgWB0Boca3g
+2026-12-08 09:36:57.567 +08:00 | ERROR    | agent_server.api.connector_ingress:_discover_runtimes:791 - runtime discovery crashed connector_id=conn__m8rcp6ZwEqNow connection_id=cnx_otwTJQDtr1PPdXRDSKUYKw
+Traceback (most recent call last):
+
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+                 └ <Future cancelled>
+
+asyncio.exceptions.CancelledError
+
+
+The above exception was the direct cause of the following exception:
+
+
+Traceback (most recent call last):
+
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/threading.py", line 1032, in _bootstrap
+    self._bootstrap_inner()
+    │    └ <function Thread._bootstrap_inner at 0xe124913aee80>
+    └ <Thread(asyncio-portal-e12489bb1bb0, started daemon 247547078766944)>
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+    │    └ <function Thread.run at 0xe124913aeb60>
+    └ <Thread(asyncio-portal-e12489bb1bb0, started daemon 247547078766944)>
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+    │    │        │    │        │    └ {}
+    │    │        │    │        └ <Thread(asyncio-portal-e12489bb1bb0, started daemon 247547078766944)>
+    │    │        │    └ ()
+    │    │        └ <Thread(asyncio-portal-e12489bb1bb0, started daemon 247547078766944)>
+    │    └ <function start_blocking_portal.<locals>.run_blocking_portal at 0xe12489bcae80>
+    └ <Thread(asyncio-portal-e12489bb1bb0, started daemon 247547078766944)>
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude/server/.venv/lib/python3.12/site-packages/anyio/from_thread.py", line 639, in run_blocking_portal
+    run_eventloop(
+    └ <function run at 0xe12490827ec0>
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude/server/.venv/lib/python3.12/site-packages/anyio/_core/_eventloop.py", line 83, in run
+    return async_backend.run(func, args, {}, backend_options)
+           │             │   │     │         └ {}
+           │             │   │     └ ()
+           │             │   └ <function start_blocking_portal.<locals>.run_portal at 0xe12489bcbe20>
+           │             └ <classmethod(<function AsyncIOBackend.run at 0xe12490772de0>)>
+           └ <class 'anyio._backends._asyncio.AsyncIOBackend'>
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude/server/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 2621, in run
+    return runner.run(wrapper())
+           │      │   └ <function start_blocking_portal.<locals>.run_portal at 0xe12489bcb9c0>
+           │      └ <function Runner.run at 0xe12490c34a40>
+           └ <asyncio.runners.Runner object at 0xe12489bb3110>
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           │    │     │                  └ <Task pending name='anyio.from_thread.start_blocking_portal.<locals>.run_portal' coro=<start_blocking_portal.<locals>.run_por...
+           │    │     └ <function BaseEventLoop.run_until_complete at 0xe12490c32480>
+           │    └ <_UnixSelectorEventLoop running=True closed=False debug=False>
+           └ <asyncio.runners.Runner object at 0xe12489bb3110>
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 678, in run_until_complete
+    self.run_forever()
+    │    └ <function _run_forever at 0xe12490d05f80>
+    └ <_UnixSelectorEventLoop running=True closed=False debug=False>
+
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude/docs/design/ui-2026-12/test-logs/claude-ta07-admitted/ta07_lagprobe.py", line 28, in _run_forever
+    return _original(self)
+           │         └ <_UnixSelectorEventLoop running=True closed=False debug=False>
+           └ <function BaseEventLoop.run_forever at 0xe12490c323e0>
+
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 645, in run_forever
+    self._run_once()
+    │    └ <function BaseEventLoop._run_once at 0xe12490c34220>
+    └ <_UnixSelectorEventLoop running=True closed=False debug=False>
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 1999, in _run_once
+    handle._run()
+    │      └ <function Handle._run at 0xe12490dc37e0>
+    └ <Handle Task.task_wakeup(<Future cancelled>)>
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+    │    │            │    │           │    └ <member '_args' of 'Handle' objects>
+    │    │            │    │           └ <Handle Task.task_wakeup(<Future cancelled>)>
+    │    │            │    └ <member '_callback' of 'Handle' objects>
+    │    │            └ <Handle Task.task_wakeup(<Future cancelled>)>
+    │    └ <member '_context' of 'Handle' objects>
+    └ <Handle Task.task_wakeup(<Future cancelled>)>
+
+> File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude/server/agent_server/api/connector_ingress.py", line 777, in _discover_runtimes
+    return await runtime_service.discover_connection(connector_id, connection)
+                 │               │                   │             └ ConnectorConnection(connector_id='conn__m8rcp6ZwEqNow', connection_id='cnx_otwTJQDtr1PPdXRDSKUYKw', websocket=<starlette.webs...
+                 │               │                   └ 'conn__m8rcp6ZwEqNow'
+                 │               └ <function DeviceRuntimeService.discover_connection at 0xe1248d56bc40>
+                 └ <agent_server.services.device_runtimes.DeviceRuntimeService object at 0xe1248b054830>
+
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude/server/agent_server/services/device_runtimes.py", line 235, in discover_connection
+    return await self._discover(
+                 │    └ <function DeviceRuntimeService._discover at 0xe1248d56bec0>
+                 └ <agent_server.services.device_runtimes.DeviceRuntimeService object at 0xe1248b054830>
+
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude/server/agent_server/services/device_runtimes.py", line 270, in _discover
+    result, connection_id = await self._request_discovery(
+                                  │    └ <function DeviceRuntimeService._request_discovery at 0xe1248d56bf60>
+                                  └ <agent_server.services.device_runtimes.DeviceRuntimeService object at 0xe1248b054830>
+
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude/server/agent_server/services/device_runtimes.py", line 300, in _request_discovery
+    result = await self._manager.request_on_connection(
+                   │    │        └ <function ConnectorRpcManager.request_on_connection at 0xe1248f3ae840>
+                   │    └ <agent_server.infra.connector_rpc.ConnectorRpcManager object at 0xe1248bc0f2f0>
+                   └ <agent_server.services.device_runtimes.DeviceRuntimeService object at 0xe1248b054830>
+
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude/server/agent_server/infra/connector_rpc.py", line 409, in request_on_connection
+    return await self._request_local(
+                 │    └ <function ConnectorRpcManager._request_local at 0xe1248f3aea20>
+                 └ <agent_server.infra.connector_rpc.ConnectorRpcManager object at 0xe1248bc0f2f0>
+
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude/server/agent_server/infra/connector_rpc.py", line 498, in _request_local
+    response = await asyncio.wait_for(future, timeout=timeout)
+                     │       │        │               └ 0.2
+                     │       │        └ <Future cancelled>
+                     │       └ <function wait_for at 0xe12490c16980>
+                     └ <module 'asyncio' from '/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asy...
+
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/tasks.py", line 519, in wait_for
+    async with timeouts.timeout(timeout):
+               │        │       └ 0.2
+               │        └ <function timeout at 0xe12490c06e80>
+               └ <module 'asyncio.timeouts' from '/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/pytho...
+  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/timeouts.py", line 115, in __aexit__
+    raise TimeoutError from exc_val
+                            └ CancelledError()
+
+TimeoutError
+2026-12-08 09:36:57.608 +08:00 | INFO     | agent_server.api.connector_ingress:_handle:374 - connector notification handled connector_id=conn__m8rcp6ZwEqNow method=session.turnEnded session_id=sess_0uVkM77P4i4iiw elapsed_ms=241.1
+2026-12-08 09:36:57.700 +08:00 | INFO     | agent_server.api.connector_ingress:connector_ws:713 - connector disconnected: conn__m8rcp6ZwEqNow
+2026-12-08 09:36:57.759 +08:00 | INFO     | agent_server.api.connector_ingress:_handle:374 - connector notification handled connector_id=conn__m8rcp6ZwEqNow method=session.updated session_id=sess_0uVkM77P4i4iiw elapsed_ms=150.6
+.
+1 passed in 2.84s

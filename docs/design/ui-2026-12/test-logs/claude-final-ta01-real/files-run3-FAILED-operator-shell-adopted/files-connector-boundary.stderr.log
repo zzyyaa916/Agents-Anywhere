@@ -1,0 +1,1 @@
+[20261208T012507-1123189-23734] class=heavy start=2026-12-08T01:25:07+00:00 cmd=timeout -k 15 900 .venv/bin/python -m pytest -q -p no:cacheprovider -rs tests/test_secure_fs_windows.py tests/test_file_ops.py

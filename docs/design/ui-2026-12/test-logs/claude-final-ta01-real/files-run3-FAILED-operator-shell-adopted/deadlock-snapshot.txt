@@ -1,0 +1,1 @@
+operator error: invoking tool shell argv contained the heavy keyword (commit message text); ai-task-guard adopted shell pid 1122791 into slot0 at 01:25; ended by SIGTERM to own timeout pid 1122879

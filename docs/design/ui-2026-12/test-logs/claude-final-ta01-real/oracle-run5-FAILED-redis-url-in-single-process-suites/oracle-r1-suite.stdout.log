@@ -5,7 +5,7 @@ using dumb terminal settings.
 ==================================== ERRORS ====================================
 _ ERROR at setup of test_legacy_session_without_lifecycle_never_auto_completes _
 
-api = (<conftest.ApiV2TestClient object at 0xf94c51a65f10>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwNjgsInN1YiI6InVzcl84MmQ5NWMxOGQxMjQwNTRmOWMzNjBmZjkifQ.NE3I1kf6Dsw8L-wQHe0ZWQTN5SYxlXs2bGfsqaVJ8V8'})
+api = (<conftest.ApiV2TestClient object at 0xf94c51a65f10>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -215,7 +215,7 @@ INFO  [alembic.runtime.migration] Will assume transactional DDL.
 2026-12-08 09:11:08.715 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
 _ ERROR at setup of test_native_normal_end_and_drain_complete_then_new_work_reopens _
 
-api = (<conftest.ApiV2TestClient object at 0xf94c501b2a50>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwNjksInN1YiI6InVzcl9jY2M3Njc3NDI5OGU2YTViNmZmNzhlYmMifQ.LqUqGvCG1LZqzfQPAh2-ZU9VhTEY7yNai0x482jcWNg'})
+api = (<conftest.ApiV2TestClient object at 0xf94c501b2a50>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -351,7 +351,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 ________ ERROR at setup of test_stopping_outcomes_go_to_review[failed] _________
 
-api = (<conftest.ApiV2TestClient object at 0xf94c503cce00>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwNzAsInN1YiI6InVzcl9lZGIzZjcwNmQ1YzM4NGFjYTczMzQ1ODcifQ.1vgILlboarnbMkHe2N0p6Day-7D6dAYnpl4kT08h4vY'})
+api = (<conftest.ApiV2TestClient object at 0xf94c503cce00>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -487,7 +487,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 _______ ERROR at setup of test_stopping_outcomes_go_to_review[cancelled] _______
 
-api = (<conftest.ApiV2TestClient object at 0xf94c4b414bf0>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwNzEsInN1YiI6InVzcl8xYTFhZTM3ZWU4MzhjNzYwZDcyNjViNTgifQ.AthmAbhUTjuG_CtJRVIvDm2Ejfefg2CD_02jqQg87GQ'})
+api = (<conftest.ApiV2TestClient object at 0xf94c4b414bf0>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -623,7 +623,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 ______ ERROR at setup of test_stopping_outcomes_go_to_review[interrupted] ______
 
-api = (<conftest.ApiV2TestClient object at 0xf94c5029dd30>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwNzIsInN1YiI6InVzcl82ODczYjIwYWNiOTkwODYwZWQ1NmZhMDUifQ.rt-fDHitdD9fSzgHM7Ox30UwvDh3Wgyr0IUkObFV9PE'})
+api = (<conftest.ApiV2TestClient object at 0xf94c5029dd30>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -759,7 +759,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 ________ ERROR at setup of test_stopping_outcomes_go_to_review[unknown] ________
 
-api = (<conftest.ApiV2TestClient object at 0xf94c4a671400>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwNzIsInN1YiI6InVzcl9kZjFiZjk5ODk2MGQwOWExNWU5ZDZlMWIifQ.uRy10I8ySOM_j6DR2VTZIBu9olFvSZpoS10GcWhxPf8'})
+api = (<conftest.ApiV2TestClient object at 0xf94c4a671400>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -895,7 +895,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 _ ERROR at setup of test_running_status_beats_completion_and_native_autonomous_start_reopens _
 
-api = (<conftest.ApiV2TestClient object at 0xf94c4a3421e0>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwNzMsInN1YiI6InVzcl8zNzU5NjI4YzA3MTkyYzgyMmZlZjdkN2YifQ.6HFecyxI_fWlHU963lGPORTfez2v2ZUyPF2x8m-lAiU'})
+api = (<conftest.ApiV2TestClient object at 0xf94c4a3421e0>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -1031,7 +1031,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 ________ ERROR at setup of test_other_connector_cannot_write_lifecycle _________
 
-api = (<conftest.ApiV2TestClient object at 0xf94c4b0a4590>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwNzQsInN1YiI6InVzcl8xMmQ2ODg3M2I3YjFhN2E2NDUwYTVlYzcifQ.dJjAfb3K_oFy4zqQzVw4E5HMuw0tu3-OWNcEvF7yWJ0'})
+api = (<conftest.ApiV2TestClient object at 0xf94c4b0a4590>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -1167,7 +1167,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 ______ ERROR at setup of test_concurrent_cas_serialises_every_transition _______
 
-api = (<conftest.ApiV2TestClient object at 0xf94c49fb3d40>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwNzUsInN1YiI6InVzcl83Zjc0NmUxYjFmNzcyMTgzZDEyMjAwYWIifQ.vqWBN7iiNoru0sJ4V4J8Q7FasnQPoAzYx3Jqrbn-QCU'})
+api = (<conftest.ApiV2TestClient object at 0xf94c49fb3d40>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -1303,7 +1303,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 __________ ERROR at setup of test_stale_writer_cas_updates_zero_rows ___________
 
-api = (<conftest.ApiV2TestClient object at 0xf94c4a983d10>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwNzYsInN1YiI6InVzcl9kODRhNGE4MmYyOWJjNjFiMWUxYjBjYzkifQ.MFvcsXSOtlSHhn0dAeR0TDCT5oocTY_1lcWm3GAhT8w'})
+api = (<conftest.ApiV2TestClient object at 0xf94c4a983d10>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -1439,7 +1439,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 _ ERROR at setup of test_unreadable_register_is_not_completed_and_new_work_repairs _
 
-api = (<conftest.ApiV2TestClient object at 0xf94c49c38da0>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwNzYsInN1YiI6InVzcl8wMTA4MWEyMGVmZDZhNGVjMTQwNWZjY2MifQ.FyHIRDbrFCNt3AOrkJaMxLK37JsGx22Uze1B20dtPu4'})
+api = (<conftest.ApiV2TestClient object at 0xf94c49c38da0>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -1575,7 +1575,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 ___ ERROR at setup of test_database_constraints_reject_invalid_and_oversize ____
 
-api = (<conftest.ApiV2TestClient object at 0xf94c49193ce0>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwNzcsInN1YiI6InVzcl8wYWY5M2I4NzAzY2RhMGE0NDVhNWJjYzgifQ.zqmSh2lJuqopze-AZ5OM_CsNRuWIBfe-a2rOT2W_Sio'})
+api = (<conftest.ApiV2TestClient object at 0xf94c49193ce0>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -1711,7 +1711,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 ______ ERROR at setup of test_retired_host_cannot_reopen_after_reconnect _______
 
-api = (<conftest.ApiV2TestClient object at 0xf94c3f101790>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwODYsInN1YiI6InVzcl9iNjlkOTM2ZjVhN2Y2MWY3OTFmMDM1NWQifQ._7Cy6BMb0-7MERGiUiZtfqIAnvVd6u8-ge193mkTT-4'})
+api = (<conftest.ApiV2TestClient object at 0xf94c3f101790>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -1847,7 +1847,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 _ ERROR at setup of test_auto_resume_continues_unfinished_work_but_new_work_after_completion _
 
-api = (<conftest.ApiV2TestClient object at 0xf94c3e72fc20>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwODcsInN1YiI6InVzcl8yZjdkN2MzNTlhM2VjNDYwNTIxOWM5MDkifQ.JEry0zTc9ZiC0YaPKgG-DpVvUbhwzhiYuD0EGRYMN8s'})
+api = (<conftest.ApiV2TestClient object at 0xf94c3e72fc20>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -1983,7 +1983,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 _____________ ERROR at setup of test_entry_sources_recorded[queue] _____________
 
-api = (<conftest.ApiV2TestClient object at 0xf94c3f132180>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwODgsInN1YiI6InVzcl9mMzU2ZmY3Y2Q5OGM2OGJjOTIxN2M5OGYifQ.Do18FtBKOa60vTu-pDJHD5KxjW8737K2eh7wXYFp7pY'})
+api = (<conftest.ApiV2TestClient object at 0xf94c3f132180>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -2119,7 +2119,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 ____________ ERROR at setup of test_entry_sources_recorded[review] _____________
 
-api = (<conftest.ApiV2TestClient object at 0xf94c4ae8d010>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwODgsInN1YiI6InVzcl8wMTM5ODlmNGVlNzFiOTljM2RlNjBkOTkifQ.iUonwnUbD6w6N5_iMM3dnwEcbbS2p-R0ZAPWMVt2GVU'})
+api = (<conftest.ApiV2TestClient object at 0xf94c4ae8d010>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -2255,7 +2255,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 ___________ ERROR at setup of test_entry_sources_recorded[scheduled] ___________
 
-api = (<conftest.ApiV2TestClient object at 0xf94c4861f4d0>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwODksInN1YiI6InVzcl9kMzk0NTY2YTMyOTQ0ZTliMWQyZThlOWIifQ.dSpWC-sJF76QAyPgNU8MH6ZNspOZFs-yw__OqWgn4Dk'})
+api = (<conftest.ApiV2TestClient object at 0xf94c4861f4d0>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -2391,7 +2391,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 ____________ ERROR at setup of test_entry_sources_recorded[forward] ____________
 
-api = (<conftest.ApiV2TestClient object at 0xf94c3fd38e60>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwOTAsInN1YiI6InVzcl85NTMyZDI1MjIzNjQ1YzI2YTIyNTY2ZTUifQ.zkyRsHjrUMGvg96QkIo7v8EYffCIMcdFfnwIjwW3Tyc'})
+api = (<conftest.ApiV2TestClient object at 0xf94c3fd38e60>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -2527,7 +2527,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 _ ERROR at setup of test_ta02_goal_completes_only_after_goal_complete_and_drained_turn _
 
-api = (<conftest.ApiV2TestClient object at 0xf94c49968b00>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwOTEsInN1YiI6InVzcl9lM2EwZGEwMzE0MDM4NDIwMTk4NmRmMTEifQ.TsUSHkeNw__-VsEsaNihQCto1vBGftvK4XKUllOlHAQ'})
+api = (<conftest.ApiV2TestClient object at 0xf94c49968b00>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -2663,7 +2663,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 _ ERROR at setup of test_ta02_failed_or_cancelled_goal_goes_to_review[failed] __
 
-api = (<conftest.ApiV2TestClient object at 0xf94c48c85d00>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwOTIsInN1YiI6InVzcl9hZmNhOThlZTczYzJkZDVjODU1YTE2MGYifQ.5xfQMbaClyUPMf_t8WACsztj3gwWEy2H7g4YgBFJRCM'})
+api = (<conftest.ApiV2TestClient object at 0xf94c48c85d00>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -2799,7 +2799,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 _ ERROR at setup of test_ta02_failed_or_cancelled_goal_goes_to_review[cleared] _
 
-api = (<conftest.ApiV2TestClient object at 0xf94c3f93c920>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwOTMsInN1YiI6InVzcl8zYjQyMjFlMjVmM2M3OWU1YzQ4NDEyZTUifQ.4PPXSOXBggMUErGzDUMSNyxEUnxjstXHi6NOig7CHc0'})
+api = (<conftest.ApiV2TestClient object at 0xf94c3f93c920>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -2935,7 +2935,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 _______ ERROR at setup of test_ta02_non_normal_goal_turn_never_completes _______
 
-api = (<conftest.ApiV2TestClient object at 0xf94c3f32f470>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwOTQsInN1YiI6InVzcl9kYTc4Yzg0YjRhMDY0NDBjYzAwNGQxNTgifQ.URGGo6DvxTnBYzWd1y6-EsaNSHIiASl5HOuDxoSH7GI'})
+api = (<conftest.ApiV2TestClient object at 0xf94c3f32f470>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -3071,7 +3071,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 _ ERROR at setup of test_ta02_unbound_terminal_rejected_for_dispatched_work_and_untrusted_host _
 
-api = (<conftest.ApiV2TestClient object at 0xf94c48a08b60>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwOTUsInN1YiI6InVzcl8zYTFmOTkxYTQ5MDdiODFiODdhNGY5YmMifQ.VDbdG8Lrun9PZuRIKRYwj5gzlCoiPpS1KMtI7SmbKWg'})
+api = (<conftest.ApiV2TestClient object at 0xf94c48a08b60>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -3207,7 +3207,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 _ ERROR at setup of test_r1cx01_notification_entry_rejects_non_string_enums[event-value0] _
 
-api = (<conftest.ApiV2TestClient object at 0xf94c3ebeb6b0>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwOTYsInN1YiI6InVzcl84NDk1OGQ5NzVlZjIwOWU4NzFjNTA5NDMifQ._IUZpTTt6-5ur3o4ay_1I0gwKjAHJZ8COoYbCHs73UY'})
+api = (<conftest.ApiV2TestClient object at 0xf94c3ebeb6b0>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -3343,7 +3343,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 _ ERROR at setup of test_r1cx01_notification_entry_rejects_non_string_enums[event-value1] _
 
-api = (<conftest.ApiV2TestClient object at 0xf94c3f0f8b30>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwOTYsInN1YiI6InVzcl9lZDMxZGU5ODgxM2ZlNDgyM2I0Nzc5YzAifQ.SmSWqOKQu5ouMNsUsBcXpqukmdwGiAv0X1qztVvr3Ic'})
+api = (<conftest.ApiV2TestClient object at 0xf94c3f0f8b30>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -3479,7 +3479,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 _ ERROR at setup of test_r1cx01_notification_entry_rejects_non_string_enums[source-value2] _
 
-api = (<conftest.ApiV2TestClient object at 0xf94c3f61e4b0>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwOTcsInN1YiI6InVzcl9mZDIzNTYwZmUwM2QzZTRkZWM4NjA3NTYifQ.0sxYrf-7Rd6SLnvM-bbtClF_zClQgsOyMCgeuPvlO9Q'})
+api = (<conftest.ApiV2TestClient object at 0xf94c3f61e4b0>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -3615,7 +3615,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 _ ERROR at setup of test_r1cx01_notification_entry_rejects_non_string_enums[outcome-value3] _
 
-api = (<conftest.ApiV2TestClient object at 0xf94c3dd66e70>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwOTgsInN1YiI6InVzcl8wMWMyNjdhYmI4MDE0MThjNTdhNzFkZGMifQ.wr3XFO78Y7w1zATcMUPt0FMobyB0rp-tIUsRlWo4AVo'})
+api = (<conftest.ApiV2TestClient object at 0xf94c3dd66e70>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -3751,7 +3751,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 _ ERROR at setup of test_r1cx01_notification_entry_rejects_non_string_enums[outcome-value4] _
 
-api = (<conftest.ApiV2TestClient object at 0xf94c3d5c0830>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwOTksInN1YiI6InVzcl9iNzg3ZTFmYzc2ZTZmYmMyMDg5YmM3ZmEifQ.RhSMqWZ338uPh5AEyNzmBNd6XS6hC8b6HrDsaa7N08Y'})
+api = (<conftest.ApiV2TestClient object at 0xf94c3d5c0830>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -3887,7 +3887,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 __ ERROR at setup of test_r1cx02_retired_host_rejected_inside_the_transaction __
 
-api = (<conftest.ApiV2TestClient object at 0xf94c3d86ba40>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcxMDAsInN1YiI6InVzcl81MTZhNmQ0NjU2ZDg4NTMyM2JlMTNiNjAifQ.bsRph_5HlGbnd3RFTbVtrRgyRLJdFwFtF3q2z-PC8fY'})
+api = (<conftest.ApiV2TestClient object at 0xf94c3d86ba40>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -4023,7 +4023,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 _ ERROR at setup of test_r1cx02_presence_switch_between_read_and_cas_writes_nothing _
 
-api = (<conftest.ApiV2TestClient object at 0xf94c3cd95070>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcxMDEsInN1YiI6InVzcl8xZTAwN2VmNTQ3MWEwMTBhZDY3NDE1NGUifQ.44jA3li1hskVxeSWXNuUldzcJ-FzLk5PoF-VVl1IXAo'})
+api = (<conftest.ApiV2TestClient object at 0xf94c3cd95070>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -4159,7 +4159,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 ________ ERROR at setup of test_queued_without_dispatcher_is_not_doing _________
 
-api = (<conftest.ApiV2TestClient object at 0xf94c3d57d820>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcxMDksInN1YiI6InVzcl84MTMyOTVkY2Q5OWExZTllNTY0NDU2NGQifQ.x1lTOyxuRcNfjialOjhsP2X0gYdkdcza9Peq4cwPH_8'})
+api = (<conftest.ApiV2TestClient object at 0xf94c3d57d820>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -4295,7 +4295,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 ______________ ERROR at setup of test_queued_blocks_r1_completion ______________
 
-api = (<conftest.ApiV2TestClient object at 0xf94c3be8bb90>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcxMTAsInN1YiI6InVzcl80ZmQ0Zjk1NmYyYmZmYzBkYTBlMTliMjgifQ.bPyxyFQdpb6SLesx8D2WDNpoypqMWlB8JSSkSSfI4O8'})
+api = (<conftest.ApiV2TestClient object at 0xf94c3be8bb90>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -4431,7 +4431,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 __________ ERROR at setup of test_queued_with_valid_recovery_is_doing __________
 
-api = (<conftest.ApiV2TestClient object at 0xf94c3ce6a360>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcxMTEsInN1YiI6InVzcl80MzdiM2MzOWViYzk3NDZkYmE0NjMzMmYifQ.W9cq32sgwnh6LJFcRbWxwybNGD1e63BuFltBnj8MuPk'})
+api = (<conftest.ApiV2TestClient object at 0xf94c3ce6a360>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -4567,7 +4567,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 __ ERROR at setup of test_queued_with_stale_generation_recovery_is_not_doing ___
 
-api = (<conftest.ApiV2TestClient object at 0xf94c3d558ec0>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcxMTIsInN1YiI6InVzcl80OWI5MmE5Njc4MTdjODkyYzY1NDQ1MTAifQ.NX8knzzIJ--WKpoAmwOgt1x9F7JFZwhk5C4GEpEeOG0'})
+api = (<conftest.ApiV2TestClient object at 0xf94c3d558ec0>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -4703,7 +4703,7 @@ INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
 INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
 _ ERROR at setup of test_sending_claimed_by_running_run_is_doing_but_stale_marker_is_not _
 
-api = (<conftest.ApiV2TestClient object at 0xf94c3d58ec60>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcxMTMsInN1YiI6InVzcl8wM2E4OGIzNjFlZjc5MzFhYmY4OGJhMjIifQ.FBGRe5onJ0URG4p5IeWQZpkl8vbHT4mXwdNELUKaNnY'})
+api = (<conftest.ApiV2TestClient object at 0xf94c3d58ec60>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 
     @pytest.fixture
     def r1(api):
@@ -4840,7 +4840,7 @@ INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DD
 =================================== FAILURES ===================================
 ________ test_http_create_and_send_accept_work_before_dispatch_and_bind ________
 
-api = (<conftest.ApiV2TestClient object at 0xf94c4b1f7950>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyOTcwODAsInN1YiI6InVzcl9iMDU3MTJhNTc1YzU1MjRiMzE5NjgzODIifQ.eVEU3pB-c_MvjPBcMN1rQv2D6y6rNR4oLrNli4Kh6mU'})
+api = (<conftest.ApiV2TestClient object at 0xf94c4b1f7950>, {'Authorization': 'Bearer eyJhbGciOiJ…eyJleHA…<redacted>.<signature-redacted>'})
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf94c48f2fc80>
 
     def test_http_create_and_send_accept_work_before_dispatch_and_bind(api, monkeypatch):

@@ -1,0 +1,7 @@
+cmd: connector/.venv/bin/python experiments/a8_joint_acceptance/claude_a12_files.py --profile /tmp/aa-files3-profile --receipt docs/design/ui-2026-12/test-logs/claude-final-ta01-real/files-run3-20261208/receipt-files.json --run-id files3-20261208
+head: 0df5eb04cdf01d730f71d9081144de1d6799e18b
+node: v22.22.1
+python: Python 3.12.16
+tz: UTC+0000
+start: 2026-12-08T01:25:06Z
+exit: 143
