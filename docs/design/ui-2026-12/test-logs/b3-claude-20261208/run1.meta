@@ -1,0 +1,5 @@
+cmd: uv run --no-project --python 3.12 --with pytest --with psutil --with zstandard --with httpx python -m pytest -v -p no:cacheprovider experiments/a8_joint_acceptance/test_runner.py experiments/a8_joint_acceptance/test_b3_review_identity.py experiments/a8_joint_acceptance/test_ssh_trust.py
+node: v22.22.1
+tz: UTC+0000 2026-12-08T01:05:07Z
+base: 02aa234e8c74e56e44e1874b8604ceb1156059a4 + uncommitted B3 changes
+exit: 1

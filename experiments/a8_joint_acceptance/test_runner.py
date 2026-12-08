@@ -7,7 +7,7 @@ import pytest
 from experiments.a8_joint_acceptance import runner
 
 
-def test_owned_env_passes_only_the_six_joint_service_settings(tmp_path, monkeypatch):
+def test_owned_env_passes_only_the_joint_service_settings(tmp_path, monkeypatch):
     settings = {
         'AA_JOINT_ORACLE_TARGET': 'fixture@oracle', 'AA_JOINT_ORACLE_ROOT': '/fixture/checkout',
         'AA_JOINT_TEST_DATABASE': 'aa_joint_test_fixture', 'AA_JOINT_PG_HOSTPORT': '127.0.0.1:6543',
@@ -17,6 +17,11 @@ def test_owned_env_passes_only_the_six_joint_service_settings(tmp_path, monkeypa
         monkeypatch.setenv(name, value)
     monkeypatch.setenv('AGENT_SERVER_SECRET', 'synthetic-not-for-propagation')
     monkeypatch.setenv('AA_JOINT_UNRELATED', 'synthetic-not-for-propagation')
+    env = runner.owned_env(tmp_path, tmp_path / 'codex.exe')
+    for name, value in {'AA_JOINT_SSH_CONFIG': '/fixture/ssh_config', 'AA_JOINT_TRANSPORT': 'ai-ssh',
+                        'AA_JOINT_ADMISSION': 'direct'}.items():
+        monkeypatch.setenv(name, value)
+        settings[name] = value
     env = runner.owned_env(tmp_path, tmp_path / 'codex.exe')
     assert all(env[name] == value for name, value in settings.items())
     assert 'AGENT_SERVER_SECRET' not in env and 'AA_JOINT_UNRELATED' not in env
@@ -45,6 +50,7 @@ def test_materials_checks_independent_review_per_driver(tmp_path, monkeypatch, m
         for item in drivers.values():
             item.pop('reviewer')
     (directory / 'joint-materials.json').write_text(json.dumps(data))
+    monkeypatch.setattr(runner, 'git_identity', lambda *_a: True)  # git records: see test_b3_review_identity
 
     class Evidence:
         root = tmp_path
@@ -201,3 +207,54 @@ def test_windows_job_assigns_suspended_executor_before_resume(monkeypatch):
     assert command.job == 99
     assert events == ['CreateJobObjectW', 'SetInformationJobObject', 'suspended-launch',
                       'AssignProcessToJobObject', 'resume']
+
+
+@pytest.mark.parametrize('mode', ['aa-task-run', 'direct'])
+def test_oracle_preflight_states_target_and_admission_explicitly(tmp_path, monkeypatch, mode):
+    from experiments.a8_joint_acceptance import ssh_trust
+    monkeypatch.setenv('AA_JOINT_ADMISSION', mode)
+    monkeypatch.setenv('AA_JOINT_ORACLE_TARGET', 'user@host')  # direct requires the named target
+    monkeypatch.setattr(ssh_trust, 'resolve', lambda target, env=None: {'config': '/c'})
+    monkeypatch.setattr(ssh_trust, 'argv', lambda target, remote, env=None: ['ssh', target, remote])
+    seen = []
+    class Evidence:
+        root = tmp_path
+        def run(self, label, argv, **kwargs):
+            seen.append(argv)
+            return {'exitCode': 0}
+    assert runner.oracle_preflight(Evidence(), 'user@host', '/srv/aa') is True
+    assert 'env AA_JOINT_TRANSPORT=local AA_JOINT_ADMISSION=' + mode + ' python3' in seen[0][-1]
+
+
+@pytest.mark.parametrize('mode', ['', 'none', 'off'])
+def test_oracle_preflight_unknown_admission_mode_refused_before_connecting(tmp_path, monkeypatch, mode):
+    monkeypatch.setenv('AA_JOINT_ADMISSION', mode)
+    evidence = runner.Evidence(tmp_path / 'evidence')
+    assert runner.oracle_preflight(evidence, 'user@host', '/srv/aa') is False
+    assert not evidence.records
+
+
+@pytest.mark.parametrize('named', [None, '', 'other@host', ' user@host'])
+def test_direct_preflight_requires_the_explicitly_named_target(tmp_path, monkeypatch, named):
+    """DIRECT-02: the entry script's default --oracle-target is not an operator choice."""
+    monkeypatch.setenv('AA_JOINT_ADMISSION', 'direct')
+    if named is None:
+        monkeypatch.delenv('AA_JOINT_ORACLE_TARGET', raising=False)
+    else:
+        monkeypatch.setenv('AA_JOINT_ORACLE_TARGET', named)
+    evidence = runner.Evidence(tmp_path / 'evidence')
+    assert runner.oracle_preflight(evidence, 'user@host', '/srv/aa') is False
+    assert not evidence.records and not (evidence.root / 'ssh-trust.json').exists()
+
+
+def test_admission_mode_preflight_keeps_entry_default_target(tmp_path, monkeypatch):
+    from experiments.a8_joint_acceptance import ssh_trust
+    monkeypatch.delenv('AA_JOINT_ADMISSION', raising=False)
+    monkeypatch.delenv('AA_JOINT_ORACLE_TARGET', raising=False)
+    monkeypatch.setattr(ssh_trust, 'resolve', lambda target, env=None: {'config': '/c'})
+    monkeypatch.setattr(ssh_trust, 'argv', lambda target, remote, env=None: ['ssh', target, remote])
+    class Evidence:
+        root = tmp_path
+        def run(self, label, argv, **kwargs):
+            return {'exitCode': 0}
+    assert runner.oracle_preflight(Evidence(), 'ubuntu@161.33.165.197', '/srv/aa') is True

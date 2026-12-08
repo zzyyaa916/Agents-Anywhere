@@ -29,6 +29,13 @@ DRIVERS = {
     'faults': ('recovery', 'connector', 'compatibility'),
 }
 
+REVIEWERS = ('Codex', 'Claude Code', 'DSH')
+ADMISSIONS = ('aa-task-run', 'direct')  # OOM protection on / off on the Oracle target
+# B3-02: git author names each agent commits under. Shared or unknown identities
+# (for example the account owner's own name, or GitHub web merges) are NOT mapped:
+# such commits cannot attribute authorship and therefore fail closed.
+GIT_IDENTITIES = {'Claude': 'Claude Code', 'Codex': 'Codex', 'DSH': 'DSH', 'ai-dsh': 'DSH'}
+
 
 def now():
     return dt.datetime.now(dt.UTC).isoformat()
@@ -131,15 +138,16 @@ def materials(evidence):
             raise ValueError('independent review metadata missing')
         for key in DRIVERS:
             item = data['drivers'][key]
-            if 'reviewer' in item:
-                names = {'Codex', 'Claude Code', 'DSH'}
-                if (item.get('author') not in names or item['reviewer'] not in names
-                        or item['reviewer'] == item['author']):
-                    raise ValueError('driver review must be by a non-author')
-            elif (data.get('reviewer') != 'Claude Code'
-                  or item.get('author') not in (None, 'Codex', 'DSH')):
-                raise ValueError('independent review metadata missing')
-            if not re.fullmatch(r'[a-f0-9]{40}', item.get('reviewEvidenceCommit', data.get('reviewEvidenceCommit', '')) or ''):
+            # B3-01: every driver names its own author, reviewer and review evidence; no
+            # top-level, default or empty value can stand in for a missing field.
+            if not isinstance(item, dict):
+                raise TypeError('driver entry malformed')
+            author, reviewer = item.get('author'), item.get('reviewer')
+            if (not isinstance(author, str) or not isinstance(reviewer, str)
+                    or author not in REVIEWERS or reviewer not in REVIEWERS or author == reviewer):
+                raise ValueError('driver review must be by a declared non-author')
+            if not isinstance(item.get('reviewEvidenceCommit'), str) or not re.fullmatch(
+                    r'[a-f0-9]{40}', item['reviewEvidenceCommit']):
                 raise ValueError('independent review evidence missing')
             relative = Path(item['path'])
             candidate = (REPO / relative).resolve()
@@ -151,6 +159,8 @@ def materials(evidence):
                 ['git', 'show', item['sourceCommit'] + ':' + relative.as_posix()])
             if source['exitCode'] or digest(evidence.root / source['stdout']) != item['sha256']:
                 raise ValueError('driver does not match declared committed bytes')
+            if not git_identity(evidence, key, item, relative):
+                raise ValueError('declared author/reviewer not supported by git records')
         service = data['service']
         if (not re.fullmatch(r'aa_joint_test_[a-z0-9_]+', service['database'])
                 or service['redisScope'] != 'dedicated-test-instance'
@@ -164,14 +174,76 @@ def materials(evidence):
         return None, ['joint material manifest incomplete or immutable artifact validation failed']
 
 
+def git_identity(evidence, key, item, relative):
+    """B3-02: compare the declared author/reviewer with git records.
+
+    Git author fields are self-declared, so agreement is necessary but never proves
+    the real operator. Commit records, the execution record and the declared review
+    identities are kept apart in identity-<key>.json; insufficient evidence fails.
+    """
+    history = evidence.run('driver-history-' + key, ['git', 'log', '--format=%H%x09%an', item['sourceCommit'], '--', relative.as_posix()])
+    review = evidence.run('review-commit-' + key, ['git', 'log', '-1', '--format=%H%x09%an', item['reviewEvidenceCommit']])
+    def rows(record):
+        if record['exitCode']:
+            return None
+        text = (evidence.root / record['stdout']).read_text(encoding='utf-8', errors='replace')
+        return [line.split('\t', 1) for line in text.splitlines() if line.strip()]
+    commits, reviewed = rows(history), rows(review)
+    mapped = [GIT_IDENTITIES.get(name) for _sha, name in commits or []]
+    reasons = []
+    if not commits:
+        reasons.append('no git history for driver path at sourceCommit')
+    if None in mapped:
+        reasons.append('shared or unmapped git identity touched the driver; authorship unattributable')
+    if item['author'] not in mapped:
+        reasons.append('declared author has no commit on the driver path')
+    if item['reviewer'] in mapped:
+        reasons.append('declared reviewer also modified the driver')
+    if not reviewed or len(reviewed) != 1 or GIT_IDENTITIES.get(reviewed[0][1]) != item['reviewer']:
+        reasons.append('review evidence commit missing or not recorded under the reviewer identity')
+    record = {
+        'commitRecord': [{'commit': sha, 'gitAuthor': name, 'mappedAgent': GIT_IDENTITIES.get(name)} for sha, name in commits or []],
+        'reviewCommitRecord': [{'commit': sha, 'gitAuthor': name} for sha, name in reviewed or []],
+        'executionRecord': {'localUser': os.environ.get('USERNAME') or os.environ.get('USER'),
+                            'platform': sys.platform, 'timeUTC': now()},
+        'declaredReview': {'author': item['author'], 'reviewer': item['reviewer']},
+        'operatorProven': False,
+        'note': 'git author is self-declared; consistency only, not proof of the real operator',
+        'consistent': not reasons, 'reasons': reasons}
+    with (evidence.root / ('identity-' + key + '.json')).open('x', encoding='utf-8', newline='\n') as stream:
+        json.dump(record, stream, indent=2, ensure_ascii=False)
+        stream.write('\n')
+    return not reasons
+
+
 def oracle_preflight(evidence, target, root):
     if not re.fullmatch(r'[A-Za-z0-9_.@:\[\]-]+', target) or target.startswith('-') or not root.startswith('/'):
         return False
-    command = shlex.join(['python3', '-m', 'experiments.a8_joint_acceptance.runner',
+    admission = os.environ.get('AA_JOINT_ADMISSION', 'aa-task-run')
+    if admission not in ADMISSIONS:
+        return False
+    # DIRECT-02: direct mode never relies on a built-in or entry-script default target. The
+    # operator names it in AA_JOINT_ORACLE_TARGET, and it must be the host we connect to.
+    if admission == 'direct' and os.environ.get('AA_JOINT_ORACLE_TARGET') != target:
+        return False
+    # The Oracle side is told explicitly that it is the target (no implicit local switch),
+    # and which resource-admission mode applies there (d646c299 TA-01).
+    command = shlex.join(['env', 'AA_JOINT_TRANSPORT=local', 'AA_JOINT_ADMISSION=' + admission,
+                          'python3', '-m', 'experiments.a8_joint_acceptance.runner',
                           '--oracle-preflight', '--output', '/tmp/aa-joint-preflight-' + str(time.time_ns())])
     remote = 'cd ' + shlex.quote(root) + ' && ' + command
-    record = evidence.run('oracle-preflight', ['ssh', '-T', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10',
-                                              target, remote], timeout=45)
+    from experiments.a8_joint_acceptance import ssh_trust
+    trust = {'variable': ssh_trust.VARIABLE}
+    try:
+        trust.update(ssh_trust.resolve(target))  # B3-03: explicit config, strict host keys
+        argv = ssh_trust.argv(target, remote)
+    except ssh_trust.SshTrustError as error:
+        argv, trust['refused'] = None, str(error)
+    with (evidence.root / 'ssh-trust.json').open('x', encoding='utf-8', newline='\n') as stream:
+        json.dump(trust, stream, indent=2, ensure_ascii=False)
+    if argv is None:
+        return False
+    record = evidence.run('oracle-preflight', argv, timeout=45)
     return record['exitCode'] == 0
 
 
@@ -180,7 +252,8 @@ def owned_env(profile, binary):
     from experiments.a8_local_bridge.client_acceptance import isolated_env
     env = isolated_env(profile, binary)
     for name in ('AA_JOINT_ORACLE_TARGET', 'AA_JOINT_ORACLE_ROOT', 'AA_JOINT_TEST_DATABASE',
-                 'AA_JOINT_PG_HOSTPORT', 'AA_JOINT_PG_USER', 'AA_JOINT_REDIS_PORT'):
+                 'AA_JOINT_PG_HOSTPORT', 'AA_JOINT_PG_USER', 'AA_JOINT_REDIS_PORT', 'AA_JOINT_SSH_CONFIG',
+                 'AA_JOINT_TRANSPORT', 'AA_JOINT_ADMISSION'):
         if name in os.environ:
             env[name] = os.environ[name]
     return env

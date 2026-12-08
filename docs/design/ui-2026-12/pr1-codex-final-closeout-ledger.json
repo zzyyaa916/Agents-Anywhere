@@ -814,5 +814,22 @@
     "entry": "ai-ssh arm -> aa-task-run --class heavy",
     "NoNewPrivileges": "unchanged",
     "DSHUsed": false
-  }
+  },
+  "appendedUpdates": [
+    {
+      "by": "Claude Code",
+      "timeUTC": "2026-12-08",
+      "independentReview": false,
+      "source": "feat/pr1-final-claude e2903ac3 pr1-final-claude-final-closeout-receipt.md",
+      "B3-01": "fixed 62d9c8a1; awaiting Codex review",
+      "B3-02": "fixed 62d9c8a1; awaiting Codex review",
+      "B3-03": "fixed 62d9c8a1 + 4ef673f6; awaiting Codex review; Windows real run pending",
+      "baselineFailure": "test_owned_env_* fails on untouched 02aa234e (usage_protocol missing); owner Codex",
+      "TA-01": "oracle run6 PASS 112; files run4 permissions PASS 33, a12 requires Windows; awaiting Codex review",
+      "TA-03": "not executed",
+      "TA-06": "UNVERIFIABLE; read-only check prepared",
+      "TA-07": "admitted 10/10 pass; root cause strongly supported: ai-task-guard SIGSTOP of unadmitted pytest; guard log confirmation pending",
+      "resources": "PG 56501/Redis 56502 private loopback, reuse approval pending"
+    }
+  ]
 }
