@@ -122,6 +122,10 @@ def test_auto_reset_default_off_weekly_gate_and_single_notification(device):
                     "status": "available",
                     "fetchedAt": now * 1000,
                     "ageSeconds": 0,
+                    # A-8a (67e476dc): automatic consumption needs the verified credential identity.
+                    "consumptionIdentity": {
+                        "accountKey": "a" * 64, "accountId": "workspace-a", "userId": "user-a",
+                    },
                     "runningExecutions": executions,
                     "windows": [
                         {

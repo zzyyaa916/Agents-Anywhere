@@ -43,6 +43,8 @@ def test_real_pg_skew_cache_and_concurrent_auto_consume(device, age, expected, o
                 await asyncio.sleep(0)
                 return {'outcome': 'reset'}
             return {'status': 'available', 'runningExecutions': executions, 'fetchedAt': (now + offset) * 1000,
+                    # A-8a (67e476dc): automatic consumption needs the verified credential identity.
+                    'consumptionIdentity': {'accountKey': 'a' * 64, 'accountId': 'workspace-a', 'userId': 'user-a'},
                     **({'ageSeconds': age} if age is not None else {}),
                     'windows': [{'kind': 'weekly', 'resetTimeSource': 'provider', 'remainingPercent': 0,
                                  'resetsAt': (now + 4 * 86400) * 1000}],
