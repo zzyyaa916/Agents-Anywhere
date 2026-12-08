@@ -1,0 +1,23 @@
+{
+  "command": [
+    "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-ra",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-independent-codex/docs/design/ui-2026-12/test-logs/pr1-last-two-review-20261208/residual_checks.py"
+  ],
+  "HEAD": "35e8e8e954adfaf2d040cf3e58914d6e915639ca",
+  "sourceClean": true,
+  "startedUTC": "2026-12-08T03:46:01.075867+00:00",
+  "finishedUTC": "2026-12-08T03:46:01.765305+00:00",
+  "exitCode": 1,
+  "Node": "v24.21.0",
+  "Python": "3.14.4",
+  "testPython": "Python 3.12.16",
+  "TZ": "Asia/Shanghai",
+  "log": "residual-v1.log",
+  "SHA256": "0ac6857e7d81a9fe8de8ed337c29ef9c2ceb18ef2337e2a13b1f90384ada9b06",
+  "admission": "existing ai-ssh arm -> aa-task-run heavy",
+  "scope": "independent source/fixture regression on Linux; real Windows and actual OOM-off target NOT executed; fake guard tests do not disable actual guard"
+}

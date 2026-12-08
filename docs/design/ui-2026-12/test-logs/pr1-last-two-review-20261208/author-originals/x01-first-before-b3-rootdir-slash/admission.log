@@ -1,0 +1,4 @@
+[20261208T023914-1238919-4540] class=heavy start=2026-12-08T02:39:14+00:00 cmd=timeout -k 15 600 /usr/bin/env PYTHONPATH=/tmp/aa-claude-launch/pre-b3 TZ=Asia/Shanghai /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/testenv312/bin/python -m pytest -v -p no:cacheprovider experiments/a8_joint_acceptance/test_ssh_trust.py /tmp/aa-claude-launch/audit_regressions.py::test_b3_explicit_known_hosts_path_with_spaces
+[20261208T023914-1238919-4540] admitted avail=20891MB psi_full60=0.00 disk=25G waited=10s
+[20261208T023914-1238919-4540] launching scope=aa-task-20261208T023914-1238919-4540
+[20261208T023914-1238919-4540] exit=1 reason=ok end=2026-12-08T02:39:28+00:00

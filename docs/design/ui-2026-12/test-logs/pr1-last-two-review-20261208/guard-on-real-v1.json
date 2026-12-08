@@ -1,0 +1,15 @@
+{
+  "observedUTC": "2026-12-08T03:47:40.697521+00:00",
+  "sourceHEAD": "35e8e8e954adfaf2d040cf3e58914d6e915639ca",
+  "command": [
+    "ai-ssh",
+    "arm",
+    "bash -s"
+  ],
+  "stdin": "if pgrep -f '[a]i-task-guard' >/dev/null; then echo \"AA_JOINT_GOVERNANCE refused: direct mode but the OOM guard is active on target\" >&2; exit 98; fi; echo \"AA_JOINT_GOVERNANCE target=$(hostname) transport=ai-ssh admission=direct\" >&2; /usr/bin/true",
+  "exitCode": 98,
+  "expectedRefusal98": true,
+  "log": "guard-on-real-v1.log",
+  "SHA256": "a98c6e320bee9e98454f65d60e7d3da253e04bf7d053cecc146e5768f126391e",
+  "scope": "read-only actual-Guard-on refusal probe on explicitly stated arm target; dummy true body, no pytest/DB/OOM changes; not an OOM-off positive execution"
+}

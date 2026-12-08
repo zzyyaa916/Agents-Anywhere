@@ -1,0 +1,32 @@
+No entry for terminal type "unknown";
+using dumb terminal settings.
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/testenv312/bin/python
+rootdir: /
+plugins: anyio-4.16.0
+collecting ... ERROR: found no collectors for /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-b3-claude/experiments/a8_joint_acceptance/test_ssh_trust.py
+
+ERROR: found no collectors for /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-b3-claude/experiments/a8_joint_acceptance/test_b3_review_identity.py
+
+ERROR: found no collectors for /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-b3-claude/experiments/a8_joint_acceptance/test_runner.py
+
+collected 1 item / 1 error
+
+==================================== ERRORS ====================================
+________________________ ERROR collecting home/aa-fork _________________________
+../.ui-final-claude-tools/testenv312/lib/python3.12/site-packages/_pytest/runner.py:361: in from_call
+    result: TResult | None = func()
+                             ^^^^^^
+../.ui-final-claude-tools/testenv312/lib/python3.12/site-packages/_pytest/runner.py:406: in collect
+    return list(collector.collect())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+../.ui-final-claude-tools/testenv312/lib/python3.12/site-packages/_pytest/main.py:572: in collect
+    for direntry in scandir(self.path):
+                    ^^^^^^^^^^^^^^^^^^
+../.ui-final-claude-tools/testenv312/lib/python3.12/site-packages/_pytest/pathlib.py:997: in scandir
+    scandir_iter = os.scandir(path)
+                   ^^^^^^^^^^^^^^^^
+E   PermissionError: [Errno 13] Permission denied: '/home/aa-fork'
+=========================== short test summary info ============================
+ERROR ../../../.. - PermissionError: [Errno 13] Permission denied: '/home/aa-...
+=============================== 1 error in 0.10s ===============================

@@ -1,0 +1,12 @@
+{
+  "command": [
+    "ai-ssh",
+    "arm",
+    "aa-task-run --class heavy -- /usr/bin/python3 '/home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-codex-tools/last-two-review-20261208/run.py' residual"
+  ],
+  "startedUTC": "2026-12-08T03:46:00.482833+00:00",
+  "finishedUTC": "2026-12-08T03:46:01.849953+00:00",
+  "exitCode": 1,
+  "log": "residual-admission-v1.log",
+  "SHA256": "6918f71979884c87d532ecd9bb87161daa0b23723521612f24dea58ec193b37e"
+}

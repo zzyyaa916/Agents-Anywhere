@@ -1,0 +1,4 @@
+AA_JOINT_GOVERNANCE target=tokyo-arm-01 transport=ai-ssh admission=aa-task-run
+[20261208T034705-1346305-25656] class=heavy start=2026-12-08T03:47:05+00:00 cmd=timeout -k 1 3 /usr/bin/env AGENT_SERVER_TEST_DB_URL=postgresql+asyncpg://aa_joint@127.0.0.1:5432/aa_joint_test_r1 TZ=Asia/Shanghai AA_JOINT_RUN_TOKEN=aajoint-5473aadf07cdcde209d075d4590f1a94 sh -c AGENT_SERVER_SECRET="$(openssl rand -hex 32)"; export AGENT_SERVER_SECRET; exec "$@" aa-joint /home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python -c from pathlib import Path;import time;Path('/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-independent-codex/docs/design/ui-2026-12/test-logs/pr1-last-two-review-20261208/running.started').write_text("started");time.sleep(30)
+[20261208T034705-1346305-25656] admitted avail=21455MB psi_full60=0.00 disk=25G waited=0s
+[20261208T034705-1346305-25656] launching scope=aa-task-20261208T034705-1346305-25656

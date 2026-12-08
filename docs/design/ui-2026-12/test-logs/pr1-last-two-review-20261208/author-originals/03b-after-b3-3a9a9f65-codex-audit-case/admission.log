@@ -1,0 +1,4 @@
+[20261208T024023-1243858-14887] class=heavy start=2026-12-08T02:40:23+00:00 cmd=timeout -k 15 600 /usr/bin/env -C /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-b3-claude PYTHONPATH=/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-b3-claude TZ=Asia/Shanghai /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/testenv312/bin/python -m pytest -v -p no:cacheprovider --rootdir=/tmp/aa-claude-launch /tmp/aa-claude-launch/audit_regressions.py::test_b3_explicit_known_hosts_path_with_spaces
+[20261208T024023-1243858-14887] admitted avail=20892MB psi_full60=0.00 disk=25G waited=0s
+[20261208T024023-1243858-14887] launching scope=aa-task-20261208T024023-1243858-14887
+[20261208T024023-1243858-14887] exit=0 reason=ok end=2026-12-08T02:40:24+00:00

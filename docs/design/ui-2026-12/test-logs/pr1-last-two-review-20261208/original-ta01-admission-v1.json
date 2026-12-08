@@ -1,0 +1,12 @@
+{
+  "command": [
+    "ai-ssh",
+    "arm",
+    "aa-task-run --class heavy -- /usr/bin/python3 '/home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-codex-tools/last-two-review-20261208/run.py' original-ta01"
+  ],
+  "startedUTC": "2026-12-08T03:46:06.613081+00:00",
+  "finishedUTC": "2026-12-08T03:46:07.779522+00:00",
+  "exitCode": 0,
+  "log": "original-ta01-admission-v1.log",
+  "SHA256": "cd0e3f4e24d618edfba2151bd21b60aafec5ca33ebc40a31def7be829bcb22c0"
+}

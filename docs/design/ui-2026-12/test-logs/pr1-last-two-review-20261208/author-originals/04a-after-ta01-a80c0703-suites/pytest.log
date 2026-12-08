@@ -1,0 +1,56 @@
+No entry for terminal type "unknown";
+using dumb terminal settings.
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/testenv312/bin/python
+rootdir: /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-claude
+plugins: anyio-4.16.0
+collecting ... collected 46 items
+
+experiments/a8_joint_acceptance/test_claude_executors.py::test_production_or_unprefixed_database_refused[agents_anywhere] PASSED [  2%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_production_or_unprefixed_database_refused[agents_anywhere_fork] PASSED [  4%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_production_or_unprefixed_database_refused[aa_r1] PASSED [  6%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_production_or_unprefixed_database_refused[prod] PASSED [  8%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_non_loopback_postgres_and_bad_target_refused PASSED [ 10%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_failed_remote_run_never_reports_pass PASSED [ 13%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_a12_cannot_pass_off_windows PASSED [ 15%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_executors_import_when_run_by_path PASSED [ 17%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_admitted_command_carries_env_in_argv_without_secret_values PASSED [ 19%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_malformed_parameters_stop[PG_USER-a b] PASSED [ 21%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_malformed_parameters_stop[PG_USER-x;rm] PASSED [ 23%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_malformed_parameters_stop[REDIS_PORT-6379;x] PASSED [ 26%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_malformed_parameters_stop[PG_URL_HOST-127.0.0.1:5432@evil] PASSED [ 28%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_malformed_parameters_stop[REDIS_PORT-] PASSED [ 30%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_transport_refused PASSED [ 32%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_local_timeout_without_token_reports_unknown PASSED [ 34%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_git_head_is_read_without_git_binary PASSED [ 36%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_local_execution_only_when_explicitly_requested PASSED [ 39%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_b3_03_ssh_transport_requires_explicit_trust_config PASSED [ 41%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_run4_local_transport_argv_never_carries_heavy_test_argv PASSED [ 43%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_run5_single_process_suites_get_no_redis_url PASSED [ 45%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_audit_d646c299_linux_default_transport_never_dispatches_local PASSED [ 47%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_default_mode_is_admission_and_default_target_is_not_local PASSED [ 50%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_oom_protection_on_every_heavy_stage_goes_through_aa_task_run PASSED [ 52%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_oom_protection_off_runs_directly_on_the_explicit_target PASSED [ 54%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_mode_switch_leaves_the_test_command_byte_identical PASSED [ 56%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[ADMISSION-] PASSED [ 58%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[ADMISSION-none] PASSED [ 60%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[ADMISSION-AA-TASK-RUN] PASSED [ 63%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[TRANSPORT-] PASSED [ 65%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[TRANSPORT-bash] PASSED [ 67%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_unknown_mode_or_target_fails_closed_before_launch[TRANSPORT-LOCAL] PASSED [ 69%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_missing_or_invalid_parameters_launch_nothing[ROOT-] PASSED [ 71%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_missing_or_invalid_parameters_launch_nothing[ROOT-relative] PASSED [ 73%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_missing_or_invalid_parameters_launch_nothing[DATABASE-agents_anywhere] PASSED [ 76%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_missing_or_invalid_parameters_launch_nothing[PG_URL_HOST-10.0.0.5:5432] PASSED [ 78%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_ssh_trust_failure_fails_closed_without_local_fallback[aa-task-run] PASSED [ 80%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_ssh_trust_failure_fails_closed_without_local_fallback[direct] PASSED [ 82%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_ssh_launch_error_propagates_without_local_fallback[aa-task-run] PASSED [ 84%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_ssh_launch_error_propagates_without_local_fallback[direct] PASSED [ 86%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_timeout_is_fail_not_local_retry[aa-task-run] PASSED [ 89%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_timeout_is_fail_not_local_retry[direct] PASSED [ 91%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_governance_mismatch_on_target_refuses_real_shell[aa-task-run-97] PASSED [ 93%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_governance_mismatch_on_target_refuses_real_shell[direct-98] PASSED [ 95%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_direct_mode_runs_when_target_has_no_guard PASSED [ 97%]
+experiments/a8_joint_acceptance/test_claude_executors.py::test_unadmitted_remote_variant_is_refused PASSED [100%]
+
+============================== 46 passed in 0.24s ==============================

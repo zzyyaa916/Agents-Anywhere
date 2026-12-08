@@ -1,0 +1,10 @@
+remote(stdin to ai-ssh arm bash -s): set -eu; cd /tmp/aa-claude-launch/pre-ta01; timeout -k 15 900 aa-task-run --class heavy -- timeout -k 15 600 /usr/bin/env -C /tmp/aa-claude-launch/pre-ta01 PYTHONPATH=/tmp/aa-claude-launch/pre-ta01 TZ=Asia/Shanghai /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/testenv312/bin/python -m pytest -v -p no:cacheprovider experiments/a8_joint_acceptance/test_claude_executors.py /tmp/aa-claude-launch/audit_regressions.py::test_ta01_linux_default_transport_must_not_dispatch_unadmitted_tests 
+checkout: /tmp/aa-claude-launch/pre-ta01
+head: e2903ac32810805ed6bd971edfc4f1d087b3a0ee
+dirty: 1 paths
+python: Python 3.12.16
+node: v22.22.1
+tz(host): UTC+0000; tz(test): Asia/Shanghai
+start: 2026-12-08T02:40:00Z
+exit: 1
+end: 2026-12-08T02:40:01Z

@@ -1,0 +1,49 @@
+{
+  "driver": "files",
+  "author": "Claude Code",
+  "results": {
+    "a12": {
+      "status": "FAIL",
+      "provenance": "unproved",
+      "platform": "linux",
+      "evidence": [
+        "files-connector-boundary.stdout.log",
+        "files-connector-boundary.stderr.log"
+      ],
+      "exitCode": 98,
+      "windowsBoundaryTestsSkipped": false,
+      "sha256": {
+        "files-connector-boundary.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files-connector-boundary.stderr.log": "a98c6e320bee9e98454f65d60e7d3da253e04bf7d053cecc146e5768f126391e"
+      },
+      "execution": {
+        "target": "arm",
+        "transport": "ai-ssh",
+        "admission": "direct",
+        "path": "ai-ssh"
+      },
+      "scope": "Connector file boundary on this host's real filesystem"
+    },
+    "permissions": {
+      "status": "FAIL",
+      "provenance": "unproved",
+      "evidence": [
+        "files-server-authorization.stdout.log",
+        "files-server-authorization.stderr.log"
+      ],
+      "exitCode": 98,
+      "sha256": {
+        "files-server-authorization.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files-server-authorization.stderr.log": "a98c6e320bee9e98454f65d60e7d3da253e04bf7d053cecc146e5768f126391e"
+      },
+      "remoteCleanup": "not_needed",
+      "execution": {
+        "target": "arm",
+        "transport": "ai-ssh",
+        "admission": "direct",
+        "path": "ai-ssh"
+      },
+      "scope": "single-process Server authorization suites on Oracle real PostgreSQL; Connector side covered by the a12 category on this host"
+    }
+  }
+}

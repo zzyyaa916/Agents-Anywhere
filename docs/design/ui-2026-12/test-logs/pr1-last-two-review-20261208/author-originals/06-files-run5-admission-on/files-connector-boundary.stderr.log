@@ -1,0 +1,5 @@
+AA_JOINT_GOVERNANCE target=tokyo-arm-01 transport=ai-ssh admission=aa-task-run
+[20261208T024302-1257000-4474] class=heavy start=2026-12-08T02:43:02+00:00 cmd=timeout -k 15 900 .venv/bin/python -m pytest -q -p no:cacheprovider -rs tests/test_secure_fs_windows.py tests/test_file_ops.py
+[20261208T024302-1257000-4474] admitted avail=20824MB psi_full60=0.00 disk=25G waited=0s
+[20261208T024302-1257000-4474] launching scope=aa-task-20261208T024302-1257000-4474
+[20261208T024302-1257000-4474] exit=0 reason=ok end=2026-12-08T02:43:02+00:00

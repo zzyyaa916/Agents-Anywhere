@@ -1,0 +1,25 @@
+{
+  "recordedUTC": "2026-12-08T03:50:12.981856+00:00",
+  "exitCode": 0,
+  "remoteHeadCommand": [
+    "git",
+    "ls-remote",
+    "origin",
+    "refs/heads/fix/pr1-b3-claude",
+    "refs/heads/feat/pr1-final-claude"
+  ],
+  "remoteHeads": "35e8e8e954adfaf2d040cf3e58914d6e915639ca\trefs/heads/feat/pr1-final-claude\n3a9a9f650c9ed99f65ed8fe6367aff6efbb37fb8\trefs/heads/fix/pr1-b3-claude\n",
+  "B3SourceHEAD": "3a9a9f650c9ed99f65ed8fe6367aff6efbb37fb8",
+  "ClaudeSourceHEAD": "35e8e8e954adfaf2d040cf3e58914d6e915639ca",
+  "sourceWorktreesClean": true,
+  "productFilesModifiedByReviewer": false,
+  "GuardCgroupBudgetOrConcurrencyChanges": false,
+  "WindowsRealExecuted": false,
+  "OomOffRealTargetExecuted": false,
+  "auditTZ": "Etc/UTC",
+  "testsTZ": "Asia/Shanghai",
+  "Node": "v24.21.0",
+  "testPython": "3.12.16",
+  "authorNode": "v22.22.1",
+  "tokenScanOnCopiedAuthorLogs": "no complete JWT matches"
+}

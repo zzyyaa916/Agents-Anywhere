@@ -1,0 +1,23 @@
+{
+  "command": [
+    "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-ra",
+    "experiments/a8_joint_acceptance/test_claude_executors.py"
+  ],
+  "HEAD": "35e8e8e954adfaf2d040cf3e58914d6e915639ca",
+  "sourceClean": true,
+  "startedUTC": "2026-12-08T03:45:37.841899+00:00",
+  "finishedUTC": "2026-12-08T03:45:38.538074+00:00",
+  "exitCode": 0,
+  "Node": "v24.21.0",
+  "Python": "3.14.4",
+  "testPython": "Python 3.12.16",
+  "TZ": "Asia/Shanghai",
+  "log": "ta01-v1.log",
+  "SHA256": "de19f92943048ce50f29511720a42c71769e760c8eab17bdd8372b927135a7a4",
+  "admission": "existing ai-ssh arm -> aa-task-run heavy",
+  "scope": "independent source/fixture regression on Linux; real Windows and actual OOM-off target NOT executed; fake guard tests do not disable actual guard"
+}

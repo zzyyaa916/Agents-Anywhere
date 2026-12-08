@@ -1,0 +1,533 @@
+No entry for terminal type "unknown";
+using dumb terminal settings.
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/testenv312/bin/python
+rootdir: /tmp/aa-claude-launch
+plugins: anyio-4.16.0
+collecting ... collected 27 items
+
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_normal_connection_uses_only_the_named_config PASSED [  3%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_config_missing_is_refused_before_connecting[None] PASSED [  7%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_config_missing_is_refused_before_connecting[relative/ssh_config] PASSED [ 11%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_config_missing_is_refused_before_connecting[/nonexistent/ssh_config] PASSED [ 14%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_identity_missing_is_refused PASSED [ 18%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_known_hosts_missing_is_refused PASSED [ 22%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_agent_identity_must_be_pinned PASSED [ 25%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_host_key_mismatch_is_refused_and_not_learned PASSED [ 29%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_unknown_host_is_not_trusted_automatically PASSED [ 33%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_config_cannot_disable_host_key_checking PASSED [ 37%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_spaced_paths_resolve_and_connect FAILED [ 40%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_spaced_path_among_several_known_hosts_files FAILED [ 44%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_unquoted_spaced_path_is_two_files_for_ssh_and_is_refused PASSED [ 48%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_spaced_path_host_key_mismatch_is_refused FAILED [ 51%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_spaced_path_unknown_host_is_not_trusted FAILED [ 55%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_spaced_path_config_cannot_disable_checking FAILED [ 59%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_known_hosts_command_is_forbidden FAILED [ 62%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_non_absolute_known_hosts_is_refused[~/known_hosts] PASSED [ 66%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_non_absolute_known_hosts_is_refused[relative/known_hosts] PASSED [ 70%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_directive_resolved_by_ssh_must_match_the_written_one FAILED [ 74%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_openssh_tokenisation["/a b/kh" /c-expected0] FAILED [ 77%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_openssh_tokenisation[C:\\Users\\x\\kh-expected1] FAILED [ 81%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_openssh_tokenisation["C:\\Program Files\\ssh\\kh"-expected2] FAILED [ 85%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_openssh_tokenisation[/a\\ b/kh  # comment-expected3] FAILED [ 88%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_unterminated_quote_is_invalid FAILED [ 92%]
+experiments/a8_joint_acceptance/test_ssh_trust.py::test_audit_d646c299_known_hosts_path_with_spaces FAILED [ 96%]
+../audit_regressions.py::test_b3_explicit_known_hosts_path_with_spaces FAILED [100%]
+
+=================================== FAILURES ===================================
+____________________ test_spaced_paths_resolve_and_connect _____________________
+
+lab = {'dir': PosixPath('/tmp/pytest-of-ai-claude/pytest-16/test_spaced_paths_resolve_and_0'), 'port': 43775, 'home': PosixPath('/tmp/pytest-of-ai-claude/pytest-16/test_spaced_paths_resolve_and_0/isolated-home')}
+
+    def test_spaced_paths_resolve_and_connect(lab):
+        cfg, directory = spaced(lab)
+>       facts = ssh_trust.resolve('aa-joint-test', env(lab, cfg))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/a8_joint_acceptance/test_ssh_trust.py:159: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+target = 'aa-joint-test'
+env = {'PATH': '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin', 'HOME': '/tmp/pytest-of-ai-claude/p...CONFIG': '/tmp/pytest-of-ai-claude/pytest-16/test_spaced_paths_resolve_and_0/SSH Trust Files/ssh_config-known_hosts-q'}
+
+    def resolve(target: str, env=None) -> dict:
+        """Validate the explicit trust configuration; return the secret-free facts used."""
+        env = dict(os.environ if env is None else env)
+        config = env.get(VARIABLE, '')
+        if not config or not Path(config).is_absolute() or not Path(config).is_file():
+            raise SshTrustError('config-missing')
+        ssh = ssh_binary(env)
+        try:
+            process = subprocess.run([ssh, '-G', '-F', config, *FORCED, target], capture_output=True,
+                                     text=True, timeout=20, env=env, check=False)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            raise SshTrustError('config-invalid') from error
+        if process.returncode:
+            raise SshTrustError('config-invalid')
+        values: dict[str, list[str]] = {}
+        for line in process.stdout.splitlines():
+            key, _, value = line.partition(' ')
+            values.setdefault(key.lower(), []).append(value.strip().strip('"'))
+        if values.get('stricthostkeychecking', [''])[0] not in {'true', 'yes'}:
+            raise SshTrustError('host-key-checking-not-strict')
+        if values.get('identitiesonly', [''])[0] != 'yes':
+            raise SshTrustError('agent-identity-not-pinned')
+        identities = [path for path in values.get('identityfile', []) if Path(path).is_file()]
+        if not identities:
+            raise SshTrustError('identity-missing')
+        known = [path for item in values.get('userknownhostsfile', []) for path in item.split()
+                 if Path(path).is_file()]
+        if not known:
+>           raise SshTrustError('known-hosts-missing')
+E           experiments.a8_joint_acceptance.ssh_trust.SshTrustError: known-hosts-missing
+
+experiments/a8_joint_acceptance/ssh_trust.py:68: SshTrustError
+_______________ test_spaced_path_among_several_known_hosts_files _______________
+
+lab = {'dir': PosixPath('/tmp/pytest-of-ai-claude/pytest-16/test_spaced_path_among_several0'), 'port': 57005, 'home': PosixPath('/tmp/pytest-of-ai-claude/pytest-16/test_spaced_path_among_several0/isolated-home')}
+
+    def test_spaced_path_among_several_known_hosts_files(lab):
+        cfg, directory = spaced(lab, extra_known=f'"{lab["dir"]}/absent known_hosts" ')
+>       assert ssh_trust.resolve('aa-joint-test', env(lab, cfg))['knownHostsFiles'] == [str(directory / 'known_hosts')]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/a8_joint_acceptance/test_ssh_trust.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+target = 'aa-joint-test'
+env = {'PATH': '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin', 'HOME': '/tmp/pytest-of-ai-claude/p...CONFIG': '/tmp/pytest-of-ai-claude/pytest-16/test_spaced_path_among_several0/SSH Trust Files/ssh_config-known_hosts-q'}
+
+    def resolve(target: str, env=None) -> dict:
+        """Validate the explicit trust configuration; return the secret-free facts used."""
+        env = dict(os.environ if env is None else env)
+        config = env.get(VARIABLE, '')
+        if not config or not Path(config).is_absolute() or not Path(config).is_file():
+            raise SshTrustError('config-missing')
+        ssh = ssh_binary(env)
+        try:
+            process = subprocess.run([ssh, '-G', '-F', config, *FORCED, target], capture_output=True,
+                                     text=True, timeout=20, env=env, check=False)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            raise SshTrustError('config-invalid') from error
+        if process.returncode:
+            raise SshTrustError('config-invalid')
+        values: dict[str, list[str]] = {}
+        for line in process.stdout.splitlines():
+            key, _, value = line.partition(' ')
+            values.setdefault(key.lower(), []).append(value.strip().strip('"'))
+        if values.get('stricthostkeychecking', [''])[0] not in {'true', 'yes'}:
+            raise SshTrustError('host-key-checking-not-strict')
+        if values.get('identitiesonly', [''])[0] != 'yes':
+            raise SshTrustError('agent-identity-not-pinned')
+        identities = [path for path in values.get('identityfile', []) if Path(path).is_file()]
+        if not identities:
+            raise SshTrustError('identity-missing')
+        known = [path for item in values.get('userknownhostsfile', []) for path in item.split()
+                 if Path(path).is_file()]
+        if not known:
+>           raise SshTrustError('known-hosts-missing')
+E           experiments.a8_joint_acceptance.ssh_trust.SshTrustError: known-hosts-missing
+
+experiments/a8_joint_acceptance/ssh_trust.py:68: SshTrustError
+________________ test_spaced_path_host_key_mismatch_is_refused _________________
+
+lab = {'dir': PosixPath('/tmp/pytest-of-ai-claude/pytest-16/test_spaced_path_host_key_mism0'), 'port': 57161, 'home': PosixPath('/tmp/pytest-of-ai-claude/pytest-16/test_spaced_path_host_key_mism0/isolated-home')}
+
+    def test_spaced_path_host_key_mismatch_is_refused(lab):
+        cfg, directory = spaced(lab, known_name='wrong_known_hosts')
+        before = (directory / 'wrong_known_hosts').read_bytes()
+>       result = connect(lab, cfg)
+                 ^^^^^^^^^^^^^^^^^
+
+experiments/a8_joint_acceptance/test_ssh_trust.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+experiments/a8_joint_acceptance/test_ssh_trust.py:80: in connect
+    argv = ssh_trust.argv('aa-joint-test', 'echo trust-ok', env(lab, cfg))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+experiments/a8_joint_acceptance/ssh_trust.py:74: in argv
+    facts = resolve(target, env)
+            ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+target = 'aa-joint-test'
+env = {'PATH': '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin', 'HOME': '/tmp/pytest-of-ai-claude/p...': '/tmp/pytest-of-ai-claude/pytest-16/test_spaced_path_host_key_mism0/SSH Trust Files/ssh_config-wrong_known_hosts-q'}
+
+    def resolve(target: str, env=None) -> dict:
+        """Validate the explicit trust configuration; return the secret-free facts used."""
+        env = dict(os.environ if env is None else env)
+        config = env.get(VARIABLE, '')
+        if not config or not Path(config).is_absolute() or not Path(config).is_file():
+            raise SshTrustError('config-missing')
+        ssh = ssh_binary(env)
+        try:
+            process = subprocess.run([ssh, '-G', '-F', config, *FORCED, target], capture_output=True,
+                                     text=True, timeout=20, env=env, check=False)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            raise SshTrustError('config-invalid') from error
+        if process.returncode:
+            raise SshTrustError('config-invalid')
+        values: dict[str, list[str]] = {}
+        for line in process.stdout.splitlines():
+            key, _, value = line.partition(' ')
+            values.setdefault(key.lower(), []).append(value.strip().strip('"'))
+        if values.get('stricthostkeychecking', [''])[0] not in {'true', 'yes'}:
+            raise SshTrustError('host-key-checking-not-strict')
+        if values.get('identitiesonly', [''])[0] != 'yes':
+            raise SshTrustError('agent-identity-not-pinned')
+        identities = [path for path in values.get('identityfile', []) if Path(path).is_file()]
+        if not identities:
+            raise SshTrustError('identity-missing')
+        known = [path for item in values.get('userknownhostsfile', []) for path in item.split()
+                 if Path(path).is_file()]
+        if not known:
+>           raise SshTrustError('known-hosts-missing')
+E           experiments.a8_joint_acceptance.ssh_trust.SshTrustError: known-hosts-missing
+
+experiments/a8_joint_acceptance/ssh_trust.py:68: SshTrustError
+_________________ test_spaced_path_unknown_host_is_not_trusted _________________
+
+lab = {'dir': PosixPath('/tmp/pytest-of-ai-claude/pytest-16/test_spaced_path_unknown_host_0'), 'port': 39053, 'home': PosixPath('/tmp/pytest-of-ai-claude/pytest-16/test_spaced_path_unknown_host_0/isolated-home')}
+
+    def test_spaced_path_unknown_host_is_not_trusted(lab):
+        cfg, directory = spaced(lab, known_name='empty_known_hosts')
+>       result = connect(lab, cfg)
+                 ^^^^^^^^^^^^^^^^^
+
+experiments/a8_joint_acceptance/test_ssh_trust.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+experiments/a8_joint_acceptance/test_ssh_trust.py:80: in connect
+    argv = ssh_trust.argv('aa-joint-test', 'echo trust-ok', env(lab, cfg))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+experiments/a8_joint_acceptance/ssh_trust.py:74: in argv
+    facts = resolve(target, env)
+            ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+target = 'aa-joint-test'
+env = {'PATH': '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin', 'HOME': '/tmp/pytest-of-ai-claude/p...': '/tmp/pytest-of-ai-claude/pytest-16/test_spaced_path_unknown_host_0/SSH Trust Files/ssh_config-empty_known_hosts-q'}
+
+    def resolve(target: str, env=None) -> dict:
+        """Validate the explicit trust configuration; return the secret-free facts used."""
+        env = dict(os.environ if env is None else env)
+        config = env.get(VARIABLE, '')
+        if not config or not Path(config).is_absolute() or not Path(config).is_file():
+            raise SshTrustError('config-missing')
+        ssh = ssh_binary(env)
+        try:
+            process = subprocess.run([ssh, '-G', '-F', config, *FORCED, target], capture_output=True,
+                                     text=True, timeout=20, env=env, check=False)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            raise SshTrustError('config-invalid') from error
+        if process.returncode:
+            raise SshTrustError('config-invalid')
+        values: dict[str, list[str]] = {}
+        for line in process.stdout.splitlines():
+            key, _, value = line.partition(' ')
+            values.setdefault(key.lower(), []).append(value.strip().strip('"'))
+        if values.get('stricthostkeychecking', [''])[0] not in {'true', 'yes'}:
+            raise SshTrustError('host-key-checking-not-strict')
+        if values.get('identitiesonly', [''])[0] != 'yes':
+            raise SshTrustError('agent-identity-not-pinned')
+        identities = [path for path in values.get('identityfile', []) if Path(path).is_file()]
+        if not identities:
+            raise SshTrustError('identity-missing')
+        known = [path for item in values.get('userknownhostsfile', []) for path in item.split()
+                 if Path(path).is_file()]
+        if not known:
+>           raise SshTrustError('known-hosts-missing')
+E           experiments.a8_joint_acceptance.ssh_trust.SshTrustError: known-hosts-missing
+
+experiments/a8_joint_acceptance/ssh_trust.py:68: SshTrustError
+_______________ test_spaced_path_config_cannot_disable_checking ________________
+
+lab = {'dir': PosixPath('/tmp/pytest-of-ai-claude/pytest-16/test_spaced_path_config_cannot0'), 'port': 53105, 'home': PosixPath('/tmp/pytest-of-ai-claude/pytest-16/test_spaced_path_config_cannot0/isolated-home')}
+
+    def test_spaced_path_config_cannot_disable_checking(lab):
+        cfg, directory = spaced(lab, known_name='empty_known_hosts', extra='  StrictHostKeyChecking no\n')
+>       assert connect(lab, cfg).returncode == 255 and (directory / 'empty_known_hosts').read_bytes() == b''
+               ^^^^^^^^^^^^^^^^^
+
+experiments/a8_joint_acceptance/test_ssh_trust.py:195: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+experiments/a8_joint_acceptance/test_ssh_trust.py:80: in connect
+    argv = ssh_trust.argv('aa-joint-test', 'echo trust-ok', env(lab, cfg))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+experiments/a8_joint_acceptance/ssh_trust.py:74: in argv
+    facts = resolve(target, env)
+            ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+target = 'aa-joint-test'
+env = {'PATH': '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin', 'HOME': '/tmp/pytest-of-ai-claude/p...': '/tmp/pytest-of-ai-claude/pytest-16/test_spaced_path_config_cannot0/SSH Trust Files/ssh_config-empty_known_hosts-q'}
+
+    def resolve(target: str, env=None) -> dict:
+        """Validate the explicit trust configuration; return the secret-free facts used."""
+        env = dict(os.environ if env is None else env)
+        config = env.get(VARIABLE, '')
+        if not config or not Path(config).is_absolute() or not Path(config).is_file():
+            raise SshTrustError('config-missing')
+        ssh = ssh_binary(env)
+        try:
+            process = subprocess.run([ssh, '-G', '-F', config, *FORCED, target], capture_output=True,
+                                     text=True, timeout=20, env=env, check=False)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            raise SshTrustError('config-invalid') from error
+        if process.returncode:
+            raise SshTrustError('config-invalid')
+        values: dict[str, list[str]] = {}
+        for line in process.stdout.splitlines():
+            key, _, value = line.partition(' ')
+            values.setdefault(key.lower(), []).append(value.strip().strip('"'))
+        if values.get('stricthostkeychecking', [''])[0] not in {'true', 'yes'}:
+            raise SshTrustError('host-key-checking-not-strict')
+        if values.get('identitiesonly', [''])[0] != 'yes':
+            raise SshTrustError('agent-identity-not-pinned')
+        identities = [path for path in values.get('identityfile', []) if Path(path).is_file()]
+        if not identities:
+            raise SshTrustError('identity-missing')
+        known = [path for item in values.get('userknownhostsfile', []) for path in item.split()
+                 if Path(path).is_file()]
+        if not known:
+>           raise SshTrustError('known-hosts-missing')
+E           experiments.a8_joint_acceptance.ssh_trust.SshTrustError: known-hosts-missing
+
+experiments/a8_joint_acceptance/ssh_trust.py:68: SshTrustError
+____________________ test_known_hosts_command_is_forbidden _____________________
+
+lab = {'dir': PosixPath('/tmp/pytest-of-ai-claude/pytest-16/test_known_hosts_command_is_fo0'), 'port': 59427, 'home': PosixPath('/tmp/pytest-of-ai-claude/pytest-16/test_known_hosts_command_is_fo0/isolated-home')}
+
+    def test_known_hosts_command_is_forbidden(lab):
+        cfg, _ = spaced(lab, extra='  KnownHostsCommand /bin/echo %H\n')
+>       with pytest.raises(ssh_trust.SshTrustError, match='known-hosts-command-forbidden'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'known-hosts-command-forbidden'
+E         Actual message: 'known-hosts-missing'
+
+experiments/a8_joint_acceptance/test_ssh_trust.py:200: AssertionError
+__________ test_directive_resolved_by_ssh_must_match_the_written_one ___________
+
+lab = {'dir': PosixPath('/tmp/pytest-of-ai-claude/pytest-16/test_directive_resolved_by_ssh0'), 'port': 59535, 'home': PosixPath('/tmp/pytest-of-ai-claude/pytest-16/test_directive_resolved_by_ssh0/isolated-home')}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe861e223e900>
+
+    def test_directive_resolved_by_ssh_must_match_the_written_one(lab, monkeypatch):
+        """If ssh -G reports something other than what the config names, fail closed."""
+        cfg, _ = spaced(lab)
+        real = ssh_trust.subprocess.run
+    
+        def tampered(argv, **kwargs):
+            result = real(argv, **kwargs)
+            result.stdout = '\n'.join('userknownhostsfile /elsewhere/known_hosts' if line.startswith('userknownhostsfile ')
+                                      else line for line in result.stdout.splitlines())
+            return result
+    
+        monkeypatch.setattr(ssh_trust.subprocess, 'run', tampered)
+>       with pytest.raises(ssh_trust.SshTrustError, match='config-invalid'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'config-invalid'
+E         Actual message: 'known-hosts-missing'
+
+experiments/a8_joint_acceptance/test_ssh_trust.py:224: AssertionError
+______________ test_openssh_tokenisation["/a b/kh" /c-expected0] _______________
+
+text = '"/a b/kh" /c', expected = ['/a b/kh', '/c']
+
+    @pytest.mark.parametrize('text,expected', [
+        ('"/a b/kh" /c', ['/a b/kh', '/c']),
+        (r'C:\Users\x\kh', [r'C:\Users\x\kh']),
+        (r'"C:\Program Files\ssh\kh"', [r'C:\Program Files\ssh\kh']),
+        (r'/a\ b/kh  # comment', ['/a b/kh']),
+    ])
+    def test_openssh_tokenisation(text, expected):
+>       assert ssh_trust._split(text) == expected
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'experiments.a8_joint_acceptance.ssh_trust' has no attribute '_split'
+
+experiments/a8_joint_acceptance/test_ssh_trust.py:235: AttributeError
+____________ test_openssh_tokenisation[C:\\Users\\x\\kh-expected1] _____________
+
+text = 'C:\\Users\\x\\kh', expected = ['C:\\Users\\x\\kh']
+
+    @pytest.mark.parametrize('text,expected', [
+        ('"/a b/kh" /c', ['/a b/kh', '/c']),
+        (r'C:\Users\x\kh', [r'C:\Users\x\kh']),
+        (r'"C:\Program Files\ssh\kh"', [r'C:\Program Files\ssh\kh']),
+        (r'/a\ b/kh  # comment', ['/a b/kh']),
+    ])
+    def test_openssh_tokenisation(text, expected):
+>       assert ssh_trust._split(text) == expected
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'experiments.a8_joint_acceptance.ssh_trust' has no attribute '_split'
+
+experiments/a8_joint_acceptance/test_ssh_trust.py:235: AttributeError
+______ test_openssh_tokenisation["C:\\Program Files\\ssh\\kh"-expected2] _______
+
+text = '"C:\\Program Files\\ssh\\kh"', expected = ['C:\\Program Files\\ssh\\kh']
+
+    @pytest.mark.parametrize('text,expected', [
+        ('"/a b/kh" /c', ['/a b/kh', '/c']),
+        (r'C:\Users\x\kh', [r'C:\Users\x\kh']),
+        (r'"C:\Program Files\ssh\kh"', [r'C:\Program Files\ssh\kh']),
+        (r'/a\ b/kh  # comment', ['/a b/kh']),
+    ])
+    def test_openssh_tokenisation(text, expected):
+>       assert ssh_trust._split(text) == expected
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'experiments.a8_joint_acceptance.ssh_trust' has no attribute '_split'
+
+experiments/a8_joint_acceptance/test_ssh_trust.py:235: AttributeError
+__________ test_openssh_tokenisation[/a\\ b/kh  # comment-expected3] ___________
+
+text = '/a\\ b/kh  # comment', expected = ['/a b/kh']
+
+    @pytest.mark.parametrize('text,expected', [
+        ('"/a b/kh" /c', ['/a b/kh', '/c']),
+        (r'C:\Users\x\kh', [r'C:\Users\x\kh']),
+        (r'"C:\Program Files\ssh\kh"', [r'C:\Program Files\ssh\kh']),
+        (r'/a\ b/kh  # comment', ['/a b/kh']),
+    ])
+    def test_openssh_tokenisation(text, expected):
+>       assert ssh_trust._split(text) == expected
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'experiments.a8_joint_acceptance.ssh_trust' has no attribute '_split'
+
+experiments/a8_joint_acceptance/test_ssh_trust.py:235: AttributeError
+______________________ test_unterminated_quote_is_invalid ______________________
+
+    def test_unterminated_quote_is_invalid():
+        with pytest.raises(ssh_trust.SshTrustError, match='config-invalid'):
+>           ssh_trust._split('"/a b/kh')
+            ^^^^^^^^^^^^^^^^
+E           AttributeError: module 'experiments.a8_joint_acceptance.ssh_trust' has no attribute '_split'
+
+experiments/a8_joint_acceptance/test_ssh_trust.py:240: AttributeError
+_______________ test_audit_d646c299_known_hosts_path_with_spaces _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-16/test_audit_d646c299_known_host0')
+
+    def test_audit_d646c299_known_hosts_path_with_spaces(tmp_path):
+        """Verbatim reproduction from Codex d646c299 audit_regressions.py (placeholders, ssh -G only)."""
+        directory = tmp_path / 'SSH Trust Files'
+        directory.mkdir()
+        identity = directory / 'identity'
+        known = directory / 'known_hosts'
+        identity.write_text('placeholder only; never used for authentication')
+        known.write_text('')
+        cfg = directory / 'ssh_config'
+        cfg.write_text(f'Host audit-host\n  HostName 127.0.0.1\n  IdentitiesOnly yes\n'
+                       f'  IdentityFile "{identity}"\n  UserKnownHostsFile "{known}"\n')
+>       facts = ssh_trust.resolve('audit-host', {'PATH': '/usr/bin:/bin', 'AA_JOINT_SSH_CONFIG': str(cfg)})
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/a8_joint_acceptance/test_ssh_trust.py:254: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+target = 'audit-host'
+env = {'PATH': '/usr/bin:/bin', 'AA_JOINT_SSH_CONFIG': '/tmp/pytest-of-ai-claude/pytest-16/test_audit_d646c299_known_host0/SSH Trust Files/ssh_config'}
+
+    def resolve(target: str, env=None) -> dict:
+        """Validate the explicit trust configuration; return the secret-free facts used."""
+        env = dict(os.environ if env is None else env)
+        config = env.get(VARIABLE, '')
+        if not config or not Path(config).is_absolute() or not Path(config).is_file():
+            raise SshTrustError('config-missing')
+        ssh = ssh_binary(env)
+        try:
+            process = subprocess.run([ssh, '-G', '-F', config, *FORCED, target], capture_output=True,
+                                     text=True, timeout=20, env=env, check=False)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            raise SshTrustError('config-invalid') from error
+        if process.returncode:
+            raise SshTrustError('config-invalid')
+        values: dict[str, list[str]] = {}
+        for line in process.stdout.splitlines():
+            key, _, value = line.partition(' ')
+            values.setdefault(key.lower(), []).append(value.strip().strip('"'))
+        if values.get('stricthostkeychecking', [''])[0] not in {'true', 'yes'}:
+            raise SshTrustError('host-key-checking-not-strict')
+        if values.get('identitiesonly', [''])[0] != 'yes':
+            raise SshTrustError('agent-identity-not-pinned')
+        identities = [path for path in values.get('identityfile', []) if Path(path).is_file()]
+        if not identities:
+            raise SshTrustError('identity-missing')
+        known = [path for item in values.get('userknownhostsfile', []) for path in item.split()
+                 if Path(path).is_file()]
+        if not known:
+>           raise SshTrustError('known-hosts-missing')
+E           experiments.a8_joint_acceptance.ssh_trust.SshTrustError: known-hosts-missing
+
+experiments/a8_joint_acceptance/ssh_trust.py:68: SshTrustError
+________________ test_b3_explicit_known_hosts_path_with_spaces _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ai-claude/pytest-16/test_b3_explicit_known_hosts_p0')
+
+    def test_b3_explicit_known_hosts_path_with_spaces(tmp_path):
+        from experiments.a8_joint_acceptance import ssh_trust
+    
+        directory = tmp_path / 'SSH Trust Files'
+        directory.mkdir()
+        identity = directory / 'identity'
+        known = directory / 'known_hosts'
+        identity.write_text('placeholder only; never used for authentication')
+        known.write_text('')
+        config = directory / 'ssh_config'
+        config.write_text(f'Host audit-host\n  HostName 127.0.0.1\n  IdentitiesOnly yes\n'
+                          f'  IdentityFile "{identity}"\n  UserKnownHostsFile "{known}"\n')
+>       facts = ssh_trust.resolve('audit-host', {'PATH': '/usr/bin:/bin', 'AA_JOINT_SSH_CONFIG': str(config)})
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../audit_regressions.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+target = 'audit-host'
+env = {'PATH': '/usr/bin:/bin', 'AA_JOINT_SSH_CONFIG': '/tmp/pytest-of-ai-claude/pytest-16/test_b3_explicit_known_hosts_p0/SSH Trust Files/ssh_config'}
+
+    def resolve(target: str, env=None) -> dict:
+        """Validate the explicit trust configuration; return the secret-free facts used."""
+        env = dict(os.environ if env is None else env)
+        config = env.get(VARIABLE, '')
+        if not config or not Path(config).is_absolute() or not Path(config).is_file():
+            raise SshTrustError('config-missing')
+        ssh = ssh_binary(env)
+        try:
+            process = subprocess.run([ssh, '-G', '-F', config, *FORCED, target], capture_output=True,
+                                     text=True, timeout=20, env=env, check=False)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            raise SshTrustError('config-invalid') from error
+        if process.returncode:
+            raise SshTrustError('config-invalid')
+        values: dict[str, list[str]] = {}
+        for line in process.stdout.splitlines():
+            key, _, value = line.partition(' ')
+            values.setdefault(key.lower(), []).append(value.strip().strip('"'))
+        if values.get('stricthostkeychecking', [''])[0] not in {'true', 'yes'}:
+            raise SshTrustError('host-key-checking-not-strict')
+        if values.get('identitiesonly', [''])[0] != 'yes':
+            raise SshTrustError('agent-identity-not-pinned')
+        identities = [path for path in values.get('identityfile', []) if Path(path).is_file()]
+        if not identities:
+            raise SshTrustError('identity-missing')
+        known = [path for item in values.get('userknownhostsfile', []) for path in item.split()
+                 if Path(path).is_file()]
+        if not known:
+>           raise SshTrustError('known-hosts-missing')
+E           experiments.a8_joint_acceptance.ssh_trust.SshTrustError: known-hosts-missing
+
+experiments/a8_joint_acceptance/ssh_trust.py:68: SshTrustError
+=========================== short test summary info ============================
+FAILED experiments/a8_joint_acceptance/test_ssh_trust.py::test_spaced_paths_resolve_and_connect
+FAILED experiments/a8_joint_acceptance/test_ssh_trust.py::test_spaced_path_among_several_known_hosts_files
+FAILED experiments/a8_joint_acceptance/test_ssh_trust.py::test_spaced_path_host_key_mismatch_is_refused
+FAILED experiments/a8_joint_acceptance/test_ssh_trust.py::test_spaced_path_unknown_host_is_not_trusted
+FAILED experiments/a8_joint_acceptance/test_ssh_trust.py::test_spaced_path_config_cannot_disable_checking
+FAILED experiments/a8_joint_acceptance/test_ssh_trust.py::test_known_hosts_command_is_forbidden
+FAILED experiments/a8_joint_acceptance/test_ssh_trust.py::test_directive_resolved_by_ssh_must_match_the_written_one
+FAILED experiments/a8_joint_acceptance/test_ssh_trust.py::test_openssh_tokenisation["/a b/kh" /c-expected0]
+FAILED experiments/a8_joint_acceptance/test_ssh_trust.py::test_openssh_tokenisation[C:\\Users\\x\\kh-expected1]
+FAILED experiments/a8_joint_acceptance/test_ssh_trust.py::test_openssh_tokenisation["C:\\Program Files\\ssh\\kh"-expected2]
+FAILED experiments/a8_joint_acceptance/test_ssh_trust.py::test_openssh_tokenisation[/a\\ b/kh  # comment-expected3]
+FAILED experiments/a8_joint_acceptance/test_ssh_trust.py::test_unterminated_quote_is_invalid
+FAILED experiments/a8_joint_acceptance/test_ssh_trust.py::test_audit_d646c299_known_hosts_path_with_spaces
+FAILED ../audit_regressions.py::test_b3_explicit_known_hosts_path_with_spaces
+======================== 14 failed, 13 passed in 3.49s =========================

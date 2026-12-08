@@ -1,0 +1,64 @@
+{
+  "sourceHEAD": "35e8e8e954adfaf2d040cf3e58914d6e915639ca",
+  "startedUTC": "2026-12-08T03:47:04.986518+00:00",
+  "scope": "independent synthetic sleep/marker lifecycle only; all children under real aa-task-run heavy; no database or production operations",
+  "cases": {
+    "running": {
+      "record": {
+        "argv": [
+          "ai-ssh",
+          "arm",
+          "bash -s"
+        ],
+        "stdin": "<remote command>",
+        "exitCode": 124,
+        "logs": [
+          "running-timeout.stdout.log",
+          "running-timeout.stderr.log"
+        ],
+        "sha256": {
+          "running-timeout.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "running-timeout.stderr.log": "35bf714f12855685735fb13960d12d54fc16e8a76afa45aec34241dab0879feb"
+        },
+        "remoteCleanup": "terminated"
+      },
+      "admittedChildStarted": true,
+      "postState": "terminated"
+    },
+    "queue": {
+      "record": {
+        "argv": [
+          "ai-ssh",
+          "arm",
+          "bash -s"
+        ],
+        "stdin": "<remote command>",
+        "exitCode": 124,
+        "logs": [
+          "queued-timeout.stdout.log",
+          "queued-timeout.stderr.log"
+        ],
+        "sha256": {
+          "queued-timeout.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "queued-timeout.stderr.log": "861df4371e70fa579dd6618aa9efadcdf3f75a46b216e341cfe706d51ce462d9"
+        },
+        "remoteCleanup": "still_running"
+      },
+      "earlyState": "still_running",
+      "postDeadlineState": "terminated",
+      "childEverStarted": false
+    }
+  },
+  "blockerExitCode": 0,
+  "blockerPostState": "terminated",
+  "finishedUTC": "2026-12-08T03:47:30.551765+00:00",
+  "exitCode": 0,
+  "logSHA256": {
+    "running-timeout.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "running-timeout.stderr.log": "35bf714f12855685735fb13960d12d54fc16e8a76afa45aec34241dab0879feb",
+    "queued-timeout.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "queued-timeout.stderr.log": "861df4371e70fa579dd6618aa9efadcdf3f75a46b216e341cfe706d51ce462d9",
+    "blocker.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "blocker.stderr.log": "6c3739ed398dbc6066215f39a18186148aa9bb00a1c07d2a8eb9639560eb5fb3"
+  }
+}
