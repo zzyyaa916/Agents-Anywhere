@@ -7,7 +7,7 @@ import pytest
 from experiments.a8_joint_acceptance import runner
 
 
-def test_owned_env_passes_only_the_six_joint_service_settings(tmp_path, monkeypatch):
+def test_owned_env_passes_only_the_joint_service_settings(tmp_path, monkeypatch):
     settings = {
         'AA_JOINT_ORACLE_TARGET': 'fixture@oracle', 'AA_JOINT_ORACLE_ROOT': '/fixture/checkout',
         'AA_JOINT_TEST_DATABASE': 'aa_joint_test_fixture', 'AA_JOINT_PG_HOSTPORT': '127.0.0.1:6543',
@@ -17,6 +17,9 @@ def test_owned_env_passes_only_the_six_joint_service_settings(tmp_path, monkeypa
         monkeypatch.setenv(name, value)
     monkeypatch.setenv('AGENT_SERVER_SECRET', 'synthetic-not-for-propagation')
     monkeypatch.setenv('AA_JOINT_UNRELATED', 'synthetic-not-for-propagation')
+    env = runner.owned_env(tmp_path, tmp_path / 'codex.exe')
+    monkeypatch.setenv('AA_JOINT_SSH_CONFIG', '/fixture/ssh_config')
+    settings['AA_JOINT_SSH_CONFIG'] = '/fixture/ssh_config'
     env = runner.owned_env(tmp_path, tmp_path / 'codex.exe')
     assert all(env[name] == value for name, value in settings.items())
     assert 'AGENT_SERVER_SECRET' not in env and 'AA_JOINT_UNRELATED' not in env
@@ -45,6 +48,7 @@ def test_materials_checks_independent_review_per_driver(tmp_path, monkeypatch, m
         for item in drivers.values():
             item.pop('reviewer')
     (directory / 'joint-materials.json').write_text(json.dumps(data))
+    monkeypatch.setattr(runner, 'git_identity', lambda *_a: True)  # git records: see test_b3_review_identity
 
     class Evidence:
         root = tmp_path

@@ -1,0 +1,7 @@
+cmd: uv run --no-project --python 3.12 --with pytest --with psutil --with zstandard --with httpx python -m pytest -v -p no:cacheprovider experiments/a8_joint_acceptance/test_runner.py experiments/a8_joint_acceptance/test_b3_review_identity.py experiments/a8_joint_acceptance/test_ssh_trust.py
+python: 3.12 (uv)
+node: v22.22.1
+tz: UTC+0000 2026-12-08T01:06:08Z
+base: 02aa234e + B3 changes (pre-commit)
+known pre-existing failure: test_owned_env_* fails identically on untouched 02aa234e (connector.runtimes.codex.usage_protocol missing)
+exit: 1
