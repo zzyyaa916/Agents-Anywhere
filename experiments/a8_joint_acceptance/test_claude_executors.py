@@ -32,6 +32,7 @@ def test_non_loopback_postgres_and_bad_target_refused(monkeypatch):
 
 def test_failed_remote_run_never_reports_pass(monkeypatch, tmp_path):
     monkeypatch.setattr(oracle, "ROOT", "/srv/aa")
+    monkeypatch.setattr(oracle, "TARGET", "user@host")  # no built-in host any more
     monkeypatch.setattr(oracle, "_ssh", lambda remote, stem, timeout, **kwargs: {
         "exitCode": 1, "logs": ["a.stdout.log", "a.stderr.log"], "sha256": {}, "argv": [], "remoteCleanup": "not_needed"})
     receipt = tmp_path / "receipt.json"
@@ -43,6 +44,7 @@ def test_failed_remote_run_never_reports_pass(monkeypatch, tmp_path):
 @pytest.mark.skipif(sys.platform == "win32", reason="checks the non-Windows refusal")
 def test_a12_cannot_pass_off_windows(monkeypatch, tmp_path):
     monkeypatch.setattr(oracle, "ROOT", "/srv/aa")
+    monkeypatch.setattr(oracle, "TARGET", "user@host")  # no built-in host any more
 
     def fake_local(argv, stem, cwd, timeout):
         out, err = stem.with_suffix(".stdout.log"), stem.with_suffix(".stderr.log")
@@ -548,11 +550,16 @@ def test_direct_local_needs_no_remote_target(monkeypatch):
     assert fresh["execution_record"]()["target"] == "this machine"
 
 
-def test_aa_task_run_mode_keeps_its_default_target(monkeypatch):
+def test_aa_task_run_mode_has_no_default_target(monkeypatch):
+    # 2026-12-08 closeout: the old built-in Oracle host default was removed; remote
+    # transports must name their target, and the receipt records where it came from.
     fresh = _fresh(monkeypatch, AA_JOINT_ORACLE_ROOT="/fixture/no-connection")
-    fresh["_safe_inputs"]()
-    record = fresh["execution_record"]()
-    assert record["admission"] == "aa-task-run" and record["targetSource"].startswith("built-in default")
+    with pytest.raises(ValueError):
+        fresh["_safe_inputs"]()
+    named = _fresh(monkeypatch, AA_JOINT_ORACLE_ROOT="/fixture/no-connection", AA_JOINT_ORACLE_TARGET="user@host")
+    named["_safe_inputs"]()
+    record = named["execution_record"]()
+    assert record["admission"] == "aa-task-run" and record["targetSource"] == "AA_JOINT_ORACLE_TARGET"
 
 
 @pytest.mark.parametrize("driver", ["oracle", "files"])

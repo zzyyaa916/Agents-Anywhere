@@ -57,7 +57,8 @@ def _safe_inputs():
         raise ValueError("direct mode requires AA_JOINT_ORACLE_TARGET to be set explicitly")
     if not re.fullmatch(r"aa_joint_test_[a-z0-9_]+", DATABASE) or DATABASE in {"agents_anywhere", "agents_anywhere_fork"}:
         raise ValueError("a dedicated aa_joint_test_* database is required")
-    if not re.fullmatch(r"[A-Za-z0-9_.@:\[\]-]+", TARGET) or TARGET.startswith("-"):
+    # Remote transports need an explicitly named target; there is no built-in host.
+    if TRANSPORT != "local" and (not re.fullmatch(r"[A-Za-z0-9_.@:\[\]-]+", TARGET) or TARGET.startswith("-")):
         raise ValueError("invalid Oracle SSH target")
     if not ROOT.startswith("/"):
         raise ValueError("AA_JOINT_ORACLE_ROOT must be the absolute checkout path on Oracle")
@@ -262,7 +263,7 @@ def execution_record() -> dict:
     """Target, admission state and actual path are recorded separately in every receipt."""
     return {"target": "this machine" if TRANSPORT == "local" else TARGET,
             "targetSource": "local (explicit transport)" if TRANSPORT == "local" else
-            ("AA_JOINT_ORACLE_TARGET" if TARGET_EXPLICIT else "built-in default (aa-task-run mode only)"),
+            "AA_JOINT_ORACLE_TARGET",
             "transport": TRANSPORT,
             "admission": ADMISSION, "path": {"local": "bash on this machine", "ssh": "OpenSSH (explicit config)",
                                              "ai-ssh": "ai-ssh"}[TRANSPORT]}
