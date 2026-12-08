@@ -1,0 +1,4 @@
+[20261208T145006-2999760-18166] class=heavy start=2026-12-08T14:50:06+00:00 cmd=timeout -k 30 2000 /tmp/aa-claude-int/bin/ta07.sh /tmp/aa-claude-int/logs/final-b1c384eaec23b12c6b6c1f430d4551afacd00ca9/ta07
+[20261208T145006-2999760-18166] admitted avail=21172MB psi_full60=0.00 disk=21G waited=0s
+[20261208T145006-2999760-18166] launching scope=aa-task-20261208T145006-2999760-18166
+[20261208T145006-2999760-18166] exit=0 reason=ok end=2026-12-08T14:50:54+00:00

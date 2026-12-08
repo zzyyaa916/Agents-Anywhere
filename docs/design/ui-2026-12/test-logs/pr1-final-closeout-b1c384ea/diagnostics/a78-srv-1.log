@@ -1,0 +1,9 @@
+[20261208T113431-2360879-17930] class=heavy start=2026-12-08T11:34:31+00:00 cmd=timeout -k 30 1200 /tmp/aa-claude-int/bin/srv.sh tests/test_auto_consume_restriction.py tests/test_auto_reset_settings.py tests/test_ui_backend.py tests/test_reset_freshness.py tests/test_dispatch_account_binding.py tests/test_ui_settings_consumers.py tests/test_architecture_boundaries.py -q
+[20261208T113431-2360879-17930] admitted avail=21231MB psi_full60=0.00 disk=21G waited=0s
+[20261208T113431-2360879-17930] launching scope=aa-task-20261208T113431-2360879-17930
+No entry for terminal type "unknown";
+using dumb terminal settings.
+........................................................................ [ 45%]
+........................................................................ [ 90%]
+...............                                                          [100%]
+[20261208T113431-2360879-17930] exit=0 reason=ok end=2026-12-08T11:36:10+00:00

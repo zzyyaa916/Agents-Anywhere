@@ -1,0 +1,50 @@
+{
+  "driver": "oracle",
+  "author": "Claude Code",
+  "results": {
+    "oracle_server": {
+      "status": "FAIL",
+      "provenance": "unproved",
+      "evidence": [
+        "oracle-r1-suite.stdout.log",
+        "oracle-r1-suite.stderr.log"
+      ],
+      "exitCode": 1,
+      "sha256": {
+        "oracle-r1-suite.stdout.log": "d7e31b494f826552eef955b3b04fa72829c18a942986b21484b11b02b235afd7",
+        "oracle-r1-suite.stderr.log": "3ff8fa067a3ae71de0f30ca6c0f51de40339cc2fc0b32988c273da36c2b909f5"
+      },
+      "remoteCleanup": "not_needed",
+      "execution": {
+        "target": "arm",
+        "targetSource": "AA_JOINT_ORACLE_TARGET",
+        "transport": "ai-ssh",
+        "admission": "aa-task-run",
+        "path": "ai-ssh"
+      },
+      "scope": "single-process Server test suites (TestClient + handler) on Oracle real PostgreSQL; NOT dual-Server/Redis interleaving (TA-03) and NOT desktop/runtime execution"
+    },
+    "r1": {
+      "status": "FAIL",
+      "provenance": "unproved",
+      "evidence": [
+        "oracle-r1-suite.stdout.log",
+        "oracle-r1-suite.stderr.log"
+      ],
+      "exitCode": 1,
+      "sha256": {
+        "oracle-r1-suite.stdout.log": "d7e31b494f826552eef955b3b04fa72829c18a942986b21484b11b02b235afd7",
+        "oracle-r1-suite.stderr.log": "3ff8fa067a3ae71de0f30ca6c0f51de40339cc2fc0b32988c273da36c2b909f5"
+      },
+      "remoteCleanup": "not_needed",
+      "execution": {
+        "target": "arm",
+        "targetSource": "AA_JOINT_ORACLE_TARGET",
+        "transport": "ai-ssh",
+        "admission": "aa-task-run",
+        "path": "ai-ssh"
+      },
+      "scope": "single-process Server test suites (TestClient + handler) on Oracle real PostgreSQL; NOT dual-Server/Redis interleaving (TA-03) and NOT desktop/runtime execution"
+    }
+  }
+}

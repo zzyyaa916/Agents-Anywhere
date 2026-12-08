@@ -1,0 +1,189 @@
+{
+ "run": "c7641229",
+ "db": "aa_ta03_c7641229_test",
+ "redisPrefix": "ta03-c7641229",
+ "ok": true,
+ "checks": [
+  {
+   "check": "both servers up",
+   "ok": true
+  },
+  {
+   "check": "two distinct server processes",
+   "ok": true,
+   "pids": [
+    2998779,
+    2998780
+   ]
+  },
+  {
+   "check": "setup token shared via Redis",
+   "ok": true
+  },
+  {
+   "check": "register on B with A's setup token",
+   "ok": true,
+   "status": 200
+  },
+  {
+   "check": "token issued by B accepted by A",
+   "ok": true,
+   "status": 200
+  },
+  {
+   "check": "consumed setup token rejected on A",
+   "ok": true,
+   "status": 403
+  },
+  {
+   "check": "connector auth on B",
+   "ok": true,
+   "status": 200
+  },
+  {
+   "check": "dashboard ticket from A consumed on B",
+   "ok": true
+  },
+  {
+   "check": "ticket replay on A refused",
+   "ok": true
+  },
+  {
+   "check": "started@A terminal@B not done before drain",
+   "ok": true,
+   "col": [
+    "todo",
+    3
+   ],
+   "ingest": [
+    [
+     200,
+     {
+      "accepted": 1,
+      "rejected": [],
+      "serverTime": "2026-12-08T14:49:48.583043Z"
+     }
+    ],
+    [
+     200,
+     {
+      "accepted": 1,
+      "rejected": [],
+      "serverTime": "2026-12-08T14:49:48.631785Z"
+     }
+    ]
+   ]
+  },
+  {
+   "check": "drained@A -> done visible on both",
+   "ok": true,
+   "A": [
+    "done",
+    4
+   ],
+   "B": [
+    "done",
+    4
+   ],
+   "ingest": [
+    200,
+    {
+     "accepted": 1,
+     "rejected": [],
+     "serverTime": "2026-12-08T14:49:48.696428Z"
+    }
+   ]
+  },
+  {
+   "check": "dashboard on B received updates caused on A (Redis pub/sub)",
+   "ok": true,
+   "messages": 2
+  },
+  {
+   "check": "stale binding cannot restore completion",
+   "ok": true,
+   "late": [
+    [
+     200,
+     {
+      "accepted": 1,
+      "rejected": [],
+      "serverTime": "2026-12-08T14:49:55.657715Z"
+     }
+    ],
+    [
+     200,
+     {
+      "accepted": 1,
+      "rejected": [],
+      "serverTime": "2026-12-08T14:49:55.680305Z"
+     }
+    ]
+   ]
+  },
+  {
+   "check": "concurrent duplicates across instances converge",
+   "ok": true,
+   "A": [
+    "done",
+    8
+   ],
+   "B": [
+    "done",
+    8
+   ],
+   "rev0": 5
+  },
+  {
+   "check": "8 concurrent cross-process CAS writers serialise (no lost update)",
+   "ok": true,
+   "revs": [
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+   ],
+   "final": 16,
+   "rev1": 8,
+   "errors": []
+  },
+  {
+   "check": "retired host-1 cannot complete work after reconnect on B",
+   "ok": true,
+   "ingest": [
+    [
+     200,
+     {
+      "accepted": 1,
+      "rejected": [],
+      "serverTime": "2026-12-08T14:50:02.907341Z"
+     }
+    ],
+    [
+     200,
+     {
+      "accepted": 1,
+      "rejected": [],
+      "serverTime": "2026-12-08T14:50:02.927158Z"
+     }
+    ],
+    [
+     200,
+     {
+      "accepted": 1,
+      "rejected": [],
+      "serverTime": "2026-12-08T14:50:02.944538Z"
+     }
+    ]
+   ]
+  },
+  {
+   "check": "current host-2 completes via both instances",
+   "ok": true
+  }
+ ]
+}

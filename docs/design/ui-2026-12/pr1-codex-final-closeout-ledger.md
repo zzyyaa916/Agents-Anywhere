@@ -724,3 +724,20 @@ NO-GO。本轮R1/TA02、A12-MIG01、Windows祖先链源码复审通过范围保�
 | TA-07 | 准入 10/10（1.46–1.55 s）；根因确认仍需 root 只读 guard 日志 | final/ta07 |
 | 数据库迁移 | v2_72→head→v2_72→head 8/8，schema 一致 | final/dbround |
 | DSH-HANDOFF-01（新登记，P3，既有） | DSH 插件 local-device-handoff 2 项在 ee5ba0ea 已失败；Fork b5604ee3 机器状态路径与上游测试不一致；非 PR1 引入，本轮不施工 | diagnostics/dsh-handoff-* |
+
+## 2026-12-08 最终收尾施工（Claude Code，只追加；施工方登记，非独立审核）
+
+详见 `pr1-final-closeout-delivery.md`；全量回归代码提交 b1c384ea。
+
+| 编号 | 状态 | 依据 |
+| --- | --- | --- |
+| A-7b、A-8-existing | 按用户裁定方案一施工完成：无可信逐次执行身份时所有路径拒绝自动扣卡，手动保留；待 DSH 定向复审 | 61807c85；delivery §2 |
+| A-8-new-sources | 不实施（保持）；方案一下所有入口均无自动扣卡资格 | — |
+| B-RUN-03 / A8-joint-controller | 四驱动齐备并固定；service 真实值；ARM 真实预检 PASS；门禁只差 DSH 非作者复核提交 | joint-materials.json；delivery §3 |
+| Windows 测试 Server bootstrap | 已解决（测试账号开通、server-preflight PASS） | delivery §3 |
+| 旧主机默认值（OracleTarget/OracleRoot） | 已删除并改为必填；远端预检显式传参 | b8c68754、63cb75b5 |
+| DSH-HANDOFF-01 | 施工完成：夹具按 official/fork 生产路径修正，插件 262/262；待 DSH 复审 | 39e3efd9 |
+| 测试 PG 最小权限 | 改为 SCRAM；aa_joint 非超级用户、72h 失效；首轮因缺终止后台权限出现 1 个清理 ERROR，补授权后 3/3 PASS | final/meta |
+| TA-06 生产密钥 | UNKNOWN，上线阻断保持 | — |
+| TA-07 | 准入 10/10；历史根因未确认，不关单 | final/ta07 |
+| Windows 实机各项 | BLOCKED，交 DSH 一次性窗口 | windows-handoff |

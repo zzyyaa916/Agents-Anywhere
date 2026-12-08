@@ -1,0 +1,16 @@
+[20261208T113802-2374515-26352] class=heavy start=2026-12-08T11:38:02+00:00 cmd=timeout 600 /tmp/aa-claude-int/bin/dshone.sh /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated tests/integration/local-device-handoff.test.ts
+[20261208T113802-2374515-26352] admitted avail=21185MB psi_full60=0.00 disk=21G waited=0s
+[20261208T113802-2374515-26352] launching scope=aa-task-20261208T113802-2374515-26352
+✔ [official] plugin OAuth creation followed by Desktop first-login keeps exactly one device (535.486638ms)
+✔ [official] plugin OAuth creation followed by Desktop deleted-local-device keeps exactly one device (860.110081ms)
+✔ [fork] plugin OAuth creation followed by Desktop first-login keeps exactly one device (481.278671ms)
+✔ [fork] plugin OAuth creation followed by Desktop deleted-local-device keeps exactly one device (885.703236ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3601.93006
+[20261208T113802-2374515-26352] exit=0 reason=ok end=2026-12-08T11:38:05+00:00

@@ -1,0 +1,48 @@
+{
+ "db": "aa_mig_995b24f0_test",
+ "ok": true,
+ "checks": [
+  {
+   "check": "single migration head",
+   "ok": true,
+   "heads": [
+    "v2_74"
+   ]
+  },
+  {
+   "check": "upgrade to head",
+   "ok": true
+  },
+  {
+   "check": "rollback to v2_72",
+   "ok": true
+  },
+  {
+   "check": "PR1 schema removed on rollback",
+   "ok": true
+  },
+  {
+   "check": "existing rows survive rollback",
+   "ok": true,
+   "rows": [
+    1,
+    1
+   ],
+   "session": "sess_R2ttweDgP4itsA"
+  },
+  {
+   "check": "re-upgrade to head",
+   "ok": true
+  },
+  {
+   "check": "schema identical after re-upgrade",
+   "ok": true,
+   "objects": 1523,
+   "diff": []
+  },
+  {
+   "check": "rows survive re-upgrade",
+   "ok": true
+  }
+ ]
+}

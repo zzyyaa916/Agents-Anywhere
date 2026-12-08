@@ -1,0 +1,29 @@
+[20261208T113756-2373770-19809] class=heavy start=2026-12-08T11:37:56+00:00 cmd=timeout 600 /tmp/aa-claude-int/bin/dshone.sh /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated tests/integration/local-device-handoff.test.ts
+[20261208T113756-2373770-19809] admitted avail=21187MB psi_full60=0.00 disk=21G waited=0s
+[20261208T113756-2373770-19809] launching scope=aa-task-20261208T113756-2373770-19809
+/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/dsh-bridge-next/tests/integration/local-device-handoff.test.ts:2
+import { localRuntimePath as desktopLocalRuntimePath } from '../../../desktop-workbench/electron/local-runtime.ts'
+         ^
+SyntaxError: The requested module '../../../desktop-workbench/electron/local-runtime.ts' does not provide an export named 'localRuntimePath'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.21.0
+✖ tests/integration/local-device-handoff.test.ts (662.685087ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 673.467272
+
+✖ failing tests:
+
+test at tests/integration/local-device-handoff.test.ts:1:1
+✖ tests/integration/local-device-handoff.test.ts (662.685087ms)
+  'test failed'
+[20261208T113756-2373770-19809] exit=1 reason=ok end=2026-12-08T11:37:56+00:00

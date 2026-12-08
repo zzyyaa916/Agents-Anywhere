@@ -1,0 +1,20 @@
+run1 exit=0
+1.67s call     tests/test_backend_mvp.py::test_session_metadata_update_does_not_clear_unread_turn_end
+run2 exit=0
+1.64s call     tests/test_backend_mvp.py::test_session_metadata_update_does_not_clear_unread_turn_end
+run3 exit=0
+1.59s call     tests/test_backend_mvp.py::test_session_metadata_update_does_not_clear_unread_turn_end
+run4 exit=0
+1.63s call     tests/test_backend_mvp.py::test_session_metadata_update_does_not_clear_unread_turn_end
+run5 exit=0
+1.67s call     tests/test_backend_mvp.py::test_session_metadata_update_does_not_clear_unread_turn_end
+run6 exit=0
+1.66s call     tests/test_backend_mvp.py::test_session_metadata_update_does_not_clear_unread_turn_end
+run7 exit=0
+1.64s call     tests/test_backend_mvp.py::test_session_metadata_update_does_not_clear_unread_turn_end
+run8 exit=0
+1.61s call     tests/test_backend_mvp.py::test_session_metadata_update_does_not_clear_unread_turn_end
+run9 exit=0
+1.64s call     tests/test_backend_mvp.py::test_session_metadata_update_does_not_clear_unread_turn_end
+run10 exit=0
+1.62s call     tests/test_backend_mvp.py::test_session_metadata_update_does_not_clear_unread_turn_end

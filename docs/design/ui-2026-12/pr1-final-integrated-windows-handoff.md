@@ -17,7 +17,7 @@
 | 隔离测试 Server | `http://127.0.0.1:56541`；库 `aa_win_accept_test`；Redis DB 8，前缀 `aa-win-accept`；随机签名密钥（0600，不输出） |
 | 测试账号 | 已开通；凭据文件 `/home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/handoff-dsh/test-server-account.json`，**只有 ai-dsh 可读**（ACL），不在 git 中 |
 | PostgreSQL | 18.6，`127.0.0.1:56501`；只允许 SCRAM 密码认证，无 trust、无复制 |
-| 执行器角色 | `aa_joint`：LOGIN、CREATEDB、非超级用户、不能建角色；**72 小时后失效**（2026-12-11 13:12 UTC）；拥有 `aa_joint_test_int` |
+| 执行器角色 | `aa_joint`：LOGIN、CREATEDB、非超级用户、不能建角色；成员 `pg_signal_backend`、`pg_signal_autovacuum_worker`（测试删库 `WITH (FORCE)` 所需；本集群另一角色为超级用户，不受其影响）；**72 小时后失效**（2026-12-11 13:12 UTC）；拥有 `aa_joint_test_int` |
 | 执行器口令 | `.../handoff-dsh/pgpass-aa_joint`（只有 ai-dsh 可读）；DSH 复制为自己账号的 `~/.pgpass`，权限 0600 |
 | Redis | `127.0.0.1:56502`，无持久化，专用测试实例；无口令（只回环，不存放任何凭据） |
 | redis-cli | ARM 无系统包；包装器 `/home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/bin`（作为 `AA_JOINT_REMOTE_PATH`） |
@@ -122,4 +122,4 @@ $env:AA_JOINT_REMOTE_PATH = '/home/aa-fork/workspaces/AI项目/服务器探查/.
 
 ## 5. 未经 Windows 实测的内容（如实说明）
 
-desktop/faults 驱动只在 Linux 上做了失败关闭与输入校验测试（17 项）。Windows 上的行为——用 exe 直接拉起官方桌面并继承隔离 CODEX_HOME、IPC 命名管道跟随、owner 识别、2.8.0 包循环——首次在本窗口中实测。任何一步不成立都会被判为 FAIL 并保留证据，不会被判为 PASS。
+desktop/faults 驱动只在 Linux 上做了失败关闭与输入校验测试（`test_claude_joint_drivers.py`）。Windows 上的行为——用 exe 直接拉起官方桌面并继承隔离 CODEX_HOME、IPC 命名管道跟随、owner 识别、2.8.0 包循环——首次在本窗口中实测。任何一步不成立都会被判为 FAIL 并保留证据，不会被判为 PASS。

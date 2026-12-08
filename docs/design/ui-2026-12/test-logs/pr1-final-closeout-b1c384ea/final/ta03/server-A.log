@@ -1,0 +1,33 @@
+INFO:     Started server process [2998779]
+INFO:     Waiting for application startup.
+2026-12-08 22:49:45.348 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=2998779 workers=1 event_workers=2
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: A4XVl5bLRUPsF1Ymb_8blswt
+
+  Expires at:  2026-12-08T15:04:45.848592Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:56531 (Press CTRL+C to quit)
+2026-12-08 22:49:45.909 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+INFO:     127.0.0.1:52868 - "WebSocket /api/v2/connector/ws" [accepted]
+INFO:     connection open
+2026-12-08 22:49:47.390 +08:00 | INFO     | agent_server.api.connector_ingress:connector_ws:643 - connector connected: conn_8u0MAG0tcZHtNg
+2026-12-08 22:49:47.390 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_8u0MAG0tcZHtNg method=runtime.discover request_id=rpc_q6gOXbGo4cvWvg
+INFO:     127.0.0.1:52882 - "WebSocket /api/v2/dashboard/ws?ticket=wst_MXkihuQOAuijjtNmkm2dmcoDNP_gllwE5kX0alHjy0k" 403
+INFO:     connection rejected (403 Forbidden)
+2026-12-08 22:49:55.677 +08:00 | INFO     | agent_server.services.connector_notifications:apply:1918 - dropped execution lifecycle event session_id=sess_9BeT9o-I7nYK4Q event=terminal reason=event binds to a superseded work or attempt
+2026-12-08 22:50:00.861 +08:00 | INFO     | agent_server.api.connector_ingress:connector_ws:713 - connector disconnected: conn_8u0MAG0tcZHtNg
+2026-12-08 22:50:02.904 +08:00 | INFO     | agent_server.services.connector_notifications:apply:1918 - dropped execution lifecycle event session_id=sess_9BeT9o-I7nYK4Q event=started reason=reporting host is not the current live instance
+2026-12-08 22:50:02.923 +08:00 | INFO     | agent_server.services.connector_notifications:apply:1918 - dropped execution lifecycle event session_id=sess_9BeT9o-I7nYK4Q event=terminal reason=reporting host is not the current live instance
+2026-12-08 22:50:02.941 +08:00 | INFO     | agent_server.services.connector_notifications:apply:1918 - dropped execution lifecycle event session_id=sess_9BeT9o-I7nYK4Q event=drained reason=reporting host is not the current live instance
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [2998779]

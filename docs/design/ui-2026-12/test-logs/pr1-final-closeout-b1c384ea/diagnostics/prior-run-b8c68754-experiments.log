@@ -1,0 +1,145 @@
+[20261208T135138-2726855-10605] class=heavy start=2026-12-08T13:51:38+00:00 cmd=timeout -k 30 1800 /tmp/aa-claude-int/bin/exp.sh
+[20261208T135138-2726855-10605] admitted avail=21235MB psi_full60=0.08 disk=21G waited=0s
+[20261208T135138-2726855-10605] launching scope=aa-task-20261208T135138-2726855-10605
+No entry for terminal type "unknown";
+using dumb terminal settings.
+.............................FF......................................... [ 31%]
+...........................FF........................................... [ 62%]
+........................................................................ [ 93%]
+................                                                         [100%]
+=================================== FAILURES ===================================
+__________________ test_failed_remote_run_never_reports_pass ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe2c15ecbe390>
+tmp_path = PosixPath('/var/lib/ai-agents/claude/pyt/exp-2726876/test_failed_remote_run_never_r0')
+
+    def test_failed_remote_run_never_reports_pass(monkeypatch, tmp_path):
+        monkeypatch.setattr(oracle, "ROOT", "/srv/aa")
+        monkeypatch.setattr(oracle, "_ssh", lambda remote, stem, timeout, **kwargs: {
+            "exitCode": 1, "logs": ["a.stdout.log", "a.stderr.log"], "sha256": {}, "argv": [], "remoteCleanup": "not_needed"})
+        receipt = tmp_path / "receipt.json"
+>       assert oracle.run(receipt) == 1
+               ^^^^^^^^^^^^^^^^^^^
+
+experiments/a8_joint_acceptance/test_claude_executors.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+experiments/a8_joint_acceptance/claude_r1_oracle.py:310: in run
+    _safe_inputs()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _safe_inputs():
+        """Called first by preflight() and by both drivers' run(), before anything is launched."""
+        _safe_modes()
+        if ADMISSION == "direct" and TRANSPORT != "local" and not TARGET_EXPLICIT:  # DIRECT-02
+            raise ValueError("direct mode requires AA_JOINT_ORACLE_TARGET to be set explicitly")
+        if not re.fullmatch(r"aa_joint_test_[a-z0-9_]+", DATABASE) or DATABASE in {"agents_anywhere", "agents_anywhere_fork"}:
+            raise ValueError("a dedicated aa_joint_test_* database is required")
+        if not re.fullmatch(r"[A-Za-z0-9_.@:\[\]-]+", TARGET) or TARGET.startswith("-"):
+>           raise ValueError("invalid Oracle SSH target")
+E           ValueError: invalid Oracle SSH target
+
+experiments/a8_joint_acceptance/claude_r1_oracle.py:61: ValueError
+_______________________ test_a12_cannot_pass_off_windows _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe2c15ecbe2d0>
+tmp_path = PosixPath('/var/lib/ai-agents/claude/pyt/exp-2726876/test_a12_cannot_pass_off_windo0')
+
+    @pytest.mark.skipif(sys.platform == "win32", reason="checks the non-Windows refusal")
+    def test_a12_cannot_pass_off_windows(monkeypatch, tmp_path):
+        monkeypatch.setattr(oracle, "ROOT", "/srv/aa")
+    
+        def fake_local(argv, stem, cwd, timeout):
+            out, err = stem.with_suffix(".stdout.log"), stem.with_suffix(".stderr.log")
+            out.write_text("1 passed")
+            err.write_text("")
+            return {"exitCode": 0, "logs": [out.name, err.name], "sha256": {}, "argv": [], "remoteCleanup": "not_needed"}
+    
+        monkeypatch.setattr(files, "_local", fake_local)
+    
+        def fake_ssh(remote, stem, timeout, **kwargs):  # Linux now reaches the Connector stage admitted
+            return {**fake_local(None, stem, None, timeout), "argv": []}
+    
+        monkeypatch.setattr(oracle, "_ssh", fake_ssh)
+        receipt = tmp_path / "receipt.json"
+>       assert files.run(receipt) == 1
+               ^^^^^^^^^^^^^^^^^^
+
+experiments/a8_joint_acceptance/test_claude_executors.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+experiments/a8_joint_acceptance/claude_a12_files.py:71: in run
+    oracle._safe_inputs()  # missing/invalid parameters stop here, before anything is launched
+    ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _safe_inputs():
+        """Called first by preflight() and by both drivers' run(), before anything is launched."""
+        _safe_modes()
+        if ADMISSION == "direct" and TRANSPORT != "local" and not TARGET_EXPLICIT:  # DIRECT-02
+            raise ValueError("direct mode requires AA_JOINT_ORACLE_TARGET to be set explicitly")
+        if not re.fullmatch(r"aa_joint_test_[a-z0-9_]+", DATABASE) or DATABASE in {"agents_anywhere", "agents_anywhere_fork"}:
+            raise ValueError("a dedicated aa_joint_test_* database is required")
+        if not re.fullmatch(r"[A-Za-z0-9_.@:\[\]-]+", TARGET) or TARGET.startswith("-"):
+>           raise ValueError("invalid Oracle SSH target")
+E           ValueError: invalid Oracle SSH target
+
+experiments/a8_joint_acceptance/claude_r1_oracle.py:61: ValueError
+___________________ test_direct_local_needs_no_remote_target ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe2c15ecbcb90>
+
+    def test_direct_local_needs_no_remote_target(monkeypatch):
+        fresh = _fresh(monkeypatch, AA_JOINT_ADMISSION="direct", AA_JOINT_TRANSPORT="local",
+                       AA_JOINT_ORACLE_ROOT="/fixture/no-connection")
+>       fresh["_safe_inputs"]()
+
+experiments/a8_joint_acceptance/test_claude_executors.py:547: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _safe_inputs():
+        """Called first by preflight() and by both drivers' run(), before anything is launched."""
+        _safe_modes()
+        if ADMISSION == "direct" and TRANSPORT != "local" and not TARGET_EXPLICIT:  # DIRECT-02
+            raise ValueError("direct mode requires AA_JOINT_ORACLE_TARGET to be set explicitly")
+        if not re.fullmatch(r"aa_joint_test_[a-z0-9_]+", DATABASE) or DATABASE in {"agents_anywhere", "agents_anywhere_fork"}:
+            raise ValueError("a dedicated aa_joint_test_* database is required")
+        if not re.fullmatch(r"[A-Za-z0-9_.@:\[\]-]+", TARGET) or TARGET.startswith("-"):
+>           raise ValueError("invalid Oracle SSH target")
+E           ValueError: invalid Oracle SSH target
+
+experiments/a8_joint_acceptance/claude_r1_oracle.py:61: ValueError
+________________ test_aa_task_run_mode_keeps_its_default_target ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe2c15ecbea50>
+
+    def test_aa_task_run_mode_keeps_its_default_target(monkeypatch):
+        fresh = _fresh(monkeypatch, AA_JOINT_ORACLE_ROOT="/fixture/no-connection")
+>       fresh["_safe_inputs"]()
+
+experiments/a8_joint_acceptance/test_claude_executors.py:553: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _safe_inputs():
+        """Called first by preflight() and by both drivers' run(), before anything is launched."""
+        _safe_modes()
+        if ADMISSION == "direct" and TRANSPORT != "local" and not TARGET_EXPLICIT:  # DIRECT-02
+            raise ValueError("direct mode requires AA_JOINT_ORACLE_TARGET to be set explicitly")
+        if not re.fullmatch(r"aa_joint_test_[a-z0-9_]+", DATABASE) or DATABASE in {"agents_anywhere", "agents_anywhere_fork"}:
+            raise ValueError("a dedicated aa_joint_test_* database is required")
+        if not re.fullmatch(r"[A-Za-z0-9_.@:\[\]-]+", TARGET) or TARGET.startswith("-"):
+>           raise ValueError("invalid Oracle SSH target")
+E           ValueError: invalid Oracle SSH target
+
+experiments/a8_joint_acceptance/claude_r1_oracle.py:61: ValueError
+=============================== warnings summary ===============================
+../.ui-final-claude-tools/int-expvenv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10
+  /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/int-expvenv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_failed_remote_run_never_reports_pass
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_a12_cannot_pass_off_windows
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_direct_local_needs_no_remote_target
+FAILED experiments/a8_joint_acceptance/test_claude_executors.py::test_aa_task_run_mode_keeps_its_default_target
+4 failed, 228 passed, 1 warning in 359.08s (0:05:59)
+[20261208T135138-2726855-10605] exit=1 reason=ok end=2026-12-08T13:57:38+00:00

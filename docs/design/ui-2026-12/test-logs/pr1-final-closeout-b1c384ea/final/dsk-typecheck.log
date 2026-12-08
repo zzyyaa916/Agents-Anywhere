@@ -1,0 +1,4 @@
+[20261208T144704-2990055-26104] class=heavy start=2026-12-08T14:47:04+00:00 cmd=timeout -k 30 1200 /tmp/aa-claude-int/bin/dsk.sh renderer:typecheck
+[20261208T144704-2990055-26104] admitted avail=21171MB psi_full60=0.00 disk=21G waited=0s
+[20261208T144704-2990055-26104] launching scope=aa-task-20261208T144704-2990055-26104
+[20261208T144704-2990055-26104] exit=0 reason=ok end=2026-12-08T14:47:11+00:00

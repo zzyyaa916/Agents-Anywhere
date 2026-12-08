@@ -1,0 +1,17 @@
+[20261208T143908-2968239-21394] class=heavy start=2026-12-08T14:39:08+00:00 cmd=timeout -k 30 1800 /tmp/aa-claude-int/bin/exp.sh
+[20261208T143908-2968239-21394] admitted avail=21250MB psi_full60=0.04 disk=21G waited=20s
+[20261208T143908-2968239-21394] launching scope=aa-task-20261208T143908-2968239-21394
+No entry for terminal type "unknown";
+using dumb terminal settings.
+........................................................................ [ 31%]
+........................................................................ [ 62%]
+........................................................................ [ 93%]
+................                                                         [100%]
+=============================== warnings summary ===============================
+../.ui-final-claude-tools/int-expvenv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10
+  /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/int-expvenv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+232 passed, 1 warning in 356.92s (0:05:56)
+[20261208T143908-2968239-21394] exit=0 reason=ok end=2026-12-08T14:45:26+00:00

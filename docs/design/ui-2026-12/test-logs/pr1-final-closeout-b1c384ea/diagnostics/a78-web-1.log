@@ -1,0 +1,50 @@
+[20261208T113647-2371415-23787] class=heavy start=2026-12-08T11:36:47+00:00 cmd=/tmp/aa-claude-int/bin/web.sh node --test test/codex-auto-reset.test.mjs test/codex-auto-reset-drafts.test.mjs
+[20261208T113647-2371415-23787] admitted avail=21159MB psi_full60=0.00 disk=21G waited=0s
+[20261208T113647-2371415-23787] launching scope=aa-task-20261208T113647-2371415-23787
+✔ late success preserves uncommitted drag; alternating sliders persist the final values in order (195.542423ms)
+✔ old failed save cannot erase either newer uncommitted draft (44.973832ms)
+✔ failed save without newer draft rolls back and can be retried (35.365494ms)
+✔ switch saves serialize behind dragging; zero values survive disable and enable (42.354016ms)
+✔ late GET for an old token cannot replace a newer loaded config and draft (25.716955ms)
+✔ a newer draft equal to the failed submitted value is still a newer edit (33.463923ms)
+✔ review: old-token PATCH response must not overwrite the new account (26.200159ms)
+✔ old PATCH rejection and finally cannot roll back a new draft or end its saving (29.141496ms)
+✔ A to B to A creates a new lifecycle even when the token string is reused (27.544566ms)
+✔ disposing old queue drops unsent patches and never sends them with new authentication (33.829485ms)
+✔ unsubmitted drag is not shown as a network save (23.544462ms)
+✔ late GET failure from a disposed authentication lifecycle cannot hide current settings (12.323274ms)
+✔ authentication lifecycle isolates late success and failure after refresh (23.628823ms)
+✔ authentication lifecycle isolates late success and failure after identity (25.330913ms)
+✔ authentication lifecycle isolates late success and failure after logout (28.942415ms)
+✔ unmount disposes pending queue after in-flight resolve (14.256726ms)
+✔ unmount disposes pending queue after in-flight reject (12.886118ms)
+✔ failed slider save retries the latest queued switch and zero thresholds, then reloads server values (38.385833ms)
+✔ old account rejection cannot disturb the new account slider and queued switch transaction (26.849043ms)
+✔ field contract, ranges and defaults are the ruled values (2.112173ms)
+✔ old config without thresholds keeps the switch and uses 1% / 48h (0.331442ms)
+✔ legal boundary values including 0 are kept, never replaced by defaults (0.435882ms)
+✔ illegal thresholds from the server fall back to defaults and are reported (0.409442ms)
+✔ patch body only carries changed fields with contract names, including 0 (0.304721ms)
+✔ ticks follow the in-bounds thumb geometry at both ends (0.268682ms)
+✔ save queue keeps one request in flight and sends the newest value last (15.292452ms)
+✔ a failed save reports the merged unsaved change and drops queued ones (1.396608ms)
+✔ default: switch off, sliders disabled, defaults shown, rules dimmed with the off footer (154.298293ms)
+✔ existing switch state and saved thresholds are read from the server, 0 included (31.921513ms)
+✔ keyboard adjusts within limits, updates text live and saves the committed value (124.972796ms)
+✔ legal 0 values are saved and read back after a reload (101.063772ms)
+✔ turning the switch off and on keeps the saved thresholds (52.310276ms)
+✔ a failed save restores the last server-confirmed value, says so and allows retry (52.93756ms)
+✔ rapid changes while a save is pending end with the newest value on the server (45.266513ms)
+✔ other preferences in the response are left untouched (41.083088ms)
+✔ restriction field is read-only info; old servers without it are unrestricted (0.369322ms)
+✔ restricted server: clear notice, switch still saves, footer never promises automatic use (43.0945ms)
+✔ unrestricted server shows no notice and the original footer (18.720433ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1929.657228
+[20261208T113647-2371415-23787] exit=0 reason=ok end=2026-12-08T11:36:49+00:00

@@ -1,0 +1,6 @@
+No entry for terminal type "unknown";
+using dumb terminal settings.
+.                                                                        [100%]
+============================= slowest 1 durations ==============================
+1.67s call     tests/test_backend_mvp.py::test_session_metadata_update_does_not_clear_unread_turn_end
+1 passed in 3.27s
