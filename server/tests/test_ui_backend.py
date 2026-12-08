@@ -4,15 +4,27 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
+from sqlalchemy import select
+from test_connector_deletion import add_session, create_device, create_project
+from test_connector_deletion import api as api_fixture
+from test_task_groups import Runs
+
 from agent_server.core.auto_resume import QueueSync
 from agent_server.core.forwarding import ForwardMessage
 from agent_server.infra.db import schema as db
 from agent_server.services.codex_credits import CodexCreditsService
 from agent_server.services.forwarding import ForwardingService
-from sqlalchemy import select
-from test_connector_deletion import add_session, create_device, create_project
-from test_connector_deletion import api as api_fixture
-from test_task_groups import Runs
+
+
+@pytest.fixture(autouse=True)
+def _assume_trusted_execution_proof(monkeypatch):
+    """These tests cover the gates behind the execution-proof gate, as if a trusted
+    per-execution proof existed. The real default (no proof -> never automatic)
+    is covered by test_auto_consume_restriction.py (A-7/A-8 plan 1)."""
+    from agent_server.services import codex_credits
+
+    monkeypatch.setattr(codex_credits, "trusted_execution_proof", lambda reading: True)
+
 
 api = api_fixture
 

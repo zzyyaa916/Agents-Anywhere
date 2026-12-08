@@ -27,3 +27,13 @@ Server 自动消费把本次用量采集的 `consumptionIdentity` 原样作为 `
 固定身份 helper 使用新 action `consumeAutomatic`，同时要求 `expectedAccountKey` 与 `expectedConsumptionIdentity`；旧 helper 不识别此 action，会在消费前拒绝，禁止以旧 action 静默回退。手动 action `consume` 保留原语义。进程内路径显式 `automatic=True` 并传期望身份。自动与手动共用既有幂等收据；自动收据额外绑定身份，历史无绑定收据仅可安全返回 unknown，不授权重新扣卡。只升级本地收据格式，不新增 Server 数据库迁移。
 
 这项绑定证明实际消费凭据的账号，不证明历史 turn 执行账号。原生 Goal/官方桌面 IPC 的执行证明仍须独立建立。供应商消费接口未被假设具有 expected-account 原子校验能力；账号检查与消费之间的本地文件切换由固定、只读凭据快照隔离。
+
+## A-7/A-8 方案一：无可信执行身份时禁止自动消费（2026-12-08 用户裁定）
+
+自动消费必须有可信的逐次执行账号证明。当前登录账号、执行前后账号一致、50ms 身份读取、传输/认证代次一致都不是这种证明（无通知的 A→B→A 切换可以全部通过）。现有所有执行路径（直连、IPC owner/follower、原生 Goal、owner 本地队列、旧 Connector/旧 helper）都不产生该证明，因此：
+
+- Server：`trusted_execution_proof()` 恒为假，自动消费判定（定时 `automatic()` 与 `consume(automatic=True)`）在读取偏好和其他证据之前即拒绝，不发出 `codexUsage.consume`。旧 Connector 上报的 `runningExecutions` 同样无效。
+- Connector：`running_executions()` 恒返回空；`codexUsage.consume` 的 `automatic=true` 请求在到达 helper/供应商之前返回 `unavailable`。原有绑定/撤销逻辑保留为 `bound_running_executions()`，只用于撤销，不作为证明。
+- `GET/PATCH /api/v2/preferences/ai` 与 `GET /api/v2/quota/codex/reset-credits` 增加只读字段 `autoConsumeRestriction`：当前为 `"execution_identity_unverified"`，为 `null` 表示不受限（旧 Server 无此字段）。该字段不可写（PATCH 携带返回 422）。开关和阈值仍按原契约保存。
+- 手动 `POST /quota/codex/reset-credits/consume` 不受影响。
+- 未来若要恢复，需批准并实现由执行宿主提供的逐次执行身份证明；不新增其他入口。

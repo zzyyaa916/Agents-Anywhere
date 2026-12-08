@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock
 import pytest
 
 from connector.account_usage import identity
-from connector.runtimes.codex.account_activity import running_executions
+from connector.runtimes.codex.account_activity import bound_running_executions
 from connector.runtimes.codex.sdk.client import CodexSdkClient
 from connector.runtimes.codex.turns.actions import CodexTurnActions
 from tests.test_codex_account_activity import NativeClient
@@ -28,13 +28,13 @@ def context():
 async def test_changed_scope_does_not_requalify_old_execution(event):
     client, actions, runtime, key = context()
     await actions._bind_account('sid', 'turn', key)
-    assert await running_executions(runtime, key) == [{'sessionId': 'sid', 'turnId': 'turn'}]
+    assert await bound_running_executions(runtime, key) == [{'sessionId': 'sid', 'turnId': 'turn'}]
     if event == 'transport':
         client._clear_native_ownership()
     else:
         await client._emit({'method': event, 'params': {'authMode': None}})
         await client._emit({'method': event, 'params': {'authMode': 'chatgpt'}})
-    assert await running_executions(runtime, key) == [], 'same current account cannot revive a retired execution'
+    assert await bound_running_executions(runtime, key) == [], 'same current account cannot revive a retired execution'
 
 
 @pytest.mark.anyio

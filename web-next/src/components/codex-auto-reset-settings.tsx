@@ -14,7 +14,7 @@ import {
   HOURS,
   WEEKLY,
   createSaveQueue,
-  parseAutoReset,
+  parseAutoReset, autoConsumeRestriction,
   tickLeft,
   type AutoResetConfig,
   type AutoResetPatch,
@@ -50,6 +50,7 @@ function AutoResetLifecycle({ token }: { token: string }) {
   const [failed, setFailed] = React.useState<AutoResetPatch | null>(null)
 
   const [reload, setReload] = React.useState(0)
+  const [restriction, setRestriction] = React.useState<string | null>(null)
   const queueRef = React.useRef<ReturnType<typeof createSaveQueue> | null>(null)
   const feedback = React.useRef(t)
   React.useEffect(() => { feedback.current = t }, [t])
@@ -73,6 +74,7 @@ function AutoResetLifecycle({ token }: { token: string }) {
         onConfirmed: (raw, idle) => {
           if (!active) return
           const { config } = parseAutoReset(raw)
+          setRestriction(autoConsumeRestriction(raw))
           setConfirmed(config)
           setFailed(null)
           if (idle && unsubmitted.current.size === 0) setDraft(config)
@@ -94,6 +96,7 @@ function AutoResetLifecycle({ token }: { token: string }) {
       .then((raw) => {
         if (!active) return
         const { config } = parseAutoReset(raw)
+        setRestriction(autoConsumeRestriction(raw))
         setConfirmed(config)
         setDraft(config)
       })
@@ -142,6 +145,12 @@ function AutoResetLifecycle({ token }: { token: string }) {
         />
       </label>
 
+      {restriction ? (
+        <div role="note" data-slot="auto-reset-restriction" className="mt-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs">
+          {t("restricted")}
+        </div>
+      ) : null}
+
       <ThresholdSlider
         slot="auto-reset-weekly"
         label={t("weeklyLabel")}
@@ -180,7 +189,7 @@ function AutoResetLifecycle({ token }: { token: string }) {
           <li>· {t("ruleHours", { value: draft.hours })}</li>
         </ul>
         <div className="mt-1.5 text-xs" data-slot="auto-reset-rules-footer">
-          {enabled ? t("rulesFooterOn") : t("rulesFooterOff")}
+          {restriction ? t("rulesFooterRestricted") : enabled ? t("rulesFooterOn") : t("rulesFooterOff")}
         </div>
       </div>
 

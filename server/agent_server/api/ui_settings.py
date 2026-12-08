@@ -14,6 +14,7 @@ from agent_server.core.ui_settings import (
     CreditOutcome,
 )
 from agent_server.deps import current_user_id
+from agent_server.services.codex_credits import auto_consume_restriction
 
 
 class SettingsRoute(APIRoute):
@@ -71,18 +72,24 @@ def _reset_credit_account(account):
     }
 
 
+def _with_restriction(preferences):
+    # Read-only: the saved switch and thresholds are kept, but automatic
+    # consumption stays refused while this is set (A-7/A-8 plan 1).
+    return {**preferences, "autoConsumeRestriction": auto_consume_restriction()}
+
+
 @router.get("/preferences/ai")
 async def preferences(conn: HTTPConnection, user: User):
-    return await conn.app.state.store.ai_preferences(user)
+    return _with_restriction(await conn.app.state.store.ai_preferences(user))
 
 
 @router.patch("/preferences/ai")
 async def configure_preferences(
     payload: AiPreferencesPatch, conn: HTTPConnection, user: User
 ):
-    return await conn.app.state.store.set_ai_preferences(
+    return _with_restriction(await conn.app.state.store.set_ai_preferences(
         user, payload.model_dump(exclude_none=True)
-    )
+    ))
 
 
 @router.get("/notifications")
@@ -100,6 +107,7 @@ async def reset_credits(conn: HTTPConnection, user: User):
         if any(a["status"] == "available" for a in accounts)
         else "unavailable",
         "autoConsumeResetCredit": preferences["autoConsumeResetCredit"],
+        "autoConsumeRestriction": auto_consume_restriction(),
     }
 
 

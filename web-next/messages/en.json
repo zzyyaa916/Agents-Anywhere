@@ -1511,7 +1511,9 @@
           "saving": "Saving…",
           "saveFailed": "Could not save. The change did not take effect and the last saved settings were restored.",
           "retry": "Save again",
-          "loadFailed": "Could not load the automatic reset settings."
+          "loadFailed": "Could not load the automatic reset settings.",
+          "restricted": "Agents Anywhere cannot yet verify which account actually runs each task, so reset credits are never used automatically. The switch and thresholds are saved, but turning it on will not use credits automatically. Use a credit manually above when needed.",
+          "rulesFooterRestricted": "Automatic use is limited by execution identity verification and will not consume reset credits; manual use is unaffected."
         }
       }
     }

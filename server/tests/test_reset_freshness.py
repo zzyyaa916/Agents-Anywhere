@@ -3,9 +3,21 @@ import asyncio
 from types import SimpleNamespace
 
 import pytest
+from test_ui_backend import api, device
+
 from agent_server.core.ui_settings import auto_reset_due
 from agent_server.services.codex_credits import CodexCreditsService
-from test_ui_backend import api, device
+
+
+@pytest.fixture(autouse=True)
+def _assume_trusted_execution_proof(monkeypatch):
+    """These tests cover the gates behind the execution-proof gate, as if a trusted
+    per-execution proof existed. The real default (no proof -> never automatic)
+    is covered by test_auto_consume_restriction.py (A-7/A-8 plan 1)."""
+    from agent_server.services import codex_credits
+
+    monkeypatch.setattr(codex_credits, "trusted_execution_proof", lambda reading: True)
+
 
 __all__ = ["api", "device"]
 

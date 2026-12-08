@@ -7,8 +7,8 @@ import pytest
 
 from connector.account_usage import identity
 from connector.runtimes.codex.account_activity import (
+    bound_running_executions,
     execution_account_key,
-    running_executions,
 )
 from connector.runtimes.codex.usage_protocol import parse_codex_usage
 
@@ -46,7 +46,7 @@ def test_native_account_and_unknown_old_runtime():
         == identity("codex", "native@example.invalid")["account_key"]
     )
     assert asyncio.run(execution_account_key(SimpleNamespace())) is None
-    assert asyncio.run(running_executions(SimpleNamespace(), "a" * 64)) == []
+    assert asyncio.run(bound_running_executions(SimpleNamespace(), "a" * 64)) == []
 
 
 @pytest.mark.parametrize(
@@ -78,10 +78,10 @@ def test_execution_must_be_live_and_bound_to_native_account(
     )
     from connector.runtimes.codex.account_activity import execution_scope
     native._turns.actions.turn_account_scopes = {"sid": (bound[0], execution_scope(native.client))}
-    assert asyncio.run(running_executions(native, key)) == (
+    assert asyncio.run(bound_running_executions(native, key)) == (
         [{"sessionId": "sid", "turnId": "turn"}] if expected else []
     )
-    assert asyncio.run(running_executions(native, "b" * 64)) == []
+    assert asyncio.run(bound_running_executions(native, "b" * 64)) == []
 
 
 @pytest.mark.parametrize("clock", [-1000000, 0, 1000000])
@@ -122,17 +122,18 @@ async def test_rpc_revalidates_activity_before_automatic_debit_and_preserves_leg
     broker=AsyncMock(return_value={'outcome':'reset','status':'available','ageSeconds':0})
     monkeypatch.setattr(usage,'broker_request',broker)
     live=AsyncMock(return_value=[])
-    monkeypatch.setattr(activity,'running_executions',live)
+    monkeypatch.setattr(activity,'bound_running_executions',live)
     params={'runtimeId':'codex','accountKey':key,'creditId':'isolated-card','idempotencyKey':'isolated-key',
             'automatic':True,'executions':[{'sessionId':'sid','turnId':'turn'}]}
     assert await rpc.dispatch('codexUsage.consume',params)=={'outcome':'unavailable'}
     broker.assert_not_awaited()
     live.return_value=[{'sessionId':'sid','turnId':'turn'}]
-    assert (await rpc.dispatch('codexUsage.consume',params))['outcome']=='reset'
-    assert broker.await_count==1
+    # A-7/A-8 plan 1: a matching revocation-layer binding is not execution proof.
+    assert await rpc.dispatch('codexUsage.consume',params)=={'outcome':'unavailable'}
+    broker.assert_not_awaited()
     live.return_value=[]
     await rpc.dispatch('codexUsage.consume',{k:v for k,v in params.items() if k not in {'automatic','executions'}})
-    assert broker.await_count==2, 'manual legacy requests must remain usable'
+    assert broker.await_count==1, 'manual legacy requests must remain usable'
     assert (await rpc.dispatch('codexUsage.read',{'runtimeId':'codex','accountKey':key,'includeRunning':True}))['runningExecutions']==[]
 
 

@@ -51,6 +51,15 @@ export function parseAutoReset(raw: unknown): { config: AutoResetConfig; invalid
   }
 }
 
+/**
+ * Server 只读字段 autoConsumeRestriction：非空表示当前无法证明实际执行账号，
+ * Server 一律拒绝自动使用重置卡（开关与阈值照常保存）。旧 Server 无此字段时按不受限处理。
+ */
+export function autoConsumeRestriction(raw: unknown): string | null {
+  const value = raw && typeof raw === "object" ? (raw as Record<string, unknown>).autoConsumeRestriction : null
+  return typeof value === "string" && value ? value : null
+}
+
 /** 配置补丁 → 请求体（只带变化的字段，字段名与契约一致）。 */
 export function patchBody(patch: AutoResetPatch): Record<string, boolean | number> {
   const body: Record<string, boolean | number> = {}

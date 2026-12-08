@@ -236,3 +236,31 @@ test('other preferences in the response are left untouched', async t => {
   assert.deepEqual(patches(), [{ autoResetMinHoursUntilWeeklyReset: 49 }])
   assert.deepEqual([server.autoResume, server.enterMode, server.committeeMaxRounds], [false, 'steer', 20])
 })
+
+// ---------- A-7/A-8 方案一：执行身份限制提示 ----------
+test('restriction field is read-only info; old servers without it are unrestricted', () => {
+  assert.equal(model.autoConsumeRestriction({ autoConsumeRestriction: 'execution_identity_unverified' }), 'execution_identity_unverified')
+  for (const raw of [{}, null, { autoConsumeRestriction: null }, { autoConsumeRestriction: '' }, { autoConsumeRestriction: 1 }]) {
+    assert.equal(model.autoConsumeRestriction(raw), null)
+  }
+  assert.deepEqual(model.patchBody({ enabled: true }), { autoConsumeResetCredit: true }, 'never sent back to the server')
+})
+
+test('restricted server: clear notice, switch still saves, footer never promises automatic use', async (t) => {
+  const c = await render(t, { autoConsumeResetCredit: false, autoResetWeeklyRemainingPercent: 1, autoResetMinHoursUntilWeeklyReset: 48, autoConsumeRestriction: 'execution_identity_unverified' })
+  const notice = q(c, 'auto-reset-restriction')
+  assert.ok(notice, 'restriction notice is shown')
+  assert.match(notice.textContent, /不会自动扣卡/)
+  await act(async () => { q(c, 'auto-reset-switch').click() })
+  await act(async () => {})
+  assert.deepEqual(patches(), [{ autoConsumeResetCredit: true }])
+  assert.equal(server.autoConsumeResetCredit, true)
+  assert.ok(q(c, 'auto-reset-restriction'), 'notice stays after enabling')
+  assert.equal(text(c, 'auto-reset-rules-footer'), messages.dashboard.accountUsage.resetCredits.autoRules.rulesFooterRestricted)
+})
+
+test('unrestricted server shows no notice and the original footer', async (t) => {
+  const c = await render(t, { autoConsumeResetCredit: true, autoResetWeeklyRemainingPercent: 1, autoResetMinHoursUntilWeeklyReset: 48 })
+  assert.equal(q(c, 'auto-reset-restriction'), null)
+  assert.equal(text(c, 'auto-reset-rules-footer'), messages.dashboard.accountUsage.resetCredits.autoRules.rulesFooterOn)
+})

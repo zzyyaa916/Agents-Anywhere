@@ -57,7 +57,26 @@ def execution_scope(client):
     return (low, getattr(client, "_generation", 0), getattr(client, "_account_generation", 0))
 
 
+def trusted_execution_proof_available() -> bool:
+    """User ruling 2026-12-08 (A-7/A-8 plan 1).
+
+    Automatic credit consumption needs a trusted per-execution account proof.
+    The bindings below (login before/after a turn, 50 ms read, transport/auth
+    generation) only revoke eligibility; an un-notified A->B->A switch passes
+    all of them. No native producer of real proof exists, so every path reports
+    no eligible execution. Manual consumption does not use this function.
+    """
+    return False
+
+
 async def running_executions(runtime, account_key):
+    if not trusted_execution_proof_available():
+        return []
+    return await bound_running_executions(runtime, account_key)
+
+
+async def bound_running_executions(runtime, account_key):
+    """Revocation-only binding check; never sufficient on its own (see above)."""
     native = getattr(runtime, "native_runtime", runtime)
     actions = getattr(getattr(native, "_turns", None), "actions", None)
     bound = getattr(actions, "turn_accounts", {})

@@ -6,6 +6,25 @@ from loguru import logger
 
 from agent_server.core.ui_settings import CreditOutcome, auto_reset_due
 
+# User ruling 2026-12-08 (A-7/A-8 plan 1): automatic reset-credit consumption
+# requires a trusted per-execution account proof. The current login, an
+# identical account before and after a turn, a 50 ms identity read and an
+# unchanged transport/auth generation are each NOT such proof (an un-notified
+# A->B->A switch defeats all of them). No execution path (direct, IPC, Goal,
+# owner queue, legacy Connector/helper) produces one today, so automatic
+# consumption is refused everywhere; manual consumption is unaffected.
+AUTO_CONSUME_RESTRICTION = "execution_identity_unverified"
+
+
+def trusted_execution_proof(reading) -> bool:
+    """True only for a trusted per-execution account proof. None exists yet."""
+    _ = reading
+    return False
+
+
+def auto_consume_restriction() -> str | None:
+    return AUTO_CONSUME_RESTRICTION if not trusted_execution_proof(None) else None
+
 
 class CodexCreditsService:
     def __init__(self, store, rpc, *, notify=None, refresh=None, clock=time.time, monotonic=time.monotonic):
@@ -137,6 +156,9 @@ class CodexCreditsService:
                      and math.isfinite(c["expiresAt"]) and c["expiresAt"] > now * 1000))]
 
     async def _automatic_config(self, user_id, reading):
+        # First gate, before preferences or any other evidence is considered.
+        if not trusted_execution_proof(reading):
+            return None
         prefs = await self.store.ai_preferences(user_id)
         if prefs.get("autoConsumeResetCredit") is not True or reading.get("status") != "available":
             return None
