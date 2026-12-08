@@ -194,7 +194,9 @@ def _env_argv(token: str) -> list[str]:
     the caller environment); the test signing secret is generated inside the task."""
     url = f"postgresql+asyncpg://{PG_USER}@{PG_URL_HOST}/{DATABASE}"
     return ["/usr/bin/env", f"AGENT_SERVER_TEST_DB_URL={url}",
-            f"AGENT_SERVER_REDIS_URL=redis://127.0.0.1:{REDIS_PORT}/0", "TZ=Asia/Shanghai",
+            # No AGENT_SERVER_REDIS_URL: these single-process suites reuse one app across event
+            # loops and are not Redis-capable (run5); real Redis stays TA-03. Preflight PINGs it.
+            "TZ=Asia/Shanghai",
             f"AA_JOINT_RUN_TOKEN={token}"]
 
 

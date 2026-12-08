@@ -156,3 +156,7 @@ def test_run4_local_transport_argv_never_carries_heavy_test_argv(monkeypatch, tm
     record = oracle._ssh(remote, tmp_path / "s", 5)
     assert seen["argv"] == ["ai-ssh", oracle.TARGET, "bash -s"] and seen["input"] == remote.encode()
     assert not re.search(r"pytest|py\.test", " ".join(seen["argv"])) and record["exitCode"] == 0
+
+
+def test_run5_single_process_suites_get_no_redis_url():
+    assert not any(item.startswith("AGENT_SERVER_REDIS_URL=") for item in oracle._env_argv("aajoint-x"))
