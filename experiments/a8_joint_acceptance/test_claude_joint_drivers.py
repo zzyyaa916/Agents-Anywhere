@@ -10,7 +10,12 @@ from pathlib import Path
 
 import pytest
 
-from experiments.a8_joint_acceptance import claude_desktop, claude_faults, claude_r1_oracle, runner
+from experiments.a8_joint_acceptance import (
+    claude_desktop,
+    claude_faults,
+    claude_r1_oracle,
+    runner,
+)
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -93,3 +98,38 @@ def test_runner_forwards_only_paths_for_driver_inputs():
     for name in ('AA_JOINT_SERVER_URL', 'AA_JOINT_SERVER_CREDENTIALS', 'AA_JOINT_DESKTOP_EXE', 'AA_JOINT_PGPASSFILE'):
         assert name in source
     assert 'PASSWORD' not in source
+
+
+def _capture_preflight(monkeypatch, tmp_path):
+    from experiments.a8_joint_acceptance import ssh_trust
+    seen = {}
+    monkeypatch.setattr(ssh_trust, 'resolve', lambda target, env=None: {'config': '/c'})
+    monkeypatch.setattr(ssh_trust, 'argv', lambda target, remote, env=None: seen.setdefault('remote', remote) and ['ssh'])
+
+    class Evidence:
+        root = tmp_path
+
+        def run(self, label, argv, **kwargs):
+            return {'exitCode': 0}
+    return Evidence(), seen
+
+
+def test_remote_preflight_forwards_service_parameters_not_defaults(monkeypatch, tmp_path):
+    for name, value in {'AA_JOINT_TEST_DATABASE': 'aa_joint_test_int', 'AA_JOINT_PG_HOSTPORT': '127.0.0.1:56501',
+                        'AA_JOINT_PG_USER': 'aa_joint', 'AA_JOINT_PGPASSFILE': '/home/op/.pgpass',
+                        'AA_JOINT_REDIS_PORT': '56502', 'AA_JOINT_REMOTE_PATH': '/opt/tools/bin'}.items():
+        monkeypatch.setenv(name, value)
+    monkeypatch.delenv('AA_JOINT_ADMISSION', raising=False)
+    evidence, seen = _capture_preflight(monkeypatch, tmp_path)
+    assert runner.oracle_preflight(evidence, 'arm-target', '/srv/aa') is True
+    for fragment in ('AA_JOINT_TEST_DATABASE=aa_joint_test_int', 'AA_JOINT_PG_USER=aa_joint',
+                     'AA_JOINT_PGPASSFILE=/home/op/.pgpass', 'AA_JOINT_REDIS_PORT=56502',
+                     'AA_JOINT_ORACLE_ROOT=/srv/aa', 'PATH=/opt/tools/bin:'):
+        assert fragment in seen['remote']
+
+
+@pytest.mark.parametrize('bad', ['x; rm -rf /', 'a b', '$(id)'])
+def test_remote_preflight_refuses_unsafe_parameter_values(monkeypatch, tmp_path, bad):
+    monkeypatch.setenv('AA_JOINT_TEST_DATABASE', bad)
+    evidence, _seen = _capture_preflight(monkeypatch, tmp_path)
+    assert runner.oracle_preflight(evidence, 'arm-target', '/srv/aa') is False

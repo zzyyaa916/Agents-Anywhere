@@ -228,7 +228,23 @@ def oracle_preflight(evidence, target, root):
         return False
     # The Oracle side is told explicitly that it is the target (no implicit local switch),
     # and which resource-admission mode applies there (d646c299 TA-01).
+    # Non-secret service parameters travel explicitly; the target never falls back to
+    # built-in DB/Redis defaults. Passwords stay in the target account's passfile.
+    forwarded = []
+    for name in ('AA_JOINT_TEST_DATABASE', 'AA_JOINT_PG_HOSTPORT', 'AA_JOINT_PG_USER', 'AA_JOINT_PGPASSFILE',
+                 'AA_JOINT_REDIS_PORT'):
+        value = os.environ.get(name)
+        if value is not None:
+            if not re.fullmatch(r'[A-Za-z0-9_./:@\[\]-]{1,200}', value):
+                return False
+            forwarded.append(name + '=' + value)
+    remote_path = os.environ.get('AA_JOINT_REMOTE_PATH')  # e.g. the target's redis-cli wrapper directory
+    if remote_path is not None:
+        if not re.fullmatch(r'/[^\0:]{1,300}', remote_path):
+            return False
+        forwarded.append('PATH=' + remote_path + ':/usr/local/bin:/usr/bin:/bin')
     command = shlex.join(['env', 'AA_JOINT_TRANSPORT=local', 'AA_JOINT_ADMISSION=' + admission,
+                          'AA_JOINT_ORACLE_TARGET=' + target, 'AA_JOINT_ORACLE_ROOT=' + root, *forwarded,
                           'python3', '-m', 'experiments.a8_joint_acceptance.runner',
                           '--oracle-preflight', '--output', '/tmp/aa-joint-preflight-' + str(time.time_ns())])
     remote = 'cd ' + shlex.quote(root) + ' && ' + command

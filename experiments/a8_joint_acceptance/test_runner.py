@@ -223,7 +223,8 @@ def test_oracle_preflight_states_target_and_admission_explicitly(tmp_path, monke
             seen.append(argv)
             return {'exitCode': 0}
     assert runner.oracle_preflight(Evidence(), 'user@host', '/srv/aa') is True
-    assert 'env AA_JOINT_TRANSPORT=local AA_JOINT_ADMISSION=' + mode + ' python3' in seen[0][-1]
+    assert ('env AA_JOINT_TRANSPORT=local AA_JOINT_ADMISSION=' + mode
+            + ' AA_JOINT_ORACLE_TARGET=user@host AA_JOINT_ORACLE_ROOT=/srv/aa') in seen[0][-1]
 
 
 @pytest.mark.parametrize('mode', ['', 'none', 'off'])
