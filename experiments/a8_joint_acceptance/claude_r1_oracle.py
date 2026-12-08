@@ -59,6 +59,7 @@ TRANSPORT = os.environ.get("AA_JOINT_TRANSPORT", "ssh")  # "ssh" (Windows window
 REMOTE_LIMIT = 1200  # hard deadline for the admitted test itself (seconds)
 ADMISSION_WAIT = 300  # additional bound for waiting in the heavy admission queue
 KILL_AFTER = 15
+STDIN_SHELL = "bash -s"
 CLEANUP_GRACE = 30
 
 
@@ -102,17 +103,21 @@ def _ssh(remote: str, log_stem: Path, timeout: int, *, token: str | None = None,
     for processes of our own UID carrying this run's unique token; the receipt says
     'terminated', 'still_running' or 'unknown' — never assumed.
     """
-    argv = _transport(remote)
+    # The remote script travels on stdin: ai-task-guard treats any /ai.slice process whose
+    # argv mentions pytest as a heavy task and takes the heavy slot for it, so a local ssh
+    # client carrying the test argv would hold the very lock aa-task-run waits for (run4).
+    argv = _transport(STDIN_SHELL)
     out, err = log_stem.with_suffix(".stdout.log"), log_stem.with_suffix(".stderr.log")
     cleanup = "not_needed"
     with out.open("xb") as so, err.open("xb") as se:
         try:
-            code = subprocess.run(argv, stdout=so, stderr=se, timeout=timeout, check=False).returncode
+            code = subprocess.run(argv, input=remote.encode(), stdout=so, stderr=se, timeout=timeout,
+                                  check=False).returncode
         except (subprocess.TimeoutExpired, KeyboardInterrupt):
             code = 124
             cleanup = _confirm_remote_gone(token, remote_deadline) if token else "unknown"
     digest = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (out, err)}
-    return {"argv": [a if a != remote else "<remote command>" for a in argv], "exitCode": code,
+    return {"argv": argv, "stdin": "<remote command>", "exitCode": code,
             "logs": [out.name, err.name], "sha256": digest, "remoteCleanup": cleanup}
 
 

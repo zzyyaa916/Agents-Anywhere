@@ -138,3 +138,21 @@ def test_b3_03_ssh_transport_requires_explicit_trust_config(monkeypatch, tmp_pat
     argv = oracle._transport("true")
     assert argv[1:3] == ["-F", str(config)] and "StrictHostKeyChecking=yes" in argv
     assert argv[-2:] == [oracle.TARGET, "true"]
+
+
+def test_run4_local_transport_argv_never_carries_heavy_test_argv(monkeypatch, tmp_path):
+    """ai-task-guard matches /ai.slice argv against pytest; the client must not (run4 deadlock)."""
+    import re
+
+    seen = {}
+
+    def fake_run(argv, **kwargs):
+        seen["argv"], seen["input"] = argv, kwargs.get("input")
+        return oracle.subprocess.CompletedProcess(argv, 0)
+
+    monkeypatch.setattr(oracle, "TRANSPORT", "ai-ssh")
+    monkeypatch.setattr(oracle.subprocess, "run", fake_run)
+    remote = "cd /x; aa-task-run --class heavy -- .venv/bin/python -m pytest -q tests"
+    record = oracle._ssh(remote, tmp_path / "s", 5)
+    assert seen["argv"] == ["ai-ssh", oracle.TARGET, "bash -s"] and seen["input"] == remote.encode()
+    assert not re.search(r"pytest|py\.test", " ".join(seen["argv"])) and record["exitCode"] == 0

@@ -1,0 +1,13 @@
+2026-12-08T01:10:20Z
+lock owner=guard pid=1100203
+1081333 S    ai-claude cg=0::/ai.slice/ai-task.slice/slot0
+1081410 Ss   ai-claude cg=0::/user.slice/user-993.slice/session-25814.scope
+1081412 S    root cg=0::/user.slice/user-993.slice/session-25814.scope
+1081415 S    root cg=0::/user.slice/user-993.slice/session-25814.scope
+4:Enforces a single execution slot for heavy tool tasks (pytest / next build /
+40:    r"(pytest|py\.test|next(-server)?\s+build|next\s+build|webpack|turbo\s+run|"
+4:Enforces a single execution slot for heavy tool tasks (pytest / next build /
+37:HEAVY_LOCK = Path("/run/aa-task/heavy.lock.d")                # give up waiting after 30 min
+39:HEAVY = re.compile(
+40:    r"(pytest|py\.test|next(-server)?\s+build|next\s+build|webpack|turbo\s+run|"
+46:NEVER = re.compile(r"(app-server|anywhere-cli|codex-code-mode|dsh/lib/bin\.js|broker serve)")
