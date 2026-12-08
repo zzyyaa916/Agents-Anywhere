@@ -8,11 +8,12 @@ from __future__ import annotations
 
 import hashlib
 import hmac
-import os
 import re
 import secrets
 import time
 from typing import Any
+
+from agent_server.core.auth import _secret as _server_secret
 
 from sqlalchemy import case, delete, func, insert, select, text, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
@@ -94,9 +95,8 @@ def _scope(email: str, purpose: str, user_id: str) -> str:
 
 
 def _code_hash(nonce: str, code: str) -> str:
-    secret = os.environ.get("AGENT_SERVER_SECRET", "agent-server-dev-secret").encode()
     return hmac.new(
-        secret, f"email-code:{nonce}:{code}".encode(), hashlib.sha256
+        _server_secret(), f"email-code:{nonce}:{code}".encode(), hashlib.sha256
     ).hexdigest()
 
 

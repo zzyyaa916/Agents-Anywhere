@@ -54,6 +54,7 @@ from agent_server.api import (
     task_groups,
     tokens_link,
 )
+from agent_server.core.auth import insecure_dev_secret_enabled, require_server_secret
 from agent_server.core.api_namespace import API_V2_PREFIX
 from agent_server.core.process_settings import ProcessSettings
 from agent_server.core.setup_token import SetupToken
@@ -139,6 +140,9 @@ def create_app(
     if resolved_redis_url is None:
         resolved_redis_url = os.environ.get("AGENT_SERVER_REDIS_URL")
     process_settings.validate_shared_state(redis_configured=bool(resolved_redis_url))
+    require_server_secret()
+    if insecure_dev_secret_enabled():
+        logger.warning("AGENT_SERVER_INSECURE_DEV_SECRET=1: development signing secret allowed; never use on a reachable Server")
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:

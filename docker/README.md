@@ -32,7 +32,7 @@ PostgreSQL-backed compose:
 
 ```bash
 POSTGRES_PASSWORD=change-me \
-AGENT_SERVER_SECRET=change-me-too \
+AGENT_SERVER_SECRET="$(openssl rand -hex 32)" \
 docker compose -f docker/docker-compose.postgres.yml up --build
 ```
 
@@ -75,7 +75,7 @@ docker run -d \
   --name agents-anywhere-server \
   -p 5174:8000 \
   -v agents-anywhere-data:/data \
-  -e AGENT_SERVER_SECRET=change-me-before-production \
+  -e AGENT_SERVER_SECRET="$(openssl rand -hex 32)" \
   -e AGENT_SERVER_DB_URL=postgresql+asyncpg://agents:password@host.docker.internal:5432/agents_anywhere \
   -e AGENT_SERVER_REDIS_URL=redis://host.docker.internal:6379/0 \
   agents-anywhere-server:latest
@@ -106,7 +106,7 @@ statically exported Web console.
 
 ```bash
 POSTGRES_PASSWORD=change-me \
-AGENT_SERVER_SECRET=change-me-too \
+AGENT_SERVER_SECRET="$(openssl rand -hex 32)" \
 docker compose -f docker/docker-compose.postgres.yml up --build
 ```
 
@@ -132,7 +132,7 @@ Publish the Web console on a different host port:
 ```bash
 AGENTS_ANYWHERE_WEB_PORT=18000 \
 POSTGRES_PASSWORD=change-me \
-AGENT_SERVER_SECRET=change-me-too \
+AGENT_SERVER_SECRET="$(openssl rand -hex 32)" \
 docker compose -f docker/docker-compose.postgres.yml up --build
 ```
 

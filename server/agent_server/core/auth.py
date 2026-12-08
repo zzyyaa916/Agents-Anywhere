@@ -13,9 +13,56 @@ DEFAULT_EXPIRES_IN = 900
 DEFAULT_USER_EXPIRES_IN = 60 * 60 * 24 * 7
 
 
+# Values published in this repository: anyone could sign tokens with them.
+PUBLIC_SECRETS = frozenset({
+    "agent-server-dev-secret", "change-me-before-production", "change-me-too",
+})
+MIN_SECRET_LENGTH = 32
+# Local development only: lets an unset/weak secret fall back to the public
+# development value. Never set it on a reachable Server.
+INSECURE_DEV_SECRET_FLAG = "AGENT_SERVER_INSECURE_DEV_SECRET"
+_DEV_SECRET = "agent-server-dev-secret"
+
+
+class ServerSecretUnsafeError(RuntimeError):
+    code = "server_secret_unsafe"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "AGENT_SERVER_SECRET must be set to at least 32 characters and must not be "
+            f"a published default (set {INSECURE_DEV_SECRET_FLAG}=1 only for local development)"
+        )
+
+
+def server_secret_safe(value: str | None = None) -> bool:
+    value = os.environ.get("AGENT_SERVER_SECRET", "") if value is None else value
+    return len(value.strip()) >= MIN_SECRET_LENGTH and value.strip() not in PUBLIC_SECRETS
+
+
+def insecure_dev_secret_enabled() -> bool:
+    return os.environ.get(INSECURE_DEV_SECRET_FLAG) == "1"
+
+
 def _secret() -> bytes:
-    value = os.environ.get("AGENT_SERVER_SECRET", "agent-server-dev-secret")
-    return value.encode("utf-8")
+    """Signing key; raises instead of signing with an empty or public value."""
+    value = os.environ.get("AGENT_SERVER_SECRET", "")
+    if server_secret_safe(value):
+        return value.encode("utf-8")
+    if insecure_dev_secret_enabled():
+        return (value if value.strip() else _DEV_SECRET).encode("utf-8")
+    raise ServerSecretUnsafeError()
+
+
+def require_server_secret() -> None:
+    """Startup check: refuse to run with a secret that cannot protect tokens."""
+    _secret()
+
+
+def _verify_key() -> bytes | None:
+    try:
+        return _secret()
+    except ServerSecretUnsafeError:
+        return None
 
 
 def create_connector_access_token(
@@ -47,9 +94,12 @@ def verify_connector_access_token(token: str, *, credential_hash: str) -> str | 
     if expires_at < int(time.time()):
         return None
 
+    key = _verify_key()
+    if key is None:
+        return None
     payload = f"{connector_id}:{expires_at}:{credential_hash}"
     expected_sig = base64.urlsafe_b64encode(
-        hmac.new(_secret(), payload.encode("utf-8"), hashlib.sha256).digest()
+        hmac.new(key, payload.encode("utf-8"), hashlib.sha256).digest()
     ).decode("ascii").rstrip("=")
     if not hmac.compare_digest(expected_sig, received_sig):
         return None
@@ -123,7 +173,10 @@ def create_signed_token(kind: str, payload: dict[str, Any], expires_in: int) -> 
 def verify_signed_token(kind: str, token: str) -> dict[str, Any] | None:
     try:
         body, signature = token.split(".", 1)
-        expected = _b64_bytes(hmac.new(_secret(), body.encode("utf-8"), hashlib.sha256).digest())
+        key = _verify_key()
+        if key is None:
+            return None
+        expected = _b64_bytes(hmac.new(key, body.encode("utf-8"), hashlib.sha256).digest())
         if not hmac.compare_digest(expected, signature):
             return None
         data = json.loads(_b64_decode(body).decode("utf-8"))
@@ -139,7 +192,10 @@ def verify_signed_token(kind: str, token: str) -> dict[str, Any] | None:
 def verify_user_access_token(token: str) -> str | None:
     try:
         header, payload, signature = token.split(".", 2)
-        expected = _b64_bytes(hmac.new(_secret(), f"{header}.{payload}".encode("utf-8"), hashlib.sha256).digest())
+        key = _verify_key()
+        if key is None:
+            return None
+        expected = _b64_bytes(hmac.new(key, f"{header}.{payload}".encode("utf-8"), hashlib.sha256).digest())
         if not hmac.compare_digest(expected, signature):
             return None
         data = json.loads(_b64_decode(payload).decode("utf-8"))

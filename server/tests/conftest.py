@@ -21,6 +21,10 @@ from collections.abc import Iterator
 import pytest
 from fastapi.testclient import TestClient
 
+# Every test process signs with its own random secret (never a published value);
+# child Servers started by tests inherit it through the environment.
+os.environ.setdefault("AGENT_SERVER_SECRET", secrets.token_hex(32))
+
 # Tests that open a connector socket without a responder must not wait the full
 # production timeout for every runtime RPC.
 os.environ.setdefault("AGENT_SERVER_RUNTIME_RPC_TIMEOUT_SECONDS", "0.2")
