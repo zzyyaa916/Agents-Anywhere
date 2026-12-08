@@ -11,8 +11,16 @@ export const connectorProject = fileURLToPath(new URL('../../../connector', impo
 export const python = process.env.AA_TEST_PYTHON ?? join(connectorProject, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python')
 const isolatedHome = 'import sys\nfrom pathlib import Path\nfrom connector.core import runtime_owner\nruntime_owner.system_home=lambda:Path(sys.argv[1])\n'
 
-export async function recordConnectorId(home: string, id: string): Promise<void> {
-  await promisify(execFile)(python, ['-c', isolatedHome + 'from connector.core.config import ConnectorConfig\nl=runtime_owner.RuntimeLease()\nl.claim(ConnectorConfig(server_url="https://example.test",connector_id=sys.argv[2],connector_token="fixture"))\nl.release()', home, id], { cwd: connectorProject })
+/** Connector local profile: official writes ~/.agents-anywhere, fork (Desktop) ~/.agents-anywhere-fork. */
+export type ConnectorProfile = 'official' | 'fork'
+
+export async function recordConnectorId(home: string, id: string, profile: ConnectorProfile = 'official'): Promise<void> {
+  // Fork mode needs its isolated native profile prepared first, as the Desktop supervisor does.
+  const fork = profile === 'fork' ? 'from connector.core import fork_profile\nfork_profile.prepare_native_profile(Path(sys.argv[1]))\n' : ''
+  const env = { ...process.env }
+  if (profile === 'fork') env.AA_CONNECTOR_PROFILE = 'fork'
+  else delete env.AA_CONNECTOR_PROFILE
+  await promisify(execFile)(python, ['-c', isolatedHome + fork + 'from connector.core.config import ConnectorConfig\nl=runtime_owner.RuntimeLease()\nl.claim(ConnectorConfig(server_url="https://example.test",connector_id=sys.argv[2],connector_token="fixture"))\nl.release()', home, id], { cwd: connectorProject, env })
 }
 
 /** Real CLI/RPC entry point with only the remote backend replaced by a wait. */

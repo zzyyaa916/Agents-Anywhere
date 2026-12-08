@@ -1,4 +1,5 @@
-import { recordConnectorId } from '../helpers/python-connector.js'
+import { recordConnectorId, type ConnectorProfile } from '../helpers/python-connector.js'
+import desktopRuntime from '../../../desktop-workbench/electron/local-runtime.ts'
 import assert from 'node:assert/strict'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -18,6 +19,7 @@ import { OnboardingManager } from '../../src/host/onboarding/manager.js'
 const { DesktopBindingStore } = desktopBinding
 const { DesktopDeviceService } = desktopService
 const { MachineStateStore, desktopInstallation, machineStatePath } = desktopMachine
+const { localRuntimePath: desktopLocalRuntimePath } = desktopRuntime
 
 /** Both real clients use this same account API, so a second POST is observable. */
 class DeviceServer {
@@ -56,16 +58,23 @@ class DeviceServer {
   }
 }
 
+// Each Connector profile publishes IDs to its own runtime record (production paths):
+// official -> ~/.agents-anywhere/connector-runtime.json, fork -> ~/.agents-anywhere-fork/connector-runtime.json.
+// Desktop reads the runtime record of its profile; desktop-state.json only holds Desktop's own metadata.
+const runtimeRecord = (home: string, profile: ConnectorProfile) =>
+  profile === 'fork' ? desktopLocalRuntimePath(home) : join(home, '.agents-anywhere', 'connector-runtime.json')
+
+for (const profile of ['official', 'fork'] as const)
 for (const entry of ['first-login', 'deleted-local-device'] as const) {
-  test(`plugin OAuth creation followed by Desktop ${entry} keeps exactly one device`, { timeout: 10_000 }, async (t) => {
+  test(`[${profile}] plugin OAuth creation followed by Desktop ${entry} keeps exactly one device`, { timeout: 10_000 }, async (t) => {
     const home = await mkdtemp(join(tmpdir(), 'aa-plugin-desktop-handoff-'))
     t.after(() => rm(home, { recursive: true, force: true }))
-    const machine = new MachineStateStore(machineStatePath(home))
+    const machine = new MachineStateStore(machineStatePath(home), undefined, runtimeRecord(home, profile))
     const bindingPath = join(home, 'desktop', 'binding.json')
     let credential: ConnectorPrivateConfig | null = null
     if (entry === 'deleted-local-device') {
       // The user deleted all server devices; only the stale local history remains.
-      await recordConnectorId(home, 'deleted-device')
+      await recordConnectorId(home, 'deleted-device', profile)
       new DesktopBindingStore(bindingPath).save({
         connectorId: 'deleted-device', serverUrl: 'https://api.example.test', name: 'Previous Mac',
         ownerUserId: 'user', manualDisconnected: true,
@@ -77,7 +86,7 @@ for (const entry of ['first-login', 'deleted-local-device'] as const) {
     const pluginConnector: ConnectorProcess = {
       onState: () => () => {},
       prepare: async () => {},
-      start: async binding => { await recordConnectorId(home, binding.connectorId); server.devices.get(binding.connectorId)!.status = 'online'; pluginRunning = true },
+      start: async binding => { await recordConnectorId(home, binding.connectorId, profile); server.devices.get(binding.connectorId)!.status = 'online'; pluginRunning = true },
       stop: async () => { pluginRunning = false },
       resetEnvironment: async () => { pluginRunning = false },
       assertHealthy: async () => { assert.equal(pluginRunning, true) },
