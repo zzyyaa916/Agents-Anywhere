@@ -1,0 +1,27 @@
+✔ late success preserves uncommitted drag; alternating sliders persist the final values in order (99.6723ms)
+✔ old failed save cannot erase either newer uncommitted draft (30.4139ms)
+✔ failed save without newer draft rolls back and can be retried (26.2417ms)
+✔ switch saves serialize behind dragging; zero values survive disable and enable (30.8386ms)
+✔ late GET for an old token cannot replace a newer loaded config and draft (18.2018ms)
+✔ a newer draft equal to the failed submitted value is still a newer edit (25.1805ms)
+✔ review: old-token PATCH response must not overwrite the new account (16.0421ms)
+✔ old PATCH rejection and finally cannot roll back a new draft or end its saving (20.9071ms)
+✔ A to B to A creates a new lifecycle even when the token string is reused (19.8324ms)
+✔ disposing old queue drops unsent patches and never sends them with new authentication (22.3579ms)
+✔ unsubmitted drag is not shown as a network save (15.7845ms)
+✔ late GET failure from a disposed authentication lifecycle cannot hide current settings (8.7511ms)
+✔ authentication lifecycle isolates late success and failure after refresh (20.1742ms)
+✔ authentication lifecycle isolates late success and failure after identity (15.701ms)
+✔ authentication lifecycle isolates late success and failure after logout (15.5283ms)
+✔ unmount disposes pending queue after in-flight resolve (10.2526ms)
+✔ unmount disposes pending queue after in-flight reject (12.1178ms)
+✔ review: old-token PATCH success cannot overwrite the new account (15.2035ms)
+✔ review: old-token PATCH failure cannot pollute the new account (15.7028ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1943.7611
