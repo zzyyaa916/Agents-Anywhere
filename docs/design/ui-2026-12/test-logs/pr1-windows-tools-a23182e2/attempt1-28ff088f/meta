@@ -1,0 +1,8 @@
+head=28ff088fee53ec33aaf9fc48f2ba4f7fcbc23b90 start=2026-12-09T10:03:55+08:00 host=tokyo-arm-01 user=ai-claude
+env-build exit=0
+env-verify exit=0
+arm-readiness exit=0
+joint-tests exit=0
+dsh-plugin exit=1
+gate exit=2 (expected 2: DSH review commits pending)
+end=2026-12-09T10:08:28+08:00

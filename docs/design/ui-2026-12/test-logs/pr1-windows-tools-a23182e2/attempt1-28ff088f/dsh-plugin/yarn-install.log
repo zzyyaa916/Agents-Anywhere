@@ -1,0 +1,17 @@
+➤ YN0000: · Yarn 4.18.0
+➤ YN0000: ┌ Resolution step
+➤ YN0085: │ + @dataiku/uv@npm:0.12.0, @deepseek-ai/cordis-plugin-group@npm:1.1.0, @deepseek-ai/cordis-plugin-include@npm:1.1.0, and 519 more.
+➤ YN0000: └ Completed in 2s 230ms
+➤ YN0000: ┌ Post-resolution validation
+➤ YN0002: │ @agents-anywhere/dsh-bridge-next@workspace:. doesn't provide @deepseek-ai/dsh-working-directory (p516804), requested by @deepseek-ai/dsh-api-session-controller and other dependencies.
+➤ YN0086: │ Some peer dependencies are incorrectly met by your project; run yarn explain peer-requirements <hash> for details, where <hash> is the six-letter p-prefixed code.
+➤ YN0086: │ Some peer dependencies are incorrectly met by dependencies; run yarn explain peer-requirements for details.
+➤ YN0000: └ Completed
+➤ YN0000: ┌ Fetch step
+➤ YN0000: └ Completed in 4s 901ms
+➤ YN0000: ┌ Link step
+➤ YN0004: │ @dataiku/uv@npm:0.12.0 lists build scripts, but all build scripts have been disabled.
+➤ YN0004: │ esbuild@npm:0.27.7 lists build scripts, but all build scripts have been disabled.
+➤ YN0004: │ koffi@npm:3.1.1 lists build scripts, but all build scripts have been disabled.
+➤ YN0000: └ Completed in 4s 979ms
+➤ YN0000: · Done with warnings in 12s 195ms

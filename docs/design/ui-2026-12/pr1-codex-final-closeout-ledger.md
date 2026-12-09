@@ -753,3 +753,14 @@ NO-GO。本轮R1/TA02、A12-MIG01、Windows祖先链源码复审通过范围保�
 | TOOL-FAULTS-ACCOUNT | 修复：删除固定等待，四步账号状态双来源观测；负向测试通过；待 Windows 实测 | 9435d4a3 |
 | TOOL-WIN-DEPS（自检新发现） | Windows 依赖未固定版本 → 改为回归锁版本 | 29f7d295 |
 | 联合门禁 | 四驱动重新固定（fbf1963d）；仅缺 DSH 非作者复核提交 | joint-materials.json |
+
+## 2026-12-09 Windows 验收工具最后修复（Claude Code，只追加；施工方登记）
+
+| 编号 | 状态 | 依据 |
+| --- | --- | --- |
+| ARM 独立测试环境 | ai-dsh 实测通过，总指挥关单 | 总指挥命令 |
+| TOOL-DESKTOP-MULTIENTRY | 修复：按 DesktopExe 精确匹配固定主程序 app/ChatGPT.exe，拒绝其他入口/重复/缺失；待 DSH 复审与 Windows 实测 | 28ff088f |
+| TOOL-WIN-ACCOUNT | 修复：只接受 CIRCLEPC\Circl；新增与日常 Codex 的隔离守卫（BLOCKED，不终止进程）；待复审与实测 | 28ff088f |
+| TOOL-FAULTS-SINGLE | 修复：显式单账号模式；切换/切回 NOT RUN（用户例外）＋自动化回归必须 PASS；门禁严格区分 real/automated/NOT RUN | 28ff088f |
+| DSH 插件 Windows 221/38/3 | 记录保留；本方无原始日志，归因待 DSH 提供；ARM 自有环境 262/262；运行脚本冷启动预热缺口已修 | a23182e2 |
+| 联合门禁 | 四驱动重新固定（2e21e90d）；仅缺 DSH 非作者复核提交 | joint-materials.json |

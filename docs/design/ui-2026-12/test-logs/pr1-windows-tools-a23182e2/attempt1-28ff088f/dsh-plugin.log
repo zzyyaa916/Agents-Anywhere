@@ -1,0 +1,13 @@
+[20261209T020500-4065298-28377] class=heavy start=2026-12-09T02:05:00+00:00 cmd=timeout -k 30 3000 env PGPASSFILE=/var/lib/ai-agents/claude/.aa-int-secrets/pgpass-aa_joint-copy bash /var/lib/ai-agents/claude/aa-pr1-accept/checkout/experiments/pr1_integrated/run_dsh_plugin_tests.sh /var/lib/ai-agents/claude/aa-pr1-accept /tmp/aa-claude-int/logs/wintools-28ff088fee53ec33aaf9fc48f2ba4f7fcbc23b90/dsh-plugin
+[20261209T020500-4065298-28377] admitted avail=21078MB psi_full60=0.00 disk=20G waited=0s
+[20261209T020500-4065298-28377] launching scope=aa-task-20261209T020500-4065298-28377
+user=ai-claude head=28ff088fee53ec33aaf9fc48f2ba4f7fcbc23b90 node=v24.21.0 uv=uv 0.13.9 (aarch64-unknown-linux-gnu) start=2026-12-09T10:05:00+08:00
+connector.uv.lock=991b9d4c149f3bbe2e7b4345bf6c96895c2a61c63fc8de568b2fecd1dc6d81cb server.uv.lock=82a531381aa3acce8d778a7feb99935c8d82b39a4b727a78fec7f68589a42597
+yarn-install exit=0
+dsh-check exit=1
+ℹ tests 262
+ℹ pass 260
+ℹ fail 2
+ℹ skipped 0
+end=2026-12-09T10:08:27+08:00
+[20261209T020500-4065298-28377] exit=1 reason=ok end=2026-12-09T02:08:27+00:00

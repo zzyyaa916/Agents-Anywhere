@@ -1,0 +1,41 @@
+{
+ "sourceCommit": "2e21e90da970645a44ea11d9953d7a9d1a84e2e5",
+ "drivers": {
+  "oracle": {
+   "sha256": "54472d2b2ae083b93b885d9bc4a602c65c7f076ddcc27fde7eb27cdcafc51087",
+   "matchesFile": true,
+   "matchesSourceCommit": true,
+   "authors": [
+    "Claude Code"
+   ],
+   "reviewEvidenceCommit": null
+  },
+  "files": {
+   "sha256": "d59f411a4b7fe6377647d3b690dc34d86a3d4aa607703a12c8633bf14f3f49fa",
+   "matchesFile": true,
+   "matchesSourceCommit": true,
+   "authors": [
+    "Claude Code"
+   ],
+   "reviewEvidenceCommit": null
+  },
+  "desktop": {
+   "sha256": "5c0e12307f313319d6f8ba6d6e7d18588d4137e0b7dae09b6166a1ad37ca6572",
+   "matchesFile": true,
+   "matchesSourceCommit": true,
+   "authors": [
+    "Claude Code"
+   ],
+   "reviewEvidenceCommit": null
+  },
+  "faults": {
+   "sha256": "6b09e78725752f84e36a1c6f5ef2d1670a41ebb2d1de5462c2bc85127b1d2d76",
+   "matchesFile": true,
+   "matchesSourceCommit": true,
+   "authors": [
+    "Claude Code"
+   ],
+   "reviewEvidenceCommit": null
+  }
+ }
+}

@@ -1,0 +1,17 @@
+[20261209T020934-4079504-27611] class=heavy start=2026-12-09T02:09:34+00:00 cmd=timeout -k 30 1200 env TMPDIR=/var/lib/ai-agents/claude/pyt sh -c cd /var/lib/ai-agents/claude/aa-pr1-accept/checkout && exec /var/lib/ai-agents/claude/aa-pr1-accept/venv-experiments/bin/python -m pytest -q -p no:cacheprovider --basetemp=/var/lib/ai-agents/claude/pyt/wt-4077455 experiments/a8_joint_acceptance
+[20261209T020934-4079504-27611] admitted avail=21029MB psi_full60=0.00 disk=20G waited=0s
+[20261209T020934-4079504-27611] launching scope=aa-task-20261209T020934-4079504-27611
+No entry for terminal type "unknown";
+using dumb terminal settings.
+........................................................................ [ 28%]
+........................................................................ [ 56%]
+........................................................................ [ 84%]
+........................................                                 [100%]
+=============================== warnings summary ===============================
+../venv-experiments/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10
+  /var/lib/ai-agents/claude/aa-pr1-accept/venv-experiments/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+256 passed, 1 warning in 27.71s
+[20261209T020934-4079504-27611] exit=0 reason=ok end=2026-12-09T02:10:03+00:00

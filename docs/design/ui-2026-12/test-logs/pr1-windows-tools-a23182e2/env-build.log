@@ -1,0 +1,5 @@
+[20261209T020901-4077550-27288] class=heavy start=2026-12-09T02:09:01+00:00 cmd=timeout -k 30 1800 bash /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/experiments/pr1_integrated/build_accept_env.sh build a23182e26db748e281abee32d66b750cf8066688 /var/lib/ai-agents/claude/aa-pr1-accept
+[20261209T020901-4077550-27288] admitted avail=21028MB psi_full60=0.00 disk=17G waited=0s
+[20261209T020901-4077550-27288] launching scope=aa-task-20261209T020901-4077550-27288
+environment ready: /var/lib/ai-agents/claude/aa-pr1-accept/env.json
+[20261209T020901-4077550-27288] exit=0 reason=ok end=2026-12-09T02:09:29+00:00

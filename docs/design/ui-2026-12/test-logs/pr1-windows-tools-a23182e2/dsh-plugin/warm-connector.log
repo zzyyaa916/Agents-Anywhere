@@ -1,0 +1,17 @@
+Using CPython 3.12.16
+Creating virtual environment at: .venv
+Downloading meshcall (5.4MiB)
+Downloading cryptography (4.5MiB)
+Downloading ruff (9.8MiB)
+Downloading claude-agent-sdk (175.4MiB)
+Downloading pydantic-core (2.0MiB)
+Downloading openai-codex-cli-bin (164.8MiB)
+Downloading pygments (1.2MiB)
+ Downloaded pydantic-core
+ Downloaded cryptography
+ Downloaded meshcall
+ Downloaded pygments
+ Downloaded ruff
+ Downloaded openai-codex-cli-bin
+ Downloaded claude-agent-sdk
+Installed 54 packages in 2.11s
