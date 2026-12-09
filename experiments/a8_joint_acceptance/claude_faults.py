@@ -95,13 +95,30 @@ def logged_in_as(key):
     return lambda s: s['loggedIn'] is True and s['accountKey'] == key
 
 
-def account_transitions(sampler, prompt, **wait):
-    """Logout -> same-account relogin -> different-account switch -> back, each observed.
+ACCOUNT_MODES = ('single', 'dual')
+NOT_RUN_REASON = 'single-account-user-exception'   # user ruling 2026-12-09, real-machine items only
+SINGLE_NOT_RUN = ('account-switch-other', 'account-restore')
 
-    Every step must be seen in BOTH the official client's login state and the account the
-    Connector reports to the Server. Unknown/failed reads never satisfy a step.
+
+def account_mode():
+    mode = os.environ.get('AA_JOINT_ACCOUNT_MODE', '')
+    if mode not in ACCOUNT_MODES:
+        raise ValueError('AA_JOINT_ACCOUNT_MODE must be set explicitly to single or dual')
+    return mode
+
+
+def account_transitions(sampler, prompt, mode='dual', **wait):
+    """Observed account transitions; every step needs BOTH the official login state and the
+    account the Connector reports to the Server. Unknown/failed reads never satisfy a step.
+
+    dual:   logout -> same-account relogin -> different account -> back to the first.
+    single: logout (eligibility revoked: the device reports no account) -> same-account
+            relogin -> sustained agreement of client and Server. The two-account steps
+            are recorded NOT RUN (user-approved exception), never as PASS.
     """
-    report = {'steps': {}, 'verdict': 'FAIL'}
+    if mode not in ACCOUNT_MODES:
+        raise ValueError('unknown account mode')
+    report = {'mode': mode, 'steps': {}, 'verdict': 'FAIL', 'notRun': []}
     ok, samples = wait_for(sampler, lambda s: s['loggedIn'] is True and isinstance(s['accountKey'], str)
                            and s['accountKey'] != 'unknown', timeout=60, **{k: v for k, v in wait.items() if k != 'timeout'})
     report['steps']['baseline'] = {'ok': ok, 'samples': len(samples)}
@@ -112,9 +129,10 @@ def account_transitions(sampler, prompt, **wait):
     steps = [
         ('logout', '请在官方桌面中退出登录（Sign out）。', lambda s: s['loggedIn'] is False and s['accountKey'] is None),
         ('relogin-same', '请用同一账号重新登录。', logged_in_as(first)),
-        ('switch-other', '请退出并改用另一个测试账号登录。', lambda s: s['loggedIn'] is True
-         and isinstance(s['accountKey'], str) and s['accountKey'] not in (first, 'unknown')),
     ]
+    if mode == 'dual':
+        steps.append(('switch-other', '请退出并改用另一个测试账号登录。', lambda s: s['loggedIn'] is True
+                      and isinstance(s['accountKey'], str) and s['accountKey'] not in (first, 'unknown')))
     for name, text, predicate in steps:
         prompt(f'【账号{name}】{text}本执行器自动检测，无需回车。')
         ok, samples = wait_for(sampler, predicate, **wait)
@@ -123,6 +141,20 @@ def account_transitions(sampler, prompt, **wait):
         if not ok:
             report['reason'] = f'{name} not observed within the time limit'
             return report
+    if mode == 'single':
+        # Client and Server must keep agreeing on the same account (two consecutive reads).
+        streak = {'n': 0}
+
+        def agreeing(sample):
+            streak['n'] = streak['n'] + 1 if logged_in_as(first)(sample) else 0
+            return streak['n'] >= 2
+        ok, samples = wait_for(sampler, agreeing, timeout=60, **{k: v for k, v in wait.items() if k != 'timeout'})
+        report['steps']['consistency'] = {'ok': ok, 'samples': len(samples)}
+        report['notRun'] = [{'item': item, 'reason': NOT_RUN_REASON} for item in SINGLE_NOT_RUN]
+        report['verdict'] = 'PASS' if ok else 'FAIL'
+        if not ok:
+            report['reason'] = 'client and Server do not agree on the relogged account'
+        return report
     other = samples[-1]['accountKey']
     prompt('【账号恢复】请切回最初的测试账号。本执行器自动检测。')
     ok, samples = wait_for(sampler, logged_in_as(first), **wait)
@@ -132,6 +164,26 @@ def account_transitions(sampler, prompt, **wait):
     if not ok:
         report['reason'] = 'original account not restored within the time limit'
     return report
+
+
+AUTOMATED_ACCOUNT_TESTS = ('connector/tests/test_codex_auto_consume_policy.py',
+                           'connector/tests/test_codex_account_scope.py',
+                           'connector/tests/test_a8_account_proof_investigation.py',
+                           'connector/tests/test_codex_consumption_identity.py')
+
+
+def automated_account_regression(out_dir):
+    """A->B, A->B->A, un-notified change, late identity, revocation and cross-account debit
+    stay covered by automated tests, run here on this host. Their result is reported as
+    automated, never as a real account switch."""
+    log = Path(out_dir) / 'faults-automated-account-tests.log'
+    env = dict(os.environ, PYTHONPATH=f'{REPO}{os.pathsep}{REPO / "connector"}')
+    with log.open('xb') as stream:
+        code = subprocess.run([sys.executable, '-m', 'pytest', '-q', '-p', 'no:cacheprovider', *AUTOMATED_ACCOUNT_TESTS],
+                              cwd=REPO / 'connector', env=env, stdout=stream, stderr=subprocess.STDOUT,
+                              timeout=600, check=False).returncode
+    return {'status': 'PASS' if code == 0 else 'FAIL', 'provenance': 'automated', 'exitCode': code,
+            'tests': list(AUTOMATED_ACCOUNT_TESTS), 'log': log.name, 'sha256': desktop.digest(log)}
 
 
 def marker_count(server, sid, marker):
@@ -154,6 +206,7 @@ def run(profile, receipt, run_id):
 
     evidence = desktop.Evidence(receipt.parent)
     results = {key: desktop.result('FAIL', [], reason='not reached') for key in CATEGORIES}
+    not_run, automated_result = [], {}
     owned = []
     try:
         if os.name != 'nt':
@@ -192,8 +245,14 @@ def run(profile, receipt, run_id):
         copies = marker_count(server, sid, marker)
         recovered = running and kill.get('status') == 'PASS' and online and bool(ended) and copies == 1
 
+        mode = account_mode()
         account = account_transitions(lambda: sample_account(server, connector_id, native),
-                                      lambda text: print(text, flush=True))
+                                      lambda text: print(text, flush=True), mode)
+        automated = automated_account_regression(receipt.parent)
+        # A normal task must run after the relogin (real, through the reconnected chain).
+        count, _ = server.timeline_counts(sid)
+        server.post(f'/sessions/{sid}/runtime/messages', {'content': '只回复 RELOGIN-OK', 'clientMessageId': str(uuid.uuid4())})
+        relogin_turn = desktop.wait_turn(server, sid, count) if account['verdict'] == 'PASS' else None
         prefs = server.get('/preferences/ai')
         notices = server.get('/notifications').get('notifications', [])
         auto_notices = [n for n in notices if 'reset' in json.dumps(n, ensure_ascii=False).lower()]
@@ -201,11 +260,15 @@ def run(profile, receipt, run_id):
         restricted = prefs.get('autoConsumeRestriction') == 'execution_identity_unverified' and not auto_notices
         name = evidence.write('faults-recovery.json', {
             'sawRunning': running, 'kill': kill, 'onlineAfterRestart': online, 'turnAfterRestart': ended,
-            'markerCopies': copies, 'accountTransitions': account,
+            'markerCopies': copies, 'accountTransitions': account, 'postReloginTurn': relogin_turn,
+            'automatedAccountRegression': automated,
             'creditRestriction': {'autoConsumeRestriction': prefs.get('autoConsumeRestriction'),
                                   'automaticResetNotifications': len(auto_notices)},
             'executionAccountProved': False})
-        restricted = restricted and account['verdict'] == 'PASS'
+        restricted = (restricted and account['verdict'] == 'PASS' and bool(relogin_turn)
+                      and automated['status'] == 'PASS')
+        not_run.extend(account.get('notRun', []))
+        automated_result.update(automated)
         ok = recovered and restricted
         results['recovery'] = desktop.result('PASS' if ok else 'FAIL', [name],
                                              reason=None if ok else 'crash recovery, replay or credit restriction check failed')
@@ -236,9 +299,10 @@ def run(profile, receipt, run_id):
                                                   scope='real 2.8.0 -> candidate wheel -> rollback on Windows')
     except Exception as error:  # noqa: BLE001 -- evidence boundary; no secret-bearing exception text.
         name = evidence.write('faults-failure.json', {'failure': type(error).__name__, 'detail': str(error)[:300]})
+        status = 'BLOCKED' if isinstance(error, desktop.DesktopIsolationBlocked) else 'FAIL'
         for key in CATEGORIES:
             if results[key]['status'] != 'PASS':
-                results[key] = desktop.result('FAIL', [name], reason='driver stopped: ' + type(error).__name__)
+                results[key] = desktop.result(status, [name], reason='driver stopped: ' + type(error).__name__)
     finally:
         for command in reversed(owned):
             try:
@@ -246,7 +310,8 @@ def run(profile, receipt, run_id):
             except OSError:
                 pass
     with receipt.open('x', encoding='utf-8', newline='\n') as stream:
-        json.dump({'driver': 'faults', 'author': 'Claude Code', 'results': results}, stream, indent=2, ensure_ascii=False)
+        json.dump({'driver': 'faults', 'author': 'Claude Code', 'results': results,
+                   'notRun': not_run, 'automated': automated_result or None}, stream, indent=2, ensure_ascii=False)
         stream.write('\n')
     return 0 if all(item['status'] == 'PASS' for item in results.values()) else 1
 

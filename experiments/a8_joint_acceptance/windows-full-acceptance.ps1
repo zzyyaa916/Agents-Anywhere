@@ -10,11 +10,15 @@ param(
     [Parameter(Mandatory=$true)][string]$ServerCredentials,
     # Official Codex desktop executable launched by the desktop driver in the isolated profile.
     [Parameter(Mandatory=$true)][string]$DesktopExe,
+    # Single: user-approved exception (one Codex account); Dual: full two-account switch.
+    [Parameter(Mandatory=$true)][ValidateSet('Single','Dual')][string]$AccountMode,
     [string]$Binary = 'C:\Program Files\WindowsApps\OpenAI.Codex_26.1201.5006.0_x64__2p2nqsd0c76g0\app\resources\codex.exe'
 )
 $ErrorActionPreference = 'Stop'
-$account = [Security.Principal.WindowsIdentity]::GetCurrent().Name.Split('\')[-1]
-if ($account -ine 'CodexTest') { throw 'NO-GO: run only as CodexTest; nothing has been initialized.' }
+# User ruling 2026-12-09: run only under the authorised account (CodexTest no longer required).
+$AuthorizedAccount = 'CIRCLEPC\Circl'
+$account = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+if ($account -ine $AuthorizedAccount) { throw 'NO-GO: run only as the user-authorised account; nothing has been initialized.' }
 if ($env:OS -ne 'Windows_NT' -or -not [Environment]::Is64BitProcess) { throw 'NO-GO: actual Windows x64 required.' }
 $profile = [Environment]::GetFolderPath('UserProfile')
 $parent = Join-Path $profile 'AA-Fork-Joint-Acceptance'
@@ -65,7 +69,7 @@ try {
         dailyProfilesRead=$false; OAuthStarted=$false}
     [IO.File]::WriteAllText((Join-Path $bootstrap.FullName 'environment.json'), ($environment | ConvertTo-Json -Depth 5))
     if ($version.CurrentBuildNumber -ne '26300' -or $version.UBR -ne 9974) { throw 'NO-GO: Windows build differs from the confirmed environment.' }
-    if (-not $app -or $app.Version.ToString() -ne '26.1201.5006.0') { throw 'NO-GO: Codex desktop registration/version differs for CodexTest.' }
+    if (-not $app -or $app.Version.ToString() -ne '26.1201.5006.0') { throw 'NO-GO: Codex desktop registration/version differs for the authorised account.' }
     if (-not (Test-Path -LiteralPath $Binary -PathType Leaf)) { throw 'NO-GO: actual codex.exe inaccessible.' }
     $errors = $null; $tokens = $null
     [Management.Automation.Language.Parser]::ParseFile($PSCommandPath, [ref]$tokens, [ref]$errors) | Out-Null
@@ -93,6 +97,7 @@ try {
     $env:AA_JOINT_SERVER_URL = $ServerUrl
     $env:AA_JOINT_SERVER_CREDENTIALS = (Resolve-Path -LiteralPath $ServerCredentials).Path
     $env:AA_JOINT_DESKTOP_EXE = (Resolve-Path -LiteralPath $DesktopExe).Path
+    $env:AA_JOINT_ACCOUNT_MODE = $AccountMode.ToLowerInvariant()
     Capture 'native-protocol-inventory' $python @('-m','experiments.a8_joint_acceptance.native_inventory','--binary',$Binary,'--root',(Join-Path $run 'native-protocol'))
     # Stdlib-only gate FIRST: missing joint material must never trigger OAuth or pip dependency execution.
     Capture 'joint-material-gate' $python @('-m','experiments.a8_joint_acceptance.runner','--output',(Join-Path $run 'gate-evidence'),
@@ -119,7 +124,7 @@ try {
 } finally {
     try {
         $env:PYTHONPATH = $oldPythonPath
-        foreach ($name in 'AA_JOINT_ORACLE_TARGET','AA_JOINT_ORACLE_ROOT','AA_JOINT_SERVER_URL','AA_JOINT_SERVER_CREDENTIALS','AA_JOINT_DESKTOP_EXE') {
+        foreach ($name in 'AA_JOINT_ORACLE_TARGET','AA_JOINT_ORACLE_ROOT','AA_JOINT_SERVER_URL','AA_JOINT_SERVER_CREDENTIALS','AA_JOINT_DESKTOP_EXE','AA_JOINT_ACCOUNT_MODE') {
             Remove-Item -LiteralPath ('Env:' + $name) -ErrorAction SilentlyContinue
         }
         Set-Location $oldLocation

@@ -165,7 +165,7 @@ def wait_online(server, connector_id, limit=90):
 
 
 # ---- Official desktop identity (Appx package -> signed block map -> launched image) ----
-# Pinned from the confirmed CodexTest installation (PS1 checks the same version).
+# Pinned from the confirmed official installation (PS1 checks the same version).
 EXPECTED_PACKAGE = {'Name': 'OpenAI.Codex', 'PublisherId': '2p2nqsd0c76g0'}
 EXPECTED_VERSION = os.environ.get('AA_JOINT_DESKTOP_VERSION', '26.1201.5006.0')
 TRUSTED_SIGNATURE_KINDS = frozenset({'Store'})
@@ -207,14 +207,38 @@ def check_package(package, expected_version=None):
     return Path(location)
 
 
-def manifest_executable(manifest_xml):
+# The official package declares several Application entries (main client, extension
+# host, command runner); only the verified main client may be launched as "the desktop".
+MAIN_EXECUTABLE = os.environ.get('AA_JOINT_DESKTOP_MAIN', 'app/ChatGPT.exe')
+
+
+def manifest_applications(manifest_xml):
+    """All (Id, Executable) Application entries; Executable normalised to '/' separators."""
     import xml.etree.ElementTree as ET
 
     root = ET.fromstring(manifest_xml)
-    executables = [node.get('Executable') for node in root.iter() if node.tag.endswith('}Application') and node.get('Executable')]
-    if len(executables) != 1:
-        raise DesktopIdentityError('manifest must declare exactly one application executable')
-    return executables[0].replace('\\', '/')
+    return [(node.get('Id'), node.get('Executable').replace('\\', '/'))
+            for node in root.iter() if node.tag.endswith('}Application') and node.get('Executable')]
+
+
+def main_application_entry(manifest_xml, relative):
+    """The Application entry that is exactly this executable AND the pinned main program.
+
+    Never "the first" entry: no match, several matches, or a match on a non-main
+    entry (extension host, command runner, ...) all fail."""
+    entries = manifest_applications(manifest_xml)
+    matches = [(app_id, exe) for app_id, exe in entries if exe.casefold() == relative.casefold()]
+    if not matches:
+        raise DesktopIdentityError('executable is not a package application entry')
+    if len(matches) > 1:
+        raise DesktopIdentityError('executable matches more than one application entry')
+    app_id, exe = matches[0]
+    if exe.casefold() != MAIN_EXECUTABLE.casefold():
+        raise DesktopIdentityError('executable is a package application entry but not the main desktop program')
+    mains = [e for _i, e in entries if e.casefold() == MAIN_EXECUTABLE.casefold()]
+    if len(mains) != 1:
+        raise DesktopIdentityError('package does not declare exactly one main desktop program')
+    return {'applicationId': app_id, 'executable': exe, 'declaredApplications': [i for i, _e in entries]}
 
 
 def blockmap_entry(blockmap_xml, relative):
@@ -245,8 +269,7 @@ def verify_desktop_identity(package, manifest_xml, blockmap_xml, desktop_exe, si
     if not exe.is_relative_to(location):
         raise DesktopIdentityError('executable is outside the official install location')
     relative = exe.relative_to(location).as_posix()
-    if relative.casefold() != manifest_executable(manifest_xml).casefold():
-        raise DesktopIdentityError('executable is not the package application entry')
+    entry = main_application_entry(manifest_xml, relative)
     size, hashes = blockmap_entry(blockmap_xml, relative)
     if not file_matches_blockmap(exe, size, hashes):
         raise DesktopIdentityError('executable bytes differ from the signed block map')
@@ -255,6 +278,7 @@ def verify_desktop_identity(package, manifest_xml, blockmap_xml, desktop_exe, si
     return {'package': {key: package.get(key) for key in ('Name', 'Version', 'Publisher', 'PublisherId',
                                                            'SignatureKind', 'Status', 'PackageFullName')},
             'installLocation': str(location), 'executable': str(exe), 'manifestEntry': relative,
+            'application': entry,
             'blockMapVerified': True, 'blocks': len(hashes),
             'sha256': hashlib.sha256(exe.read_bytes()).hexdigest(),
             'authenticode': (signature or {}).get('Status', 'not checked')}
@@ -283,6 +307,55 @@ def read_windows_identity(desktop_exe):
             data.get('signature'))
 
 
+class DesktopIsolationBlocked(RuntimeError):
+    """Safe isolation from the user's everyday Codex cannot be established; nothing was touched."""
+
+
+IPC_PIPE = r'\\.\pipe\codex-ipc'
+
+
+def running_package_processes(location, processes=None):
+    """PIDs of any process whose image lives in the official install location (daily or not)."""
+    import psutil
+
+    location = Path(location).resolve()
+    found = []
+    for process in processes if processes is not None else psutil.process_iter(['pid', 'exe']):
+        try:
+            exe = process.info.get('exe') if hasattr(process, 'info') else process.get('exe')
+            pid = process.info.get('pid') if hasattr(process, 'info') else process.get('pid')
+            if exe and Path(exe).resolve().is_relative_to(location):
+                found.append(pid)
+        except (OSError, ValueError, psutil.Error):
+            continue
+    return found
+
+
+def isolation_preflight(location, processes=None, pipe_exists=None):
+    """Before launch: the user's everyday desktop/CLI must not be running and no Codex IPC
+    router may exist, otherwise the test instance would share them. Never kills anything."""
+    busy = running_package_processes(location, processes)
+    if busy:
+        raise DesktopIsolationBlocked(f'official Codex processes already running ({len(busy)}); '
+                                      'close the everyday Codex yourself or authorise; nothing was terminated')
+    if (pipe_exists if pipe_exists is not None else os.path.exists(IPC_PIPE)):
+        raise DesktopIsolationBlocked('a Codex IPC router already exists for this account; refusing to share it')
+
+
+def launched_codex_home(pid, expected_home, read_environ=None):
+    """The launched instance must actually use the isolated CODEX_HOME (not the daily profile)."""
+    import psutil
+
+    try:
+        environ = read_environ(pid) if read_environ else psutil.Process(pid).environ()
+    except (psutil.Error, OSError) as error:
+        raise DesktopIsolationBlocked('cannot confirm the launched desktop uses the isolated profile') from error
+    actual = environ.get('CODEX_HOME')
+    if not actual or Path(actual).resolve() != Path(expected_home).resolve():
+        raise DesktopIsolationBlocked('launched desktop is not using the isolated CODEX_HOME')
+    return actual
+
+
 def start_desktop(desktop, profile, native, evidence=None):
     """Verify the official package identity, launch it, and bind the launched image to it."""
     from experiments.a8_joint_acceptance.desktop_observation import (
@@ -293,6 +366,7 @@ def start_desktop(desktop, profile, native, evidence=None):
 
     package, manifest, blockmap, signature = read_windows_identity(desktop)
     identity = verify_desktop_identity(package, manifest, blockmap, desktop, signature)
+    isolation_preflight(identity['installLocation'])
     if not Path(native).resolve().is_relative_to(Path(identity['installLocation'])):
         raise DesktopIdentityError('native codex.exe is not part of the verified package')
     command = OwnedCommand([identity['executable']], cwd=profile / 'workspace', env=dict(os.environ),
@@ -303,6 +377,14 @@ def start_desktop(desktop, profile, native, evidence=None):
             hashlib.sha256(Path(identity['executable']).read_bytes()).hexdigest() != identity['sha256']:
         command.terminate_tree()
         raise DesktopIdentityError('launched process is not the verified official executable')
+    try:
+        time.sleep(5)  # bounded settle: a single-instance hand-off makes our process exit
+        if not root.current():
+            raise DesktopIsolationBlocked('launch was handed to another (everyday) instance')
+        identity['codexHome'] = launched_codex_home(root.pid, os.environ['CODEX_HOME'])
+    except DesktopIsolationBlocked:
+        command.terminate_tree()  # only our own launcher tree
+        raise
     identity['launched'] = root.public()
     if evidence is not None:
         evidence.write(f'desktop-identity-{root.pid}.json', identity)
@@ -466,9 +548,10 @@ def run(profile, receipt, run_id):
                                       scope='official native client WebSocket protocol against the local bridge; synthetic model')
     except Exception as error:  # noqa: BLE001 -- evidence boundary; no secret-bearing exception text.
         name = evidence.write('desktop-failure.json', {'failure': type(error).__name__, 'detail': str(error)[:300]})
+        status = 'BLOCKED' if isinstance(error, DesktopIsolationBlocked) else 'FAIL'
         for key in CATEGORIES:
             if results[key]['status'] != 'PASS':
-                results[key] = result('FAIL', [name], reason='driver stopped: ' + type(error).__name__)
+                results[key] = result(status, [name], reason='driver stopped: ' + type(error).__name__)
     finally:
         for command in reversed(owned):
             try:

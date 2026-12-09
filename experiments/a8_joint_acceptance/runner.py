@@ -30,6 +30,9 @@ DRIVERS = {
 }
 
 REVIEWERS = ('Codex', 'Claude Code', 'DSH')
+# User ruling 2026-12-09: the acceptance runs under this exact account (DOMAIN\\user, whoami
+# form); the dedicated CodexTest account is no longer required. Any other account is refused.
+AUTHORIZED_WINDOWS_ACCOUNT = 'CIRCLEPC\\Circl'
 ADMISSIONS = ('aa-task-run', 'direct')  # OOM protection on / off on the Oracle target
 # B3-02: git author names each agent commits under. Shared or unknown identities
 # (for example the account owner's own name, or GitHub web merges) are NOT mapped:
@@ -52,6 +55,8 @@ class Evidence:
         self.root.mkdir(parents=True, exist_ok=False)
         self.records = []
         self.owned_commands = []
+        self.not_run = []
+        self.automated = {}
 
     def run(self, label, argv, *, env=None, interactive=False, timeout=180):
         started = now()
@@ -103,8 +108,12 @@ class Evidence:
         if not self.cleanup_owned():
             reasons.append('registered command tree cleanup failed')
             results['restoration'] = {'status': 'FAIL', 'reason': 'owned descendants remain or cleanup unproved'}
+        classification = {name: ('real PASS' if item.get('status') == 'PASS' and item.get('provenance') == 'real'
+                                 else item.get('status', 'FAIL')) for name, item in results.items()}
         data = {'decision': 'NO-GO' if reasons else 'GO', 'timeUTC': now(), 'reasons': reasons,
-                'results': results, 'commands': self.records, 'baseline': BASE,
+                'results': results, 'classification': classification,
+                'notRun': self.not_run, 'automated': self.automated,
+                'commands': self.records, 'baseline': BASE,
                 'scope': 'joint acceptance; never deployment or reset-credit consumption'}
         with (self.root / 'result.json').open('x', encoding='utf-8', newline='\n') as stream:
             json.dump(data, stream, indent=2, ensure_ascii=False)
@@ -273,12 +282,38 @@ def owned_env(profile, binary):
     for name in ('AA_JOINT_ORACLE_TARGET', 'AA_JOINT_ORACLE_ROOT', 'AA_JOINT_TEST_DATABASE',
                  'AA_JOINT_PG_HOSTPORT', 'AA_JOINT_PG_USER', 'AA_JOINT_PGPASSFILE', 'AA_JOINT_REDIS_PORT', 'AA_JOINT_SSH_CONFIG',
                  'AA_JOINT_SERVER_PYTHON', 'AA_JOINT_CONNECTOR_PYTHON',
+                 'AA_JOINT_ACCOUNT_MODE',
                  'AA_JOINT_TRANSPORT', 'AA_JOINT_ADMISSION',
                  # desktop/faults drivers: tunnel URL, credential FILE path (never the secret), desktop exe
                  'AA_JOINT_SERVER_URL', 'AA_JOINT_SERVER_CREDENTIALS', 'AA_JOINT_DESKTOP_EXE'):
         if name in os.environ:
             env[name] = os.environ[name]
     return env
+
+
+# User ruling 2026-12-09: with a single Codex account, only these real-machine items may be
+# NOT RUN, only in explicit single-account mode, and only if the automated account
+# regression passed on this host. Any other NOT RUN, or a failing automation, is NO-GO.
+NOT_RUN_ALLOWED = {'faults': {'account-switch-other', 'account-restore'}}
+NOT_RUN_REASON = 'single-account-user-exception'
+
+
+def accept_exceptions(evidence, key, payload):
+    not_run = payload.get('notRun') or []
+    automated = payload.get('automated')
+    if automated is not None:
+        evidence.automated[key] = automated
+    if not not_run:
+        return True
+    items = {item.get('item') for item in not_run if isinstance(item, dict)}
+    if (os.environ.get('AA_JOINT_ACCOUNT_MODE') != 'single'
+            or not items or not items <= NOT_RUN_ALLOWED.get(key, set())
+            or any(item.get('reason') != NOT_RUN_REASON for item in not_run)
+            or not isinstance(automated, dict) or automated.get('status') != 'PASS'
+            or automated.get('provenance') != 'automated'):
+        return False
+    evidence.not_run.extend({'driver': key, **item} for item in not_run)
+    return True
 
 
 def execute_driver(evidence, data, key, profile, binary, results):
@@ -303,6 +338,8 @@ def execute_driver(evidence, data, key, profile, binary, results):
                     return False
             if category in {'desktop', 'owner_follower'} and item.get('platform') != 'Windows':
                 return False
+        if not accept_exceptions(evidence, key, payload):
+            return False
         results.update({key: payload['results'][key] for key in DRIVERS[key]})
         return True
     except (ValueError, KeyError, TypeError, OSError):
@@ -354,9 +391,9 @@ def run_acceptance(args, evidence):
         reasons.append('actual official Windows codex.exe not verified')
     if sys.platform == 'win32':
         account = evidence.run('account', ['whoami'])
-        account_name = (evidence.root / account['stdout']).read_text(errors='replace').strip().split('\\')[-1]
-        if account['exitCode'] or account_name.casefold() != 'codextest':
-            reasons.append('must run under CodexTest')
+        account_name = (evidence.root / account['stdout']).read_text(errors='replace').strip()
+        if account['exitCode'] or account_name.casefold() != AUTHORIZED_WINDOWS_ACCOUNT.casefold():
+            reasons.append('must run under the user-authorised Windows account')
         if not (args.oracle_target and args.oracle_root) or not oracle_preflight(evidence, args.oracle_target, args.oracle_root):
             reasons.append('Oracle SSH or isolated-service preflight did not establish readiness')
     if reasons or not args.full:
