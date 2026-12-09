@@ -232,13 +232,13 @@ def oracle_preflight(evidence, target, root):
     # built-in DB/Redis defaults. Passwords stay in the target account's passfile.
     forwarded = []
     for name in ('AA_JOINT_TEST_DATABASE', 'AA_JOINT_PG_HOSTPORT', 'AA_JOINT_PG_USER', 'AA_JOINT_PGPASSFILE',
-                 'AA_JOINT_REDIS_PORT'):
+                 'AA_JOINT_REDIS_PORT', 'AA_JOINT_SERVER_PYTHON', 'AA_JOINT_CONNECTOR_PYTHON'):
         value = os.environ.get(name)
         if value is not None:
             if not re.fullmatch(r'[A-Za-z0-9_./:@\[\]-]{1,200}', value):
                 return False
             forwarded.append(name + '=' + value)
-    remote_path = os.environ.get('AA_JOINT_REMOTE_PATH')  # e.g. the target's redis-cli wrapper directory
+    remote_path = os.environ.get('AA_JOINT_REMOTE_PATH')  # optional extra tool directory on the target
     if remote_path is not None:
         if not re.fullmatch(r'/[^\0:]{1,300}', remote_path):
             return False
@@ -246,8 +246,11 @@ def oracle_preflight(evidence, target, root):
     command = shlex.join(['env', 'AA_JOINT_TRANSPORT=local', 'AA_JOINT_ADMISSION=' + admission,
                           'AA_JOINT_ORACLE_TARGET=' + target, 'AA_JOINT_ORACLE_ROOT=' + root, *forwarded,
                           'python3', '-m', 'experiments.a8_joint_acceptance.runner',
-                          '--oracle-preflight', '--output', '/tmp/aa-joint-preflight-' + str(time.time_ns())])
-    remote = 'cd ' + shlex.quote(root) + ' && ' + command
+                          '--oracle-preflight', '--output'])
+    # Evidence on the target goes to the accepting account's own disk cache, never /tmp.
+    output = '"$HOME/.cache/aa-joint-preflight/' + str(time.time_ns()) + '"'
+    remote = ('cd ' + shlex.quote(root) + ' && mkdir -p "$HOME/.cache/aa-joint-preflight" && '
+              + command + ' ' + output)
     from experiments.a8_joint_acceptance import ssh_trust
     trust = {'variable': ssh_trust.VARIABLE}
     try:
@@ -269,6 +272,7 @@ def owned_env(profile, binary):
     env = isolated_env(profile, binary)
     for name in ('AA_JOINT_ORACLE_TARGET', 'AA_JOINT_ORACLE_ROOT', 'AA_JOINT_TEST_DATABASE',
                  'AA_JOINT_PG_HOSTPORT', 'AA_JOINT_PG_USER', 'AA_JOINT_PGPASSFILE', 'AA_JOINT_REDIS_PORT', 'AA_JOINT_SSH_CONFIG',
+                 'AA_JOINT_SERVER_PYTHON', 'AA_JOINT_CONNECTOR_PYTHON',
                  'AA_JOINT_TRANSPORT', 'AA_JOINT_ADMISSION',
                  # desktop/faults drivers: tunnel URL, credential FILE path (never the secret), desktop exe
                  'AA_JOINT_SERVER_URL', 'AA_JOINT_SERVER_CREDENTIALS', 'AA_JOINT_DESKTOP_EXE'):

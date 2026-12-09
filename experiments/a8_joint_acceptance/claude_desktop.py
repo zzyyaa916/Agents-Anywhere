@@ -164,16 +164,148 @@ def wait_online(server, connector_id, limit=90):
     return False
 
 
-def start_desktop(desktop, profile, native):
+# ---- Official desktop identity (Appx package -> signed block map -> launched image) ----
+# Pinned from the confirmed CodexTest installation (PS1 checks the same version).
+EXPECTED_PACKAGE = {'Name': 'OpenAI.Codex', 'PublisherId': '2p2nqsd0c76g0'}
+EXPECTED_VERSION = os.environ.get('AA_JOINT_DESKTOP_VERSION', '26.1201.5006.0')
+TRUSTED_SIGNATURE_KINDS = frozenset({'Store'})
+BLOCK = 64 * 1024
+
+
+class DesktopIdentityError(ValueError):
+    """The executable cannot be tied to the verified official package."""
+
+
+def publisher_id(publisher):
+    """Windows PublisherId: Crockford base32 of the first 64 bits of SHA-256(UTF-16LE DN)."""
+    digest = hashlib.sha256(publisher.encode('utf-16-le')).digest()[:8]
+    bits = ''.join(f'{b:08b}' for b in digest) + '0'
+    alphabet = '0123456789abcdefghjkmnpqrstvwxyz'
+    return ''.join(alphabet[int(bits[i:i + 5], 2)] for i in range(0, 65, 5))
+
+
+def check_package(package, expected_version=None):
+    """package: Get-AppxPackage fields. Returns the install location or raises."""
+    expected_version = expected_version or EXPECTED_VERSION
+    if not isinstance(package, dict):
+        raise DesktopIdentityError('official package not installed for this account')
+    for key, value in EXPECTED_PACKAGE.items():
+        if package.get(key) != value:
+            raise DesktopIdentityError(f'package {key} mismatch')
+    if str(package.get('Version')) != expected_version:
+        raise DesktopIdentityError('package version mismatch')
+    publisher = package.get('Publisher')
+    if not isinstance(publisher, str) or publisher_id(publisher) != EXPECTED_PACKAGE['PublisherId']:
+        raise DesktopIdentityError('publisher does not derive the pinned PublisherId')
+    if package.get('SignatureKind') not in TRUSTED_SIGNATURE_KINDS:
+        raise DesktopIdentityError('package signature kind is not trusted')
+    if package.get('Status') not in ('Ok', 0):
+        raise DesktopIdentityError('package status is not Ok')
+    location = package.get('InstallLocation')
+    if not isinstance(location, str) or not location:
+        raise DesktopIdentityError('install location missing')
+    return Path(location)
+
+
+def manifest_executable(manifest_xml):
+    import xml.etree.ElementTree as ET
+
+    root = ET.fromstring(manifest_xml)
+    executables = [node.get('Executable') for node in root.iter() if node.tag.endswith('}Application') and node.get('Executable')]
+    if len(executables) != 1:
+        raise DesktopIdentityError('manifest must declare exactly one application executable')
+    return executables[0].replace('\\', '/')
+
+
+def blockmap_entry(blockmap_xml, relative):
+    import base64
+    import xml.etree.ElementTree as ET
+
+    wanted = relative.replace('/', '\\').casefold()
+    for node in ET.fromstring(blockmap_xml).iter():
+        if node.tag.endswith('}File') and node.get('Name', '').casefold() == wanted:
+            hashes = [base64.b64decode(block.get('Hash')) for block in node if block.tag.endswith('}Block')]
+            return int(node.get('Size')), hashes
+    raise DesktopIdentityError('executable not covered by the signed block map')
+
+
+def file_matches_blockmap(path, size, hashes):
+    """Every 64 KiB block must match the package's signed block map (replaced file -> False)."""
+    path = Path(path)
+    if path.stat().st_size != size or len(hashes) != -(-size // BLOCK):
+        return False
+    with path.open('rb') as stream:
+        return all(hashlib.sha256(stream.read(BLOCK)).digest() == expected for expected in hashes)
+
+
+def verify_desktop_identity(package, manifest_xml, blockmap_xml, desktop_exe, signature=None):
+    """Pure check, testable off Windows. Returns the evidence dict or raises DesktopIdentityError."""
+    location = check_package(package).resolve()
+    exe = Path(desktop_exe).resolve()
+    if not exe.is_relative_to(location):
+        raise DesktopIdentityError('executable is outside the official install location')
+    relative = exe.relative_to(location).as_posix()
+    if relative.casefold() != manifest_executable(manifest_xml).casefold():
+        raise DesktopIdentityError('executable is not the package application entry')
+    size, hashes = blockmap_entry(blockmap_xml, relative)
+    if not file_matches_blockmap(exe, size, hashes):
+        raise DesktopIdentityError('executable bytes differ from the signed block map')
+    if signature is not None and signature.get('Status') not in ('Valid', 'NotSigned'):
+        raise DesktopIdentityError('Authenticode signature present but not valid')
+    return {'package': {key: package.get(key) for key in ('Name', 'Version', 'Publisher', 'PublisherId',
+                                                           'SignatureKind', 'Status', 'PackageFullName')},
+            'installLocation': str(location), 'executable': str(exe), 'manifestEntry': relative,
+            'blockMapVerified': True, 'blocks': len(hashes),
+            'sha256': hashlib.sha256(exe.read_bytes()).hexdigest(),
+            'authenticode': (signature or {}).get('Status', 'not checked')}
+
+
+def read_windows_identity(desktop_exe):
+    """Windows only: query the package and the file signature through PowerShell (no secrets)."""
+    script = ("$p = Get-AppxPackage -Name 'OpenAI.Codex' | Select-Object -First 1; "
+              "$s = Get-AuthenticodeSignature -LiteralPath $env:AA_IDENTITY_EXE; "
+              "@{package = if ($p) { @{Name=$p.Name; Version=$p.Version.ToString(); Publisher=$p.Publisher; "
+              "PublisherId=$p.PublisherId; SignatureKind=$p.SignatureKind.ToString(); Status=$p.Status.ToString(); "
+              "InstallLocation=$p.InstallLocation; PackageFullName=$p.PackageFullName} } else { $null }; "
+              "signature = @{Status=$s.Status.ToString(); Signer=if ($s.SignerCertificate) {$s.SignerCertificate.Subject} else {$null}}} "
+              "| ConvertTo-Json -Depth 4 -Compress")
+    output = subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', script],
+                            capture_output=True, text=True, timeout=60, check=False,
+                            env=dict(os.environ, AA_IDENTITY_EXE=str(desktop_exe)))
+    if output.returncode:
+        raise DesktopIdentityError('package query failed')
+    data = json.loads(output.stdout)
+    package = data.get('package')
+    if not package:
+        raise DesktopIdentityError('official package not installed for this account')
+    location = Path(package['InstallLocation'])
+    return (package, (location / 'AppxManifest.xml').read_bytes(), (location / 'AppxBlockMap.xml').read_bytes(),
+            data.get('signature'))
+
+
+def start_desktop(desktop, profile, native, evidence=None):
+    """Verify the official package identity, launch it, and bind the launched image to it."""
     from experiments.a8_joint_acceptance.desktop_observation import (
         ProcessIdentity,
         owned_host_candidates,
     )
     from experiments.a8_joint_acceptance.owned_process import OwnedCommand
 
-    command = OwnedCommand([str(desktop)], cwd=profile / 'workspace', env=dict(os.environ),
+    package, manifest, blockmap, signature = read_windows_identity(desktop)
+    identity = verify_desktop_identity(package, manifest, blockmap, desktop, signature)
+    if not Path(native).resolve().is_relative_to(Path(identity['installLocation'])):
+        raise DesktopIdentityError('native codex.exe is not part of the verified package')
+    command = OwnedCommand([identity['executable']], cwd=profile / 'workspace', env=dict(os.environ),
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     root = ProcessIdentity.read(command.process.pid)
+    # The running image must be the verified file, and the file must still be unchanged.
+    if Path(root.executable) != Path(identity['executable']) or \
+            hashlib.sha256(Path(identity['executable']).read_bytes()).hexdigest() != identity['sha256']:
+        command.terminate_tree()
+        raise DesktopIdentityError('launched process is not the verified official executable')
+    identity['launched'] = root.public()
+    if evidence is not None:
+        evidence.write(f'desktop-identity-{root.pid}.json', identity)
     deadline = time.monotonic() + 120
     hosts = []
     while time.monotonic() < deadline and not hosts:
@@ -272,7 +404,7 @@ def run(profile, receipt, run_id):
         if not wait_online(server, state['connectorId']):
             raise RuntimeError('owned Connector did not come online on the test Server')
         known = session_ids(server)
-        desktop_cmd, _root, hosts = start_desktop(desktop, profile, native)
+        desktop_cmd, _root, hosts = start_desktop(desktop, profile, native, evidence)
         owned.append(desktop_cmd)
         if not hosts:
             raise RuntimeError('official desktop did not start its native host inside the owned profile')

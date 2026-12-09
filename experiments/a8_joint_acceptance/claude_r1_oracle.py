@@ -32,6 +32,10 @@ PG_URL_HOST = os.environ.get("AA_JOINT_PG_HOSTPORT", "127.0.0.1:5432")
 PG_USER = os.environ.get("AA_JOINT_PG_USER", "aa_joint")
 REDIS_PORT = os.environ.get("AA_JOINT_REDIS_PORT", "6390")
 PGPASSFILE = os.environ.get("AA_JOINT_PGPASSFILE", "")
+# Interpreters on the target, owned by the accepting account (build_accept_env.sh). The
+# relative default only fits an operator's own in-checkout venvs; never another account's.
+SERVER_PYTHON = os.environ.get("AA_JOINT_SERVER_PYTHON", ".venv/bin/python")
+CONNECTOR_PYTHON = os.environ.get("AA_JOINT_CONNECTOR_PYTHON", ".venv/bin/python")
 R1_TESTS = ["unit_tests/test_execution_lifecycle.py", "unit_tests/test_codex_independent_r1_review.py",
             "tests/test_execution_lifecycle_integration.py", "tests/test_board_queue_dispatch.py",
             "tests/test_task_board.py", "tests/test_board_review_integration.py"]
@@ -66,6 +70,9 @@ def _safe_inputs():
         raise ValueError("PostgreSQL must be reached on Oracle loopback")
     if not re.fullmatch(r"[a-z_][a-z0-9_]{0,62}", PG_USER):
         raise ValueError("invalid PostgreSQL role name")
+    for interpreter in (SERVER_PYTHON, CONNECTOR_PYTHON):
+        if interpreter != ".venv/bin/python" and not re.fullmatch(r"/[A-Za-z0-9_./-]{1,200}/bin/python3?", interpreter):
+            raise ValueError("AA_JOINT_SERVER_PYTHON/AA_JOINT_CONNECTOR_PYTHON must be absolute venv interpreters")
     if PGPASSFILE and not re.fullmatch(r"/[A-Za-z0-9_./-]{1,200}", PGPASSFILE):
         raise ValueError("AA_JOINT_PGPASSFILE must be an absolute plain path")
     if not re.fullmatch(r"[0-9]{2,5}", REDIS_PORT):
@@ -299,9 +306,11 @@ def preflight(evidence: Path) -> int:
              "    c=await asyncpg.connect(u)\n"
              "    await c.execute('SET default_transaction_read_only = on')\n"
              "    await c.close()\n"
-             "asyncio.run(main())\n")
-    remote = _remote([".venv/bin/python", "-c", probe], admitted=True, token=token, limit=60) + \
-        "; redis-cli -p " + shlex.quote(REDIS_PORT) + " PING | grep -q PONG"
+             "asyncio.run(main())\n"
+             # Redis through the same interpreter: no Redis CLI binary from any other account.
+             "import redis\n"
+             "assert redis.Redis(host='127.0.0.1', port=" + str(int(REDIS_PORT)) + ", socket_timeout=5).ping()\n")
+    remote = _remote([SERVER_PYTHON, "-c", probe], admitted=True, token=token, limit=60)
     record = _ssh(remote, evidence / "oracle-preflight", 120, token=token)
     print(json.dumps({"preflight": record["exitCode"] == 0}))
     return 0 if record["exitCode"] == 0 else 2
@@ -313,7 +322,7 @@ def run(receipt: Path) -> int:
     import time
 
     token = _new_token()
-    remote = _remote([".venv/bin/python", "-m", "pytest", "-q", "-p", "no:cacheprovider", *R1_TESTS],
+    remote = _remote([SERVER_PYTHON, "-m", "pytest", "-q", "-p", "no:cacheprovider", *R1_TESTS],
                      admitted=True, token=token)
     deadline = int(time.monotonic()) + REMOTE_LIMIT + ADMISSION_WAIT + KILL_AFTER
     record = _ssh(remote, evidence / "oracle-r1-suite", REMOTE_LIMIT + ADMISSION_WAIT + 2 * KILL_AFTER + 60, token=token, remote_deadline=deadline)

@@ -48,7 +48,7 @@ def _local(argv, stem: Path, cwd: Path, timeout: int) -> dict:
 def _admitted_connector(log_stem: Path) -> dict:
     import shlex
 
-    command = ["timeout", "-k", str(oracle.KILL_AFTER), "900", ".venv/bin/python", "-m", "pytest", "-q",
+    command = ["timeout", "-k", str(oracle.KILL_AFTER), "900", oracle.CONNECTOR_PYTHON, "-m", "pytest", "-q",
                "-p", "no:cacheprovider", "-rs", *CONNECTOR_TESTS]
     remote = "set -eu; cd " + shlex.quote(oracle.ROOT + "/connector") + "; " + oracle._governed(command, 900)
     record = oracle._ssh(remote, log_stem, 900 + oracle.ADMISSION_WAIT + 2 * oracle.KILL_AFTER + 60)
@@ -76,7 +76,7 @@ def run(receipt: Path) -> int:
     import time
 
     token = oracle._new_token()
-    remote = oracle._remote([".venv/bin/python", "-m", "pytest", "-q", "-p", "no:cacheprovider", *SERVER_TESTS],
+    remote = oracle._remote([oracle.SERVER_PYTHON, "-m", "pytest", "-q", "-p", "no:cacheprovider", *SERVER_TESTS],
                             admitted=True, token=token)
     deadline = int(time.monotonic()) + oracle.REMOTE_LIMIT + oracle.ADMISSION_WAIT + oracle.KILL_AFTER
     server = oracle._ssh(remote, evidence / "files-server-authorization", oracle.REMOTE_LIMIT + oracle.ADMISSION_WAIT + 2 * oracle.KILL_AFTER + 60,

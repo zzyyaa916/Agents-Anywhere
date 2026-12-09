@@ -42,6 +42,98 @@ from experiments.a8_joint_acceptance import claude_desktop as desktop
 CATEGORIES = ('recovery', 'connector', 'compatibility')
 
 
+# ---- Account-state verification (no fixed waits, no Enter, no credentials) ----
+ACCOUNT_STEP_TIMEOUT = 600   # seconds the operator has for each official-client step
+ACCOUNT_POLL = 5
+
+
+def login_state(native, timeout=20):
+    """Official CLI on the same isolated CODEX_HOME: True / False / None (unknown or failed)."""
+    try:
+        out = subprocess.run([str(native), 'login', 'status'], capture_output=True, text=True,
+                             timeout=timeout, check=False, env=dict(os.environ))
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    text = (out.stdout + out.stderr).casefold()
+    if 'not logged in' in text:
+        return False
+    if 'logged in' in text and out.returncode == 0:
+        return True
+    return None
+
+
+def server_account(server, connector_id):
+    """Account key the owned Connector reports to the Server for this device (product chain)."""
+    try:
+        accounts = server.get('/quota/codex/reset-credits').get('accounts', [])
+    except Exception:  # noqa: BLE001 -- an unreadable state is unknown, never a transition
+        return 'unknown'
+    keys = {a.get('accountKey') for a in accounts
+            if a.get('connectorId') == connector_id and a.get('status') == 'available' and a.get('accountKey')}
+    return keys.pop() if len(keys) == 1 else (None if not keys else 'unknown')
+
+
+def sample_account(server, connector_id, native):
+    return {'loggedIn': login_state(native), 'accountKey': server_account(server, connector_id),
+            't': time.monotonic()}
+
+
+def wait_for(sampler, predicate, timeout=ACCOUNT_STEP_TIMEOUT, poll=ACCOUNT_POLL, clock=time.monotonic, sleep=time.sleep):
+    """Poll real state until predicate holds; bounded. Returns (ok, samples)."""
+    samples, deadline = [], clock() + timeout
+    while True:
+        sample = sampler()
+        samples.append(sample)
+        if predicate(sample):
+            return True, samples
+        if clock() >= deadline:
+            return False, samples
+        sleep(poll)
+
+
+def logged_in_as(key):
+    return lambda s: s['loggedIn'] is True and s['accountKey'] == key
+
+
+def account_transitions(sampler, prompt, **wait):
+    """Logout -> same-account relogin -> different-account switch -> back, each observed.
+
+    Every step must be seen in BOTH the official client's login state and the account the
+    Connector reports to the Server. Unknown/failed reads never satisfy a step.
+    """
+    report = {'steps': {}, 'verdict': 'FAIL'}
+    ok, samples = wait_for(sampler, lambda s: s['loggedIn'] is True and isinstance(s['accountKey'], str)
+                           and s['accountKey'] != 'unknown', timeout=60, **{k: v for k, v in wait.items() if k != 'timeout'})
+    report['steps']['baseline'] = {'ok': ok, 'samples': len(samples)}
+    if not ok:
+        report['reason'] = 'no logged-in baseline account'
+        return report
+    first = samples[-1]['accountKey']
+    steps = [
+        ('logout', '请在官方桌面中退出登录（Sign out）。', lambda s: s['loggedIn'] is False and s['accountKey'] is None),
+        ('relogin-same', '请用同一账号重新登录。', logged_in_as(first)),
+        ('switch-other', '请退出并改用另一个测试账号登录。', lambda s: s['loggedIn'] is True
+         and isinstance(s['accountKey'], str) and s['accountKey'] not in (first, 'unknown')),
+    ]
+    for name, text, predicate in steps:
+        prompt(f'【账号{name}】{text}本执行器自动检测，无需回车。')
+        ok, samples = wait_for(sampler, predicate, **wait)
+        report['steps'][name] = {'ok': ok, 'samples': len(samples),
+                                 'last': {k: (v[:12] if isinstance(v, str) else v) for k, v in samples[-1].items() if k != 't'}}
+        if not ok:
+            report['reason'] = f'{name} not observed within the time limit'
+            return report
+    other = samples[-1]['accountKey']
+    prompt('【账号恢复】请切回最初的测试账号。本执行器自动检测。')
+    ok, samples = wait_for(sampler, logged_in_as(first), **wait)
+    report['steps']['restore'] = {'ok': ok, 'samples': len(samples)}
+    report['distinctAccounts'] = first != other
+    report['verdict'] = 'PASS' if ok else 'FAIL'
+    if not ok:
+        report['reason'] = 'original account not restored within the time limit'
+    return report
+
+
 def marker_count(server, sid, marker):
     items = server.get(f'/sessions/{sid}/timeline', limit=500).get('items', [])
     return sum(1 for item in items if item.get('type') == 'message' and item.get('role') == 'user'
@@ -75,7 +167,7 @@ def run(profile, receipt, run_id):
         log = (receipt.parent / 'faults-connector-1.log').open('xb')
         connector = desktop.start_connector(state, log)
         owned.append(connector)
-        command, _root, hosts = desktop.start_desktop(desktop_exe, profile, native)
+        command, _root, hosts = desktop.start_desktop(desktop_exe, profile, native, evidence)
         owned.append(command)
         if not hosts or not desktop.wait_online(server, connector_id):
             raise RuntimeError('owned desktop or Connector not ready')
@@ -100,18 +192,20 @@ def run(profile, receipt, run_id):
         copies = marker_count(server, sid, marker)
         recovered = running and kill.get('status') == 'PASS' and online and bool(ended) and copies == 1
 
-        print('【账号切换】请在官方桌面中退出当前账号并重新登录（可换另一测试账号后再切回）。'
-              '完成后本执行器自动检查，无需回车。', flush=True)
-        time.sleep(120)
+        account = account_transitions(lambda: sample_account(server, connector_id, native),
+                                      lambda text: print(text, flush=True))
         prefs = server.get('/preferences/ai')
         notices = server.get('/notifications').get('notifications', [])
         auto_notices = [n for n in notices if 'reset' in json.dumps(n, ensure_ascii=False).lower()]
+        # Recorded, but never evidence that a switch happened (automatic credits are always refused).
         restricted = prefs.get('autoConsumeRestriction') == 'execution_identity_unverified' and not auto_notices
         name = evidence.write('faults-recovery.json', {
             'sawRunning': running, 'kill': kill, 'onlineAfterRestart': online, 'turnAfterRestart': ended,
-            'markerCopies': copies, 'accountSwitch': {'autoConsumeRestriction': prefs.get('autoConsumeRestriction'),
-                                                      'automaticResetNotifications': len(auto_notices)},
+            'markerCopies': copies, 'accountTransitions': account,
+            'creditRestriction': {'autoConsumeRestriction': prefs.get('autoConsumeRestriction'),
+                                  'automaticResetNotifications': len(auto_notices)},
             'executionAccountProved': False})
+        restricted = restricted and account['verdict'] == 'PASS'
         ok = recovered and restricted
         results['recovery'] = desktop.result('PASS' if ok else 'FAIL', [name],
                                              reason=None if ok else 'crash recovery, replay or credit restriction check failed')
