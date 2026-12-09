@@ -1,0 +1,3 @@
+[20261209T054450-337992-6862] class=heavy start=2026-12-09T05:44:50+00:00 cmd=timeout 1200 env TMPDIR=/var/lib/ai-agents/claude/pyt sh -c cd /var/lib/ai-agents/claude/aa-pr1-review/checkout && exec /var/lib/ai-agents/claude/aa-pr1-review/venv-experiments/bin/python -m pytest -q -p no:cacheprovider --basetemp=/var/lib/ai-agents/claude/pyt/rv experiments/a8_joint_acceptance
+[20261209T054450-337992-6862] queue_timeout after 1800s
+rc=75

@@ -1,0 +1,1 @@
+[20261209T051255-270221-10417] class=heavy start=2026-12-09T05:12:55+00:00 cmd=timeout 1200 env TMPDIR=/var/lib/ai-agents/claude/pyt sh -c cd /var/lib/ai-agents/claude/aa-pr1-review/checkout && exec /var/lib/ai-agents/claude/aa-pr1-review/venv-experiments/bin/python -m pytest -q -p no:cacheprovider --basetemp=/var/lib/ai-agents/claude/pyt/rv experiments/a8_joint_acceptance

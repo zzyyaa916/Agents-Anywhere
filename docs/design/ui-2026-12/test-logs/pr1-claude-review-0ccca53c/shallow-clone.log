@@ -1,0 +1,17 @@
+++ git clone -q --no-checkout --depth 1 https://github.com/zzyyaa916/Agents-Anywhere.git c
+++ echo 'clone exit=0'
+clone exit=0
+++ git -C c config core.protectNTFS false
+++ git -C c config core.autocrlf false
+++ git -C c checkout -q --detach 0ccca53cd6ab98a2788a0466b8041774bfe56ec9
+fatal: unable to read tree (0ccca53cd6ab98a2788a0466b8041774bfe56ec9)
+++ echo 'checkout exit=128'
+checkout exit=128
+++ git -C c rev-parse HEAD
+013f4b61c081a81f818b68177deb0b0068d26036
+++ git -C c cat-file -e b34f865b6d8353f91c94b8ea439bf0176ffda52c
+++ echo 'baseline-object exit=1'
+baseline-object exit=1
+++ git -C c cat-file -e 2e21e90da970645a44ea11d9953d7a9d1a84e2e5
+++ echo 'driver-sourceCommit exit=1'
+driver-sourceCommit exit=1

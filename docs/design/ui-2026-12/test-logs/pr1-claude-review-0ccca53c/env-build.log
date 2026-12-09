@@ -1,0 +1,5 @@
+[20261209T051048-264323-3450] class=heavy start=2026-12-09T05:10:48+00:00 cmd=timeout 1800 bash /var/lib/ai-agents/claude/wt/review-0ccca53c/experiments/pr1_integrated/build_accept_env.sh build 0ccca53cd6ab98a2788a0466b8041774bfe56ec9 /var/lib/ai-agents/claude/aa-pr1-review
+[20261209T051048-264323-3450] admitted avail=21041MB psi_full60=0.00 disk=15G waited=0s
+[20261209T051048-264323-3450] launching scope=aa-task-20261209T051048-264323-3450
+environment ready: /var/lib/ai-agents/claude/aa-pr1-review/env.json
+[20261209T051048-264323-3450] exit=0 reason=ok end=2026-12-09T05:11:23+00:00
