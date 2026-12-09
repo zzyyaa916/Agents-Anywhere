@@ -1,0 +1,8 @@
+[20261209T101930-762788-6646] class=heavy start=2026-12-09T10:19:30+00:00 cmd=timeout -k 30 900 /tmp/aa-claude-int/bin/srv.sh tests/test_connector_pipeline.py tests/test_auto_consume_restriction.py
+[20261209T101930-762788-6646] admitted avail=21278MB psi_full60=0.00 disk=13G waited=0s
+[20261209T101930-762788-6646] launching scope=aa-task-20261209T101930-762788-6646
+No entry for terminal type "unknown";
+using dumb terminal settings.
+...........                                                              [100%]
+11 passed in 13.69s
+[20261209T101930-762788-6646] exit=0 reason=ok end=2026-12-09T10:19:46+00:00

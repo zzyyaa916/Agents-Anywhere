@@ -764,3 +764,11 @@ NO-GO。本轮R1/TA02、A12-MIG01、Windows祖先链源码复审通过范围保�
 | TOOL-FAULTS-SINGLE | 修复：显式单账号模式；切换/切回 NOT RUN（用户例外）＋自动化回归必须 PASS；门禁严格区分 real/automated/NOT RUN | 28ff088f |
 | DSH 插件 Windows 221/38/3 | 记录保留；本方无原始日志，归因待 DSH 提供；ARM 自有环境 262/262；运行脚本冷启动预热缺口已修 | a23182e2 |
 | 联合门禁 | 四驱动重新固定（2e21e90d）；仅缺 DSH 非作者复核提交 | joint-materials.json |
+
+## 2026-12-09 恢复官方 Codex 联动（Claude Code，只追加；施工方登记）
+
+| 编号 | 状态 | 依据 |
+| --- | --- | --- |
+| CODEX-LINKAGE | 施工完成：Fork Codex 共用官方 CODEX_HOME，系统 Codex/IPC/deeplink 默认开启；移植上游 d8c4e60a（#541）；旧 Fork 历史目录保留；待 DSH 独立审核与 Windows 实机 | c2b62fb3、3d5e6825、aecd0b4a；`pr1-codex-official-linkage-restore.md` |
+| CODEX-IPC-26.1201 | 新发现：官方扩展自 26.1123 起不再包含 owner/follower IPC 方法名（26.1106 仍有）；上游无适配；未改版本表；owner/follower 预计不可用，待 Windows 实测并另行裁定 | 同上 §4 |
+| 测试服务中断 | 本方隔离 PG/Redis/测试 Server 于 06:52 UTC 被外部停止；已按原配置重启，测试账号与凭据有效 | `test-logs/pr1-codex-linkage-aecd0b4a/` |

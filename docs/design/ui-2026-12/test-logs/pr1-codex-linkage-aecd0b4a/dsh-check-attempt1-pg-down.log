@@ -1,0 +1,547 @@
+[20261209T101634-755353-8531] class=heavy start=2026-12-09T10:16:34+00:00 cmd=timeout -k 30 2400 /tmp/aa-claude-int/bin/dsh.sh check
+[20261209T101634-755353-8531] admitted avail=21345MB psi_full60=0.00 disk=13G waited=0s
+[20261209T101634-755353-8531] launching scope=aa-task-20261209T101634-755353-8531
+ℹ tsdown v0.22.14 powered by rolldown v1.2.19
+ℹ config file: /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/dsh-bridge-next/tsdown.config.ts 
+ℹ [host] entry: src/host/index.ts
+ℹ [host] target: es2023
+ℹ [client] entry: src/client/index.tsx
+ℹ [client] target: es2023
+ℹ [host] tsconfig: tsconfig.host.json
+ℹ [client] tsconfig: tsconfig.client.json
+ℹ Build start
+ℹ [client] [CJS] lib/client.d.ts  0.18 kB │ gzip: 0.16 kB
+ℹ [client] [CJS] 1 files, total: 0.18 kB
+ℹ [client] Hint: consider adding deps.onlyBundle option to avoid unintended bundling of dependencies, or set deps.onlyBundle: false to disable this hint.
+See more at https://tsdown.dev/options/dependencies#deps-onlybundle
+Detected dependencies in bundle:
+- lucide-react
+- clsx
+ℹ [client] [CJS] lib/client.js      243.68 kB │ gzip: 110.33 kB
+ℹ [client] [CJS] lib/client.js.map  180.51 kB │ gzip:  45.25 kB
+ℹ [client] [CJS] 2 files, total: 424.19 kB
+node_modules/lucide-react/dist/esm/Icon.mjs (2:0) [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/lucide-react/dist/esm/Icon.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/lucide-react/dist/esm/Icon.mjs:2:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m2 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+node_modules/lucide-react/dist/esm/context.mjs (2:0) [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/lucide-react/dist/esm/context.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/lucide-react/dist/esm/context.mjs:2:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m2 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[PLUGIN_TIMINGS] [0mJavaScript callbacks ran for 2.9s of this 3.0s build (96%).
+2 callbacks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
+  - plugin tsdown:deps resolveId (14 calls)
+  - plugin dsh-css-modules-inline load (1843 calls)
+See https://rolldown.rs/reference/InputOptions.checks#bundlertimings for more details.
+
+✔ [client] Build complete in 3082ms
+ℹ [host] [ESM] lib/index.js      374.64 kB │ gzip:  96.55 kB
+ℹ [host] [ESM] lib/index.js.map  698.50 kB │ gzip: 171.34 kB
+ℹ [host] [ESM] lib/index.d.ts      0.78 kB │ gzip:   0.45 kB
+ℹ [host] [ESM] 3 files, total: 1.07 MB
+[33m[PLUGIN_TIMINGS] [0mJavaScript callbacks ran for 1.6s of this 3.0s build (52%).
+The slowest callbacks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+  - plugin rolldown-plugin-dts:generate load (36%, 1.1s, 7 calls)
+Additional callback time came from the callbacks below and from callbacks under 1s.
+1 callback is listed without a time. Its calls overlapped, so the time inside one call includes work from other calls. To find its cost, profile the build with `node --cpu-prof`:
+  - plugin rolldown-plugin-dts:resolver resolveId (18 calls)
+See https://rolldown.rs/reference/InputOptions.checks#bundlertimings for more details.
+
+✔ [host] Build complete in 3094ms
+已复制内部 Connector 源码；运行环境将在用户连接设备时准备。
+构建产物检查通过：Host、侧边栏入口与官方弹窗交互、注册与释放、CSS 热更新契约、类型声明和内部 Connector 源码。
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=3.50 call_id=3a76abe883904f16a1f8be25d374ff21 {"service":"aa.local.v2.Control","method":"getState","call_id":"3a76abe883904f16a1f8be25d374ff21"}
+INFO RPC call aa.local.v2.Control.start status=ok duration_ms=0.86 call_id=55c9f60ee3ed4c978ed0d0de1d9ef9ec {"service":"aa.local.v2.Control","method":"start","call_id":"55c9f60ee3ed4c978ed0d0de1d9ef9ec"}
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=1.71 call_id=fc50b1b3507b459caaec980a13479099 {"service":"aa.local.v2.Control","method":"getState","call_id":"fc50b1b3507b459caaec980a13479099"}
+WARNING RPC call aa.local.v2.Control.events status=cancelled duration_ms=36.30 call_id=a86b041f4c944b9f8d75205d704e7b94 {"service":"aa.local.v2.Control","method":"events","call_id":"a86b041f4c944b9f8d75205d704e7b94"}
+INFO RPC call aa.local.v2.Control.stop status=ok duration_ms=0.61 call_id=4d49129ea9f747cf934102ebd61be35e {"service":"aa.local.v2.Control","method":"stop","call_id":"4d49129ea9f747cf934102ebd61be35e"}
+✔ source Connector uses the MeshCall Control service and a private config, then exits on plugin stop (219.477507ms)
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.35 call_id=73acd0b3980b4d788f8fb6696574a441 {"service":"aa.local.v2.Control","method":"getState","call_id":"73acd0b3980b4d788f8fb6696574a441"}
+INFO RPC call aa.local.v2.Control.start status=ok duration_ms=0.30 call_id=66785c46a85f46baa820bfdec7a3ef54 {"service":"aa.local.v2.Control","method":"start","call_id":"66785c46a85f46baa820bfdec7a3ef54"}
+WARNING RPC call aa.local.v2.Control.events status=cancelled duration_ms=1.85 call_id=2876eff955864ab3aec450b826feea6f {"service":"aa.local.v2.Control","method":"events","call_id":"2876eff955864ab3aec450b826feea6f"}
+INFO RPC call aa.local.v2.Control.stop status=ok duration_ms=0.33 call_id=4d34a51b489748278b5324a5a799acab {"service":"aa.local.v2.Control","method":"stop","call_id":"4d34a51b489748278b5324a5a799acab"}
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.40 call_id=7dfa006f08484af69bb5dd862466b1c7 {"service":"aa.local.v2.Control","method":"getState","call_id":"7dfa006f08484af69bb5dd862466b1c7"}
+INFO RPC call aa.local.v2.Control.start status=ok duration_ms=1.19 call_id=d22d26a7299a43299d23496fa51c44d4 {"service":"aa.local.v2.Control","method":"start","call_id":"d22d26a7299a43299d23496fa51c44d4"}
+WARNING RPC call aa.local.v2.Control.events status=cancelled duration_ms=0.65 call_id=224f779d8e454f3eaf5031dc8a5a227a {"service":"aa.local.v2.Control","method":"events","call_id":"224f779d8e454f3eaf5031dc8a5a227a"}
+INFO RPC call aa.local.v2.Control.stop status=ok duration_ms=0.31 call_id=2a1f10ee98494ab0988b1df6641642b2 {"service":"aa.local.v2.Control","method":"stop","call_id":"2a1f10ee98494ab0988b1df6641642b2"}
+✔ resetting the environment stops the child and drops only the venv and the project copy (136.525093ms)
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.31 call_id=9f946a56284d47d6991fb7780573ebd3 {"service":"aa.local.v2.Control","method":"getState","call_id":"9f946a56284d47d6991fb7780573ebd3"}
+INFO RPC call aa.local.v2.Control.start status=ok duration_ms=0.26 call_id=6599afafff9341cd8539175b21f8d059 {"service":"aa.local.v2.Control","method":"start","call_id":"6599afafff9341cd8539175b21f8d059"}
+WARNING RPC call aa.local.v2.Control.events status=cancelled duration_ms=0.34 call_id=80287e2398ed47b4956509c1bc0128e3 {"service":"aa.local.v2.Control","method":"events","call_id":"80287e2398ed47b4956509c1bc0128e3"}
+INFO RPC call aa.local.v2.Control.stop status=ok duration_ms=0.26 call_id=38cd2d81e3bc41b1b39c838723717eea {"service":"aa.local.v2.Control","method":"stop","call_id":"38cd2d81e3bc41b1b39c838723717eea"}
+✔ runtime state failure retains a reason and redacted diagnostics before the process is stopped (87.780722ms)
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.26 call_id=b526119fcea341bba005b2e2bc73ee30 {"service":"aa.local.v2.Control","method":"getState","call_id":"b526119fcea341bba005b2e2bc73ee30"}
+INFO RPC call aa.local.v2.Control.start status=ok duration_ms=0.29 call_id=baef67e230d64096aff7067c9cbd4d83 {"service":"aa.local.v2.Control","method":"start","call_id":"baef67e230d64096aff7067c9cbd4d83"}
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.37 call_id=75a8706eefad45c6809b59172ea6d842 {"service":"aa.local.v2.Control","method":"getState","call_id":"75a8706eefad45c6809b59172ea6d842"}
+WARNING RPC call aa.local.v2.Control.events status=cancelled duration_ms=1.85 call_id=50cc63b2c48c4366be59ab32564d2796 {"service":"aa.local.v2.Control","method":"events","call_id":"50cc63b2c48c4366be59ab32564d2796"}
+INFO RPC call aa.local.v2.Control.stop status=ok duration_ms=0.27 call_id=a6a7f45191f044118bb715fdcf56b656 {"service":"aa.local.v2.Control","method":"stop","call_id":"a6a7f45191f044118bb715fdcf56b656"}
+✔ locale initialization applies Aliyun before the first source Connector subprocess (70.315939ms)
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.32 call_id=a861d55f979f40ab870903f92139da78 {"service":"aa.local.v2.Control","method":"getState","call_id":"a861d55f979f40ab870903f92139da78"}
+INFO RPC call aa.local.v2.Control.start status=ok duration_ms=0.33 call_id=c96c74919162439f8a7974e117ae08ca {"service":"aa.local.v2.Control","method":"start","call_id":"c96c74919162439f8a7974e117ae08ca"}
+WARNING RPC call aa.local.v2.Control.events status=cancelled duration_ms=2.03 call_id=ff800c59e9ee42fabb5da847a29368c6 {"service":"aa.local.v2.Control","method":"events","call_id":"ff800c59e9ee42fabb5da847a29368c6"}
+INFO RPC call aa.local.v2.Control.stop status=ok duration_ms=0.44 call_id=6ba45673e3094cd8936cb9d4295082be {"service":"aa.local.v2.Control","method":"stop","call_id":"6ba45673e3094cd8936cb9d4295082be"}
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.29 call_id=a7102a7ab1894eb8a2bc8d99c308d5a5 {"service":"aa.local.v2.Control","method":"getState","call_id":"a7102a7ab1894eb8a2bc8d99c308d5a5"}
+INFO RPC call aa.local.v2.Control.start status=ok duration_ms=0.24 call_id=b0feced0f25a4ee0a0cd6fe801c6b770 {"service":"aa.local.v2.Control","method":"start","call_id":"b0feced0f25a4ee0a0cd6fe801c6b770"}
+WARNING RPC call aa.local.v2.Control.events status=cancelled duration_ms=2.95 call_id=7948a55660e74112b0966e2f3e441f6b {"service":"aa.local.v2.Control","method":"events","call_id":"7948a55660e74112b0966e2f3e441f6b"}
+INFO RPC call aa.local.v2.Control.stop status=ok duration_ms=0.29 call_id=ccd29e05e5f246808bd3701386203f7b {"service":"aa.local.v2.Control","method":"stop","call_id":"ccd29e05e5f246808bd3701386203f7b"}
+✔ saved scan interval and mirror reach the child while connection defaults stay fixed on every restart (129.091449ms)
+✔ a spawn error releases the child without waiting indefinitely (32.682034ms)
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.31 call_id=5b3b843695884c43bcffb52bec5c5b64 {"service":"aa.local.v2.Control","method":"getState","call_id":"5b3b843695884c43bcffb52bec5c5b64"}
+INFO RPC call aa.local.v2.Control.start status=ok duration_ms=0.26 call_id=22b0dd631cfa493cb4620e1072a9036a {"service":"aa.local.v2.Control","method":"start","call_id":"22b0dd631cfa493cb4620e1072a9036a"}
+WARNING RPC call aa.local.v2.Control.events status=cancelled duration_ms=100.82 call_id=1c0d8abb0f2a486090365258706061da {"service":"aa.local.v2.Control","method":"events","call_id":"1c0d8abb0f2a486090365258706061da"}
+INFO RPC call aa.local.v2.Control.stop status=ok duration_ms=0.30 call_id=5f7b4c82dec04a42bab42fa2c4af6bd8 {"service":"aa.local.v2.Control","method":"stop","call_id":"5f7b4c82dec04a42bab42fa2c4af6bd8"}
+✔ auth failure is delivered over the unsolicited Control events stream while the process stays alive (166.492231ms)
+✔ cancelling a Connector that has not finished startup closes its owned process (62.050729ms)
+✔ the first request spends its own installation budget, not the ordinary request timeout (334.26323ms)
+✔ an interrupted installation reclaims the cache it half-filled, through the same uv (65.402189ms)
+✔ cancelling before startup does not launch a child or prune an untouched cache (12.027671ms)
+✔ cancellation during launch is observed before the request listener is installed (57.292501ms)
+✔ a prune that fails leaves the startup failure it was reclaiming after (57.390061ms)
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.34 call_id=7933b73ea6124224bdbacc0a5da3fcce {"service":"aa.local.v2.Control","method":"getState","call_id":"7933b73ea6124224bdbacc0a5da3fcce"}
+WARNING RPC call aa.local.v2.Control.start status=connector_already_running duration_ms=0.39 call_id=b2090a24bea04d73ad8f97d3182742d6 {"service":"aa.local.v2.Control","method":"start","call_id":"b2090a24bea04d73ad8f97d3182742d6"}
+INFO RPC call aa.local.v2.Control.stop status=ok duration_ms=0.38 call_id=4daee84f9da84c7aaeeb86aa621d176f {"service":"aa.local.v2.Control","method":"stop","call_id":"4daee84f9da84c7aaeeb86aa621d176f"}
+✔ source Connector preserves the RPC conflict identity and stops only its rejected child (69.583014ms)
+✔ startup exit 2 preserves uv diagnostics in the Connector journal (59.646395ms)
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.29 call_id=924e17edbc1a437cb74bf250c10cbddf {"service":"aa.local.v2.Control","method":"getState","call_id":"924e17edbc1a437cb74bf250c10cbddf"}
+INFO RPC call aa.local.v2.Control.start status=ok duration_ms=0.24 call_id=d2fdfb8a66b84fcdb42bff95e3d1dd76 {"service":"aa.local.v2.Control","method":"start","call_id":"d2fdfb8a66b84fcdb42bff95e3d1dd76"}
+INFO RPC call aa.local.v2.Control.stop status=ok duration_ms=0.24 call_id=467f909cd2584865a0e30432a0aba1ea {"service":"aa.local.v2.Control","method":"stop","call_id":"467f909cd2584865a0e30432a0aba1ea"}
+✔ source Connector normalizes [::1] in child NO_PROXY and no_proxy without mutating parent process.env (60.54372ms)
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.39 call_id=860b1bd2ff7e4b0786f22ebc32df9fb5 {"service":"aa.local.v2.Control","method":"getState","call_id":"860b1bd2ff7e4b0786f22ebc32df9fb5"}
+INFO RPC call aa.local.v2.Control.start status=ok duration_ms=0.26 call_id=691e0cc8f21a4e11bedf596736f84f8a {"service":"aa.local.v2.Control","method":"start","call_id":"691e0cc8f21a4e11bedf596736f84f8a"}
+INFO RPC call aa.local.v2.Control.stop status=ok duration_ms=0.24 call_id=8315baa5f5014db8a0414ff9f8dd41b4 {"service":"aa.local.v2.Control","method":"stop","call_id":"8315baa5f5014db8a0414ff9f8dd41b4"}
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.29 call_id=06cef8e7bafb4d64a1c81d48b85bf6a0 {"service":"aa.local.v2.Control","method":"getState","call_id":"06cef8e7bafb4d64a1c81d48b85bf6a0"}
+INFO RPC call aa.local.v2.Control.start status=ok duration_ms=0.59 call_id=c0eb6a006de7400c9309370439bf3cc1 {"service":"aa.local.v2.Control","method":"start","call_id":"c0eb6a006de7400c9309370439bf3cc1"}
+INFO RPC call aa.local.v2.Control.stop status=ok duration_ms=0.23 call_id=e0dcf4d54eb64b77a0d35980e5816677 {"service":"aa.local.v2.Control","method":"stop","call_id":"e0dcf4d54eb64b77a0d35980e5816677"}
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.41 call_id=50c4c51c684d4f65adc831830d8d16e8 {"service":"aa.local.v2.Control","method":"getState","call_id":"50c4c51c684d4f65adc831830d8d16e8"}
+INFO RPC call aa.local.v2.Control.start status=ok duration_ms=0.35 call_id=412a7a9e60374f8d9c64019313016255 {"service":"aa.local.v2.Control","method":"start","call_id":"412a7a9e60374f8d9c64019313016255"}
+INFO RPC call aa.local.v2.Control.stop status=ok duration_ms=0.34 call_id=97e8b9149f314c70b1cd2a76b5682ee2 {"service":"aa.local.v2.Control","method":"stop","call_id":"97e8b9149f314c70b1cd2a76b5682ee2"}
+✔ source Connector takes its proxy from the setting, not from an inherited value (191.997583ms)
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.27 call_id=75451b5028d849faa51492386496d995 {"service":"aa.local.v2.Control","method":"getState","call_id":"75451b5028d849faa51492386496d995"}
+INFO RPC call aa.local.v2.Control.start status=ok duration_ms=0.39 call_id=8f617e6a61f9467cab9e0b5c9c9ed3c6 {"service":"aa.local.v2.Control","method":"start","call_id":"8f617e6a61f9467cab9e0b5c9c9ed3c6"}
+INFO RPC call aa.local.v2.Control.getState status=ok duration_ms=0.61 call_id=84fc653b11fe4bb88d79849dab80fdbd {"service":"aa.local.v2.Control","method":"getState","call_id":"84fc653b11fe4bb88d79849dab80fdbd"}
+WARNING RPC call aa.local.v2.Control.events status=cancelled duration_ms=2.97 call_id=84d3b13f122143ea9232a91c5fc504f6 {"service":"aa.local.v2.Control","method":"events","call_id":"84d3b13f122143ea9232a91c5fc504f6"}
+INFO RPC call aa.local.v2.Control.stop status=ok duration_ms=0.39 call_id=e270d78370034bf2a0fe5bca130588fc {"service":"aa.local.v2.Control","method":"stop","call_id":"e270d78370034bf2a0fe5bca130588fc"}
+✔ a slow answer during startup does not count as an unhealthy Connector (66.011273ms)
+✔ a Runtime config saved while DSH was offline creates sessions in the DSH default mode (9816.620279ms)
+✔ published Host is callable through the actual rc.1 Gateway and disposes its resources (540.502298ms)
+✔ a session DSH still holds is hidden at once and erased on the next start (790.116864ms)
+✔ a cold session is still erased immediately (212.731266ms)
+✔ the Bridge publishes an activity heartbeat for scheduled restarts (177.491057ms)
+✔ official image admission, image-only create, retries and cold history preserve AA attachments (815.182453ms)
+✔ unsupported types, forged bytes and unsafe staging never enqueue a user message (279.941986ms)
+✔ official admission refuses images for a text-only model with an actionable error (252.365262ms)
+✔ real Python Connector sends images and text with corrupt history present, including a cold restart (5007.40309ms)
+✔ platform files stream into an official new session, mix with images and survive retry and history reload (318.853938ms)
+✔ small text files are inlined into the prompt instead of going through DSH upload (241.193556ms)
+✔ a stalled DSH upload fails after the timeout instead of blocking the session (53.716919ms)
+✔ published Gateway carries questions, plan review and approvals into the existing AA form (356.11884ms)
+✔ [official] plugin OAuth creation followed by Desktop first-login keeps exactly one device (555.251145ms)
+✔ [official] plugin OAuth creation followed by Desktop deleted-local-device keeps exactly one device (884.718627ms)
+✔ [fork] plugin OAuth creation followed by Desktop first-login keeps exactly one device (463.813721ms)
+✔ [fork] plugin OAuth creation followed by Desktop deleted-local-device keeps exactly one device (892.458593ms)
+✔ Python Desktop and plugin race, CLI is excluded, and the same RPC channel retries after exit (9368.33013ms)
+✔ CLI ownership blocks both RPC launchers without killing their control channels (4363.041014ms)
+✔ the actual PNG decodes to the mobile scanner contract and confirms through existing auth endpoints (204.124535ms)
+✔ reject, expiration, regeneration, owner isolation and logout cannot reuse a QR flow (167.260676ms)
+✔ invalid owners and transient server failures remain recoverable; disposal aborts a pending create (21.712409ms)
+✔ real Python Connector groups DSH models by the provider that routes them (5384.968858ms)
+✔ connection failure diagnostics survive cleanup and clear after a successful retry (199.309387ms)
+✔ a Connector failure while recreating a deleted device is kept in startup diagnostics (107.724121ms)
+✔ Connector controls preserve identity and startup restores the connection despite retired settings (101.925247ms)
+✔ invalid configuration and unavailable executables leave a working Connector intact (28.094127ms)
+✔ device recovery remains explicit when starting from settings (50.666221ms)
+✔ reset preserves credentials on failed revoke and explicit local reset removes only plugin-owned data (39.919238ms)
+✔ reinstalling dependencies keeps the account and device, then starts the Connector again (28.856532ms)
+✔ reinstalling dependencies before sign-in only clears them (27.058761ms)
+✔ installed Desktop blocks every new standalone management and phone endpoint (9.547257ms)
+✔ OAuth callback pairs once, waits for actual online state, then redirects to Web without secrets (103.779058ms)
+✔ cancelled and disposed callbacks cannot register or start a device (18.659951ms)
+✔ OAuth resumes the first matching shared Desktop ID with a new token and continues Web onboarding (33.68844ms)
+✔ saved invalid credentials require explicit recovery after restart and retain the device across logout (89.923655ms)
+✔ a live auth-failure notification prompts reconnection of the same ID without logging out or silently rotating (53.448038ms)
+✔ reconfiguring a deleted device opens a fresh complete Web onboarding (restart: false) (34.392124ms)
+✔ reconfiguring a deleted device opens a fresh complete Web onboarding (restart: true) (93.169315ms)
+✔ a failed device lookup (401) never means the device was deleted (25.870754ms)
+✔ a failed device lookup (503) never means the device was deleted (43.250577ms)
+✔ a device deleted between the prompt and reconnect is reclassified without creating anything (26.232316ms)
+✔ a late device check cannot restore recovery UI after logout (36.246456ms)
+✔ Desktop presence or an invalid registry prevents the plugin from becoming another manager (9.467696ms)
+✔ startup and each inspect check Desktop before account management (signed in: false) (25.938955ms)
+✔ startup and each inspect check Desktop before account management (signed in: true) (16.76582ms)
+✔ repeated begin shares preparation, and disposal during preparation cannot open a callback (9.201775ms)
+✔ self-hosted and cloud login use separate targets and persist only the normalized backend (15.615733ms)
+✔ invalid or unavailable login targets preserve the connected account and backend (25.18711ms)
+✔ legacy Web settings are removed on load while the saved account continues onboarding at the derived origin (57.802304ms)
+✔ an existing local account without settings survives the new cloud default (64.350464ms)
+✔ signed-in snapshots expose a direct Web destination and live Connector process state without credentials (26.87592ms)
+✔ saved accounts get profile details in the background, and late results cannot undo logout (27.602564ms)
+✔ a Connector RPC conflict is shown and retry reuses the saved device (60.314959ms)
+✔ installed Desktop skips standalone Connector startup (10.05294ms)
+✔ installing Desktop stops the plugin Connector while its panel stays closed (1517.381713ms)
+✔ Desktop exit restores an already authorized plugin Connector (3031.856249ms)
+✔ failed device reconfiguration returns no browser destination and remains recoverable (57.620903ms)
+✔ openConnectorFolder uses Connector-returned logsPath and does not block behind in-flight Connector startup (24.466826ms)
+✔ Desktop appearing during pairing or mid-startup aborts and stops the plugin Connector (31.340227ms)
+✔ AA exposes and executes only compact even when UI-dependent commands are registered (210.452413ms)
+✔ AA does not invent compact when the native Agent has no compact command (71.327625ms)
+✔ command catalog uses actual scoped registry metadata and filters before applying limit (86.983478ms)
+✔ native execution preserves exact raw line, correlations and known errors without opening a turn (83.610418ms)
+✔ admission rejects mismatched IDs, malformed raw, ambiguous args and attachments without command logs (96.818576ms)
+✔ capability cannot advertise native commands after the actual registry unloads (92.207668ms)
+✔ raw-absent single free-form arg retains whitespace and native thrown/aborted handlers have unknown outcomes (72.15831ms)
+✔ registry change refreshes existing capability signals with a restart-safe catalog revision (203.252689ms)
+✔ compiled native Host and actual Python public adapters execute commands over authenticated transport (4928.44506ms)
+✔ AA creation overrides DSH defaults before the first request; live switches and retries preserve session choices (593.688455ms)
+✔ native-created sessions use the same official control state and changing permissions does not answer pending approval (296.687246ms)
+✔ partial initialization never sends a prompt; retry completes the same blank session and restart reads durable configuration (460.20046ms)
+✔ catalogs omit defaults, distinguish provider routes before filtering and tolerate one unavailable provider (212.250023ms)
+✔ Auto review contribution changes the live permission catalog and selection availability (178.919345ms)
+✔ a model catalog failure cannot disable text messaging and recovers on retry (774.33669ms)
+✔ interrupting a model without effort preserves the ability to select another model with effort (322.862203ms)
+✔ a model catalog without any reasoning options does not advertise effort selection (196.396969ms)
+✔ startup invalidation bursts stay bounded and state reads and messaging remain usable (839.365637ms)
+✔ one corrupt persisted session does not break inventory, healthy streaming or explicit recovery (491.266284ms)
+✔ fast mixed native events flush at 30 Hz with complete final text, tool results and ordered completion (536.403713ms)
+✔ baseline buffers native changes and archive events without syncing native projects (541.395503ms)
+✔ a streaming Agent during a slow startup scan neither overflows the feed nor loses chunks (591.755963ms)
+✔ changes that outpace a slow startup scan recalibrate the noisiest session instead of failing the feed (836.759421ms)
+✔ an unreachable Server retries the same batch and keeps the feed; any other failure still ends it (3274.338692ms)
+✔ new native drafts sync once after their first real user message, including attachment-only messages (621.716101ms)
+✔ startup and reconnect exclude persisted drafts and import messages sent through the native Agent (705.53284ms)
+✔ a stale inventory cannot erase a new session that sends its first message and leaves memory during the scan (354.528391ms)
+✔ fresh detail and send checks distinguish archives from persisted and blank sessions (401.958913ms)
+✔ real AgentLoop sends text once, streams before idle, queues followups and resumes persisted history (472.480453ms)
+✖ official native loop crosses Python and backend despite corrupt history, including two turns, lost ACK and reconnect (4412.452948ms)
+✔ a replacement feed uses Connector checkpoints and uploads only offline deltas (1366.810417ms)
+✔ checkpoint mismatches and active turns recalibrate only the affected session (1411.834205ms)
+✔ startup scan releases cold observations and evicted sessions resume from their durable checkpoints (872.446113ms)
+✔ feeds without durable checkpoints keep settled projections instead of re-uploading evicted sessions (842.718337ms)
+✔ uploads staged by Connectors before 2.0.3 are read from the legacy staging directory (23.025537ms)
+✔ Bridge DI logger crosses real Python Logs RPC and history survives Connector replacement (6150.340534ms)
+✔ a stale rendezvous {"version":2,"protocol": never blocks the manager lock, and a later owner takes over (60.350359ms)
+✔ a stale rendezvous {truncated never blocks the manager lock, and a later owner takes over (13.46932ms)
+✔ a stale rendezvous null never blocks the manager lock, and a later owner takes over (14.114044ms)
+✔ a crashed bridge releases the lease and a fresh instance reclaims the directory (855.702254ms)
+✔ concurrent starts cannot both manage the directory, and closing twice releases the lease (9.148094ms)
+✔ Bridge RPC failures stay sanitized and retryable, and a slow request never blocks the connection (297.173289ms)
+WARNING RPC call aa.dsh.v2.Sync.ingestBatch status=INTERNAL_ERROR duration_ms=0.86 call_id=087c444b156e4cf79811d02910011a62 {"service":"aa.dsh.v2.Sync","method":"ingestBatch","call_id":"087c444b156e4cf79811d02910011a62"}
+INFO RPC call aa.dsh.v2.Sync.ingestBatch status=ok duration_ms=0.69 call_id=45675b4b6cca4b4b9615bcd09e2cdc80 {"service":"aa.dsh.v2.Sync","method":"ingestBatch","call_id":"45675b4b6cca4b4b9615bcd09e2cdc80"}
+INFO RPC call aa.dsh.v2.Sync.loadCheckpoint status=ok duration_ms=1.14 call_id=3a7597a07b7a452f9ec83d6c320d035e {"service":"aa.dsh.v2.Sync","method":"loadCheckpoint","call_id":"3a7597a07b7a452f9ec83d6c320d035e"}
+INFO RPC call aa.dsh.v2.Sync.ingestSnapshot status=ok duration_ms=3.03 call_id=ffcb6dab654f4dc7aac3252a555b7375 {"service":"aa.dsh.v2.Sync","method":"ingestSnapshot","call_id":"ffcb6dab654f4dc7aac3252a555b7375"}
+INFO RPC call aa.dsh.v2.Sync.ingestBatch status=ok duration_ms=0.26 call_id=bad20a16fe3f4c4a876141b57c964777 {"service":"aa.dsh.v2.Sync","method":"ingestBatch","call_id":"bad20a16fe3f4c4a876141b57c964777"}
+INFO RPC call aa.dsh.v2.Sync.saveCheckpoint status=ok duration_ms=1.10 call_id=84c7000e0b2d403ea9a8dc8d578394fe {"service":"aa.dsh.v2.Sync","method":"saveCheckpoint","call_id":"84c7000e0b2d403ea9a8dc8d578394fe"}
+INFO RPC call aa.dsh.v2.Sync.loadCheckpoint status=ok duration_ms=0.28 call_id=424dab760fc147818af6ad791b0b1087 {"service":"aa.dsh.v2.Sync","method":"loadCheckpoint","call_id":"424dab760fc147818af6ad791b0b1087"}
+INFO RPC call aa.dsh.v2.Sync.ingestSnapshot status=ok duration_ms=55.23 call_id=f1f5a2bd379a4f4b8b1f2b1326761b18 {"service":"aa.dsh.v2.Sync","method":"ingestSnapshot","call_id":"f1f5a2bd379a4f4b8b1f2b1326761b18"}
+INFO RPC call aa.dsh.v2.Sync.ingestBatch status=ok duration_ms=0.46 call_id=0b43c3817e274d548eacf6e83a805336 {"service":"aa.dsh.v2.Sync","method":"ingestBatch","call_id":"0b43c3817e274d548eacf6e83a805336"}
+INFO RPC call aa.dsh.v2.Sync.saveCheckpoint status=ok duration_ms=0.23 call_id=d23357dac01e40e5a7f7bbbc19f7bbb5 {"service":"aa.dsh.v2.Sync","method":"saveCheckpoint","call_id":"d23357dac01e40e5a7f7bbbc19f7bbb5"}
+INFO RPC call aa.dsh.v2.Sync.ingestBatch status=ok duration_ms=0.28 call_id=652d35affc1e4d22b399620e2bd7e0d0 {"service":"aa.dsh.v2.Sync","method":"ingestBatch","call_id":"652d35affc1e4d22b399620e2bd7e0d0"}
+✔ a rejected sync delivery fails only the sync stream; the Bridge stays connected and a new subscription replaces it (728.697898ms)
+INFO RPC call aa.dsh.v2.Sync.ingestBatch status=ok duration_ms=0.28 call_id=b7d115b763674603a0f005e4ca150580 {"service":"aa.dsh.v2.Sync","method":"ingestBatch","call_id":"b7d115b763674603a0f005e4ca150580"}
+INFO RPC call aa.dsh.v2.Sync.ingestSnapshot status=ok duration_ms=1.25 call_id=49567bc578ba40eb83ef25d37393868e {"service":"aa.dsh.v2.Sync","method":"ingestSnapshot","call_id":"49567bc578ba40eb83ef25d37393868e"}
+INFO RPC call aa.dsh.v2.Sync.ingestBatch status=ok duration_ms=0.26 call_id=5c9a33b032dc4913868d34ec63d329ce {"service":"aa.dsh.v2.Sync","method":"ingestBatch","call_id":"5c9a33b032dc4913868d34ec63d329ce"}
+INFO RPC call aa.dsh.v2.Sync.ingestSnapshot status=ok duration_ms=37.09 call_id=9cd829abdcd1469fa6ee9b980d5b6682 {"service":"aa.dsh.v2.Sync","method":"ingestSnapshot","call_id":"9cd829abdcd1469fa6ee9b980d5b6682"}
+INFO RPC call aa.dsh.v2.Sync.ingestBatch status=ok duration_ms=0.24 call_id=5e9197b2a4344c8fbbb60a8d9cad2337 {"service":"aa.dsh.v2.Sync","method":"ingestBatch","call_id":"5e9197b2a4344c8fbbb60a8d9cad2337"}
+INFO RPC call aa.dsh.v2.Sync.ingestSnapshot status=ok duration_ms=35.09 call_id=b4844c45224d44e1b6cd7b7a1f48c092 {"service":"aa.dsh.v2.Sync","method":"ingestSnapshot","call_id":"b4844c45224d44e1b6cd7b7a1f48c092"}
+INFO RPC call aa.dsh.v2.Sync.ingestBatch status=ok duration_ms=0.32 call_id=0f20ebc96a6647c3975825ab2fc6d67e {"service":"aa.dsh.v2.Sync","method":"ingestBatch","call_id":"0f20ebc96a6647c3975825ab2fc6d67e"}
+✔ a refused session snapshot is isolated and recovers without losing the healthy session (564.855242ms)
+✔ a busy local bridge keeps the management gateway available and can restart after release (2495.747258ms)
+✔ permission failures remain readable through the management RPC without Connector or writable log files (227.609435ms)
+✔ startup guidance distinguishes permission, storage and unknown failures without exposing raw exceptions (0.669763ms)
+✔ session.getState answers an unchanged log from cached facts (386.44442ms)
+✔ session.getState rereads a live session whose log changed (206.924432ms)
+✔ a blank visibility verdict is reused until that log changes (212.409745ms)
+✔ warm single-session RPC and concurrent startup inventories never relist the corpus (194.556359ms)
+✔ cold observation cache detects file changes without an inventory scan (186.528991ms)
+✔ session observation cache bounds retained logs by LRU capacity (418.541651ms)
+✔ paged snapshot reads survive a sync resubscription and end with the router (297.226169ms)
+✔ normalized history and live items pass the real Python adapter and UTF-8 serialization (2201.970468ms)
+✔ published Host + official SessionQuery/JSONL + actual Python adapter complete the read-only workflow (7789.496332ms)
+✔ only the Connector key can call the Bridge, and closing leaves the Connector rendezvous alone (150.838258ms)
+✔ a replacement Connector is followed, and a malformed rendezvous disconnects until a valid one appears (75.299729ms)
+✔ official restricted approval offers one-shot grant and rejection through the bridge interaction API (498.90041ms)
+✔ native answer and interruption withdraw remote approval; feed reconnect restores pending notices (384.014887ms)
+✔ consumer replacement replays the same native approval without granting on disconnect (241.84936ms)
+✔ never policy and invisible sessions cannot be granted by the remote approval consumer (223.651131ms)
+✔ published Host pauses the real ask_user_question tool, accepts platform answers and continues the agent (600.277854ms)
+✔ native answers, whole-request cancellation, pending replay and Connector feed reconnect use the official pending request (368.482354ms)
+✔ a question survives plugin consumer disposal and is replayed with the same ID; competing submissions resolve once (222.892647ms)
+✖ questions cross the Python adapter and existing backend notice/respond endpoints with takeover enforced (4355.344248ms)
+✔ plan review accepts approval, revision feedback and cancellation through the platform (289.174121ms)
+✔ DSH approval questions reach the platform in Chinese as a plain single choice without free text (243.243688ms)
+✔ OAuth retains account display details and publishes only the profile fields (27.865126ms)
+✔ missing or unsupported avatars use a local fallback without external image requests (0.284322ms)
+✔ server timeout during fetch produces a localized message (2.296693ms)
+✔ server timeout during body produces a localized message (0.362443ms)
+✔ caller cancellation takes precedence over a concurrent timeout (0.684524ms)
+✔ HTTP failures retain their status for device and login recovery (22.710135ms)
+✔ a read retries transient connection failures, then succeeds (2004.676694ms)
+✔ a read gives up after the last retry and reports the original failure (2002.835683ms)
+✔ a write repeats only when the request cannot have been sent (1003.523134ms)
+✔ HTTP errors and unrelated failures are not retried (1.989172ms)
+✔ cancelling during a retry wait stops at once (1.707891ms)
+✔ official balance true (27.191602ms)
+✔ official balance false (0.611283ms)
+✔ read failure never becomes a positive balance (1.156247ms)
+✔ Harness signed-in account adds recharge and bonus exactly without copying grants (1.823851ms)
+✔ API-key route never reads the signed-in account and account route never falls back (0.874726ms)
+✔ successful API response with 0 is insufficient (0.643404ms)
+✔ successful API response with 0.00 is insufficient (0.566044ms)
+✔ successful API response with -0.10 is insufficient (0.578924ms)
+✔ a deleted installation from a lost response is replaced with a fresh registration key (20.03644ms)
+✔ shared IDs are matched against this user, with local order winning over server order (18.902313ms)
+✔ a fresh login recreates a locally bound device deleted while signed out (13.38072ms)
+✔ list and renewal failures never fall back to registering a duplicate device (426.72122ms)
+✔ binding recovery keeps credentials and leaves history publication to Connector (existing: false) (441.207906ms)
+✔ binding recovery keeps credentials and leaves history publication to Connector (existing: true) (433.207739ms)
+✔ explicit reconnect only renews a confirmed invalid credential (true) (11.374268ms)
+✔ explicit reconnect only renews a confirmed invalid credential (false) (6.79348ms)
+✔ explicit reconnect only renews a confirmed invalid credential (network-error) (4.703588ms)
+✔ confirmed recreation retries the same registration key after a lost response, including a plugin restart (12.375713ms)
+✔ published client shows unified interleaved runtime logs, source filters, cursor pagination, and explicit pre-startup diagnostics boundary (695.624861ms)
+✔ bridgeDirectory keeps the per-user default when not configured (1.405968ms)
+✔ a configured bridgeDirectory is used verbatim and must be absolute (0.534883ms)
+✔ the plugin schema accepts bridgeDirectory and leaves it unset by default (0.932926ms)
+✔ npm uv resolves its native optional dependency with install scripts disabled (16.699179ms)
+✔ explicit uv overrides take priority over the npm dependency (2.354494ms)
+✔ the chosen PyPI mirror comes first and the official PyPI is the fallback (1.308607ms)
+✔ a bundled uv without its executable bit is repaired, or copied when it cannot be (14.812768ms)
+✔ Connector journal retains 10k lines, pages without gaps during appends, and survives restart (574.887862ms)
+✔ stderr framing preserves split unicode and redacts split credentials before persisting (6.760321ms)
+✔ starting after factory reset does not republish removed log history (8.292809ms)
+✔ mirrors the connector project outside the package and keeps the resolved lockfile (45.31715ms)
+✔ republishes a changed payload without deleting an aged mirror that may still be running (16.062016ms)
+✔ concurrent publishers return the same complete mirror and clean their own staging directories (37.132741ms)
+✔ rejects an incomplete packaged payload (4.319465ms)
+✔ first Host initialization persists a locale-based mirror without a Client (57.977665ms)
+✔ legacy mirror migration preserves user choices and factory reset reapplies the system default (15.818174ms)
+✔ the Connector network setting accepts the system, direct or a full proxy address (0.981726ms)
+✔ desktop detection carries the recorded launch arguments (27.248642ms)
+✔ the onboarding URL carries only a validated flow id (1.010286ms)
+✔ an installed Desktop is opened on its own onboarding entry (43.71666ms)
+✔ opening Desktop fails with the detection message when it is not installed (16.539699ms)
+✔ a launch failure is reported without leaking the command (15.752854ms)
+✔ matches only the installed Desktop main process, including development arguments (1.946331ms)
+✔ an empty Windows process query means no Desktop process, while unreadable output still fails (1.475048ms)
+✔ an installed Desktop is absent when no process has its executable name (88.262205ms)
+✔ the installed process appears and disappears without changing its installation record (229.892208ms)
+✔ cold native deletion preserves other sessions, takes a writer lease and is repeatable (14.468646ms)
+✔ repeated connection failures do not publish unchanged capabilities; recovery and disconnect do (1515.340901ms)
+✔ JSON byte accounting matches wire bytes without serializing payloads (1.742291ms)
+✔ remote control entry is bilingual without renaming phone pairing (1.035806ms)
+✔ English preserves interpolation parameters for every Chinese message (3.195379ms)
+✔ stored Host failures translate at render time without changing raw diagnostics (0.697685ms)
+✔ hosts read the history written by Python without changing order or file contents (1274.162865ms)
+✔ Desktop installation updates preserve a live Python Connector owner and history (3153.356933ms)
+✔ Desktop installation and Python ID publication serialize without losing either field (3366.630922ms)
+✔ read-only discovery leaves legacy migration to Python and preserves unknown fields (476.382356ms)
+✔ a call aborted while its open frame is still being written does not leave an unhandled rejection (123.513895ms)
+✔ a call whose local deadline passes while its open frame is being written does not leave an unhandled rejection (121.516724ms)
+✔ guarding is idempotent and leaves results unchanged (0.725524ms)
+✔ importing the Bridge service again, as a plugin reload does, does not collide in the schema registry (#468) (141.305681ms)
+✔ DSH questions use the unchanged inputRequest v1 form and return original labels (2.652656ms)
+✔ platform rules reject skipped, forged and conflicting answers before responding to DSH (0.895125ms)
+✔ plan review preserves the full plan and maps the declared approval option independently of position (1.127047ms)
+✔ approval questions show their Chinese copy as a plain single choice and answer with the native labels (1.365688ms)
+✔ injected diagnostics preserve safe error context without native content (6.63312ms)
+✔ RPC output retries stable event IDs with explicit source after lost acknowledgements and bounds offline memory (1.77725ms)
+✔ framework logger retains bound call context and excludes log-service feedback (0.811605ms)
+✔ log UI adapter preserves central sequence IDs, source identity, and method/outcome summaries (1.238928ms)
+✔ live and cold history normalize lone surrogates before hashing without changing native events (7.829406ms)
+✔ normalizing a partial streaming surrogate does not corrupt the completed emoji (0.853725ms)
+✔ rc.7 tool messages preserve call identity, all result blocks, empty output and failures in live and cold history (3.092859ms)
+✔ rc.7 PTC sub-calls preserve running state, parent links and structured errors (1.150807ms)
+✔ folds tool blocks, calls and user-role results into one canonical tool item (1.027766ms)
+✔ partial reasoning/text and completed output reuse IDs and ordering without duplicate messages (0.696845ms)
+✔ preserves nested CodeMode calls, structured contextual edits and historical approvals (1.280647ms)
+✔ native write creation with empty diffs becomes one added file in history and live events (2.731936ms)
+✔ write overwrite hunks remain modifications and do not invent a deleted empty line (0.586003ms)
+✔ unchanged overwrites, unknown acknowledgements and failed writes never become new files (1.324088ms)
+✔ cancelled streams drop undispatched tools and retain image references without fake attachment IDs (0.634124ms)
+✔ compaction keeps original messages and ignores internal informational events (0.459403ms)
+✔ canonical identities and hashes match the shared cross-language fixtures (15.328732ms)
+✔ read cursors capture one complete inventory and truncated snapshots are never marked complete (2.872938ms)
+✔ streamed tool JSON is parsed once per drain, not once per token (13.237519ms)
+✔ large replay yields to control work and observes cancellation before completing (18.919753ms)
+✔ rc.1 transient frames do not advance the durable cursor or reopen a settled reply (0.910406ms)
+✔ rc.1 failed attempts discard provisional blocks before the next attempt (0.558643ms)
+✔ multi-page list and snapshot captures release on final page or timer expiry without extra requests (212.800386ms)
+✔ final DSH counters survive cold replay with one stable billable unit (1.189127ms)
+✔ fork inherited context stays readable but its prior tokens are not charged to the child (1.333608ms)
+✔ two DSH model requests carry per-message counts, not session totals (0.779324ms)
+✔ server input follows Desktop normalization and derives OAuth without a stored Web URL (1.73201ms)
+✔ backend health check rejects wrong services, redirects and timeouts without sending credentials (75.847971ms)
+✔ defaults share the canonical root and explicit stateRoot remains untouched (1.922572ms)
+✔ full data copy preserves both agents checkpoints and KV, relocates config and retains source (66.384796ms)
+✔ new files win conflicts; logout and reset are not undone by later startups (26.206716ms)
+✔ first launch without legacy data and custom roots do not import later legacy files (7.958327ms)
+✔ running old instance blocks migration and release permits retry (18.710031ms)
+✔ copy failure leaves no completion receipt and retries missing files without overwriting new ones (28.875132ms)
+✔ symlinks fail explicitly instead of keeping checkpoint writes in the old directory (16.386938ms)
+✔ manager migrates before reading settings and serializes startup; failed migration prevents initialization (31.92251ms)
+✔ private atomic state and singleton ownership are scoped to the configured data directory (39.340714ms)
+✔ a dead owner is taken over even when its port is now held by something else (524.686483ms)
+✔ an owner whose record was replaced reports the loss instead of managing on (29.811537ms)
+✔ only one manager wins simultaneous acquisition attempts (11.865351ms)
+✔ an abruptly terminated process releases manager ownership without deleting a stale lock (192.185025ms)
+✔ Desktop discovery checks on every call and never rewrites the shared record (8.734572ms)
+ℹ tests 262
+ℹ suites 0
+ℹ pass 260
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 86397.954337
+
+✖ failing tests:
+
+test at tests/integration/runtime-events.test.ts:2:27067
+✖ official native loop crosses Python and backend despite corrupt history, including two turns, lost ACK and reconnect (4412.452948ms)
+  Error: Command failed: uv run --with-editable ../connector python ../connector/tests/dsh_event_probe.py /var/lib/ai-agents/claude/pyt/dsh-pipeline-9w8NZi
+  Traceback (most recent call last):
+    File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/../connector/tests/dsh_event_probe.py", line 288, in <module>
+      with fresh_server_database():
+           ^^^^^^^^^^^^^^^^^^^^^^^
+    File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 137, in __enter__
+      return next(self.gen)
+             ^^^^^^^^^^^^^^
+    File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/connector/tests/dsh_probe_database.py", line 50, in fresh_server_database
+      asyncio.run(_execute(base_url, f'CREATE DATABASE "{name}"'))
+    File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+      return runner.run(main)
+             ^^^^^^^^^^^^^^^^
+    File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+      return self._loop.run_until_complete(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+      return future.result()
+             ^^^^^^^^^^^^^^^
+    File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/connector/tests/dsh_probe_database.py", line 27, in _execute
+      conn = await asyncpg.connect(_asyncpg_url(url))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/asyncpg/connection.py", line 2498, in connect
+      return await connect_utils._connect(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1307, in _connect
+      raise last_error or exceptions.TargetServerAttributeNotMatched(
+    File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1278, in _connect
+      conn = await _connect_addr(
+             ^^^^^^^^^^^^^^^^^^^^
+    File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1092, in _connect_addr
+      return await __connect_addr(params, True, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1162, in __connect_addr
+      tr, pr = await connector
+               ^^^^^^^^^^^^^^^
+    File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 996, in _create_ssl_connection
+      tr, pr = await loop.create_connection(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 1132, in create_connection
+      raise exceptions[0]
+    File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 1107, in create_connection
+      sock = await self._connect_sock(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 1010, in _connect_sock
+      await self.sock_connect(sock, address)
+    File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py", line 651, in sock_connect
+      return await fut
+             ^^^^^^^^^
+    File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py", line 691, in _sock_connect_cb
+      raise OSError(err, f'Connect call failed {address}')
+  ConnectionRefusedError: [Errno 111] Connect call failed ('127.0.0.1', 56501)
+  
+      at genericNodeError (node:internal/errors:986:15)
+      at wrappedFn (node:internal/errors:540:14)
+      at ChildProcess.exithandler (node:child_process:417:12)
+      at ChildProcess.emit (node:events:514:28)
+      at maybeClose (node:internal/child_process:1141:16)
+      at ChildProcess._handle.onexit (node:internal/child_process:306:5) {
+    code: 1,
+    killed: false,
+    signal: null,
+    cmd: 'uv run --with-editable ../connector python ../connector/tests/dsh_event_probe.py /var/lib/ai-agents/claude/pyt/dsh-pipeline-9w8NZi',
+    stdout: '',
+    stderr: `Traceback (most recent call last):\n  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/../connector/tests/dsh_event_probe.py", line 288, in <module>\n    with fresh_server_database():\n         ^^^^^^^^^^^^^^^^^^^^^^^\n  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/connector/tests/dsh_probe_database.py", line 50, in fresh_server_database\n    asyncio.run(_execute(base_url, f'CREATE DATABASE "{name}"'))\n  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run\n    return runner.run(main)\n           ^^^^^^^^^^^^^^^^\n  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run\n    return self._loop.run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/connector/tests/dsh_probe_database.py", line 27, in _execute\n    conn = await asyncpg.connect(_asyncpg_url(url))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/asyncpg/connection.py", line 2498, in connect\n    return await connect_utils._connect(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1307, in _connect\n    raise last_error or exceptions.TargetServerAttributeNotMatched(\n  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1278, in _connect\n    conn = await _connect_addr(\n           ^^^^^^^^^^^^^^^^^^^^\n  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1092, in _connect_addr\n    return await __connect_addr(params, True, *args)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1162, in __connect_addr\n    tr, pr = await connector\n             ^^^^^^^^^^^^^^^\n  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 996, in _create_ssl_connection\n    tr, pr = await loop.create_connection(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 1132, in create_connection\n    raise exceptions[0]\n  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 1107, in create_connection\n    sock = await self._connect_sock(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 1010, in _connect_sock\n    await self.sock_connect(sock, address)\n  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py", line 651, in sock_connect\n    return await fut\n           ^^^^^^^^^\n  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py", line 691, in _sock_connect_cb\n    raise OSError(err, f'Connect call failed {address}')\nConnectionRefusedError: [Errno 111] Connect call failed ('127.0.0.1', 56501)\n`
+  }
+
+test at tests/integration/user-questions.test.ts:1:13362
+✖ questions cross the Python adapter and existing backend notice/respond endpoints with takeover enforced (4355.344248ms)
+  Error: Command failed: uv run --with-editable ../connector python ../connector/tests/dsh_question_probe.py /var/lib/ai-agents/claude/pyt/aa-questions-L9sVll
+  Traceback (most recent call last):
+    File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/../connector/tests/dsh_question_probe.py", line 144, in <module>
+      with fresh_server_database():
+           ^^^^^^^^^^^^^^^^^^^^^^^
+    File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 137, in __enter__
+      return next(self.gen)
+             ^^^^^^^^^^^^^^
+    File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/connector/tests/dsh_probe_database.py", line 50, in fresh_server_database
+      asyncio.run(_execute(base_url, f'CREATE DATABASE "{name}"'))
+    File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+      return runner.run(main)
+             ^^^^^^^^^^^^^^^^
+    File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+      return self._loop.run_until_complete(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+      return future.result()
+             ^^^^^^^^^^^^^^^
+    File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/connector/tests/dsh_probe_database.py", line 27, in _execute
+      conn = await asyncpg.connect(_asyncpg_url(url))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/asyncpg/connection.py", line 2498, in connect
+      return await connect_utils._connect(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1307, in _connect
+      raise last_error or exceptions.TargetServerAttributeNotMatched(
+    File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1278, in _connect
+      conn = await _connect_addr(
+             ^^^^^^^^^^^^^^^^^^^^
+    File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1092, in _connect_addr
+      return await __connect_addr(params, True, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1162, in __connect_addr
+      tr, pr = await connector
+               ^^^^^^^^^^^^^^^
+    File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 996, in _create_ssl_connection
+      tr, pr = await loop.create_connection(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 1132, in create_connection
+      raise exceptions[0]
+    File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 1107, in create_connection
+      sock = await self._connect_sock(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 1010, in _connect_sock
+      await self.sock_connect(sock, address)
+    File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py", line 651, in sock_connect
+      return await fut
+             ^^^^^^^^^
+    File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py", line 691, in _sock_connect_cb
+      raise OSError(err, f'Connect call failed {address}')
+  ConnectionRefusedError: [Errno 111] Connect call failed ('127.0.0.1', 56501)
+  
+      at genericNodeError (node:internal/errors:986:15)
+      at wrappedFn (node:internal/errors:540:14)
+      at ChildProcess.exithandler (node:child_process:417:12)
+      at ChildProcess.emit (node:events:514:28)
+      at maybeClose (node:internal/child_process:1141:16)
+      at ChildProcess._handle.onexit (node:internal/child_process:306:5) {
+    code: 1,
+    killed: false,
+    signal: null,
+    cmd: 'uv run --with-editable ../connector python ../connector/tests/dsh_question_probe.py /var/lib/ai-agents/claude/pyt/aa-questions-L9sVll',
+    stdout: '',
+    stderr: `Traceback (most recent call last):\n  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/../connector/tests/dsh_question_probe.py", line 144, in <module>\n    with fresh_server_database():\n         ^^^^^^^^^^^^^^^^^^^^^^^\n  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/connector/tests/dsh_probe_database.py", line 50, in fresh_server_database\n    asyncio.run(_execute(base_url, f'CREATE DATABASE "{name}"'))\n  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run\n    return runner.run(main)\n           ^^^^^^^^^^^^^^^^\n  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run\n    return self._loop.run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/connector/tests/dsh_probe_database.py", line 27, in _execute\n    conn = await asyncpg.connect(_asyncpg_url(url))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/asyncpg/connection.py", line 2498, in connect\n    return await connect_utils._connect(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1307, in _connect\n    raise last_error or exceptions.TargetServerAttributeNotMatched(\n  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1278, in _connect\n    conn = await _connect_addr(\n           ^^^^^^^^^^^^^^^^^^^^\n  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1092, in _connect_addr\n    return await __connect_addr(params, True, *args)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1162, in __connect_addr\n    tr, pr = await connector\n             ^^^^^^^^^^^^^^^\n  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/server/.venv/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 996, in _create_ssl_connection\n    tr, pr = await loop.create_connection(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 1132, in create_connection\n    raise exceptions[0]\n  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 1107, in create_connection\n    sock = await self._connect_sock(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 1010, in _connect_sock\n    await self.sock_connect(sock, address)\n  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py", line 651, in sock_connect\n    return await fut\n           ^^^^^^^^^\n  File "/var/lib/ai-agents/claude/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py", line 691, in _sock_connect_cb\n    raise OSError(err, f'Connect call failed {address}')\nConnectionRefusedError: [Errno 111] Connect call failed ('127.0.0.1', 56501)\n`
+  }
+[20261209T101634-755353-8531] exit=1 reason=ok end=2026-12-09T10:18:40+00:00

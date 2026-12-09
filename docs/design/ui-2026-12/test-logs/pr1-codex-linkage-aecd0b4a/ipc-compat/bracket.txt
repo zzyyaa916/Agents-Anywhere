@@ -1,0 +1,8 @@
+26.1201.41126 files containing [state-changed, follower-start-turn, owner-discovery]: [0, 0, 0]
+58dc6b98ad789c3d
+26.1123.101703 files containing [state-changed, follower-start-turn, owner-discovery]: [0, 0, 0]
+55411b6dc78ff84d
+26.1106.51428 files containing [state-changed, follower-start-turn, owner-discovery]: [3, 2, 1]
+1ae76422547a2f1c
+
+[exited with code 0]
