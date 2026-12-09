@@ -22,16 +22,17 @@
     "redisScope": "dedicated-test-instance",
     "listenHost": "127.0.0.1",
     "host": "tokyo-arm-01",
-    "postgres": "18.6 on 127.0.0.1:56501, SCRAM password auth only, role aa_joint (LOGIN CREATEDB, not superuser) valid 72h",
+    "postgres": "18.6 on 127.0.0.1:56501, SCRAM password auth only, role aa_joint (LOGIN CREATEDB, not superuser, pg_signal_backend + pg_signal_autovacuum_worker) valid until 2026-12-16 01:10 UTC",
     "redis": "127.0.0.1:56502 loopback only, no persistence, dedicated test instance; Server uses DB 8 prefix aa-win-accept",
     "testServer": "http://127.0.0.1:56541 loopback only; reached from Windows through SSH -L",
-    "evidence": "docs/design/ui-2026-12/test-logs/pr1-final-closeout-materials/"
+    "evidence": "docs/design/ui-2026-12/test-logs/pr1-final-closeout-materials/",
+    "acceptingEnvironment": "built by the accepting account itself: experiments/pr1_integrated/build_accept_env.sh (own checkout, CPython 3.12.16, venvs pinned to experiments/pr1_integrated/env/*.lock.txt); interpreters passed as AA_JOINT_SERVER_PYTHON / AA_JOINT_CONNECTOR_PYTHON"
   },
   "drivers": {
     "oracle": {
       "path": "experiments/a8_joint_acceptance/claude_r1_oracle.py",
-      "sourceCommit": "63cb75b5aa29a0e27d94491e439e48f263932d95",
-      "sha256": "5f33b4ded708b8a26aff03726c0d5f85af68671183ac0d8128ead032a9904b73",
+      "sourceCommit": "29f7d2957d2d474047ffe7bdaf35a3129f190ed0",
+      "sha256": "54472d2b2ae083b93b885d9bc4a602c65c7f076ddcc27fde7eb27cdcafc51087",
       "author": "Claude Code",
       "reviewer": "DSH",
       "reviewEvidenceCommit": null,
@@ -39,8 +40,8 @@
     },
     "files": {
       "path": "experiments/a8_joint_acceptance/claude_a12_files.py",
-      "sourceCommit": "63cb75b5aa29a0e27d94491e439e48f263932d95",
-      "sha256": "3660e803bd6f54b043543b7a8b295f47028b046ffb073d8a90fcc0c2948cda12",
+      "sourceCommit": "29f7d2957d2d474047ffe7bdaf35a3129f190ed0",
+      "sha256": "d59f411a4b7fe6377647d3b690dc34d86a3d4aa607703a12c8633bf14f3f49fa",
       "author": "Claude Code",
       "reviewer": "DSH",
       "reviewEvidenceCommit": null,
@@ -48,8 +49,8 @@
     },
     "desktop": {
       "path": "experiments/a8_joint_acceptance/claude_desktop.py",
-      "sourceCommit": "63cb75b5aa29a0e27d94491e439e48f263932d95",
-      "sha256": "9cec2b73f9fd51b53c8c1f0ae456c9332f1eb5115f5b94112c4bbca3d429e6dc",
+      "sourceCommit": "29f7d2957d2d474047ffe7bdaf35a3129f190ed0",
+      "sha256": "b5273b52fd33957cff0ec3b430728ca96549c9f158fe164fb0a61342576d702a",
       "author": "Claude Code",
       "reviewer": "DSH",
       "reviewEvidenceCommit": null,
@@ -57,15 +58,15 @@
     },
     "faults": {
       "path": "experiments/a8_joint_acceptance/claude_faults.py",
-      "sourceCommit": "63cb75b5aa29a0e27d94491e439e48f263932d95",
-      "sha256": "3450368544b5362a4e2f98fa7f272c9055f20f7128f4728e56bc7b1c5d61d7cf",
+      "sourceCommit": "29f7d2957d2d474047ffe7bdaf35a3129f190ed0",
+      "sha256": "a1c38c2144fd2b58621224b3272461ca6c7e4ba853a1360c0316835080ca7b05",
       "author": "Claude Code",
       "reviewer": "DSH",
       "reviewEvidenceCommit": null,
       "reviewStatus": "awaiting DSH directed independent review (non-author)"
     }
   },
-  "candidateCommit": "63cb75b5aa29a0e27d94491e439e48f263932d95",
+  "candidateCommit": "29f7d2957d2d474047ffe7bdaf35a3129f190ed0",
   "admission": {
     "status": "available",
     "LinuxEntry": "aa-task-run --class heavy on tokyo-arm-01",
