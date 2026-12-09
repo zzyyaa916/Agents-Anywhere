@@ -31,7 +31,7 @@
   "drivers": {
     "oracle": {
       "path": "experiments/a8_joint_acceptance/claude_r1_oracle.py",
-      "sourceCommit": "29f7d2957d2d474047ffe7bdaf35a3129f190ed0",
+      "sourceCommit": "2e21e90da970645a44ea11d9953d7a9d1a84e2e5",
       "sha256": "54472d2b2ae083b93b885d9bc4a602c65c7f076ddcc27fde7eb27cdcafc51087",
       "author": "Claude Code",
       "reviewer": "DSH",
@@ -40,7 +40,7 @@
     },
     "files": {
       "path": "experiments/a8_joint_acceptance/claude_a12_files.py",
-      "sourceCommit": "29f7d2957d2d474047ffe7bdaf35a3129f190ed0",
+      "sourceCommit": "2e21e90da970645a44ea11d9953d7a9d1a84e2e5",
       "sha256": "d59f411a4b7fe6377647d3b690dc34d86a3d4aa607703a12c8633bf14f3f49fa",
       "author": "Claude Code",
       "reviewer": "DSH",
@@ -49,8 +49,8 @@
     },
     "desktop": {
       "path": "experiments/a8_joint_acceptance/claude_desktop.py",
-      "sourceCommit": "29f7d2957d2d474047ffe7bdaf35a3129f190ed0",
-      "sha256": "b5273b52fd33957cff0ec3b430728ca96549c9f158fe164fb0a61342576d702a",
+      "sourceCommit": "2e21e90da970645a44ea11d9953d7a9d1a84e2e5",
+      "sha256": "5c0e12307f313319d6f8ba6d6e7d18588d4137e0b7dae09b6166a1ad37ca6572",
       "author": "Claude Code",
       "reviewer": "DSH",
       "reviewEvidenceCommit": null,
@@ -58,19 +58,21 @@
     },
     "faults": {
       "path": "experiments/a8_joint_acceptance/claude_faults.py",
-      "sourceCommit": "29f7d2957d2d474047ffe7bdaf35a3129f190ed0",
-      "sha256": "a1c38c2144fd2b58621224b3272461ca6c7e4ba853a1360c0316835080ca7b05",
+      "sourceCommit": "2e21e90da970645a44ea11d9953d7a9d1a84e2e5",
+      "sha256": "6b09e78725752f84e36a1c6f5ef2d1670a41ebb2d1de5462c2bc85127b1d2d76",
       "author": "Claude Code",
       "reviewer": "DSH",
       "reviewEvidenceCommit": null,
       "reviewStatus": "awaiting DSH directed independent review (non-author)"
     }
   },
-  "candidateCommit": "29f7d2957d2d474047ffe7bdaf35a3129f190ed0",
+  "candidateCommit": "2e21e90da970645a44ea11d9953d7a9d1a84e2e5",
   "admission": {
     "status": "available",
     "LinuxEntry": "aa-task-run --class heavy on tokyo-arm-01",
     "WindowsSSH": "operator account on tokyo-arm-01 with strict host keys (AA_JOINT_SSH_CONFIG); see handoff"
   },
-  "scope": "Real service values verified on the target; no PASS receipts are recorded here. Final GO needs DSH review commits and a real Windows run."
+  "scope": "Real service values verified on the target; no PASS receipts are recorded here. Final GO needs DSH review commits and a real Windows run.",
+  "windowsAccount": "CIRCLEPC\\Circl (user ruling 2026-12-09; CodexTest no longer required)",
+  "accountMode": "single (user-approved exception: one Codex account; switch/restore NOT RUN, automated regression required)"
 }
