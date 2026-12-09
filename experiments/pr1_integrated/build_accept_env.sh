@@ -17,7 +17,8 @@ ACTION=${1:-}; shift || true
 REPO_URL=${AA_ACCEPT_REPO_URL:-https://github.com/zzyyaa916/Agents-Anywhere.git}
 PY_VERSION=3.12.16
 MARKER=.aa-pr1-accept-env
-UV=${AA_ACCEPT_UV:-/opt/agents-anywhere-fork-connector/bin/uv}   # root-owned, world-executable
+UV_VERSION=0.13.9   # the uv that built the regression environments
+UV=""                # set to the environment's own bootstrapped uv
 
 die() { echo "build_accept_env: $*" >&2; exit 1; }
 env_dir() {
@@ -29,6 +30,8 @@ env_dir() {
 
 verify() {
   local dir=$1
+  local UV="$dir/bootstrap/bin/uv"
+  [ -x "$UV" ] || { echo "incomplete"; return 1; }
   [ -f "$dir/$MARKER" ] && [ -f "$dir/env.json" ] && grep -q '"complete": true' "$dir/env.json" || { echo "incomplete"; return 1; }
   local head; head=$(sed -n 's/.*"head": "\([0-9a-f]\{40\}\)".*/\1/p' "$dir/env.json")
   [ "$(git -C "$dir/checkout" rev-parse HEAD)" = "$head" ] || { echo "checkout moved"; return 1; }
@@ -49,7 +52,6 @@ case "$ACTION" in
 build)
   HEAD=${1:-}; [[ "$HEAD" =~ ^[0-9a-f]{40}$ ]] || die "usage: build <40-hex HEAD> [ENV_DIR]"
   DIR=$(env_dir "${2:-}")
-  [ -x "$UV" ] || die "uv not found at $UV"
   if [ -d "$DIR" ]; then
     [ -f "$DIR/$MARKER" ] || die "$DIR exists but is not an acceptance environment; refusing to touch it"
     if grep -q "\"head\": \"$HEAD\"" "$DIR/env.json" 2>/dev/null && [ "$(verify "$DIR")" = ok ]; then
@@ -61,6 +63,15 @@ build)
   printf '{"complete": false, "head": "%s"}\n' "$HEAD" > "$DIR/env.json"
   export UV_CACHE_DIR="$DIR/cache" UV_PYTHON_INSTALL_DIR="$DIR/python" TMPDIR="$DIR/tmp" UV_NO_CONFIG=1
   mkdir -p "$TMPDIR"
+  # Own pinned uv, bootstrapped with the system interpreter (no other account's tools).
+  # The system interpreter has no ensurepip; the root-owned shared uv only creates this
+  # bootstrap venv and installs the pinned uv into it.
+  SHARED_UV=/opt/agents-anywhere-fork-connector/bin/uv
+  [ -x "$SHARED_UV" ] && [ "$(stat -c %U "$SHARED_UV")" = root ] || die "shared root-owned uv not available"
+  "$SHARED_UV" venv --quiet --python /usr/bin/python3 "$DIR/bootstrap"
+  "$SHARED_UV" pip install --quiet --python "$DIR/bootstrap/bin/python" "uv==$UV_VERSION"
+  UV="$DIR/bootstrap/bin/uv"
+  [ "$("$UV" --version | cut -d' ' -f2)" = "$UV_VERSION" ] || die "uv version mismatch"
   git clone --quiet --no-checkout "$REPO_URL" "$DIR/checkout"
   git -C "$DIR/checkout" checkout --quiet --detach "$HEAD"
   [ "$(git -C "$DIR/checkout" rev-parse HEAD)" = "$HEAD" ] || die "checkout is not $HEAD"
@@ -73,7 +84,7 @@ build)
     "$UV" pip install --quiet --python "$DIR/venv-$role/bin/python" --no-deps -r "$C/experiments/pr1_integrated/env/$role.lock.txt"
   done
   # Editable project installs exactly as in the regression environment (no dependency resolution).
-  "$UV" pip install --quiet --no-deps --python "$DIR/venv-server/bin/python" -e "$C/server" -e "$C/connector"
+  "$UV" pip install --quiet --no-deps --python "$DIR/venv-server/bin/python" -e "$C/connector"   # agent_server runs from server/, as in the regression
   "$UV" pip install --quiet --no-deps --python "$DIR/venv-connector/bin/python" -e "$C/connector"
   "$UV" pip install --quiet --no-deps --python "$DIR/venv-experiments/bin/python" -e "$C/connector"
   rm -rf "$TMPDIR"

@@ -347,3 +347,43 @@ def test_suite_commands_use_the_named_interpreter(monkeypatch):
     for module in (claude_r1_oracle, claude_a12_files):
         source = inspect.getsource(module)
         assert '".venv/bin/python", "-m"' not in source and '".venv/bin/python", "-c"' not in source
+
+
+# ---------------- build_accept_env.sh: argument checks, verify and safe cleanup ----------------
+def _build_script(*args):
+    import subprocess
+
+    script = REPO / 'experiments/pr1_integrated/build_accept_env.sh'
+    return subprocess.run(['bash', str(script), *args], capture_output=True, text=True, timeout=60, check=False)
+
+
+def test_build_requires_a_full_commit_and_absolute_dir(tmp_path):
+    assert _build_script('build', 'main', str(tmp_path / 'env')).returncode != 0
+    assert _build_script('build', 'a' * 40, 'relative/env').returncode != 0
+
+
+def test_build_refuses_an_existing_foreign_directory(tmp_path):
+    target = tmp_path / 'env'
+    target.mkdir()
+    (target / 'keep.txt').write_text('user data')
+    result = _build_script('build', 'a' * 40, str(target))
+    assert result.returncode != 0 and (target / 'keep.txt').exists()
+
+
+def test_verify_refuses_incomplete_environment(tmp_path):
+    target = tmp_path / 'env'
+    target.mkdir()
+    (target / '.aa-pr1-accept-env').touch()
+    (target / 'env.json').write_text('{"complete": false}')
+    result = _build_script('verify', str(target))
+    assert result.returncode != 0 and 'incomplete' in result.stdout
+
+
+def test_clean_only_removes_marked_environments(tmp_path):
+    foreign = tmp_path / 'foreign'
+    foreign.mkdir()
+    assert _build_script('clean', str(foreign)).returncode != 0 and foreign.exists()
+    ours = tmp_path / 'ours'
+    ours.mkdir()
+    (ours / '.aa-pr1-accept-env').touch()
+    assert _build_script('clean', str(ours)).returncode == 0 and not ours.exists()

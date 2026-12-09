@@ -100,7 +100,9 @@ try {
     $tools = Join-Path $run 'tools'
         Capture 'venv' $python @('-m','venv',$tools)
         $testPython = Join-Path $tools 'Scripts\python.exe'
-        Capture 'dependencies' $testPython @('-m','pip','--isolated','install','--index-url','https://pypi.org/simple','-r','experiments/a8_local_bridge/requirements-client.txt','./connector')
+        # Same package versions as the unified Linux regression (pinned lock); Connector without re-resolution.
+        Capture 'dependencies' $testPython @('-m','pip','--isolated','install','--index-url','https://pypi.org/simple','--no-deps','-r','experiments/pr1_integrated/env/experiments.lock.txt')
+        Capture 'connector-package' $testPython @('-m','pip','--isolated','install','--no-deps','./connector')
         $isolatedProfile = Join-Path $run 'profile'
         Capture 'isolated-profile' $testPython @('-m','experiments.a8_local_bridge.client_acceptance','prepare','--directory',$isolatedProfile,'--binary',$Binary)
         Capture 'isolated-kernel-checks' $testPython @('-m','experiments.a8_local_bridge.client_acceptance','checks','--directory',$isolatedProfile)
