@@ -45,11 +45,18 @@ function Capture([string]$Label, [string]$Command, [string[]]$Arguments) {
     $err = Join-Path $bootstrap.FullName ($Label + '.stderr.log')
     $started = [DateTime]::UtcNow.ToString('o')
     $code = 125
+    $oldEap = $ErrorActionPreference
     try {
+        # Native stderr is normal output. With ErrorActionPreference=Stop,
+        # Windows PowerShell 5.1 turns any child stderr into a terminating
+        # RemoteException (125) before $LASTEXITCODE can be read.
+        $ErrorActionPreference = 'Continue'
         & $Command @Arguments 1> $out 2> $err
         $code = $LASTEXITCODE
     } catch {
         [IO.File]::WriteAllText($err, ('launch failed: ' + $_.Exception.GetType().Name + "`n"))
+    } finally {
+        $ErrorActionPreference = $oldEap
     }
     if (-not (Test-Path $out)) { [IO.File]::WriteAllText($out, '') }
     if (-not (Test-Path $err)) { [IO.File]::WriteAllText($err, '') }
@@ -81,12 +88,12 @@ try {
         throw 'NO-GO: existing native Python 3.12 not found. No automatic runtime installation.'
     }
     $python = $Matches['exe']
-    Capture 'python-runtime' $python @('-I','-c','import sys,struct; print(sys.version); print(sys.executable); assert sys.version_info[:2]==(3,12) and struct.calcsize("P")==8')
+    Capture 'python-runtime' $python @('-I','-c',"import sys,struct; print(sys.version); print(sys.executable); assert sys.version_info[:2]==(3,12) and struct.calcsize('P')==8")
     Capture 'native-version' $Binary @('--version')
     [IO.File]::WriteAllText((Join-Path $bootstrap.FullName 'native-SHA256.txt'), (Get-FileHash -LiteralPath $Binary -Algorithm SHA256).Hash)
     Capture 'ssh-version' 'ssh' @('-V')
     $checkout = Join-Path $run 'checkout'
-    Capture 'clone' 'git' @('clone','--no-checkout','https://github.com/zzyyaa916/Agents-Anywhere.git',$checkout)
+    Capture 'clone' 'git' @('clone','--no-checkout','--depth','1','https://github.com/zzyyaa916/Agents-Anywhere.git',$checkout)
     Capture 'checkout' 'git' @('-C',$checkout,'checkout','--detach',$SourceCommit)
     Set-Location $checkout
     $env:PYTHONPATH = "$checkout;$checkout\connector"
