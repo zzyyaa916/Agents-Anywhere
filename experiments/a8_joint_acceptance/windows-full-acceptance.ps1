@@ -12,6 +12,9 @@ param(
     [Parameter(Mandatory=$true)][string]$DesktopExe,
     # Single: user-approved exception (one Codex account); Dual: full two-account switch.
     [Parameter(Mandatory=$true)][ValidateSet('Single','Dual')][string]$AccountMode,
+    # Official default; an operator may point this at a local mirror when GitHub
+    # is unreachable. The checkout still has to be the declared SourceCommit.
+    [string]$RepoUrl = 'https://github.com/zzyyaa916/Agents-Anywhere.git',
     [string]$Binary = 'C:\Program Files\WindowsApps\OpenAI.Codex_26.1201.5006.0_x64__2p2nqsd0c76g0\app\resources\codex.exe'
 )
 $ErrorActionPreference = 'Stop'
@@ -93,7 +96,12 @@ try {
     [IO.File]::WriteAllText((Join-Path $bootstrap.FullName 'native-SHA256.txt'), (Get-FileHash -LiteralPath $Binary -Algorithm SHA256).Hash)
     Capture 'ssh-version' 'ssh' @('-V')
     $checkout = Join-Path $run 'checkout'
-    Capture 'clone' 'git' @('clone','--no-checkout','--depth','1','https://github.com/zzyyaa916/Agents-Anywhere.git',$checkout)
+    Capture 'clone' 'git' @('clone','--no-checkout','--depth','1',$RepoUrl,$checkout)
+    # The committed evidence tree contains two POSIX-created files literally named
+    # "con.sh". Windows normally rejects the CON device name; Git's extended-path
+    # handling with protectNTFS disabled can materialise them as inert evidence.
+    Capture 'checkout-config' 'git' @('-C',$checkout,'config','core.protectNTFS','false')
+    Capture 'checkout-config' 'git' @('-C',$checkout,'config','core.autocrlf','false')
     Capture 'checkout' 'git' @('-C',$checkout,'checkout','--detach',$SourceCommit)
     Set-Location $checkout
     $env:PYTHONPATH = "$checkout;$checkout\connector"
