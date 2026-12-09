@@ -1,12 +1,10 @@
 {
   "version": 1,
-  "readiness": "BLOCKED",
-  "blockedOnlyBy": [
-    "DSH non-author review commit for each driver (drivers.*.reviewEvidenceCommit); until then the runner gate refuses by design"
-  ],
+  "readiness": "READY_FOR_WINDOWS",
+  "blockedOnlyBy": [],
   "reviewer": "DSH",
-  "reviewEvidenceCommit": null,
-  "reviewReport": "docs/design/ui-2026-12/pr1-final-integrated-windows-handoff.md",
+  "reviewEvidenceCommit": "7d0407dd31bab66ce3de648fb9a3652d57d85c55",
+  "reviewReport": "docs/design/ui-2026-12/pr1-dsh-windows-driver-review.md",
   "protocolFields": [
     "instanceId",
     "hostEpoch",
@@ -35,8 +33,8 @@
       "sha256": "54472d2b2ae083b93b885d9bc4a602c65c7f076ddcc27fde7eb27cdcafc51087",
       "author": "Claude Code",
       "reviewer": "DSH",
-      "reviewEvidenceCommit": null,
-      "reviewStatus": "awaiting DSH directed independent review (non-author)"
+      "reviewEvidenceCommit": "7d0407dd31bab66ce3de648fb9a3652d57d85c55",
+      "reviewStatus": "PASS source/negative review by DSH; Windows live still required"
     },
     "files": {
       "path": "experiments/a8_joint_acceptance/claude_a12_files.py",
@@ -44,8 +42,8 @@
       "sha256": "d59f411a4b7fe6377647d3b690dc34d86a3d4aa607703a12c8633bf14f3f49fa",
       "author": "Claude Code",
       "reviewer": "DSH",
-      "reviewEvidenceCommit": null,
-      "reviewStatus": "awaiting DSH directed independent review (non-author)"
+      "reviewEvidenceCommit": "7d0407dd31bab66ce3de648fb9a3652d57d85c55",
+      "reviewStatus": "PASS source/negative review by DSH; Windows live still required"
     },
     "desktop": {
       "path": "experiments/a8_joint_acceptance/claude_desktop.py",
@@ -53,8 +51,8 @@
       "sha256": "5c0e12307f313319d6f8ba6d6e7d18588d4137e0b7dae09b6166a1ad37ca6572",
       "author": "Claude Code",
       "reviewer": "DSH",
-      "reviewEvidenceCommit": null,
-      "reviewStatus": "awaiting DSH directed independent review (non-author)"
+      "reviewEvidenceCommit": "7d0407dd31bab66ce3de648fb9a3652d57d85c55",
+      "reviewStatus": "PASS source/negative review by DSH; Windows live still required"
     },
     "faults": {
       "path": "experiments/a8_joint_acceptance/claude_faults.py",
@@ -62,8 +60,8 @@
       "sha256": "6b09e78725752f84e36a1c6f5ef2d1670a41ebb2d1de5462c2bc85127b1d2d76",
       "author": "Claude Code",
       "reviewer": "DSH",
-      "reviewEvidenceCommit": null,
-      "reviewStatus": "awaiting DSH directed independent review (non-author)"
+      "reviewEvidenceCommit": "7d0407dd31bab66ce3de648fb9a3652d57d85c55",
+      "reviewStatus": "PASS source/negative review by DSH; Windows live still required"
     }
   },
   "candidateCommit": "2e21e90da970645a44ea11d9953d7a9d1a84e2e5",
