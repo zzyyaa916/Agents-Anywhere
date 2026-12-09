@@ -389,9 +389,11 @@ def run_acceptance(args, evidence):
             # This probe runs ON the target; never let an inherited remote
             # transport turn it into a second SSH hop.
             probe_env['AA_JOINT_TRANSPORT'] = 'local'
-            # Keep driver logs inside the controller evidence directory; the
-            # checkout must remain byte-clean for the next gate.
-            probe_env['AA_JOINT_EVIDENCE_DIR'] = str(evidence.root)
+            # Keep driver logs inside a fresh, owned subdirectory; a reused
+            # evidence path could make the write-once driver fail.
+            probe_dir = evidence.root / 'oracle-readiness'
+            probe_dir.mkdir(exist_ok=False)
+            probe_env['AA_JOINT_EVIDENCE_DIR'] = str(probe_dir)
             probe = evidence.run('oracle-real-readiness', [driver_python,
                 str(REPO / data['drivers']['oracle']['path']), '--preflight-only'], timeout=90, env=probe_env)
             if probe['exitCode']:
