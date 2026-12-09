@@ -241,7 +241,8 @@ def oracle_preflight(evidence, target, root):
     # built-in DB/Redis defaults. Passwords stay in the target account's passfile.
     forwarded = []
     for name in ('AA_JOINT_TEST_DATABASE', 'AA_JOINT_PG_HOSTPORT', 'AA_JOINT_PG_USER', 'AA_JOINT_PGPASSFILE',
-                 'AA_JOINT_REDIS_PORT', 'AA_JOINT_SERVER_PYTHON', 'AA_JOINT_CONNECTOR_PYTHON'):
+                 'AA_JOINT_REDIS_PORT', 'AA_JOINT_SERVER_PYTHON', 'AA_JOINT_CONNECTOR_PYTHON',
+                 'AA_JOINT_EXPERIMENTS_PYTHON'):
         value = os.environ.get(name)
         if value is not None:
             if not re.fullmatch(r'[A-Za-z0-9_./:@\[\]-]{1,200}', value):
@@ -281,7 +282,8 @@ def owned_env(profile, binary):
     env = isolated_env(profile, binary)
     for name in ('AA_JOINT_ORACLE_TARGET', 'AA_JOINT_ORACLE_ROOT', 'AA_JOINT_TEST_DATABASE',
                  'AA_JOINT_PG_HOSTPORT', 'AA_JOINT_PG_USER', 'AA_JOINT_PGPASSFILE', 'AA_JOINT_REDIS_PORT', 'AA_JOINT_SSH_CONFIG',
-                 'AA_JOINT_SERVER_PYTHON', 'AA_JOINT_CONNECTOR_PYTHON',
+                 'AA_JOINT_SERVER_PYTHON', 'AA_JOINT_CONNECTOR_PYTHON', 'AA_JOINT_EXPERIMENTS_PYTHON',
+                 'AA_JOINT_SSH_AS_DSH',
                  'AA_JOINT_ACCOUNT_MODE',
                  'AA_JOINT_TRANSPORT', 'AA_JOINT_ADMISSION',
                  # desktop/faults drivers: tunnel URL, credential FILE path (never the secret), desktop exe
@@ -379,8 +381,16 @@ def run_acceptance(args, evidence):
         reasons.append('Oracle target and checkout root must be given explicitly (no defaults)')
     if args.oracle_preflight:
         if data is not None:
-            probe = evidence.run('oracle-real-readiness', [sys.executable,
-                str(REPO / data['drivers']['oracle']['path']), '--preflight-only'], timeout=90)
+            # The driver needs asyncpg/redis.  A bare remote `python3` is the
+            # system interpreter without the isolated venv packages.
+            driver_python = (os.environ.get('AA_JOINT_EXPERIMENTS_PYTHON')
+                             or os.environ.get('AA_JOINT_SERVER_PYTHON') or sys.executable)
+            probe_env = dict(os.environ)
+            # Keep driver logs inside the controller evidence directory; the
+            # checkout must remain byte-clean for the next gate.
+            probe_env['AA_JOINT_EVIDENCE_DIR'] = str(evidence.root)
+            probe = evidence.run('oracle-real-readiness', [driver_python,
+                str(REPO / data['drivers']['oracle']['path']), '--preflight-only'], timeout=90, env=probe_env)
             if probe['exitCode']:
                 reasons.append('isolated Oracle Server/R1 readiness failed')
         print(json.dumps(evidence.summary(results, reasons), ensure_ascii=False))

@@ -15,6 +15,8 @@ param(
     # Official default; an operator may point this at a local mirror when GitHub
     # is unreachable. The checkout still has to be the declared SourceCommit.
     [string]$RepoUrl = 'https://github.com/zzyyaa916/Agents-Anywhere.git',
+    # Target-account experiments interpreter used only for the isolated Oracle preflight.
+    [string]$ExperimentsPython = '',
     [string]$Binary = 'C:\Program Files\WindowsApps\OpenAI.Codex_26.1201.5006.0_x64__2p2nqsd0c76g0\app\resources\codex.exe'
 )
 $ErrorActionPreference = 'Stop'
@@ -113,6 +115,8 @@ try {
     $env:AA_JOINT_SERVER_CREDENTIALS = (Resolve-Path -LiteralPath $ServerCredentials).Path
     $env:AA_JOINT_DESKTOP_EXE = (Resolve-Path -LiteralPath $DesktopExe).Path
     $env:AA_JOINT_ACCOUNT_MODE = $AccountMode.ToLowerInvariant()
+    $env:AA_JOINT_SSH_AS_DSH = '1'
+    if ($ExperimentsPython) { $env:AA_JOINT_EXPERIMENTS_PYTHON = $ExperimentsPython }
     Capture 'native-protocol-inventory' $python @('-m','experiments.a8_joint_acceptance.native_inventory','--binary',$Binary,'--root',(Join-Path $run 'native-protocol'))
     # Stdlib-only gate FIRST: missing joint material must never trigger OAuth or pip dependency execution.
     Capture 'joint-material-gate' $python @('-m','experiments.a8_joint_acceptance.runner','--output',(Join-Path $run 'gate-evidence'),
@@ -139,7 +143,7 @@ try {
 } finally {
     try {
         $env:PYTHONPATH = $oldPythonPath
-        foreach ($name in 'AA_JOINT_ORACLE_TARGET','AA_JOINT_ORACLE_ROOT','AA_JOINT_SERVER_URL','AA_JOINT_SERVER_CREDENTIALS','AA_JOINT_DESKTOP_EXE','AA_JOINT_ACCOUNT_MODE') {
+        foreach ($name in 'AA_JOINT_ORACLE_TARGET','AA_JOINT_ORACLE_ROOT','AA_JOINT_SERVER_URL','AA_JOINT_SERVER_CREDENTIALS','AA_JOINT_DESKTOP_EXE','AA_JOINT_ACCOUNT_MODE','AA_JOINT_SSH_AS_DSH','AA_JOINT_EXPERIMENTS_PYTHON') {
             Remove-Item -LiteralPath ('Env:' + $name) -ErrorAction SilentlyContinue
         }
         Set-Location $oldLocation

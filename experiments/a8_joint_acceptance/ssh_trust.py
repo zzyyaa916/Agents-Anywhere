@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import os
 import re
+import shlex
 import shutil
 import subprocess
 from pathlib import Path
@@ -134,4 +135,12 @@ def resolve(target: str, env=None) -> dict:
 
 def argv(target: str, remote: str, env=None) -> list[str]:
     facts = resolve(target, env)
+    env = os.environ if env is None else env
+    # The acceptance account on the Windows side reaches the host through the
+    # approved ai-ssh helper (ubuntu -> ai-dsh).  This does not weaken the SSH
+    # trust check: the same explicit config, strict host key and pinned key are
+    # still validated above; only the already-authorised local helper selects
+    # the target account for the remote shell.
+    if env.get('AA_JOINT_SSH_AS_DSH') == '1':
+        remote = 'ai-ssh --as dsh arm ' + shlex.quote(remote)
     return [facts['ssh'], '-F', facts['config'], *FORCED, '-T', target, remote]
