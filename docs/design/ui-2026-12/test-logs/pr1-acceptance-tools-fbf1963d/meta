@@ -1,0 +1,9 @@
+head=fbf1963d821d709f4006f5a875fad1711d39d0a3 start=2026-12-09T09:10:51+08:00 host=tokyo-arm-01 user=ai-claude
+env-build exit=0
+env-verify exit=0
+arm-readiness exit=0
+joint-tests exit=0
+oracle-executor exit=0
+files-executor exit=1 (a12 FAIL by design off Windows)
+gate exit=2 (expected 2: DSH review commits pending)
+end=2026-12-09T09:13:45+08:00

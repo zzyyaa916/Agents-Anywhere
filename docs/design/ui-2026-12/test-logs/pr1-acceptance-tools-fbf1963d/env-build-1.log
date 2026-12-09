@@ -1,0 +1,5 @@
+[20261209T010724-3931953-4757] class=heavy start=2026-12-09T01:07:24+00:00 cmd=timeout 1800 bash /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/experiments/pr1_integrated/build_accept_env.sh build 9435d4a3bec43e5985b7c887ee069b6ad992c69f /var/lib/ai-agents/claude/aa-pr1-accept
+[20261209T010724-3931953-4757] admitted avail=21127MB psi_full60=0.00 disk=21G waited=0s
+[20261209T010724-3931953-4757] launching scope=aa-task-20261209T010724-3931953-4757
+error: No download found for request: cpython-3.12.16-linux-aarch64-gnu
+[20261209T010724-3931953-4757] exit=2 reason=ok end=2026-12-09T01:07:32+00:00

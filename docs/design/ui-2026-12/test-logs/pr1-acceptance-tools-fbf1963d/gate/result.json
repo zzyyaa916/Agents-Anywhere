@@ -1,0 +1,112 @@
+{
+  "decision": "NO-GO",
+  "timeUTC": "2026-12-09T01:13:45.024977+00:00",
+  "reasons": [
+    "joint material manifest incomplete or immutable artifact validation failed"
+  ],
+  "results": {
+    "windows": {
+      "status": "BLOCKED",
+      "reason": "mandatory real prerequisites not established"
+    },
+    "oracle_server": {
+      "status": "BLOCKED",
+      "reason": "mandatory real prerequisites not established"
+    },
+    "connector": {
+      "status": "BLOCKED",
+      "reason": "mandatory real prerequisites not established"
+    },
+    "desktop": {
+      "status": "BLOCKED",
+      "reason": "mandatory real prerequisites not established"
+    },
+    "oauth": {
+      "status": "BLOCKED",
+      "reason": "mandatory real prerequisites not established"
+    },
+    "owner_follower": {
+      "status": "BLOCKED",
+      "reason": "mandatory real prerequisites not established"
+    },
+    "websocket": {
+      "status": "BLOCKED",
+      "reason": "mandatory real prerequisites not established"
+    },
+    "goal": {
+      "status": "BLOCKED",
+      "reason": "mandatory real prerequisites not established"
+    },
+    "recovery": {
+      "status": "BLOCKED",
+      "reason": "mandatory real prerequisites not established"
+    },
+    "r1": {
+      "status": "BLOCKED",
+      "reason": "mandatory real prerequisites not established"
+    },
+    "a12": {
+      "status": "BLOCKED",
+      "reason": "mandatory real prerequisites not established"
+    },
+    "permissions": {
+      "status": "BLOCKED",
+      "reason": "mandatory real prerequisites not established"
+    },
+    "compatibility": {
+      "status": "BLOCKED",
+      "reason": "mandatory real prerequisites not established"
+    },
+    "restoration": {
+      "status": "BLOCKED",
+      "reason": "mandatory real prerequisites not established"
+    }
+  },
+  "commands": [
+    {
+      "label": "baseline",
+      "argv": [
+        "git",
+        "diff",
+        "--exit-code",
+        "b34f865b6d8353f91c94b8ea439bf0176ffda52c",
+        "--",
+        "docs/design/ui-2026-12/pr1-a8-real-client-user-test-steps.md",
+        "docs/design/ui-2026-12/pr1-a8-real-client-kit-report.md"
+      ],
+      "cwd": "/var/lib/ai-agents/claude/aa-pr1-accept/checkout",
+      "startedUTC": "2026-12-09T01:13:44.983727+00:00",
+      "finishedUTC": "2026-12-09T01:13:44.991768+00:00",
+      "exitCode": 0,
+      "timedOut": false,
+      "ownedPid": 3952797,
+      "interactiveOutputExcluded": false,
+      "stdout": "baseline.stdout.log",
+      "stderr": "baseline.stderr.log",
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "checkout-clean",
+      "argv": [
+        "git",
+        "status",
+        "--porcelain",
+        "--untracked-files=normal"
+      ],
+      "cwd": "/var/lib/ai-agents/claude/aa-pr1-accept/checkout",
+      "startedUTC": "2026-12-09T01:13:44.992328+00:00",
+      "finishedUTC": "2026-12-09T01:13:45.024337+00:00",
+      "exitCode": 0,
+      "timedOut": false,
+      "ownedPid": 3952818,
+      "interactiveOutputExcluded": false,
+      "stdout": "checkout-clean.stdout.log",
+      "stderr": "checkout-clean.stderr.log",
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "baseline": "b34f865b6d8353f91c94b8ea439bf0176ffda52c",
+  "scope": "joint acceptance; never deployment or reset-credit consumption"
+}

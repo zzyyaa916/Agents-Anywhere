@@ -1,4 +1,4 @@
-# PR1 统一候选 Windows 集中验收交接（Claude Code → 电脑版 DSH，2026-12-08 收尾版）
+# PR1 统一候选 Windows 集中验收交接（Claude Code → 电脑版 DSH，2026-12-09 验收工具修复版）
 
 本版取代同名旧版。Windows 账户、Python 3.12、桌面 OAuth 等本机事项由 DSH 负责。AI 不接收任何密码、令牌、auth.json 或登录输出。
 
@@ -13,28 +13,38 @@
 
 | 项目 | 值 |
 | --- | --- |
-| 候选 checkout（OracleRoot） | `/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated` |
+| 候选 checkout（OracleRoot） | **DSH 自己的 checkout**，由 `build_accept_env.sh` 在 ai-dsh 名下建立（默认 `~/aa-pr1-accept/checkout`）；不再使用 Claude 的工作树或 venv |
 | 隔离测试 Server | `http://127.0.0.1:56541`；库 `aa_win_accept_test`；Redis DB 8，前缀 `aa-win-accept`；随机签名密钥（0600，不输出） |
 | 测试账号 | 已开通；凭据文件 `/home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/handoff-dsh/test-server-account.json`，**只有 ai-dsh 可读**（ACL），不在 git 中 |
 | PostgreSQL | 18.6，`127.0.0.1:56501`；只允许 SCRAM 密码认证，无 trust、无复制 |
-| 执行器角色 | `aa_joint`：LOGIN、CREATEDB、非超级用户、不能建角色；成员 `pg_signal_backend`、`pg_signal_autovacuum_worker`（测试删库 `WITH (FORCE)` 所需；本集群另一角色为超级用户，不受其影响）；**72 小时后失效**（2026-12-11 13:12 UTC）；拥有 `aa_joint_test_int` |
+| 执行器角色 | `aa_joint`：LOGIN、CREATEDB、非超级用户、不能建角色；成员 `pg_signal_backend`、`pg_signal_autovacuum_worker`（测试删库 `WITH (FORCE)` 所需；本集群另一角色为超级用户，不受其影响）；**有效期至 2026-12-16 01:10 UTC**（为本次验收窗口延长；之后自动失效）；拥有 `aa_joint_test_int` |
 | 执行器口令 | `.../handoff-dsh/pgpass-aa_joint`（只有 ai-dsh 可读）；DSH 复制为自己账号的 `~/.pgpass`，权限 0600 |
 | Redis | `127.0.0.1:56502`，无持久化，专用测试实例；无口令（只回环，不存放任何凭据） |
-| redis-cli | ARM 无系统包；包装器 `/home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/bin`（作为 `AA_JOINT_REMOTE_PATH`） |
+| Redis 检查 | 通过验收账号自己的 Server 解释器执行（不再需要 redis-cli 或任何他人目录） |
 | 准入 | `aa-task-run --class heavy`（必须从 SSH 会话调用；本机 NoNewPrivileges 会话不能用） |
 | 主机密钥 | ED25519 `SHA256:H2Le8UdTn7L+Ty8HEOatRUJcRPhzWedt53b7qu76cQ8`；ECDSA `SHA256:5aFFy/bg/sv/o+tQmt5BoF+iDfwOaZqWqpzPFPSmLtc` |
 | 管理 | `experiments/pr1_integrated/windows_test_server.sh start|stop|status|account|teardown` |
 
-## 2. DSH 在 ARM 上的一次性准备（用 DSH 自己的账号）
+## 2. DSH 在 ARM 上的一次性准备（全部用 ai-dsh 自己的账号，不依赖任何他人目录）
 
-1. 复制执行器口令：`install -m 600 <handoff-dsh>/pgpass-aa_joint ~/.pgpass`。
-2. 允许读取该 checkout：`git config --global --add safe.directory /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated`（只改 DSH 自己的 git 配置）。
-3. 就绪检查（必须输出 `"ready":"yes"`）：
+1. 执行器口令：`install -m 600 /home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/handoff-dsh/pgpass-aa_joint ~/.pgpass`。
+2. 取得构建脚本（只读取，不执行他人环境）：
    ```sh
-   bash /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/experiments/pr1_integrated/arm_readiness.sh <候选40位HEAD>
+   git clone --quiet https://github.com/zzyyaa916/Agents-Anywhere.git ~/aa-pr1-bootstrap
+   git -C ~/aa-pr1-bootstrap checkout --quiet --detach <候选40位HEAD>
    ```
-   检查内容：HEAD 一致、checkout 干净、Server venv 可用、aa-task-run、Redis、`~/.pgpass`（0600、含 aa_joint）、测试 Server 健康，以及与 runner 远端预检完全相同的**真实准入预检**。本方以自己的账号已实际跑通（`ready: yes`），DSH 账号需自行再跑一次（ACL 读权限只能由该账号实测）。
-4. 把测试账号文件复制到 Windows 的 CodexTest 私有目录（不进入 checkout，不贴到日志）。
+3. 构建 ai-dsh 自己的验收环境（重型，经准入；可重复执行，失败退出码非 0）：
+   ```sh
+   aa-task-run --class heavy -- bash ~/aa-pr1-bootstrap/experiments/pr1_integrated/build_accept_env.sh build <候选40位HEAD> ~/aa-pr1-accept
+   ```
+   内容：自有 checkout（候选提交）、自有 uv 0.13.9、自有 CPython 3.12.16、三个 venv（server / connector / experiments），包版本与通过全量回归的环境逐项一致（`experiments/pr1_integrated/env/*.lock.txt`），构建后自动校验。生成 `~/aa-pr1-accept/env.json`，其中给出 `AA_JOINT_ORACLE_ROOT`、`AA_JOINT_SERVER_PYTHON`、`AA_JOINT_CONNECTOR_PYTHON`。
+4. 就绪检查（必须输出 `"ready":"yes"`，其中 `noForeignPaths` 证明所有路径都属于 ai-dsh）：
+   ```sh
+   bash ~/aa-pr1-accept/checkout/experiments/pr1_integrated/arm_readiness.sh <候选40位HEAD> ~/aa-pr1-accept
+   ```
+   本方用同一脚本以自己的账号、自己的环境实测 `ready: yes`；ai-dsh 账号的实测由 DSH 完成。
+5. 校验 / 清理：`build_accept_env.sh verify ~/aa-pr1-accept`；验收后 `build_accept_env.sh clean ~/aa-pr1-accept`（只删除带标记的验收环境目录）。
+6. 把测试账号文件复制到 Windows 的 CodexTest 私有目录（不进入 checkout，不贴到日志）。
 
 ## 3. Windows 侧
 
@@ -57,7 +67,7 @@ known_hosts 中的主机密钥必须与 §1 指纹一致。转发保持开启期
 
 ### 3.2 前置条件（DSH 负责）
 
-CodexTest 账户；Windows x64 build 26300 / UBR 9974；官方桌面 26.1201.5006.0 已为 CodexTest 注册；原生 `codex.exe` 与桌面 exe 路径可访问；`py -0p` 能列出 Python 3.12 x64；Git、OpenSSH；可访问 github.com、pypi.org；checkout 能取到 `v2.8.0-fork` 标签。
+CodexTest 账户；Windows x64 build 26300 / UBR 9974；官方桌面 26.1201.5006.0 已为 CodexTest 注册；原生 `codex.exe` 与桌面 exe 路径可访问；`py -0p` 能列出 Python 3.12 x64；Git、OpenSSH；可访问 github.com、pypi.org；checkout 能取到 `v2.8.0-fork` 标签。另需**两个不同的官方测试账号**（faults 驱动要观察“换另一账号”；只有一个账号时该步只能判 FAIL）。
 
 ### 3.3 环境变量（同一 PowerShell 会话中设置，runner 只把“路径”传给驱动）
 
@@ -70,7 +80,9 @@ $env:AA_JOINT_PG_HOSTPORT = '127.0.0.1:56501'
 $env:AA_JOINT_PG_USER = 'aa_joint'
 $env:AA_JOINT_PGPASSFILE = '/home/<DSH 账号>/.pgpass'     # ARM 上的路径，不是口令
 $env:AA_JOINT_REDIS_PORT = '56502'
-$env:AA_JOINT_REMOTE_PATH = '/home/aa-fork/workspaces/AI项目/服务器探查/.ui-final-claude-tools/bin'
+# 取自 ARM 上 ai-dsh 的 ~/aa-pr1-accept/env.json（均为 ai-dsh 自己的路径）
+$env:AA_JOINT_SERVER_PYTHON = '<env.json 中的 AA_JOINT_SERVER_PYTHON>'
+$env:AA_JOINT_CONNECTOR_PYTHON = '<env.json 中的 AA_JOINT_CONNECTOR_PYTHON>'
 ```
 
 ### 3.4 真实预检（不依赖人工操作）
@@ -86,7 +98,7 @@ $env:AA_JOINT_REMOTE_PATH = '/home/aa-fork/workspaces/AI项目/服务器探查/.
    ```powershell
    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\experiments\a8_joint_acceptance\windows-full-acceptance.ps1 `
      -SourceCommit <DSH 复核后的40位HEAD> -Mode Preflight `
-     -OracleTarget aa-arm -OracleRoot '/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated' `
+     -OracleTarget aa-arm -OracleRoot '<env.json 中的 AA_JOINT_ORACLE_ROOT>' `
      -ServerUrl 'http://127.0.0.1:56541' -ServerCredentials '<CodexTest 私有目录>\test-server-account.json' `
      -DesktopExe '<官方桌面 exe 路径>' -Binary '<官方 codex.exe 路径>'
    ```
@@ -99,13 +111,13 @@ $env:AA_JOINT_REMOTE_PATH = '/home/aa-fork/workspaces/AI项目/服务器探查/.
 | 1 | oracle | 经 SSH 在 ARM 准入运行 R1 套件 | 退出码 0 |
 | 2 | files | 本机真实 NTFS 边界（a12）＋ ARM 上 Server 授权（permissions） | a12 零跳过；permissions 通过 |
 | 3 | runner | 用户在官方流程本人登录；CLI 真实请求 | oauth PASS |
-| 4 | desktop | 拉起本执行器拥有的 Connector（连隔离 Server）和官方桌面（隔离 profile） | 见下 |
+| 4 | desktop | 先核验官方桌面身份再启动：`Get-AppxPackage OpenAI.Codex` 名称/版本/签名类型 Store/状态 Ok；发布者 DN 必须推导出固定 PublisherId `2p2nqsd0c76g0`；exe 必须是清单声明的入口且位于安装目录；文件逐块（64 KiB）匹配已签名 `AppxBlockMap.xml`；启动后进程映像必须是该文件且再次哈希一致。再拉起自有 Connector | 身份证据 `desktop-identity-<pid>.json`；任一不符直接 FAIL |
 | 4a | desktop | **用户**在桌面新建对话，发送“只回复 DESKTOP-OK” | Connector 导入该线程且回合结束；IPC follower 看到桌面为 owner |
 | 4b | owner_follower | 执行器经 Server 向该线程发消息 | owner 不变、follower revision 前进、回合结束 |
 | 4c | goal | 执行器经 Server 设置 Goal | Goal 以 complete 结束 |
 | 4d | websocket | 用官方 codex.exe 运行原生 WebSocket 兼容套件 | 退出码 0、零跳过（合成模型、真实客户端） |
 | 5 | faults | 回合进行中杀掉执行器拥有的 Connector 并重启 | 回合结束、消息不重放（标记恰好 1 份） |
-| 5a | faults | **用户**在桌面退出并重新登录/切换账号 | Server 仍报 `autoConsumeRestriction`，无自动扣卡通知 |
+| 5a | faults | **用户**依提示依次：退出登录 → 同账号重新登录 → 换另一测试账号 → 切回原账号（需要两个测试账号） | 每步都必须同时在官方 `codex login status` 和 Connector 上报给 Server 的账号中被观察到，每步最长 600 秒；未变化、读不到、认证失败、超时一律 FAIL；不以回车或“自动扣卡被拒”作为切换证据 |
 | 5b | faults | 重连后再发一轮 | 回合完成、设备在线 |
 | 5c | faults | 真实 2.8.0 → 候选 wheel → 回滚 | 退出码 0，平台 win32 |
 | 结束 | faults `--cleanup-only` + runner | 吊销测试设备、删除私有状态、终止自有进程树、官方 logout | restoration PASS |
@@ -122,4 +134,4 @@ $env:AA_JOINT_REMOTE_PATH = '/home/aa-fork/workspaces/AI项目/服务器探查/.
 
 ## 5. 未经 Windows 实测的内容（如实说明）
 
-desktop/faults 驱动只在 Linux 上做了失败关闭与输入校验测试（`test_claude_joint_drivers.py`）。Windows 上的行为——用 exe 直接拉起官方桌面并继承隔离 CODEX_HOME、IPC 命名管道跟随、owner 识别、2.8.0 包循环——首次在本窗口中实测。任何一步不成立都会被判为 FAIL 并保留证据，不会被判为 PASS。
+desktop/faults 驱动只在 Linux 上验证了逻辑与负向用例（`test_claude_joint_drivers.py`：身份核验正负向、账号状态正负向、失败关闭、输入校验）。Windows 上的 PowerShell 包查询、Authenticode 结果、BlockMap 实际格式，以及用 exe 直接拉起官方桌面并继承隔离 CODEX_HOME、IPC 命名管道跟随、owner 识别、2.8.0 包循环——首次在本窗口中实测。任何一步不成立都会被判为 FAIL 并保留证据，不会被判为 PASS。

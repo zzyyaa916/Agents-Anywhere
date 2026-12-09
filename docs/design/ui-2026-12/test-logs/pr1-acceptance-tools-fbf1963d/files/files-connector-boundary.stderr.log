@@ -1,0 +1,5 @@
+AA_JOINT_GOVERNANCE target=tokyo-arm-01 transport=ai-ssh admission=aa-task-run
+[20261209T011315-3950703-25591] class=heavy start=2026-12-09T01:13:15+00:00 cmd=timeout -k 15 900 /var/lib/ai-agents/claude/aa-pr1-accept/venv-connector/bin/python -m pytest -q -p no:cacheprovider -rs tests/test_secure_fs_windows.py tests/test_file_ops.py
+[20261209T011315-3950703-25591] admitted avail=21123MB psi_full60=0.00 disk=20G waited=0s
+[20261209T011315-3950703-25591] launching scope=aa-task-20261209T011315-3950703-25591
+[20261209T011315-3950703-25591] exit=0 reason=ok end=2026-12-09T01:13:16+00:00

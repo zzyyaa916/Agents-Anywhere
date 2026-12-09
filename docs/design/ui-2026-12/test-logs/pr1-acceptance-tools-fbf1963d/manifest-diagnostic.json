@@ -1,0 +1,46 @@
+{
+ "sourceCommit": "29f7d2957d2d474047ffe7bdaf35a3129f190ed0",
+ "drivers": {
+  "oracle": {
+   "sha256": "54472d2b2ae083b93b885d9bc4a602c65c7f076ddcc27fde7eb27cdcafc51087",
+   "matchesFile": true,
+   "matchesSourceCommit": true,
+   "authors": [
+    "Claude Code"
+   ],
+   "reviewer": "DSH",
+   "reviewEvidenceCommit": null
+  },
+  "files": {
+   "sha256": "d59f411a4b7fe6377647d3b690dc34d86a3d4aa607703a12c8633bf14f3f49fa",
+   "matchesFile": true,
+   "matchesSourceCommit": true,
+   "authors": [
+    "Claude Code"
+   ],
+   "reviewer": "DSH",
+   "reviewEvidenceCommit": null
+  },
+  "desktop": {
+   "sha256": "b5273b52fd33957cff0ec3b430728ca96549c9f158fe164fb0a61342576d702a",
+   "matchesFile": true,
+   "matchesSourceCommit": true,
+   "authors": [
+    "Claude Code"
+   ],
+   "reviewer": "DSH",
+   "reviewEvidenceCommit": null
+  },
+  "faults": {
+   "sha256": "a1c38c2144fd2b58621224b3272461ca6c7e4ba853a1360c0316835080ca7b05",
+   "matchesFile": true,
+   "matchesSourceCommit": true,
+   "authors": [
+    "Claude Code"
+   ],
+   "reviewer": "DSH",
+   "reviewEvidenceCommit": null
+  }
+ },
+ "onlyOpen": "drivers.*.reviewEvidenceCommit (DSH)"
+}

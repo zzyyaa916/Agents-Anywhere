@@ -741,3 +741,15 @@ NO-GO。本轮R1/TA02、A12-MIG01、Windows祖先链源码复审通过范围保�
 | TA-06 生产密钥 | UNKNOWN，上线阻断保持 | — |
 | TA-07 | 准入 10/10；历史根因未确认，不关单 | final/ta07 |
 | Windows 实机各项 | BLOCKED，交 DSH 一次性窗口 | windows-handoff |
+
+## 2026-12-09 验收工具定向修复（Claude Code，只追加；施工方登记）
+
+| 编号 | 状态 | 依据 |
+| --- | --- | --- |
+| A-7/A-8 方案一 | 已由总指挥正式关单（不再施工） | 总指挥命令 |
+| DSH-HANDOFF-01 | 源码审核通过；剩余独立测试由 DSH 完成 | 总指挥命令 |
+| TOOL-P0 跨账号 venv | 修复：验收账号自建环境（构建脚本＋锁文件）、显式解释器、去 redis-cli；本方账号实测 ready；待 ai-dsh 实测 | 9435d4a3、29f7d295 |
+| TOOL-DESKTOP-ID | 修复：官方 Appx 身份、PublisherId 推导、清单入口、签名块映射、启动映像绑定；负向测试通过；待 Windows 实测 | 9435d4a3 |
+| TOOL-FAULTS-ACCOUNT | 修复：删除固定等待，四步账号状态双来源观测；负向测试通过；待 Windows 实测 | 9435d4a3 |
+| TOOL-WIN-DEPS（自检新发现） | Windows 依赖未固定版本 → 改为回归锁版本 | 29f7d295 |
+| 联合门禁 | 四驱动重新固定（fbf1963d）；仅缺 DSH 非作者复核提交 | joint-materials.json |

@@ -1,0 +1,15 @@
+[20261209T010749-3933014-29861] class=heavy start=2026-12-09T01:07:49+00:00 cmd=timeout 1800 bash /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated/experiments/pr1_integrated/build_accept_env.sh build 9435d4a3bec43e5985b7c887ee069b6ad992c69f /var/lib/ai-agents/claude/aa-pr1-accept
+[20261209T010749-3933014-29861] admitted avail=21125MB psi_full60=0.00 disk=21G waited=0s
+[20261209T010749-3933014-29861] launching scope=aa-task-20261209T010749-3933014-29861
+The virtual environment was not created successfully because ensurepip is not
+available.  On Debian/Ubuntu systems, you need to install the python3-venv
+package using the following command.
+
+    apt install python3.14-venv
+
+You may need to use sudo with that command.  After installing the python3-venv
+package, recreate your virtual environment.
+
+Failing command: /var/lib/ai-agents/claude/aa-pr1-accept/bootstrap/bin/python3
+
+[20261209T010749-3933014-29861] exit=1 reason=ok end=2026-12-09T01:07:50+00:00
