@@ -39,15 +39,21 @@ export AGENT_SERVER_TEST_DB_URL=postgresql+asyncpg://aa_joint@127.0.0.1:56501/aa
   echo "user=$(id -un) head=$(git -C "$C" rev-parse HEAD) node=$("$NODE" -v) uv=$(uv --version) start=$(date -Is)"
   echo "connector.uv.lock=$(sha256sum "$C/connector/uv.lock" | cut -c1-64) server.uv.lock=$(sha256sum "$C/server/uv.lock" | cut -c1-64)"
 } > "$OUT/meta"
-cd "$C/dsh-bridge-next"
 set +e
+# Warm the exact uv environments the plugin's probes use (pinned by the locks above), so a
+# first run in a fresh environment does not spend a test's 60 s limit downloading ~350 MB.
+(cd "$C/connector" && timeout 1200 uv run --frozen python -c 'import connector') > "$OUT/warm-connector.log" 2>&1
+echo "warm-connector exit=$?" >> "$OUT/meta"
+(cd "$C/server" && timeout 1200 uv run --with-editable ../connector python -c 'import agent_server, connector') > "$OUT/warm-server.log" 2>&1
+echo "warm-server exit=$?" >> "$OUT/meta"
+cd "$C/dsh-bridge-next"
 corepack yarn install > "$OUT/yarn-install.log" 2>&1; echo "yarn-install exit=$?" >> "$OUT/meta"
 corepack yarn check > "$OUT/dsh-check.log" 2>&1; rc=$?
 set -e
 echo "dsh-check exit=$rc" >> "$OUT/meta"
 grep -E '^ℹ (tests|pass|fail|skipped) ' "$OUT/dsh-check.log" >> "$OUT/meta" || true
 echo "end=$(date -Is)" >> "$OUT/meta"
-(cd "$OUT" && sha256sum meta yarn-install.log dsh-check.log > SHA256SUMS)
+(cd "$OUT" && sha256sum meta warm-connector.log warm-server.log yarn-install.log dsh-check.log > SHA256SUMS)
 [ -z "$(git -C "$C" status --porcelain --untracked-files=normal)" ] || echo "WARNING: checkout not clean after the run" >> "$OUT/meta"
 cat "$OUT/meta"
 exit "$rc"

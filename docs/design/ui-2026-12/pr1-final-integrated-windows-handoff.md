@@ -1,4 +1,4 @@
-# PR1 统一候选 Windows 集中验收交接（Claude Code → 电脑版 DSH，2026-12-09 验收工具修复版）
+# PR1 统一候选 Windows 集中验收交接（Claude Code → 电脑版 DSH，2026-12-09 Windows 工具最终修复版）
 
 本版取代同名旧版。Windows 账户、Python 3.12、桌面 OAuth 等本机事项由 DSH 负责。AI 不接收任何密码、令牌、auth.json 或登录输出。
 
@@ -44,7 +44,12 @@
    ```
    本方用同一脚本以自己的账号、自己的环境实测 `ready: yes`；ai-dsh 账号的实测由 DSH 完成。
 5. 校验 / 清理：`build_accept_env.sh verify ~/aa-pr1-accept`；验收后 `build_accept_env.sh clean ~/aa-pr1-accept`（只删除带标记的验收环境目录）。
-6. 把测试账号文件复制到 Windows 的 CodexTest 私有目录（不进入 checkout，不贴到日志）。
+6. 把测试账号文件复制到 Windows 上 `CIRCLEPC\Circl` 的私有目录（例如 `%USERPROFILE%\AA-Fork-Joint-Acceptance\secrets\`，不进入 checkout，不贴到日志）。
+7. DSH 插件全量（262 项）在 ai-dsh 自有环境中执行：
+   ```sh
+   aa-task-run --class heavy -- bash ~/aa-pr1-accept/checkout/experiments/pr1_integrated/run_dsh_plugin_tests.sh ~/aa-pr1-accept
+   ```
+   使用回归时的 uv 锁（放到被 git 忽略的 `connector/uv.lock`、`server/uv.lock`），uv/Corepack/Yarn 缓存都在 `~/aa-pr1-accept`；输出 `meta`（含退出码与 pass/fail 计数）和 SHA256SUMS 到 `~/.cache/aa-dsh-plugin/<时间>`。
 
 ## 3. Windows 侧
 
@@ -67,7 +72,9 @@ known_hosts 中的主机密钥必须与 §1 指纹一致。转发保持开启期
 
 ### 3.2 前置条件（DSH 负责）
 
-CodexTest 账户；Windows x64 build 26300 / UBR 9974；官方桌面 26.1201.5006.0 已为 CodexTest 注册；原生 `codex.exe` 与桌面 exe 路径可访问；`py -0p` 能列出 Python 3.12 x64；Git、OpenSSH；可访问 github.com、pypi.org；checkout 能取到 `v2.8.0-fork` 标签。另需**两个不同的官方测试账号**（faults 驱动要观察“换另一账号”；只有一个账号时该步只能判 FAIL）。
+授权账户 **`CIRCLEPC\Circl`**（用户 2026-12-09 裁定，不再需要 CodexTest；PS1 与 runner 只接受该账户）；Windows x64 build 26300 / UBR 9974；官方桌面 26.1201.5006.0 已为该账户注册；原生 `codex.exe` 与桌面主程序 `app\ChatGPT.exe` 路径可访问；`py -0p` 能列出 Python 3.12 x64；Git、OpenSSH；可访问 github.com、pypi.org；checkout 能取到 `v2.8.0-fork` 标签。
+
+**与日常 Codex 的隔离（硬性）**：验收全程使用独立 profile（HOME/USERPROFILE/CODEX_HOME 都在验收目录下）、独立工作目录、隔离 Server/PG/Redis 和执行器自有的 Connector。开始 Full 之前**请用户自己关闭日常的 Codex 桌面和 Codex CLI**：驱动发现官方 Codex 进程或已有 Codex IPC 路由时直接判 **BLOCKED**，不会终止任何非测试进程；启动后若被转交给已有实例、或无法确认新实例使用隔离 CODEX_HOME，同样 BLOCKED。日常登录状态、会话和项目不被读取或修改。
 
 ### 3.3 环境变量（同一 PowerShell 会话中设置，runner 只把“路径”传给驱动）
 
@@ -90,7 +97,7 @@ $env:AA_JOINT_CONNECTOR_PYTHON = '<env.json 中的 AA_JOINT_CONNECTOR_PYTHON>'
 1. 隧道与测试账号：
    ```powershell
    $env:AA_JOINT_SERVER_URL = 'http://127.0.0.1:56541'
-   $env:AA_JOINT_SERVER_CREDENTIALS = '<CodexTest 私有目录>\test-server-account.json'
+   $env:AA_JOINT_SERVER_CREDENTIALS = '<Circl 私有目录>\test-server-account.json'
    py -3.12 experiments\a8_joint_acceptance\claude_desktop.py --server-preflight
    ```
    期望 `{"serverPreflight": "PASS", ..., "autoConsumeRestriction": "execution_identity_unverified"}`。本方已在 ARM 上对同一 Server 实测 PASS。
@@ -99,8 +106,8 @@ $env:AA_JOINT_CONNECTOR_PYTHON = '<env.json 中的 AA_JOINT_CONNECTOR_PYTHON>'
    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\experiments\a8_joint_acceptance\windows-full-acceptance.ps1 `
      -SourceCommit <DSH 复核后的40位HEAD> -Mode Preflight `
      -OracleTarget aa-arm -OracleRoot '<env.json 中的 AA_JOINT_ORACLE_ROOT>' `
-     -ServerUrl 'http://127.0.0.1:56541' -ServerCredentials '<CodexTest 私有目录>\test-server-account.json' `
-     -DesktopExe '<官方桌面 exe 路径>' -Binary '<官方 codex.exe 路径>'
+     -ServerUrl 'http://127.0.0.1:56541' -ServerCredentials '<Circl 私有目录>\test-server-account.json' `
+     -DesktopExe '<安装目录>\app\ChatGPT.exe' -AccountMode Single -Binary '<官方 codex.exe 路径>'
    ```
    `-OracleTarget`、`-OracleRoot`、`-ServerUrl`、`-ServerCredentials`、`-DesktopExe` 均为必填，**旧主机默认值已删除**。
 
@@ -111,13 +118,13 @@ $env:AA_JOINT_CONNECTOR_PYTHON = '<env.json 中的 AA_JOINT_CONNECTOR_PYTHON>'
 | 1 | oracle | 经 SSH 在 ARM 准入运行 R1 套件 | 退出码 0 |
 | 2 | files | 本机真实 NTFS 边界（a12）＋ ARM 上 Server 授权（permissions） | a12 零跳过；permissions 通过 |
 | 3 | runner | 用户在官方流程本人登录；CLI 真实请求 | oauth PASS |
-| 4 | desktop | 先核验官方桌面身份再启动：`Get-AppxPackage OpenAI.Codex` 名称/版本/签名类型 Store/状态 Ok；发布者 DN 必须推导出固定 PublisherId `2p2nqsd0c76g0`；exe 必须是清单声明的入口且位于安装目录；文件逐块（64 KiB）匹配已签名 `AppxBlockMap.xml`；启动后进程映像必须是该文件且再次哈希一致。再拉起自有 Connector | 身份证据 `desktop-identity-<pid>.json`；任一不符直接 FAIL |
+| 4 | desktop | 先核验官方桌面身份再启动：`Get-AppxPackage OpenAI.Codex` 名称/版本/签名类型 Store/状态 Ok；发布者 DN 必须推导出固定 PublisherId `2p2nqsd0c76g0`；清单含多个 Application（主程序、extension-host、codex-command-runner），exe 必须恰好匹配其中一项且该项就是固定的主程序 `app/ChatGPT.exe`（不取第一项；扩展宿主/命令执行器、未声明或重复匹配一律拒绝），且位于安装目录；文件逐块（64 KiB）匹配已签名 `AppxBlockMap.xml`；启动后进程映像必须是该文件且再次哈希一致。再拉起自有 Connector | 身份证据 `desktop-identity-<pid>.json`；任一不符直接 FAIL |
 | 4a | desktop | **用户**在桌面新建对话，发送“只回复 DESKTOP-OK” | Connector 导入该线程且回合结束；IPC follower 看到桌面为 owner |
 | 4b | owner_follower | 执行器经 Server 向该线程发消息 | owner 不变、follower revision 前进、回合结束 |
 | 4c | goal | 执行器经 Server 设置 Goal | Goal 以 complete 结束 |
 | 4d | websocket | 用官方 codex.exe 运行原生 WebSocket 兼容套件 | 退出码 0、零跳过（合成模型、真实客户端） |
 | 5 | faults | 回合进行中杀掉执行器拥有的 Connector 并重启 | 回合结束、消息不重放（标记恰好 1 份） |
-| 5a | faults | **用户**依提示依次：退出登录 → 同账号重新登录 → 换另一测试账号 → 切回原账号（需要两个测试账号） | 每步都必须同时在官方 `codex login status` 和 Connector 上报给 Server 的账号中被观察到，每步最长 600 秒；未变化、读不到、认证失败、超时一律 FAIL；不以回车或“自动扣卡被拒”作为切换证据 |
+| 5a | faults | 单账号模式（`-AccountMode Single`，用户批准的例外）：**用户**依提示依次退出登录 → 用同一账号重新登录；执行器随后在重登后发起一轮正常任务 | 退出：官方 `codex login status` 为未登录且 Connector 上报给 Server 的本设备账号消失（旧资格撤销）；重登：两处都回到同一账号并连续两次一致；重登后回合完成；自动扣卡方案一保持受限。每步最长 600 秒，读不到/认证失败/未变化/超时一律 FAIL。不同账号切换与切回记为 **NOT RUN（single-account-user-exception）**，同时在本机运行自动化账号回归（A→B、A→B→A、无通知变化、迟到身份、旧资格撤销、跨账号消费），必须 PASS；`-AccountMode Dual` 保留完整双账号流程 |
 | 5b | faults | 重连后再发一轮 | 回合完成、设备在线 |
 | 5c | faults | 真实 2.8.0 → 候选 wheel → 回滚 | 退出码 0，平台 win32 |
 | 结束 | faults `--cleanup-only` + runner | 吊销测试设备、删除私有状态、终止自有进程树、官方 logout | restoration PASS |
