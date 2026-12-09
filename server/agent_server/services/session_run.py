@@ -649,6 +649,38 @@ class SessionRunService:
     ) -> None:
         await self._store.clear_active_run(session_id)
 
+    async def _claim_client_message(
+        self, session_id: str, client_message_id: str, digest: str
+    ) -> str:
+        """Persisted idempotency receipt for a client message.
+
+        Reuses the existing per-session runtime-event receipt table, unique on
+        (session_id, source_event_id). The first request wins; a later request
+        with the same digest is a duplicate and is never dispatched again.
+        """
+        from sqlalchemy import select
+        from sqlalchemy.dialects.postgresql import insert as pg_insert
+        from agent_server.infra.db.schema import session_runtime_event_receipts as receipts
+
+        key = "client:" + client_message_id
+        async with self._store._engine.begin() as conn:
+            inserted = await conn.execute(
+                pg_insert(receipts)
+                .values(session_id=session_id, source_event_id=key, event_digest=digest)
+                .on_conflict_do_nothing(index_elements=["session_id", "source_event_id"])
+                .returning(receipts.c.source_event_id)
+            )
+            if inserted.first() is not None:
+                return "claimed"
+            existing = await conn.execute(
+                select(receipts.c.event_digest).where(
+                    receipts.c.session_id == session_id,
+                    receipts.c.source_event_id == key,
+                )
+            )
+            previous = existing.scalar_one_or_none()
+        return "conflict" if previous != digest else "duplicate"
+
     async def send_message(
         self,
         session_id: str,
@@ -673,6 +705,27 @@ class SessionRunService:
             await self._store.cancel_auto_resume(session_id)
         if not await self._manager.is_online(session.connectorId):
             raise SessionRunConflictError("connector is offline")
+        if payload.clientMessageId:
+            digest = hashlib.sha256(
+                json.dumps(
+                    payload.model_dump(mode="json", exclude={"clientMessageId"}),
+                    sort_keys=True,
+                    ensure_ascii=False,
+                ).encode()
+            ).hexdigest()
+            claim = await self._claim_client_message(
+                session_id, payload.clientMessageId, digest
+            )
+            if claim == "conflict":
+                raise SessionRunConflictError({
+                    "code": "client_message_conflict",
+                    "message": "clientMessageId was already used with different content",
+                })
+            if claim == "duplicate":
+                return RpcResponsePayload(
+                    ok=True,
+                    result={"duplicate": True, "clientMessageId": payload.clientMessageId},
+                )
         async with self._admitted(session.connectorId, _session_runtime_id(session), user_id=user_id):
             claimed = "unmanaged"
             if not automation and hasattr(self._store, "claim_manual_resume_queue"):
