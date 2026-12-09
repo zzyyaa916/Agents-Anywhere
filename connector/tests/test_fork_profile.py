@@ -304,3 +304,24 @@ def test_runtime_path_acl_is_fixed_user_and_not_world_access(tmp_path, monkeypat
     link.symlink_to(path, target_is_directory=True)
     with pytest.raises(ValueError, match="without links"):
         fork_profile.share_runtime_path(link, "rwx")
+
+
+def test_old_fork_codex_history_is_left_untouched(monkeypatch):
+    home = activate(monkeypatch)
+    old = home / ".agents-anywhere-fork/native/codex"
+    (old / "sessions/2026/12/01").mkdir(parents=True)
+    files = {old / "auth.json": b"synthetic-old-auth",
+             old / "sessions/2026/12/01/rollout-1.jsonl": b'{"type":"session_meta"}\n',
+             old / "state_5.sqlite": b"synthetic-db"}
+    for path, data in files.items():
+        path.write_bytes(data)
+    official = home / ".codex"
+    official.mkdir()
+    (official / "auth.json").write_bytes(b"synthetic-official-auth")
+    monkeypatch.delenv("CODEX_HOME", raising=False)
+    prepare_native_profile(home)
+    _validated(monkeypatch, {"ipcEnabled": False, "codexHome": str(old)})  # legacy saved values
+    for path, data in files.items():
+        assert path.read_bytes() == data          # not moved, merged, overwritten or deleted
+    assert (official / "auth.json").read_bytes() == b"synthetic-official-auth"
+    assert not (official / "sessions").exists()   # nothing copied into the official home
