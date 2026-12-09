@@ -289,6 +289,9 @@ def dispatch(action, params):
 
 def require_reader_workspace(path, runtime):
     """Return True only for a live, immutable courier workspace of this reader."""
+    # Courier workspaces are a POSIX-only feature; Windows has no getuid().
+    if os.name != "posix":
+        return False
     requested = Path(path).resolve()
     home = Path("/var/tmp") / f"aa-review-{os.getuid()}"
     if not requested.is_relative_to(home):

@@ -1,4 +1,5 @@
 import os
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -120,7 +121,7 @@ def test_native_launch_uses_bundled_fallback_and_windows_shims(monkeypatch):
     monkeypatch.setattr(
         cli, "codex_launch_command", lambda exe, args, env: [exe, *args]
     )
-    assert cli.codex_command(["app-server"])[0] == ["/sdk/codex", "app-server"]
+    assert cli.codex_command(["app-server"])[0] == [str(Path("/sdk/codex")), "app-server"]
     monkeypatch.setattr(launch, "_powershell_bin", lambda: "powershell.exe")
     monkeypatch.setattr(launch.sys, "platform", "win32")
     command = cli.claude_command(["--version"], "C:/Program Files/claude.cmd")
@@ -286,6 +287,7 @@ def test_old_fork_codex_home_can_still_be_chosen_deliberately(monkeypatch):
     assert values["ipcEnabled"] is True
 
 
+@pytest.mark.skipif(os.name != "posix", reason="POSIX ACL and uid only")
 @pytest.mark.parametrize("runtime", ["codex", "claude", "dsh"])
 def test_runtime_path_acl_is_fixed_user_and_not_world_access(tmp_path, monkeypatch, runtime):
     import subprocess
