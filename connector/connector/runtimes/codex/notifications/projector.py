@@ -1,9 +1,7 @@
 from __future__ import annotations
 
-import asyncio
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
-from weakref import WeakValueDictionary
 
 from connector.runtime_protocol import (
     RuntimeSessionSourceStateCache,
@@ -40,9 +38,6 @@ class CodexNotificationProjector:
     notice_handler: CodexNoticeHandler = field(init=False)
     turn_lifecycle: CodexTurnLifecycleHandler = field(init=False)
     timeline_activity: CodexTimelineActivityHandler = field(init=False)
-    _session_locks: WeakValueDictionary[str, asyncio.Lock] = field(
-        default_factory=WeakValueDictionary, init=False
-    )
 
     def __post_init__(self) -> None:
         self.notice_handler = CodexNoticeHandler(
@@ -99,7 +94,7 @@ class CodexNotificationProjector:
             return
         # Ordinary SDK streams and native command turns share session state.
         # Finish each projection before a different stream updates that session.
-        lock = self._session_locks.setdefault(session_id, asyncio.Lock())
+        lock = self.turn_lifecycle.session_lock(session_id)
         async with lock:
             await self._project_event(session_id, thread_id, event)
 
@@ -214,6 +209,7 @@ class CodexNotificationProjector:
                 thread_id=thread_id,
                 event=event,
                 item=item,
+                track_activity=not self.turn_lifecycle.history_reconciled(thread_id, event.turn_id),
             )
             await self.notice_handler.sync_async_input_items(
                 session_id=session_id,
