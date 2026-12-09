@@ -386,6 +386,9 @@ def run_acceptance(args, evidence):
             driver_python = (os.environ.get('AA_JOINT_EXPERIMENTS_PYTHON')
                              or os.environ.get('AA_JOINT_SERVER_PYTHON') or sys.executable)
             probe_env = dict(os.environ)
+            # This probe runs ON the target; never let an inherited remote
+            # transport turn it into a second SSH hop.
+            probe_env['AA_JOINT_TRANSPORT'] = 'local'
             # Keep driver logs inside the controller evidence directory; the
             # checkout must remain byte-clean for the next gate.
             probe_env['AA_JOINT_EVIDENCE_DIR'] = str(evidence.root)
