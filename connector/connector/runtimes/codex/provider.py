@@ -7,7 +7,6 @@ from typing import Any
 
 from jsonschema import Draft202012Validator
 
-from connector.core.fork_profile import fork_enabled
 from connector.runtime_protocol import (
     AgentRuntime,
     RuntimeConfig,
@@ -136,9 +135,6 @@ class CodexProvider(RuntimeProvider):
 
     async def get_config_schema(self) -> RuntimeConfigSchema:
         schema = provider_config.codex_config_schema()
-        if fork_enabled():
-            for key in ("ipcEnabled", "ipcDeeplinkHandoff"):
-                schema["properties"][key].update(default=False, const=False)
         return RuntimeConfigSchema(
             runtime=self.runtime,
             revision=CODEX_CONFIG_SCHEMA_REVISION,
@@ -161,9 +157,9 @@ class CodexProvider(RuntimeProvider):
                 "customModels": {"component": "customModels"},
             },
             defaults={
-                "useSystemCodex": not fork_enabled(),
-                "ipcEnabled": not fork_enabled(),
-                "ipcDeeplinkHandoff": not fork_enabled(),
+                "useSystemCodex": True,
+                "ipcEnabled": True,
+                "ipcDeeplinkHandoff": True,
                 "environment": {},
                 "customModels": [],
             },
@@ -173,10 +169,7 @@ class CodexProvider(RuntimeProvider):
         self,
         values: Mapping[str, Any],
     ) -> RuntimeConfig:
-        raw_values = dict(values)
-        if fork_enabled():
-            raw_values.setdefault("useSystemCodex", False)
-            raw_values["ipcEnabled"] = raw_values["ipcDeeplinkHandoff"] = False
+        raw_values = provider_config.drop_legacy_fork_isolation(dict(values))
         model_gateway = model_gateway_from_config(raw_values.get("modelGateway"))
         if model_gateway is None:
             raw_values.pop("modelGateway", None)

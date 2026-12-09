@@ -3,6 +3,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+
 from connector.core import fork_profile, runtime_owner
 from connector.core.fork_profile import native_environment, prepare_native_profile
 from connector.core.runtime_owner import (
@@ -52,10 +53,13 @@ def test_profile_requires_both_native_directories_and_rejects_links(
     tmp_path, monkeypatch
 ):
     home = activate(monkeypatch)
-    monkeypatch.setenv("CODEX_HOME", str(home / ".codex"))
+    # Claude stays isolated; Codex is shared with the official desktop (2026-12-09).
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(home / ".claude"))
     with pytest.raises(RuntimeError, match="isolated"):
         runtime_path()
-    monkeypatch.setenv("CODEX_HOME", native_environment(home)["CODEX_HOME"])
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", native_environment(home)["CLAUDE_CONFIG_DIR"])
+    monkeypatch.setenv("CODEX_HOME", str(home / ".codex"))
+    runtime_path()  # the official CODEX_HOME is accepted
     if os.name != "nt":
         root = home / ".agents-anywhere-fork"
         root.parent.mkdir(exist_ok=True)
@@ -71,7 +75,9 @@ def test_profile_setup_does_not_read_or_copy_official_credentials(monkeypatch):
     original.write_text("synthetic-do-not-copy")
     prepare_native_profile(home)
     assert original.read_text() == "synthetic-do-not-copy"
-    assert not (Path(os.environ["CODEX_HOME"]) / "auth.json").exists()
+    assert "CODEX_HOME" not in native_environment(home)
+    # The former Fork Codex home is neither created nor filled; nothing is copied.
+    assert not (home / ".agents-anywhere-fork/native/codex").exists()
     assert not (Path(os.environ["CLAUDE_CONFIG_DIR"]) / ".credentials.json").exists()
     assert runtime_path().parent == home / ".agents-anywhere-fork"
 
@@ -92,14 +98,14 @@ def test_runtime_environment_cannot_override_profile(monkeypatch, key):
     for config in (codex_config, claude_config):
         with pytest.raises(Exception, match="managed"):
             config.merge_environment({key: "/other"})
-    with pytest.raises(Exception, match="isolated"):
-        codex_config.effective_codex_home("/other")
+    # The dedicated Codex Home setting is configurable again, as upstream.
+    assert codex_config.effective_codex_home("/other") == "/other"
 
 
 def test_native_launch_uses_bundled_fallback_and_windows_shims(monkeypatch):
     import codex_cli_bin
-    import connector.native_cli as cli
 
+    import connector.native_cli as cli
     from connector import launch
 
     monkeypatch.setattr(
@@ -155,9 +161,8 @@ def test_interactive_login_uses_private_environment_without_capture(
     )
     assert "OPENAI_API_KEY" not in kwargs["env"]
     assert "ANTHROPIC_API_KEY" not in kwargs["env"]
-    assert kwargs["env"]["CODEX_HOME"] == str(
-        home / ".agents-anywhere-fork/native/codex"
-    )
+    assert kwargs["env"].get("CODEX_HOME") == os.environ.get("CODEX_HOME")
+    assert ".agents-anywhere-fork/native/codex" not in str(kwargs["env"].get("CODEX_HOME"))
 
 
 def test_two_real_processes_keep_separate_leases_and_reject_duplicates(tmp_path):
@@ -226,7 +231,7 @@ finally:
             child.stderr.close()
 
 
-def test_fork_disables_desktop_ipc_even_for_previous_saved_values(monkeypatch):
+def _validated(monkeypatch, values):
     import asyncio
 
     from connector.runtimes.codex import provider
@@ -235,7 +240,6 @@ def test_fork_disables_desktop_ipc_even_for_previous_saved_values(monkeypatch):
         LoginShellPathResult,
     )
 
-    home = activate(monkeypatch)
     monkeypatch.setattr(
         provider,
         "codex_runtime_environment",
@@ -245,19 +249,41 @@ def test_fork_disables_desktop_ipc_even_for_previous_saved_values(monkeypatch):
         provider,
         "select_codex_runtime_binary",
         lambda *a, **kw: CodexRuntimeBinarySelection(
-            "sdk_bundled", "sdk_bundled", None, None, None
+            "prefer_system", "system", None, None, None
         ),
     )
     instance = provider.CodexProvider(sdk_checker=lambda: {"available": True})
-    config = asyncio.run(
-        instance.validate_config({"ipcEnabled": True, "ipcDeeplinkHandoff": True})
-    )
-    assert config.values["ipcEnabled"] is False
-    assert config.values["ipcDeeplinkHandoff"] is False
-    assert config.values["codexHome"] == str(
-        home / ".agents-anywhere-fork/native/codex"
-    )
-    assert config.values["useSystemCodex"] is False
+    return asyncio.run(instance.validate_config(values)).values
+
+
+def test_fork_uses_official_codex_linkage_by_default(monkeypatch):
+    activate(monkeypatch)
+    monkeypatch.delenv("CODEX_HOME", raising=False)
+    values = _validated(monkeypatch, {})
+    assert values["ipcEnabled"] is True
+    assert values["ipcDeeplinkHandoff"] is True
+    assert values["useSystemCodex"] is True
+    assert values["codexHome"] == codex_config.canonical_path(Path.home() / ".codex")  # upstream default
+
+
+def test_values_forced_by_the_old_isolation_no_longer_disable_linkage(monkeypatch):
+    home = activate(monkeypatch)
+    monkeypatch.delenv("CODEX_HOME", raising=False)
+    legacy = {"ipcEnabled": False, "ipcDeeplinkHandoff": False, "useSystemCodex": False,
+              "codexHome": str(home / ".agents-anywhere-fork/native/codex")}
+    values = _validated(monkeypatch, legacy)
+    assert values["ipcEnabled"] is True and values["ipcDeeplinkHandoff"] is True
+    assert values["useSystemCodex"] is True
+    assert values["codexHome"] == codex_config.canonical_path(Path.home() / ".codex")  # upstream default
+
+
+def test_old_fork_codex_home_can_still_be_chosen_deliberately(monkeypatch):
+    home = activate(monkeypatch)
+    old = home / ".agents-anywhere-fork/native/codex"
+    old.mkdir(parents=True)
+    values = _validated(monkeypatch, {"codexHome": str(old)})
+    assert values["codexHome"] == codex_config.canonical_path(old)
+    assert values["ipcEnabled"] is True
 
 
 @pytest.mark.parametrize("runtime", ["codex", "claude", "dsh"])

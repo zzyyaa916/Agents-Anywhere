@@ -550,7 +550,8 @@ test("the Connector network setting replaces any proxy choice inherited from the
   });
   const environment = () => (supervisor as unknown as { connectorEnvironment(): NodeJS.ProcessEnv }).connectorEnvironment();
   assert.equal(environment().AA_CONNECTOR_PROFILE, "fork");
-  assert.equal(environment().CODEX_HOME, path.join(root, ".agents-anywhere-fork", "native", "codex"));
+  // Codex shares the official CODEX_HOME with the Codex desktop (user ruling 2026-12-09): never forced.
+  assert.equal(environment().CODEX_HOME, process.env.CODEX_HOME);
   assert.equal(environment().CLAUDE_CONFIG_DIR, path.join(root, ".agents-anywhere-fork", "native", "claude"));
   assert.equal(environment().CLAUDE_SECURESTORAGE_CONFIG_DIR, environment().CLAUDE_CONFIG_DIR);
   assert.equal(environment().AGENT_CONNECTOR_DATA_DIR, root);

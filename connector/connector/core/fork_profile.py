@@ -64,10 +64,16 @@ def fork_root(home: Path | None = None) -> Path:
 
 
 def native_environment(home: Path | None = None) -> dict[str, str]:
+    """Isolated native configuration of the Fork profile.
+
+    Codex is deliberately NOT isolated (user ruling 2026-12-09): the Fork shares
+    the official CODEX_HOME so that threads of the official Codex desktop are
+    discovered and followed. The former Fork Codex home
+    (``~/.agents-anywhere-fork/native/codex``) is left untouched on disk.
+    """
     root = fork_root(home) / "native"
     return {
         PROFILE_ENV: "fork",
-        "CODEX_HOME": str(root / "codex"),
         "CLAUDE_CONFIG_DIR": str(root / "claude"),
         "CLAUDE_SECURESTORAGE_CONFIG_DIR": str(root / "claude"),
     }
@@ -81,7 +87,7 @@ def validate_fork_environment(home: Path | None = None) -> None:
                 "Fork requires its isolated native configuration directories"
             )
     root = fork_root(home)
-    for path in (root, root / "native", root / "native/codex", root / "native/claude"):
+    for path in (root, root / "native", root / "native/claude"):
         if path.resolve() != path.absolute():
             raise RuntimeError(
                 "Fork native configuration cannot use links or junctions"
@@ -94,8 +100,7 @@ def prepare_native_profile(home: Path | None = None) -> dict[str, str]:
     validate_fork_environment(home)
     for path in (fork_root(home), fork_root(home) / "native"):
         path.mkdir(parents=True, mode=0o700, exist_ok=True)
-    for name in ("CODEX_HOME", "CLAUDE_CONFIG_DIR"):
-        Path(environment[name]).mkdir(parents=True, mode=0o700, exist_ok=True)
+    Path(environment["CLAUDE_CONFIG_DIR"]).mkdir(parents=True, mode=0o700, exist_ok=True)
     return environment
 
 

@@ -973,7 +973,6 @@ export class ConnectorSupervisor {
       AA_CONNECTOR_OWNER_KIND: "desktop-workbench",
       AA_CONNECTOR_PROFILE: "fork",
       AGENT_CONNECTOR_DATA_DIR: this.options.dataPath,
-      CODEX_HOME: path.join(this.options.homePath, ".agents-anywhere-fork", "native", "codex"),
       CLAUDE_CONFIG_DIR: path.join(this.options.homePath, ".agents-anywhere-fork", "native", "claude"),
       CLAUDE_SECURESTORAGE_CONFIG_DIR: path.join(this.options.homePath, ".agents-anywhere-fork", "native", "claude"),
       AA_PI_NPM_ROOT: path.join(this.options.dataPath, "pi-npm-runtimes"),

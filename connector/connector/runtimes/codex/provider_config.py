@@ -261,11 +261,39 @@ def normalize_codex_home(raw: Any) -> str | None:
     return canonical_path(expanded)
 
 
+def legacy_fork_codex_home() -> Path:
+    from connector.core.fork_profile import fork_root
+
+    return fork_root() / "native" / "codex"
+
+
+def drop_legacy_fork_isolation(values: dict[str, Any]) -> dict[str, Any]:
+    """Saved values written while the Fork forced Codex isolation are not user choices.
+
+    Until 2026-12-09 the Fork profile forced ipcEnabled/ipcDeeplinkHandoff/useSystemCodex
+    to false and the Codex home to ~/.agents-anywhere-fork/native/codex. Those forced
+    values must not keep the official Codex linkage disabled after the upgrade
+    (user ruling: official linkage, upstream defaults, no mode switch). Nothing on
+    disk is touched; the old Fork Codex home stays where it is.
+    """
+    if not fork_enabled():
+        return values
+    legacy = values.get("ipcEnabled") is False  # only the forced era saved this in the Fork
+    for key in ("ipcEnabled", "ipcDeeplinkHandoff", "useSystemCodex"):
+        if values.get(key) is False:
+            values.pop(key)
+    home = values.get("codexHome")
+    # A deliberate later choice of the old directory (to continue old Fork sessions) is kept.
+    if legacy and isinstance(home, str) and home.strip():
+        try:
+            if Path(home).expanduser().resolve() == legacy_fork_codex_home().resolve():
+                values.pop("codexHome")
+        except (OSError, RuntimeError):
+            pass
+    return values
+
+
 def effective_codex_home(configured_home: str | None) -> str:
-    if fork_enabled() and configured_home is not None:
-        expected = canonical_path(os.environ["CODEX_HOME"])
-        if canonical_path(configured_home) != expected:
-            raise RuntimeInvalidRequestError("Fork Codex Home must use its isolated profile")
     if configured_home is not None:
         return configured_home
     environment_home = normalize_codex_home(os.environ.get("CODEX_HOME"))

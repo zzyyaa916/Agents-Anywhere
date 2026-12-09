@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import importlib.util
-import os
 import sys
 from pathlib import Path
 
@@ -14,7 +13,6 @@ from connector.core.fork_profile import (
 )
 from connector.launch import launch_target
 from connector.runtimes.codex.sdk.binary import (
-    LoginShellPathResult,
     codex_launch_command,
     codex_runtime_environment,
     select_codex_runtime_binary,
@@ -26,12 +24,10 @@ def codex_command(
 ) -> tuple[list[str], dict[str, str]]:
     if fork_enabled():
         validate_fork_environment()
-    if fork_enabled() and not executable:
-        environment, shell_path = dict(os.environ), LoginShellPathResult(None, None)
-    else:
-        environment, shell_path = codex_runtime_environment(None)
+    # Codex shares the official CODEX_HOME and system Codex (user ruling 2026-12-09).
+    environment, shell_path = codex_runtime_environment(None)
     selection = select_codex_runtime_binary(
-        "sdk_bundled" if fork_enabled() and not executable else "prefer_system",
+        "prefer_system",
         environment,
         shell_path,
         configured_path=executable,

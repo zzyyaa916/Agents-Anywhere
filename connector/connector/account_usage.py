@@ -13,8 +13,9 @@ from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
-from connector.core.fork_profile import broker_executable, fork_enabled
+from connector.core.fork_profile import broker_executable
 from connector.native_cli import claude_command, codex_command
+from connector.runtimes.codex.provider_config import effective_codex_home
 
 MINIMUM = {"codex": 60, "claude_code": 300}
 PLANS = {"free", "plus", "pro", "max", "team", "business", "enterprise", "edu", "go"}
@@ -436,8 +437,9 @@ class AccountUsageRpc:
         if (
             values.get("modelGateway")
             or values.get("environment")
-            or (values.get("codexHome") and (not fork_enabled()
-                or Path(values["codexHome"]).resolve() != Path(os.environ["CODEX_HOME"]).resolve()))
+            or (values.get("codexHome")
+                and Path(values["codexHome"]).resolve()
+                != Path(effective_codex_home(None)).resolve())
         ):
             # Custom credential environments need explicit profile support; never read a different account.
             return {

@@ -75,8 +75,6 @@ class CodexUsage:
     async def auth(self):
         if fork_enabled():
             validate_fork_environment()
-            if self.home.resolve() != Path(os.environ["CODEX_HOME"]).resolve():
-                raise CodexUsageUnavailable("unsupported_profile")
         auth = await asyncio.to_thread(read_auth, self.home)
         if not auth or auth["type"] != "chatgpt":
             raise CodexUsageUnavailable("unsupported_auth")
