@@ -1,0 +1,10 @@
+[20261212T141337-2535101-27089] class=heavy start=2026-12-12T14:13:37+00:00 cmd=/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python /home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/run_selftests.py
+[20261212T141337-2535101-27089] admitted avail=19388MB psi_full60=0.00 disk=11G waited=0s
+[20261212T141337-2535101-27089] launching scope=aa-task-20261212T141337-2535101-27089
+contract-final exit=0
+deadline-cleanup-final exit=0
+server-targeted-final exit=0
+queue-r2-commands-final exit=0
+connector-compat-final exit=0
+multi-server-final exit=0
+[20261212T141337-2535101-27089] exit=0 reason=ok end=2026-12-12T14:20:21+00:00

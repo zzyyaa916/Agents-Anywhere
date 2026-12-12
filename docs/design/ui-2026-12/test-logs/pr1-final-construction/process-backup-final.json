@@ -1,0 +1,18 @@
+{
+  "head": "c65e23afe90f33119725f0b335510a54e0d498a2",
+  "command": [
+    "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/process_probe.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-7865af22",
+  "startedUTC": "2026-12-12T14:20:32.381398+00:00",
+  "finishedUTC": "2026-12-12T14:20:55.869147+00:00",
+  "exitCode": 0,
+  "node": "v24.21.0",
+  "python": "Python 3.12.16",
+  "TZ": "Asia/Shanghai",
+  "environment": "ARM; own disposable test DB only; guarded scope; synthetic runtime/socket facts unless log says otherwise",
+  "rawOriginalSHA256": "7613babea5e849e2a72649fe44d4288f4a41a3e77fa70b726a30c2a0f4ef6afc",
+  "publishedLogSHA256": "7613babea5e849e2a72649fe44d4288f4a41a3e77fa70b726a30c2a0f4ef6afc",
+  "publishedLogKind": "original copy"
+}

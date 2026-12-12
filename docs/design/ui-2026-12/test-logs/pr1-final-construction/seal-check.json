@@ -1,0 +1,77 @@
+{
+  "finalProductHEAD": "de0ef02561665293c13890ffd17f64f80a16aeb4",
+  "verifiedRemoteHEAD": "de0ef02561665293c13890ffd17f64f80a16aeb4",
+  "trackedProductWorktree": "clean; only owned untracked evidence directory",
+  "frozenDesignSHA256": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7",
+  "publishedCredentialScan": "PASS",
+  "historicalMigrations": "unchanged from7865af22",
+  "candidateUpdated56641": false,
+  "56641Head": "28dd7da70c33f8534cadc614148367d59fda4f38",
+  "56641PID": 2391306,
+  "reviewStatus": "PENDING DSH INDEPENDENT REVIEW; developer self-tests only",
+  "results": {
+    "contract-release": {
+      "HEAD": "de0ef02561665293c13890ffd17f64f80a16aeb4",
+      "exitCode": 0,
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "TZ": "Asia/Shanghai"
+    },
+    "deadline-classification-release": {
+      "HEAD": "de0ef02561665293c13890ffd17f64f80a16aeb4",
+      "exitCode": 0,
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "TZ": "Asia/Shanghai"
+    },
+    "rpc-lifecycle-release": {
+      "HEAD": "de0ef02561665293c13890ffd17f64f80a16aeb4",
+      "exitCode": 0,
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "TZ": "Asia/Shanghai"
+    },
+    "queue-r2-commands-release": {
+      "HEAD": "de0ef02561665293c13890ffd17f64f80a16aeb4",
+      "exitCode": 0,
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "TZ": "Asia/Shanghai"
+    },
+    "server-targeted-final": {
+      "HEAD": "c65e23afe90f33119725f0b335510a54e0d498a2",
+      "exitCode": 0,
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "TZ": "Asia/Shanghai"
+    },
+    "connector-compat-final": {
+      "HEAD": "c65e23afe90f33119725f0b335510a54e0d498a2",
+      "exitCode": 0,
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "TZ": "Asia/Shanghai"
+    },
+    "multi-server-final": {
+      "HEAD": "c65e23afe90f33119725f0b335510a54e0d498a2",
+      "exitCode": 0,
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "TZ": "Asia/Shanghai"
+    },
+    "migration-postgres-final": {
+      "HEAD": "c65e23afe90f33119725f0b335510a54e0d498a2",
+      "exitCode": 0,
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "TZ": "Asia/Shanghai"
+    },
+    "process-backup-final": {
+      "HEAD": "c65e23afe90f33119725f0b335510a54e0d498a2",
+      "exitCode": 0,
+      "node": "v24.21.0",
+      "python": "Python 3.12.16",
+      "TZ": "Asia/Shanghai"
+    }
+  }
+}

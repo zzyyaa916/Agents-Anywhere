@@ -1,0 +1,26 @@
+{
+  "head": "de0ef02561665293c13890ffd17f64f80a16aeb4",
+  "command": [
+    "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "--tb=short",
+    "tests/test_connector_rpc_manager.py",
+    "tests/test_execution_lifecycle_integration.py",
+    "tests/test_architecture_boundaries.py",
+    "tests/test_auto_consume_restriction.py",
+    "tests/test_redis_infrastructure.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-7865af22/server",
+  "startedUTC": "2026-12-12T14:22:21.434386+00:00",
+  "finishedUTC": "2026-12-12T14:23:16.506433+00:00",
+  "exitCode": 0,
+  "node": "v24.21.0",
+  "python": "Python 3.12.16",
+  "TZ": "Asia/Shanghai",
+  "environment": "ARM; own disposable test DB only; guarded scope; synthetic runtime/socket facts unless log says otherwise",
+  "rawOriginalSHA256": "6e8235d3e26a9d6ec33a664a0720d5aa28e95d53dec7b8df42c2edc8c1157def",
+  "publishedLogSHA256": "6e8235d3e26a9d6ec33a664a0720d5aa28e95d53dec7b8df42c2edc8c1157def",
+  "publishedLogKind": "original copy"
+}

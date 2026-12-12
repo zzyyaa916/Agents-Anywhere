@@ -1,0 +1,8 @@
+[20261212T142153-2566551-22126] class=heavy start=2026-12-12T14:21:53+00:00 cmd=/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python /home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/run_release_checks.py
+[20261212T142153-2566551-22126] admitted avail=19355MB psi_full60=0.00 disk=11G waited=0s
+[20261212T142153-2566551-22126] launching scope=aa-task-20261212T142153-2566551-22126
+contract-release exit=0
+deadline-classification-release exit=0
+rpc-lifecycle-release exit=0
+queue-r2-commands-release exit=0
+[20261212T142153-2566551-22126] exit=0 reason=ok end=2026-12-12T14:24:53+00:00

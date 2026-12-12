@@ -1,0 +1,41 @@
+{
+  "previousTestedHEAD": "c65e23afe90f33119725f0b335510a54e0d498a2",
+  "finalCandidateHEAD": "de0ef02561665293c13890ffd17f64f80a16aeb4",
+  "delta": "explicit messageAccepted:null remains unknown without code/phase hints, plus five scalar regression cases",
+  "retested": "25 contract, 9 deadline/classification, 85 RPC/lifecycle/architecture/A7-A8/Redis, 80 queue/R2/session-command cases",
+  "retained": "165 migration tests from 250-case batch, Connector48, dual-server17, real PG33, real-process/backup14; covered source/methods unchanged",
+  "methodProof": [
+    {
+      "method": "_accept_execution_work",
+      "sameSourceSHA256": "5c9392cc3759c63895aae563d05b6c98d7b2b296866f3d2fc238153f2f998750"
+    },
+    {
+      "method": "_bind_client_message",
+      "sameSourceSHA256": "b9fb5c3f8fc29d0efb69e6d2a3e7a64c1e8a64fcb4d8b82b7077e26f7f4a7760"
+    },
+    {
+      "method": "_claim_client_message",
+      "sameSourceSHA256": "5f67b8e3e3b68e193c297aabee8dd5bec640997eb4ba1d49c7068a59b42d2e2b"
+    },
+    {
+      "method": "_finish_client_message",
+      "sameSourceSHA256": "72b9d5e79be1f887da433c124b9bd71a84cb6e1d17fbf8d1df1d2e1106eeb28e"
+    },
+    {
+      "method": "_lookup_client_message",
+      "sameSourceSHA256": "69de18850f4098df76aff3b23f1f3aef2e31f482046195872c96970efff39014"
+    },
+    {
+      "method": "_start_client_dispatch",
+      "sameSourceSHA256": "934bb73f7fad62cf9b11d1596296d472164b5dbae4651b72f48c885ec56f1b88"
+    }
+  ],
+  "byteIdenticalFiles": [
+    "server/agent_server/infra/db/migrations.py",
+    "server/agent_server/infra/db/schema.py",
+    "server/agent_server/infra/connector_rpc.py",
+    "server/agent_server/services/connector_notifications.py",
+    "server/agent_server/infra/repositories/active_runs.py",
+    "server/agent_server/infra/repositories/active_runs_facade.py"
+  ]
+}

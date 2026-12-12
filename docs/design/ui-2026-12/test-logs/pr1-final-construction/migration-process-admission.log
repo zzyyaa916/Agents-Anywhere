@@ -1,0 +1,6 @@
+[20261212T141338-2535187-31481] class=heavy start=2026-12-12T14:13:38+00:00 cmd=/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python /home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/run_migration_process.py
+[20261212T141338-2535187-31481] admitted avail=19320MB psi_full60=0.00 disk=11G waited=405s
+[20261212T141338-2535187-31481] launching scope=aa-task-20261212T141338-2535187-31481
+migration-postgres-final exit=0
+process-backup-final exit=0
+[20261212T141338-2535187-31481] exit=0 reason=ok end=2026-12-12T14:20:55+00:00

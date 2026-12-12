@@ -1,0 +1,251 @@
+{
+  "head": "c65e23afe90f33119725f0b335510a54e0d498a2",
+  "database": "aa_pr1_process76_307510be_test",
+  "source56641": "unchanged at28dd7da7/schema75",
+  "commands": [
+    {
+      "label": "process-pg-dump75",
+      "command": [
+        "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "-h",
+        "/var/lib/ai-agents/codex/pr1-winlink-sockets",
+        "-p",
+        "56621",
+        "-U",
+        "codex_takeover_test",
+        "-Fc",
+        "-f",
+        "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-build-final-tools/private/live-v75-before-v76.dump",
+        "aa_pr1_windows_link_test"
+      ],
+      "exitCode": 0,
+      "rawSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "process-pg-restore75",
+      "command": [
+        "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "-h",
+        "/var/lib/ai-agents/codex/pr1-winlink-sockets",
+        "-p",
+        "56621",
+        "-U",
+        "codex_takeover_test",
+        "--exit-on-error",
+        "--no-owner",
+        "--no-privileges",
+        "-d",
+        "aa_pr1_process76_307510be_test",
+        "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-build-final-tools/private/live-v75-before-v76.dump"
+      ],
+      "exitCode": 0,
+      "rawSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "process-upgrade76",
+      "command": [
+        "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/python",
+        "-m",
+        "agent_server.infra.db.migrations",
+        "upgrade"
+      ],
+      "exitCode": 0,
+      "rawSHA256": "39af082d5b2e3a874630ddcebc9c9f96f2f4cbaef885235da572ee0f59a661b3"
+    },
+    {
+      "label": "old28-on76-rejected",
+      "command": [
+        "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/python",
+        "-c",
+        "import asyncio;from agent_server.infra.db.engine import build_engine;from agent_server.infra.db.migrations import require_current_database;asyncio.run(require_current_database(build_engine()))"
+      ],
+      "exitCode": 1,
+      "rawSHA256": "2f3713028080424cd57386de6dd3e86a971d1d013285fb7e52d25964f7e48293"
+    },
+    {
+      "label": "process-pg-dump76",
+      "command": [
+        "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "-h",
+        "/var/lib/ai-agents/codex/pr1-winlink-sockets",
+        "-p",
+        "56621",
+        "-U",
+        "codex_takeover_test",
+        "-Fc",
+        "-f",
+        "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-build-final-tools/private/post-v76-new-writes.dump",
+        "aa_pr1_process76_307510be_test"
+      ],
+      "exitCode": 0,
+      "rawSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "process-pg-restore76",
+      "command": [
+        "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "-h",
+        "/var/lib/ai-agents/codex/pr1-winlink-sockets",
+        "-p",
+        "56621",
+        "-U",
+        "codex_takeover_test",
+        "--exit-on-error",
+        "--no-owner",
+        "--no-privileges",
+        "-d",
+        "aa_pr1_process76_307510be_restored76_test",
+        "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-build-final-tools/private/post-v76-new-writes.dump"
+      ],
+      "exitCode": 0,
+      "rawSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "checks": [
+    {
+      "check": "real backup restore v75 all table fingerprints",
+      "ok": true,
+      "tableCount": 95,
+      "backupSHA256": "a960bc3088c454b23adf7e6af02edbe8698721ee74e60fcc0ca116a3fa4fce90"
+    },
+    {
+      "check": "actual old28 application on restored75 DB",
+      "ok": true,
+      "http": {
+        "authConfig": 200,
+        "login": 200,
+        "identity": 200,
+        "sessions": 200,
+        "target": 200,
+        "runtimes": 200
+      }
+    },
+    {
+      "check": "old28 on v76 rejected; binary rollback alone unsupported",
+      "ok": true,
+      "exitCode": 1
+    },
+    {
+      "check": "actual candidate76 clone necessary business endpoints",
+      "ok": true,
+      "http": {
+        "authConfig": 200,
+        "login": 200,
+        "identity": 200,
+        "sessions": 200,
+        "target": 200,
+        "runtimes": 200
+      }
+    },
+    {
+      "check": "real independent claimed process abnormal exit",
+      "ok": true,
+      "exitCode": 73
+    },
+    {
+      "check": "real independent sending process abnormal exit",
+      "ok": true,
+      "exitCode": 73
+    },
+    {
+      "check": "actual candidate Server SIGKILL",
+      "ok": true,
+      "pid": 2563753,
+      "exitCode": -9
+    },
+    {
+      "check": "candidate restart business endpoints",
+      "ok": true,
+      "http": {
+        "authConfig": 200,
+        "login": 200,
+        "identity": 200,
+        "sessions": 200,
+        "target": 200,
+        "runtimes": 200
+      },
+      "pid": 2563780
+    },
+    {
+      "check": "crash expired pre-dispatch safely reclaim and old fenced",
+      "ok": true,
+      "claim": {
+        "status": "claimed",
+        "attemptId": "att_d2e9f34c20d94099aededd64ac53040a"
+      },
+      "oldDispatchAllowed": false
+    },
+    {
+      "check": "crash sending expires unknown and no blind retry",
+      "ok": true,
+      "result": {
+        "status": "unknown"
+      }
+    },
+    {
+      "check": "four real processes fresh claim and dispatch qualification",
+      "ok": true,
+      "outcomes": [
+        {
+          "status": "in_progress",
+          "qualified": false
+        },
+        {
+          "status": "claimed",
+          "qualified": true
+        },
+        {
+          "status": "in_progress",
+          "qualified": false
+        },
+        {
+          "status": "in_progress",
+          "qualified": false
+        }
+      ]
+    },
+    {
+      "check": "four real processes expired claim and dispatch qualification",
+      "ok": true,
+      "outcomes": [
+        {
+          "status": "in_progress",
+          "qualified": false
+        },
+        {
+          "status": "in_progress",
+          "qualified": false
+        },
+        {
+          "status": "claimed",
+          "qualified": true
+        },
+        {
+          "status": "in_progress",
+          "qualified": false
+        }
+      ]
+    },
+    {
+      "check": "actual baseline7865 binary rollback on v76 after new writes",
+      "ok": true,
+      "http": {
+        "authConfig": 200,
+        "login": 200,
+        "identity": 200,
+        "sessions": 200,
+        "target": 200,
+        "runtimes": 200
+      }
+    },
+    {
+      "check": "v76 backup preserves new writes when restored AS V76",
+      "ok": true,
+      "restoreDatabase": "aa_pr1_process76_307510be_restored76_test",
+      "backupSHA256": "528cd8cf919191ccdb8539628fc3c0a7a624981ed77205c241d4f0510cdd0613"
+    }
+  ],
+  "modelExecution": false,
+  "leaseExpiry": "time compressed by DB timestamp injection; real service-process exit73 and real Server kill/restart",
+  "rollbackBoundary": "preupgrade backup loses postupgrade writes; v76 dump preserves writes only for v76 restoration"
+}

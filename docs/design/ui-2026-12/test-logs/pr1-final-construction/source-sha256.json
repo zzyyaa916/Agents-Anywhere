@@ -1,0 +1,15 @@
+{
+  "server/agent_server/infra/connector_rpc.py": "7b5b58138095aa3a49cca2147194b80304d6158a60d3a883feff1294c241cdec",
+  "server/agent_server/infra/db/migrations.py": "f8574cb52439a5a0c0b7cc62ad8bf18e59ed2e1d41d98b20544c3892f950616e",
+  "server/agent_server/infra/db/schema.py": "7f8e77aab1c0f9751ec1cd145cbe7f38f754dc3eaf658a9483b6ebd4dabe1fdd",
+  "server/agent_server/infra/repositories/active_runs.py": "1aaba1a8ae67daea30e1a34c34064772b71f7c69cc3d14fd9ed94810e754d83b",
+  "server/agent_server/infra/repositories/active_runs_facade.py": "2cf08624bd8c96b7e7d65d998aadd556e82e06ad9312152bbf5fee5abd8b7b2e",
+  "server/agent_server/services/connector_notifications.py": "7df06d58aea54abe1c5c3b8afa808dafe35d633babc80484135fa3adc5029b53",
+  "server/agent_server/services/repository_ports.py": "cb4af7855ba24fa6fa2e4bf74b29843fe81c8727f79194b29818557c9743401c",
+  "server/agent_server/services/session_run.py": "24c7a348895adad6884aa7ab4093a0d700236282de6efe6811caa1be7e7634f2",
+  "server/tests/test_client_message_dispatch.py": "61e1504f9b091b0cf6470aa93c5847c4d432c8a81ed1aa43b83c987d9d89182b",
+  "server/tests/test_client_message_dispatch_recovery.py": "974e64922ac2623dadf428225f9589a8a88189d587933e9268084962d3403888",
+  "server/tests/test_database_migrations.py": "62e1b0be95f387a88b11ad927e511e2f68dea879f2c1f7e741ff25c05453504b",
+  "server/tests/test_dispatch_deadlines.py": "1aa60e1a201aa2d64a4ced0ef1a6bfbdb4295122b04793c7ceeb51960ab8df53",
+  "server/tests/test_execution_lifecycle_integration.py": "539a58b025ad9bf432aadd34b55cb77c8cb98d7e27c538f9377178d840cdcdd2"
+}

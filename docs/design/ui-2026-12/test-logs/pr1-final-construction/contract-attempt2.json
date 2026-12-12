@@ -1,0 +1,23 @@
+{
+  "head": "02417b4d157bf3b38fac1271a3f40f3e7b890df2",
+  "command": [
+    "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "--tb=short",
+    "tests/test_client_message_dispatch.py",
+    "tests/test_client_message_dispatch_recovery.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-7865af22/server",
+  "startedUTC": "2026-12-12T14:09:20.380561+00:00",
+  "finishedUTC": "2026-12-12T14:09:42.934196+00:00",
+  "exitCode": 1,
+  "node": "v24.21.0",
+  "python": "Python 3.12.16",
+  "TZ": "Asia/Shanghai",
+  "environment": "ARM; own disposable test DB only; guarded scope; synthetic runtime/socket facts unless log says otherwise",
+  "rawOriginalSHA256": "bb4a92db288896e01b8033045d0861fe73fd90a5b511083f9d6da00ac54e8aeb",
+  "publishedLogSHA256": "e653bcb46a50b78d268151285c39403cf6271746cea8ab6be5f8ecfee45b0bf5",
+  "publishedLogKind": "redacted derivative"
+}

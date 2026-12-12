@@ -1,0 +1,18 @@
+{
+  "head": "c65e23afe90f33119725f0b335510a54e0d498a2",
+  "command": [
+    "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/migration_probe.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-7865af22",
+  "startedUTC": "2026-12-12T14:20:24.821695+00:00",
+  "finishedUTC": "2026-12-12T14:20:32.373152+00:00",
+  "exitCode": 0,
+  "node": "v24.21.0",
+  "python": "Python 3.12.16",
+  "TZ": "Asia/Shanghai",
+  "environment": "ARM; own disposable test DB only; guarded scope; synthetic runtime/socket facts unless log says otherwise",
+  "rawOriginalSHA256": "781e50d593d3845d1ab4a3e8f3e0afc989d9e167e325bba2b37a08beb69d8324",
+  "publishedLogSHA256": "781e50d593d3845d1ab4a3e8f3e0afc989d9e167e325bba2b37a08beb69d8324",
+  "publishedLogKind": "original copy"
+}

@@ -1,0 +1,205 @@
+[
+  {
+    "file": "connector-compat-final.log",
+    "kind": "byte-identical original copy",
+    "originalSHA256": "7dddb2cc1347f831a6cc18a4c62a76a8461747d4ee6144b847a1ceda70c99252",
+    "publishedSHA256": "7dddb2cc1347f831a6cc18a4c62a76a8461747d4ee6144b847a1ceda70c99252",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/raw-logs/connector-compat-final.log"
+  },
+  {
+    "file": "contract-attempt1.log",
+    "kind": "byte-identical original copy",
+    "originalSHA256": "586dcdee232c67da551df4d784992910c2b29c678f7f621fea4efc052867391c",
+    "publishedSHA256": "586dcdee232c67da551df4d784992910c2b29c678f7f621fea4efc052867391c",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/raw-logs/contract-attempt1.log"
+  },
+  {
+    "file": "contract-attempt2.log",
+    "kind": "redacted derivative",
+    "originalSHA256": "bb4a92db288896e01b8033045d0861fe73fd90a5b511083f9d6da00ac54e8aeb",
+    "publishedSHA256": "e653bcb46a50b78d268151285c39403cf6271746cea8ab6be5f8ecfee45b0bf5",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/raw-logs/contract-attempt2.log"
+  },
+  {
+    "file": "contract-final.log",
+    "kind": "byte-identical original copy",
+    "originalSHA256": "fa7d987777137ee9082e3d6a8b5255f2d287d51c4169281a2fe4ea19f781e1bf",
+    "publishedSHA256": "fa7d987777137ee9082e3d6a8b5255f2d287d51c4169281a2fe4ea19f781e1bf",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/raw-logs/contract-final.log"
+  },
+  {
+    "file": "contract-release.log",
+    "kind": "byte-identical original copy",
+    "originalSHA256": "3b8664ddd7c875c890419ed148aea5dc0d80d9fce1fb8e0fb10fad3ea53cb70a",
+    "publishedSHA256": "3b8664ddd7c875c890419ed148aea5dc0d80d9fce1fb8e0fb10fad3ea53cb70a",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/raw-logs/contract-release.log"
+  },
+  {
+    "file": "deadline-classification-release.log",
+    "kind": "byte-identical original copy",
+    "originalSHA256": "067eb1354e3e7260bffd376660dcb33e36ab36ef3b860ba90da0595bbc1462ca",
+    "publishedSHA256": "067eb1354e3e7260bffd376660dcb33e36ab36ef3b860ba90da0595bbc1462ca",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/raw-logs/deadline-classification-release.log"
+  },
+  {
+    "file": "deadline-cleanup-final.log",
+    "kind": "byte-identical original copy",
+    "originalSHA256": "c2c72b2dd236898efa51abd84f52c7ae66d1560f47915a914ca2fc13583d9706",
+    "publishedSHA256": "c2c72b2dd236898efa51abd84f52c7ae66d1560f47915a914ca2fc13583d9706",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/raw-logs/deadline-cleanup-final.log"
+  },
+  {
+    "file": "migration-postgres-final.log",
+    "kind": "byte-identical original copy",
+    "originalSHA256": "781e50d593d3845d1ab4a3e8f3e0afc989d9e167e325bba2b37a08beb69d8324",
+    "publishedSHA256": "781e50d593d3845d1ab4a3e8f3e0afc989d9e167e325bba2b37a08beb69d8324",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/raw-logs/migration-postgres-final.log"
+  },
+  {
+    "file": "migration-process-admission.log",
+    "kind": "byte-identical original copy",
+    "originalSHA256": "52ed4ebdade78426740b26e370a61d1f36e08ede4fcbca046063f8af563acd05",
+    "publishedSHA256": "52ed4ebdade78426740b26e370a61d1f36e08ede4fcbca046063f8af563acd05",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/raw-logs/migration-process-admission.log"
+  },
+  {
+    "file": "multi-server-final.log",
+    "kind": "byte-identical original copy",
+    "originalSHA256": "2ee01593b232357e045589913c102fa0edfdc72c4843b8f61dc2afc30e2dc484",
+    "publishedSHA256": "2ee01593b232357e045589913c102fa0edfdc72c4843b8f61dc2afc30e2dc484",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/raw-logs/multi-server-final.log"
+  },
+  {
+    "file": "old28-on76-rejected.log",
+    "kind": "byte-identical original copy",
+    "originalSHA256": "2f3713028080424cd57386de6dd3e86a971d1d013285fb7e52d25964f7e48293",
+    "publishedSHA256": "2f3713028080424cd57386de6dd3e86a971d1d013285fb7e52d25964f7e48293",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/raw-logs/old28-on76-rejected.log"
+  },
+  {
+    "file": "process-backup-final.log",
+    "kind": "byte-identical original copy",
+    "originalSHA256": "7613babea5e849e2a72649fe44d4288f4a41a3e77fa70b726a30c2a0f4ef6afc",
+    "publishedSHA256": "7613babea5e849e2a72649fe44d4288f4a41a3e77fa70b726a30c2a0f4ef6afc",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/raw-logs/process-backup-final.log"
+  },
+  {
+    "file": "process-pg-dump75.log",
+    "kind": "byte-identical original copy",
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/raw-logs/process-pg-dump75.log"
+  },
+  {
+    "file": "process-pg-dump76.log",
+    "kind": "byte-identical original copy",
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/raw-logs/process-pg-dump76.log"
+  },
+  {
+    "file": "process-pg-restore75.log",
+    "kind": "byte-identical original copy",
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/raw-logs/process-pg-restore75.log"
+  },
+  {
+    "file": "process-pg-restore76.log",
+    "kind": "byte-identical original copy",
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/raw-logs/process-pg-restore76.log"
+  },
+  {
+    "file": "process-upgrade76.log",
+    "kind": "byte-identical original copy",
+    "originalSHA256": "39af082d5b2e3a874630ddcebc9c9f96f2f4cbaef885235da572ee0f59a661b3",
+    "publishedSHA256": "39af082d5b2e3a874630ddcebc9c9f96f2f4cbaef885235da572ee0f59a661b3",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/raw-logs/process-upgrade76.log"
+  },
+  {
+    "file": "queue-r2-commands-final.log",
+    "kind": "byte-identical original copy",
+    "originalSHA256": "ce652637ffa022fe4cc59182afd31c035a90e9e171ca42a43636542a6f35dd0d",
+    "publishedSHA256": "ce652637ffa022fe4cc59182afd31c035a90e9e171ca42a43636542a6f35dd0d",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/raw-logs/queue-r2-commands-final.log"
+  },
+  {
+    "file": "queue-r2-commands-release.log",
+    "kind": "byte-identical original copy",
+    "originalSHA256": "0c4b3a72721b274f77fb8f873f18650ed3bbfb00c511df0e5ee42a302ba59a64",
+    "publishedSHA256": "0c4b3a72721b274f77fb8f873f18650ed3bbfb00c511df0e5ee42a302ba59a64",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/raw-logs/queue-r2-commands-release.log"
+  },
+  {
+    "file": "release-admission.log",
+    "kind": "byte-identical original copy",
+    "originalSHA256": "ca54f924cb98fb2c1f9cc1511e6beceea7af09804482c057fa03c35c525b6470",
+    "publishedSHA256": "ca54f924cb98fb2c1f9cc1511e6beceea7af09804482c057fa03c35c525b6470",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/raw-logs/release-admission.log"
+  },
+  {
+    "file": "rpc-lifecycle-release.log",
+    "kind": "byte-identical original copy",
+    "originalSHA256": "6e8235d3e26a9d6ec33a664a0720d5aa28e95d53dec7b8df42c2edc8c1157def",
+    "publishedSHA256": "6e8235d3e26a9d6ec33a664a0720d5aa28e95d53dec7b8df42c2edc8c1157def",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/raw-logs/rpc-lifecycle-release.log"
+  },
+  {
+    "file": "selftest-admission.log",
+    "kind": "byte-identical original copy",
+    "originalSHA256": "32ad0be6d80dcc746b5bb911916c16b9980b6a61bfcb66a2bfe305aa0b615af7",
+    "publishedSHA256": "32ad0be6d80dcc746b5bb911916c16b9980b6a61bfcb66a2bfe305aa0b615af7",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/raw-logs/selftest-admission.log"
+  },
+  {
+    "file": "server-targeted-final.log",
+    "kind": "byte-identical original copy",
+    "originalSHA256": "8b453fd568f626e4dccd04b39282998c11d25f7001ee835745b099b1c5e6833d",
+    "publishedSHA256": "8b453fd568f626e4dccd04b39282998c11d25f7001ee835745b099b1c5e6833d",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/raw-logs/server-targeted-final.log"
+  },
+  {
+    "kind": "private original application log",
+    "file": "baseline7865-on76-with-new-writes.log",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/baseline7865-on76-with-new-writes.log",
+    "originalSHA256": "989886ed72e31a830f5dd8e0a53294b2adc4fedb85081450b3f02eed01329734",
+    "published": false
+  },
+  {
+    "kind": "private original application log",
+    "file": "candidate76-aftercrash.log",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/candidate76-aftercrash.log",
+    "originalSHA256": "99c110ff712e4a9cd56588030bc567216ac65e64b7446251b6b7cc23040ebc27",
+    "published": false
+  },
+  {
+    "kind": "private original application log",
+    "file": "candidate76-beforecrash.log",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/candidate76-beforecrash.log",
+    "originalSHA256": "e5e62217433c83c7e34df6b33acdbb794d9fe5fda6f8bc80aacf381ab8220be1",
+    "published": false
+  },
+  {
+    "kind": "private original application log",
+    "file": "old28-restored75.log",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/old28-restored75.log",
+    "originalSHA256": "0b1bcd554c099d02aa627d14087d274fd085a83938694c0895255f2d58a3276f",
+    "published": false
+  },
+  {
+    "kind": "private original application log",
+    "file": "server-A.log",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/ta03/server-A.log",
+    "originalSHA256": "b72ba5f53ee1806995d61affbabdd488961ed12baa91d98898a004af319db422",
+    "published": false
+  },
+  {
+    "kind": "private original application log",
+    "file": "server-B.log",
+    "privateOriginal": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-build-final-tools/private/ta03/server-B.log",
+    "originalSHA256": "4539957f7deab96f4574ded2fa8eaeccb2a6918cfd5829d9bb73c115aec04411",
+    "published": false
+  }
+]

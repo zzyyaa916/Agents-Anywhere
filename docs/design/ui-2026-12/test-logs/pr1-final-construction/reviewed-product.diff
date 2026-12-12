@@ -1,0 +1,1473 @@
+diff --git a/server/agent_server/infra/connector_rpc.py b/server/agent_server/infra/connector_rpc.py
+index 8f22f3bf..43870ada 100644
+--- a/server/agent_server/infra/connector_rpc.py
++++ b/server/agent_server/infra/connector_rpc.py
+@@ -68,7 +68,7 @@ class ConnectorRpcManager:
+         self.instance_id = instance_id or f"srv_{secrets.token_urlsafe(12)}"
+         self._connections: dict[str, ConnectorConnection] = {}
+         self._routed_pending: dict[str, asyncio.Future[dict[str, Any]]] = {}
+-        self._late_pending: dict[str, asyncio.Future[dict[str, Any]]] = {}
++        self._late_pending: dict[str, asyncio.Queue[dict[str, Any]]] = {}
+         self._routing_tasks: set[asyncio.Task[None]] = set()
+         self._heartbeat_timeout_seconds = heartbeat_timeout_seconds
+         self._clock = clock
+@@ -393,7 +393,13 @@ class ConnectorRpcManager:
+             return result, connection.connection_id
+         if not self._coordinator.distributed:
+             raise ConnectorDispatchNotStartedError("connector is offline")
+-        lease = await self._get_lease(connector_id)
++        started = time.monotonic()
++        try:
++            async with asyncio.timeout(timeout):
++                lease = await self._get_lease(connector_id)
++        except TimeoutError as exc:
++            raise ConnectorDispatchNotStartedError("connector lookup timed out before dispatch") from exc
++        timeout = max(0, timeout - (time.monotonic() - started))
+         if lease is None or not lease.ready:
+             raise ConnectorDispatchNotStartedError("connector is offline")
+         result = await self._route(
+@@ -464,149 +470,150 @@ class ConnectorRpcManager:
+         if not isinstance(request_id, str):
+             return None
+         future = connection.pending.get(request_id)
+-        if future is None:
+-            future = self._late_pending.get(request_id)
+         if future is not None and not future.done():
+             future.set_result(message)
++        elif (queue := self._late_pending.get(request_id)) is not None:
++            queue.put_nowait(message)
+         return None
+ 
+-    async def _await_late_response(
+-        self,
+-        request_id: str,
+-        future: asyncio.Future[dict[str, Any]],
+-        callback: Callable[[dict[str, Any]], Awaitable[None]],
+-    ) -> None:
++    def _watch_late_response(self, request_id, future, callback):
++        queue = asyncio.Queue()
++        if future.done() and not future.cancelled() and future.exception() is None:
++            queue.put_nowait(future.result())
++        self._late_pending[request_id] = queue
++        task = asyncio.create_task(self._await_late_response(request_id, queue, callback))
++        self._routing_tasks.add(task)
++        task.add_done_callback(self._routing_tasks.discard)
++        return task
++
++    async def _await_late_response(self, request_id, queue, callback) -> None:
+         try:
+-            response = await asyncio.wait_for(asyncio.shield(future), timeout=300)
+-        except (asyncio.TimeoutError, asyncio.CancelledError):
++            async with asyncio.timeout(300):
++                while True:
++                    response = await queue.get()
++                    await callback(response)
++                    # A routed owner can report its timeout before forwarding
++                    # the actual late ACK. Do not consume that ACK's slot.
++                    if response.get("ok") is not False or (response.get("error") or {}).get("type") not in {"offline", "timeout"}:
++                        break
++        except (TimeoutError, asyncio.CancelledError, ConnectorOfflineError):
++            # Disconnection cannot manufacture an ACK. Durable native facts
++            # and public receipt recovery remain available after restart.
+             return
++        except Exception:
++            logger.exception("late connector result reconciliation failed request_id={}", request_id)
+         finally:
+-            self._late_pending.pop(request_id, None)
+-        await callback(response)
++            if self._late_pending.get(request_id) is queue:
++                self._late_pending.pop(request_id, None)
+ 
+     async def _request_local(
+-        self,
+-        connection: ConnectorConnection,
+-        method: str,
+-        params: dict[str, Any],
+-        *,
+-        timeout: float,
++        self, connection: ConnectorConnection, method: str, params: dict[str, Any],
++        *, timeout: float,
+         late_callback: Callable[[dict[str, Any]], Awaitable[None]] | None = None,
+     ) -> Any:
+         connector_id = connection.connector_id
+         request_id = f"rpc_{secrets.token_urlsafe(10)}"
+-        request_started_at = time.monotonic()
+-        future: asyncio.Future[dict[str, Any]] = (
+-            asyncio.get_running_loop().create_future()
+-        )
++        future = asyncio.get_running_loop().create_future()
+         connection.pending[request_id] = future
++        write_started = False
+         try:
+-            async with connection.send_lock:
+-                if self._connections.get(
+-                    connector_id
+-                ) is not connection or not self._is_local_online(connection):
+-                    raise ConnectorDispatchNotStartedError("connector is offline")
+-                try:
+-                    await connection.websocket.send_json(
+-                        {
+-                            "id": request_id,
+-                            "type": "request",
+-                            "method": method,
+-                            "params": params,
+-                        }
+-                    )
+-                    logger.info(
+-                        "connector rpc request sent connector_id={} method={} request_id={}",
+-                        connector_id,
+-                        method,
+-                        request_id,
+-                    )
+-                except (RuntimeError, OSError) as exc:
+-                    await self.unregister(connector_id, connection)
+-                    if future.done():
+-                        future.exception()
+-                    # A write may have partially reached the Connector.
+-                    raise ConnectorDispatchUnknownError("connector disconnected while sending") from exc
+-            try:
+-                response = await asyncio.wait_for(asyncio.shield(future), timeout=timeout)
+-            except asyncio.TimeoutError as exc:
+-                if late_callback is not None:
+-                    self._late_pending[request_id] = future
+-                    task = asyncio.create_task(
+-                        self._await_late_response(request_id, future, late_callback)
+-                    )
+-                    self._routing_tasks.add(task)
+-                    task.add_done_callback(self._routing_tasks.discard)
+-                raise ConnectorDispatchUnknownError("connector ACK timed out") from exc
+-            logger.info(
+-                "connector rpc response received connector_id={} method={} request_id={} elapsed_ms={:.1f}",
+-                connector_id,
+-                method,
+-                request_id,
+-                (time.monotonic() - request_started_at) * 1000,
+-            )
++            # One deadline covers the queue, socket write and ACK. Cancellation
++            # during a write is unknown, never proof that no frame arrived.
++            async with asyncio.timeout(timeout):
++                async with connection.send_lock:
++                    if (self._connections.get(connector_id) is not connection
++                            or not self._is_local_online(connection)):
++                        raise ConnectorDispatchNotStartedError("connector is offline")
++                    write_started = True
++                    try:
++                        await connection.websocket.send_json({
++                            "id": request_id, "type": "request",
++                            "method": method, "params": params,
++                        })
++                    except (RuntimeError, OSError) as exc:
++                        await self.unregister(connector_id, connection)
++                        raise ConnectorDispatchUnknownError("connector disconnected while sending") from exc
++                    logger.info("connector rpc request sent connector_id={} method={} request_id={}",
++                                connector_id, method, request_id)
++                response = await asyncio.shield(future)
++        except (TimeoutError, ConnectorOfflineError) as exc:
++            if write_started and late_callback is not None and not future.done():
++                self._watch_late_response(request_id, future, late_callback)
++            if not write_started:
++                raise ConnectorDispatchNotStartedError("connector dispatch did not start") from exc
++            raise ConnectorDispatchUnknownError("connector dispatch or ACK outcome is unknown") from exc
++        except asyncio.CancelledError:
++            if write_started and late_callback is not None and not future.done():
++                self._watch_late_response(request_id, future, late_callback)
++            raise
+         finally:
+             connection.pending.pop(request_id, None)
+-
++            if future.done() and not future.cancelled():
++                future.exception()
+         if response.get("ok") is True:
+             return response.get("result")
+         error = response.get("error") or {}
+-        raise ConnectorRpcError(
+-            error.get("code", "connector_error"),
+-            error.get("message", "connector error"),
+-        )
++        raise ConnectorRpcError(error.get("code", "connector_error"),
++                                error.get("message", "connector error"))
+ 
+     async def _route(
+-        self,
+-        lease: ConnectorLease,
+-        payload: dict[str, Any],
+-        *,
+-        timeout: float,
++        self, lease: ConnectorLease, payload: dict[str, Any], *, timeout: float,
+         late_callback: Callable[[dict[str, Any]], Awaitable[None]] | None = None,
+     ) -> Any:
+         request_id = f"route_{secrets.token_urlsafe(12)}"
+-        future: asyncio.Future[dict[str, Any]] = (
+-            asyncio.get_running_loop().create_future()
+-        )
++        future = asyncio.get_running_loop().create_future()
+         self._routed_pending[request_id] = future
++        late_task = None
++        # Install before publication: the owner can send an unknown response
++        # followed immediately by its late ACK in the same listener batch.
++        if late_callback is not None:
++            late_task = self._watch_late_response(
++                request_id, asyncio.get_running_loop().create_future(), late_callback)
++        keep_late = False
+         envelope = {
+-            **payload,
+-            "requestId": request_id,
+-            "sourceInstanceId": self.instance_id,
+-            "connectionId": lease.connection_id,
++            **payload, "requestId": request_id, "sourceInstanceId": self.instance_id,
++            "connectionId": lease.connection_id, "lateResponse": late_callback is not None,
++            "deadlineUnix": time.time() + timeout,
+         }
+         try:
+-            subscribers = await self._coordinator.client.publish(
+-                self._instance_channel(lease.instance_id),
+-                json.dumps(envelope, ensure_ascii=False, separators=(",", ":")),
+-            )
+-            if not subscribers:
+-                raise ConnectorDispatchNotStartedError("connector owner is unavailable")
+             try:
+-                response = await asyncio.wait_for(asyncio.shield(future), timeout=timeout)
+-            except asyncio.TimeoutError as exc:
+-                if late_callback is not None:
+-                    self._late_pending[request_id] = future
+-                    task = asyncio.create_task(
+-                        self._await_late_response(request_id, future, late_callback)
++                async with asyncio.timeout(timeout):
++                    subscribers = await self._coordinator.client.publish(
++                        self._instance_channel(lease.instance_id),
++                        json.dumps(envelope, ensure_ascii=False, separators=(",", ":")),
+                     )
+-                    self._routing_tasks.add(task)
+-                    task.add_done_callback(self._routing_tasks.discard)
+-                raise ConnectorDispatchUnknownError("connector routed ACK timed out") from exc
++                    if not subscribers:
++                        raise ConnectorDispatchNotStartedError("connector owner is unavailable")
++                    response = await asyncio.shield(future)
++            except TimeoutError as exc:
++                keep_late = True
++                raise ConnectorDispatchUnknownError("connector routed dispatch timed out") from exc
++            except asyncio.CancelledError:
++                keep_late = True
++                raise
++            except ConnectorDispatchNotStartedError:
++                raise
++            except Exception as exc:
++                keep_late = True
++                raise ConnectorDispatchUnknownError("connector route outcome is unknown") from exc
++            if response.get("ok") is True:
++                return response.get("result")
++            error = response.get("error") or {}
++            error_type = error.get("type")
++            message = error.get("message") or "connector RPC routing failed"
++            if error_type == "not_started":
++                raise ConnectorDispatchNotStartedError(message)
++            if error_type in {"offline", "timeout"}:
++                keep_late = True
++                raise ConnectorDispatchUnknownError(message)
++            raise ConnectorRpcError(error.get("code", "connector_error"), message)
+         finally:
+             self._routed_pending.pop(request_id, None)
+-        if response.get("ok") is True:
+-            return response.get("result")
+-        error = response.get("error") or {}
+-        error_type = error.get("type")
+-        message = error.get("message") or "connector RPC routing failed"
+-        if error_type == "not_started":
+-            raise ConnectorDispatchNotStartedError(message)
+-        if error_type == "offline":
+-            raise ConnectorDispatchUnknownError(message)
+-        if error_type == "timeout":
+-            raise ConnectorDispatchUnknownError(message)
+-        raise ConnectorRpcError(error.get("code", "connector_error"), message)
++            if not keep_late and late_task is not None:
++                late_task.cancel()
++                self._late_pending.pop(request_id, None)
++            if future.done() and not future.cancelled():
++                future.exception()
+ 
+     async def _listen(self) -> None:
+         assert self._pubsub is not None
+@@ -620,10 +627,10 @@ class ConnectorRpcManager:
+             if payload.get("type") == "response":
+                 request_id = payload.get("requestId")
+                 future = self._routed_pending.get(request_id)
+-                if future is None:
+-                    future = self._late_pending.get(request_id)
+                 if future is not None and not future.done():
+                     future.set_result(payload)
++                elif (queue := self._late_pending.get(request_id)) is not None:
++                    queue.put_nowait(payload)
+                 continue
+             task = asyncio.create_task(self._handle_routed(payload))
+             self._routing_tasks.add(task)
+@@ -663,11 +670,20 @@ class ConnectorRpcManager:
+                     raise ConnectorRpcError(
+                         "invalid_route", "invalid routed RPC request"
+                     )
++                async def forward_late(response):
++                    await self._coordinator.client.publish(
++                        self._instance_channel(source_instance_id),
++                        json.dumps({**response, "type": "response", "requestId": request_id},
++                                   ensure_ascii=False, separators=(",", ":")),
++                    )
++                remaining = float(payload.get("timeout") or 30)
++                if "deadlineUnix" in payload:
++                    remaining = min(remaining, float(payload["deadlineUnix"]) - time.time())
++                if remaining <= 0:
++                    raise ConnectorDispatchNotStartedError("route expired before dispatch")
+                 result = await self._request_local(
+-                    connection,
+-                    method,
+-                    params,
+-                    timeout=float(payload.get("timeout") or 30),
++                    connection, method, params, timeout=remaining,
++                    late_callback=forward_late if payload.get("lateResponse") else None,
+                 )
+             else:
+                 raise ConnectorRpcError("invalid_route", "unsupported routed operation")
+diff --git a/server/agent_server/infra/db/migrations.py b/server/agent_server/infra/db/migrations.py
+index a90a08c5..6e506a81 100644
+--- a/server/agent_server/infra/db/migrations.py
++++ b/server/agent_server/infra/db/migrations.py
+@@ -14,7 +14,7 @@ from typing import Literal
+ from alembic import command
+ from alembic.config import Config
+ from alembic.runtime.migration import MigrationContext
+-from sqlalchemy import inspect, text
++from sqlalchemy import Text, inspect, text
+ from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
+ from sqlalchemy.pool import NullPool
+ 
+@@ -790,14 +790,18 @@ def _client_receipts_complete(inspector, *, include_fencing: bool) -> bool:
+     if table not in inspector.get_table_names():
+         return False
+     columns = {column["name"]: column for column in inspector.get_columns(table)}
+-    required = set(_CLIENT_RECEIPT_NOT_NULL)
++    required = _CLIENT_RECEIPT_NOT_NULL | {
++        "result_json", "error_code", "error_message", "dispatched_at",
++    }
++    not_null = set(_CLIENT_RECEIPT_NOT_NULL)
+     if include_fencing:
+-        required.add("phase")
+-        if not {"lease_expires_at", "work_id", "lifecycle_attempt_id"}.issubset(columns):
+-            return False
++        required |= {"phase", "lease_expires_at", "work_id", "lifecycle_attempt_id"}
++        not_null.add("phase")
+     if not required.issubset(columns):
+         return False
+-    if any(columns[name].get("nullable", True) for name in _CLIENT_RECEIPT_NOT_NULL):
++    if any(not isinstance(columns[name]["type"], Text)
++           or columns[name].get("nullable", True) != (name not in not_null)
++           for name in required):
+         return False
+     pk = inspector.get_pk_constraint(table)
+     if set(pk.get("constrained_columns") or []) != {"session_id", "client_message_id"}:
+@@ -806,15 +810,42 @@ def _client_receipts_complete(inspector, *, include_fencing: bool) -> bool:
+     if not any(
+         fk.get("referred_table") == "sessions"
+         and set(fk.get("constrained_columns") or []) == {"session_id"}
++        and fk.get("referred_columns") == ["id"]
+         and str((fk.get("options") or {}).get("ondelete", "")).upper() == "CASCADE"
+         for fk in foreign_keys
+     ):
+         return False
+-    checks = " ".join(
+-        str(check.get("sqltext") or "")
+-        for check in inspector.get_check_constraints(table)
+-    )
+-    return "state" in checks and "claimed" in checks
++    # Compare PostgreSQL's canonical definitions, not substrings of arbitrary
++    # predicates. Unvalidated or deferrable constraints cannot prove this schema.
++    constraints = inspector.bind.execute(text(
++        "SELECT contype::text, convalidated, condeferrable, pg_get_constraintdef(oid) "
++        "FROM pg_constraint WHERE conrelid = 'client_message_receipts'::regclass "
++        "AND contype IN ('p', 'f', 'c', 'u')"
++    )).all()
++    definitions = {definition for _, valid, deferred, definition in constraints
++                   if valid and not deferred}
++    expected = {
++        "PRIMARY KEY (session_id, client_message_id)",
++        "FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE",
++        "CHECK ((state = ANY (ARRAY['claimed'::text, 'dispatched'::text, 'failed'::text, 'unknown'::text])))",
++    }
++    if definitions != expected or any(not valid or deferred for _, valid, deferred, _ in constraints):
++        return False
++    indexes = inspector.get_indexes(table)
++    required_indexes = [["state", "updated_at"]]
++    if include_fencing:
++        required_indexes.append(["state", "lease_expires_at"])
++    if any(index.get("unique") and set(index["column_names"]) != {"session_id", "client_message_id"}
++           for index in indexes):
++        return False
++    valid_indexes = inspector.bind.execute(text(
++        "SELECT c.relname FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid "
++        "WHERE i.indrelid='client_message_receipts'::regclass AND i.indisvalid AND i.indisready"
++    )).scalars().all()
++    return all(any(index["column_names"] == columns
++                   and index["name"] in valid_indexes
++                   and index.get("dialect_options", {}).get("postgresql_where") is None
++                   for index in indexes) for columns in required_indexes)
+ 
+ 
+ def _file_grants_complete(connection) -> bool:
+diff --git a/server/agent_server/infra/db/schema.py b/server/agent_server/infra/db/schema.py
+index 5000b94a..ed6db0b8 100644
+--- a/server/agent_server/infra/db/schema.py
++++ b/server/agent_server/infra/db/schema.py
+@@ -838,6 +838,10 @@ client_message_receipts = Table(
+     Column("lease_expires_at", Text, nullable=True),
+     Column("work_id", Text, nullable=True),
+     Column("lifecycle_attempt_id", Text, nullable=True),
++    CheckConstraint("state IN ('claimed', 'dispatched', 'failed', 'unknown')",
++                    name="ck_client_message_receipts_state"),
++    Index("idx_client_message_receipts_state", "state", "updated_at"),
++    Index("idx_client_message_receipts_lease", "state", "lease_expires_at"),
+ )
+ session_planning = Table("session_planning", metadata,
+     Column("session_id", Text, ForeignKey("sessions.id", ondelete="CASCADE"), primary_key=True),
+diff --git a/server/agent_server/infra/repositories/active_runs.py b/server/agent_server/infra/repositories/active_runs.py
+index 62e3a601..3ebdd411 100644
+--- a/server/agent_server/infra/repositories/active_runs.py
++++ b/server/agent_server/infra/repositories/active_runs.py
+@@ -64,6 +64,9 @@ class ActiveRunRepository:
+                 )
+             ).mappings().first()
+ 
+-    async def delete(self, session_id: str) -> None:
++    async def delete(self, session_id: str, *, expected_params_json: str | None = None) -> None:
+         async with self._engine.begin() as conn:
+-            await conn.execute(delete(active_runs_t).where(active_runs_t.c.session_id == session_id))
++            statement = delete(active_runs_t).where(active_runs_t.c.session_id == session_id)
++            if expected_params_json is not None:
++                statement = statement.where(active_runs_t.c.params_json == expected_params_json)
++            await conn.execute(statement)
+diff --git a/server/agent_server/infra/repositories/active_runs_facade.py b/server/agent_server/infra/repositories/active_runs_facade.py
+index 669fcaa3..7ada22cc 100644
+--- a/server/agent_server/infra/repositories/active_runs_facade.py
++++ b/server/agent_server/infra/repositories/active_runs_facade.py
+@@ -47,5 +47,16 @@ class ActiveRunRepositoryMixin:
+         }
+ 
+ 
+-    async def clear_active_run(self, session_id: str) -> None:
+-        await self.active_runs.delete(session_id)
++    async def clear_active_run(self, session_id: str, *, expected_binding: dict | None = None) -> None:
++        if expected_binding is None:
++            await self.active_runs.delete(session_id)
++            return
++        row = await self.active_runs.get(session_id)
++        if row is None:
++            return
++        params = _json_loads(row["params_json"])
++        if not isinstance(params, dict) or params.get("executionBinding") != expected_binding:
++            return
++        # The result may belong to an older work/attempt. CAS the exact run
++        # read above so a concurrently replaced active run cannot be deleted.
++        await self.active_runs.delete(session_id, expected_params_json=row["params_json"])
+diff --git a/server/agent_server/services/connector_notifications.py b/server/agent_server/services/connector_notifications.py
+index 06ff2001..6504ace3 100644
+--- a/server/agent_server/services/connector_notifications.py
++++ b/server/agent_server/services/connector_notifications.py
+@@ -1948,7 +1948,7 @@ async def _reconcile_client_receipts(store, session_id: str, reg) -> None:
+                 receipts.c.session_id == session_id,
+                 receipts.c.work_id == work["workId"],
+                 receipts.c.lifecycle_attempt_id == work["attemptId"],
+-                receipts.c.state == "unknown",
++                receipts.c.state.in_(["claimed", "unknown"]),
+             )
+             .values(
+                 state="dispatched",
+diff --git a/server/agent_server/services/repository_ports.py b/server/agent_server/services/repository_ports.py
+index 18b49b85..8ebe0385 100644
+--- a/server/agent_server/services/repository_ports.py
++++ b/server/agent_server/services/repository_ports.py
+@@ -281,7 +281,7 @@ class ConnectorNotificationRepository(
+         observation_origin: str,
+     ) -> bool: ...
+ 
+-    async def clear_active_run(self, session_id: str) -> None: ...
++    async def clear_active_run(self, session_id: str, *, expected_binding: dict | None = None) -> None: ...
+ 
+     async def resolve_connector_session_binding(
+         self,
+@@ -425,7 +425,7 @@ class DeviceRuntimeRepository(
+         session_id: str,
+     ) -> AbstractAsyncContextManager[None]: ...
+ 
+-    async def clear_active_run(self, session_id: str) -> None: ...
++    async def clear_active_run(self, session_id: str, *, expected_binding: dict | None = None) -> None: ...
+ 
+     async def clear_device_runtime_config(
+         self,
+@@ -566,7 +566,7 @@ class SessionRunRepository(
+         user_id: str | None = None,
+     ) -> dict[str, Any]: ...
+ 
+-    async def clear_active_run(self, session_id: str) -> None: ...
++    async def clear_active_run(self, session_id: str, *, expected_binding: dict | None = None) -> None: ...
+ 
+     async def create_session(self, **values: Any) -> SessionView: ...
+ 
+diff --git a/server/agent_server/services/session_run.py b/server/agent_server/services/session_run.py
+index 05f516b4..a185b43f 100644
+--- a/server/agent_server/services/session_run.py
++++ b/server/agent_server/services/session_run.py
+@@ -1,5 +1,6 @@
+ from __future__ import annotations
+ 
++import asyncio
+ import base64
+ import binascii
+ import hashlib
+@@ -663,7 +664,23 @@ class SessionRunService:
+         from sqlalchemy import select
+         from agent_server.infra.db.schema import client_message_receipts as receipts
+ 
++        await self._reconcile_client_message(session_id)
+         async with self._store._engine.begin() as conn:
++            # Public retries must persist the same conservative recovery used
++            # by claim(), even when admission is currently busy/offline.
++            from sqlalchemy import update, or_
++            await conn.execute(
++                update(receipts).where(
++                    receipts.c.session_id == session_id,
++                    receipts.c.client_message_id == client_message_id,
++                    receipts.c.content_digest == digest,
++                    receipts.c.state == "claimed",
++                    receipts.c.phase != "claimed",
++                    or_(receipts.c.lease_expires_at.is_(None),
++                        receipts.c.lease_expires_at < utc_now()),
++                ).values(state="unknown", phase="unknown", lease_expires_at=None,
++                         updated_at=utc_now(), error_code="stale_claim_dispatch_unknown")
++            )
+             row = (
+                 await conn.execute(
+                     select(
+@@ -748,7 +765,7 @@ class SessionRunService:
+                     ).where(
+                         receipts.c.session_id == session_id,
+                         receipts.c.client_message_id == client_message_id,
+-                    )
++                    ).with_for_update()
+                 )
+             ).mappings().one()
+             if row["content_digest"] != digest:
+@@ -825,6 +842,8 @@ class SessionRunService:
+                         error_message=None,
+                         updated_at=now,
+                         dispatched_at=None,
++                        work_id=None,
++                        lifecycle_attempt_id=None,
+                     )
+                 )
+                 if retried.rowcount:
+@@ -871,6 +890,7 @@ class SessionRunService:
+                     receipts.c.attempt_id == attempt_id,
+                     receipts.c.state == "claimed",
+                     receipts.c.phase == "claimed",
++                    receipts.c.lease_expires_at >= utc_now(),
+                 )
+                 .values(
+                     phase="sending",
+@@ -890,9 +910,9 @@ class SessionRunService:
+         result: Any = None,
+         error_code: str | None = None,
+         error_message: str | None = None,
+-    ) -> None:
++    ) -> bool:
+         """CAS the receipt outcome; a late attempt cannot overwrite a newer one."""
+-        from sqlalchemy import update
++        from sqlalchemy import update, or_, and_
+         from agent_server.infra.db.schema import client_message_receipts as receipts
+ 
+         values: dict[str, Any] = {
+@@ -909,15 +929,48 @@ class SessionRunService:
+             )
+             values["dispatched_at"] = utc_now()
+         async with self._store._engine.begin() as conn:
+-            await conn.execute(
++            updated = await conn.execute(
+                 update(receipts)
+                 .where(
+                     receipts.c.session_id == session_id,
+                     receipts.c.client_message_id == client_message_id,
+                     receipts.c.attempt_id == attempt_id,
++                    or_(
++                        receipts.c.state.in_(["claimed", "unknown"]),
++                        and_(
++                            state == "dispatched",
++                            receipts.c.state == "dispatched",
++                            receipts.c.result_json == '{"ok":true,"reconciled":"native_terminal"}',
++                        ),
++                    ),
+                 )
+                 .values(**values)
+             )
++        if state == "unknown":
++            await self._reconcile_client_message(session_id)
++        return bool(updated.rowcount)
++
++    async def _reconcile_client_message(self, session_id: str) -> None:
++        read = getattr(self._store, "read_execution_lifecycle", None)
++        if read is not None:
++            from agent_server.services.connector_notifications import _reconcile_client_receipts
++            reg, _ = await read(session_id)
++            if reg is not None:
++                await _reconcile_client_receipts(self._store, session_id, reg)
++
++    @staticmethod
++    def _dispatch_result_state(result: Any) -> str:
++        if not isinstance(result, dict) or result.get("ok") is not False:
++            return "dispatched"
++        if result.get("messageAccepted") is True:
++            return "dispatched"
++        if (("messageAccepted" in result and result["messageAccepted"] is None)
++                or (result.get("messageAccepted") is None
++             and result.get("phase") in {"outcome_unknown", "unknown"})
++                or result.get("code") in {"operation_outcome_unknown",
++                                          "command_outcome_unknown", "message_outcome_unknown"}):
++            return "unknown"
++        return "failed"
+ 
+     async def send_message(
+         self,
+@@ -1099,7 +1152,10 @@ class SessionRunService:
+ 
+         # R1: the new work is durably accepted in PG before dispatch or ACK.
+         try:
+-            binding = await self._accept_execution_work(session_id, source=lifecycle_source)
++            binding = await self._accept_execution_work(
++                session_id, source=lifecycle_source,
++                receipt=receipt, client_message_id=payload.clientMessageId,
++            )
+             if binding:
+                 # Older Connectors ignore unknown params; they never report bound facts.
+                 params["executionBinding"] = binding
+@@ -1126,32 +1182,30 @@ class SessionRunService:
+                 )
+             raise
+ 
+-        if receipt:
+-            started = await self._start_client_dispatch(
+-                session_id, payload.clientMessageId, receipt["attemptId"]
+-            )
+-            if not started:
+-                raise SessionRunConflictError({
+-                    "code": "client_message_dispatch_fenced",
+-                    "message": "this claim was superseded or already dispatched; retry is unsafe",
+-                })
+-
+         late_callback = None
+         if receipt:
+             async def _late_ack(response: dict[str, Any]) -> None:
+                 if response.get("ok") is True:
+-                    await self._finish_client_message(
++                    late_result = response.get("result")
++                    state = self._dispatch_result_state(late_result)
++                    changed = await self._finish_client_message(
+                         session_id, payload.clientMessageId, receipt["attemptId"],
+-                        "dispatched", result=response.get("result"),
++                        state, result=late_result,
++                        error_code=(str(late_result.get("code") or state)
++                                    if state != "dispatched" else None),
+                     )
+                 else:
+                     error = response.get("error") or {}
+-                    await self._finish_client_message(
++                    state = "failed" if error.get("type") == "not_started" else "unknown"
++                    changed = await self._finish_client_message(
+                         session_id, payload.clientMessageId, receipt["attemptId"],
+-                        "unknown",
++                        state,
+                         error_code=str(error.get("code") or "late_ack_unknown"),
+                         error_message=str(error.get("message") or "late ACK was not successful"),
+                     )
++                if state == "failed" and changed and binding:
++                    await self._control_execution_work(session_id, binding, "failed")
++                    await self._store.clear_active_run(session_id, expected_binding=binding)
+             late_callback = _late_ack
+ 
+         try:
+@@ -1189,6 +1243,14 @@ class SessionRunService:
+                     "unknown", error_code=exc.code, error_message=exc.message,
+                 )
+             raise SessionRunUpstreamError(exc.message or exc.code) from exc
++        except asyncio.CancelledError:
++            if receipt:
++                await asyncio.shield(self._finish_client_message(
++                    session_id, payload.clientMessageId, receipt["attemptId"],
++                    "unknown", error_code="request_cancelled",
++                    error_message="request cancelled; dispatch outcome requires reconciliation",
++                ))
++            raise
+         except Exception as exc:
+             # The transport phase was not classified; conservatively keep the
+             # attempt unknown rather than inviting a duplicate native turn.
+@@ -1198,15 +1260,9 @@ class SessionRunService:
+                     "unknown", error_code="dispatch_unknown", error_message=str(exc),
+                 )
+             raise
+-        if isinstance(result, dict) and result.get("ok") is False:
+-            unknown_outcome = (
+-                result.get("messageAccepted") is None
+-                and result.get("phase") in {"outcome_unknown", "unknown"}
+-            ) or result.get("code") in {
+-                "operation_outcome_unknown",
+-                "command_outcome_unknown",
+-                "message_outcome_unknown",
+-            }
++        if (isinstance(result, dict) and result.get("ok") is False
++                and self._dispatch_result_state(result) != "dispatched"):
++            unknown_outcome = self._dispatch_result_state(result) == "unknown"
+             if unknown_outcome:
+                 if receipt:
+                     await self._finish_client_message(
+@@ -1277,8 +1333,20 @@ class SessionRunService:
+         if not is_broad_root(root, windows=windows):
+             await grant(session.id, user_id=user_id, root=root, kind="workdir")
+ 
+-    async def _accept_execution_work(self, session_id: str, *, source: str) -> dict[str, Any] | None:
++    async def _accept_execution_work(
++        self, session_id: str, *, source: str,
++        receipt: dict[str, Any] | None = None, client_message_id: str | None = None,
++    ) -> dict[str, Any] | None:
+         """Accept new effective work: new workId+attemptId, completion invalidated."""
++        # Reserve the non-retryable phase before any lifecycle/active-run
++        # side effect. An expired/superseded claimant cannot mutate the winner.
++        if receipt and not await self._start_client_dispatch(
++            session_id, client_message_id, receipt["attemptId"]
++        ):
++            raise SessionRunConflictError({
++                "code": "client_message_dispatch_fenced",
++                "message": "this claim expired or was superseded before dispatch",
++            })
+         transition = getattr(self._store, "transition_execution_lifecycle", None)
+         if transition is None:
+             return None
+diff --git a/server/tests/test_client_message_dispatch.py b/server/tests/test_client_message_dispatch.py
+new file mode 100644
+index 00000000..7d816f97
+--- /dev/null
++++ b/server/tests/test_client_message_dispatch.py
+@@ -0,0 +1,228 @@
++"""Dispatch contract probes: real PostgreSQL/Redis + synthetic runtime/socket facts.
++NOT real model acceptance. Failed assertions are retained, not xfailed.
++"""
++import asyncio,hashlib,json,os,subprocess,sys,uuid
++from types import SimpleNamespace
++from unittest.mock import AsyncMock
++import pytest
++from sqlalchemy import select,update
++from conftest import _isolate_shared_database  # noqa: F401
++from test_connector_deletion import api,create_device,create_project,add_session  # noqa: F401
++from agent_server.services.session_run import SessionRunService,SessionRunConflictError
++from agent_server.core.models import MessageCreateRequest
++from agent_server.infra.db.schema import client_message_receipts as receipts
++from agent_server.infra.connector_rpc import ConnectorRpcManager,ConnectorDispatchUnknownError,ConnectorDispatchNotStartedError
++from agent_server.infra.redis_coordinator import RedisCoordinator
++from agent_server.services.connector_notifications import ExecutionLifecycleNotificationHandler
++from agent_server.core import execution_lifecycle as lc
++
++class Socket:
++    def __init__(self,manager,device,ack=True):self.manager=manager;self.device=device;self.ack=ack;self.sent=[]
++    async def send_json(self,p):
++        self.sent.append(p)
++        if self.ack:self.manager.resolve_response(self.device,{'id':p['id'],'ok':True,'result':{'accepted':True,'nativeTurn':'synthetic-turn'}})
++    async def close(self,**kwargs):pass
++
++class FastManager(ConnectorRpcManager):
++    async def request(self,*args,**kwargs):
++        kwargs['timeout']=.03
++        return await super().request(*args,**kwargs)
++
++def setup(api):
++    client,headers=api;dev=create_device(client,headers);proj=create_project(client,headers,dev,'final28dd');a=add_session(client,dev,proj,'native-a');b=add_session(client,dev,proj,'native-b')
++    store=client.app.state.store;manager=FastManager();svc=SessionRunService(store,manager,None)
++    svc._ensure_session_runtime_running=AsyncMock();svc._read_runtime_status=AsyncMock(return_value='idle');svc._require_session_capability=AsyncMock()
++    owner=asyncio.run(store.get_connector(dev)).userId
++    return svc,store,manager,dev,owner,a,b
++
++async def row(store,sid,mid):
++    async with store._engine.connect() as c:return (await c.execute(select(receipts).where(receipts.c.session_id==sid,receipts.c.client_message_id==mid))).mappings().one_or_none()
++
++def digest(p):return hashlib.sha256(json.dumps(p.model_dump(mode='json',exclude={'clientMessageId'}),sort_keys=True,ensure_ascii=False).encode()).hexdigest()
++
++def test_concurrent_two_services_one_claim(api):
++    svc,store,_,_,_,a,_=setup(api)
++    async def run():
++        other=SessionRunService(store,None,None)
++        rs=await asyncio.gather(*[(svc if i%2 else other)._claim_client_message(a,'same','d') for i in range(16)])
++        assert sum(x['status']=='claimed' for x in rs)==1
++        assert sum(x['status']=='in_progress' for x in rs)==15
++    asyncio.run(run())
++
++def test_failed_retry_new_attempt_fences_old_result(api):
++    svc,store,_,_,_,a,_=setup(api)
++    async def run():
++        old=await svc._claim_client_message(a,'m','d');await svc._finish_client_message(a,'m',old['attemptId'],'failed')
++        new=await svc._claim_client_message(a,'m','d');assert new['status']=='claimed';assert old['attemptId']!=new['attemptId']
++        await svc._finish_client_message(a,'m',old['attemptId'],'dispatched',result={'stale':True})
++        r=await row(store,a,'m');assert r['state']=='claimed';assert r['attempt_id']==new['attemptId']
++    asyncio.run(run())
++
++def test_conflict_and_cross_session_isolation(api):
++    svc,_,_,_,_,a,b=setup(api)
++    async def run():
++        assert (await svc._claim_client_message(a,'m','d1'))['status']=='claimed'
++        assert (await svc._claim_client_message(a,'m','d2'))['status']=='conflict'
++        assert (await svc._claim_client_message(b,'m','d2'))['status']=='claimed'
++    asyncio.run(run())
++
++def test_dispatched_replays_original_and_unknown_not_success(api):
++    svc,_,_,_,_,a,_=setup(api)
++    async def run():
++        x=await svc._claim_client_message(a,'m','d');await svc._finish_client_message(a,'m',x['attemptId'],'dispatched',result={'original':{'v':1}})
++        assert await svc._claim_client_message(a,'m','d')=={'status':'duplicate','result':{'original':{'v':1}}}
++        x=await svc._claim_client_message(a,'u','d');await svc._finish_client_message(a,'u',x['attemptId'],'unknown')
++        assert (await svc._claim_client_message(a,'u','d'))['status']=='unknown'
++    asyncio.run(run())
++
++@pytest.mark.parametrize('kind',['busy','stopped'])
++def test_precheck_failure_then_same_id_retry(api,kind):
++    svc,store,mgr,dev,user,a,_=setup(api)
++    async def run():
++        sock=Socket(mgr,dev);await mgr.register(dev,sock)
++        try:
++            p=MessageCreateRequest(content='protocol probe',clientMessageId='retry')
++            session=await store.get_session(a)
++            if kind=='busy':svc._read_runtime_status.return_value='running'
++            else:svc._ensure_session_runtime_running.side_effect=SessionRunConflictError('runtime_not_started')
++            with pytest.raises(SessionRunConflictError):await svc._send_message_admitted(session,p,user_id=user)
++            assert await row(store,a,'retry') is None
++            svc._read_runtime_status.return_value='idle';svc._ensure_session_runtime_running.side_effect=None
++            assert (await svc._send_message_admitted(session,p,user_id=user)).ok
++            assert (await row(store,a,'retry'))['state']=='dispatched';assert len(sock.sent)==1
++        finally:await mgr.close()
++    asyncio.run(run())
++
++def test_original_result_replay_not_blocked_by_current_busy(api):
++    svc,store,_,_,user,a,_=setup(api)
++    async def run():
++        p=MessageCreateRequest(content='original',clientMessageId='replay');x=await svc._claim_client_message(a,'replay',digest(p));await svc._finish_client_message(a,'replay',x['attemptId'],'dispatched',result={'original':'result'})
++        svc._read_runtime_status.return_value='running'
++        result=await svc.send_message(a,p,user_id=user)
++        assert result.ok and result.result=={'original':'result'}
++    asyncio.run(run())
++
++def test_real_process_crash_claim_is_recovered_not_permanent_in_progress(api):
++    svc,store,_,_,_,a,_=setup(api)
++    # Independent process really commits claim, then exits abnormally before dispatch.
++    code="""import asyncio,os,json
++from types import SimpleNamespace
++from sqlalchemy.ext.asyncio import create_async_engine
++from sqlalchemy.pool import NullPool
++from agent_server.services.session_run import SessionRunService
++async def run():
++ e=create_async_engine(os.environ['AGENT_SERVER_TEST_DB_URL'],poolclass=NullPool)
++ r=await SessionRunService(SimpleNamespace(_engine=e),None,None)._claim_client_message(os.environ['AUDIT_SID'],'crashed','d')
++ print(json.dumps(r),flush=True)
++asyncio.run(run());os._exit(73)
++"""
++    child=subprocess.run([sys.executable,'-c',code],env=dict(os.environ,AUDIT_SID=a),capture_output=True,text=True)
++    assert child.returncode==73,child.stderr
++    assert json.loads(child.stdout)['status']=='claimed'
++    async def run():
++        async with store._engine.begin() as c:await c.execute(update(receipts).where(receipts.c.session_id==a).values(updated_at='2000-01-01T00:00:00Z',lease_expires_at='2000-01-01T00:00:00Z'))
++        result=await svc._claim_client_message(a,'crashed','d')
++        assert result['status']=='claimed',f'expired pre-send claim not safely reclaimed: {result}'
++    asyncio.run(run())
++
++@pytest.mark.parametrize('with_id',[True,False])
++def test_trusted_late_native_result_reconciles_unknown(api,with_id):
++    svc,store,mgr,dev,user,a,_=setup(api)
++    async def run():
++        await store.record_connector_connection(dev,instance_id='audit-host')
++        sock=Socket(mgr,dev,ack=False);await mgr.register(dev,sock)
++        try:
++            p=MessageCreateRequest(content='accepted but ACK lost',clientMessageId='late' if with_id else None)
++            with pytest.raises(SessionRunConflictError):await svc._send_message_admitted(await store.get_session(a),p,user_id=user)
++            params=sock.sent[-1]['params'];binding=params['executionBinding']
++            # Real manager drops a late ACK after timeout; no callback is invented.
++            mgr.resolve_response(dev,{'id':sock.sent[-1]['id'],'ok':True,'result':{'accepted':True,'nativeTurn':'audit-native'}})
++            for seq,event,extra in [(1,'started',{}),(2,'terminal',{'outcome':'normal','normalSource':'codex.turn.completed'}),(3,'drained',{})]:
++                await ExecutionLifecycleNotificationHandler(store).apply(connector_id=dev,method='session.executionLifecycle',params={'sessionId':a,'runtime':'codex','runtimeId':'codex','event':event,'instanceId':'audit-host','hostEpoch':'audit-host','nativeExecutionId':'audit-native','observationSeq':seq,'executionBinding':binding,**extra})
++            reg,_=await store.read_execution_lifecycle(a)
++            assert lc.execution_finished_normally(reg),'trusted same-attempt terminal/drain cannot reconcile unknown control'
++            if with_id:assert (await row(store,a,'late'))['state']=='dispatched','late result never reconciles receipt'
++        finally:await mgr.close()
++    asyncio.run(run())
++
++def test_rpc_timeout_includes_send_queue_and_write():
++    async def run():
++        mgr=ConnectorRpcManager();gate=asyncio.Event()
++        class Blocked(Socket):
++            async def send_json(self,p):await gate.wait()
++        await mgr.register('d',Blocked(mgr,'d'))
++        task=asyncio.create_task(mgr.request('d','session.send_message',{},timeout=.02))
++        try:
++            await asyncio.sleep(.12)
++            assert task.done(),'timeout applies only after send_json, write remains unbounded'
++        finally:
++            task.cancel()
++            await asyncio.gather(task,return_exceptions=True)
++            await mgr.close()
++    asyncio.run(run())
++
++def test_real_redis_routed_presend_failure_keeps_not_started():
++    async def run():
++        prefix='final28dd-'+uuid.uuid4().hex
++        a=RedisCoordinator(os.environ['AUDIT_REDIS_URL'],prefix=prefix);b=RedisCoordinator(os.environ['AUDIT_REDIS_URL'],prefix=prefix)
++        owner=ConnectorRpcManager(a);caller=ConnectorRpcManager(b)
++        await owner.start();await caller.start()
++        try:
++            conn=await owner.register('d',Socket(owner,'d'))
++            lease=await caller._get_lease('d')
++            conn.draining=True  # owner starts drain after caller's lease snapshot
++            with pytest.raises(ConnectorDispatchNotStartedError):
++                await caller._route(lease,{'type':'request','connectorId':'d','method':'session.send_message','params':{}},timeout=1)
++        finally:
++            await caller.close();await owner.close()
++            keys=[k async for k in a.client.scan_iter(prefix+':*')]
++            if keys:await a.client.delete(*keys)
++            await a.close();await b.close()
++    asyncio.run(run())
++
++
++def test_late_ack_reconciles_persisted_unknown_receipt(api):
++    svc,store,mgr,dev,user,a,_=setup(api)
++    async def run():
++        sock=Socket(mgr,dev,ack=False);await mgr.register(dev,sock)
++        try:
++            p=MessageCreateRequest(content='late ACK only',clientMessageId='late-ack')
++            with pytest.raises(SessionRunConflictError):await svc._send_message_admitted(await store.get_session(a),p,user_id=user)
++            assert (await row(store,a,'late-ack'))['state']=='unknown'
++            mgr.resolve_response(dev,{'id':sock.sent[-1]['id'],'ok':True,'result':{'accepted':True}})
++            await asyncio.sleep(.01)
++            assert (await row(store,a,'late-ack'))['state']=='dispatched','late ACK is discarded, receipt stays unknown'
++        finally:await mgr.close()
++    asyncio.run(run())
++
++
++def test_stale_attempt_control_cannot_mark_continued_work_unknown(api):
++    svc,store,_,_,_,a,_=setup(api)
++    async def run():
++        old=await svc._accept_execution_work(a,source='user')
++        await store.transition_execution_lifecycle(a,lambda cur:lc.continue_work(cur,work_id=old['workId'],attempt_id=lc.new_id()))
++        before,_=await store.read_execution_lifecycle(a)
++        assert before['work']['attemptId']!=old['attemptId']
++        await svc._control_execution_work(a,old,'unknown')
++        after,_=await store.read_execution_lifecycle(a)
++        assert after['control'] is None,'old attempt callback marks the newer attempt unknown because only workId is fenced'
++    asyncio.run(run())
++
++
++def test_existing_runtime_unknown_payload_is_not_definite_failure(api):
++    from connector.runtime_protocol import RuntimeOperationResult
++    from connector.server.runtime_rpc_payloads import operation_result_payload
++    svc,store,mgr,dev,user,a,_=setup(api)
++    async def run():
++        # Existing ACP runtime emits this exact acceptance-unknown shape.
++        payload=operation_result_payload(RuntimeOperationResult(ok=False,code='operation_outcome_unknown',result={'ok':False,'messageAccepted':None,'phase':'outcome_unknown'}))
++        class UnknownSocket(Socket):
++            async def send_json(self,p):
++                self.sent.append(p);self.manager.resolve_response(self.device,{'id':p['id'],'ok':True,'result':payload})
++        await mgr.register(dev,UnknownSocket(mgr,dev))
++        try:
++            with pytest.raises(SessionRunConflictError):await svc._send_message_admitted(await store.get_session(a),MessageCreateRequest(content='runtime acceptance unknown',clientMessageId='runtime-unknown'),user_id=user)
++            state=(await row(store,a,'runtime-unknown'))['state']
++            assert state=='unknown',f'explicit operation_outcome_unknown classified {state}; retry may duplicate native work'
++        finally:await mgr.close()
++    asyncio.run(run())
+diff --git a/server/tests/test_client_message_dispatch_recovery.py b/server/tests/test_client_message_dispatch_recovery.py
+new file mode 100644
+index 00000000..a3b5675e
+--- /dev/null
++++ b/server/tests/test_client_message_dispatch_recovery.py
+@@ -0,0 +1,155 @@
++"""Real PG/Redis service probes with synthetic transport/native facts; no model."""
++import asyncio, os, uuid
++import pytest
++from unittest.mock import AsyncMock
++from sqlalchemy import update
++from conftest import _isolate_shared_database
++from test_client_message_dispatch import (
++    api, setup, Socket, FastManager, row, digest, receipts, RedisCoordinator,
++    ConnectorRpcManager, SessionRunService, SessionRunConflictError,
++    MessageCreateRequest, lc, ExecutionLifecycleNotificationHandler,
++)
++
++async def expire(store,sid,mid):
++    async with store._engine.begin() as c:await c.execute(update(receipts).where(receipts.c.session_id==sid,receipts.c.client_message_id==mid).values(lease_expires_at='2000-01-01T00:00:00Z'))
++
++def test_expired_claim_fences_old_attempt_and_concurrent_reclaim(api):
++    svc,store,_,_,_,a,_=setup(api)
++    async def run():
++        old=await svc._claim_client_message(a,'lease','d');await expire(store,a,'lease')
++        claims=await asyncio.gather(*[svc._claim_client_message(a,'lease','d') for _ in range(16)])
++        winners=[r for r in claims if r['status']=='claimed']
++        assert len(winners)==1,claims
++        assert not await svc._start_client_dispatch(a,'lease',old['attemptId'])
++        assert await svc._start_client_dispatch(a,'lease',winners[0]['attemptId'])
++    asyncio.run(run())
++
++def test_expired_sending_never_reclaims_or_allows_old_to_resend(api):
++    svc,store,_,_,_,a,_=setup(api)
++    async def run():
++        old=await svc._claim_client_message(a,'lease','d');assert await svc._start_client_dispatch(a,'lease',old['attemptId'])
++        await expire(store,a,'lease');assert (await svc._claim_client_message(a,'lease','d'))['status']=='unknown'
++        assert (await row(store,a,'lease'))['state']=='unknown'
++        assert not await svc._start_client_dispatch(a,'lease',old['attemptId'])
++    asyncio.run(run())
++
++def test_expiry_races_start_only_one_dispatch_qualification(api):
++    svc,store,_,_,_,a,_=setup(api)
++    async def run():
++        for n in range(12):
++            mid='race-'+str(n);old=await svc._claim_client_message(a,mid,'d');await expire(store,a,mid)
++            started,new=await asyncio.gather(svc._start_client_dispatch(a,mid,old['attemptId']),svc._claim_client_message(a,mid,'d'))
++            new_started=False
++            if new['status']=='claimed':new_started=await svc._start_client_dispatch(a,mid,new['attemptId'])
++            assert int(started)+int(new_started)<=1,(n,started,new,new_started)
++    asyncio.run(run())
++
++def test_late_outer_ok_runtime_unknown_not_dispatched(api):
++    svc,store,mgr,dev,user,a,_=setup(api)
++    async def run():
++        sock=Socket(mgr,dev,ack=False);await mgr.register(dev,sock)
++        try:
++            with pytest.raises(SessionRunConflictError):await svc._send_message_admitted(await store.get_session(a),MessageCreateRequest(content='late runtime unknown',clientMessageId='late'),user_id=user)
++            mgr.resolve_response(dev,{'id':sock.sent[-1]['id'],'ok':True,'result':{'ok':False,'code':'operation_outcome_unknown','phase':'outcome_unknown','messageAccepted':None}})
++            await asyncio.sleep(.04)
++            r=await row(store,a,'late');assert r['state']=='unknown',f"late runtime unknown falsely persisted {r['state']}: {r['result_json']}"
++        finally:await mgr.close()
++    asyncio.run(run())
++
++async def native_finish(store,dev,sid,binding):
++    for seq,event,extra in [(1,'started',{}),(2,'terminal',{'outcome':'normal','normalSource':'codex.turn.completed'}),(3,'drained',{})]:
++        await ExecutionLifecycleNotificationHandler(store).apply(connector_id=dev,method='session.executionLifecycle',params={'sessionId':sid,'runtime':'codex','runtimeId':'codex','event':event,'instanceId':'audit-host','hostEpoch':'audit-host','nativeExecutionId':'audit-native','observationSeq':seq,'executionBinding':binding,**extra})
++
++@pytest.mark.parametrize('crash',[False,True])
++def test_native_finish_before_unknown_persistence_is_not_lost(api,crash):
++    svc,store,mgr,dev,user,a,_=setup(api)
++    async def run():
++        await store.record_connector_connection(dev,instance_id='audit-host')
++        if crash:
++            claim=await svc._claim_client_message(a,'early','d');binding=await svc._accept_execution_work(a,source='user');await svc._bind_client_message(a,'early',claim['attemptId'],binding);await svc._start_client_dispatch(a,'early',claim['attemptId'])
++            await native_finish(store,dev,a,binding)
++            await expire(store,a,'early')
++            await svc._claim_client_message(a,'early','d')
++        else:
++            class Early(Socket):
++                async def send_json(self,p):
++                    self.sent.append(p);await native_finish(store,dev,a,p['params']['executionBinding'])
++            # This case synchronously writes three real PG facts inside the
++            # synthetic transport. Keep them before ACK timeout; the separate
++            # 20ms queue/write deadline test remains unchanged.
++            async def early_request(*args, **kwargs):
++                kwargs['timeout'] = 0.5
++                return await ConnectorRpcManager.request(mgr, *args, **kwargs)
++            mgr.request = early_request
++            await mgr.register(dev,Early(mgr,dev,ack=False))
++            try:
++                with pytest.raises(SessionRunConflictError):await svc._send_message_admitted(await store.get_session(a),MessageCreateRequest(content='native before ACK timeout',clientMessageId='early'),user_id=user)
++            finally:await mgr.close()
++        reg,_=await store.read_execution_lifecycle(a);assert lc.execution_finished_normally(reg)
++        r=await row(store,a,'early');assert r['state']=='dispatched',f"native complete precedes unknown write: durable receipt remains {r['state']}"
++    asyncio.run(run())
++
++def test_late_dispatched_cannot_regress_to_unknown_same_attempt(api):
++    svc,store,_,_,_,a,_=setup(api)
++    async def run():
++        claim=await svc._claim_client_message(a,'regress','d')
++        await svc._finish_client_message(a,'regress',claim['attemptId'],'dispatched',result={'accepted':True})
++        await svc._finish_client_message(a,'regress',claim['attemptId'],'unknown',error_code='late_main_timeout')
++        assert (await row(store,a,'regress'))['state']=='dispatched','same attempt outcome regressed after success'
++    asyncio.run(run())
++
++def test_real_redis_routed_late_ack_reconciles(api):
++    svc,store,_,dev,user,a,_=setup(api)
++    async def run():
++        prefix='v76-late-'+uuid.uuid4().hex
++        ca=RedisCoordinator(os.environ['AUDIT_REDIS_URL'],prefix=prefix);cb=RedisCoordinator(os.environ['AUDIT_REDIS_URL'],prefix=prefix)
++        owner=ConnectorRpcManager(ca);caller=FastManager(cb);svc._manager=caller
++        await owner.start();await caller.start();sock=Socket(owner,dev,ack=False);await owner.register(dev,sock)
++        try:
++            with pytest.raises(SessionRunConflictError):await svc._send_message_admitted(await store.get_session(a),MessageCreateRequest(content='routed late ACK',clientMessageId='routed-late'),user_id=user)
++            await asyncio.sleep(.08)
++            owner.resolve_response(dev,{'id':sock.sent[-1]['id'],'ok':True,'result':{'accepted':True}})
++            await asyncio.sleep(.05)
++            assert (await row(store,a,'routed-late'))['state']=='dispatched','routed owner timed out without forwarding late response'
++        finally:
++            await caller.close();await owner.close()
++            keys=[k async for k in ca.client.scan_iter(prefix+':*')]
++            if keys:await ca.client.delete(*keys)
++            await ca.close();await cb.close()
++    asyncio.run(run())
++
++def test_superseded_claim_cannot_overwrite_winner_lifecycle(api):
++    old,store,mgr,dev,user,a,_=setup(api)
++    async def run():
++        sock=Socket(mgr,dev);await mgr.register(dev,sock)
++        winner=SessionRunService(store,mgr,None);winner._ensure_session_runtime_running=AsyncMock();winner._read_runtime_status=AsyncMock(return_value='idle');winner._require_session_capability=AsyncMock()
++        reached=asyncio.Event();release=asyncio.Event();accept=old._accept_execution_work
++        async def delayed(*args,**kwargs):reached.set();await release.wait();return await accept(*args,**kwargs)
++        old._accept_execution_work=delayed
++        p=MessageCreateRequest(content='same work retry',clientMessageId='superseded')
++        task=asyncio.create_task(old._send_message_admitted(await store.get_session(a),p,user_id=user))
++        try:
++            await asyncio.wait_for(reached.wait(),2);await expire(store,a,'superseded')
++            assert (await winner._send_message_admitted(await store.get_session(a),p,user_id=user)).ok
++            before,_=await store.read_execution_lifecycle(a);winning_binding=sock.sent[0]['params']['executionBinding'];assert before['work']['workId']==winning_binding['workId']
++            release.set()
++            with pytest.raises(SessionRunConflictError):await task
++            after,_=await store.read_execution_lifecycle(a)
++            assert len(sock.sent)==1,'do not duplicate dispatch'
++            assert after['work']['workId']==winning_binding['workId'],'fenced old claim still replaced dispatched winner lifecycle before transport CAS'
++        finally:
++            release.set();await asyncio.gather(task,return_exceptions=True);await mgr.close()
++    asyncio.run(run())
++
++def test_public_expired_sending_reaches_native_reconciliation(api):
++    svc,store,_,dev,user,a,_=setup(api)
++    async def run():
++        await store.record_connector_connection(dev,instance_id='audit-host')
++        p=MessageCreateRequest(content='crash sending public retry',clientMessageId='public-sending')
++        claim=await svc._claim_client_message(a,'public-sending',digest(p));binding=await svc._accept_execution_work(a,source='user');await svc._bind_client_message(a,'public-sending',claim['attemptId'],binding);assert await svc._start_client_dispatch(a,'public-sending',claim['attemptId']);await expire(store,a,'public-sending')
++        with pytest.raises(SessionRunConflictError):await svc.send_message(a,p,user_id=user)
++        before=await row(store,a,'public-sending')
++        await native_finish(store,dev,a,binding)
++        after=await row(store,a,'public-sending')
++        assert after['state']=='dispatched',f"public lookup returns unknown without transitioning expired sending: before={before['state']}, after trusted native={after['state']}"
++    asyncio.run(run())
+diff --git a/server/tests/test_database_migrations.py b/server/tests/test_database_migrations.py
+index 7868ce1c..b7287a7f 100644
+--- a/server/tests/test_database_migrations.py
++++ b/server/tests/test_database_migrations.py
+@@ -1206,6 +1206,7 @@ def _insert_required(connection, table: str, values: dict) -> None:
+ 
+ 
+ def test_v2_53_backfills_hourly_usage_rollups(fresh_database_url) -> None:
++    # Historical downgrade contract ends before forward-only receipt migrations.
+     url = fresh_database_url
+     upgrade_database(db_url=url, revision="v2_52")
+     engine = create_engine(_sync_url(url))
+@@ -1238,7 +1239,7 @@ def test_v2_53_backfills_hourly_usage_rollups(fresh_database_url) -> None:
+     finally:
+         engine.dispose()
+ 
+-    upgrade_database(db_url=url)
++    upgrade_database(db_url=url, revision="v2_74")
+ 
+     engine = create_engine(_sync_url(url))
+     try:
+@@ -1347,6 +1348,7 @@ def test_v2_43_adds_the_runtime_phase_column(fresh_database_url) -> None:
+ 
+ 
+ def test_v2_42_replaces_dashboard_tables_with_usage_events(fresh_database_url) -> None:
++    # Historical downgrade contract ends before forward-only receipt migrations.
+     url = fresh_database_url
+     upgrade_database(db_url=url, revision="v2_41")
+     engine = create_engine(_sync_url(url))
+@@ -1358,8 +1360,8 @@ def test_v2_42_replaces_dashboard_tables_with_usage_events(fresh_database_url) -
+     finally:
+         engine.dispose()
+ 
+-    upgrade_database(db_url=url)
+-    upgrade_database(db_url=url)
++    upgrade_database(db_url=url, revision="v2_74")
++    upgrade_database(db_url=url, revision="v2_74")
+ 
+     engine = create_engine(_sync_url(url))
+     try:
+@@ -2566,9 +2568,10 @@ def test_v2_35_replaces_the_session_item_time_index(fresh_database_url) -> None:
+ 
+ 
+ def test_v2_54_history_deletion_metadata_upgrade_and_downgrade(fresh_database_url):
++    # Historical downgrade contract ends before forward-only receipt migrations.
+     url = fresh_database_url
+     upgrade_database(db_url=url, revision="v2_53")
+-    upgrade_database(db_url=url)
++    upgrade_database(db_url=url, revision="v2_74")
+     engine = create_engine(_sync_url(url))
+     try:
+         inspector = inspect(engine)
+@@ -2590,9 +2593,10 @@ def test_v2_54_history_deletion_metadata_upgrade_and_downgrade(fresh_database_ur
+ 
+ 
+ def test_v2_56_quota_column_roundtrip(fresh_database_url):
++    # Historical downgrade contract ends before forward-only receipt migrations.
+     url = fresh_database_url
+     upgrade_database(db_url=url, revision="v2_55")
+-    upgrade_database(db_url=url)
++    upgrade_database(db_url=url, revision="v2_74")
+     engine = create_engine(_sync_url(url))
+     try:
+         assert "quota_json" in {c["name"] for c in inspect(engine).get_columns("sessions")}
+@@ -2689,9 +2693,10 @@ def test_partial_unversioned_auto_resume_refuses_stamp(fresh_database_url,remove
+ 
+ 
+ def test_cost_ledger_upgrade_downgrade_roundtrip(fresh_database_url):
++    # Historical downgrade contract ends before forward-only receipt migrations.
+     url = fresh_database_url
+     upgrade_database(db_url=url, revision="v2_62")
+-    upgrade_database(db_url=url)
++    upgrade_database(db_url=url, revision="v2_74")
+     engine = create_engine(_sync_url(url))
+     try:
+         assert {"token_usage", "token_usage_links"} <= set(inspect(engine).get_table_names())
+@@ -2703,7 +2708,7 @@ def test_cost_ledger_upgrade_downgrade_roundtrip(fresh_database_url):
+         assert "token_usage" not in inspect(engine).get_table_names()
+     finally:
+         engine.dispose()
+-    upgrade_database(db_url=url)
++    upgrade_database(db_url=url, revision="v2_74")
+ 
+ 
+ @pytest.mark.parametrize("table", ["token_usage", "token_usage_links"])
+@@ -2789,13 +2794,14 @@ def test_partial_unversioned_scheduled_schema_is_rejected(
+ 
+ 
+ def test_v2_65_feature_tables_upgrade_and_downgrade(fresh_database_url):
++    # Historical downgrade contract ends before forward-only receipt migrations.
+     url = fresh_database_url
+     upgrade_database(db_url=url, revision="v2_64")
+     tables = ['committees']
+     engine = create_engine(_sync_url(url))
+     try:
+         assert not set(tables) & set(inspect(engine).get_table_names())
+-        upgrade_database(db_url=url)
++        upgrade_database(db_url=url, revision="v2_74")
+         assert set(tables) <= set(inspect(engine).get_table_names())
+         command.downgrade(_alembic_config(url), "v2_64")
+         assert not set(tables) & set(inspect(engine).get_table_names())
+@@ -2804,13 +2810,14 @@ def test_v2_65_feature_tables_upgrade_and_downgrade(fresh_database_url):
+ 
+ 
+ def test_v2_66_feature_tables_upgrade_and_downgrade(fresh_database_url):
++    # Historical downgrade contract ends before forward-only receipt migrations.
+     url = fresh_database_url
+     upgrade_database(db_url=url, revision="v2_65")
+     tables = ['extension_configs', 'extension_tokens', 'extension_review_requests']
+     engine = create_engine(_sync_url(url))
+     try:
+         assert not set(tables) & set(inspect(engine).get_table_names())
+-        upgrade_database(db_url=url)
++        upgrade_database(db_url=url, revision="v2_74")
+         assert set(tables) <= set(inspect(engine).get_table_names())
+         command.downgrade(_alembic_config(url), "v2_65")
+         assert not set(tables) & set(inspect(engine).get_table_names())
+@@ -2818,6 +2825,7 @@ def test_v2_66_feature_tables_upgrade_and_downgrade(fresh_database_url):
+         engine.dispose()
+ 
+ def test_v2_69_links_groups_and_backfills_committee_message_times(fresh_database_url):
++    # Historical downgrade contract ends before forward-only receipt migrations.
+     url = fresh_database_url
+     upgrade_database(db_url=url, revision="v2_68")
+     engine = create_engine(_sync_url(url))
+@@ -2844,7 +2852,7 @@ def test_v2_69_links_groups_and_backfills_committee_message_times(fresh_database
+     finally:
+         engine.dispose()
+ 
+-    upgrade_database(db_url=url)
++    upgrade_database(db_url=url, revision="v2_74")
+ 
+     engine = create_engine(_sync_url(url))
+     try:
+@@ -2879,14 +2887,15 @@ def test_v2_69_links_groups_and_backfills_committee_message_times(fresh_database
+ 
+ 
+ def test_pr1_skillsmp_device_migration_chain_round_trip(fresh_database_url):
++    # Historical downgrade contract ends before forward-only receipt migrations.
+     url = fresh_database_url
+-    upgrade_database(db_url=url)
++    upgrade_database(db_url=url, revision="v2_74")
+     engine = create_engine(_sync_url(url))
+     additions = {"skillsmp_cache", "device_system_cache", "server_backups", "session_ui_defaults"}
+     try:
+         assert additions | {"group_links", "committee_attachments"} <= set(inspect(engine).get_table_names())
+         with engine.begin() as connection:
+-            assert connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == CURRENT_SCHEMA_REVISION
++            assert connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "v2_74"
+             _insert_required(connection, "users", {"id": "migration-owner"})
+         command.downgrade(_alembic_config(url), "v2_69")
+         assert not additions & set(inspect(engine).get_table_names())
+@@ -2894,7 +2903,7 @@ def test_pr1_skillsmp_device_migration_chain_round_trip(fresh_database_url):
+         upgrade_database(db_url=url, revision="v2_70")
+         with engine.begin() as connection:
+             connection.execute(text("INSERT INTO skillsmp_cache (key,payload,fetched_at) VALUES ('roundtrip','{}',1)"))
+-        upgrade_database(db_url=url)
++        upgrade_database(db_url=url, revision="v2_74")
+         with engine.connect() as connection:
+             assert connection.execute(text("SELECT payload FROM skillsmp_cache WHERE key='roundtrip'")).scalar_one() == "{}"
+         command.downgrade(_alembic_config(url), "v2_70")
+@@ -2902,7 +2911,7 @@ def test_pr1_skillsmp_device_migration_chain_round_trip(fresh_database_url):
+         assert not (additions - {"skillsmp_cache"}) & set(inspect(engine).get_table_names())
+         command.downgrade(_alembic_config(url), "v2_68")
+         assert not {"group_links", "committee_attachments"} & set(inspect(engine).get_table_names())
+-        upgrade_database(db_url=url)
++        upgrade_database(db_url=url, revision="v2_74")
+         with engine.connect() as connection:
+             assert connection.execute(text("SELECT id FROM users WHERE id='migration-owner'")).scalar_one() == "migration-owner"
+     finally:
+diff --git a/server/tests/test_dispatch_deadlines.py b/server/tests/test_dispatch_deadlines.py
+new file mode 100644
+index 00000000..c66e035f
+--- /dev/null
++++ b/server/tests/test_dispatch_deadlines.py
+@@ -0,0 +1,107 @@
++"""Additional phase/deadline checks; synthetic sockets, real PG when api is used."""
++import asyncio
++import pytest
++from conftest import _isolate_shared_database
++from test_client_message_dispatch import (
++    api, setup, Socket, row, ConnectorRpcManager, ConnectorDispatchNotStartedError,
++    ConnectorDispatchUnknownError, MessageCreateRequest,
++)
++
++
++def test_queue_deadline_is_definitely_not_started():
++    async def run():
++        manager = ConnectorRpcManager()
++        socket = Socket(manager, 'd')
++        conn = await manager.register('d', socket)
++        await conn.send_lock.acquire()
++        try:
++            with pytest.raises(ConnectorDispatchNotStartedError):
++                await manager.request('d', 'session.send_message', {}, timeout=0.02)
++            assert socket.sent == []
++        finally:
++            conn.send_lock.release()
++            await manager.close()
++    asyncio.run(run())
++
++
++def test_partial_write_deadline_is_unknown_and_late_ack_survives():
++    async def run():
++        manager = ConnectorRpcManager()
++        delivered = asyncio.Event()
++        gate = asyncio.Event()
++        seen = []
++        class Partial(Socket):
++            async def send_json(self, payload):
++                self.sent.append(payload)
++                await gate.wait()
++        socket = Partial(manager, 'd')
++        await manager.register('d', socket)
++        async def late(response):
++            seen.append(response)
++            delivered.set()
++        try:
++            with pytest.raises(ConnectorDispatchUnknownError):
++                await manager.request('d', 'session.send_message', {}, timeout=0.02, late_callback=late)
++            assert len(socket.sent) == 1
++            manager.resolve_response('d', {'id': socket.sent[0]['id'], 'ok': True, 'result': {'accepted': True}})
++            await asyncio.wait_for(delivered.wait(), 1)
++            assert seen[0]['result'] == {'accepted': True}
++        finally:
++            gate.set()
++            await manager.close()
++    asyncio.run(run())
++
++
++def test_cancelled_request_persists_unknown_and_accepts_late_ack(api):
++    service, store, manager, dev, user, sid, _ = setup(api)
++    async def run():
++        sent = asyncio.Event()
++        class Accepted(Socket):
++            async def send_json(self, payload):
++                self.sent.append(payload)
++                sent.set()
++        socket = Accepted(manager, dev, ack=False)
++        await manager.register(dev, socket)
++        task = asyncio.create_task(service._send_message_admitted(
++            await store.get_session(sid), MessageCreateRequest(content='cancelled transport', clientMessageId='cancelled'), user_id=user))
++        try:
++            await asyncio.wait_for(sent.wait(), 1)
++            task.cancel()
++            with pytest.raises(asyncio.CancelledError):
++                await task
++            assert (await row(store, sid, 'cancelled'))['state'] == 'unknown'
++            manager.resolve_response(dev, {'id': socket.sent[0]['id'], 'ok': True, 'result': {'accepted': True}})
++            for _ in range(100):
++                if (await row(store, sid, 'cancelled'))['state'] == 'dispatched':
++                    break
++                await asyncio.sleep(0.01)
++            assert (await row(store, sid, 'cancelled'))['state'] == 'dispatched'
++        finally:
++            await manager.close()
++    asyncio.run(run())
++
++
++def test_late_failure_cleanup_cannot_delete_a_newer_run(api):
++    service, store, _, _, _, sid, _ = setup(api)
++    async def run():
++        old = await service._accept_execution_work(sid, source='user')
++        new = await service._accept_execution_work(sid, source='user')
++        await store.start_active_run(session_id=sid, runtime='codex', params={'executionBinding': new})
++        await service._control_execution_work(sid, old, 'failed')
++        await store.clear_active_run(sid, expected_binding=old)
++        assert (await store.get_active_run(sid))['params']['executionBinding'] == new
++        reg, _ = await store.read_execution_lifecycle(sid)
++        assert reg['work']['workId'] == new['workId'] and reg['control'] is None
++    asyncio.run(run())
++
++
++@pytest.mark.parametrize('payload, expected', [
++    ({'ok': False, 'messageAccepted': None}, 'unknown'),
++    ({'ok': False, 'messageAccepted': None, 'phase': 'failed'}, 'unknown'),
++    ({'ok': False, 'messageAccepted': False, 'phase': 'rejected'}, 'failed'),
++    ({'ok': False, 'messageAccepted': True, 'code': 'operation_outcome_unknown'}, 'dispatched'),
++    ({'accepted': True}, 'dispatched'),
++])
++def test_runtime_acceptance_classification(payload, expected):
++    from agent_server.services.session_run import SessionRunService
++    assert SessionRunService._dispatch_result_state(payload) == expected
+diff --git a/server/tests/test_execution_lifecycle_integration.py b/server/tests/test_execution_lifecycle_integration.py
+index e21c90e6..954c5def 100644
+--- a/server/tests/test_execution_lifecycle_integration.py
++++ b/server/tests/test_execution_lifecycle_integration.py
+@@ -187,7 +187,7 @@ def test_v2_73_migration_round_trip(fresh_database_url):
+ 
+     from agent_server.infra.db.migrations import _alembic_config, upgrade_database
+ 
+-    upgrade_database(db_url=fresh_database_url, revision="head")
++    upgrade_database(db_url=fresh_database_url, revision="v2_74")
+ 
+     async def columns():
+         engine = create_async_engine(fresh_database_url)
+@@ -204,7 +204,7 @@ def test_v2_73_migration_round_trip(fresh_database_url):
+         finally:
+             await engine.dispose()
+ 
+-    assert asyncio.run(columns()) == (1, 2, "v2_76")
++    assert asyncio.run(columns()) == (1, 2, "v2_74")
+     command.downgrade(_alembic_config(fresh_database_url), "v2_72")
+     assert asyncio.run(columns()) == (0, 0, "v2_72")
+     command.upgrade(_alembic_config(fresh_database_url), "v2_73")
+@@ -227,7 +227,7 @@ def test_http_create_and_send_accept_work_before_dispatch_and_bind(api, monkeypa
+     async def is_online(cid):
+         return cid == connector
+ 
+-    async def request(cid, method, params, *, timeout=30):
++    async def request(cid, method, params, *, timeout=30, late_callback=None):
+         if method == "session.capabilities":
+             return {"capabilitySet": {"revision": 1, "capabilities": [{
+                 "capabilityId": "session.send_message", "scope": "session", "runtime": "codex",
+@@ -512,7 +512,7 @@ def test_a12_mig01_unversioned_v2_74_requires_complete_structure(fresh_database_
+         upgrade_database,
+     )
+ 
+-    upgrade_database(db_url=fresh_database_url, revision="head")
++    upgrade_database(db_url=fresh_database_url, revision="v2_74")
+     engine = create_engine(_sync_url(fresh_database_url))
+     try:
+         with engine.begin() as conn:
+@@ -536,7 +536,7 @@ def test_a12_mig01_round_trip_72_73_74_72_74(fresh_database_url):
+     for step in ("v2_73", "v2_74"):
+         command.upgrade(config, step)
+     command.downgrade(config, "v2_72")
+-    command.upgrade(config, "head")
++    command.upgrade(config, "v2_74")
+ 
+     async def state():
+         engine = create_async_engine(fresh_database_url)
