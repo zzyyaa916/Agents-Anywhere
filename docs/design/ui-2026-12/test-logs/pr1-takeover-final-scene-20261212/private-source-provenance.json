@@ -1,0 +1,10 @@
+{
+  "privateScene": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/windows-link-private/snapshots/takeover-20261212T084126Z",
+  "rawServerFile": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/windows-link-private/snapshots/takeover-20261212T084126Z/server.private.log",
+  "rawSHA256": "ce0391b5837905c196c073a6b1c25b825f1ac33d03a5a6977d4c38a03cdd3cdb",
+  "rawBytes": 50956,
+  "publicDerivative": "server-snapshot.redacted.log",
+  "derivativeNotRawOriginal": true,
+  "redactions": "setup token and any JWT, never publication of actual authentication values",
+  "snapshotWasBeforeLocalHTTPDiagnostics": true
+}

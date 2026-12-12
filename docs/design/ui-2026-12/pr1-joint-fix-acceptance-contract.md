@@ -1,6 +1,6 @@
 # PR1 两项 P1 联合施工边界及修复后验收矩阵
 
-总指挥已认可 `45feb38a` 并确认 PR1-MSG-001、PR1-RECOVERY-001 均为P1阻断。本文固定两项已确认问题的联合交付要求；**完整施工清单待Windows原始证据审核后封版，不是现在要求DSH开工的命令**。Codex只审核，不修改产品代码。
+总指挥已认可 `45feb38a` 并确认 PR1-MSG-001、PR1-RECOVERY-001 均为P1阻断。本文固定两项已确认问题的联合交付要求；**完整施工清单已按总指挥最新命令封版，未知根因列阻断风险；现版Windows探查暂停，不是现在要求DSH开工的命令**。Codex只审核，不修改产品代码。
 
 ## 必须一起交付的边界
 
@@ -43,12 +43,19 @@ Server内数据库事务无法与跨进程native副作用组成一个普通SQL�
 | J14 | 无ID旧客户端 | 不依赖receipt仍正确保留RPC派发阶段与生命周期 | 真实2.8无ID路径或确证原协议入口；ACK前断线不能假failed/自动重派 | PENDING FIX — RETEST REQUIRED |
 | J15 | 历史receipt迁移 | 真实旧client receipt与runtime receipt混合；无历史迁移改动 | 已完成与无证明历史行按证据处理，不损坏旧历史/重试队列 | PENDING FIX — RETEST REQUIRED |
 | J16 | Server升级/回滚 | 支持矩阵、旧写者处理、备份/切换、状态保全 | 客户端/Connector隔离升级回滚保持配置/历史；绝不以有损DB降级代替 | PENDING FIX — RETEST REQUIRED |
-| J17 | 官方运行中非IPC并行接管 | Server/Connector拒绝或可靠native互斥记录 | 当前真实官方版本同thread运行中AA尝试：零第二turn、原任务完整；结束后既有接管 | NOT RUN；可在修复前先负测，不研究新版IPC |
-| J18 | AA2.8真实兼容 | 本文协作ARM入口，未知能力安全降级 | 已安装真实2.8登录、历史、创建/接管、真实任务、升级回滚及数据完整 | NOT RUN；不依赖修复部分可先做 |
-| J19 | 同账号OAuth补验 | 旧binding不得迟到恢复自动资格；三端限制一致 | 复用已完成登出/重登证据，补正常真实任务和自动拒绝；不再要求重复OAuth | NOT RUN；跨账号USER EXCEPTION |
+| J17 | 官方运行中非IPC并行接管 | Server/Connector拒绝或可靠native互斥记录 | 当前真实官方版本同thread运行中AA尝试：零第二turn、原任务完整；结束后既有接管 | DEFERRED — POST-FIX：本次ReadTimeout未通过，不在175a87ea重测，不研究新版IPC |
+| J18 | AA2.8真实兼容 | 本文协作ARM入口，未知能力安全降级 | 已安装真实2.8登录、历史、创建/接管、真实任务、升级回滚及数据完整 | DEFERRED — POST-FIX：环境异常尚未执行，只延期不取消 |
+| J19 | 同账号OAuth补验 | 旧binding不得迟到恢复自动资格；三端限制一致 | 复用已完成登出/重登证据，补正常真实任务和自动拒绝；不再要求重复OAuth | DEFERRED — POST-FIX；复用既有OAuth操作，跨账号USER EXCEPTION |
 | J20 | 原锁事故针对性复验 | 先原件定位owner/依赖/续期，再选真实对应路径/配置 | 原事故日志和HEAD/环境对账；若产品缺陷经总指挥追加统一修复 | BLOCKED：11项已交付证据审核完成，尚缺续期失败完整异常链；按定向摘录补齐，不要求511MB全传 |
 | J21 | TA06独立关单 | 只核原始布尔证据/哈希/正式9443对象 | 不重新登录生产、不输出密钥，不纳入预览环境 | PENDING EVIDENCE：原件哈希PASS，实际布尔检查脚本/进程环境对应证据待补 |
 
 J11–J13须分别回答会话恢复、任务恢复、历史恢复、消息派发恢复、native模型执行恢复，含Goal与R1/R2状态；模型未登录和模拟任务不能代替。J14如真实2.8实际始终带ID，应如实记录其真实行为，并另用经确认的历史无ID客户端/入口验证无ID兼容，不伪称2.8执行了未出现的请求。
 
-当前只确认两项P1，无新增已确认产品缺陷。锁事故、非IPC负测、2.8提前测试和TA06原件审核均等待DSH一次性证据；收到后逐项更新原统一报告、去重、封版施工清单，再交总指挥下令。未经该步骤不安排DSH实施修复。
+当前确认两项P1，无充分证据登记新增产品缺陷。按总指挥最新命令，已将takeover故障和旧锁未知根因、TA06谓词缺口列为未解决风险，并封版[最终施工清单](pr1-final-unified-construction-list.md)。DSH暂停现版探查，非IPC/AA2.8/OAuth/真实恢复/幂等及RPC未知结果统一移至修复后。一次性补证只取既有记录；Codex不安排施工。
+
+
+## 最新takeover故障纳入J17的修复后判据（不新增探查范围）
+
+J17必须区分AA自建会话（创建时takeover=True）的重复enable，与官方独立客户端正在执行同thread的真正并行接管。记录双方实际native二进制/版本、owner、thread/turn及API许可状态；不得只以API名takeover或flag=True推导真实owner交接。当前无第二turn观察不等于互斥PASS。
+
+同一项同时覆盖本次HTTP ReadTimeout及后续业务查询：在既有受控预算内完成或给明确安全拒绝/未知表达，meta/timeline/runtime状态不得持续不可用；同时采集本机与Windows路径，health200不足以通过。修复后用同一最终HEAD验证，当前版本不重跑。本次原任务history已存在PARALLEL-SAFE-OK及工具exit0，不能替代正式生命周期及恢复验收。

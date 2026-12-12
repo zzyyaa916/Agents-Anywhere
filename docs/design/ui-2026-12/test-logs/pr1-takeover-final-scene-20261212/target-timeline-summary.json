@@ -1,0 +1,87 @@
+{
+  "source": "persisted thread/read projection; not a live completion certificate",
+  "nativeTurnIds": [
+    "01a26961-24dd-7b22-b85d-527726669974"
+  ],
+  "rows": [
+    {
+      "id": "codex_item_5e57d3729b62d2da552b67d3feb614f9",
+      "role": "user",
+      "type": "message",
+      "status": "done",
+      "source": {
+        "clientMessageId": "parallel-safety-1",
+        "derivedKey": "turn-item-v2-01a26961-24dd-7b22-b85d-527726669974-user-message-0",
+        "event": "thread/read",
+        "itemId": "01a26961-330c-7ca0-aaa8-875c0c6f3f13",
+        "itemType": "userMessage",
+        "runtime": "codex",
+        "sessionId": "01a26961-1fab-7563-a841-ac1f2b74533f"
+      },
+      "content": {
+        "format": "markdown",
+        "kind": "markdown",
+        "text": "执行真实任务：先实际运行 shell 命令 Start-Sleep -Seconds 45，等待完成后再只回复 PARALLEL-SAFE-OK。不要提前回复。"
+      }
+    },
+    {
+      "id": "codex_item_93a8953ff9cb4b027bf31e464d0e1b5a",
+      "role": "assistant",
+      "type": "message",
+      "status": "done",
+      "source": {
+        "derivedKey": "turn-item-v2-01a26961-24dd-7b22-b85d-527726669974-assistant-message-0",
+        "event": "thread/read",
+        "itemId": "msg_02b6d9aa6024fb6c016b1d067683f487d2b4dca40562082afc",
+        "itemType": "agentMessage",
+        "runtime": "codex",
+        "sessionId": "01a26961-1fab-7563-a841-ac1f2b74533f"
+      },
+      "content": {
+        "format": "markdown",
+        "kind": "markdown",
+        "text": "我会运行命令并等它执行完成。"
+      }
+    },
+    {
+      "id": "codex_item_76a8a58d3acd3ba690a0efc3084964c3",
+      "role": "tool",
+      "type": "tool",
+      "status": "done",
+      "source": {
+        "derivedKey": "turn-item-v2-01a26961-24dd-7b22-b85d-527726669974-tool:commandExecution-0",
+        "event": "thread/read",
+        "itemId": "exec-374eaed2-1954-4910-9889-0c7ac0ac69a6",
+        "itemType": "commandExecution",
+        "runtime": "codex",
+        "sessionId": "01a26961-1fab-7563-a841-ac1f2b74533f"
+      },
+      "content": {
+        "command": "\"C:\\\\Users\\\\Circl\\\\tools\\\\PowerShell\\\\7\\\\pwsh.exe\" -Command 'Start-Sleep -Seconds 45'",
+        "exitCode": 0,
+        "format": "text",
+        "kind": "command",
+        "output": ""
+      }
+    },
+    {
+      "id": "codex_item_fd8cca98ce866d95992b111005b77455",
+      "role": "assistant",
+      "type": "message",
+      "status": "done",
+      "source": {
+        "derivedKey": "turn-item-v2-01a26961-24dd-7b22-b85d-527726669974-assistant-message-1",
+        "event": "thread/read",
+        "itemId": "msg_02b6d9aa6024fb6c016b1d06ab253887d2a4f49cc915701b1d",
+        "itemType": "agentMessage",
+        "runtime": "codex",
+        "sessionId": "01a26961-1fab-7563-a841-ac1f2b74533f"
+      },
+      "content": {
+        "format": "markdown",
+        "kind": "markdown",
+        "text": "PARALLEL-SAFE-OK"
+      }
+    }
+  ]
+}

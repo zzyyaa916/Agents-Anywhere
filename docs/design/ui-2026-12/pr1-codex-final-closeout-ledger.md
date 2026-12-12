@@ -805,3 +805,8 @@ NO-GO。本轮R1/TA02、A12-MIG01、Windows祖先链源码复审通过范围保�
 ### 2026-12-12 DSH部分原件接收审核
 
 Windows→ARM56641隧道、登录和身份200已由总指挥确认，实机可立即继续，无需等待大Server日志或READY。DELIVERED-SHA256SUMS 11/11通过，Connector gzip解压SHA与源清单一致；不称59项全审。TA06完整性PASS，独立SAFE结论因实际脚本/进程环境来源未给出而PENDING EVIDENCE，不重新访问生产；预览5174结果OUT OF SCOPE。锁事故已证实Redis56547读取超时/协调不可用及生命周期锁获取超时，但当前摘录没有failed-to-renew，因果仍待小范围原异常链；已明确定向提取三条事件与时间窗，不传511MB。详见pr1-delivered-windows-evidence-review.md。新增确认缺陷0，原两P1联合边界不变；最后非IPC/2.8/OAuth结果未到，未封版施工清单，未安排产品修复。
+
+
+### 最终探查收尾与施工清单封版（2026-12-12）
+
+以pr1-final-unified-construction-list.md为本轮封版施工清单：2项确认P1联合修复，3项未解决阻断风险，原21项矩阵统一修复后执行。最新takeover sess_5O07Lhbvu1lvCA现场已保存，无重启，本机目标业务已自行恢复；尚无充分证据确认新增产品根因或与旧Windows锁同源，列RISK-TKO-001不虚构第三P1。原任务history同turn已有工具exit0和PARALLEL-SAFE-OK；非并行互斥/完整R1恢复PASS。旧锁与TA06谓词缺口分别RISK-LOCK-001/RISK-TA06-001保留。DSH暂停175a87ea实机，非IPC、AA2.8、OAuth、真实恢复和消息幂等/RPC未知结果全部移至产品修复后；不是取消验收，不重跑已认可ARM或11/11校验。只收既有记录的一次性补证，不改产品/系统、不部署、不启动区块7，等待总指挥下令。

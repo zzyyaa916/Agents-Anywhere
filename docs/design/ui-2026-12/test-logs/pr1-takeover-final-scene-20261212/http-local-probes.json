@@ -1,0 +1,22 @@
+{
+  "timeUTC": "2026-12-12T08:42:52.046074+00:00",
+  "results": [
+    {
+      "path": "/health",
+      "status": 200,
+      "elapsedMs": 30.1
+    },
+    {
+      "path": "/auth/config",
+      "status": 200,
+      "elapsedMs": 35.3
+    },
+    {
+      "path": "/auth/login",
+      "status": 200,
+      "elapsedMs": 30.3
+    }
+  ],
+  "notRegressionTests": true,
+  "noTakeoverOrMessageSent": true
+}

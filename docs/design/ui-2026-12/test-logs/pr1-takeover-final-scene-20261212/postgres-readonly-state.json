@@ -1,0 +1,452 @@
+{
+  "timeUTC": "2026-12-12T08:42:04.790259+00:00",
+  "activity": [
+    {
+      "pid": 1976604,
+      "datname": "aa_pr1_windows_link_test",
+      "application_name": "",
+      "state": "idle",
+      "wait_event_type": "Client",
+      "wait_event": "ClientRead",
+      "xact_start": null,
+      "query_start": "2026-12-12 08:42:03.793070+00:00",
+      "state_change": "2026-12-12 08:42:03.793082+00:00",
+      "blockers": [],
+      "query": "COMMIT;"
+    },
+    {
+      "pid": 1976605,
+      "datname": "aa_pr1_windows_link_test",
+      "application_name": "",
+      "state": "idle",
+      "wait_event_type": "Client",
+      "wait_event": "ClientRead",
+      "xact_start": null,
+      "query_start": "2026-12-12 08:42:03.949999+00:00",
+      "state_change": "2026-12-12 08:42:03.950020+00:00",
+      "blockers": [],
+      "query": "ROLLBACK;"
+    },
+    {
+      "pid": 1976606,
+      "datname": "aa_pr1_windows_link_test",
+      "application_name": "",
+      "state": "idle",
+      "wait_event_type": "Client",
+      "wait_event": "ClientRead",
+      "xact_start": null,
+      "query_start": "2026-12-12 08:42:04.582568+00:00",
+      "state_change": "2026-12-12 08:42:04.582582+00:00",
+      "blockers": [],
+      "query": "ROLLBACK;"
+    },
+    {
+      "pid": 1976607,
+      "datname": "aa_pr1_windows_link_test",
+      "application_name": "",
+      "state": "idle",
+      "wait_event_type": "Client",
+      "wait_event": "ClientRead",
+      "xact_start": null,
+      "query_start": "2026-12-12 08:42:02.790560+00:00",
+      "state_change": "2026-12-12 08:42:02.790574+00:00",
+      "blockers": [],
+      "query": "COMMIT;"
+    },
+    {
+      "pid": 1976608,
+      "datname": "aa_pr1_windows_link_test",
+      "application_name": "",
+      "state": "idle",
+      "wait_event_type": "Client",
+      "wait_event": "ClientRead",
+      "xact_start": null,
+      "query_start": "2026-12-12 08:42:03.794537+00:00",
+      "state_change": "2026-12-12 08:42:03.794551+00:00",
+      "blockers": [],
+      "query": "COMMIT;"
+    },
+    {
+      "pid": 1976609,
+      "datname": "aa_pr1_windows_link_test",
+      "application_name": "",
+      "state": "idle",
+      "wait_event_type": "Client",
+      "wait_event": "ClientRead",
+      "xact_start": null,
+      "query_start": "2026-12-12 08:42:03.001914+00:00",
+      "state_change": "2026-12-12 08:42:03.001932+00:00",
+      "blockers": [],
+      "query": "COMMIT;"
+    },
+    {
+      "pid": 1976610,
+      "datname": "aa_pr1_windows_link_test",
+      "application_name": "",
+      "state": "idle",
+      "wait_event_type": "Client",
+      "wait_event": "ClientRead",
+      "xact_start": null,
+      "query_start": "2026-12-12 08:42:04.581562+00:00",
+      "state_change": "2026-12-12 08:42:04.581580+00:00",
+      "blockers": [],
+      "query": "COMMIT;"
+    },
+    {
+      "pid": 1976611,
+      "datname": "aa_pr1_windows_link_test",
+      "application_name": "",
+      "state": "idle",
+      "wait_event_type": "Client",
+      "wait_event": "ClientRead",
+      "xact_start": null,
+      "query_start": "2026-12-12 08:42:04.005044+00:00",
+      "state_change": "2026-12-12 08:42:04.005056+00:00",
+      "blockers": [],
+      "query": "ROLLBACK;"
+    },
+    {
+      "pid": 1976612,
+      "datname": "aa_pr1_windows_link_test",
+      "application_name": "",
+      "state": "idle",
+      "wait_event_type": "Client",
+      "wait_event": "ClientRead",
+      "xact_start": null,
+      "query_start": "2026-12-12 08:42:03.002155+00:00",
+      "state_change": "2026-12-12 08:42:03.002168+00:00",
+      "blockers": [],
+      "query": "ROLLBACK;"
+    },
+    {
+      "pid": 1976613,
+      "datname": "aa_pr1_windows_link_test",
+      "application_name": "",
+      "state": "idle",
+      "wait_event_type": "Client",
+      "wait_event": "ClientRead",
+      "xact_start": null,
+      "query_start": "2026-12-12 08:42:04.004790+00:00",
+      "state_change": "2026-12-12 08:42:04.004805+00:00",
+      "blockers": [],
+      "query": "COMMIT;"
+    },
+    {
+      "pid": 2016409,
+      "datname": "aa_pr1_windows_link_test",
+      "application_name": "",
+      "state": "active",
+      "wait_event_type": null,
+      "wait_event": null,
+      "xact_start": "2026-12-12 08:42:04.783578+00:00",
+      "query_start": "2026-12-12 08:42:04.783898+00:00",
+      "state_change": "2026-12-12 08:42:04.783899+00:00",
+      "blockers": [],
+      "query": "select pid,datname,application_name,state,wait_event_type,wait_event,xact_start,query_start,state_change,pg_blocking_pids(pid) blockers,left(query,1800) query from pg_stat_activity where datname='aa_pr1_windows_link_test' order by pid"
+    }
+  ],
+  "columns": [
+    {
+      "table_name": "device_runtimes",
+      "column_name": "connector_id"
+    },
+    {
+      "table_name": "device_runtimes",
+      "column_name": "runtime_id"
+    },
+    {
+      "table_name": "device_runtimes",
+      "column_name": "runtime_type"
+    },
+    {
+      "table_name": "device_runtimes",
+      "column_name": "name"
+    },
+    {
+      "table_name": "device_runtimes",
+      "column_name": "name_key"
+    },
+    {
+      "table_name": "device_runtimes",
+      "column_name": "config_json"
+    },
+    {
+      "table_name": "device_runtimes",
+      "column_name": "active"
+    },
+    {
+      "table_name": "device_runtimes",
+      "column_name": "status"
+    },
+    {
+      "table_name": "device_runtimes",
+      "column_name": "error_json"
+    },
+    {
+      "table_name": "device_runtimes",
+      "column_name": "created_at"
+    },
+    {
+      "table_name": "device_runtimes",
+      "column_name": "updated_at"
+    },
+    {
+      "table_name": "device_runtimes",
+      "column_name": "phase_json"
+    },
+    {
+      "table_name": "device_runtimes",
+      "column_name": "model_connection_json"
+    },
+    {
+      "table_name": "device_runtimes",
+      "column_name": "managed_by"
+    },
+    {
+      "table_name": "session_active_runs",
+      "column_name": "session_id"
+    },
+    {
+      "table_name": "session_active_runs",
+      "column_name": "runtime"
+    },
+    {
+      "table_name": "session_active_runs",
+      "column_name": "external_session_id"
+    },
+    {
+      "table_name": "session_active_runs",
+      "column_name": "status"
+    },
+    {
+      "table_name": "session_active_runs",
+      "column_name": "params_json"
+    },
+    {
+      "table_name": "session_active_runs",
+      "column_name": "started_at"
+    },
+    {
+      "table_name": "session_active_runs",
+      "column_name": "updated_at"
+    },
+    {
+      "table_name": "session_active_runs",
+      "column_name": "runtime_id"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "id"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "connector_id"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "runtime"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "origin"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "model_selection_id"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "permission_selection_id"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "external_session_id"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "title"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "cwd"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "status"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "takeover"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "pinned"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "pinned_at"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "archived"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "archived_at"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "last_read_seq"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "last_synced_at"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "source_observed_at"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "last_activity_at"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "seq"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "updated_seq"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "created_at"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "updated_at"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "timeline_reset_seq"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "source_state"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "source_state_at"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "source_scan_token"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "dsh_archive_legacy"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "runtime_id"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "latest_turn_end_seq"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "sort_at"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "source_state_reason"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "source_observation_origin"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "seq_allocated_high"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "project_id"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "title_source"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "source_changed_seq"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "quota_json"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "review_state"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "auto_resume_json"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "manual_phase"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "execution_lifecycle_json"
+    }
+  ],
+  "session": [
+    {
+      "id": "sess_5O07Lhbvu1lvCA",
+      "connector_id": "conn_W1gXLGX1J_7A4A",
+      "runtime": "codex",
+      "origin": "platform",
+      "model_selection_id": null,
+      "permission_selection_id": null,
+      "external_session_id": "01a26961-1fab-7563-a841-ac1f2b74533f",
+      "title": "PARALLEL SAFETY TEST",
+      "cwd": "F:\\Codex\u9879\u76ee\\2026-12-09\\new-chat",
+      "status": "idle",
+      "takeover": 1,
+      "pinned": 0,
+      "pinned_at": null,
+      "archived": 0,
+      "archived_at": null,
+      "last_read_seq": 8198,
+      "last_synced_at": "2026-12-12T08:31:46.597400Z",
+      "source_observed_at": "2026-12-12T08:40:32.718313Z",
+      "last_activity_at": "2026-12-12T08:31:44.000000Z",
+      "seq": 12296,
+      "updated_seq": 12296,
+      "created_at": "2026-12-12T08:31:41.381800Z",
+      "updated_at": "2026-12-12T08:40:32.417083Z",
+      "timeline_reset_seq": 12296,
+      "source_state": "available",
+      "source_state_at": "2026-12-12T08:40:32.718313Z",
+      "dsh_archive_legacy": 0,
+      "runtime_id": "rti_AWP5tjuoWYH7oXSf",
+      "latest_turn_end_seq": 12294,
+      "sort_at": "2026-12-12T08:31:41.381800Z",
+      "source_state_reason": "codex.thread/list active",
+      "source_observation_origin": "inventory",
+      "seq_allocated_high": 12296,
+      "project_id": "proj_8FkDNAUyIkj14A",
+      "title_source": null,
+      "source_changed_seq": 23,
+      "quota_json": null,
+      "review_state": null,
+      "auto_resume_json": "{\"enabled\": true}",
+      "manual_phase": null,
+      "execution_lifecycle_json": "{\"host\": null, \"work\": {\"source\": \"user\", \"workId\": \"2y4m0PvSBwCqamLTsozLOg\", \"attemptId\": \"OMGAIX9uZydEEQb0arfjTA\", \"acceptedAt\": 1797064301.410153, \"reviewRequired\": false}, \"drain\": null, \"control\": null, \"version\": 1, \"terminal\": null, \"execution\": null, \"serverRevision\": 1}"
+    }
+  ],
+  "activeRuns": []
+}

@@ -1,5 +1,7 @@
 # PR1 最终统一缺陷报告（Codex 接替审核，第一、二阶段）
 
+> 本轮已按最新命令封版：[最终统一施工清单](pr1-final-unified-construction-list.md)。2项确认P1、3项未解决阻断风险；暂停现版实机，所有剩余必要验收移至统一修复后，当前NO-GO。后文带日期的阶段状态保留，由最新封版结论覆盖。
+
 日期：2026-12-12。被审核产品 HEAD：`175a87ea1213d1a3d9dfd82a5e524c3f2c7df1b9`。
 
 **结论：NO-GO，等待总指挥审核统一清单。确认产品缺陷共 2 项：既有消息幂等 P1，新增已发送 RPC 断线后被误记为确定失败的 P1。** 新增问题具有源码及协议探针证据，尚未做真实模型复现。Windows 分布式锁事故根因仍未定位，不能认定为环境问题；非 IPC 并行接管、真实任务恢复、AA 2.8.0 真实客户端等必要验收尚不能关单。TA-06已交付布尔/端口/路由材料哈希通过；实际检查谓词与Server进程环境来源仍待原始命令补证，保留DSH既有SAFE事实。
@@ -235,3 +237,14 @@ DSH `20261212T161500` 的DELIVERED-SHA256SUMS 11/11全部匹配；Connector gzip
 - TA06：原件完整性PASS、正式/预览分开记录；独立SAFE最终结论PENDING EVIDENCE。`ta06-commands.log`自标sanitized并以`<env boolean check>`替代实际脚本，尚不能审核实际谓词和实际Server进程环境来源。只需从已有本机记录补原检查命令/脚本及输出对应，不重新访问生产。5174预览SECRET_TOO_SHORT不纳入正式9443范围，不新增缺陷。
 - 锁：已确认旧Windows后端生命周期锁获取超时和56547转发Redis读取超时；完整Connector显示握手阻碍先于第二次发送观察点。当前摘录没有续期失败项，且Redis异常链被截断；不能确认续期失败→获取超时的先后与根因，也不能认定仅环境问题。已给出三段关键事件及两个小时间窗的定向提取命令，保留原源SHA/源行号/提取命令/派生SHA，**不需要全传511MB**。
 - 新确认产品缺陷0。两项已裁定P1联合施工要求不变；非IPC/真实2.8/OAuth最后结果未交付，最终统一施工清单暂未封版。收到最后证据后立即按根因去重封版，由总指挥下令，Codex不施工。
+
+
+## 总指挥最终探查收尾：施工清单封版
+
+**本轮已封版：[最终统一施工清单](pr1-final-unified-construction-list.md)。确认缺陷2项P1，未解决阻断风险3项，不最终GO，不等待现版本追加实机才提交清单。**
+
+DSH报告56641目标sess_5O07Lhbvu1lvCA运行中takeover ReadTimeout，后续查询持续超时；本方立即保存原现场、PG/Redis/cgroup/进程与日志，未重启。当前本机目标meta/timeline/runtime等业务已自行恢复；没有证明新产品根因或与旧Windows锁事故同源，故列RISK-TKO-001而非捏造第三P1。原任务同native turn的history已有Start-Sleep45秒exit0和PARALLEL-SAFE-OK，但正式生命周期完成事实不足，且Server记录为AA session.create，不能当官方独立owner双writer负测通过。详见[现场最终审核](pr1-takeover-incident-final-review.md)。
+
+旧锁根因仍列RISK-LOCK-001；TA06原检查脚本/实际进程环境来源缺口列RISK-TA06-001。两项P1联合修复范围不拆批，不对风险派发猜测性修复。所有缺失材料已集中列为仅取既有记录的一次性清单；不传511MB，不重新访问生产，不改系统。
+
+按最新命令，DSH暂停175a87ea实机；非IPC/AA2.8/OAuth/真实断线重启恢复/幂等与RPC未知结果全部移至统一修复后的最终候选HEAD。只是改顺序，未取消验收。已认可ARM与11/11证据继续有效，不重复。当前未改产品代码、SSH/Guard/OOM或服务器系统配置，无生产Web部署或区块7。等待总指挥下达DSH一次性统一修复命令。

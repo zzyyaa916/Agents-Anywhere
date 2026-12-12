@@ -1,0 +1,238 @@
+
+SOURCE ONLY server/agent_server/api/sessions.py SHA256=100b50be4832cbb216bfab12b2276a9bf3163153e4da8d2e9034ea4e920bc803
+172:async def _publish_session_protocol_update(
+173:    db: Store,
+174:    broker: TimelineBroker,
+175:    manager: ConnectorRpcManager,
+176:    runtime_state_cache: SessionRuntimeStateCache,
+177:    session_id: str,
+178:) -> None:
+179:    # DSH state reads synchronously ingest source observations back into AA.
+180:    # Keep runtime RPC outside the revision fence so that callback can acquire it.
+181:    session = await db.get_session(session_id)
+182:    runtime_state = await read_runtime_state_live(
+183:        db,
+184:        manager,
+185:        runtime_state_cache,
+186:        session,
+187:        None,
+188:    )
+189:    runtime_capabilities = await read_session_capabilities_with_fallback(
+190:        db,
+191:        manager,
+192:        session,
+193:        None,
+194:    )
+195:    async with db.session_revision_fence(session_id):
+196:        next_seq = await db.get_session_seq(session_id)
+197:        session = await db.get_session(session_id)
+198:        # An event may have arrived while the RPC was in flight. Publish the
+199:        # latest cached state together with the current session revision.
+200:        runtime_state = await runtime_state_cache.get(session_id) or runtime_state
+201:        session = session_with_runtime_state(session, runtime_state)
+202:        session = await with_effective_session_connector_status(manager, session)
+203:        effective_capabilities = derive_session_effective_capabilities(
+204:            session=session,
+205:            runtime_capabilities=runtime_capabilities,
+206:        )
+207:        envelope: dict[str, Any] = {
+208:            "sessionId": session_id,
+209:            "nextSeq": next_seq,
+210:            "session": session.model_dump(mode="json"),
+211:            "runtimeState": runtime_state.model_dump(mode="json"),
+212:            "capabilitySet": effective_capabilities.model_dump(mode="json"),
+213:        }
+214:        await broker.publish(session_id, envelope)
+215:
+216:
+
+SOURCE ONLY server/agent_server/api/sessions.py SHA256=100b50be4832cbb216bfab12b2276a9bf3163153e4da8d2e9034ea4e920bc803
+501:@router.get("/{session_id}/meta", response_model=SessionResponse)
+502:async def get_session_meta(
+503:    session_id: str,
+504:    user_id: str = Depends(current_user_id),
+505:    db: Store = Depends(get_store),
+506:    manager: ConnectorRpcManager = Depends(get_rpc),
+507:    timeline_write_buffer: TimelineWriteBuffer = Depends(
+508:        get_timeline_write_buffer
+509:    ),
+510:) -> SessionResponse:
+511:    try:
+512:        await db.get_session(session_id, user_id=user_id)
+513:        async with timeline_write_buffer.session_fence(session_id):
+514:            session = await db.get_session(session_id, user_id=user_id)
+515:    except KeyError:
+516:        raise HTTPException(status_code=404, detail="session not found") from None
+517:    return SessionResponse(
+518:        session=await with_effective_session_connector_status(manager, session),
+519:        serverTime=utc_now(),
+520:    )
+521:
+522:
+523:@router.patch("/{session_id}/meta", response_model=SessionResponse)
+
+SOURCE ONLY server/agent_server/api/sessions.py SHA256=100b50be4832cbb216bfab12b2276a9bf3163153e4da8d2e9034ea4e920bc803
+1190:@router.post("/{session_id}/takeover", response_model=TakeoverResponse)
+1191:async def enable_takeover(
+1192:    session_id: str,
+1193:    user_id: str = Depends(current_user_id),
+1194:    db: Store = Depends(get_store),
+1195:    manager: ConnectorRpcManager = Depends(get_rpc),
+1196:    broker: TimelineBroker = Depends(get_timeline_broker),
+1197:    runtime_state_cache: SessionRuntimeStateCache = Depends(
+1198:        get_session_runtime_state_cache
+1199:    ),
+1200:    timeline_write_buffer: TimelineWriteBuffer = Depends(
+1201:        get_timeline_write_buffer
+1202:    ),
+1203:) -> TakeoverResponse:
+1204:    try:
+1205:        await db.get_session(session_id, user_id=user_id)
+1206:        async with timeline_write_buffer.session_fence(session_id):
+1207:            session = await db.set_takeover(session_id, True)
+1208:        await _publish_session_protocol_update(
+1209:            db,
+1210:            broker,
+1211:            manager,
+1212:            runtime_state_cache,
+1213:            session_id,
+1214:        )
+1215:        return TakeoverResponse(
+1216:            session=await with_effective_session_connector_status(manager, session)
+1217:        )
+1218:    except KeyError:
+1219:        raise HTTPException(status_code=404, detail="session not found") from None
+1220:
+1221:
+
+SOURCE ONLY server/agent_server/services/session_run.py SHA256=5522e8c093c14d13c1b248514580bda03c9c5edd12700f292d0b5edfa358af3b
+328:            connector_id=payload.connectorId,
+329:            project_id=project_id,
+330:            user_id=user_id,
+331:            runtime=payload.runtime,
+332:            runtime_id=runtime_id,
+333:            external_session_id=None,
+334:            title=payload.title,
+335:            cwd=payload.cwd,
+336:            selections=selections,
+337:            takeover=True,
+338:        )
+339:        await self._grant_created_workdir(session, payload.cwd, user_id=user_id)
+340:        if payload.planningIntent is not None:
+341:            await self._store.save_planning_creation(payload.connectorId, runtime_id, payload.planningIntent.operationId, {"sessionId": session.id})
+342:        params: dict[str, Any] = {
+343:            "runtime": payload.runtime,
+344:            "runtimeId": runtime_id,
+345:            "sessionId": session.id,
+
+SOURCE ONLY server/agent_server/infra/connector_rpc.py SHA256=7e4ca61140862a8c89543abeb11ec7d53de8bd06fcf76fd93fcf93b65d9d73b1
+455:        return None
+456:
+457:    async def _request_local(
+458:        self,
+459:        connection: ConnectorConnection,
+460:        method: str,
+461:        params: dict[str, Any],
+462:        *,
+463:        timeout: float,
+464:    ) -> Any:
+465:        connector_id = connection.connector_id
+466:        request_id = f"rpc_{secrets.token_urlsafe(10)}"
+467:        request_started_at = time.monotonic()
+468:        future: asyncio.Future[dict[str, Any]] = (
+469:            asyncio.get_running_loop().create_future()
+470:        )
+471:        connection.pending[request_id] = future
+472:        try:
+473:            async with connection.send_lock:
+474:                if self._connections.get(
+475:                    connector_id
+476:                ) is not connection or not self._is_local_online(connection):
+477:                    raise ConnectorOfflineError("connector is offline")
+478:                try:
+479:                    await connection.websocket.send_json(
+480:                        {
+481:                            "id": request_id,
+482:                            "type": "request",
+483:                            "method": method,
+484:                            "params": params,
+485:                        }
+486:                    )
+487:                    logger.info(
+488:                        "connector rpc request sent connector_id={} method={} request_id={}",
+489:                        connector_id,
+490:                        method,
+491:                        request_id,
+492:                    )
+493:                except (RuntimeError, OSError) as exc:
+494:                    await self.unregister(connector_id, connection)
+495:                    if future.done():
+496:                        future.exception()
+497:                    raise ConnectorOfflineError("connector disconnected") from exc
+498:            response = await asyncio.wait_for(future, timeout=timeout)
+499:            logger.info(
+500:                "connector rpc response received connector_id={} method={} request_id={} elapsed_ms={:.1f}",
+501:                connector_id,
+502:                method,
+503:                request_id,
+504:                (time.monotonic() - request_started_at) * 1000,
+505:            )
+506:        finally:
+507:            connection.pending.pop(request_id, None)
+508:
+509:        if response.get("ok") is True:
+
+SOURCE ONLY server/agent_server/services/timeline_write_buffer.py SHA256=862918d215b60a483d771b64258079b8851ad5381c34ac045121c10c01a60041
+491:    async def session_fence(self, session_id: str) -> AsyncIterator[None]:
+492:        """Flush and exclude another accepted item for one stable operation."""
+493:
+494:        active_fences = self._active_session_fences.get()
+495:        if session_id in active_fences:
+496:            yield
+497:            return
+498:
+499:        lane = await self._lane(session_id)
+500:        async with lane.lock, self._sequences.session_fence(session_id):
+501:            token = self._active_session_fences.set(active_fences | {session_id})
+502:            try:
+503:                try:
+504:                    durable_before = await self._store.get_session_seq(session_id)
+505:                except KeyError:
+506:                    durable_before = None
+507:                if durable_before is not None:
+508:                    await self._sequences.initialize_published_head(
+509:                        session_id,
+510:                        durable_before,
+511:                    )
+512:                await self._flush_locked(session_id)
+513:                yield
+514:            finally:
+515:                try:
+516:                    try:
+517:                        durable_sequence = await self._store.get_session_seq(session_id)
+518:                    except KeyError:
+519:                        durable_sequence = None
+520:                    if durable_sequence is not None:
+521:                        await self._sequences.floor(session_id, durable_sequence)
+522:                        published_through = (
+523:                            await self._sequences.published_head(session_id) or 0
+524:                        )
+525:                        if durable_sequence > published_through:
+526:                            session = await self._project_session_connector_status(
+527:                                await self._store.get_session(session_id)
+528:                            )
+529:                            await self._broker.publish(
+530:                                session_id,
+531:                                {
+532:                                    "sessionId": session_id,
+533:                                    "nextSeq": durable_sequence,
+534:                                    "session": session.model_dump(mode="json"),
+535:                                    "refetch": True,
+536:                                },
+537:                            )
+538:                            await self._sequences.mark_published(
+539:                                session_id,
+540:                                durable_sequence,
+541:                            )
+542:                finally:
+543:                    self._active_session_fences.reset(token)

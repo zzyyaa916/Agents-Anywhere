@@ -1,0 +1,24 @@
+{
+  "timeUTC": "2026-12-12T08:42:04.798912+00:00",
+  "ping": true,
+  "latencyMs": 1.682,
+  "locks": [],
+  "stats": {
+    "total_connections_received": 11,
+    "rejected_connections": 0,
+    "total_error_replies": 6,
+    "instantaneous_ops_per_sec": 0,
+    "keyspace_hits": 1766,
+    "keyspace_misses": 4130
+  },
+  "persistence": {
+    "loading": 0,
+    "rdb_bgsave_in_progress": 0,
+    "aof_enabled": 0
+  },
+  "memory": {
+    "used_memory": 1475408,
+    "maxmemory": 0,
+    "mem_fragmentation_ratio": 10.56
+  }
+}

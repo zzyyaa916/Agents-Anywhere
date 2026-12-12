@@ -1,0 +1,3 @@
+    PID    PPID USER     STAT %CPU %MEM     ELAPSED NLWP WCHAN                     COMMAND
+1925655       1 ai-codex Ssl   0.3  0.0       50:12    6 ep_poll                   redis-server
+1925740       1 ai-codex Ssl   1.1  0.6       50:11    2 ep_poll                   python

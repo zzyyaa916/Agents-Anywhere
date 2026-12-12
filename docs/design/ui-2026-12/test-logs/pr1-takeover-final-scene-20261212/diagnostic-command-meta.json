@@ -1,0 +1,57 @@
+{
+  "timeUTC": "2026-12-12T08:53:45.128394+00:00",
+  "productHEAD": "175a87ea1213d1a3d9dfd82a5e524c3f2c7df1b9",
+  "node": "v24.21.0",
+  "diagnosticPython": "Python 3.12.16",
+  "serverTZ": "Asia/Shanghai",
+  "observationTimeZone": "UTC explicit; native log times +08:00",
+  "serverPid": 1925740,
+  "noRestart": true,
+  "noTakeoverOrModelMessageSent": true,
+  "regressionSuitesRepeated": 0,
+  "approved11HashChecksRepeated": 0,
+  "diagnosticCommands": [
+    {
+      "command": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/python /home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/capture_takeover_scene.py",
+      "exitCode": 0
+    },
+    {
+      "command": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/python /home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/read_takeover_dependencies.py",
+      "exitCode": 0
+    },
+    {
+      "command": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/python /home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/probe_takeover_http.py",
+      "exitCode": 0
+    },
+    {
+      "command": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/python /home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/probe_takeover_business.py",
+      "exitCode": 0
+    },
+    {
+      "command": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/python /home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/read_takeover_timeline.py",
+      "exitCode": 0
+    }
+  ],
+  "preservedDiagnosticFailures": [
+    {
+      "source": "tool execution result, not a reconstructed raw stderr file",
+      "command": "timeout 3s strace -p 1925740 -f -tt -T -e trace=epoll_wait,recvfrom,sendto,read,write,futex -s 120 -o <private snapshot>/strace.private.log",
+      "exitCode": 1,
+      "error": "ptrace(PTRACE_SEIZE, 1925740): Operation not permitted",
+      "policyUnchanged": true
+    },
+    {
+      "source": "tool execution result",
+      "command": "first read_takeover_timeline.py, read-only SELECT order by order_seq,revision",
+      "exitCode": 1,
+      "error": "UndefinedColumnError: column revision does not exist",
+      "correction": "diagnostic SQL only corrected to order_seq,updated_seq; no database/product changes"
+    },
+    {
+      "source": "tool execution result",
+      "command": "ls /var/log/arm-oom-monitor/task-guard.jsonl",
+      "error": "Permission denied; historical pause cannot be ruled out; no permissions changed"
+    }
+  ],
+  "conclusion": "No new product root cause confirmed; two confirmed P1s plus three unresolved blocking risks; final scope sealed; real tests deferred post-fix"
+}

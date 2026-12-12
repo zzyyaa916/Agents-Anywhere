@@ -1,0 +1,22 @@
+1924555:C 12 Dec 2026 15:50:26.456 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. Being disabled, it can also cause failures without low memory condition, see https://github.com/jemalloc/jemalloc/issues/1328. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+1924555:C 12 Dec 2026 15:50:26.459 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+1924555:C 12 Dec 2026 15:50:26.459 * Redis version=8.0.5, bits=64, commit=00000000, modified=0, pid=1924555, just started
+1924555:C 12 Dec 2026 15:50:26.459 * Configuration loaded
+1924555:M 12 Dec 2026 15:50:26.459 * Increased maximum number of open files to 10032 (it was originally set to 1024).
+1924555:M 12 Dec 2026 15:50:26.459 * monotonic clock: POSIX clock_gettime
+1924555:M 12 Dec 2026 15:50:26.460 * Running mode=standalone, port=0.
+1924555:M 12 Dec 2026 15:50:26.461 * Server initialized
+1924555:M 12 Dec 2026 15:50:26.461 * Ready to accept connections unix
+1924555:signal-handler (1797061829) Received SIGTERM scheduling shutdown...
+1924555:M 12 Dec 2026 15:50:29.074 * User requested shutdown...
+1924555:M 12 Dec 2026 15:50:29.074 * Removing the unix socket file.
+1924555:M 12 Dec 2026 15:50:29.074 # Redis is now ready to exit, bye bye...
+1925655:C 12 Dec 2026 15:51:13.428 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. Being disabled, it can also cause failures without low memory condition, see https://github.com/jemalloc/jemalloc/issues/1328. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+1925655:C 12 Dec 2026 15:51:13.431 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+1925655:C 12 Dec 2026 15:51:13.431 * Redis version=8.0.5, bits=64, commit=00000000, modified=0, pid=1925655, just started
+1925655:C 12 Dec 2026 15:51:13.431 * Configuration loaded
+1925655:M 12 Dec 2026 15:51:13.432 * Increased maximum number of open files to 10032 (it was originally set to 1024).
+1925655:M 12 Dec 2026 15:51:13.432 * monotonic clock: POSIX clock_gettime
+1925655:M 12 Dec 2026 15:51:13.432 * Running mode=standalone, port=0.
+1925655:M 12 Dec 2026 15:51:13.433 * Server initialized
+1925655:M 12 Dec 2026 15:51:13.433 * Ready to accept connections unix

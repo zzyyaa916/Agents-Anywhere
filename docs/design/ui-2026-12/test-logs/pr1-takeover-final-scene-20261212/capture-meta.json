@@ -1,0 +1,24 @@
+{
+  "timeUTC": "2026-12-12T08:41:26.162488+00:00",
+  "sourceHEAD": "175a87ea1213d1a3d9dfd82a5e524c3f2c7df1b9",
+  "logs": {
+    "server.private.log": {
+      "bytes": 50956,
+      "SHA256": "ce0391b5837905c196c073a6b1c25b825f1ac33d03a5a6977d4c38a03cdd3cdb"
+    },
+    "postgres.private.log": {
+      "bytes": 4620,
+      "SHA256": "8c3041e64f1b808dd529389f6e7beacdae771d4da698d8084106b9f636ee737f"
+    },
+    "redis.private.log": {
+      "bytes": 2486,
+      "SHA256": "6bbd906b408dc25dc3a69f1e827fe5c1172cf2ce54861d2f1f7bd54d21a088a0"
+    },
+    "state.json": {
+      "bytes": 792,
+      "SHA256": "0b2d4c718beac52523490b829635bb25142e5f73aa6eb7154a51b3c055aca0e4"
+    }
+  },
+  "privateSnapshot": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/windows-link-private/snapshots/takeover-20261212T084126Z",
+  "noProcessRestarted": true
+}

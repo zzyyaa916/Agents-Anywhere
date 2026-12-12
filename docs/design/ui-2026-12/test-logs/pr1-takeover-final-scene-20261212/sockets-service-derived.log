@@ -1,0 +1,7 @@
+DERIVED FILTER: only port56641 or Server PID1925740; private full source retained.
+ESTAB      0      0                                   127.0.0.1:56641                   127.0.0.1:55000 users:(("python",pid=1925740,fd=23))
+CLOSE-WAIT 0      0                                   127.0.0.1:44696                   127.0.0.1:56641                                     
+CLOSE-WAIT 0      0                                   127.0.0.1:44708                   127.0.0.1:56641                                     
+ESTAB      0      0                                   127.0.0.1:54516                   127.0.0.1:56641                                     
+ESTAB      0      0                                   127.0.0.1:55000                   127.0.0.1:56641                                     
+ESTAB      0      0                                   127.0.0.1:56641                   127.0.0.1:54516 users:(("python",pid=1925740,fd=26))

@@ -1,0 +1,439 @@
+INFO:     Started server process [1924562]
+INFO:     Waiting for application startup.
+2026-12-12 15:50:28.211 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=1924562 workers=1 event_workers=0
+ERROR:    Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/routing.py", line 661, in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py", line 258, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-codex-takeover/server/agent_server/app.py", line 164, in lifespan
+    await require_current_database(app.state.store.engine)
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-codex-takeover/server/agent_server/infra/db/migrations.py", line 191, in require_current_database
+    raise DatabaseMigrationError(
+agent_server.infra.db.migrations.DatabaseMigrationError: database is not versioned; run `uv run python -m agent_server.infra.db.migrations upgrade` before starting the server
+
+ERROR:    Application startup failed. Exiting.
+INFO:     Started server process [1925740]
+INFO:     Waiting for application startup.
+2026-12-12 15:51:16.609 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=1925740 workers=1 event_workers=0
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED]
+
+  Expires at:  2026-12-12T08:06:16.681860Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:56641 (Press CTRL+C to quit)
+2026-12-12 15:51:16.695 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-12
+2026-12-12 15:51:16.698 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 15:52:11.749 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 15:53:11.794 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 15:54:26.848 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 15:55:21.889 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 15:56:36.940 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 15:57:41.981 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 15:58:52.027 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:00:02.077 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:01:07.121 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:02:07.164 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:03:12.206 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:04:22.254 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:05:17.297 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:06:17.333 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:07:17.372 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:08:17.410 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:09:27.452 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:10:27.490 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:11:27.529 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:12:37.572 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:13:42.615 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:14:52.659 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:15:57.697 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:17:07.744 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:18:07.783 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:19:12.825 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:20:17.865 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:21:07.898 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:22:17.953 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:23:28.006 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:24:33.051 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:25:43.102 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:26:53.149 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:27:58.191 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:28:48.224 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:29:58.270 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:30:53.330 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+INFO:     127.0.0.1:39348 - "WebSocket /api/v2/connector/ws" [accepted]
+INFO:     connection open
+2026-12-12 16:31:03.359 +08:00 | INFO     | agent_server.api.connector_ingress:connector_ws:643 - connector connected: conn_W1gXLGX1J_7A4A
+2026-12-12 16:31:03.360 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_W1gXLGX1J_7A4A method=runtime.discover request_id=rpc_z7xhq-DS8g27sQ
+2026-12-12 16:31:06.498 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_W1gXLGX1J_7A4A method=runtime.discover request_id=rpc_z7xhq-DS8g27sQ elapsed_ms=3137.8
+2026-12-12 16:31:11.367 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_W1gXLGX1J_7A4A method=runtime.validateConfig request_id=rpc_QRT6EaotQ85XgQ
+2026-12-12 16:31:11.545 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_W1gXLGX1J_7A4A method=runtime.validateConfig request_id=rpc_QRT6EaotQ85XgQ elapsed_ms=178.1
+2026-12-12 16:31:11.555 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_W1gXLGX1J_7A4A method=runtime.start request_id=rpc__caXGp5Vzf7Auw
+2026-12-12 16:31:19.677 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_W1gXLGX1J_7A4A method=runtime.start request_id=rpc__caXGp5Vzf7Auw elapsed_ms=8121.9
+2026-12-12 16:31:40.705 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_W1gXLGX1J_7A4A method=runtime.config request_id=rpc_0GMP40RHxf9Trg
+2026-12-12 16:31:41.337 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_W1gXLGX1J_7A4A method=runtime.config request_id=rpc_0GMP40RHxf9Trg elapsed_ms=631.4
+2026-12-12 16:31:41.353 +08:00 | INFO     | agent_server.services.model_channels:_settle:1436 - channel reconciliation connector_id=conn_W1gXLGX1J_7A4A runtime_id=rti_AWP5tjuoWYH7oXSf target_generation=1 desired_generation=1 state=applied reason=None
+2026-12-12 16:31:41.417 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_W1gXLGX1J_7A4A method=session.create request_id=rpc_1MSP27j8FDZSbA
+2026-12-12 16:31:42.912 +08:00 | DEBUG    | agent_server.services.connector_ingest:publish_bucket:377 - session_status_trace layer=server session_id=sess_codex_39adfcfece16b8e57e66e712 runtime=codex runtime_id=rti_AWP5tjuoWYH7oXSf previous_status=None next_status=idle source=codex.thread/read.state previous_updated_seq=None ingest_next_seq=3
+2026-12-12 16:31:46.589 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_W1gXLGX1J_7A4A method=session.create request_id=rpc_1MSP27j8FDZSbA elapsed_ms=5172.2
+2026-12-12 16:31:46.646 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_W1gXLGX1J_7A4A method=session.state request_id=rpc_bUGmEqgxGi1qMQ
+2026-12-12 16:31:46.717 +08:00 | DEBUG    | agent_server.services.connector_ingest:publish_bucket:377 - session_status_trace layer=server session_id=sess_5O07Lhbvu1lvCA runtime=codex runtime_id=rti_AWP5tjuoWYH7oXSf previous_status=None next_status=waiting source=codex.turn/start.requested previous_updated_seq=None ingest_next_seq=1
+2026-12-12 16:31:47.725 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_W1gXLGX1J_7A4A method=session.state request_id=rpc_bUGmEqgxGi1qMQ elapsed_ms=1079.1
+2026-12-12 16:31:47.744 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_W1gXLGX1J_7A4A method=session.capabilities request_id=rpc_o93jXWf-qtcfVA
+2026-12-12 16:31:48.387 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:31:48.397 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_W1gXLGX1J_7A4A method=runtime.config request_id=rpc__WKvUnrwxdWVcA
+2026-12-12 16:31:50.419 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_W1gXLGX1J_7A4A method=session.capabilities request_id=rpc_o93jXWf-qtcfVA elapsed_ms=2674.4
+2026-12-12 16:31:50.567 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_W1gXLGX1J_7A4A method=runtime.config request_id=rpc__WKvUnrwxdWVcA elapsed_ms=2169.9
+2026-12-12 16:31:54.290 +08:00 | DEBUG    | agent_server.services.connector_ingest:publish_bucket:377 - session_status_trace layer=server session_id=sess_codex_0bbecd73f20ee9ec722bc1f2 runtime=codex runtime_id=rti_AWP5tjuoWYH7oXSf previous_status=None next_status=idle source=codex.thread/read.state previous_updated_seq=None ingest_next_seq=3
+2026-12-12 16:31:58.094 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_W1gXLGX1J_7A4A method=session.state request_id=rpc_czk-mk-l9JBoFQ
+2026-12-12 16:31:59.705 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_W1gXLGX1J_7A4A method=session.state request_id=rpc_czk-mk-l9JBoFQ elapsed_ms=1611.8
+2026-12-12 16:32:36.993 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_W1gXLGX1J_7A4A method=session.state request_id=rpc_DBQeUtHOh43Xvw
+2026-12-12 16:32:41.714 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_W1gXLGX1J_7A4A method=session.state request_id=rpc_DBQeUtHOh43Xvw elapsed_ms=4721.1
+2026-12-12 16:32:41.735 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_W1gXLGX1J_7A4A method=session.capabilities request_id=rpc_YRSf8B1qccLAUA
+2026-12-12 16:32:41.837 +08:00 | DEBUG    | agent_server.services.connector_ingest:publish_bucket:377 - session_status_trace layer=server session_id=sess_codex_d3b092d010c2c6e2694bb551 runtime=codex runtime_id=rti_AWP5tjuoWYH7oXSf previous_status=None next_status=idle source=codex.thread/read.state previous_updated_seq=None ingest_next_seq=3
+2026-12-12 16:32:42.527 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_W1gXLGX1J_7A4A method=session.capabilities request_id=rpc_YRSf8B1qccLAUA elapsed_ms=792.4
+2026-12-12 16:32:43.456 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_W1gXLGX1J_7A4A method=session.state request_id=rpc_M5UcL3YofIr4nw
+2026-12-12 16:32:44.422 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_W1gXLGX1J_7A4A method=session.state request_id=rpc_M5UcL3YofIr4nw elapsed_ms=965.7
+2026-12-12 16:32:48.443 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:32:48.453 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_W1gXLGX1J_7A4A method=runtime.config request_id=rpc_XAISzmPQ7DKQzw
+2026-12-12 16:32:52.465 +08:00 | DEBUG    | agent_server.services.connector_ingest:publish_bucket:377 - session_status_trace layer=server session_id=sess_codex_9e0a86578dc96dbd89788161 runtime=codex runtime_id=rti_AWP5tjuoWYH7oXSf previous_status=None next_status=idle source=codex.thread/read.state previous_updated_seq=None ingest_next_seq=3
+2026-12-12 16:32:52.807 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_W1gXLGX1J_7A4A method=runtime.config request_id=rpc_XAISzmPQ7DKQzw elapsed_ms=4354.5
+2026-12-12 16:32:56.060 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_W1gXLGX1J_7A4A method=session.state request_id=rpc_NHMM7v-2rYttTw
+2026-12-12 16:32:56.211 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_W1gXLGX1J_7A4A method=session.state request_id=rpc_NHMM7v-2rYttTw elapsed_ms=150.6
+2026-12-12 16:33:20.950 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_W1gXLGX1J_7A4A method=session.state request_id=rpc_PZktxmuKJYuteg
+2026-12-12 16:33:48.499 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:33:48.511 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_W1gXLGX1J_7A4A method=runtime.config request_id=rpc_qj87fE0zi5510w
+2026-12-12 16:34:03.367 +08:00 | INFO     | agent_server.api.connector_ingress:connector_ws:713 - connector disconnected: conn_W1gXLGX1J_7A4A
+2026-12-12 16:34:17.412 +08:00 | DEBUG    | agent_server.services.connector_ingest:publish_bucket:377 - session_status_trace layer=server session_id=sess_codex_a8933f1fe64dd739fab11224 runtime=codex runtime_id=rti_AWP5tjuoWYH7oXSf previous_status=None next_status=idle source=codex.thread/read.state previous_updated_seq=None ingest_next_seq=3
+INFO:     127.0.0.1:34452 - "WebSocket /api/v2/connector/ws" [accepted]
+INFO:     connection open
+2026-12-12 16:34:37.625 +08:00 | INFO     | agent_server.api.connector_ingress:connector_ws:643 - connector connected: conn_W1gXLGX1J_7A4A
+2026-12-12 16:34:37.626 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_W1gXLGX1J_7A4A method=runtime.discover request_id=rpc__kAQGgxffeCeng
+2026-12-12 16:34:43.553 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:34:43.563 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_W1gXLGX1J_7A4A method=runtime.config request_id=rpc_mTfvu88-qKrELg
+2026-12-12 16:34:44.029 +08:00 | INFO     | agent_server.api.connector_ingress:connector_ws:713 - connector disconnected: conn_W1gXLGX1J_7A4A
+2026-12-12 16:35:43.605 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+INFO:     127.0.0.1:37154 - "WebSocket /api/v2/connector/ws" [accepted]
+INFO:     connection open
+2026-12-12 16:35:53.458 +08:00 | INFO     | agent_server.api.connector_ingress:connector_ws:643 - connector connected: conn_W1gXLGX1J_7A4A
+2026-12-12 16:35:53.458 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_W1gXLGX1J_7A4A method=runtime.discover request_id=rpc_7pzjJlUAgMuiHg
+2026-12-12 16:36:04.386 +08:00 | INFO     | agent_server.api.connector_ingress:connector_ws:713 - connector disconnected: conn_W1gXLGX1J_7A4A
+2026-12-12 16:36:38.657 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+INFO:     127.0.0.1:45308 - "WebSocket /api/v2/connector/ws" [accepted]
+INFO:     connection open
+2026-12-12 16:37:31.982 +08:00 | INFO     | agent_server.api.connector_ingress:connector_ws:643 - connector connected: conn_W1gXLGX1J_7A4A
+2026-12-12 16:37:31.983 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_W1gXLGX1J_7A4A method=runtime.discover request_id=rpc_FCLb4t6Ks0Gzeg
+2026-12-12 16:37:33.710 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:37:33.721 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_W1gXLGX1J_7A4A method=runtime.config request_id=rpc_5dptP7QOlnfOng
+2026-12-12 16:37:34.434 +08:00 | INFO     | agent_server.api.connector_ingress:connector_ws:713 - connector disconnected: conn_W1gXLGX1J_7A4A
+2026-12-12 16:38:43.765 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+INFO:     127.0.0.1:54516 - "WebSocket /api/v2/connector/ws" [accepted]
+INFO:     connection open
+2026-12-12 16:38:49.253 +08:00 | INFO     | agent_server.api.connector_ingress:connector_ws:643 - connector connected: conn_W1gXLGX1J_7A4A
+2026-12-12 16:38:49.253 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_W1gXLGX1J_7A4A method=runtime.discover request_id=rpc_WhYLLQtgpBrP8Q
+2026-12-12 16:38:54.258 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_W1gXLGX1J_7A4A method=runtime.discover request_id=rpc_WhYLLQtgpBrP8Q elapsed_ms=5005.1
+2026-12-12 16:38:54.422 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_W1gXLGX1J_7A4A method=runtime.start request_id=rpc_Fi_fjjmtoNABkw
+2026-12-12 16:38:54.474 +08:00 | DEBUG    | agent_server.services.connector_ingest:publish_bucket:377 - session_status_trace layer=server session_id=sess_codex_ff13e71a3ecb9d1a7b680876 runtime=codex runtime_id=rti_AWP5tjuoWYH7oXSf previous_status=None next_status=idle source=codex.thread/read.state previous_updated_seq=None ingest_next_seq=3
+2026-12-12 16:38:55.061 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_W1gXLGX1J_7A4A method=runtime.start request_id=rpc_Fi_fjjmtoNABkw elapsed_ms=639.5
+2026-12-12 16:38:55.132 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_W1gXLGX1J_7A4A method=runtime.config request_id=rpc_t7kfPjKjvhpS2g
+2026-12-12 16:39:08.111 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_W1gXLGX1J_7A4A method=runtime.config request_id=rpc_t7kfPjKjvhpS2g elapsed_ms=12979.5
+2026-12-12 16:39:16.237 +08:00 | DEBUG    | agent_server.services.connector_ingest:publish_bucket:377 - session_status_trace layer=server session_id=sess_codex_8576a29c462d3a506782d2dd runtime=codex runtime_id=rti_AWP5tjuoWYH7oXSf previous_status=None next_status=idle source=codex.thread/read.state previous_updated_seq=None ingest_next_seq=3
+2026-12-12 16:39:48.823 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:39:48.832 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_W1gXLGX1J_7A4A method=runtime.config request_id=rpc_yv59im0VA-48tA
+2026-12-12 16:39:51.051 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_W1gXLGX1J_7A4A method=runtime.config request_id=rpc_yv59im0VA-48tA elapsed_ms=2219.0
+2026-12-12 16:39:51.193 +08:00 | DEBUG    | agent_server.services.connector_ingest:publish_bucket:377 - session_status_trace layer=server session_id=sess_codex_793d4b77508106cb65544e01 runtime=codex runtime_id=rti_AWP5tjuoWYH7oXSf previous_status=None next_status=idle source=codex.thread/read.state previous_updated_seq=None ingest_next_seq=3
+2026-12-12 16:40:38.876 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+2026-12-12 16:40:38.886 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_W1gXLGX1J_7A4A method=runtime.config request_id=rpc_Q4eA14I2dhYpSg
+2026-12-12 16:40:50.867 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_W1gXLGX1J_7A4A method=runtime.config request_id=rpc_Q4eA14I2dhYpSg elapsed_ms=11981.1

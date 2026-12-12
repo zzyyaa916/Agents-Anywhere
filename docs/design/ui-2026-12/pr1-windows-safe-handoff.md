@@ -1,5 +1,7 @@
 # PR1 Windows 剩余探查安全连接交接（2026-12-12）
 
+> 最新总指挥命令已暂停175a87ea实机；下文历史“可立即测试”安排已被取代。只补既有记录，非IPC/AA2.8/OAuth/恢复及幂等/RPC未知结果统一修复后执行。当前以[封版施工清单](pr1-final-unified-construction-list.md)为准。
+
 总指挥已认可审核提交 `45feb38a`，两项 P1 等待统一修复。本文只提供连接及取证约定，不重新执行已认可的 ARM 回归，不下产品施工命令。
 
 ## 当前事实
@@ -105,3 +107,8 @@ TA06、非IPC、AA2.8和OAuth同样等待原件逐项独立审核。完成后才
 ## 08:26后部分证据已接收，实机可继续
 
 总指挥确认Windows安全连接成功；`20261212T161500` 的DELIVERED-SHA256SUMS 11/11通过，完整Connector gzip与原始内容哈希一致。没有READY及511MB全量日志不阻止审核或实机。最新独立结论、TA06最小补证、锁定向摘录命令和实机前置条件见 [已交付证据审核](pr1-delivered-windows-evidence-review.md)。收件根目录的 `CODEX-NEXT-STEPS-20261212.md` 为DSH提供同一反馈。旧段落中的“未交付/网络受限”按其当时时点保留，现状以本段及最新审核为准。
+
+
+## 最新命令：暂停现版实机，取代上文继续测试安排
+
+DSH在运行中takeover探查发生ReadTimeout。按总指挥最新命令，停止175a87ea的非IPC、AA2.8、OAuth、恢复及消息幂等/RPC未知结果探查，统一移至修复后。Codex已留现场且未重启，当前本机业务自行恢复，但不作为实机PASS或追加重测依据。仅交既有记录，缺失清单/风险及最终施工范围见[封版施工清单](pr1-final-unified-construction-list.md)和[现场审核](pr1-takeover-incident-final-review.md)。服务保留，不擅自部署产品、改SSH或停止他人进程。

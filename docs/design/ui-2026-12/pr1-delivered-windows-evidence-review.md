@@ -1,5 +1,7 @@
 # PR1 已交付Windows证据独立审核（2026-12-12）
 
+> 最新总指挥命令已暂停175a87ea实机；下文历史“可立即测试”安排已被取代。只补既有记录，非IPC/AA2.8/OAuth/恢复及幂等/RPC未知结果统一修复后执行。当前以[封版施工清单](pr1-final-unified-construction-list.md)为准。
+
 来源：DSH实际交付目录 `.ui-pr1-takeover-tools/windows-evidence-inbox/20261212T161500`。按总指挥命令在PARTIAL状态立即审核，不以READY或511MB全量传输为前提。未重跑ARM套件，未修改产品/SSH/系统配置。
 
 ## 1. 完整性核验结果

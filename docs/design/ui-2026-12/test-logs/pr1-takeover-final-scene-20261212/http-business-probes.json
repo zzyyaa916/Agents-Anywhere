@@ -1,0 +1,35 @@
+{
+  "timeUTC": "2026-12-12T08:44:17.889429+00:00",
+  "results": [
+    {
+      "path": "/sessions/list",
+      "status": 200,
+      "elapsedMs": 26.8
+    },
+    {
+      "path": "/sessions/sess_5O07Lhbvu1lvCA/meta",
+      "status": 200,
+      "elapsedMs": 33.4,
+      "state": {
+        "id": "sess_5O07Lhbvu1lvCA",
+        "status": "idle",
+        "takeover": true,
+        "externalSessionId": "01a26961-1fab-7563-a841-ac1f2b74533f",
+        "connectorStatus": "online",
+        "updatedSeq": 12296
+      }
+    },
+    {
+      "path": "/sessions/sess_5O07Lhbvu1lvCA/timeline?limit=10",
+      "status": 200,
+      "elapsedMs": 40.2
+    },
+    {
+      "path": "/sessions/sess_5O07Lhbvu1lvCA/runtime/state",
+      "status": 200,
+      "elapsedMs": 969.7
+    }
+  ],
+  "noTakeoverOrMessageSent": true,
+  "purpose": "Existing incident diagnostics, not rerun of prior acceptance"
+}
