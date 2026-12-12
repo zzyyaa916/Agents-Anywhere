@@ -1,0 +1,14 @@
+{
+  "candidateHead": "175a87ea1213d1a3d9dfd82a5e524c3f2c7df1b9",
+  "serverCommand": "python -m uvicorn agent_server.app:create_app --factory --host 127.0.0.1 --port 56650 --no-access-log",
+  "serverWorkdir": "F:\\Codex项目\\aa-review-fb5770\\server",
+  "topology": {
+    "server": "127.0.0.1:56650 Windows",
+    "postgres": "127.0.0.1:56546 -> ARM 127.0.0.1:56501 DB aa_joint_test_int",
+    "redis": "127.0.0.1:56547 -> ARM 127.0.0.1:56502 DB 8",
+    "connector": "aa-local-20261209, conn_jxEmypgIj7VkfA"
+  },
+  "redisPrefix": "agents-anywhere:lock:connector-lifecycle:conn_jxEmypgIj7VkfA",
+  "incident": "TimeoutError acquiring connector-lifecycle lock; later renewal failures",
+  "notes": "No product code change"
+}

@@ -1,0 +1,4 @@
+DELIVERY STATUS: PARTIAL
+Small evidence and connector gzip are complete.
+Server 511MB redacted gzip transfer stalled at ~1MB; file removed to avoid false evidence.
+No READY.txt; Codex should audit delivered files now.

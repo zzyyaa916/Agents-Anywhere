@@ -1,0 +1,18 @@
+{
+  "timeUTC": "2026-12-12T08:38:03.059171+00:00",
+  "command": [
+    "sha256sum",
+    "-c",
+    "DELIVERED-SHA256SUMS"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/windows-evidence-inbox/20261212T161500",
+  "exitCode": 0,
+  "TZ": "Asia/Shanghai",
+  "hashChecksPassed": 11,
+  "hashChecksFailed": 0,
+  "regressionSuitesRepeated": 0,
+  "node": "v24.21.0",
+  "availableAcceptancePython": "Python 3.12.16",
+  "inlineReviewInterpreter": "Python 3.14.4",
+  "scope": "read-only evidence verification; not product tests"
+}

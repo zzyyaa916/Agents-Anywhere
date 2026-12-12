@@ -1,0 +1,93 @@
+{
+  "timeUTC": "2026-12-12T08:36:29.504205+00:00",
+  "deliveredManifestCount": 11,
+  "manifestMatches": 11,
+  "manifestFailures": 0,
+  "files": [
+    {
+      "file": "EVIDENCE-INDEX-20261212.md",
+      "bytes": 1966,
+      "SHA256": "71e797414b05a6c0ed1e62ef1906eac414deafffa4e46ab4f634cf19ce680afa",
+      "match": true
+    },
+    {
+      "file": "ORIGINAL-LARGE-SERVER-LOG.sha256",
+      "bytes": 93,
+      "SHA256": "49b347a08bd04f5f32b7f05fd9e3d04538e312621a906cbc2700d443411c919e",
+      "match": true
+    },
+    {
+      "file": "lock-incident-context.log",
+      "bytes": 20964,
+      "SHA256": "e32e76f09e3f9f411600db0c2e43949766bfd0d0278e1528baff3f31d39e2e85",
+      "match": true
+    },
+    {
+      "file": "lock-incident-meta.json",
+      "bytes": 732,
+      "SHA256": "9da07f18fd616686d05af0c160ce9e184af15817fd3b003311524d9bc08ca0db",
+      "match": true
+    },
+    {
+      "file": "ta06-production-boolean.log",
+      "bytes": 169,
+      "SHA256": "0b7b582793e996a5576b16abc8cbc43c57752d192a5b4b51ccb516f95415a491",
+      "match": true
+    },
+    {
+      "file": "ta06-ports.log",
+      "bytes": 1272,
+      "SHA256": "7925da0673a57f7e3dc2203bf440b7a51008b30be5394882c8f19887cb787134",
+      "match": true
+    },
+    {
+      "file": "ta06-routing.log",
+      "bytes": 885,
+      "SHA256": "f85b4b870fb2798e570275267956101a5e80d71c9c53b1d86a5d98fbd7cce1d6",
+      "match": true
+    },
+    {
+      "file": "ta06-commands.log",
+      "bytes": 1179,
+      "SHA256": "409076ceb6149975e5496c30517f03b37f14ce502efb149fde096ea63a7a8d87",
+      "match": true
+    },
+    {
+      "file": "pr1-windows-safe-handoff.md",
+      "bytes": 6550,
+      "SHA256": "7468a77f6e0b805e01bb7a092bfa524dabcd03406e6ebbfd4a04a2f584fa151b",
+      "match": true
+    },
+    {
+      "file": "connector-full-same-window.log.gz",
+      "bytes": 151042,
+      "SHA256": "e8cb92ffc37cd26cea23bae00b034dd59ed97eaa417bf79568bcb960c4d6b1be",
+      "match": true
+    },
+    {
+      "file": "connector-startup-same-window.log",
+      "bytes": 781,
+      "SHA256": "1ad54f9ce47ad494776046575e2912dac28c6f46e1b8ced1bf33254d4a9b13de",
+      "match": true
+    }
+  ],
+  "connectorDecodedSHA256": "ef3fe99bb2a26a1fde827fd54e80427b1d886bf9669f52f2d84bce894d35b70b",
+  "connectorDecodedBytes": 8491396,
+  "connectorDecodedLines": 101007,
+  "connectorFirstDatedLine": "2026-12-09 21:43:08.193 | INFO     | connector.mesh.hub:_launch:291 - local router listening endpoint={'pipe': 'agents-anywhere-f5982099b9a58ee5'}",
+  "connectorLastDatedLine": "2026-12-10 17:32:36.292 | ERROR    | connector.server.client:run_forever:219 - connector loop failed; reconnecting in at least 3.0s",
+  "serverContextRenewalFailureOccurrences": 0,
+  "serverOriginalExpectedSHA256": "1a8cc4f60c070dfb7d5555468f29383fe682d2a016a18c4e9b2e23f4ff39ec93",
+  "serverOriginalContentVerified": false,
+  "fullServerTransferRequiredBeforeOtherWork": false,
+  "TA06": {
+    "integrity": "PASS",
+    "independentSafetyConclusion": "PENDING EVIDENCE: actual predicate script/process-env source missing",
+    "DSHPriorSAFE": "inherited, not retracted",
+    "preview": "OUT OF SCOPE"
+  },
+  "windowsTunnel": "PASS per commander current delivery, no retest demanded",
+  "windowsFinalTests": "NOT YET DELIVERED",
+  "newConfirmedProductDefects": 0,
+  "regressionSuitesRepeated": 0
+}

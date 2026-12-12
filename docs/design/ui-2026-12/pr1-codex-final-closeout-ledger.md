@@ -800,3 +800,8 @@ NO-GO。本轮R1/TA02、A12-MIG01、Windows祖先链源码复审通过范围保�
 两项P1已由总指挥确认；ARM已通过测试保持有效，未重复。本轮只补协作环境就绪检查：Codex自有Server回环56641及新专用测试API账号就绪，PG/Redis私有Unix socket无TCP。旧56541登录配置500，不作为可用入口。Codex本人SSH转发56641被`administratively prohibited`拒绝，Windows端到端仍BLOCKED；交DSH用自己的既有授权身份核验，必要系统转发权限由DSH按现有治理处理，本方未修改或绕过SSH策略。
 
 [安全交接](pr1-windows-safe-handoff.md)给出隧道命令、可信指纹、专用凭据文件路径和一次性原件清单；[两项P1联合契约及21项验收矩阵](pr1-joint-fix-acceptance-contract.md)固定receipt/RPC/attempt fencing/迟到结果对账/生命周期/旧客户端/迁移/升级回滚联合边界。新增确认产品缺陷为0；Windows锁、TA06、并行接管、AA2.8原件结果未到，不能最终封版施工清单或安排修复。冻结设计及产品代码未改，生产未操作。
+
+
+### 2026-12-12 DSH部分原件接收审核
+
+Windows→ARM56641隧道、登录和身份200已由总指挥确认，实机可立即继续，无需等待大Server日志或READY。DELIVERED-SHA256SUMS 11/11通过，Connector gzip解压SHA与源清单一致；不称59项全审。TA06完整性PASS，独立SAFE结论因实际脚本/进程环境来源未给出而PENDING EVIDENCE，不重新访问生产；预览5174结果OUT OF SCOPE。锁事故已证实Redis56547读取超时/协调不可用及生命周期锁获取超时，但当前摘录没有failed-to-renew，因果仍待小范围原异常链；已明确定向提取三条事件与时间窗，不传511MB。详见pr1-delivered-windows-evidence-review.md。新增确认缺陷0，原两P1联合边界不变；最后非IPC/2.8/OAuth结果未到，未封版施工清单，未安排产品修复。

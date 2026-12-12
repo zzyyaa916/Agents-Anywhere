@@ -1,0 +1,31 @@
+TA-06 read-only evidence (sanitized)
+
+Target: 81.71.71.114, actual 9443 production Fork
+Candidate: 175a87ea1213d1a3d9dfd82a5e524c3f2c7df1b9
+
+Commands and observed results (all read-only):
+
+1. ssh -i <owner-key> root@81.71.71.114 'docker ps ...'
+   exit 0
+   observed: agents-anywhere-fork-server-1 image agents-anywhere-fork:2.8.0-60bc4697
+             agents-anywhere-server-next-1 (preview) also present
+
+2. nginx -T | grep ... / ss -ltnp | grep 9443
+   exit 0
+   observed: nginx listens 9443; proxy_pass 127.0.0.1:18500 (Fork); 5174 is separate preview
+
+3. docker exec agents-anywhere-fork-server-1 sh -c '<env boolean check>'
+   exit 0
+   observed: SECRET_INDEPENDENT_OK
+             INSECURE_DEV_FLAG_OFF
+   check: secret exists, non-empty, length >= 32, not known public default;
+          AGENT_SERVER_INSECURE_DEV_SECRET is not 1
+   secret value never printed or saved.
+
+4. Same boolean check on agents-anywhere-server-next-1 (127.0.0.1:5174 preview)
+   exit 0
+   observed: SECRET_TOO_SHORT
+   Not the 9443 Fork production entry; recorded separately.
+
+Conclusion for 9443 Fork production: SAFE.
+No config change, no service restart, no database change, no secret output.

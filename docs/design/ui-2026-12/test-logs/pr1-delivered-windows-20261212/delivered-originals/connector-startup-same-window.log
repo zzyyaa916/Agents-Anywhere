@@ -1,0 +1,5 @@
+2026-12-09 21:42:46.600 | INFO     | connector.mesh.hub:_launch:291 - local router listening endpoint={'pipe': 'agents-anywhere-2c4f004811b4b952'}
+2026-12-09 21:42:46.615 | INFO     | connector.server.network:_store:98 - connector egress server=http://127.0.0.1:56650 proxy=direct source=loopback
+2026-12-09 21:42:47.802 | INFO     | connector.server.client:run_once:271 - connecting backend websocket ws://127.0.0.1:56650/api/v2/connector/ws
+2026-12-09 21:42:57.806 | WARNING  | connector.server.client:run_forever:210 - connector backend connection failed error=timed out during opening handshake; reconnecting in at least 3.0s
+2026-12-09 21:43:03.587 | INFO     | connector.server.client:run_once:271 - connecting backend websocket ws://127.0.0.1:56650/api/v2/connector/ws

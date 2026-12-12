@@ -1,0 +1,11 @@
+EVIDENCE-INDEX-20261212.md: OK
+ORIGINAL-LARGE-SERVER-LOG.sha256: OK
+lock-incident-context.log: OK
+lock-incident-meta.json: OK
+ta06-production-boolean.log: OK
+ta06-ports.log: OK
+ta06-routing.log: OK
+ta06-commands.log: OK
+pr1-windows-safe-handoff.md: OK
+connector-full-same-window.log.gz: OK
+connector-startup-same-window.log: OK

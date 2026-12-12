@@ -10,7 +10,7 @@
 - PG/Redis 均使用 Codex私有目录中的 Unix socket，**无数据库/Redis TCP端口**。Windows只连接Server，不获得数据库角色、签名密钥或Redis访问。
 - 本轮隔离配置明确为 `TZ=Asia/Shanghai`、`AGENT_SERVER_EVENT_WORKERS=0`、`AGENT_SERVER_ACCOUNT_USAGE_POLLING=0`。事故对照应记录这些差异，不能宣称与Windows旧事故配置完全一致；最终修复候选的正式验收配置另行核定。
 - 旧 `127.0.0.1:56541` 仍监听，但本轮 `/auth/config` 为500、`/health`为200，**不能标记登录就绪**；未操作其进程、日志、私有凭据或依赖。不要将旧端口误认成新协作服务。
-- **网络状态：ARM本机就绪，Windows可达性尚未通过。** 本人UID绑定的 `ai-ssh arm` 转发56641收到 `administratively prohibited`。这是该SSH身份的实际限制；不能推断DSH身份也一定允许或一定禁止。未修改SSH策略、sshd、authorized_keys、防火墙或系统权限，未使用代理绕过。
+- **网络状态：总指挥已确认DSH的Windows至ARM56641隧道、登录及身份读取全部200，可以立即开展实机测试。** 本人UID绑定 `ai-ssh arm` 的转发拒绝只是此前该身份的记录，不再作为DSH已成功通道的阻碍；无需因此修改SSH策略。本方未修改sshd、authorized_keys、防火墙或系统权限，未使用代理绕过。
 
 ## DSH 使用自己的授权 SSH 连接
 
@@ -100,3 +100,8 @@ ARM交接文件：
 6. 如证实新的产品根因，按根因合并到统一施工清单；不直接施工、不延长超时、不关闭锁。当前两项已确认P1联合边界保持不变。
 
 TA06、非IPC、AA2.8和OAuth同样等待原件逐项独立审核。完成后才封版最终统一施工清单；不把当前尚未交付事项判PASS或产品缺陷。
+
+
+## 08:26后部分证据已接收，实机可继续
+
+总指挥确认Windows安全连接成功；`20261212T161500` 的DELIVERED-SHA256SUMS 11/11通过，完整Connector gzip与原始内容哈希一致。没有READY及511MB全量日志不阻止审核或实机。最新独立结论、TA06最小补证、锁定向摘录命令和实机前置条件见 [已交付证据审核](pr1-delivered-windows-evidence-review.md)。收件根目录的 `CODEX-NEXT-STEPS-20261212.md` 为DSH提供同一反馈。旧段落中的“未交付/网络受限”按其当时时点保留，现状以本段及最新审核为准。

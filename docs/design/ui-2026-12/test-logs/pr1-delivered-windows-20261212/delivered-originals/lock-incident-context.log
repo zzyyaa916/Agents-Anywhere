@@ -1,0 +1,270 @@
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 63, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\applications.py", line 1224, in __call__
+    await super().__call__(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\middleware\errors.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\telemetry\_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\_body_limit.py", line 80, in __call__
+    await self.app(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\middleware\cors.py", line 79, in __call__
+    await self.app(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\routing.py", line 2930, in app
+    await route.handle(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\routing.py", line 1917, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\routing.py", line 3016, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\routing.py", line 1953, in _handle_selected
+    await handle(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\routing.py", line 363, in handle
+    await self.app(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\routing.py", line 202, in app
+    await wrap_app_handling_exceptions(app, session)(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\routing.py", line 199, in app
+    await func(session)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\routing.py", line 867, in app
+    await dependant.call(**solved_result.values)
+  File "F:\Codex项目\aa-review-fb5770\server\agent_server\api\connector_ingress.py", line 564, in connector_ws
+    async with db.connector_lifecycle(connector_id):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Circl\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "F:\Codex项目\aa-review-fb5770\server\agent_server\infra\repositories\facade.py", line 141, in connector_lifecycle
+    async with guard:
+               ^^^^^
+  File "C:\Users\Circl\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "F:\Codex项目\aa-review-fb5770\server\agent_server\infra\redis_coordinator.py", line 444, in lock
+    raise TimeoutError(f"timed out acquiring distributed lock: {name}")
+TimeoutError: timed out acquiring distributed lock: connector-lifecycle:conn_jxEmypgIj7VkfA
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\uvicorn\protocols\websockets\websockets_sansio_impl.py", line 416, in run_asgi
+    result = await self.app(self.scope, self.receive, self.send)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 63, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\applications.py", line 1224, in __call__
+    await super().__call__(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\middleware\errors.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\telemetry\_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\_body_limit.py", line 80, in __call__
+    await self.app(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\middleware\cors.py", line 79, in __call__
+    await self.app(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\routing.py", line 2930, in app
+    await route.handle(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\routing.py", line 1917, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\routing.py", line 3016, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\routing.py", line 1953, in _handle_selected
+    await handle(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\routing.py", line 363, in handle
+    await self.app(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\routing.py", line 202, in app
+    await wrap_app_handling_exceptions(app, session)(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\routing.py", line 199, in app
+    await func(session)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\routing.py", line 867, in app
+    await dependant.call(**solved_result.values)
+  File "F:\Codex项目\aa-review-fb5770\server\agent_server\api\connector_ingress.py", line 564, in connector_ws
+    async with db.connector_lifecycle(connector_id):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Circl\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "F:\Codex项目\aa-review-fb5770\server\agent_server\infra\repositories\facade.py", line 141, in connector_lifecycle
+    async with guard:
+               ^^^^^
+  File "C:\Users\Circl\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "F:\Codex项目\aa-review-fb5770\server\agent_server\infra\redis_coordinator.py", line 444, in lock
+    raise TimeoutError(f"timed out acquiring distributed lock: {name}")
+TimeoutError: timed out acquiring distributed lock: connector-lifecycle:conn_jxEmypgIj7VkfA
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\uvicorn\protocols\websockets\websockets_sansio_impl.py", line 416, in run_asgi
+    result = await self.app(self.scope, self.receive, self.send)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 63, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\applications.py", line 1224, in __call__
+    await super().__call__(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\middleware\errors.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\telemetry\_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\_body_limit.py", line 80, in __call__
+    await self.app(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\middleware\cors.py", line 79, in __call__
+    await self.app(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\routing.py", line 2930, in app
+    await route.handle(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\routing.py", line 1917, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\routing.py", line 3016, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\routing.py", line 1953, in _handle_selected
+    await handle(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\routing.py", line 363, in handle
+    await self.app(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\routing.py", line 202, in app
+    await wrap_app_handling_exceptions(app, session)(scope, receive, send)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\routing.py", line 199, in app
+    await func(session)
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\routing.py", line 867, in app
+    await dependant.call(**solved_result.values)
+  File "F:\Codex项目\aa-review-fb5770\server\agent_server\api\connector_ingress.py", line 564, in connector_ws
+    async with db.connector_lifecycle(connector_id):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Circl\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "F:\Codex项目\aa-review-fb5770\server\agent_server\infra\repositories\facade.py", line 141, in connector_lifecycle
+    async with guard:
+               ^^^^^
+  File "C:\Users\Circl\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "F:\Codex项目\aa-review-fb5770\server\agent_server\infra\redis_coordinator.py", line 444, in lock
+    raise TimeoutError(f"timed out acquiring distributed lock: {name}")
+TimeoutError: timed out acquiring distributed lock: connector-lifecycle:conn_jxEmypgIj7VkfA
+2026-12-10 13:54:17.474 +08:00 | ERROR    | agent_server.app:coordination_unavailable:417 - redis coordination unavailable: Timeout reading from 127.0.0.1:56547
+2026-12-10 13:54:17.488 +08:00 | ERROR    | agent_server.app:coordination_unavailable:417 - redis coordination unavailable: Timeout reading from 127.0.0.1:56547
+2026-12-10 13:54:17.489 +08:00 | ERROR    | agent_server.app:coordination_unavailable:417 - redis coordination unavailable: Timeout reading from 127.0.0.1:56547
+2026-12-10 13:54:17.490 +08:00 | ERROR    | agent_server.app:coordination_unavailable:417 - redis coordination unavailable: Timeout reading from 127.0.0.1:56547
+2026-12-10 13:54:17.491 +08:00 | ERROR    | agent_server.app:coordination_unavailable:417 - redis coordination unavailable: Timeout reading from 127.0.0.1:56547
+2026-12-10 13:54:17.492 +08:00 | ERROR    | agent_server.app:coordination_unavailable:417 - redis coordination unavailable: Timeout reading from 127.0.0.1:56547
+2026-12-10 13:54:17.493 +08:00 | ERROR    | agent_server.app:coordination_unavailable:417 - redis coordination unavailable: Timeout reading from 127.0.0.1:56547
+2026-12-10 13:54:17.494 +08:00 | ERROR    | agent_server.app:coordination_unavailable:417 - redis coordination unavailable: Timeout reading from 127.0.0.1:56547
+2026-12-10 13:54:17.495 +08:00 | ERROR    | agent_server.app:coordination_unavailable:417 - redis coordination unavailable: Timeout reading from 127.0.0.1:56547
+2026-12-10 13:54:17.495 +08:00 | ERROR    | agent_server.app:coordination_unavailable:417 - redis coordination unavailable: Timeout reading from 127.0.0.1:56547
+2026-12-10 13:54:17.599 +08:00 | ERROR    | agent_server.services.timeline_write_buffer:_run_sweeper:788 - timeline buffer sweep failed
+Traceback (most recent call last):
+
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\redis\asyncio\connection.py", line 1644, in read_response
+    response = await self._read_response_from_parser(
+                     │    └ <function AbstractConnection._read_response_from_parser at 0x0000027CCFFAEFC0>
+                     └ <redis.asyncio.connection.Connection(host=127.0.0.1,port=56547,db=8)>
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\redis\asyncio\connection.py", line 1720, in _read_response_from_parser
+    return await self._parser.read_response(
+                 │    └ <member '_parser' of 'AbstractConnection' objects>
+                 └ <redis.asyncio.connection.Connection(host=127.0.0.1,port=56547,db=8)>
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\redis\_parsers\resp3.py", line 202, in read_response
+    response = await self._read_response(
+                     │    └ <function _AsyncRESP3Parser._read_response at 0x0000027CCFEC20C0>
+                     └ <redis._parsers.resp3._AsyncRESP3Parser object at 0x0000027CD5E59850>
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\redis\_parsers\resp3.py", line 215, in _read_response
+    raw = await self._readline()
+                │    └ <function _AsyncRESPBase._readline at 0x0000027CCFD244A0>
+                └ <redis._parsers.resp3._AsyncRESP3Parser object at 0x0000027CD5E59850>
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\redis\_parsers\base.py", line 650, in _readline
+    data = await self._stream.readline()
+                 │    └ <member '_stream' of '_AsyncRESPBase' objects>
+                 └ <redis._parsers.resp3._AsyncRESP3Parser object at 0x0000027CD5E59850>
+  File "C:\Users\Circl\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\asyncio\streams.py", line 568, in readline
+    line = await self.readuntil(sep)
+                 │    │         └ b'\n'
+                 │    └ <function StreamReader.readuntil at 0x0000027CCE3799E0>
+                 └ <StreamReader transport=<_ProactorSocketTransport closing fd=2368>>
+  File "C:\Users\Circl\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\asyncio\streams.py", line 660, in readuntil
+    await self._wait_for_data('readuntil')
+          │    └ <function StreamReader._wait_for_data at 0x0000027CCE3798A0>
+          └ <StreamReader transport=<_ProactorSocketTransport closing fd=2368>>
+  File "C:\Users\Circl\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\asyncio\streams.py", line 545, in _wait_for_data
+    await self._waiter
+          │    └ None
+          └ <StreamReader transport=<_ProactorSocketTransport closing fd=2368>>
+
+asyncio.exceptions.CancelledError
+
+
+The above exception was the direct cause of the following exception:
+
+
+Traceback (most recent call last):
+
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\redis\asyncio\connection.py", line 1641, in read_response
+    async with timeout_context as active_timeout:
+               │                  └ <Timeout [expired]>
+               └ <Timeout [expired]>
+  File "C:\Users\Circl\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\asyncio\timeouts.py", line 115, in __aexit__
+    raise TimeoutError from exc_val
+                            └ CancelledError()
+
+TimeoutError
+
+
+During handling of the above exception, another exception occurred:
+
+
+Traceback (most recent call last):
+
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\uvicorn\__main__.py", line 4, in <module>
+    uvicorn.main()
+    │       └ <Command main>
+    └ <module 'uvicorn' from 'F:\\Codex项目\\Agents-Anywhere\\server\\.venv\\Lib\\site-packages\\uvicorn\\__init__.py'>
+  File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\click\core.py", line 1653, in __call__
+    return self.main(*args, **kwargs)
+           │    │     │       └ {}

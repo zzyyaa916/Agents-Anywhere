@@ -1,0 +1,8 @@
+LISTEN 0      4096                                127.0.0.1:18500      0.0.0.0:*    users:(("docker-proxy",pid=1480875,fd=8))                                                                                                      
+LISTEN 0      511                                   0.0.0.0:9443       0.0.0.0:*    users:(("nginx",pid=1560010,fd=9),("nginx",pid=1560009,fd=9),("nginx",pid=1560008,fd=9),("nginx",pid=1560007,fd=9),("nginx",pid=841,fd=9))     
+LISTEN 0      4096                                127.0.0.1:5174       0.0.0.0:*    users:(("docker-proxy",pid=4141,fd=8))                                                                                                         
+    listen 9443 ssl;
+        proxy_pass http://127.0.0.1:18500;
+        proxy_pass http://127.0.0.1:49374/;
+        proxy_pass http://127.0.0.1:5174;
+        proxy_pass http://127.0.0.1:49374;

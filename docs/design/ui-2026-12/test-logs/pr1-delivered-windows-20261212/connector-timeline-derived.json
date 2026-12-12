@@ -1,0 +1,278 @@
+{
+  "derivedNotRawOriginal": true,
+  "sourceSHA256": "ef3fe99bb2a26a1fde827fd54e80427b1d886bf9669f52f2d84bce894d35b70b",
+  "sourceBytes": 8491396,
+  "sourceLines": 101007,
+  "events": [
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 1,
+      "text": "2026-12-09 21:43:08.193 | INFO     | connector.mesh.hub:_launch:291 - local router listening endpoint={'pipe': 'agents-anywhere-f5982099b9a58ee5'}"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 2,
+      "text": "2026-12-09 21:43:08.203 | INFO     | connector.server.network:_store:98 - connector egress server=http://127.0.0.1:56650 proxy=direct source=loopback"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 3,
+      "text": "2026-12-09 21:43:09.053 | INFO     | connector.server.client:run_once:271 - connecting backend websocket ws://127.0.0.1:56650/api/v2/connector/ws"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 4,
+      "text": "2026-12-09 21:43:19.073 | WARNING  | connector.server.client:run_forever:210 - connector backend connection failed error=timed out during opening handshake; reconnecting in at least 3.0s"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 5,
+      "text": "2026-12-09 21:43:24.698 | INFO     | connector.server.client:run_once:271 - connecting backend websocket ws://127.0.0.1:56650/api/v2/connector/ws"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 6,
+      "text": "2026-12-09 21:43:34.772 | WARNING  | connector.server.client:run_forever:210 - connector backend connection failed error=timed out during opening handshake; reconnecting in at least 3.0s"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 7,
+      "text": "2026-12-09 21:43:40.984 | INFO     | connector.server.client:run_once:271 - connecting backend websocket ws://127.0.0.1:56650/api/v2/connector/ws"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 8,
+      "text": "2026-12-09 21:43:51.091 | WARNING  | connector.server.client:run_forever:210 - connector backend connection failed error=timed out during opening handshake; reconnecting in at least 3.0s"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 9,
+      "text": "2026-12-09 21:43:55.296 | INFO     | connector.server.client:run_once:271 - connecting backend websocket ws://127.0.0.1:56650/api/v2/connector/ws"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 10,
+      "text": "2026-12-09 21:44:05.315 | WARNING  | connector.server.client:run_forever:210 - connector backend connection failed error=timed out during opening handshake; reconnecting in at least 3.0s"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 11,
+      "text": "2026-12-09 21:44:11.797 | INFO     | connector.server.client:run_once:271 - connecting backend websocket ws://127.0.0.1:56650/api/v2/connector/ws"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 12,
+      "text": "2026-12-09 21:44:21.813 | WARNING  | connector.server.client:run_forever:210 - connector backend connection failed error=timed out during opening handshake; reconnecting in at least 3.0s"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 13,
+      "text": "2026-12-09 21:44:28.972 | INFO     | connector.server.client:run_once:271 - connecting backend websocket ws://127.0.0.1:56650/api/v2/connector/ws"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 14,
+      "text": "2026-12-09 21:44:38.443 | INFO     | connector.server.client:run_once:295 - connector startup complete; runtime sync started in background"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 15,
+      "text": "2026-12-09 21:44:38.507 | INFO     | connector.server.runtime_sync:sync_existing_loop:94 - existing session sync loop started interval_seconds=30.0"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 16,
+      "text": "2026-12-09 21:44:39.387 | INFO     | connector.server.rpc:send_json:329 - connector websocket frame sent type=notification method=connector.heartbeat request_id=None bytes=87 encode_elapsed_ms=0.0 wait_elapsed_ms=875.0"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 17,
+      "text": "2026-12-09 22:04:02.734 | INFO     | connector.runtimes.codex.sdk.client:_sdk_config:1463 - codex sdk runtime binary selected mode=prefer_system source=sdk_bundled codex_bin=None login_shell=None"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 18,
+      "text": "2026-12-09 22:04:17.140 | INFO     | connector.server.runtime_sync:sync_existing_once:131 - existing session sync runtime started runtime=rti_RD1T8_AsT0uXx5Ow"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 19,
+      "text": "Exception in callback _ProactorBasePipeTransport._call_connection_lost(None)"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 20,
+      "text": "handle: <Handle _ProactorBasePipeTransport._call_connection_lost(None)>"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 21,
+      "text": "Traceback (most recent call last):"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 22,
+      "text": "  File \"C:\\Users\\Circl\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\events.py\", line 88, in _run"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 23,
+      "text": "    self._context.run(self._callback, *self._args)"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 24,
+      "text": "  File \"C:\\Users\\Circl\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\proactor_events.py\", line 165, in _call_connection_lost"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 25,
+      "text": "    self._sock.shutdown(socket.SHUT_RDWR)"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 26,
+      "text": "ConnectionResetError: [WinError 10054] 远程主机强迫关闭了一个现有的连接。"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 27,
+      "text": "2026-12-09 22:04:27.277 | INFO     | connector.server.runtime_sync:sync_existing_once:157 - existing session sync runtime discovered runtime=rti_RD1T8_AsT0uXx5Ow sessions=9 timeline_syncs=9"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 28,
+      "text": "2026-12-09 22:04:27.386 | INFO     | connector.server.runtime_sync:sync_existing_session:347 - existing session timeline sync started runtime=codex session_id=sess_codex_94eefee77d03aa9dc8e6b32f external_session_id=01a25aa0-734d-7593-a52c-30e57d7c4af9"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 29,
+      "text": "2026-12-09 22:04:27.405 | INFO     | connector.runtimes.codex.sessions.reader:_read_session_selections:523 - codex session state read completed external_session_id=01a25aa0-734d-7593-a52c-30e57d7c4af9 selection_scopes=['model'] elapsed_ms=0.0"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 30,
+      "text": "2026-12-09 22:04:27.410 | INFO     | connector.runtime_protocol.state_cache:update:85 - session_status_trace layer=connector runtime=codex session_id=sess_codex_94eefee77d03aa9dc8e6b32f external_session_id=01a25aa0-734d-7593-a52c-30e57d7c4af9 previous_status=None next_status=idle previous_source=None next_source=codex.thread/read.state"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 31,
+      "text": "2026-12-09 22:04:27.486 | INFO     | connector.runtimes.codex.sessions.reader:get_session_snapshot:614 - codex session snapshot built session_id=sess_codex_94eefee77d03aa9dc8e6b32f external_session_id=01a25aa0-734d-7593-a52c-30e57d7c4af9 limit=None items=6 read_elapsed_ms=31.0 project_elapsed_ms=0.0"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 32,
+      "text": "2026-12-09 22:05:27.602 | WARNING  | connector.server.ingest:_post_batch_retrying:301 - connector ingest batch failed notifications=3 attempt=1 (backend ingest request failed: ReadTimeout:  (body 5970 bytes, after 60.1s)); retrying"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 33,
+      "text": "2026-12-09 22:06:28.754 | WARNING  | connector.server.ingest:_post_batch_retrying:301 - connector ingest batch failed notifications=3 attempt=2 (backend ingest request failed: ReadTimeout:  (body 5970 bytes, after 60.1s)); retrying"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 34,
+      "text": "2026-12-09 22:06:51.696 | INFO     | connector.local.project_git:ensure:727 - Git baseline pending; session continues in ordinary mode"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 35,
+      "text": "2026-12-09 22:06:51.863 | INFO     | connector.runtime_protocol.state_cache:update:85 - session_status_trace layer=connector runtime=codex session_id=sess_FC4Axhy19jp02A external_session_id=01a25b20-e37c-7a52-8420-501f4f2c822b previous_status=None next_status=idle previous_source=None next_source=codex.thread/start"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 36,
+      "text": "2026-12-09 22:06:51.876 | INFO     | connector.runtime_protocol.state_cache:update:85 - session_status_trace layer=connector runtime=codex session_id=sess_FC4Axhy19jp02A external_session_id=01a25b20-e37c-7a52-8420-501f4f2c822b previous_status=idle next_status=waiting previous_source=codex.thread/start next_source=codex.turn/start.requested"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 37,
+      "text": "2026-12-09 22:06:51.908 | INFO     | connector.runtime_protocol.state_cache:update:85 - session_status_trace layer=connector runtime=codex session_id=sess_FC4Axhy19jp02A external_session_id=01a25b20-e37c-7a52-8420-501f4f2c822b previous_status=waiting next_status=running previous_source=codex.turn/start.requested next_source=codex.turn/started"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 38,
+      "text": "2026-12-09 22:06:51.914 | WARNING  | connector.runtimes.codex.ipc.owner:_announce_new_thread:473 - codex ipc new thread announce failed thread=01a25b20-e37c-7a52-8420-501f4f2c822b error=not-connected"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 39,
+      "text": "2026-12-09 22:06:58.667 | INFO     | connector.runtime_protocol.state_cache:update:85 - session_status_trace layer=connector runtime=codex session_id=sess_FC4Axhy19jp02A external_session_id=01a25b20-e37c-7a52-8420-501f4f2c822b previous_status=running next_status=idle previous_source=codex.item/agentMessage/delta next_source=codex.turn/completed"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 40,
+      "text": "2026-12-09 22:06:58.673 | WARNING  | connector.runtimes.codex.ipc.owner:_announce_new_thread:473 - codex ipc new thread announce failed thread=01a25b20-e37c-7a52-8420-501f4f2c822b error=not-connected"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 41,
+      "text": "2026-12-09 22:07:30.934 | WARNING  | connector.server.ingest:_post_batch_retrying:301 - connector ingest batch failed notifications=3 attempt=3 (backend ingest request failed: ReadTimeout:  (body 5970 bytes, after 60.1s)); retrying"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 42,
+      "text": "2026-12-09 22:08:35.088 | WARNING  | connector.server.runtime_sync:sync_existing_once:187 - existing session sync network failure runtime=codex session_id=sess_codex_94eefee77d03aa9dc8e6b32f external_session_id=01a25aa0-734d-7593-a52c-30e57d7c4af9 error=backend ingest request failed: ReadTimeout:  (body 5970 bytes, after 60.1s)"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 43,
+      "text": "2026-12-09 22:08:35.137 | INFO     | connector.server.runtime_sync:sync_existing_session:347 - existing session timeline sync started runtime=codex session_id=sess_codex_6c9e01cf8c9fd3b7e4da9d48 external_session_id=01a25a66-298a-7a91-a8ac-d2b1e41e28e1"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 44,
+      "text": "2026-12-09 22:08:35.154 | INFO     | connector.runtimes.codex.sessions.reader:_read_session_selections:523 - codex session state read completed external_session_id=01a25a66-298a-7a91-a8ac-d2b1e41e28e1 selection_scopes=['model', 'permission'] elapsed_ms=0.0"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 45,
+      "text": "2026-12-09 22:08:35.158 | INFO     | connector.runtime_protocol.state_cache:update:85 - session_status_trace layer=connector runtime=codex session_id=sess_codex_6c9e01cf8c9fd3b7e4da9d48 external_session_id=01a25a66-298a-7a91-a8ac-d2b1e41e28e1 previous_status=None next_status=idle previous_source=None next_source=codex.thread/read.state"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 46,
+      "text": "2026-12-09 22:08:35.177 | INFO     | connector.runtimes.codex.sessions.reader:get_session_snapshot:614 - codex session snapshot built session_id=sess_codex_6c9e01cf8c9fd3b7e4da9d48 external_session_id=01a25a66-298a-7a91-a8ac-d2b1e41e28e1 limit=None items=4 read_elapsed_ms=15.0 project_elapsed_ms=0.0"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 47,
+      "text": "2026-12-09 22:09:35.772 | WARNING  | connector.server.ingest:flush_loop:257 - connector ingest deferred notifications=23 attempt=1 error=backend ingest request failed: ReadTimeout:  (body 40105 bytes, after 60.6s)"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 48,
+      "text": "2026-12-09 22:10:36.490 | WARNING  | connector.server.ingest:_post_batch_retrying:301 - connector ingest batch failed notifications=23 attempt=1 (backend ingest request failed: ReadTimeout:  (body 40105 bytes, after 60.6s)); retrying"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 49,
+      "text": "2026-12-09 22:11:38.203 | WARNING  | connector.server.ingest:_post_batch_retrying:301 - connector ingest batch failed notifications=23 attempt=2 (backend ingest request failed: ReadTimeout:  (body 40105 bytes, after 60.6s)); retrying"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 12589,
+      "text": "2026-12-10 13:54:02.934 | WARNING  | connector.server.client:run_forever:210 - connector backend connection failed error=timed out during opening handshake; reconnecting in at least 3.0s"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 12591,
+      "text": "2026-12-10 13:54:18.107 | WARNING  | connector.server.ingest:_post_batch_retrying:301 - connector ingest batch failed notifications=64 attempt=2 (backend ingest temporarily unavailable: HTTP 503); retrying"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 12592,
+      "text": "2026-12-10 13:54:20.213 | WARNING  | connector.server.client:run_forever:210 - connector backend connection failed error=timed out during opening handshake; reconnecting in at least 3.0s"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 12594,
+      "text": "2026-12-10 13:54:39.191 | WARNING  | connector.server.client:run_forever:210 - connector backend connection failed error=timed out during opening handshake; reconnecting in at least 3.0s"
+    },
+    {
+      "source": "connector-full-same-window.log (gzip decoded)",
+      "line": 12596,
+      "text": "2026-12-10 13:54:55.893 | WARNING  | connector.server.client:run_forever:210 - connector backend connection failed error=timed out during opening handshake; reconnecting in at least 3.0s"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+Large evidence transfer incomplete: SCP stalls at ~1MB.\nSmall evidence is complete and verified.\nLarge source paths/hashes are in ORIGINAL-LARGE-SERVER-LOG.sha256 and EVIDENCE-INDEX.\n
