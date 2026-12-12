@@ -1,0 +1,23 @@
+{
+  "timeUTC": "2026-12-12T08:07:25.858327+00:00",
+  "productHEAD": "175a87ea1213d1a3d9dfd82a5e524c3f2c7df1b9",
+  "service": "http://127.0.0.1:56641",
+  "checks": [
+    {
+      "path": "/api/v2/auth/config",
+      "httpStatus": 200
+    },
+    {
+      "path": "/api/v2/health",
+      "httpStatus": 200
+    }
+  ],
+  "regressionSuitesRepeated": 0,
+  "inboxFiles": [
+    "README-CODEX.txt"
+  ],
+  "evidenceReceived": false,
+  "evidenceCountReportedByCommander": 59,
+  "reviewedWindowsEvidenceCount": 0,
+  "scope": "readiness and evidence delivery setup only; no new product defect finding"
+}

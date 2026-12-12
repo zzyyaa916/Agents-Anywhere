@@ -1,0 +1,12 @@
+user::rwx
+user:ai-dsh:rwx
+group::---
+mask::rwx
+other::---
+default:user::rwx
+default:user:ai-dsh:rwx
+default:user:ai-codex:rwx
+default:group::---
+default:mask::rwx
+default:other::---
+
