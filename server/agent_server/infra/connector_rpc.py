@@ -393,7 +393,13 @@ class ConnectorRpcManager:
             return result, connection.connection_id
         if not self._coordinator.distributed:
             raise ConnectorDispatchNotStartedError("connector is offline")
-        lease = await self._get_lease(connector_id)
+        started = time.monotonic()
+        try:
+            async with asyncio.timeout(timeout):
+                lease = await self._get_lease(connector_id)
+        except TimeoutError as exc:
+            raise ConnectorDispatchNotStartedError("connector lookup timed out before dispatch") from exc
+        timeout = max(0, timeout - (time.monotonic() - started))
         if lease is None or not lease.ready:
             raise ConnectorDispatchNotStartedError("connector is offline")
         result = await self._route(
@@ -470,143 +476,135 @@ class ConnectorRpcManager:
             future.set_result(message)
         return None
 
-    async def _await_late_response(
-        self,
-        request_id: str,
-        future: asyncio.Future[dict[str, Any]],
-        callback: Callable[[dict[str, Any]], Awaitable[None]],
-    ) -> None:
+    def _watch_late_response(self, request_id, future, callback):
+        self._late_pending[request_id] = future
+        task = asyncio.create_task(self._await_late_response(request_id, future, callback))
+        self._routing_tasks.add(task)
+        task.add_done_callback(self._routing_tasks.discard)
+        return task
+
+    async def _await_late_response(self, request_id, future, callback) -> None:
         try:
             response = await asyncio.wait_for(asyncio.shield(future), timeout=300)
-        except (asyncio.TimeoutError, asyncio.CancelledError):
+            await callback(response)
+        except (TimeoutError, asyncio.CancelledError, ConnectorOfflineError):
+            # Disconnection cannot manufacture an ACK. Durable native facts
+            # and public receipt recovery remain available after restart.
             return
+        except Exception:
+            logger.exception("late connector result reconciliation failed request_id={}", request_id)
         finally:
-            self._late_pending.pop(request_id, None)
-        await callback(response)
+            if self._late_pending.get(request_id) is future:
+                self._late_pending.pop(request_id, None)
 
     async def _request_local(
-        self,
-        connection: ConnectorConnection,
-        method: str,
-        params: dict[str, Any],
-        *,
-        timeout: float,
+        self, connection: ConnectorConnection, method: str, params: dict[str, Any],
+        *, timeout: float,
         late_callback: Callable[[dict[str, Any]], Awaitable[None]] | None = None,
     ) -> Any:
         connector_id = connection.connector_id
         request_id = f"rpc_{secrets.token_urlsafe(10)}"
-        request_started_at = time.monotonic()
-        future: asyncio.Future[dict[str, Any]] = (
-            asyncio.get_running_loop().create_future()
-        )
+        future = asyncio.get_running_loop().create_future()
         connection.pending[request_id] = future
+        write_started = False
         try:
-            async with connection.send_lock:
-                if self._connections.get(
-                    connector_id
-                ) is not connection or not self._is_local_online(connection):
-                    raise ConnectorDispatchNotStartedError("connector is offline")
-                try:
-                    await connection.websocket.send_json(
-                        {
-                            "id": request_id,
-                            "type": "request",
-                            "method": method,
-                            "params": params,
-                        }
-                    )
-                    logger.info(
-                        "connector rpc request sent connector_id={} method={} request_id={}",
-                        connector_id,
-                        method,
-                        request_id,
-                    )
-                except (RuntimeError, OSError) as exc:
-                    await self.unregister(connector_id, connection)
-                    if future.done():
-                        future.exception()
-                    # A write may have partially reached the Connector.
-                    raise ConnectorDispatchUnknownError("connector disconnected while sending") from exc
-            try:
-                response = await asyncio.wait_for(asyncio.shield(future), timeout=timeout)
-            except asyncio.TimeoutError as exc:
-                if late_callback is not None:
-                    self._late_pending[request_id] = future
-                    task = asyncio.create_task(
-                        self._await_late_response(request_id, future, late_callback)
-                    )
-                    self._routing_tasks.add(task)
-                    task.add_done_callback(self._routing_tasks.discard)
-                raise ConnectorDispatchUnknownError("connector ACK timed out") from exc
-            logger.info(
-                "connector rpc response received connector_id={} method={} request_id={} elapsed_ms={:.1f}",
-                connector_id,
-                method,
-                request_id,
-                (time.monotonic() - request_started_at) * 1000,
-            )
+            # One deadline covers the queue, socket write and ACK. Cancellation
+            # during a write is unknown, never proof that no frame arrived.
+            async with asyncio.timeout(timeout):
+                async with connection.send_lock:
+                    if (self._connections.get(connector_id) is not connection
+                            or not self._is_local_online(connection)):
+                        raise ConnectorDispatchNotStartedError("connector is offline")
+                    write_started = True
+                    try:
+                        await connection.websocket.send_json({
+                            "id": request_id, "type": "request",
+                            "method": method, "params": params,
+                        })
+                    except (RuntimeError, OSError) as exc:
+                        await self.unregister(connector_id, connection)
+                        raise ConnectorDispatchUnknownError("connector disconnected while sending") from exc
+                    logger.info("connector rpc request sent connector_id={} method={} request_id={}",
+                                connector_id, method, request_id)
+                response = await asyncio.shield(future)
+        except (TimeoutError, ConnectorOfflineError) as exc:
+            if write_started and late_callback is not None and not future.done():
+                self._watch_late_response(request_id, future, late_callback)
+            if not write_started:
+                raise ConnectorDispatchNotStartedError("connector dispatch did not start") from exc
+            raise ConnectorDispatchUnknownError("connector dispatch or ACK outcome is unknown") from exc
+        except asyncio.CancelledError:
+            if write_started and late_callback is not None and not future.done():
+                self._watch_late_response(request_id, future, late_callback)
+            raise
         finally:
             connection.pending.pop(request_id, None)
-
+            if future.done() and not future.cancelled():
+                future.exception()
         if response.get("ok") is True:
             return response.get("result")
         error = response.get("error") or {}
-        raise ConnectorRpcError(
-            error.get("code", "connector_error"),
-            error.get("message", "connector error"),
-        )
+        raise ConnectorRpcError(error.get("code", "connector_error"),
+                                error.get("message", "connector error"))
 
     async def _route(
-        self,
-        lease: ConnectorLease,
-        payload: dict[str, Any],
-        *,
-        timeout: float,
+        self, lease: ConnectorLease, payload: dict[str, Any], *, timeout: float,
         late_callback: Callable[[dict[str, Any]], Awaitable[None]] | None = None,
     ) -> Any:
         request_id = f"route_{secrets.token_urlsafe(12)}"
-        future: asyncio.Future[dict[str, Any]] = (
-            asyncio.get_running_loop().create_future()
-        )
+        future = asyncio.get_running_loop().create_future()
         self._routed_pending[request_id] = future
+        late_task = None
+        # Install before publication: the owner can send an unknown response
+        # followed immediately by its late ACK in the same listener batch.
+        if late_callback is not None:
+            late_task = self._watch_late_response(
+                request_id, asyncio.get_running_loop().create_future(), late_callback)
+        keep_late = False
         envelope = {
-            **payload,
-            "requestId": request_id,
-            "sourceInstanceId": self.instance_id,
-            "connectionId": lease.connection_id,
+            **payload, "requestId": request_id, "sourceInstanceId": self.instance_id,
+            "connectionId": lease.connection_id, "lateResponse": late_callback is not None,
+            "deadlineUnix": time.time() + timeout,
         }
         try:
-            subscribers = await self._coordinator.client.publish(
-                self._instance_channel(lease.instance_id),
-                json.dumps(envelope, ensure_ascii=False, separators=(",", ":")),
-            )
-            if not subscribers:
-                raise ConnectorDispatchNotStartedError("connector owner is unavailable")
             try:
-                response = await asyncio.wait_for(asyncio.shield(future), timeout=timeout)
-            except asyncio.TimeoutError as exc:
-                if late_callback is not None:
-                    self._late_pending[request_id] = future
-                    task = asyncio.create_task(
-                        self._await_late_response(request_id, future, late_callback)
+                async with asyncio.timeout(timeout):
+                    subscribers = await self._coordinator.client.publish(
+                        self._instance_channel(lease.instance_id),
+                        json.dumps(envelope, ensure_ascii=False, separators=(",", ":")),
                     )
-                    self._routing_tasks.add(task)
-                    task.add_done_callback(self._routing_tasks.discard)
-                raise ConnectorDispatchUnknownError("connector routed ACK timed out") from exc
+                    if not subscribers:
+                        raise ConnectorDispatchNotStartedError("connector owner is unavailable")
+                    response = await asyncio.shield(future)
+            except TimeoutError as exc:
+                keep_late = True
+                raise ConnectorDispatchUnknownError("connector routed dispatch timed out") from exc
+            except asyncio.CancelledError:
+                keep_late = True
+                raise
+            except ConnectorDispatchNotStartedError:
+                raise
+            except Exception as exc:
+                keep_late = True
+                raise ConnectorDispatchUnknownError("connector route outcome is unknown") from exc
+            if response.get("ok") is True:
+                return response.get("result")
+            error = response.get("error") or {}
+            error_type = error.get("type")
+            message = error.get("message") or "connector RPC routing failed"
+            if error_type == "not_started":
+                raise ConnectorDispatchNotStartedError(message)
+            if error_type in {"offline", "timeout"}:
+                keep_late = True
+                raise ConnectorDispatchUnknownError(message)
+            raise ConnectorRpcError(error.get("code", "connector_error"), message)
         finally:
             self._routed_pending.pop(request_id, None)
-        if response.get("ok") is True:
-            return response.get("result")
-        error = response.get("error") or {}
-        error_type = error.get("type")
-        message = error.get("message") or "connector RPC routing failed"
-        if error_type == "not_started":
-            raise ConnectorDispatchNotStartedError(message)
-        if error_type == "offline":
-            raise ConnectorDispatchUnknownError(message)
-        if error_type == "timeout":
-            raise ConnectorDispatchUnknownError(message)
-        raise ConnectorRpcError(error.get("code", "connector_error"), message)
+            if not keep_late and late_task is not None:
+                late_task.cancel()
+                self._late_pending.pop(request_id, None)
+            if future.done() and not future.cancelled():
+                future.exception()
 
     async def _listen(self) -> None:
         assert self._pubsub is not None
@@ -620,7 +618,7 @@ class ConnectorRpcManager:
             if payload.get("type") == "response":
                 request_id = payload.get("requestId")
                 future = self._routed_pending.get(request_id)
-                if future is None:
+                if future is None or future.done():
                     future = self._late_pending.get(request_id)
                 if future is not None and not future.done():
                     future.set_result(payload)
@@ -663,11 +661,20 @@ class ConnectorRpcManager:
                     raise ConnectorRpcError(
                         "invalid_route", "invalid routed RPC request"
                     )
+                async def forward_late(response):
+                    await self._coordinator.client.publish(
+                        self._instance_channel(source_instance_id),
+                        json.dumps({**response, "type": "response", "requestId": request_id},
+                                   ensure_ascii=False, separators=(",", ":")),
+                    )
+                remaining = float(payload.get("timeout") or 30)
+                if "deadlineUnix" in payload:
+                    remaining = min(remaining, float(payload["deadlineUnix"]) - time.time())
+                if remaining <= 0:
+                    raise ConnectorDispatchNotStartedError("route expired before dispatch")
                 result = await self._request_local(
-                    connection,
-                    method,
-                    params,
-                    timeout=float(payload.get("timeout") or 30),
+                    connection, method, params, timeout=remaining,
+                    late_callback=forward_late if payload.get("lateResponse") else None,
                 )
             else:
                 raise ConnectorRpcError("invalid_route", "unsupported routed operation")

@@ -1948,7 +1948,7 @@ async def _reconcile_client_receipts(store, session_id: str, reg) -> None:
                 receipts.c.session_id == session_id,
                 receipts.c.work_id == work["workId"],
                 receipts.c.lifecycle_attempt_id == work["attemptId"],
-                receipts.c.state == "unknown",
+                receipts.c.state.in_(["claimed", "unknown"]),
             )
             .values(
                 state="dispatched",

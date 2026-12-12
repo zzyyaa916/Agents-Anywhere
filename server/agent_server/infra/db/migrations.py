@@ -14,7 +14,7 @@ from typing import Literal
 from alembic import command
 from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
-from sqlalchemy import inspect, text
+from sqlalchemy import Text, inspect, text
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from sqlalchemy.pool import NullPool
 
@@ -790,14 +790,18 @@ def _client_receipts_complete(inspector, *, include_fencing: bool) -> bool:
     if table not in inspector.get_table_names():
         return False
     columns = {column["name"]: column for column in inspector.get_columns(table)}
-    required = set(_CLIENT_RECEIPT_NOT_NULL)
+    required = _CLIENT_RECEIPT_NOT_NULL | {
+        "result_json", "error_code", "error_message", "dispatched_at",
+    }
+    not_null = set(_CLIENT_RECEIPT_NOT_NULL)
     if include_fencing:
-        required.add("phase")
-        if not {"lease_expires_at", "work_id", "lifecycle_attempt_id"}.issubset(columns):
-            return False
+        required |= {"phase", "lease_expires_at", "work_id", "lifecycle_attempt_id"}
+        not_null.add("phase")
     if not required.issubset(columns):
         return False
-    if any(columns[name].get("nullable", True) for name in _CLIENT_RECEIPT_NOT_NULL):
+    if any(not isinstance(columns[name]["type"], Text)
+           or columns[name].get("nullable", True) != (name not in not_null)
+           for name in required):
         return False
     pk = inspector.get_pk_constraint(table)
     if set(pk.get("constrained_columns") or []) != {"session_id", "client_message_id"}:
@@ -806,15 +810,42 @@ def _client_receipts_complete(inspector, *, include_fencing: bool) -> bool:
     if not any(
         fk.get("referred_table") == "sessions"
         and set(fk.get("constrained_columns") or []) == {"session_id"}
+        and fk.get("referred_columns") == ["id"]
         and str((fk.get("options") or {}).get("ondelete", "")).upper() == "CASCADE"
         for fk in foreign_keys
     ):
         return False
-    checks = " ".join(
-        str(check.get("sqltext") or "")
-        for check in inspector.get_check_constraints(table)
-    )
-    return "state" in checks and "claimed" in checks
+    # Compare PostgreSQL's canonical definitions, not substrings of arbitrary
+    # predicates. Unvalidated or deferrable constraints cannot prove this schema.
+    constraints = inspector.bind.execute(text(
+        "SELECT contype::text, convalidated, condeferrable, pg_get_constraintdef(oid) "
+        "FROM pg_constraint WHERE conrelid = 'client_message_receipts'::regclass "
+        "AND contype IN ('p', 'f', 'c', 'u')"
+    )).all()
+    definitions = {definition for _, valid, deferred, definition in constraints
+                   if valid and not deferred}
+    expected = {
+        "PRIMARY KEY (session_id, client_message_id)",
+        "FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE",
+        "CHECK ((state = ANY (ARRAY['claimed'::text, 'dispatched'::text, 'failed'::text, 'unknown'::text])))",
+    }
+    if definitions != expected or any(not valid or deferred for _, valid, deferred, _ in constraints):
+        return False
+    indexes = inspector.get_indexes(table)
+    required_indexes = [["state", "updated_at"]]
+    if include_fencing:
+        required_indexes.append(["state", "lease_expires_at"])
+    if any(index.get("unique") and set(index["column_names"]) != {"session_id", "client_message_id"}
+           for index in indexes):
+        return False
+    valid_indexes = inspector.bind.execute(text(
+        "SELECT c.relname FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid "
+        "WHERE i.indrelid='client_message_receipts'::regclass AND i.indisvalid AND i.indisready"
+    )).scalars().all()
+    return all(any(index["column_names"] == columns
+                   and index["name"] in valid_indexes
+                   and not index.get("dialect_options", {}).get("postgresql_where")
+                   for index in indexes) for columns in required_indexes)
 
 
 def _file_grants_complete(connection) -> bool:

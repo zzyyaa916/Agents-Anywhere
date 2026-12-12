@@ -663,7 +663,23 @@ class SessionRunService:
         from sqlalchemy import select
         from agent_server.infra.db.schema import client_message_receipts as receipts
 
+        await self._reconcile_client_message(session_id)
         async with self._store._engine.begin() as conn:
+            # Public retries must persist the same conservative recovery used
+            # by claim(), even when admission is currently busy/offline.
+            from sqlalchemy import update, or_
+            await conn.execute(
+                update(receipts).where(
+                    receipts.c.session_id == session_id,
+                    receipts.c.client_message_id == client_message_id,
+                    receipts.c.content_digest == digest,
+                    receipts.c.state == "claimed",
+                    receipts.c.phase != "claimed",
+                    or_(receipts.c.lease_expires_at.is_(None),
+                        receipts.c.lease_expires_at < utc_now()),
+                ).values(state="unknown", phase="unknown", lease_expires_at=None,
+                         updated_at=utc_now(), error_code="stale_claim_dispatch_unknown")
+            )
             row = (
                 await conn.execute(
                     select(
@@ -748,7 +764,7 @@ class SessionRunService:
                     ).where(
                         receipts.c.session_id == session_id,
                         receipts.c.client_message_id == client_message_id,
-                    )
+                    ).with_for_update()
                 )
             ).mappings().one()
             if row["content_digest"] != digest:
@@ -825,6 +841,8 @@ class SessionRunService:
                         error_message=None,
                         updated_at=now,
                         dispatched_at=None,
+                        work_id=None,
+                        lifecycle_attempt_id=None,
                     )
                 )
                 if retried.rowcount:
@@ -871,6 +889,7 @@ class SessionRunService:
                     receipts.c.attempt_id == attempt_id,
                     receipts.c.state == "claimed",
                     receipts.c.phase == "claimed",
+                    receipts.c.lease_expires_at >= utc_now(),
                 )
                 .values(
                     phase="sending",
@@ -890,9 +909,9 @@ class SessionRunService:
         result: Any = None,
         error_code: str | None = None,
         error_message: str | None = None,
-    ) -> None:
+    ) -> bool:
         """CAS the receipt outcome; a late attempt cannot overwrite a newer one."""
-        from sqlalchemy import update
+        from sqlalchemy import update, or_, and_
         from agent_server.infra.db.schema import client_message_receipts as receipts
 
         values: dict[str, Any] = {
@@ -909,15 +928,47 @@ class SessionRunService:
             )
             values["dispatched_at"] = utc_now()
         async with self._store._engine.begin() as conn:
-            await conn.execute(
+            updated = await conn.execute(
                 update(receipts)
                 .where(
                     receipts.c.session_id == session_id,
                     receipts.c.client_message_id == client_message_id,
                     receipts.c.attempt_id == attempt_id,
+                    or_(
+                        receipts.c.state.in_(["claimed", "unknown"]),
+                        and_(
+                            state == "dispatched",
+                            receipts.c.state == "dispatched",
+                            receipts.c.result_json == '{"ok":true,"reconciled":"native_terminal"}',
+                        ),
+                    ),
                 )
                 .values(**values)
             )
+        if state == "unknown":
+            await self._reconcile_client_message(session_id)
+        return bool(updated.rowcount)
+
+    async def _reconcile_client_message(self, session_id: str) -> None:
+        read = getattr(self._store, "read_execution_lifecycle", None)
+        if read is not None:
+            from agent_server.services.connector_notifications import _reconcile_client_receipts
+            reg, _ = await read(session_id)
+            if reg is not None:
+                await _reconcile_client_receipts(self._store, session_id, reg)
+
+    @staticmethod
+    def _dispatch_result_state(result: Any) -> str:
+        if not isinstance(result, dict) or result.get("ok") is not False:
+            return "dispatched"
+        if result.get("messageAccepted") is True:
+            return "dispatched"
+        if ((result.get("messageAccepted") is None
+             and result.get("phase") in {"outcome_unknown", "unknown"})
+                or result.get("code") in {"operation_outcome_unknown",
+                                          "command_outcome_unknown", "message_outcome_unknown"}):
+            return "unknown"
+        return "failed"
 
     async def send_message(
         self,
@@ -1099,7 +1150,10 @@ class SessionRunService:
 
         # R1: the new work is durably accepted in PG before dispatch or ACK.
         try:
-            binding = await self._accept_execution_work(session_id, source=lifecycle_source)
+            binding = await self._accept_execution_work(
+                session_id, source=lifecycle_source,
+                receipt=receipt, client_message_id=payload.clientMessageId,
+            )
             if binding:
                 # Older Connectors ignore unknown params; they never report bound facts.
                 params["executionBinding"] = binding
@@ -1126,29 +1180,23 @@ class SessionRunService:
                 )
             raise
 
-        if receipt:
-            started = await self._start_client_dispatch(
-                session_id, payload.clientMessageId, receipt["attemptId"]
-            )
-            if not started:
-                raise SessionRunConflictError({
-                    "code": "client_message_dispatch_fenced",
-                    "message": "this claim was superseded or already dispatched; retry is unsafe",
-                })
-
         late_callback = None
         if receipt:
             async def _late_ack(response: dict[str, Any]) -> None:
                 if response.get("ok") is True:
+                    late_result = response.get("result")
+                    state = self._dispatch_result_state(late_result)
                     await self._finish_client_message(
                         session_id, payload.clientMessageId, receipt["attemptId"],
-                        "dispatched", result=response.get("result"),
+                        state, result=late_result,
+                        error_code=(str(late_result.get("code") or state)
+                                    if state != "dispatched" else None),
                     )
                 else:
                     error = response.get("error") or {}
                     await self._finish_client_message(
                         session_id, payload.clientMessageId, receipt["attemptId"],
-                        "unknown",
+                        "failed" if error.get("type") == "not_started" else "unknown",
                         error_code=str(error.get("code") or "late_ack_unknown"),
                         error_message=str(error.get("message") or "late ACK was not successful"),
                     )
@@ -1198,15 +1246,9 @@ class SessionRunService:
                     "unknown", error_code="dispatch_unknown", error_message=str(exc),
                 )
             raise
-        if isinstance(result, dict) and result.get("ok") is False:
-            unknown_outcome = (
-                result.get("messageAccepted") is None
-                and result.get("phase") in {"outcome_unknown", "unknown"}
-            ) or result.get("code") in {
-                "operation_outcome_unknown",
-                "command_outcome_unknown",
-                "message_outcome_unknown",
-            }
+        if (isinstance(result, dict) and result.get("ok") is False
+                and self._dispatch_result_state(result) != "dispatched"):
+            unknown_outcome = self._dispatch_result_state(result) == "unknown"
             if unknown_outcome:
                 if receipt:
                     await self._finish_client_message(
@@ -1277,8 +1319,20 @@ class SessionRunService:
         if not is_broad_root(root, windows=windows):
             await grant(session.id, user_id=user_id, root=root, kind="workdir")
 
-    async def _accept_execution_work(self, session_id: str, *, source: str) -> dict[str, Any] | None:
+    async def _accept_execution_work(
+        self, session_id: str, *, source: str,
+        receipt: dict[str, Any] | None = None, client_message_id: str | None = None,
+    ) -> dict[str, Any] | None:
         """Accept new effective work: new workId+attemptId, completion invalidated."""
+        # Reserve the non-retryable phase before any lifecycle/active-run
+        # side effect. An expired/superseded claimant cannot mutate the winner.
+        if receipt and not await self._start_client_dispatch(
+            session_id, client_message_id, receipt["attemptId"]
+        ):
+            raise SessionRunConflictError({
+                "code": "client_message_dispatch_fenced",
+                "message": "this claim expired or was superseded before dispatch",
+            })
         transition = getattr(self._store, "transition_execution_lifecycle", None)
         if transition is None:
             return None

@@ -838,6 +838,10 @@ client_message_receipts = Table(
     Column("lease_expires_at", Text, nullable=True),
     Column("work_id", Text, nullable=True),
     Column("lifecycle_attempt_id", Text, nullable=True),
+    CheckConstraint("state IN ('claimed', 'dispatched', 'failed', 'unknown')",
+                    name="ck_client_message_receipts_state"),
+    Index("idx_client_message_receipts_state", "state", "updated_at"),
+    Index("idx_client_message_receipts_lease", "state", "lease_expires_at"),
 )
 session_planning = Table("session_planning", metadata,
     Column("session_id", Text, ForeignKey("sessions.id", ondelete="CASCADE"), primary_key=True),
