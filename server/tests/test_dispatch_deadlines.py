@@ -93,3 +93,15 @@ def test_late_failure_cleanup_cannot_delete_a_newer_run(api):
         reg, _ = await store.read_execution_lifecycle(sid)
         assert reg['work']['workId'] == new['workId'] and reg['control'] is None
     asyncio.run(run())
+
+
+@pytest.mark.parametrize('payload, expected', [
+    ({'ok': False, 'messageAccepted': None}, 'unknown'),
+    ({'ok': False, 'messageAccepted': None, 'phase': 'failed'}, 'unknown'),
+    ({'ok': False, 'messageAccepted': False, 'phase': 'rejected'}, 'failed'),
+    ({'ok': False, 'messageAccepted': True, 'code': 'operation_outcome_unknown'}, 'dispatched'),
+    ({'accepted': True}, 'dispatched'),
+])
+def test_runtime_acceptance_classification(payload, expected):
+    from agent_server.services.session_run import SessionRunService
+    assert SessionRunService._dispatch_result_state(payload) == expected

@@ -964,7 +964,8 @@ class SessionRunService:
             return "dispatched"
         if result.get("messageAccepted") is True:
             return "dispatched"
-        if ((result.get("messageAccepted") is None
+        if (("messageAccepted" in result and result["messageAccepted"] is None)
+                or (result.get("messageAccepted") is None
              and result.get("phase") in {"outcome_unknown", "unknown"})
                 or result.get("code") in {"operation_outcome_unknown",
                                           "command_outcome_unknown", "message_outcome_unknown"}):
