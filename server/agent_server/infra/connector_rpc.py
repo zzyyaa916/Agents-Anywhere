@@ -68,7 +68,7 @@ class ConnectorRpcManager:
         self.instance_id = instance_id or f"srv_{secrets.token_urlsafe(12)}"
         self._connections: dict[str, ConnectorConnection] = {}
         self._routed_pending: dict[str, asyncio.Future[dict[str, Any]]] = {}
-        self._late_pending: dict[str, asyncio.Future[dict[str, Any]]] = {}
+        self._late_pending: dict[str, asyncio.Queue[dict[str, Any]]] = {}
         self._routing_tasks: set[asyncio.Task[None]] = set()
         self._heartbeat_timeout_seconds = heartbeat_timeout_seconds
         self._clock = clock
@@ -470,23 +470,32 @@ class ConnectorRpcManager:
         if not isinstance(request_id, str):
             return None
         future = connection.pending.get(request_id)
-        if future is None:
-            future = self._late_pending.get(request_id)
         if future is not None and not future.done():
             future.set_result(message)
+        elif (queue := self._late_pending.get(request_id)) is not None:
+            queue.put_nowait(message)
         return None
 
     def _watch_late_response(self, request_id, future, callback):
-        self._late_pending[request_id] = future
-        task = asyncio.create_task(self._await_late_response(request_id, future, callback))
+        queue = asyncio.Queue()
+        if future.done() and not future.cancelled() and future.exception() is None:
+            queue.put_nowait(future.result())
+        self._late_pending[request_id] = queue
+        task = asyncio.create_task(self._await_late_response(request_id, queue, callback))
         self._routing_tasks.add(task)
         task.add_done_callback(self._routing_tasks.discard)
         return task
 
-    async def _await_late_response(self, request_id, future, callback) -> None:
+    async def _await_late_response(self, request_id, queue, callback) -> None:
         try:
-            response = await asyncio.wait_for(asyncio.shield(future), timeout=300)
-            await callback(response)
+            async with asyncio.timeout(300):
+                while True:
+                    response = await queue.get()
+                    await callback(response)
+                    # A routed owner can report its timeout before forwarding
+                    # the actual late ACK. Do not consume that ACK's slot.
+                    if response.get("ok") is not False or (response.get("error") or {}).get("type") not in {"offline", "timeout"}:
+                        break
         except (TimeoutError, asyncio.CancelledError, ConnectorOfflineError):
             # Disconnection cannot manufacture an ACK. Durable native facts
             # and public receipt recovery remain available after restart.
@@ -494,7 +503,7 @@ class ConnectorRpcManager:
         except Exception:
             logger.exception("late connector result reconciliation failed request_id={}", request_id)
         finally:
-            if self._late_pending.get(request_id) is future:
+            if self._late_pending.get(request_id) is queue:
                 self._late_pending.pop(request_id, None)
 
     async def _request_local(
@@ -618,10 +627,10 @@ class ConnectorRpcManager:
             if payload.get("type") == "response":
                 request_id = payload.get("requestId")
                 future = self._routed_pending.get(request_id)
-                if future is None or future.done():
-                    future = self._late_pending.get(request_id)
                 if future is not None and not future.done():
                     future.set_result(payload)
+                elif (queue := self._late_pending.get(request_id)) is not None:
+                    queue.put_nowait(payload)
                 continue
             task = asyncio.create_task(self._handle_routed(payload))
             self._routing_tasks.add(task)

@@ -74,6 +74,13 @@ def test_native_finish_before_unknown_persistence_is_not_lost(api,crash):
             class Early(Socket):
                 async def send_json(self,p):
                     self.sent.append(p);await native_finish(store,dev,a,p['params']['executionBinding'])
+            # This case synchronously writes three real PG facts inside the
+            # synthetic transport. Keep them before ACK timeout; the separate
+            # 20ms queue/write deadline test remains unchanged.
+            async def early_request(*args, **kwargs):
+                kwargs['timeout'] = 0.5
+                return await ConnectorRpcManager.request(mgr, *args, **kwargs)
+            mgr.request = early_request
             await mgr.register(dev,Early(mgr,dev,ack=False))
             try:
                 with pytest.raises(SessionRunConflictError):await svc._send_message_admitted(await store.get_session(a),MessageCreateRequest(content='native before ACK timeout',clientMessageId='early'),user_id=user)
