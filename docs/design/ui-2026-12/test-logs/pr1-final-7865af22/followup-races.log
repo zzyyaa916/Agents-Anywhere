@@ -1,0 +1,111 @@
+[REDACTED DERIVATIVE: dedicated test authentication values removed; original retained privately. See evidence-provenance.json.]
+No entry for terminal type "unknown";
+using dumb terminal settings.
+FEEEEEEE                                                                 [100%]
+==================================== ERRORS ====================================
+_ ERROR at setup of test_expired_sending_never_reclaims_or_allows_old_to_resend _
+server/tests/test_connector_deletion.py:46: in api
+    assert registered.status_code == 200, registered.text
+E   AssertionError: {"detail":"registration is closed"}
+E   assert 403 == 200
+E    +  where 403 = <Response [403 Forbidden]>.status_code
+---------------------------- Captured stderr setup -----------------------------
+2026-12-12 21:44:30.969 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=2484237 workers=1 event_workers=0
+__ ERROR at setup of test_expiry_races_start_only_one_dispatch_qualification ___
+server/tests/test_connector_deletion.py:46: in api
+    assert registered.status_code == 200, registered.text
+E   AssertionError: {"detail":"registration is closed"}
+E   assert 403 == 200
+E    +  where 403 = <Response [403 Forbidden]>.status_code
+---------------------------- Captured stderr setup -----------------------------
+2026-12-12 21:44:31.200 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=2484237 workers=1 event_workers=0
+2026-12-12 21:44:31.398 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+_____ ERROR at setup of test_late_outer_ok_runtime_unknown_not_dispatched ______
+server/tests/test_connector_deletion.py:46: in api
+    assert registered.status_code == 200, registered.text
+E   AssertionError: {"detail":"registration is closed"}
+E   assert 403 == 200
+E    +  where 403 = <Response [403 Forbidden]>.status_code
+---------------------------- Captured stderr setup -----------------------------
+2026-12-12 21:44:31.431 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=2484237 workers=1 event_workers=0
+2026-12-12 21:44:31.639 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+_ ERROR at setup of test_native_finish_before_unknown_persistence_is_not_lost[False] _
+server/tests/test_connector_deletion.py:46: in api
+    assert registered.status_code == 200, registered.text
+E   AssertionError: {"detail":"registration is closed"}
+E   assert 403 == 200
+E    +  where 403 = <Response [403 Forbidden]>.status_code
+---------------------------- Captured stderr setup -----------------------------
+2026-12-12 21:44:31.669 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=2484237 workers=1 event_workers=0
+2026-12-12 21:44:32.026 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+_ ERROR at setup of test_native_finish_before_unknown_persistence_is_not_lost[True] _
+server/tests/test_connector_deletion.py:46: in api
+    assert registered.status_code == 200, registered.text
+E   AssertionError: {"detail":"registration is closed"}
+E   assert 403 == 200
+E    +  where 403 = <Response [403 Forbidden]>.status_code
+---------------------------- Captured stderr setup -----------------------------
+2026-12-12 21:44:32.055 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=2484237 workers=1 event_workers=0
+2026-12-12 21:44:32.263 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+_ ERROR at setup of test_late_dispatched_cannot_regress_to_unknown_same_attempt _
+server/tests/test_connector_deletion.py:46: in api
+    assert registered.status_code == 200, registered.text
+E   AssertionError: {"detail":"registration is closed"}
+E   assert 403 == 200
+E    +  where 403 = <Response [403 Forbidden]>.status_code
+---------------------------- Captured stderr setup -----------------------------
+2026-12-12 21:44:32.290 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=2484237 workers=1 event_workers=0
+2026-12-12 21:44:32.498 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+_________ ERROR at setup of test_real_redis_routed_late_ack_reconciles _________
+server/tests/test_connector_deletion.py:46: in api
+    assert registered.status_code == 200, registered.text
+E   AssertionError: {"detail":"registration is closed"}
+E   assert 403 == 200
+E    +  where 403 = <Response [403 Forbidden]>.status_code
+---------------------------- Captured stderr setup -----------------------------
+2026-12-12 21:44:32.530 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=2484237 workers=1 event_workers=0
+2026-12-12 21:44:32.742 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+=================================== FAILURES ===================================
+_________ test_expired_claim_fences_old_attempt_and_concurrent_reclaim _________
+../.ui-pr1-final-7865-tools/test_followup_contract.py:16: in test_expired_claim_fences_old_attempt_and_concurrent_reclaim
+    asyncio.run(run())
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+../.ui-pr1-final-7865-tools/test_followup_contract.py:13: in run
+    assert len(winners)==1,claims
+E   AssertionError: [{'status': 'claimed', 'attemptId': 'att_bc4b4b4b21e549daac58df1c489bbf28'}, {'status': 'claimed', 'attemptId': 'att_7...tt_a7269c7e81f84383ae6294ec36ff7ee5'}, {'status': 'claimed', 'attemptId': 'att_052b8dd204364201b3b7fd79685278e1'}, ...]
+E   assert 16 == 1
+E    +  where 16 = len([{'status': 'claimed', 'attemptId': 'att_bc4b4b4b21e549daac58df1c489bbf28'}, {'status': 'claimed', 'attemptId': 'att_7...tt_a7269c7e81f84383ae6294ec36ff7ee5'}, {'status': 'claimed', 'attemptId': 'att_052b8dd204364201b3b7fd79685278e1'}, ...])
+---------------------------- Captured stderr setup -----------------------------
+2026-12-12 21:44:30.309 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=2484237 workers=1 event_workers=0
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED-TEST-TOKEN]
+
+  Expires at:  2026-12-12T13:59:30.392339Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-12 21:44:30.479 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-12
+2026-12-12 21:44:30.497 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+=========================== short test summary info ============================
+FAILED ../.ui-pr1-final-7865-tools/test_followup_contract.py::test_expired_claim_fences_old_attempt_and_concurrent_reclaim
+ERROR ../.ui-pr1-final-7865-tools/test_followup_contract.py::test_expired_sending_never_reclaims_or_allows_old_to_resend
+ERROR ../.ui-pr1-final-7865-tools/test_followup_contract.py::test_expiry_races_start_only_one_dispatch_qualification
+ERROR ../.ui-pr1-final-7865-tools/test_followup_contract.py::test_late_outer_ok_runtime_unknown_not_dispatched
+ERROR ../.ui-pr1-final-7865-tools/test_followup_contract.py::test_native_finish_before_unknown_persistence_is_not_lost[False]
+ERROR ../.ui-pr1-final-7865-tools/test_followup_contract.py::test_native_finish_before_unknown_persistence_is_not_lost[True]
+ERROR ../.ui-pr1-final-7865-tools/test_followup_contract.py::test_late_dispatched_cannot_regress_to_unknown_same_attempt
+ERROR ../.ui-pr1-final-7865-tools/test_followup_contract.py::test_real_redis_routed_late_ack_reconciles
+1 failed, 15 deselected, 7 errors in 4.33s

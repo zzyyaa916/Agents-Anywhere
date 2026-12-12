@@ -1,0 +1,16 @@
+{
+  "candidateHEAD": "7865af22e1ed16b4a8b2002279c5d15c7d567612",
+  "frozenDesignSHA256": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7",
+  "productWorktreeStatus": "clean",
+  "credentialScan": "PASS actual test API password/signing secret/setup tokens absent",
+  "source56641Head": "28dd7da70c33f8534cadc614148367d59fda4f38",
+  "source56641Schema": "v2_75",
+  "source56641Pid": 2391306,
+  "finalDecision": "NO-GO",
+  "contractUniqueCases": {
+    "passed": 16,
+    "failed": 9,
+    "total": 25
+  },
+  "note": "3 existing defects remain; no new independent ID; final overall regression prerequisite failed"
+}

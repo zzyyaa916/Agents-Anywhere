@@ -1,0 +1,140 @@
+{
+  "kind": "DERIVED structured extraction from retained raw log, NOT script completion receipt",
+  "source": "migration-real-postgres-retry.log",
+  "extraction": "regex ^(PASS|FAIL) (.*?) (\\{.*\\})$; Python stdlib json.loads(details)",
+  "checks": [
+    {
+      "check": "actual v74 to v75 chain",
+      "ok": true
+    },
+    {
+      "check": "v76 failed DDL all-or-nothing version/columns/data",
+      "ok": true
+    },
+    {
+      "check": "actual v75 to v76 upgrade",
+      "ok": true
+    },
+    {
+      "check": "historical claimed conservatively unknown",
+      "ok": true
+    },
+    {
+      "check": "all historical identities/digests/results retained",
+      "ok": true
+    },
+    {
+      "check": "non-claimed states unchanged and legacy rows intact",
+      "ok": true
+    },
+    {
+      "check": "downgrade refusal preserves v76 data/version ONLY",
+      "ok": true
+    },
+    {
+      "check": "unversioned structure complete",
+      "ok": true,
+      "actualKind": "v2",
+      "actualRevision": "v2_76",
+      "database": "aa_pr1_v76_6d21f7d7_complete_test"
+    },
+    {
+      "check": "unversioned structure missingpk",
+      "ok": true,
+      "actualKind": "unknown",
+      "actualRevision": null,
+      "database": "aa_pr1_v76_6d21f7d7_missingpk_test"
+    },
+    {
+      "check": "incomplete schema refuses stamp missingpk",
+      "ok": true,
+      "stampPresent": false
+    },
+    {
+      "check": "unversioned structure missingfk",
+      "ok": true,
+      "actualKind": "unknown",
+      "actualRevision": null,
+      "database": "aa_pr1_v76_6d21f7d7_missingfk_test"
+    },
+    {
+      "check": "incomplete schema refuses stamp missingfk",
+      "ok": true,
+      "stampPresent": false
+    },
+    {
+      "check": "unversioned structure missingcheck",
+      "ok": true,
+      "actualKind": "unknown",
+      "actualRevision": null,
+      "database": "aa_pr1_v76_6d21f7d7_missingcheck_test"
+    },
+    {
+      "check": "incomplete schema refuses stamp missingcheck",
+      "ok": true,
+      "stampPresent": false
+    },
+    {
+      "check": "unversioned structure weakcheck",
+      "ok": false,
+      "actualKind": "v2",
+      "actualRevision": "v2_76",
+      "database": "aa_pr1_v76_6d21f7d7_weakcheck_test"
+    },
+    {
+      "check": "incomplete schema refuses stamp weakcheck",
+      "ok": false,
+      "stampPresent": true
+    },
+    {
+      "check": "unversioned structure missingresult",
+      "ok": false,
+      "actualKind": "v2",
+      "actualRevision": "v2_76",
+      "database": "aa_pr1_v76_6d21f7d7_missingresult_test"
+    },
+    {
+      "check": "incomplete schema refuses stamp missingresult",
+      "ok": false,
+      "stampPresent": true
+    },
+    {
+      "check": "unversioned structure nullablephase",
+      "ok": false,
+      "actualKind": "v2",
+      "actualRevision": "v2_76",
+      "database": "aa_pr1_v76_6d21f7d7_nullablephase_test"
+    },
+    {
+      "check": "incomplete schema refuses stamp nullablephase",
+      "ok": false,
+      "stampPresent": true
+    },
+    {
+      "check": "unversioned structure wrongtype",
+      "ok": false,
+      "actualKind": "v2",
+      "actualRevision": "v2_76",
+      "database": "aa_pr1_v76_6d21f7d7_wrongtype_test"
+    },
+    {
+      "check": "incomplete schema refuses stamp wrongtype",
+      "ok": false,
+      "stampPresent": true
+    },
+    {
+      "check": "unversioned structure uniqueonly",
+      "ok": true,
+      "actualKind": "unknown",
+      "actualRevision": null,
+      "database": "aa_pr1_v76_6d21f7d7_uniqueonly_test"
+    },
+    {
+      "check": "incomplete schema refuses stamp uniqueonly",
+      "ok": true,
+      "stampPresent": false
+    }
+  ],
+  "originalScriptExit": 1,
+  "finalSubstep": "pg_dump library environment missing libpq.so.5; not product migration failure; separate real-process-backup validates actual backup/restore"
+}

@@ -1,0 +1,1707 @@
+[REDACTED DERIVATIVE: dedicated test authentication values removed; original retained privately. See evidence-provenance.json.]
+No entry for terminal type "unknown";
+using dumb terminal settings.
+.........................FF......................F.....F......F......... [ 28%]
+........................................................................ [ 57%]
+..........F..F......................FF..........F.............FFFF...... [ 86%]
+..................................                                       [100%]
+=================================== FAILURES ===================================
+_______________________ test_v2_73_migration_round_trip ________________________
+tests/test_execution_lifecycle_integration.py:208: in test_v2_73_migration_round_trip
+    command.downgrade(_alembic_config(fresh_database_url), "v2_72")
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/command.py:534: in downgrade
+    script.run_env()
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/script/base.py:550: in run_env
+    util.load_python_file(self.dir, "env.py")
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/util/pyfiles.py:114: in load_python_file
+    module = load_module_py(module_id, path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/util/pyfiles.py:132: in load_module_py
+    spec.loader.exec_module(module)  # type: ignore
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:999: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+migrations/env.py:54: in <module>
+    asyncio.run(run_migrations_online())
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+migrations/env.py:47: in run_migrations_online
+    await connection.run_sync(_run_migrations)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/engine.py:907: in run_sync
+    return await greenlet_spawn(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:216: in greenlet_spawn
+    result = context.switch(value)
+             ^^^^^^^^^^^^^^^^^^^^^
+migrations/env.py:37: in _run_migrations
+    context.run_migrations()
+<string>:8: in run_migrations
+    ???
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/runtime/environment.py:970: in run_migrations
+    self.get_context().run_migrations(**kw)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/runtime/migration.py:616: in run_migrations
+    step.migration_fn(**kw)
+migrations/versions/v2_76.py:52: in downgrade
+    raise RuntimeError(
+E   RuntimeError: v2_76 cannot be downgraded losslessly; keep v2_76 or restore a pre-upgrade backup
+----------------------------- Captured stderr call -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> v2_0, Create the v2.0 schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_0 -> v2_1, Fence Connector presence updates across Server instances.
+INFO  [alembic.runtime.migration] Running upgrade v2_1 -> v2_2, Preserve legacy settings and raw v1 data in the strict v2 model.
+INFO  [alembic.runtime.migration] Running upgrade v2_2 -> v2_3, Make Interaction notices authoritative and remove archived legacy storage.
+INFO  [alembic.runtime.migration] Running upgrade v2_3 -> v2_4, Store protocol clock revisions as 64-bit integers.
+INFO  [alembic.runtime.migration] Running upgrade v2_4 -> v2_5, Add durable runtime session state projection.
+INFO  [alembic.runtime.migration] Running upgrade v2_5 -> v2_6, Drop durable runtime session state projection.
+INFO  [alembic.runtime.migration] Running upgrade v2_6 -> v2_7, Drop persisted runtime notices.
+INFO  [alembic.runtime.migration] Running upgrade v2_7 -> v2_8, Remove runtime turn ownership from active session runs.
+INFO  [alembic.runtime.migration] Running upgrade v2_8 -> v2_9, Remove runtime turn data from Server timelines.
+INFO  [alembic.runtime.migration] Running upgrade v2_9 -> v2_10, Persist the latest complete timeline replacement revision.
+INFO  [alembic.runtime.migration] Running upgrade v2_10 -> v2_11, Add DeepSeek Harness agent facts and public Runtime metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_11 -> v2_12, Separate DSH source visibility from user archive state.
+INFO  [alembic.runtime.migration] Running upgrade v2_12 -> v2_13, Mark DSH archives inherited from the pre-source-state sync path.
+INFO  [alembic.runtime.migration] Running upgrade v2_13 -> v2_14, Split runtime discovery types from named runtime instances.
+INFO  [alembic.runtime.migration] Running upgrade v2_14 -> v2_15, Add Android application release metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_15 -> v2_16, Generalize application releases by platform.
+INFO  [alembic.runtime.migration] Running upgrade v2_16 -> v2_17, Remove application release checksums.
+INFO  [alembic.runtime.migration] Running upgrade v2_17 -> v2_18, Track latest turn-end read waterline.
+INFO  [alembic.runtime.migration] Running upgrade v2_18 -> v2_19, Persist stable session list ordering.
+INFO  [alembic.runtime.migration] Running upgrade v2_19 -> v2_20, Generalize runtime session source state observations.
+INFO  [alembic.runtime.migration] Running upgrade v2_20 -> v2_21, Persist per-session message queues.
+INFO  [alembic.runtime.migration] Running upgrade v2_21 -> v2_22, Retire the abandoned per-session message queue schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_22 -> v2_23, Add immutable public session shares.
+INFO  [alembic.runtime.migration] Running upgrade v2_23 -> v2_24, Widen session sequence clocks and persist the allocation high watermark.
+INFO  [alembic.runtime.migration] Running upgrade v2_24 -> v2_25, Add email account identity and verification storage without converting users.
+INFO  [alembic.runtime.migration] Running upgrade v2_25 -> v2_26, Distinguish Desktop-managed connectors from CLI connectors.
+INFO  [alembic.runtime.migration] Running upgrade v2_26 -> v2_27, Add named projects and optional session bindings.
+INFO  [alembic.runtime.migration] Running upgrade v2_27 -> v2_28, Allow multiple projects to use the same workspace.
+INFO  [alembic.runtime.migration] Running upgrade v2_28 -> v2_29, Require connector sessions to resolve to a project workspace.
+INFO  [alembic.runtime.migration] Running upgrade v2_29 -> v2_30, Restore unique project workspaces and project names.
+INFO  [alembic.runtime.migration] Running upgrade v2_30 -> v2_31, Track projects explicitly created by the user.
+INFO  [alembic.runtime.migration] Running upgrade v2_31 -> v2_32, Retire client release storage while preserving its history.
+INFO  [alembic.runtime.migration] Running upgrade v2_32 -> v2_33, Remove the obsolete Runtime Control negotiation state.
+INFO  [alembic.runtime.migration] Running upgrade v2_33 -> v2_34, Index the per-session timeline order head.
+INFO  [alembic.runtime.migration] Running upgrade v2_34 -> v2_35, Index the per-session newest timeline row.
+INFO  [alembic.runtime.migration] Running upgrade v2_35 -> v2_36, Keep manually deleted runtime identities retired across Connector reconnects.
+INFO  [alembic.runtime.migration] Running upgrade v2_36 -> v2_37, Track who owns a session title so connector syncs cannot overwrite renames.
+INFO  [alembic.runtime.migration] Running upgrade v2_37 -> v2_38, Add inactivity auto-archive state to sessions.
+INFO  [alembic.runtime.migration] Running upgrade v2_38 -> v2_39, Store the user's manual sidebar order.
+INFO  [alembic.runtime.migration] Running upgrade v2_39 -> v2_40, Remove inactivity auto-archive from sessions.
+INFO  [alembic.runtime.migration] Running upgrade v2_40 -> v2_41, Remove the stored manual sidebar order.
+INFO  [alembic.runtime.migration] Running upgrade v2_41 -> v2_42, Replace the recomputed admin dashboard with event-driven usage statistics.
+INFO  [alembic.runtime.migration] Running upgrade v2_42 -> v2_43, Add the runtime instance startup phase.
+INFO  [alembic.runtime.migration] Running upgrade v2_43 -> v2_44, Remove unconfigured runtime placeholders left by manual deletion.
+INFO  [alembic.runtime.migration] Running upgrade v2_44 -> v2_45, Durable workspace preparation and asynchronous session creation.
+Revision ID: v2_45
+Revises: v2_44
+INFO  [alembic.runtime.migration] Running upgrade v2_45 -> v2_46, Durable immutable plan documents and operation receipts.
+INFO  [alembic.runtime.migration] Running upgrade v2_46 -> v2_47, Durable unified goal state, operation journal and event outbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_47 -> v2_48, Align timeline and connector indexes with production.
+INFO  [alembic.runtime.migration] Running upgrade v2_48 -> v2_49, Track session inventory scans without rewriting every session row.
+INFO  [alembic.runtime.migration] Running upgrade v2_49 -> v2_50, Model connection reports, model configuration and Tokens Anywhere links.
+INFO  [alembic.runtime.migration] Running upgrade v2_50 -> v2_51, Model channels: the user's current channel, per-runtime overrides and switches.
+INFO  [alembic.runtime.migration] Running upgrade v2_51 -> v2_52, Durable channel reconciliation and notification outbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_52 -> v2_53, Add hourly rollups of usage events for the admin usage report.
+INFO  [alembic.runtime.migration] Running upgrade v2_53 -> v2_54, Permanent history deletion suppression and audit metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_54 -> v2_55, Account quota cache and account-wide collection gates.
+INFO  [alembic.runtime.migration] Running upgrade v2_55 -> v2_56, Durable session quota wait and original resume binding.
+INFO  [alembic.runtime.migration] Running upgrade v2_56 -> v2_57, Durable independent candidate groups; native sessions keep their existing lifecycle.
+INFO  [alembic.runtime.migration] Running upgrade v2_57 -> v2_58, Retain device cleanup receipts after project/session rows are deleted.
+INFO  [alembic.runtime.migration] Running upgrade v2_58 -> v2_59, Server-received Claude windows and durable global manual-probe control.
+INFO  [alembic.runtime.migration] Running upgrade v2_59 -> v2_60, Durable review loops, claims and usage associations (no historical backfill).
+INFO  [alembic.runtime.migration] Running upgrade v2_60 -> v2_61, Durable inline feedback batches; delivery receipts stay owned by review-loop.
+INFO  [alembic.runtime.migration] Running upgrade v2_61 -> v2_62, Durable interruption chains and acknowledged queued instructions.
+INFO  [alembic.runtime.migration] Running upgrade v2_62 -> v2_63, Per-session token ledger and review usageLinks attribution.
+INFO  [alembic.runtime.migration] Running upgrade v2_63 -> v2_64, Frozen scheduled jobs and heartbeat schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_64 -> v2_65, Persist bounded committee discussions.
+INFO  [alembic.runtime.migration] Running upgrade v2_65 -> v2_66, Extension scopes and external review request inbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_66 -> v2_67, Persist explicit committee member model and speaking configuration.
+INFO  [alembic.runtime.migration] Running upgrade v2_67 -> v2_68, UI preferences, skill counts, reset receipts and one-time enrollment.
+INFO  [alembic.runtime.migration] Running upgrade v2_68 -> v2_69, Link discussion and work faces, persist committee attachments and times.
+INFO  [alembic.runtime.migration] Running upgrade v2_69 -> v2_70, Search cache for the SkillsMP discovery service.
+INFO  [alembic.runtime.migration] Running upgrade v2_70 -> v2_71, Last observed device telemetry and completed database backups.
+INFO  [alembic.runtime.migration] Running upgrade v2_71 -> v2_72, Manual board phase for session cards.
+INFO  [alembic.runtime.migration] Running upgrade v2_72 -> v2_73, Bounded execution lifecycle register for automatic board completion (R1).
+INFO  [alembic.runtime.migration] Running upgrade v2_73 -> v2_74, A-12: per-session file access grants (working directory and explicit extra roots).
+INFO  [alembic.runtime.migration] Running upgrade v2_74 -> v2_75, PR1-MSG-001: persist client-message dispatch state and attempt identity.
+INFO  [alembic.runtime.migration] Running upgrade v2_75 -> v2_76, PR1-MSG-001/PR1-RECOVERY-001: dispatch phase, lease and work fencing.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade v2_76 -> v2_75, PR1-MSG-001/PR1-RECOVERY-001: dispatch phase, lease and work fencing.
+________ test_http_create_and_send_accept_work_before_dispatch_and_bind ________
+tests/test_execution_lifecycle_integration.py:256: in test_http_create_and_send_accept_work_before_dispatch_and_bind
+    response = client.post(f"/api/v2/sessions/{sid}/runtime/messages", headers=headers, json={"content": "next"})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/httpx2/_client.py:1203: in post
+    return self.request(
+tests/conftest.py:126: in request
+    return super().request(method, _api_v2_test_path(str(url)), *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/testclient.py:518: in request
+    return super().request(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/httpx2/_client.py:793: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/httpx2/_client.py:990: in send
+    raise exc
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/httpx2/_client.py:984: in send
+    response.read()
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/httpx2/_models.py:889: in read
+    self._content = b"".join(self.iter_bytes())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/httpx2/_models.py:905: in iter_bytes
+    for raw_bytes in self.iter_raw():
+                     ^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/httpx2/_models.py:960: in iter_raw
+    for raw_stream_bytes in self.stream:
+                            ^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/httpx2/_client.py:138: in __iter__
+    yield from self._stream
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/testclient.py:384: in iter_body
+    exit_stack.close()
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py:618: in close
+    self.__exit__(None, None, None)
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py:610: in __exit__
+    raise exc_details[1]
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py:595: in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/testclient.py:399: in close_app
+    raise exception
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/anyio/from_thread.py:272: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/testclient.py:366: in run_app
+    await self.app(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/applications.py:1224: in __call__
+    await super().__call__(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/middleware/errors.py:186: in __call__
+    raise exc
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/middleware/errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/telemetry/_asgi.py:151: in __call__
+    await self.app(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/_body_limit.py:80: in __call__
+    await self.app(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/middleware/cors.py:91: in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/middleware/cors.py:149: in simple_response
+    await self.app(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/routing.py:683: in __call__
+    await self.middleware_stack(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py:2930: in app
+    await route.handle(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py:1917: in handle
+    await self.original_router.handle(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py:3016: in handle
+    await included_router._handle_selected(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py:1946: in _handle_selected
+    await original_route.handle(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py:1374: in handle
+    await effective_context.app(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py:176: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py:162: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py:763: in app
+    raw_response = await run_endpoint_function(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py:382: in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+agent_server/api/sessions.py:1454: in send_message
+    result = await run_service.send_message(session_id, payload, user_id=user_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+agent_server/services/session_run.py:982: in send_message
+    result = await self._send_message_admitted(session, payload, user_id=user_id,
+agent_server/services/session_run.py:1158: in _send_message_admitted
+    result = await self._manager.request(
+E   TypeError: test_http_create_and_send_accept_work_before_dispatch_and_bind.<locals>.request() got an unexpected keyword argument 'late_callback'
+---------------------------- Captured stderr setup -----------------------------
+2026-12-12 21:39:47.264 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=2471990 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED-TEST-TOKEN]
+
+  Expires at:  2026-12-12T13:54:47.332620Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-12 21:39:47.412 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-12
+2026-12-12 21:39:47.429 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+______ test_a12_mig01_unversioned_v2_74_requires_complete_structure[None] ______
+tests/test_execution_lifecycle_integration.py:526: in test_a12_mig01_unversioned_v2_74_requires_complete_structure
+    assert asyncio.run(classify_database(fresh_database_url)) == expected
+E   AssertionError: assert UnversionedDa...ision='v2_76') == UnversionedDa...ision='v2_74')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['revision']
+E     
+E     Drill down into differing attribute revision:
+E       revision: 'v2_76' != 'v2_74'...
+E     
+E     ...Full output truncated, use '-vv' to show
+----------------------------- Captured stderr call -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> v2_0, Create the v2.0 schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_0 -> v2_1, Fence Connector presence updates across Server instances.
+INFO  [alembic.runtime.migration] Running upgrade v2_1 -> v2_2, Preserve legacy settings and raw v1 data in the strict v2 model.
+INFO  [alembic.runtime.migration] Running upgrade v2_2 -> v2_3, Make Interaction notices authoritative and remove archived legacy storage.
+INFO  [alembic.runtime.migration] Running upgrade v2_3 -> v2_4, Store protocol clock revisions as 64-bit integers.
+INFO  [alembic.runtime.migration] Running upgrade v2_4 -> v2_5, Add durable runtime session state projection.
+INFO  [alembic.runtime.migration] Running upgrade v2_5 -> v2_6, Drop durable runtime session state projection.
+INFO  [alembic.runtime.migration] Running upgrade v2_6 -> v2_7, Drop persisted runtime notices.
+INFO  [alembic.runtime.migration] Running upgrade v2_7 -> v2_8, Remove runtime turn ownership from active session runs.
+INFO  [alembic.runtime.migration] Running upgrade v2_8 -> v2_9, Remove runtime turn data from Server timelines.
+INFO  [alembic.runtime.migration] Running upgrade v2_9 -> v2_10, Persist the latest complete timeline replacement revision.
+INFO  [alembic.runtime.migration] Running upgrade v2_10 -> v2_11, Add DeepSeek Harness agent facts and public Runtime metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_11 -> v2_12, Separate DSH source visibility from user archive state.
+INFO  [alembic.runtime.migration] Running upgrade v2_12 -> v2_13, Mark DSH archives inherited from the pre-source-state sync path.
+INFO  [alembic.runtime.migration] Running upgrade v2_13 -> v2_14, Split runtime discovery types from named runtime instances.
+INFO  [alembic.runtime.migration] Running upgrade v2_14 -> v2_15, Add Android application release metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_15 -> v2_16, Generalize application releases by platform.
+INFO  [alembic.runtime.migration] Running upgrade v2_16 -> v2_17, Remove application release checksums.
+INFO  [alembic.runtime.migration] Running upgrade v2_17 -> v2_18, Track latest turn-end read waterline.
+INFO  [alembic.runtime.migration] Running upgrade v2_18 -> v2_19, Persist stable session list ordering.
+INFO  [alembic.runtime.migration] Running upgrade v2_19 -> v2_20, Generalize runtime session source state observations.
+INFO  [alembic.runtime.migration] Running upgrade v2_20 -> v2_21, Persist per-session message queues.
+INFO  [alembic.runtime.migration] Running upgrade v2_21 -> v2_22, Retire the abandoned per-session message queue schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_22 -> v2_23, Add immutable public session shares.
+INFO  [alembic.runtime.migration] Running upgrade v2_23 -> v2_24, Widen session sequence clocks and persist the allocation high watermark.
+INFO  [alembic.runtime.migration] Running upgrade v2_24 -> v2_25, Add email account identity and verification storage without converting users.
+INFO  [alembic.runtime.migration] Running upgrade v2_25 -> v2_26, Distinguish Desktop-managed connectors from CLI connectors.
+INFO  [alembic.runtime.migration] Running upgrade v2_26 -> v2_27, Add named projects and optional session bindings.
+INFO  [alembic.runtime.migration] Running upgrade v2_27 -> v2_28, Allow multiple projects to use the same workspace.
+INFO  [alembic.runtime.migration] Running upgrade v2_28 -> v2_29, Require connector sessions to resolve to a project workspace.
+INFO  [alembic.runtime.migration] Running upgrade v2_29 -> v2_30, Restore unique project workspaces and project names.
+INFO  [alembic.runtime.migration] Running upgrade v2_30 -> v2_31, Track projects explicitly created by the user.
+INFO  [alembic.runtime.migration] Running upgrade v2_31 -> v2_32, Retire client release storage while preserving its history.
+INFO  [alembic.runtime.migration] Running upgrade v2_32 -> v2_33, Remove the obsolete Runtime Control negotiation state.
+INFO  [alembic.runtime.migration] Running upgrade v2_33 -> v2_34, Index the per-session timeline order head.
+INFO  [alembic.runtime.migration] Running upgrade v2_34 -> v2_35, Index the per-session newest timeline row.
+INFO  [alembic.runtime.migration] Running upgrade v2_35 -> v2_36, Keep manually deleted runtime identities retired across Connector reconnects.
+INFO  [alembic.runtime.migration] Running upgrade v2_36 -> v2_37, Track who owns a session title so connector syncs cannot overwrite renames.
+INFO  [alembic.runtime.migration] Running upgrade v2_37 -> v2_38, Add inactivity auto-archive state to sessions.
+INFO  [alembic.runtime.migration] Running upgrade v2_38 -> v2_39, Store the user's manual sidebar order.
+INFO  [alembic.runtime.migration] Running upgrade v2_39 -> v2_40, Remove inactivity auto-archive from sessions.
+INFO  [alembic.runtime.migration] Running upgrade v2_40 -> v2_41, Remove the stored manual sidebar order.
+INFO  [alembic.runtime.migration] Running upgrade v2_41 -> v2_42, Replace the recomputed admin dashboard with event-driven usage statistics.
+INFO  [alembic.runtime.migration] Running upgrade v2_42 -> v2_43, Add the runtime instance startup phase.
+INFO  [alembic.runtime.migration] Running upgrade v2_43 -> v2_44, Remove unconfigured runtime placeholders left by manual deletion.
+INFO  [alembic.runtime.migration] Running upgrade v2_44 -> v2_45, Durable workspace preparation and asynchronous session creation.
+Revision ID: v2_45
+Revises: v2_44
+INFO  [alembic.runtime.migration] Running upgrade v2_45 -> v2_46, Durable immutable plan documents and operation receipts.
+INFO  [alembic.runtime.migration] Running upgrade v2_46 -> v2_47, Durable unified goal state, operation journal and event outbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_47 -> v2_48, Align timeline and connector indexes with production.
+INFO  [alembic.runtime.migration] Running upgrade v2_48 -> v2_49, Track session inventory scans without rewriting every session row.
+INFO  [alembic.runtime.migration] Running upgrade v2_49 -> v2_50, Model connection reports, model configuration and Tokens Anywhere links.
+INFO  [alembic.runtime.migration] Running upgrade v2_50 -> v2_51, Model channels: the user's current channel, per-runtime overrides and switches.
+INFO  [alembic.runtime.migration] Running upgrade v2_51 -> v2_52, Durable channel reconciliation and notification outbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_52 -> v2_53, Add hourly rollups of usage events for the admin usage report.
+INFO  [alembic.runtime.migration] Running upgrade v2_53 -> v2_54, Permanent history deletion suppression and audit metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_54 -> v2_55, Account quota cache and account-wide collection gates.
+INFO  [alembic.runtime.migration] Running upgrade v2_55 -> v2_56, Durable session quota wait and original resume binding.
+INFO  [alembic.runtime.migration] Running upgrade v2_56 -> v2_57, Durable independent candidate groups; native sessions keep their existing lifecycle.
+INFO  [alembic.runtime.migration] Running upgrade v2_57 -> v2_58, Retain device cleanup receipts after project/session rows are deleted.
+INFO  [alembic.runtime.migration] Running upgrade v2_58 -> v2_59, Server-received Claude windows and durable global manual-probe control.
+INFO  [alembic.runtime.migration] Running upgrade v2_59 -> v2_60, Durable review loops, claims and usage associations (no historical backfill).
+INFO  [alembic.runtime.migration] Running upgrade v2_60 -> v2_61, Durable inline feedback batches; delivery receipts stay owned by review-loop.
+INFO  [alembic.runtime.migration] Running upgrade v2_61 -> v2_62, Durable interruption chains and acknowledged queued instructions.
+INFO  [alembic.runtime.migration] Running upgrade v2_62 -> v2_63, Per-session token ledger and review usageLinks attribution.
+INFO  [alembic.runtime.migration] Running upgrade v2_63 -> v2_64, Frozen scheduled jobs and heartbeat schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_64 -> v2_65, Persist bounded committee discussions.
+INFO  [alembic.runtime.migration] Running upgrade v2_65 -> v2_66, Extension scopes and external review request inbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_66 -> v2_67, Persist explicit committee member model and speaking configuration.
+INFO  [alembic.runtime.migration] Running upgrade v2_67 -> v2_68, UI preferences, skill counts, reset receipts and one-time enrollment.
+INFO  [alembic.runtime.migration] Running upgrade v2_68 -> v2_69, Link discussion and work faces, persist committee attachments and times.
+INFO  [alembic.runtime.migration] Running upgrade v2_69 -> v2_70, Search cache for the SkillsMP discovery service.
+INFO  [alembic.runtime.migration] Running upgrade v2_70 -> v2_71, Last observed device telemetry and completed database backups.
+INFO  [alembic.runtime.migration] Running upgrade v2_71 -> v2_72, Manual board phase for session cards.
+INFO  [alembic.runtime.migration] Running upgrade v2_72 -> v2_73, Bounded execution lifecycle register for automatic board completion (R1).
+INFO  [alembic.runtime.migration] Running upgrade v2_73 -> v2_74, A-12: per-session file access grants (working directory and explicit extra roots).
+INFO  [alembic.runtime.migration] Running upgrade v2_74 -> v2_75, PR1-MSG-001: persist client-message dispatch state and attempt identity.
+INFO  [alembic.runtime.migration] Running upgrade v2_75 -> v2_76, PR1-MSG-001/PR1-RECOVERY-001: dispatch phase, lease and work fencing.
+___________________ test_a12_mig01_round_trip_72_73_74_72_74 ___________________
+tests/test_execution_lifecycle_integration.py:554: in test_a12_mig01_round_trip_72_73_74_72_74
+    assert asyncio.run(state()) == ("v2_74", True, 1)
+E   AssertionError: assert ('v2_76', True, 1) == ('v2_74', True, 1)
+E     
+E     At index 0 diff: 'v2_76' != 'v2_74'
+E     Use -v to get more diff
+----------------------------- Captured stderr call -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> v2_0, Create the v2.0 schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_0 -> v2_1, Fence Connector presence updates across Server instances.
+INFO  [alembic.runtime.migration] Running upgrade v2_1 -> v2_2, Preserve legacy settings and raw v1 data in the strict v2 model.
+INFO  [alembic.runtime.migration] Running upgrade v2_2 -> v2_3, Make Interaction notices authoritative and remove archived legacy storage.
+INFO  [alembic.runtime.migration] Running upgrade v2_3 -> v2_4, Store protocol clock revisions as 64-bit integers.
+INFO  [alembic.runtime.migration] Running upgrade v2_4 -> v2_5, Add durable runtime session state projection.
+INFO  [alembic.runtime.migration] Running upgrade v2_5 -> v2_6, Drop durable runtime session state projection.
+INFO  [alembic.runtime.migration] Running upgrade v2_6 -> v2_7, Drop persisted runtime notices.
+INFO  [alembic.runtime.migration] Running upgrade v2_7 -> v2_8, Remove runtime turn ownership from active session runs.
+INFO  [alembic.runtime.migration] Running upgrade v2_8 -> v2_9, Remove runtime turn data from Server timelines.
+INFO  [alembic.runtime.migration] Running upgrade v2_9 -> v2_10, Persist the latest complete timeline replacement revision.
+INFO  [alembic.runtime.migration] Running upgrade v2_10 -> v2_11, Add DeepSeek Harness agent facts and public Runtime metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_11 -> v2_12, Separate DSH source visibility from user archive state.
+INFO  [alembic.runtime.migration] Running upgrade v2_12 -> v2_13, Mark DSH archives inherited from the pre-source-state sync path.
+INFO  [alembic.runtime.migration] Running upgrade v2_13 -> v2_14, Split runtime discovery types from named runtime instances.
+INFO  [alembic.runtime.migration] Running upgrade v2_14 -> v2_15, Add Android application release metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_15 -> v2_16, Generalize application releases by platform.
+INFO  [alembic.runtime.migration] Running upgrade v2_16 -> v2_17, Remove application release checksums.
+INFO  [alembic.runtime.migration] Running upgrade v2_17 -> v2_18, Track latest turn-end read waterline.
+INFO  [alembic.runtime.migration] Running upgrade v2_18 -> v2_19, Persist stable session list ordering.
+INFO  [alembic.runtime.migration] Running upgrade v2_19 -> v2_20, Generalize runtime session source state observations.
+INFO  [alembic.runtime.migration] Running upgrade v2_20 -> v2_21, Persist per-session message queues.
+INFO  [alembic.runtime.migration] Running upgrade v2_21 -> v2_22, Retire the abandoned per-session message queue schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_22 -> v2_23, Add immutable public session shares.
+INFO  [alembic.runtime.migration] Running upgrade v2_23 -> v2_24, Widen session sequence clocks and persist the allocation high watermark.
+INFO  [alembic.runtime.migration] Running upgrade v2_24 -> v2_25, Add email account identity and verification storage without converting users.
+INFO  [alembic.runtime.migration] Running upgrade v2_25 -> v2_26, Distinguish Desktop-managed connectors from CLI connectors.
+INFO  [alembic.runtime.migration] Running upgrade v2_26 -> v2_27, Add named projects and optional session bindings.
+INFO  [alembic.runtime.migration] Running upgrade v2_27 -> v2_28, Allow multiple projects to use the same workspace.
+INFO  [alembic.runtime.migration] Running upgrade v2_28 -> v2_29, Require connector sessions to resolve to a project workspace.
+INFO  [alembic.runtime.migration] Running upgrade v2_29 -> v2_30, Restore unique project workspaces and project names.
+INFO  [alembic.runtime.migration] Running upgrade v2_30 -> v2_31, Track projects explicitly created by the user.
+INFO  [alembic.runtime.migration] Running upgrade v2_31 -> v2_32, Retire client release storage while preserving its history.
+INFO  [alembic.runtime.migration] Running upgrade v2_32 -> v2_33, Remove the obsolete Runtime Control negotiation state.
+INFO  [alembic.runtime.migration] Running upgrade v2_33 -> v2_34, Index the per-session timeline order head.
+INFO  [alembic.runtime.migration] Running upgrade v2_34 -> v2_35, Index the per-session newest timeline row.
+INFO  [alembic.runtime.migration] Running upgrade v2_35 -> v2_36, Keep manually deleted runtime identities retired across Connector reconnects.
+INFO  [alembic.runtime.migration] Running upgrade v2_36 -> v2_37, Track who owns a session title so connector syncs cannot overwrite renames.
+INFO  [alembic.runtime.migration] Running upgrade v2_37 -> v2_38, Add inactivity auto-archive state to sessions.
+INFO  [alembic.runtime.migration] Running upgrade v2_38 -> v2_39, Store the user's manual sidebar order.
+INFO  [alembic.runtime.migration] Running upgrade v2_39 -> v2_40, Remove inactivity auto-archive from sessions.
+INFO  [alembic.runtime.migration] Running upgrade v2_40 -> v2_41, Remove the stored manual sidebar order.
+INFO  [alembic.runtime.migration] Running upgrade v2_41 -> v2_42, Replace the recomputed admin dashboard with event-driven usage statistics.
+INFO  [alembic.runtime.migration] Running upgrade v2_42 -> v2_43, Add the runtime instance startup phase.
+INFO  [alembic.runtime.migration] Running upgrade v2_43 -> v2_44, Remove unconfigured runtime placeholders left by manual deletion.
+INFO  [alembic.runtime.migration] Running upgrade v2_44 -> v2_45, Durable workspace preparation and asynchronous session creation.
+Revision ID: v2_45
+Revises: v2_44
+INFO  [alembic.runtime.migration] Running upgrade v2_45 -> v2_46, Durable immutable plan documents and operation receipts.
+INFO  [alembic.runtime.migration] Running upgrade v2_46 -> v2_47, Durable unified goal state, operation journal and event outbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_47 -> v2_48, Align timeline and connector indexes with production.
+INFO  [alembic.runtime.migration] Running upgrade v2_48 -> v2_49, Track session inventory scans without rewriting every session row.
+INFO  [alembic.runtime.migration] Running upgrade v2_49 -> v2_50, Model connection reports, model configuration and Tokens Anywhere links.
+INFO  [alembic.runtime.migration] Running upgrade v2_50 -> v2_51, Model channels: the user's current channel, per-runtime overrides and switches.
+INFO  [alembic.runtime.migration] Running upgrade v2_51 -> v2_52, Durable channel reconciliation and notification outbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_52 -> v2_53, Add hourly rollups of usage events for the admin usage report.
+INFO  [alembic.runtime.migration] Running upgrade v2_53 -> v2_54, Permanent history deletion suppression and audit metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_54 -> v2_55, Account quota cache and account-wide collection gates.
+INFO  [alembic.runtime.migration] Running upgrade v2_55 -> v2_56, Durable session quota wait and original resume binding.
+INFO  [alembic.runtime.migration] Running upgrade v2_56 -> v2_57, Durable independent candidate groups; native sessions keep their existing lifecycle.
+INFO  [alembic.runtime.migration] Running upgrade v2_57 -> v2_58, Retain device cleanup receipts after project/session rows are deleted.
+INFO  [alembic.runtime.migration] Running upgrade v2_58 -> v2_59, Server-received Claude windows and durable global manual-probe control.
+INFO  [alembic.runtime.migration] Running upgrade v2_59 -> v2_60, Durable review loops, claims and usage associations (no historical backfill).
+INFO  [alembic.runtime.migration] Running upgrade v2_60 -> v2_61, Durable inline feedback batches; delivery receipts stay owned by review-loop.
+INFO  [alembic.runtime.migration] Running upgrade v2_61 -> v2_62, Durable interruption chains and acknowledged queued instructions.
+INFO  [alembic.runtime.migration] Running upgrade v2_62 -> v2_63, Per-session token ledger and review usageLinks attribution.
+INFO  [alembic.runtime.migration] Running upgrade v2_63 -> v2_64, Frozen scheduled jobs and heartbeat schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_64 -> v2_65, Persist bounded committee discussions.
+INFO  [alembic.runtime.migration] Running upgrade v2_65 -> v2_66, Extension scopes and external review request inbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_66 -> v2_67, Persist explicit committee member model and speaking configuration.
+INFO  [alembic.runtime.migration] Running upgrade v2_67 -> v2_68, UI preferences, skill counts, reset receipts and one-time enrollment.
+INFO  [alembic.runtime.migration] Running upgrade v2_68 -> v2_69, Link discussion and work faces, persist committee attachments and times.
+INFO  [alembic.runtime.migration] Running upgrade v2_69 -> v2_70, Search cache for the SkillsMP discovery service.
+INFO  [alembic.runtime.migration] Running upgrade v2_70 -> v2_71, Last observed device telemetry and completed database backups.
+INFO  [alembic.runtime.migration] Running upgrade v2_71 -> v2_72, Manual board phase for session cards.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade v2_72 -> v2_73, Bounded execution lifecycle register for automatic board completion (R1).
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade v2_73 -> v2_74, A-12: per-session file access grants (working directory and explicit extra roots).
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade v2_74 -> v2_73, A-12: per-session file access grants (working directory and explicit extra roots).
+INFO  [alembic.runtime.migration] Running downgrade v2_73 -> v2_72, Bounded execution lifecycle register for automatic board completion (R1).
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade v2_72 -> v2_73, Bounded execution lifecycle register for automatic board completion (R1).
+INFO  [alembic.runtime.migration] Running upgrade v2_73 -> v2_74, A-12: per-session file access grants (working directory and explicit extra roots).
+INFO  [alembic.runtime.migration] Running upgrade v2_74 -> v2_75, PR1-MSG-001: persist client-message dispatch state and attempt identity.
+INFO  [alembic.runtime.migration] Running upgrade v2_75 -> v2_76, PR1-MSG-001/PR1-RECOVERY-001: dispatch phase, lease and work fencing.
+__________ test_unversioned_v2_database_is_stamped_without_rebuilding __________
+tests/test_database_migrations.py:126: in test_unversioned_v2_database_is_stamped_without_rebuilding
+    assert asyncio.run(classify_database(url)) == UnversionedDatabase("v2", CURRENT_SCHEMA_REVISION)
+E   AssertionError: assert UnversionedDa...revision=None) == UnversionedDa...ision='v2_76')
+E     
+E     Differing attributes:
+E     ['kind', 'revision']
+E     
+E     Drill down into differing attribute kind:
+E       kind: 'unknown' != 'v2'
+E       - v2...
+E     
+E     ...Full output truncated, use '-vv' to show
+__________________ test_v2_53_backfills_hourly_usage_rollups ___________________
+tests/test_database_migrations.py:1273: in test_v2_53_backfills_hourly_usage_rollups
+    command.downgrade(_alembic_config(url), "v2_52")
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/command.py:534: in downgrade
+    script.run_env()
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/script/base.py:550: in run_env
+    util.load_python_file(self.dir, "env.py")
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/util/pyfiles.py:114: in load_python_file
+    module = load_module_py(module_id, path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/util/pyfiles.py:132: in load_module_py
+    spec.loader.exec_module(module)  # type: ignore
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:999: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+migrations/env.py:54: in <module>
+    asyncio.run(run_migrations_online())
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+migrations/env.py:47: in run_migrations_online
+    await connection.run_sync(_run_migrations)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/engine.py:907: in run_sync
+    return await greenlet_spawn(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:216: in greenlet_spawn
+    result = context.switch(value)
+             ^^^^^^^^^^^^^^^^^^^^^
+migrations/env.py:37: in _run_migrations
+    context.run_migrations()
+<string>:8: in run_migrations
+    ???
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/runtime/environment.py:970: in run_migrations
+    self.get_context().run_migrations(**kw)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/runtime/migration.py:616: in run_migrations
+    step.migration_fn(**kw)
+migrations/versions/v2_76.py:52: in downgrade
+    raise RuntimeError(
+E   RuntimeError: v2_76 cannot be downgraded losslessly; keep v2_76 or restore a pre-upgrade backup
+----------------------------- Captured stderr call -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> v2_0, Create the v2.0 schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_0 -> v2_1, Fence Connector presence updates across Server instances.
+INFO  [alembic.runtime.migration] Running upgrade v2_1 -> v2_2, Preserve legacy settings and raw v1 data in the strict v2 model.
+INFO  [alembic.runtime.migration] Running upgrade v2_2 -> v2_3, Make Interaction notices authoritative and remove archived legacy storage.
+INFO  [alembic.runtime.migration] Running upgrade v2_3 -> v2_4, Store protocol clock revisions as 64-bit integers.
+INFO  [alembic.runtime.migration] Running upgrade v2_4 -> v2_5, Add durable runtime session state projection.
+INFO  [alembic.runtime.migration] Running upgrade v2_5 -> v2_6, Drop durable runtime session state projection.
+INFO  [alembic.runtime.migration] Running upgrade v2_6 -> v2_7, Drop persisted runtime notices.
+INFO  [alembic.runtime.migration] Running upgrade v2_7 -> v2_8, Remove runtime turn ownership from active session runs.
+INFO  [alembic.runtime.migration] Running upgrade v2_8 -> v2_9, Remove runtime turn data from Server timelines.
+INFO  [alembic.runtime.migration] Running upgrade v2_9 -> v2_10, Persist the latest complete timeline replacement revision.
+INFO  [alembic.runtime.migration] Running upgrade v2_10 -> v2_11, Add DeepSeek Harness agent facts and public Runtime metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_11 -> v2_12, Separate DSH source visibility from user archive state.
+INFO  [alembic.runtime.migration] Running upgrade v2_12 -> v2_13, Mark DSH archives inherited from the pre-source-state sync path.
+INFO  [alembic.runtime.migration] Running upgrade v2_13 -> v2_14, Split runtime discovery types from named runtime instances.
+INFO  [alembic.runtime.migration] Running upgrade v2_14 -> v2_15, Add Android application release metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_15 -> v2_16, Generalize application releases by platform.
+INFO  [alembic.runtime.migration] Running upgrade v2_16 -> v2_17, Remove application release checksums.
+INFO  [alembic.runtime.migration] Running upgrade v2_17 -> v2_18, Track latest turn-end read waterline.
+INFO  [alembic.runtime.migration] Running upgrade v2_18 -> v2_19, Persist stable session list ordering.
+INFO  [alembic.runtime.migration] Running upgrade v2_19 -> v2_20, Generalize runtime session source state observations.
+INFO  [alembic.runtime.migration] Running upgrade v2_20 -> v2_21, Persist per-session message queues.
+INFO  [alembic.runtime.migration] Running upgrade v2_21 -> v2_22, Retire the abandoned per-session message queue schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_22 -> v2_23, Add immutable public session shares.
+INFO  [alembic.runtime.migration] Running upgrade v2_23 -> v2_24, Widen session sequence clocks and persist the allocation high watermark.
+INFO  [alembic.runtime.migration] Running upgrade v2_24 -> v2_25, Add email account identity and verification storage without converting users.
+INFO  [alembic.runtime.migration] Running upgrade v2_25 -> v2_26, Distinguish Desktop-managed connectors from CLI connectors.
+INFO  [alembic.runtime.migration] Running upgrade v2_26 -> v2_27, Add named projects and optional session bindings.
+INFO  [alembic.runtime.migration] Running upgrade v2_27 -> v2_28, Allow multiple projects to use the same workspace.
+INFO  [alembic.runtime.migration] Running upgrade v2_28 -> v2_29, Require connector sessions to resolve to a project workspace.
+INFO  [alembic.runtime.migration] Running upgrade v2_29 -> v2_30, Restore unique project workspaces and project names.
+INFO  [alembic.runtime.migration] Running upgrade v2_30 -> v2_31, Track projects explicitly created by the user.
+INFO  [alembic.runtime.migration] Running upgrade v2_31 -> v2_32, Retire client release storage while preserving its history.
+INFO  [alembic.runtime.migration] Running upgrade v2_32 -> v2_33, Remove the obsolete Runtime Control negotiation state.
+INFO  [alembic.runtime.migration] Running upgrade v2_33 -> v2_34, Index the per-session timeline order head.
+INFO  [alembic.runtime.migration] Running upgrade v2_34 -> v2_35, Index the per-session newest timeline row.
+INFO  [alembic.runtime.migration] Running upgrade v2_35 -> v2_36, Keep manually deleted runtime identities retired across Connector reconnects.
+INFO  [alembic.runtime.migration] Running upgrade v2_36 -> v2_37, Track who owns a session title so connector syncs cannot overwrite renames.
+INFO  [alembic.runtime.migration] Running upgrade v2_37 -> v2_38, Add inactivity auto-archive state to sessions.
+INFO  [alembic.runtime.migration] Running upgrade v2_38 -> v2_39, Store the user's manual sidebar order.
+INFO  [alembic.runtime.migration] Running upgrade v2_39 -> v2_40, Remove inactivity auto-archive from sessions.
+INFO  [alembic.runtime.migration] Running upgrade v2_40 -> v2_41, Remove the stored manual sidebar order.
+INFO  [alembic.runtime.migration] Running upgrade v2_41 -> v2_42, Replace the recomputed admin dashboard with event-driven usage statistics.
+INFO  [alembic.runtime.migration] Running upgrade v2_42 -> v2_43, Add the runtime instance startup phase.
+INFO  [alembic.runtime.migration] Running upgrade v2_43 -> v2_44, Remove unconfigured runtime placeholders left by manual deletion.
+INFO  [alembic.runtime.migration] Running upgrade v2_44 -> v2_45, Durable workspace preparation and asynchronous session creation.
+Revision ID: v2_45
+Revises: v2_44
+INFO  [alembic.runtime.migration] Running upgrade v2_45 -> v2_46, Durable immutable plan documents and operation receipts.
+INFO  [alembic.runtime.migration] Running upgrade v2_46 -> v2_47, Durable unified goal state, operation journal and event outbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_47 -> v2_48, Align timeline and connector indexes with production.
+INFO  [alembic.runtime.migration] Running upgrade v2_48 -> v2_49, Track session inventory scans without rewriting every session row.
+INFO  [alembic.runtime.migration] Running upgrade v2_49 -> v2_50, Model connection reports, model configuration and Tokens Anywhere links.
+INFO  [alembic.runtime.migration] Running upgrade v2_50 -> v2_51, Model channels: the user's current channel, per-runtime overrides and switches.
+INFO  [alembic.runtime.migration] Running upgrade v2_51 -> v2_52, Durable channel reconciliation and notification outbox.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade v2_52 -> v2_53, Add hourly rollups of usage events for the admin usage report.
+INFO  [alembic.runtime.migration] Running upgrade v2_53 -> v2_54, Permanent history deletion suppression and audit metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_54 -> v2_55, Account quota cache and account-wide collection gates.
+INFO  [alembic.runtime.migration] Running upgrade v2_55 -> v2_56, Durable session quota wait and original resume binding.
+INFO  [alembic.runtime.migration] Running upgrade v2_56 -> v2_57, Durable independent candidate groups; native sessions keep their existing lifecycle.
+INFO  [alembic.runtime.migration] Running upgrade v2_57 -> v2_58, Retain device cleanup receipts after project/session rows are deleted.
+INFO  [alembic.runtime.migration] Running upgrade v2_58 -> v2_59, Server-received Claude windows and durable global manual-probe control.
+INFO  [alembic.runtime.migration] Running upgrade v2_59 -> v2_60, Durable review loops, claims and usage associations (no historical backfill).
+INFO  [alembic.runtime.migration] Running upgrade v2_60 -> v2_61, Durable inline feedback batches; delivery receipts stay owned by review-loop.
+INFO  [alembic.runtime.migration] Running upgrade v2_61 -> v2_62, Durable interruption chains and acknowledged queued instructions.
+INFO  [alembic.runtime.migration] Running upgrade v2_62 -> v2_63, Per-session token ledger and review usageLinks attribution.
+INFO  [alembic.runtime.migration] Running upgrade v2_63 -> v2_64, Frozen scheduled jobs and heartbeat schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_64 -> v2_65, Persist bounded committee discussions.
+INFO  [alembic.runtime.migration] Running upgrade v2_65 -> v2_66, Extension scopes and external review request inbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_66 -> v2_67, Persist explicit committee member model and speaking configuration.
+INFO  [alembic.runtime.migration] Running upgrade v2_67 -> v2_68, UI preferences, skill counts, reset receipts and one-time enrollment.
+INFO  [alembic.runtime.migration] Running upgrade v2_68 -> v2_69, Link discussion and work faces, persist committee attachments and times.
+INFO  [alembic.runtime.migration] Running upgrade v2_69 -> v2_70, Search cache for the SkillsMP discovery service.
+INFO  [alembic.runtime.migration] Running upgrade v2_70 -> v2_71, Last observed device telemetry and completed database backups.
+INFO  [alembic.runtime.migration] Running upgrade v2_71 -> v2_72, Manual board phase for session cards.
+INFO  [alembic.runtime.migration] Running upgrade v2_72 -> v2_73, Bounded execution lifecycle register for automatic board completion (R1).
+INFO  [alembic.runtime.migration] Running upgrade v2_73 -> v2_74, A-12: per-session file access grants (working directory and explicit extra roots).
+INFO  [alembic.runtime.migration] Running upgrade v2_74 -> v2_75, PR1-MSG-001: persist client-message dispatch state and attempt identity.
+INFO  [alembic.runtime.migration] Running upgrade v2_75 -> v2_76, PR1-MSG-001/PR1-RECOVERY-001: dispatch phase, lease and work fencing.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade v2_76 -> v2_75, PR1-MSG-001/PR1-RECOVERY-001: dispatch phase, lease and work fencing.
+____________ test_v2_42_replaces_dashboard_tables_with_usage_events ____________
+tests/test_database_migrations.py:1382: in test_v2_42_replaces_dashboard_tables_with_usage_events
+    command.downgrade(_alembic_config(url), "v2_41")
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/command.py:534: in downgrade
+    script.run_env()
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/script/base.py:550: in run_env
+    util.load_python_file(self.dir, "env.py")
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/util/pyfiles.py:114: in load_python_file
+    module = load_module_py(module_id, path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/util/pyfiles.py:132: in load_module_py
+    spec.loader.exec_module(module)  # type: ignore
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:999: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+migrations/env.py:54: in <module>
+    asyncio.run(run_migrations_online())
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+migrations/env.py:47: in run_migrations_online
+    await connection.run_sync(_run_migrations)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/engine.py:907: in run_sync
+    return await greenlet_spawn(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:216: in greenlet_spawn
+    result = context.switch(value)
+             ^^^^^^^^^^^^^^^^^^^^^
+migrations/env.py:37: in _run_migrations
+    context.run_migrations()
+<string>:8: in run_migrations
+    ???
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/runtime/environment.py:970: in run_migrations
+    self.get_context().run_migrations(**kw)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/runtime/migration.py:616: in run_migrations
+    step.migration_fn(**kw)
+migrations/versions/v2_76.py:52: in downgrade
+    raise RuntimeError(
+E   RuntimeError: v2_76 cannot be downgraded losslessly; keep v2_76 or restore a pre-upgrade backup
+----------------------------- Captured stderr call -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> v2_0, Create the v2.0 schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_0 -> v2_1, Fence Connector presence updates across Server instances.
+INFO  [alembic.runtime.migration] Running upgrade v2_1 -> v2_2, Preserve legacy settings and raw v1 data in the strict v2 model.
+INFO  [alembic.runtime.migration] Running upgrade v2_2 -> v2_3, Make Interaction notices authoritative and remove archived legacy storage.
+INFO  [alembic.runtime.migration] Running upgrade v2_3 -> v2_4, Store protocol clock revisions as 64-bit integers.
+INFO  [alembic.runtime.migration] Running upgrade v2_4 -> v2_5, Add durable runtime session state projection.
+INFO  [alembic.runtime.migration] Running upgrade v2_5 -> v2_6, Drop durable runtime session state projection.
+INFO  [alembic.runtime.migration] Running upgrade v2_6 -> v2_7, Drop persisted runtime notices.
+INFO  [alembic.runtime.migration] Running upgrade v2_7 -> v2_8, Remove runtime turn ownership from active session runs.
+INFO  [alembic.runtime.migration] Running upgrade v2_8 -> v2_9, Remove runtime turn data from Server timelines.
+INFO  [alembic.runtime.migration] Running upgrade v2_9 -> v2_10, Persist the latest complete timeline replacement revision.
+INFO  [alembic.runtime.migration] Running upgrade v2_10 -> v2_11, Add DeepSeek Harness agent facts and public Runtime metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_11 -> v2_12, Separate DSH source visibility from user archive state.
+INFO  [alembic.runtime.migration] Running upgrade v2_12 -> v2_13, Mark DSH archives inherited from the pre-source-state sync path.
+INFO  [alembic.runtime.migration] Running upgrade v2_13 -> v2_14, Split runtime discovery types from named runtime instances.
+INFO  [alembic.runtime.migration] Running upgrade v2_14 -> v2_15, Add Android application release metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_15 -> v2_16, Generalize application releases by platform.
+INFO  [alembic.runtime.migration] Running upgrade v2_16 -> v2_17, Remove application release checksums.
+INFO  [alembic.runtime.migration] Running upgrade v2_17 -> v2_18, Track latest turn-end read waterline.
+INFO  [alembic.runtime.migration] Running upgrade v2_18 -> v2_19, Persist stable session list ordering.
+INFO  [alembic.runtime.migration] Running upgrade v2_19 -> v2_20, Generalize runtime session source state observations.
+INFO  [alembic.runtime.migration] Running upgrade v2_20 -> v2_21, Persist per-session message queues.
+INFO  [alembic.runtime.migration] Running upgrade v2_21 -> v2_22, Retire the abandoned per-session message queue schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_22 -> v2_23, Add immutable public session shares.
+INFO  [alembic.runtime.migration] Running upgrade v2_23 -> v2_24, Widen session sequence clocks and persist the allocation high watermark.
+INFO  [alembic.runtime.migration] Running upgrade v2_24 -> v2_25, Add email account identity and verification storage without converting users.
+INFO  [alembic.runtime.migration] Running upgrade v2_25 -> v2_26, Distinguish Desktop-managed connectors from CLI connectors.
+INFO  [alembic.runtime.migration] Running upgrade v2_26 -> v2_27, Add named projects and optional session bindings.
+INFO  [alembic.runtime.migration] Running upgrade v2_27 -> v2_28, Allow multiple projects to use the same workspace.
+INFO  [alembic.runtime.migration] Running upgrade v2_28 -> v2_29, Require connector sessions to resolve to a project workspace.
+INFO  [alembic.runtime.migration] Running upgrade v2_29 -> v2_30, Restore unique project workspaces and project names.
+INFO  [alembic.runtime.migration] Running upgrade v2_30 -> v2_31, Track projects explicitly created by the user.
+INFO  [alembic.runtime.migration] Running upgrade v2_31 -> v2_32, Retire client release storage while preserving its history.
+INFO  [alembic.runtime.migration] Running upgrade v2_32 -> v2_33, Remove the obsolete Runtime Control negotiation state.
+INFO  [alembic.runtime.migration] Running upgrade v2_33 -> v2_34, Index the per-session timeline order head.
+INFO  [alembic.runtime.migration] Running upgrade v2_34 -> v2_35, Index the per-session newest timeline row.
+INFO  [alembic.runtime.migration] Running upgrade v2_35 -> v2_36, Keep manually deleted runtime identities retired across Connector reconnects.
+INFO  [alembic.runtime.migration] Running upgrade v2_36 -> v2_37, Track who owns a session title so connector syncs cannot overwrite renames.
+INFO  [alembic.runtime.migration] Running upgrade v2_37 -> v2_38, Add inactivity auto-archive state to sessions.
+INFO  [alembic.runtime.migration] Running upgrade v2_38 -> v2_39, Store the user's manual sidebar order.
+INFO  [alembic.runtime.migration] Running upgrade v2_39 -> v2_40, Remove inactivity auto-archive from sessions.
+INFO  [alembic.runtime.migration] Running upgrade v2_40 -> v2_41, Remove the stored manual sidebar order.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade v2_41 -> v2_42, Replace the recomputed admin dashboard with event-driven usage statistics.
+INFO  [alembic.runtime.migration] Running upgrade v2_42 -> v2_43, Add the runtime instance startup phase.
+INFO  [alembic.runtime.migration] Running upgrade v2_43 -> v2_44, Remove unconfigured runtime placeholders left by manual deletion.
+INFO  [alembic.runtime.migration] Running upgrade v2_44 -> v2_45, Durable workspace preparation and asynchronous session creation.
+Revision ID: v2_45
+Revises: v2_44
+INFO  [alembic.runtime.migration] Running upgrade v2_45 -> v2_46, Durable immutable plan documents and operation receipts.
+INFO  [alembic.runtime.migration] Running upgrade v2_46 -> v2_47, Durable unified goal state, operation journal and event outbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_47 -> v2_48, Align timeline and connector indexes with production.
+INFO  [alembic.runtime.migration] Running upgrade v2_48 -> v2_49, Track session inventory scans without rewriting every session row.
+INFO  [alembic.runtime.migration] Running upgrade v2_49 -> v2_50, Model connection reports, model configuration and Tokens Anywhere links.
+INFO  [alembic.runtime.migration] Running upgrade v2_50 -> v2_51, Model channels: the user's current channel, per-runtime overrides and switches.
+INFO  [alembic.runtime.migration] Running upgrade v2_51 -> v2_52, Durable channel reconciliation and notification outbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_52 -> v2_53, Add hourly rollups of usage events for the admin usage report.
+INFO  [alembic.runtime.migration] Running upgrade v2_53 -> v2_54, Permanent history deletion suppression and audit metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_54 -> v2_55, Account quota cache and account-wide collection gates.
+INFO  [alembic.runtime.migration] Running upgrade v2_55 -> v2_56, Durable session quota wait and original resume binding.
+INFO  [alembic.runtime.migration] Running upgrade v2_56 -> v2_57, Durable independent candidate groups; native sessions keep their existing lifecycle.
+INFO  [alembic.runtime.migration] Running upgrade v2_57 -> v2_58, Retain device cleanup receipts after project/session rows are deleted.
+INFO  [alembic.runtime.migration] Running upgrade v2_58 -> v2_59, Server-received Claude windows and durable global manual-probe control.
+INFO  [alembic.runtime.migration] Running upgrade v2_59 -> v2_60, Durable review loops, claims and usage associations (no historical backfill).
+INFO  [alembic.runtime.migration] Running upgrade v2_60 -> v2_61, Durable inline feedback batches; delivery receipts stay owned by review-loop.
+INFO  [alembic.runtime.migration] Running upgrade v2_61 -> v2_62, Durable interruption chains and acknowledged queued instructions.
+INFO  [alembic.runtime.migration] Running upgrade v2_62 -> v2_63, Per-session token ledger and review usageLinks attribution.
+INFO  [alembic.runtime.migration] Running upgrade v2_63 -> v2_64, Frozen scheduled jobs and heartbeat schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_64 -> v2_65, Persist bounded committee discussions.
+INFO  [alembic.runtime.migration] Running upgrade v2_65 -> v2_66, Extension scopes and external review request inbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_66 -> v2_67, Persist explicit committee member model and speaking configuration.
+INFO  [alembic.runtime.migration] Running upgrade v2_67 -> v2_68, UI preferences, skill counts, reset receipts and one-time enrollment.
+INFO  [alembic.runtime.migration] Running upgrade v2_68 -> v2_69, Link discussion and work faces, persist committee attachments and times.
+INFO  [alembic.runtime.migration] Running upgrade v2_69 -> v2_70, Search cache for the SkillsMP discovery service.
+INFO  [alembic.runtime.migration] Running upgrade v2_70 -> v2_71, Last observed device telemetry and completed database backups.
+INFO  [alembic.runtime.migration] Running upgrade v2_71 -> v2_72, Manual board phase for session cards.
+INFO  [alembic.runtime.migration] Running upgrade v2_72 -> v2_73, Bounded execution lifecycle register for automatic board completion (R1).
+INFO  [alembic.runtime.migration] Running upgrade v2_73 -> v2_74, A-12: per-session file access grants (working directory and explicit extra roots).
+INFO  [alembic.runtime.migration] Running upgrade v2_74 -> v2_75, PR1-MSG-001: persist client-message dispatch state and attempt identity.
+INFO  [alembic.runtime.migration] Running upgrade v2_75 -> v2_76, PR1-MSG-001/PR1-RECOVERY-001: dispatch phase, lease and work fencing.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade v2_76 -> v2_75, PR1-MSG-001/PR1-RECOVERY-001: dispatch phase, lease and work fencing.
+__________ test_v2_54_history_deletion_metadata_upgrade_and_downgrade __________
+tests/test_database_migrations.py:2582: in test_v2_54_history_deletion_metadata_upgrade_and_downgrade
+    command.downgrade(_alembic_config(url), "v2_53")
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/command.py:534: in downgrade
+    script.run_env()
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/script/base.py:550: in run_env
+    util.load_python_file(self.dir, "env.py")
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/util/pyfiles.py:114: in load_python_file
+    module = load_module_py(module_id, path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/util/pyfiles.py:132: in load_module_py
+    spec.loader.exec_module(module)  # type: ignore
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:999: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+migrations/env.py:54: in <module>
+    asyncio.run(run_migrations_online())
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+migrations/env.py:47: in run_migrations_online
+    await connection.run_sync(_run_migrations)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/engine.py:907: in run_sync
+    return await greenlet_spawn(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:216: in greenlet_spawn
+    result = context.switch(value)
+             ^^^^^^^^^^^^^^^^^^^^^
+migrations/env.py:37: in _run_migrations
+    context.run_migrations()
+<string>:8: in run_migrations
+    ???
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/runtime/environment.py:970: in run_migrations
+    self.get_context().run_migrations(**kw)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/runtime/migration.py:616: in run_migrations
+    step.migration_fn(**kw)
+migrations/versions/v2_76.py:52: in downgrade
+    raise RuntimeError(
+E   RuntimeError: v2_76 cannot be downgraded losslessly; keep v2_76 or restore a pre-upgrade backup
+----------------------------- Captured stderr call -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> v2_0, Create the v2.0 schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_0 -> v2_1, Fence Connector presence updates across Server instances.
+INFO  [alembic.runtime.migration] Running upgrade v2_1 -> v2_2, Preserve legacy settings and raw v1 data in the strict v2 model.
+INFO  [alembic.runtime.migration] Running upgrade v2_2 -> v2_3, Make Interaction notices authoritative and remove archived legacy storage.
+INFO  [alembic.runtime.migration] Running upgrade v2_3 -> v2_4, Store protocol clock revisions as 64-bit integers.
+INFO  [alembic.runtime.migration] Running upgrade v2_4 -> v2_5, Add durable runtime session state projection.
+INFO  [alembic.runtime.migration] Running upgrade v2_5 -> v2_6, Drop durable runtime session state projection.
+INFO  [alembic.runtime.migration] Running upgrade v2_6 -> v2_7, Drop persisted runtime notices.
+INFO  [alembic.runtime.migration] Running upgrade v2_7 -> v2_8, Remove runtime turn ownership from active session runs.
+INFO  [alembic.runtime.migration] Running upgrade v2_8 -> v2_9, Remove runtime turn data from Server timelines.
+INFO  [alembic.runtime.migration] Running upgrade v2_9 -> v2_10, Persist the latest complete timeline replacement revision.
+INFO  [alembic.runtime.migration] Running upgrade v2_10 -> v2_11, Add DeepSeek Harness agent facts and public Runtime metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_11 -> v2_12, Separate DSH source visibility from user archive state.
+INFO  [alembic.runtime.migration] Running upgrade v2_12 -> v2_13, Mark DSH archives inherited from the pre-source-state sync path.
+INFO  [alembic.runtime.migration] Running upgrade v2_13 -> v2_14, Split runtime discovery types from named runtime instances.
+INFO  [alembic.runtime.migration] Running upgrade v2_14 -> v2_15, Add Android application release metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_15 -> v2_16, Generalize application releases by platform.
+INFO  [alembic.runtime.migration] Running upgrade v2_16 -> v2_17, Remove application release checksums.
+INFO  [alembic.runtime.migration] Running upgrade v2_17 -> v2_18, Track latest turn-end read waterline.
+INFO  [alembic.runtime.migration] Running upgrade v2_18 -> v2_19, Persist stable session list ordering.
+INFO  [alembic.runtime.migration] Running upgrade v2_19 -> v2_20, Generalize runtime session source state observations.
+INFO  [alembic.runtime.migration] Running upgrade v2_20 -> v2_21, Persist per-session message queues.
+INFO  [alembic.runtime.migration] Running upgrade v2_21 -> v2_22, Retire the abandoned per-session message queue schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_22 -> v2_23, Add immutable public session shares.
+INFO  [alembic.runtime.migration] Running upgrade v2_23 -> v2_24, Widen session sequence clocks and persist the allocation high watermark.
+INFO  [alembic.runtime.migration] Running upgrade v2_24 -> v2_25, Add email account identity and verification storage without converting users.
+INFO  [alembic.runtime.migration] Running upgrade v2_25 -> v2_26, Distinguish Desktop-managed connectors from CLI connectors.
+INFO  [alembic.runtime.migration] Running upgrade v2_26 -> v2_27, Add named projects and optional session bindings.
+INFO  [alembic.runtime.migration] Running upgrade v2_27 -> v2_28, Allow multiple projects to use the same workspace.
+INFO  [alembic.runtime.migration] Running upgrade v2_28 -> v2_29, Require connector sessions to resolve to a project workspace.
+INFO  [alembic.runtime.migration] Running upgrade v2_29 -> v2_30, Restore unique project workspaces and project names.
+INFO  [alembic.runtime.migration] Running upgrade v2_30 -> v2_31, Track projects explicitly created by the user.
+INFO  [alembic.runtime.migration] Running upgrade v2_31 -> v2_32, Retire client release storage while preserving its history.
+INFO  [alembic.runtime.migration] Running upgrade v2_32 -> v2_33, Remove the obsolete Runtime Control negotiation state.
+INFO  [alembic.runtime.migration] Running upgrade v2_33 -> v2_34, Index the per-session timeline order head.
+INFO  [alembic.runtime.migration] Running upgrade v2_34 -> v2_35, Index the per-session newest timeline row.
+INFO  [alembic.runtime.migration] Running upgrade v2_35 -> v2_36, Keep manually deleted runtime identities retired across Connector reconnects.
+INFO  [alembic.runtime.migration] Running upgrade v2_36 -> v2_37, Track who owns a session title so connector syncs cannot overwrite renames.
+INFO  [alembic.runtime.migration] Running upgrade v2_37 -> v2_38, Add inactivity auto-archive state to sessions.
+INFO  [alembic.runtime.migration] Running upgrade v2_38 -> v2_39, Store the user's manual sidebar order.
+INFO  [alembic.runtime.migration] Running upgrade v2_39 -> v2_40, Remove inactivity auto-archive from sessions.
+INFO  [alembic.runtime.migration] Running upgrade v2_40 -> v2_41, Remove the stored manual sidebar order.
+INFO  [alembic.runtime.migration] Running upgrade v2_41 -> v2_42, Replace the recomputed admin dashboard with event-driven usage statistics.
+INFO  [alembic.runtime.migration] Running upgrade v2_42 -> v2_43, Add the runtime instance startup phase.
+INFO  [alembic.runtime.migration] Running upgrade v2_43 -> v2_44, Remove unconfigured runtime placeholders left by manual deletion.
+INFO  [alembic.runtime.migration] Running upgrade v2_44 -> v2_45, Durable workspace preparation and asynchronous session creation.
+Revision ID: v2_45
+Revises: v2_44
+INFO  [alembic.runtime.migration] Running upgrade v2_45 -> v2_46, Durable immutable plan documents and operation receipts.
+INFO  [alembic.runtime.migration] Running upgrade v2_46 -> v2_47, Durable unified goal state, operation journal and event outbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_47 -> v2_48, Align timeline and connector indexes with production.
+INFO  [alembic.runtime.migration] Running upgrade v2_48 -> v2_49, Track session inventory scans without rewriting every session row.
+INFO  [alembic.runtime.migration] Running upgrade v2_49 -> v2_50, Model connection reports, model configuration and Tokens Anywhere links.
+INFO  [alembic.runtime.migration] Running upgrade v2_50 -> v2_51, Model channels: the user's current channel, per-runtime overrides and switches.
+INFO  [alembic.runtime.migration] Running upgrade v2_51 -> v2_52, Durable channel reconciliation and notification outbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_52 -> v2_53, Add hourly rollups of usage events for the admin usage report.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade v2_53 -> v2_54, Permanent history deletion suppression and audit metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_54 -> v2_55, Account quota cache and account-wide collection gates.
+INFO  [alembic.runtime.migration] Running upgrade v2_55 -> v2_56, Durable session quota wait and original resume binding.
+INFO  [alembic.runtime.migration] Running upgrade v2_56 -> v2_57, Durable independent candidate groups; native sessions keep their existing lifecycle.
+INFO  [alembic.runtime.migration] Running upgrade v2_57 -> v2_58, Retain device cleanup receipts after project/session rows are deleted.
+INFO  [alembic.runtime.migration] Running upgrade v2_58 -> v2_59, Server-received Claude windows and durable global manual-probe control.
+INFO  [alembic.runtime.migration] Running upgrade v2_59 -> v2_60, Durable review loops, claims and usage associations (no historical backfill).
+INFO  [alembic.runtime.migration] Running upgrade v2_60 -> v2_61, Durable inline feedback batches; delivery receipts stay owned by review-loop.
+INFO  [alembic.runtime.migration] Running upgrade v2_61 -> v2_62, Durable interruption chains and acknowledged queued instructions.
+INFO  [alembic.runtime.migration] Running upgrade v2_62 -> v2_63, Per-session token ledger and review usageLinks attribution.
+INFO  [alembic.runtime.migration] Running upgrade v2_63 -> v2_64, Frozen scheduled jobs and heartbeat schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_64 -> v2_65, Persist bounded committee discussions.
+INFO  [alembic.runtime.migration] Running upgrade v2_65 -> v2_66, Extension scopes and external review request inbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_66 -> v2_67, Persist explicit committee member model and speaking configuration.
+INFO  [alembic.runtime.migration] Running upgrade v2_67 -> v2_68, UI preferences, skill counts, reset receipts and one-time enrollment.
+INFO  [alembic.runtime.migration] Running upgrade v2_68 -> v2_69, Link discussion and work faces, persist committee attachments and times.
+INFO  [alembic.runtime.migration] Running upgrade v2_69 -> v2_70, Search cache for the SkillsMP discovery service.
+INFO  [alembic.runtime.migration] Running upgrade v2_70 -> v2_71, Last observed device telemetry and completed database backups.
+INFO  [alembic.runtime.migration] Running upgrade v2_71 -> v2_72, Manual board phase for session cards.
+INFO  [alembic.runtime.migration] Running upgrade v2_72 -> v2_73, Bounded execution lifecycle register for automatic board completion (R1).
+INFO  [alembic.runtime.migration] Running upgrade v2_73 -> v2_74, A-12: per-session file access grants (working directory and explicit extra roots).
+INFO  [alembic.runtime.migration] Running upgrade v2_74 -> v2_75, PR1-MSG-001: persist client-message dispatch state and attempt identity.
+INFO  [alembic.runtime.migration] Running upgrade v2_75 -> v2_76, PR1-MSG-001/PR1-RECOVERY-001: dispatch phase, lease and work fencing.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade v2_76 -> v2_75, PR1-MSG-001/PR1-RECOVERY-001: dispatch phase, lease and work fencing.
+______________________ test_v2_56_quota_column_roundtrip _______________________
+tests/test_database_migrations.py:2601: in test_v2_56_quota_column_roundtrip
+    command.downgrade(_alembic_config(url), "v2_55")
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/command.py:534: in downgrade
+    script.run_env()
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/script/base.py:550: in run_env
+    util.load_python_file(self.dir, "env.py")
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/util/pyfiles.py:114: in load_python_file
+    module = load_module_py(module_id, path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/util/pyfiles.py:132: in load_module_py
+    spec.loader.exec_module(module)  # type: ignore
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:999: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+migrations/env.py:54: in <module>
+    asyncio.run(run_migrations_online())
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+migrations/env.py:47: in run_migrations_online
+    await connection.run_sync(_run_migrations)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/engine.py:907: in run_sync
+    return await greenlet_spawn(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:216: in greenlet_spawn
+    result = context.switch(value)
+             ^^^^^^^^^^^^^^^^^^^^^
+migrations/env.py:37: in _run_migrations
+    context.run_migrations()
+<string>:8: in run_migrations
+    ???
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/runtime/environment.py:970: in run_migrations
+    self.get_context().run_migrations(**kw)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/runtime/migration.py:616: in run_migrations
+    step.migration_fn(**kw)
+migrations/versions/v2_76.py:52: in downgrade
+    raise RuntimeError(
+E   RuntimeError: v2_76 cannot be downgraded losslessly; keep v2_76 or restore a pre-upgrade backup
+----------------------------- Captured stderr call -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> v2_0, Create the v2.0 schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_0 -> v2_1, Fence Connector presence updates across Server instances.
+INFO  [alembic.runtime.migration] Running upgrade v2_1 -> v2_2, Preserve legacy settings and raw v1 data in the strict v2 model.
+INFO  [alembic.runtime.migration] Running upgrade v2_2 -> v2_3, Make Interaction notices authoritative and remove archived legacy storage.
+INFO  [alembic.runtime.migration] Running upgrade v2_3 -> v2_4, Store protocol clock revisions as 64-bit integers.
+INFO  [alembic.runtime.migration] Running upgrade v2_4 -> v2_5, Add durable runtime session state projection.
+INFO  [alembic.runtime.migration] Running upgrade v2_5 -> v2_6, Drop durable runtime session state projection.
+INFO  [alembic.runtime.migration] Running upgrade v2_6 -> v2_7, Drop persisted runtime notices.
+INFO  [alembic.runtime.migration] Running upgrade v2_7 -> v2_8, Remove runtime turn ownership from active session runs.
+INFO  [alembic.runtime.migration] Running upgrade v2_8 -> v2_9, Remove runtime turn data from Server timelines.
+INFO  [alembic.runtime.migration] Running upgrade v2_9 -> v2_10, Persist the latest complete timeline replacement revision.
+INFO  [alembic.runtime.migration] Running upgrade v2_10 -> v2_11, Add DeepSeek Harness agent facts and public Runtime metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_11 -> v2_12, Separate DSH source visibility from user archive state.
+INFO  [alembic.runtime.migration] Running upgrade v2_12 -> v2_13, Mark DSH archives inherited from the pre-source-state sync path.
+INFO  [alembic.runtime.migration] Running upgrade v2_13 -> v2_14, Split runtime discovery types from named runtime instances.
+INFO  [alembic.runtime.migration] Running upgrade v2_14 -> v2_15, Add Android application release metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_15 -> v2_16, Generalize application releases by platform.
+INFO  [alembic.runtime.migration] Running upgrade v2_16 -> v2_17, Remove application release checksums.
+INFO  [alembic.runtime.migration] Running upgrade v2_17 -> v2_18, Track latest turn-end read waterline.
+INFO  [alembic.runtime.migration] Running upgrade v2_18 -> v2_19, Persist stable session list ordering.
+INFO  [alembic.runtime.migration] Running upgrade v2_19 -> v2_20, Generalize runtime session source state observations.
+INFO  [alembic.runtime.migration] Running upgrade v2_20 -> v2_21, Persist per-session message queues.
+INFO  [alembic.runtime.migration] Running upgrade v2_21 -> v2_22, Retire the abandoned per-session message queue schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_22 -> v2_23, Add immutable public session shares.
+INFO  [alembic.runtime.migration] Running upgrade v2_23 -> v2_24, Widen session sequence clocks and persist the allocation high watermark.
+INFO  [alembic.runtime.migration] Running upgrade v2_24 -> v2_25, Add email account identity and verification storage without converting users.
+INFO  [alembic.runtime.migration] Running upgrade v2_25 -> v2_26, Distinguish Desktop-managed connectors from CLI connectors.
+INFO  [alembic.runtime.migration] Running upgrade v2_26 -> v2_27, Add named projects and optional session bindings.
+INFO  [alembic.runtime.migration] Running upgrade v2_27 -> v2_28, Allow multiple projects to use the same workspace.
+INFO  [alembic.runtime.migration] Running upgrade v2_28 -> v2_29, Require connector sessions to resolve to a project workspace.
+INFO  [alembic.runtime.migration] Running upgrade v2_29 -> v2_30, Restore unique project workspaces and project names.
+INFO  [alembic.runtime.migration] Running upgrade v2_30 -> v2_31, Track projects explicitly created by the user.
+INFO  [alembic.runtime.migration] Running upgrade v2_31 -> v2_32, Retire client release storage while preserving its history.
+INFO  [alembic.runtime.migration] Running upgrade v2_32 -> v2_33, Remove the obsolete Runtime Control negotiation state.
+INFO  [alembic.runtime.migration] Running upgrade v2_33 -> v2_34, Index the per-session timeline order head.
+INFO  [alembic.runtime.migration] Running upgrade v2_34 -> v2_35, Index the per-session newest timeline row.
+INFO  [alembic.runtime.migration] Running upgrade v2_35 -> v2_36, Keep manually deleted runtime identities retired across Connector reconnects.
+INFO  [alembic.runtime.migration] Running upgrade v2_36 -> v2_37, Track who owns a session title so connector syncs cannot overwrite renames.
+INFO  [alembic.runtime.migration] Running upgrade v2_37 -> v2_38, Add inactivity auto-archive state to sessions.
+INFO  [alembic.runtime.migration] Running upgrade v2_38 -> v2_39, Store the user's manual sidebar order.
+INFO  [alembic.runtime.migration] Running upgrade v2_39 -> v2_40, Remove inactivity auto-archive from sessions.
+INFO  [alembic.runtime.migration] Running upgrade v2_40 -> v2_41, Remove the stored manual sidebar order.
+INFO  [alembic.runtime.migration] Running upgrade v2_41 -> v2_42, Replace the recomputed admin dashboard with event-driven usage statistics.
+INFO  [alembic.runtime.migration] Running upgrade v2_42 -> v2_43, Add the runtime instance startup phase.
+INFO  [alembic.runtime.migration] Running upgrade v2_43 -> v2_44, Remove unconfigured runtime placeholders left by manual deletion.
+INFO  [alembic.runtime.migration] Running upgrade v2_44 -> v2_45, Durable workspace preparation and asynchronous session creation.
+Revision ID: v2_45
+Revises: v2_44
+INFO  [alembic.runtime.migration] Running upgrade v2_45 -> v2_46, Durable immutable plan documents and operation receipts.
+INFO  [alembic.runtime.migration] Running upgrade v2_46 -> v2_47, Durable unified goal state, operation journal and event outbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_47 -> v2_48, Align timeline and connector indexes with production.
+INFO  [alembic.runtime.migration] Running upgrade v2_48 -> v2_49, Track session inventory scans without rewriting every session row.
+INFO  [alembic.runtime.migration] Running upgrade v2_49 -> v2_50, Model connection reports, model configuration and Tokens Anywhere links.
+INFO  [alembic.runtime.migration] Running upgrade v2_50 -> v2_51, Model channels: the user's current channel, per-runtime overrides and switches.
+INFO  [alembic.runtime.migration] Running upgrade v2_51 -> v2_52, Durable channel reconciliation and notification outbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_52 -> v2_53, Add hourly rollups of usage events for the admin usage report.
+INFO  [alembic.runtime.migration] Running upgrade v2_53 -> v2_54, Permanent history deletion suppression and audit metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_54 -> v2_55, Account quota cache and account-wide collection gates.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade v2_55 -> v2_56, Durable session quota wait and original resume binding.
+INFO  [alembic.runtime.migration] Running upgrade v2_56 -> v2_57, Durable independent candidate groups; native sessions keep their existing lifecycle.
+INFO  [alembic.runtime.migration] Running upgrade v2_57 -> v2_58, Retain device cleanup receipts after project/session rows are deleted.
+INFO  [alembic.runtime.migration] Running upgrade v2_58 -> v2_59, Server-received Claude windows and durable global manual-probe control.
+INFO  [alembic.runtime.migration] Running upgrade v2_59 -> v2_60, Durable review loops, claims and usage associations (no historical backfill).
+INFO  [alembic.runtime.migration] Running upgrade v2_60 -> v2_61, Durable inline feedback batches; delivery receipts stay owned by review-loop.
+INFO  [alembic.runtime.migration] Running upgrade v2_61 -> v2_62, Durable interruption chains and acknowledged queued instructions.
+INFO  [alembic.runtime.migration] Running upgrade v2_62 -> v2_63, Per-session token ledger and review usageLinks attribution.
+INFO  [alembic.runtime.migration] Running upgrade v2_63 -> v2_64, Frozen scheduled jobs and heartbeat schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_64 -> v2_65, Persist bounded committee discussions.
+INFO  [alembic.runtime.migration] Running upgrade v2_65 -> v2_66, Extension scopes and external review request inbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_66 -> v2_67, Persist explicit committee member model and speaking configuration.
+INFO  [alembic.runtime.migration] Running upgrade v2_67 -> v2_68, UI preferences, skill counts, reset receipts and one-time enrollment.
+INFO  [alembic.runtime.migration] Running upgrade v2_68 -> v2_69, Link discussion and work faces, persist committee attachments and times.
+INFO  [alembic.runtime.migration] Running upgrade v2_69 -> v2_70, Search cache for the SkillsMP discovery service.
+INFO  [alembic.runtime.migration] Running upgrade v2_70 -> v2_71, Last observed device telemetry and completed database backups.
+INFO  [alembic.runtime.migration] Running upgrade v2_71 -> v2_72, Manual board phase for session cards.
+INFO  [alembic.runtime.migration] Running upgrade v2_72 -> v2_73, Bounded execution lifecycle register for automatic board completion (R1).
+INFO  [alembic.runtime.migration] Running upgrade v2_73 -> v2_74, A-12: per-session file access grants (working directory and explicit extra roots).
+INFO  [alembic.runtime.migration] Running upgrade v2_74 -> v2_75, PR1-MSG-001: persist client-message dispatch state and attempt identity.
+INFO  [alembic.runtime.migration] Running upgrade v2_75 -> v2_76, PR1-MSG-001/PR1-RECOVERY-001: dispatch phase, lease and work fencing.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade v2_76 -> v2_75, PR1-MSG-001/PR1-RECOVERY-001: dispatch phase, lease and work fencing.
+_________________ test_cost_ledger_upgrade_downgrade_roundtrip _________________
+tests/test_database_migrations.py:2700: in test_cost_ledger_upgrade_downgrade_roundtrip
+    command.downgrade(_alembic_config(url), "v2_62")
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/command.py:534: in downgrade
+    script.run_env()
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/script/base.py:550: in run_env
+    util.load_python_file(self.dir, "env.py")
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/util/pyfiles.py:114: in load_python_file
+    module = load_module_py(module_id, path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/util/pyfiles.py:132: in load_module_py
+    spec.loader.exec_module(module)  # type: ignore
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:999: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+migrations/env.py:54: in <module>
+    asyncio.run(run_migrations_online())
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+migrations/env.py:47: in run_migrations_online
+    await connection.run_sync(_run_migrations)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/engine.py:907: in run_sync
+    return await greenlet_spawn(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:216: in greenlet_spawn
+    result = context.switch(value)
+             ^^^^^^^^^^^^^^^^^^^^^
+migrations/env.py:37: in _run_migrations
+    context.run_migrations()
+<string>:8: in run_migrations
+    ???
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/runtime/environment.py:970: in run_migrations
+    self.get_context().run_migrations(**kw)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/runtime/migration.py:616: in run_migrations
+    step.migration_fn(**kw)
+migrations/versions/v2_76.py:52: in downgrade
+    raise RuntimeError(
+E   RuntimeError: v2_76 cannot be downgraded losslessly; keep v2_76 or restore a pre-upgrade backup
+----------------------------- Captured stderr call -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> v2_0, Create the v2.0 schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_0 -> v2_1, Fence Connector presence updates across Server instances.
+INFO  [alembic.runtime.migration] Running upgrade v2_1 -> v2_2, Preserve legacy settings and raw v1 data in the strict v2 model.
+INFO  [alembic.runtime.migration] Running upgrade v2_2 -> v2_3, Make Interaction notices authoritative and remove archived legacy storage.
+INFO  [alembic.runtime.migration] Running upgrade v2_3 -> v2_4, Store protocol clock revisions as 64-bit integers.
+INFO  [alembic.runtime.migration] Running upgrade v2_4 -> v2_5, Add durable runtime session state projection.
+INFO  [alembic.runtime.migration] Running upgrade v2_5 -> v2_6, Drop durable runtime session state projection.
+INFO  [alembic.runtime.migration] Running upgrade v2_6 -> v2_7, Drop persisted runtime notices.
+INFO  [alembic.runtime.migration] Running upgrade v2_7 -> v2_8, Remove runtime turn ownership from active session runs.
+INFO  [alembic.runtime.migration] Running upgrade v2_8 -> v2_9, Remove runtime turn data from Server timelines.
+INFO  [alembic.runtime.migration] Running upgrade v2_9 -> v2_10, Persist the latest complete timeline replacement revision.
+INFO  [alembic.runtime.migration] Running upgrade v2_10 -> v2_11, Add DeepSeek Harness agent facts and public Runtime metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_11 -> v2_12, Separate DSH source visibility from user archive state.
+INFO  [alembic.runtime.migration] Running upgrade v2_12 -> v2_13, Mark DSH archives inherited from the pre-source-state sync path.
+INFO  [alembic.runtime.migration] Running upgrade v2_13 -> v2_14, Split runtime discovery types from named runtime instances.
+INFO  [alembic.runtime.migration] Running upgrade v2_14 -> v2_15, Add Android application release metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_15 -> v2_16, Generalize application releases by platform.
+INFO  [alembic.runtime.migration] Running upgrade v2_16 -> v2_17, Remove application release checksums.
+INFO  [alembic.runtime.migration] Running upgrade v2_17 -> v2_18, Track latest turn-end read waterline.
+INFO  [alembic.runtime.migration] Running upgrade v2_18 -> v2_19, Persist stable session list ordering.
+INFO  [alembic.runtime.migration] Running upgrade v2_19 -> v2_20, Generalize runtime session source state observations.
+INFO  [alembic.runtime.migration] Running upgrade v2_20 -> v2_21, Persist per-session message queues.
+INFO  [alembic.runtime.migration] Running upgrade v2_21 -> v2_22, Retire the abandoned per-session message queue schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_22 -> v2_23, Add immutable public session shares.
+INFO  [alembic.runtime.migration] Running upgrade v2_23 -> v2_24, Widen session sequence clocks and persist the allocation high watermark.
+INFO  [alembic.runtime.migration] Running upgrade v2_24 -> v2_25, Add email account identity and verification storage without converting users.
+INFO  [alembic.runtime.migration] Running upgrade v2_25 -> v2_26, Distinguish Desktop-managed connectors from CLI connectors.
+INFO  [alembic.runtime.migration] Running upgrade v2_26 -> v2_27, Add named projects and optional session bindings.
+INFO  [alembic.runtime.migration] Running upgrade v2_27 -> v2_28, Allow multiple projects to use the same workspace.
+INFO  [alembic.runtime.migration] Running upgrade v2_28 -> v2_29, Require connector sessions to resolve to a project workspace.
+INFO  [alembic.runtime.migration] Running upgrade v2_29 -> v2_30, Restore unique project workspaces and project names.
+INFO  [alembic.runtime.migration] Running upgrade v2_30 -> v2_31, Track projects explicitly created by the user.
+INFO  [alembic.runtime.migration] Running upgrade v2_31 -> v2_32, Retire client release storage while preserving its history.
+INFO  [alembic.runtime.migration] Running upgrade v2_32 -> v2_33, Remove the obsolete Runtime Control negotiation state.
+INFO  [alembic.runtime.migration] Running upgrade v2_33 -> v2_34, Index the per-session timeline order head.
+INFO  [alembic.runtime.migration] Running upgrade v2_34 -> v2_35, Index the per-session newest timeline row.
+INFO  [alembic.runtime.migration] Running upgrade v2_35 -> v2_36, Keep manually deleted runtime identities retired across Connector reconnects.
+INFO  [alembic.runtime.migration] Running upgrade v2_36 -> v2_37, Track who owns a session title so connector syncs cannot overwrite renames.
+INFO  [alembic.runtime.migration] Running upgrade v2_37 -> v2_38, Add inactivity auto-archive state to sessions.
+INFO  [alembic.runtime.migration] Running upgrade v2_38 -> v2_39, Store the user's manual sidebar order.
+INFO  [alembic.runtime.migration] Running upgrade v2_39 -> v2_40, Remove inactivity auto-archive from sessions.
+INFO  [alembic.runtime.migration] Running upgrade v2_40 -> v2_41, Remove the stored manual sidebar order.
+INFO  [alembic.runtime.migration] Running upgrade v2_41 -> v2_42, Replace the recomputed admin dashboard with event-driven usage statistics.
+INFO  [alembic.runtime.migration] Running upgrade v2_42 -> v2_43, Add the runtime instance startup phase.
+INFO  [alembic.runtime.migration] Running upgrade v2_43 -> v2_44, Remove unconfigured runtime placeholders left by manual deletion.
+INFO  [alembic.runtime.migration] Running upgrade v2_44 -> v2_45, Durable workspace preparation and asynchronous session creation.
+Revision ID: v2_45
+Revises: v2_44
+INFO  [alembic.runtime.migration] Running upgrade v2_45 -> v2_46, Durable immutable plan documents and operation receipts.
+INFO  [alembic.runtime.migration] Running upgrade v2_46 -> v2_47, Durable unified goal state, operation journal and event outbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_47 -> v2_48, Align timeline and connector indexes with production.
+INFO  [alembic.runtime.migration] Running upgrade v2_48 -> v2_49, Track session inventory scans without rewriting every session row.
+INFO  [alembic.runtime.migration] Running upgrade v2_49 -> v2_50, Model connection reports, model configuration and Tokens Anywhere links.
+INFO  [alembic.runtime.migration] Running upgrade v2_50 -> v2_51, Model channels: the user's current channel, per-runtime overrides and switches.
+INFO  [alembic.runtime.migration] Running upgrade v2_51 -> v2_52, Durable channel reconciliation and notification outbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_52 -> v2_53, Add hourly rollups of usage events for the admin usage report.
+INFO  [alembic.runtime.migration] Running upgrade v2_53 -> v2_54, Permanent history deletion suppression and audit metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_54 -> v2_55, Account quota cache and account-wide collection gates.
+INFO  [alembic.runtime.migration] Running upgrade v2_55 -> v2_56, Durable session quota wait and original resume binding.
+INFO  [alembic.runtime.migration] Running upgrade v2_56 -> v2_57, Durable independent candidate groups; native sessions keep their existing lifecycle.
+INFO  [alembic.runtime.migration] Running upgrade v2_57 -> v2_58, Retain device cleanup receipts after project/session rows are deleted.
+INFO  [alembic.runtime.migration] Running upgrade v2_58 -> v2_59, Server-received Claude windows and durable global manual-probe control.
+INFO  [alembic.runtime.migration] Running upgrade v2_59 -> v2_60, Durable review loops, claims and usage associations (no historical backfill).
+INFO  [alembic.runtime.migration] Running upgrade v2_60 -> v2_61, Durable inline feedback batches; delivery receipts stay owned by review-loop.
+INFO  [alembic.runtime.migration] Running upgrade v2_61 -> v2_62, Durable interruption chains and acknowledged queued instructions.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade v2_62 -> v2_63, Per-session token ledger and review usageLinks attribution.
+INFO  [alembic.runtime.migration] Running upgrade v2_63 -> v2_64, Frozen scheduled jobs and heartbeat schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_64 -> v2_65, Persist bounded committee discussions.
+INFO  [alembic.runtime.migration] Running upgrade v2_65 -> v2_66, Extension scopes and external review request inbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_66 -> v2_67, Persist explicit committee member model and speaking configuration.
+INFO  [alembic.runtime.migration] Running upgrade v2_67 -> v2_68, UI preferences, skill counts, reset receipts and one-time enrollment.
+INFO  [alembic.runtime.migration] Running upgrade v2_68 -> v2_69, Link discussion and work faces, persist committee attachments and times.
+INFO  [alembic.runtime.migration] Running upgrade v2_69 -> v2_70, Search cache for the SkillsMP discovery service.
+INFO  [alembic.runtime.migration] Running upgrade v2_70 -> v2_71, Last observed device telemetry and completed database backups.
+INFO  [alembic.runtime.migration] Running upgrade v2_71 -> v2_72, Manual board phase for session cards.
+INFO  [alembic.runtime.migration] Running upgrade v2_72 -> v2_73, Bounded execution lifecycle register for automatic board completion (R1).
+INFO  [alembic.runtime.migration] Running upgrade v2_73 -> v2_74, A-12: per-session file access grants (working directory and explicit extra roots).
+INFO  [alembic.runtime.migration] Running upgrade v2_74 -> v2_75, PR1-MSG-001: persist client-message dispatch state and attempt identity.
+INFO  [alembic.runtime.migration] Running upgrade v2_75 -> v2_76, PR1-MSG-001/PR1-RECOVERY-001: dispatch phase, lease and work fencing.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade v2_76 -> v2_75, PR1-MSG-001/PR1-RECOVERY-001: dispatch phase, lease and work fencing.
+_______________ test_v2_65_feature_tables_upgrade_and_downgrade ________________
+tests/test_database_migrations.py:2800: in test_v2_65_feature_tables_upgrade_and_downgrade
+    command.downgrade(_alembic_config(url), "v2_64")
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/command.py:534: in downgrade
+    script.run_env()
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/script/base.py:550: in run_env
+    util.load_python_file(self.dir, "env.py")
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/util/pyfiles.py:114: in load_python_file
+    module = load_module_py(module_id, path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/util/pyfiles.py:132: in load_module_py
+    spec.loader.exec_module(module)  # type: ignore
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:999: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+migrations/env.py:54: in <module>
+    asyncio.run(run_migrations_online())
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+migrations/env.py:47: in run_migrations_online
+    await connection.run_sync(_run_migrations)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/engine.py:907: in run_sync
+    return await greenlet_spawn(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:216: in greenlet_spawn
+    result = context.switch(value)
+             ^^^^^^^^^^^^^^^^^^^^^
+migrations/env.py:37: in _run_migrations
+    context.run_migrations()
+<string>:8: in run_migrations
+    ???
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/runtime/environment.py:970: in run_migrations
+    self.get_context().run_migrations(**kw)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/runtime/migration.py:616: in run_migrations
+    step.migration_fn(**kw)
+migrations/versions/v2_76.py:52: in downgrade
+    raise RuntimeError(
+E   RuntimeError: v2_76 cannot be downgraded losslessly; keep v2_76 or restore a pre-upgrade backup
+----------------------------- Captured stderr call -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> v2_0, Create the v2.0 schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_0 -> v2_1, Fence Connector presence updates across Server instances.
+INFO  [alembic.runtime.migration] Running upgrade v2_1 -> v2_2, Preserve legacy settings and raw v1 data in the strict v2 model.
+INFO  [alembic.runtime.migration] Running upgrade v2_2 -> v2_3, Make Interaction notices authoritative and remove archived legacy storage.
+INFO  [alembic.runtime.migration] Running upgrade v2_3 -> v2_4, Store protocol clock revisions as 64-bit integers.
+INFO  [alembic.runtime.migration] Running upgrade v2_4 -> v2_5, Add durable runtime session state projection.
+INFO  [alembic.runtime.migration] Running upgrade v2_5 -> v2_6, Drop durable runtime session state projection.
+INFO  [alembic.runtime.migration] Running upgrade v2_6 -> v2_7, Drop persisted runtime notices.
+INFO  [alembic.runtime.migration] Running upgrade v2_7 -> v2_8, Remove runtime turn ownership from active session runs.
+INFO  [alembic.runtime.migration] Running upgrade v2_8 -> v2_9, Remove runtime turn data from Server timelines.
+INFO  [alembic.runtime.migration] Running upgrade v2_9 -> v2_10, Persist the latest complete timeline replacement revision.
+INFO  [alembic.runtime.migration] Running upgrade v2_10 -> v2_11, Add DeepSeek Harness agent facts and public Runtime metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_11 -> v2_12, Separate DSH source visibility from user archive state.
+INFO  [alembic.runtime.migration] Running upgrade v2_12 -> v2_13, Mark DSH archives inherited from the pre-source-state sync path.
+INFO  [alembic.runtime.migration] Running upgrade v2_13 -> v2_14, Split runtime discovery types from named runtime instances.
+INFO  [alembic.runtime.migration] Running upgrade v2_14 -> v2_15, Add Android application release metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_15 -> v2_16, Generalize application releases by platform.
+INFO  [alembic.runtime.migration] Running upgrade v2_16 -> v2_17, Remove application release checksums.
+INFO  [alembic.runtime.migration] Running upgrade v2_17 -> v2_18, Track latest turn-end read waterline.
+INFO  [alembic.runtime.migration] Running upgrade v2_18 -> v2_19, Persist stable session list ordering.
+INFO  [alembic.runtime.migration] Running upgrade v2_19 -> v2_20, Generalize runtime session source state observations.
+INFO  [alembic.runtime.migration] Running upgrade v2_20 -> v2_21, Persist per-session message queues.
+INFO  [alembic.runtime.migration] Running upgrade v2_21 -> v2_22, Retire the abandoned per-session message queue schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_22 -> v2_23, Add immutable public session shares.
+INFO  [alembic.runtime.migration] Running upgrade v2_23 -> v2_24, Widen session sequence clocks and persist the allocation high watermark.
+INFO  [alembic.runtime.migration] Running upgrade v2_24 -> v2_25, Add email account identity and verification storage without converting users.
+INFO  [alembic.runtime.migration] Running upgrade v2_25 -> v2_26, Distinguish Desktop-managed connectors from CLI connectors.
+INFO  [alembic.runtime.migration] Running upgrade v2_26 -> v2_27, Add named projects and optional session bindings.
+INFO  [alembic.runtime.migration] Running upgrade v2_27 -> v2_28, Allow multiple projects to use the same workspace.
+INFO  [alembic.runtime.migration] Running upgrade v2_28 -> v2_29, Require connector sessions to resolve to a project workspace.
+INFO  [alembic.runtime.migration] Running upgrade v2_29 -> v2_30, Restore unique project workspaces and project names.
+INFO  [alembic.runtime.migration] Running upgrade v2_30 -> v2_31, Track projects explicitly created by the user.
+INFO  [alembic.runtime.migration] Running upgrade v2_31 -> v2_32, Retire client release storage while preserving its history.
+INFO  [alembic.runtime.migration] Running upgrade v2_32 -> v2_33, Remove the obsolete Runtime Control negotiation state.
+INFO  [alembic.runtime.migration] Running upgrade v2_33 -> v2_34, Index the per-session timeline order head.
+INFO  [alembic.runtime.migration] Running upgrade v2_34 -> v2_35, Index the per-session newest timeline row.
+INFO  [alembic.runtime.migration] Running upgrade v2_35 -> v2_36, Keep manually deleted runtime identities retired across Connector reconnects.
+INFO  [alembic.runtime.migration] Running upgrade v2_36 -> v2_37, Track who owns a session title so connector syncs cannot overwrite renames.
+INFO  [alembic.runtime.migration] Running upgrade v2_37 -> v2_38, Add inactivity auto-archive state to sessions.
+INFO  [alembic.runtime.migration] Running upgrade v2_38 -> v2_39, Store the user's manual sidebar order.
+INFO  [alembic.runtime.migration] Running upgrade v2_39 -> v2_40, Remove inactivity auto-archive from sessions.
+INFO  [alembic.runtime.migration] Running upgrade v2_40 -> v2_41, Remove the stored manual sidebar order.
+INFO  [alembic.runtime.migration] Running upgrade v2_41 -> v2_42, Replace the recomputed admin dashboard with event-driven usage statistics.
+INFO  [alembic.runtime.migration] Running upgrade v2_42 -> v2_43, Add the runtime instance startup phase.
+INFO  [alembic.runtime.migration] Running upgrade v2_43 -> v2_44, Remove unconfigured runtime placeholders left by manual deletion.
+INFO  [alembic.runtime.migration] Running upgrade v2_44 -> v2_45, Durable workspace preparation and asynchronous session creation.
+Revision ID: v2_45
+Revises: v2_44
+INFO  [alembic.runtime.migration] Running upgrade v2_45 -> v2_46, Durable immutable plan documents and operation receipts.
+INFO  [alembic.runtime.migration] Running upgrade v2_46 -> v2_47, Durable unified goal state, operation journal and event outbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_47 -> v2_48, Align timeline and connector indexes with production.
+INFO  [alembic.runtime.migration] Running upgrade v2_48 -> v2_49, Track session inventory scans without rewriting every session row.
+INFO  [alembic.runtime.migration] Running upgrade v2_49 -> v2_50, Model connection reports, model configuration and Tokens Anywhere links.
+INFO  [alembic.runtime.migration] Running upgrade v2_50 -> v2_51, Model channels: the user's current channel, per-runtime overrides and switches.
+INFO  [alembic.runtime.migration] Running upgrade v2_51 -> v2_52, Durable channel reconciliation and notification outbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_52 -> v2_53, Add hourly rollups of usage events for the admin usage report.
+INFO  [alembic.runtime.migration] Running upgrade v2_53 -> v2_54, Permanent history deletion suppression and audit metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_54 -> v2_55, Account quota cache and account-wide collection gates.
+INFO  [alembic.runtime.migration] Running upgrade v2_55 -> v2_56, Durable session quota wait and original resume binding.
+INFO  [alembic.runtime.migration] Running upgrade v2_56 -> v2_57, Durable independent candidate groups; native sessions keep their existing lifecycle.
+INFO  [alembic.runtime.migration] Running upgrade v2_57 -> v2_58, Retain device cleanup receipts after project/session rows are deleted.
+INFO  [alembic.runtime.migration] Running upgrade v2_58 -> v2_59, Server-received Claude windows and durable global manual-probe control.
+INFO  [alembic.runtime.migration] Running upgrade v2_59 -> v2_60, Durable review loops, claims and usage associations (no historical backfill).
+INFO  [alembic.runtime.migration] Running upgrade v2_60 -> v2_61, Durable inline feedback batches; delivery receipts stay owned by review-loop.
+INFO  [alembic.runtime.migration] Running upgrade v2_61 -> v2_62, Durable interruption chains and acknowledged queued instructions.
+INFO  [alembic.runtime.migration] Running upgrade v2_62 -> v2_63, Per-session token ledger and review usageLinks attribution.
+INFO  [alembic.runtime.migration] Running upgrade v2_63 -> v2_64, Frozen scheduled jobs and heartbeat schema.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade v2_64 -> v2_65, Persist bounded committee discussions.
+INFO  [alembic.runtime.migration] Running upgrade v2_65 -> v2_66, Extension scopes and external review request inbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_66 -> v2_67, Persist explicit committee member model and speaking configuration.
+INFO  [alembic.runtime.migration] Running upgrade v2_67 -> v2_68, UI preferences, skill counts, reset receipts and one-time enrollment.
+INFO  [alembic.runtime.migration] Running upgrade v2_68 -> v2_69, Link discussion and work faces, persist committee attachments and times.
+INFO  [alembic.runtime.migration] Running upgrade v2_69 -> v2_70, Search cache for the SkillsMP discovery service.
+INFO  [alembic.runtime.migration] Running upgrade v2_70 -> v2_71, Last observed device telemetry and completed database backups.
+INFO  [alembic.runtime.migration] Running upgrade v2_71 -> v2_72, Manual board phase for session cards.
+INFO  [alembic.runtime.migration] Running upgrade v2_72 -> v2_73, Bounded execution lifecycle register for automatic board completion (R1).
+INFO  [alembic.runtime.migration] Running upgrade v2_73 -> v2_74, A-12: per-session file access grants (working directory and explicit extra roots).
+INFO  [alembic.runtime.migration] Running upgrade v2_74 -> v2_75, PR1-MSG-001: persist client-message dispatch state and attempt identity.
+INFO  [alembic.runtime.migration] Running upgrade v2_75 -> v2_76, PR1-MSG-001/PR1-RECOVERY-001: dispatch phase, lease and work fencing.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade v2_76 -> v2_75, PR1-MSG-001/PR1-RECOVERY-001: dispatch phase, lease and work fencing.
+_______________ test_v2_66_feature_tables_upgrade_and_downgrade ________________
+tests/test_database_migrations.py:2815: in test_v2_66_feature_tables_upgrade_and_downgrade
+    command.downgrade(_alembic_config(url), "v2_65")
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/command.py:534: in downgrade
+    script.run_env()
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/script/base.py:550: in run_env
+    util.load_python_file(self.dir, "env.py")
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/util/pyfiles.py:114: in load_python_file
+    module = load_module_py(module_id, path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/util/pyfiles.py:132: in load_module_py
+    spec.loader.exec_module(module)  # type: ignore
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:999: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+migrations/env.py:54: in <module>
+    asyncio.run(run_migrations_online())
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+migrations/env.py:47: in run_migrations_online
+    await connection.run_sync(_run_migrations)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/engine.py:907: in run_sync
+    return await greenlet_spawn(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:216: in greenlet_spawn
+    result = context.switch(value)
+             ^^^^^^^^^^^^^^^^^^^^^
+migrations/env.py:37: in _run_migrations
+    context.run_migrations()
+<string>:8: in run_migrations
+    ???
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/runtime/environment.py:970: in run_migrations
+    self.get_context().run_migrations(**kw)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/runtime/migration.py:616: in run_migrations
+    step.migration_fn(**kw)
+migrations/versions/v2_76.py:52: in downgrade
+    raise RuntimeError(
+E   RuntimeError: v2_76 cannot be downgraded losslessly; keep v2_76 or restore a pre-upgrade backup
+----------------------------- Captured stderr call -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> v2_0, Create the v2.0 schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_0 -> v2_1, Fence Connector presence updates across Server instances.
+INFO  [alembic.runtime.migration] Running upgrade v2_1 -> v2_2, Preserve legacy settings and raw v1 data in the strict v2 model.
+INFO  [alembic.runtime.migration] Running upgrade v2_2 -> v2_3, Make Interaction notices authoritative and remove archived legacy storage.
+INFO  [alembic.runtime.migration] Running upgrade v2_3 -> v2_4, Store protocol clock revisions as 64-bit integers.
+INFO  [alembic.runtime.migration] Running upgrade v2_4 -> v2_5, Add durable runtime session state projection.
+INFO  [alembic.runtime.migration] Running upgrade v2_5 -> v2_6, Drop durable runtime session state projection.
+INFO  [alembic.runtime.migration] Running upgrade v2_6 -> v2_7, Drop persisted runtime notices.
+INFO  [alembic.runtime.migration] Running upgrade v2_7 -> v2_8, Remove runtime turn ownership from active session runs.
+INFO  [alembic.runtime.migration] Running upgrade v2_8 -> v2_9, Remove runtime turn data from Server timelines.
+INFO  [alembic.runtime.migration] Running upgrade v2_9 -> v2_10, Persist the latest complete timeline replacement revision.
+INFO  [alembic.runtime.migration] Running upgrade v2_10 -> v2_11, Add DeepSeek Harness agent facts and public Runtime metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_11 -> v2_12, Separate DSH source visibility from user archive state.
+INFO  [alembic.runtime.migration] Running upgrade v2_12 -> v2_13, Mark DSH archives inherited from the pre-source-state sync path.
+INFO  [alembic.runtime.migration] Running upgrade v2_13 -> v2_14, Split runtime discovery types from named runtime instances.
+INFO  [alembic.runtime.migration] Running upgrade v2_14 -> v2_15, Add Android application release metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_15 -> v2_16, Generalize application releases by platform.
+INFO  [alembic.runtime.migration] Running upgrade v2_16 -> v2_17, Remove application release checksums.
+INFO  [alembic.runtime.migration] Running upgrade v2_17 -> v2_18, Track latest turn-end read waterline.
+INFO  [alembic.runtime.migration] Running upgrade v2_18 -> v2_19, Persist stable session list ordering.
+INFO  [alembic.runtime.migration] Running upgrade v2_19 -> v2_20, Generalize runtime session source state observations.
+INFO  [alembic.runtime.migration] Running upgrade v2_20 -> v2_21, Persist per-session message queues.
+INFO  [alembic.runtime.migration] Running upgrade v2_21 -> v2_22, Retire the abandoned per-session message queue schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_22 -> v2_23, Add immutable public session shares.
+INFO  [alembic.runtime.migration] Running upgrade v2_23 -> v2_24, Widen session sequence clocks and persist the allocation high watermark.
+INFO  [alembic.runtime.migration] Running upgrade v2_24 -> v2_25, Add email account identity and verification storage without converting users.
+INFO  [alembic.runtime.migration] Running upgrade v2_25 -> v2_26, Distinguish Desktop-managed connectors from CLI connectors.
+INFO  [alembic.runtime.migration] Running upgrade v2_26 -> v2_27, Add named projects and optional session bindings.
+INFO  [alembic.runtime.migration] Running upgrade v2_27 -> v2_28, Allow multiple projects to use the same workspace.
+INFO  [alembic.runtime.migration] Running upgrade v2_28 -> v2_29, Require connector sessions to resolve to a project workspace.
+INFO  [alembic.runtime.migration] Running upgrade v2_29 -> v2_30, Restore unique project workspaces and project names.
+INFO  [alembic.runtime.migration] Running upgrade v2_30 -> v2_31, Track projects explicitly created by the user.
+INFO  [alembic.runtime.migration] Running upgrade v2_31 -> v2_32, Retire client release storage while preserving its history.
+INFO  [alembic.runtime.migration] Running upgrade v2_32 -> v2_33, Remove the obsolete Runtime Control negotiation state.
+INFO  [alembic.runtime.migration] Running upgrade v2_33 -> v2_34, Index the per-session timeline order head.
+INFO  [alembic.runtime.migration] Running upgrade v2_34 -> v2_35, Index the per-session newest timeline row.
+INFO  [alembic.runtime.migration] Running upgrade v2_35 -> v2_36, Keep manually deleted runtime identities retired across Connector reconnects.
+INFO  [alembic.runtime.migration] Running upgrade v2_36 -> v2_37, Track who owns a session title so connector syncs cannot overwrite renames.
+INFO  [alembic.runtime.migration] Running upgrade v2_37 -> v2_38, Add inactivity auto-archive state to sessions.
+INFO  [alembic.runtime.migration] Running upgrade v2_38 -> v2_39, Store the user's manual sidebar order.
+INFO  [alembic.runtime.migration] Running upgrade v2_39 -> v2_40, Remove inactivity auto-archive from sessions.
+INFO  [alembic.runtime.migration] Running upgrade v2_40 -> v2_41, Remove the stored manual sidebar order.
+INFO  [alembic.runtime.migration] Running upgrade v2_41 -> v2_42, Replace the recomputed admin dashboard with event-driven usage statistics.
+INFO  [alembic.runtime.migration] Running upgrade v2_42 -> v2_43, Add the runtime instance startup phase.
+INFO  [alembic.runtime.migration] Running upgrade v2_43 -> v2_44, Remove unconfigured runtime placeholders left by manual deletion.
+INFO  [alembic.runtime.migration] Running upgrade v2_44 -> v2_45, Durable workspace preparation and asynchronous session creation.
+Revision ID: v2_45
+Revises: v2_44
+INFO  [alembic.runtime.migration] Running upgrade v2_45 -> v2_46, Durable immutable plan documents and operation receipts.
+INFO  [alembic.runtime.migration] Running upgrade v2_46 -> v2_47, Durable unified goal state, operation journal and event outbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_47 -> v2_48, Align timeline and connector indexes with production.
+INFO  [alembic.runtime.migration] Running upgrade v2_48 -> v2_49, Track session inventory scans without rewriting every session row.
+INFO  [alembic.runtime.migration] Running upgrade v2_49 -> v2_50, Model connection reports, model configuration and Tokens Anywhere links.
+INFO  [alembic.runtime.migration] Running upgrade v2_50 -> v2_51, Model channels: the user's current channel, per-runtime overrides and switches.
+INFO  [alembic.runtime.migration] Running upgrade v2_51 -> v2_52, Durable channel reconciliation and notification outbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_52 -> v2_53, Add hourly rollups of usage events for the admin usage report.
+INFO  [alembic.runtime.migration] Running upgrade v2_53 -> v2_54, Permanent history deletion suppression and audit metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_54 -> v2_55, Account quota cache and account-wide collection gates.
+INFO  [alembic.runtime.migration] Running upgrade v2_55 -> v2_56, Durable session quota wait and original resume binding.
+INFO  [alembic.runtime.migration] Running upgrade v2_56 -> v2_57, Durable independent candidate groups; native sessions keep their existing lifecycle.
+INFO  [alembic.runtime.migration] Running upgrade v2_57 -> v2_58, Retain device cleanup receipts after project/session rows are deleted.
+INFO  [alembic.runtime.migration] Running upgrade v2_58 -> v2_59, Server-received Claude windows and durable global manual-probe control.
+INFO  [alembic.runtime.migration] Running upgrade v2_59 -> v2_60, Durable review loops, claims and usage associations (no historical backfill).
+INFO  [alembic.runtime.migration] Running upgrade v2_60 -> v2_61, Durable inline feedback batches; delivery receipts stay owned by review-loop.
+INFO  [alembic.runtime.migration] Running upgrade v2_61 -> v2_62, Durable interruption chains and acknowledged queued instructions.
+INFO  [alembic.runtime.migration] Running upgrade v2_62 -> v2_63, Per-session token ledger and review usageLinks attribution.
+INFO  [alembic.runtime.migration] Running upgrade v2_63 -> v2_64, Frozen scheduled jobs and heartbeat schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_64 -> v2_65, Persist bounded committee discussions.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade v2_65 -> v2_66, Extension scopes and external review request inbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_66 -> v2_67, Persist explicit committee member model and speaking configuration.
+INFO  [alembic.runtime.migration] Running upgrade v2_67 -> v2_68, UI preferences, skill counts, reset receipts and one-time enrollment.
+INFO  [alembic.runtime.migration] Running upgrade v2_68 -> v2_69, Link discussion and work faces, persist committee attachments and times.
+INFO  [alembic.runtime.migration] Running upgrade v2_69 -> v2_70, Search cache for the SkillsMP discovery service.
+INFO  [alembic.runtime.migration] Running upgrade v2_70 -> v2_71, Last observed device telemetry and completed database backups.
+INFO  [alembic.runtime.migration] Running upgrade v2_71 -> v2_72, Manual board phase for session cards.
+INFO  [alembic.runtime.migration] Running upgrade v2_72 -> v2_73, Bounded execution lifecycle register for automatic board completion (R1).
+INFO  [alembic.runtime.migration] Running upgrade v2_73 -> v2_74, A-12: per-session file access grants (working directory and explicit extra roots).
+INFO  [alembic.runtime.migration] Running upgrade v2_74 -> v2_75, PR1-MSG-001: persist client-message dispatch state and attempt identity.
+INFO  [alembic.runtime.migration] Running upgrade v2_75 -> v2_76, PR1-MSG-001/PR1-RECOVERY-001: dispatch phase, lease and work fencing.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade v2_76 -> v2_75, PR1-MSG-001/PR1-RECOVERY-001: dispatch phase, lease and work fencing.
+________ test_v2_69_links_groups_and_backfills_committee_message_times _________
+tests/test_database_migrations.py:2870: in test_v2_69_links_groups_and_backfills_committee_message_times
+    command.downgrade(_alembic_config(url), "v2_68")
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/command.py:534: in downgrade
+    script.run_env()
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/script/base.py:550: in run_env
+    util.load_python_file(self.dir, "env.py")
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/util/pyfiles.py:114: in load_python_file
+    module = load_module_py(module_id, path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/util/pyfiles.py:132: in load_module_py
+    spec.loader.exec_module(module)  # type: ignore
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:999: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+migrations/env.py:54: in <module>
+    asyncio.run(run_migrations_online())
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+migrations/env.py:47: in run_migrations_online
+    await connection.run_sync(_run_migrations)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/engine.py:907: in run_sync
+    return await greenlet_spawn(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:216: in greenlet_spawn
+    result = context.switch(value)
+             ^^^^^^^^^^^^^^^^^^^^^
+migrations/env.py:37: in _run_migrations
+    context.run_migrations()
+<string>:8: in run_migrations
+    ???
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/runtime/environment.py:970: in run_migrations
+    self.get_context().run_migrations(**kw)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/runtime/migration.py:616: in run_migrations
+    step.migration_fn(**kw)
+migrations/versions/v2_76.py:52: in downgrade
+    raise RuntimeError(
+E   RuntimeError: v2_76 cannot be downgraded losslessly; keep v2_76 or restore a pre-upgrade backup
+----------------------------- Captured stderr call -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> v2_0, Create the v2.0 schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_0 -> v2_1, Fence Connector presence updates across Server instances.
+INFO  [alembic.runtime.migration] Running upgrade v2_1 -> v2_2, Preserve legacy settings and raw v1 data in the strict v2 model.
+INFO  [alembic.runtime.migration] Running upgrade v2_2 -> v2_3, Make Interaction notices authoritative and remove archived legacy storage.
+INFO  [alembic.runtime.migration] Running upgrade v2_3 -> v2_4, Store protocol clock revisions as 64-bit integers.
+INFO  [alembic.runtime.migration] Running upgrade v2_4 -> v2_5, Add durable runtime session state projection.
+INFO  [alembic.runtime.migration] Running upgrade v2_5 -> v2_6, Drop durable runtime session state projection.
+INFO  [alembic.runtime.migration] Running upgrade v2_6 -> v2_7, Drop persisted runtime notices.
+INFO  [alembic.runtime.migration] Running upgrade v2_7 -> v2_8, Remove runtime turn ownership from active session runs.
+INFO  [alembic.runtime.migration] Running upgrade v2_8 -> v2_9, Remove runtime turn data from Server timelines.
+INFO  [alembic.runtime.migration] Running upgrade v2_9 -> v2_10, Persist the latest complete timeline replacement revision.
+INFO  [alembic.runtime.migration] Running upgrade v2_10 -> v2_11, Add DeepSeek Harness agent facts and public Runtime metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_11 -> v2_12, Separate DSH source visibility from user archive state.
+INFO  [alembic.runtime.migration] Running upgrade v2_12 -> v2_13, Mark DSH archives inherited from the pre-source-state sync path.
+INFO  [alembic.runtime.migration] Running upgrade v2_13 -> v2_14, Split runtime discovery types from named runtime instances.
+INFO  [alembic.runtime.migration] Running upgrade v2_14 -> v2_15, Add Android application release metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_15 -> v2_16, Generalize application releases by platform.
+INFO  [alembic.runtime.migration] Running upgrade v2_16 -> v2_17, Remove application release checksums.
+INFO  [alembic.runtime.migration] Running upgrade v2_17 -> v2_18, Track latest turn-end read waterline.
+INFO  [alembic.runtime.migration] Running upgrade v2_18 -> v2_19, Persist stable session list ordering.
+INFO  [alembic.runtime.migration] Running upgrade v2_19 -> v2_20, Generalize runtime session source state observations.
+INFO  [alembic.runtime.migration] Running upgrade v2_20 -> v2_21, Persist per-session message queues.
+INFO  [alembic.runtime.migration] Running upgrade v2_21 -> v2_22, Retire the abandoned per-session message queue schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_22 -> v2_23, Add immutable public session shares.
+INFO  [alembic.runtime.migration] Running upgrade v2_23 -> v2_24, Widen session sequence clocks and persist the allocation high watermark.
+INFO  [alembic.runtime.migration] Running upgrade v2_24 -> v2_25, Add email account identity and verification storage without converting users.
+INFO  [alembic.runtime.migration] Running upgrade v2_25 -> v2_26, Distinguish Desktop-managed connectors from CLI connectors.
+INFO  [alembic.runtime.migration] Running upgrade v2_26 -> v2_27, Add named projects and optional session bindings.
+INFO  [alembic.runtime.migration] Running upgrade v2_27 -> v2_28, Allow multiple projects to use the same workspace.
+INFO  [alembic.runtime.migration] Running upgrade v2_28 -> v2_29, Require connector sessions to resolve to a project workspace.
+INFO  [alembic.runtime.migration] Running upgrade v2_29 -> v2_30, Restore unique project workspaces and project names.
+INFO  [alembic.runtime.migration] Running upgrade v2_30 -> v2_31, Track projects explicitly created by the user.
+INFO  [alembic.runtime.migration] Running upgrade v2_31 -> v2_32, Retire client release storage while preserving its history.
+INFO  [alembic.runtime.migration] Running upgrade v2_32 -> v2_33, Remove the obsolete Runtime Control negotiation state.
+INFO  [alembic.runtime.migration] Running upgrade v2_33 -> v2_34, Index the per-session timeline order head.
+INFO  [alembic.runtime.migration] Running upgrade v2_34 -> v2_35, Index the per-session newest timeline row.
+INFO  [alembic.runtime.migration] Running upgrade v2_35 -> v2_36, Keep manually deleted runtime identities retired across Connector reconnects.
+INFO  [alembic.runtime.migration] Running upgrade v2_36 -> v2_37, Track who owns a session title so connector syncs cannot overwrite renames.
+INFO  [alembic.runtime.migration] Running upgrade v2_37 -> v2_38, Add inactivity auto-archive state to sessions.
+INFO  [alembic.runtime.migration] Running upgrade v2_38 -> v2_39, Store the user's manual sidebar order.
+INFO  [alembic.runtime.migration] Running upgrade v2_39 -> v2_40, Remove inactivity auto-archive from sessions.
+INFO  [alembic.runtime.migration] Running upgrade v2_40 -> v2_41, Remove the stored manual sidebar order.
+INFO  [alembic.runtime.migration] Running upgrade v2_41 -> v2_42, Replace the recomputed admin dashboard with event-driven usage statistics.
+INFO  [alembic.runtime.migration] Running upgrade v2_42 -> v2_43, Add the runtime instance startup phase.
+INFO  [alembic.runtime.migration] Running upgrade v2_43 -> v2_44, Remove unconfigured runtime placeholders left by manual deletion.
+INFO  [alembic.runtime.migration] Running upgrade v2_44 -> v2_45, Durable workspace preparation and asynchronous session creation.
+Revision ID: v2_45
+Revises: v2_44
+INFO  [alembic.runtime.migration] Running upgrade v2_45 -> v2_46, Durable immutable plan documents and operation receipts.
+INFO  [alembic.runtime.migration] Running upgrade v2_46 -> v2_47, Durable unified goal state, operation journal and event outbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_47 -> v2_48, Align timeline and connector indexes with production.
+INFO  [alembic.runtime.migration] Running upgrade v2_48 -> v2_49, Track session inventory scans without rewriting every session row.
+INFO  [alembic.runtime.migration] Running upgrade v2_49 -> v2_50, Model connection reports, model configuration and Tokens Anywhere links.
+INFO  [alembic.runtime.migration] Running upgrade v2_50 -> v2_51, Model channels: the user's current channel, per-runtime overrides and switches.
+INFO  [alembic.runtime.migration] Running upgrade v2_51 -> v2_52, Durable channel reconciliation and notification outbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_52 -> v2_53, Add hourly rollups of usage events for the admin usage report.
+INFO  [alembic.runtime.migration] Running upgrade v2_53 -> v2_54, Permanent history deletion suppression and audit metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_54 -> v2_55, Account quota cache and account-wide collection gates.
+INFO  [alembic.runtime.migration] Running upgrade v2_55 -> v2_56, Durable session quota wait and original resume binding.
+INFO  [alembic.runtime.migration] Running upgrade v2_56 -> v2_57, Durable independent candidate groups; native sessions keep their existing lifecycle.
+INFO  [alembic.runtime.migration] Running upgrade v2_57 -> v2_58, Retain device cleanup receipts after project/session rows are deleted.
+INFO  [alembic.runtime.migration] Running upgrade v2_58 -> v2_59, Server-received Claude windows and durable global manual-probe control.
+INFO  [alembic.runtime.migration] Running upgrade v2_59 -> v2_60, Durable review loops, claims and usage associations (no historical backfill).
+INFO  [alembic.runtime.migration] Running upgrade v2_60 -> v2_61, Durable inline feedback batches; delivery receipts stay owned by review-loop.
+INFO  [alembic.runtime.migration] Running upgrade v2_61 -> v2_62, Durable interruption chains and acknowledged queued instructions.
+INFO  [alembic.runtime.migration] Running upgrade v2_62 -> v2_63, Per-session token ledger and review usageLinks attribution.
+INFO  [alembic.runtime.migration] Running upgrade v2_63 -> v2_64, Frozen scheduled jobs and heartbeat schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_64 -> v2_65, Persist bounded committee discussions.
+INFO  [alembic.runtime.migration] Running upgrade v2_65 -> v2_66, Extension scopes and external review request inbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_66 -> v2_67, Persist explicit committee member model and speaking configuration.
+INFO  [alembic.runtime.migration] Running upgrade v2_67 -> v2_68, UI preferences, skill counts, reset receipts and one-time enrollment.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade v2_68 -> v2_69, Link discussion and work faces, persist committee attachments and times.
+INFO  [alembic.runtime.migration] Running upgrade v2_69 -> v2_70, Search cache for the SkillsMP discovery service.
+INFO  [alembic.runtime.migration] Running upgrade v2_70 -> v2_71, Last observed device telemetry and completed database backups.
+INFO  [alembic.runtime.migration] Running upgrade v2_71 -> v2_72, Manual board phase for session cards.
+INFO  [alembic.runtime.migration] Running upgrade v2_72 -> v2_73, Bounded execution lifecycle register for automatic board completion (R1).
+INFO  [alembic.runtime.migration] Running upgrade v2_73 -> v2_74, A-12: per-session file access grants (working directory and explicit extra roots).
+INFO  [alembic.runtime.migration] Running upgrade v2_74 -> v2_75, PR1-MSG-001: persist client-message dispatch state and attempt identity.
+INFO  [alembic.runtime.migration] Running upgrade v2_75 -> v2_76, PR1-MSG-001/PR1-RECOVERY-001: dispatch phase, lease and work fencing.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade v2_76 -> v2_75, PR1-MSG-001/PR1-RECOVERY-001: dispatch phase, lease and work fencing.
+_____________ test_pr1_skillsmp_device_migration_chain_round_trip ______________
+tests/test_database_migrations.py:2891: in test_pr1_skillsmp_device_migration_chain_round_trip
+    command.downgrade(_alembic_config(url), "v2_69")
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/command.py:534: in downgrade
+    script.run_env()
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/script/base.py:550: in run_env
+    util.load_python_file(self.dir, "env.py")
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/util/pyfiles.py:114: in load_python_file
+    module = load_module_py(module_id, path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/util/pyfiles.py:132: in load_module_py
+    spec.loader.exec_module(module)  # type: ignore
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap_external>:999: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+migrations/env.py:54: in <module>
+    asyncio.run(run_migrations_online())
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+migrations/env.py:47: in run_migrations_online
+    await connection.run_sync(_run_migrations)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/engine.py:907: in run_sync
+    return await greenlet_spawn(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:216: in greenlet_spawn
+    result = context.switch(value)
+             ^^^^^^^^^^^^^^^^^^^^^
+migrations/env.py:37: in _run_migrations
+    context.run_migrations()
+<string>:8: in run_migrations
+    ???
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/runtime/environment.py:970: in run_migrations
+    self.get_context().run_migrations(**kw)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/alembic/runtime/migration.py:616: in run_migrations
+    step.migration_fn(**kw)
+migrations/versions/v2_76.py:52: in downgrade
+    raise RuntimeError(
+E   RuntimeError: v2_76 cannot be downgraded losslessly; keep v2_76 or restore a pre-upgrade backup
+----------------------------- Captured stderr call -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> v2_0, Create the v2.0 schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_0 -> v2_1, Fence Connector presence updates across Server instances.
+INFO  [alembic.runtime.migration] Running upgrade v2_1 -> v2_2, Preserve legacy settings and raw v1 data in the strict v2 model.
+INFO  [alembic.runtime.migration] Running upgrade v2_2 -> v2_3, Make Interaction notices authoritative and remove archived legacy storage.
+INFO  [alembic.runtime.migration] Running upgrade v2_3 -> v2_4, Store protocol clock revisions as 64-bit integers.
+INFO  [alembic.runtime.migration] Running upgrade v2_4 -> v2_5, Add durable runtime session state projection.
+INFO  [alembic.runtime.migration] Running upgrade v2_5 -> v2_6, Drop durable runtime session state projection.
+INFO  [alembic.runtime.migration] Running upgrade v2_6 -> v2_7, Drop persisted runtime notices.
+INFO  [alembic.runtime.migration] Running upgrade v2_7 -> v2_8, Remove runtime turn ownership from active session runs.
+INFO  [alembic.runtime.migration] Running upgrade v2_8 -> v2_9, Remove runtime turn data from Server timelines.
+INFO  [alembic.runtime.migration] Running upgrade v2_9 -> v2_10, Persist the latest complete timeline replacement revision.
+INFO  [alembic.runtime.migration] Running upgrade v2_10 -> v2_11, Add DeepSeek Harness agent facts and public Runtime metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_11 -> v2_12, Separate DSH source visibility from user archive state.
+INFO  [alembic.runtime.migration] Running upgrade v2_12 -> v2_13, Mark DSH archives inherited from the pre-source-state sync path.
+INFO  [alembic.runtime.migration] Running upgrade v2_13 -> v2_14, Split runtime discovery types from named runtime instances.
+INFO  [alembic.runtime.migration] Running upgrade v2_14 -> v2_15, Add Android application release metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_15 -> v2_16, Generalize application releases by platform.
+INFO  [alembic.runtime.migration] Running upgrade v2_16 -> v2_17, Remove application release checksums.
+INFO  [alembic.runtime.migration] Running upgrade v2_17 -> v2_18, Track latest turn-end read waterline.
+INFO  [alembic.runtime.migration] Running upgrade v2_18 -> v2_19, Persist stable session list ordering.
+INFO  [alembic.runtime.migration] Running upgrade v2_19 -> v2_20, Generalize runtime session source state observations.
+INFO  [alembic.runtime.migration] Running upgrade v2_20 -> v2_21, Persist per-session message queues.
+INFO  [alembic.runtime.migration] Running upgrade v2_21 -> v2_22, Retire the abandoned per-session message queue schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_22 -> v2_23, Add immutable public session shares.
+INFO  [alembic.runtime.migration] Running upgrade v2_23 -> v2_24, Widen session sequence clocks and persist the allocation high watermark.
+INFO  [alembic.runtime.migration] Running upgrade v2_24 -> v2_25, Add email account identity and verification storage without converting users.
+INFO  [alembic.runtime.migration] Running upgrade v2_25 -> v2_26, Distinguish Desktop-managed connectors from CLI connectors.
+INFO  [alembic.runtime.migration] Running upgrade v2_26 -> v2_27, Add named projects and optional session bindings.
+INFO  [alembic.runtime.migration] Running upgrade v2_27 -> v2_28, Allow multiple projects to use the same workspace.
+INFO  [alembic.runtime.migration] Running upgrade v2_28 -> v2_29, Require connector sessions to resolve to a project workspace.
+INFO  [alembic.runtime.migration] Running upgrade v2_29 -> v2_30, Restore unique project workspaces and project names.
+INFO  [alembic.runtime.migration] Running upgrade v2_30 -> v2_31, Track projects explicitly created by the user.
+INFO  [alembic.runtime.migration] Running upgrade v2_31 -> v2_32, Retire client release storage while preserving its history.
+INFO  [alembic.runtime.migration] Running upgrade v2_32 -> v2_33, Remove the obsolete Runtime Control negotiation state.
+INFO  [alembic.runtime.migration] Running upgrade v2_33 -> v2_34, Index the per-session timeline order head.
+INFO  [alembic.runtime.migration] Running upgrade v2_34 -> v2_35, Index the per-session newest timeline row.
+INFO  [alembic.runtime.migration] Running upgrade v2_35 -> v2_36, Keep manually deleted runtime identities retired across Connector reconnects.
+INFO  [alembic.runtime.migration] Running upgrade v2_36 -> v2_37, Track who owns a session title so connector syncs cannot overwrite renames.
+INFO  [alembic.runtime.migration] Running upgrade v2_37 -> v2_38, Add inactivity auto-archive state to sessions.
+INFO  [alembic.runtime.migration] Running upgrade v2_38 -> v2_39, Store the user's manual sidebar order.
+INFO  [alembic.runtime.migration] Running upgrade v2_39 -> v2_40, Remove inactivity auto-archive from sessions.
+INFO  [alembic.runtime.migration] Running upgrade v2_40 -> v2_41, Remove the stored manual sidebar order.
+INFO  [alembic.runtime.migration] Running upgrade v2_41 -> v2_42, Replace the recomputed admin dashboard with event-driven usage statistics.
+INFO  [alembic.runtime.migration] Running upgrade v2_42 -> v2_43, Add the runtime instance startup phase.
+INFO  [alembic.runtime.migration] Running upgrade v2_43 -> v2_44, Remove unconfigured runtime placeholders left by manual deletion.
+INFO  [alembic.runtime.migration] Running upgrade v2_44 -> v2_45, Durable workspace preparation and asynchronous session creation.
+Revision ID: v2_45
+Revises: v2_44
+INFO  [alembic.runtime.migration] Running upgrade v2_45 -> v2_46, Durable immutable plan documents and operation receipts.
+INFO  [alembic.runtime.migration] Running upgrade v2_46 -> v2_47, Durable unified goal state, operation journal and event outbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_47 -> v2_48, Align timeline and connector indexes with production.
+INFO  [alembic.runtime.migration] Running upgrade v2_48 -> v2_49, Track session inventory scans without rewriting every session row.
+INFO  [alembic.runtime.migration] Running upgrade v2_49 -> v2_50, Model connection reports, model configuration and Tokens Anywhere links.
+INFO  [alembic.runtime.migration] Running upgrade v2_50 -> v2_51, Model channels: the user's current channel, per-runtime overrides and switches.
+INFO  [alembic.runtime.migration] Running upgrade v2_51 -> v2_52, Durable channel reconciliation and notification outbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_52 -> v2_53, Add hourly rollups of usage events for the admin usage report.
+INFO  [alembic.runtime.migration] Running upgrade v2_53 -> v2_54, Permanent history deletion suppression and audit metadata.
+INFO  [alembic.runtime.migration] Running upgrade v2_54 -> v2_55, Account quota cache and account-wide collection gates.
+INFO  [alembic.runtime.migration] Running upgrade v2_55 -> v2_56, Durable session quota wait and original resume binding.
+INFO  [alembic.runtime.migration] Running upgrade v2_56 -> v2_57, Durable independent candidate groups; native sessions keep their existing lifecycle.
+INFO  [alembic.runtime.migration] Running upgrade v2_57 -> v2_58, Retain device cleanup receipts after project/session rows are deleted.
+INFO  [alembic.runtime.migration] Running upgrade v2_58 -> v2_59, Server-received Claude windows and durable global manual-probe control.
+INFO  [alembic.runtime.migration] Running upgrade v2_59 -> v2_60, Durable review loops, claims and usage associations (no historical backfill).
+INFO  [alembic.runtime.migration] Running upgrade v2_60 -> v2_61, Durable inline feedback batches; delivery receipts stay owned by review-loop.
+INFO  [alembic.runtime.migration] Running upgrade v2_61 -> v2_62, Durable interruption chains and acknowledged queued instructions.
+INFO  [alembic.runtime.migration] Running upgrade v2_62 -> v2_63, Per-session token ledger and review usageLinks attribution.
+INFO  [alembic.runtime.migration] Running upgrade v2_63 -> v2_64, Frozen scheduled jobs and heartbeat schema.
+INFO  [alembic.runtime.migration] Running upgrade v2_64 -> v2_65, Persist bounded committee discussions.
+INFO  [alembic.runtime.migration] Running upgrade v2_65 -> v2_66, Extension scopes and external review request inbox.
+INFO  [alembic.runtime.migration] Running upgrade v2_66 -> v2_67, Persist explicit committee member model and speaking configuration.
+INFO  [alembic.runtime.migration] Running upgrade v2_67 -> v2_68, UI preferences, skill counts, reset receipts and one-time enrollment.
+INFO  [alembic.runtime.migration] Running upgrade v2_68 -> v2_69, Link discussion and work faces, persist committee attachments and times.
+INFO  [alembic.runtime.migration] Running upgrade v2_69 -> v2_70, Search cache for the SkillsMP discovery service.
+INFO  [alembic.runtime.migration] Running upgrade v2_70 -> v2_71, Last observed device telemetry and completed database backups.
+INFO  [alembic.runtime.migration] Running upgrade v2_71 -> v2_72, Manual board phase for session cards.
+INFO  [alembic.runtime.migration] Running upgrade v2_72 -> v2_73, Bounded execution lifecycle register for automatic board completion (R1).
+INFO  [alembic.runtime.migration] Running upgrade v2_73 -> v2_74, A-12: per-session file access grants (working directory and explicit extra roots).
+INFO  [alembic.runtime.migration] Running upgrade v2_74 -> v2_75, PR1-MSG-001: persist client-message dispatch state and attempt identity.
+INFO  [alembic.runtime.migration] Running upgrade v2_75 -> v2_76, PR1-MSG-001/PR1-RECOVERY-001: dispatch phase, lease and work fencing.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade v2_76 -> v2_75, PR1-MSG-001/PR1-RECOVERY-001: dispatch phase, lease and work fencing.
+=========================== short test summary info ============================
+FAILED tests/test_execution_lifecycle_integration.py::test_v2_73_migration_round_trip
+FAILED tests/test_execution_lifecycle_integration.py::test_http_create_and_send_accept_work_before_dispatch_and_bind
+FAILED tests/test_execution_lifecycle_integration.py::test_a12_mig01_unversioned_v2_74_requires_complete_structure[None]
+FAILED tests/test_execution_lifecycle_integration.py::test_a12_mig01_round_trip_72_73_74_72_74
+FAILED tests/test_database_migrations.py::test_unversioned_v2_database_is_stamped_without_rebuilding
+FAILED tests/test_database_migrations.py::test_v2_53_backfills_hourly_usage_rollups
+FAILED tests/test_database_migrations.py::test_v2_42_replaces_dashboard_tables_with_usage_events
+FAILED tests/test_database_migrations.py::test_v2_54_history_deletion_metadata_upgrade_and_downgrade
+FAILED tests/test_database_migrations.py::test_v2_56_quota_column_roundtrip
+FAILED tests/test_database_migrations.py::test_cost_ledger_upgrade_downgrade_roundtrip
+FAILED tests/test_database_migrations.py::test_v2_65_feature_tables_upgrade_and_downgrade
+FAILED tests/test_database_migrations.py::test_v2_66_feature_tables_upgrade_and_downgrade
+FAILED tests/test_database_migrations.py::test_v2_69_links_groups_and_backfills_committee_message_times
+FAILED tests/test_database_migrations.py::test_pr1_skillsmp_device_migration_chain_round_trip
+14 failed, 236 passed in 240.58s (0:04:00)

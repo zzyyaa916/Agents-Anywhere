@@ -1,0 +1,52 @@
+[REDACTED DERIVATIVE: dedicated test authentication values removed; original retained privately. See evidence-provenance.json.]
+No entry for terminal type "unknown";
+using dumb terminal settings.
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_superseded_claim_cannot_overwrite_winner_lifecycle ____________
+../.ui-pr1-final-7865-tools/test_followup_contract.py:127: in test_superseded_claim_cannot_overwrite_winner_lifecycle
+    asyncio.run(run())
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+../.ui-pr1-final-7865-tools/test_followup_contract.py:124: in run
+    assert after['work']['workId']==winning_binding['workId'],'fenced old claim still replaced dispatched winner lifecycle before transport CAS'
+E   AssertionError: fenced old claim still replaced dispatched winner lifecycle before transport CAS
+E   assert 'khuZUBQMyYAgU1nmLVvtEQ' == 'tsC_ejmTB4bsebpQznlkIQ'
+E     
+E     - tsC_ejmTB4bsebpQznlkIQ
+E     + khuZUBQMyYAgU1nmLVvtEQ
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+2026-12-12 21:46:39.200 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=2489522 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED-TEST-TOKEN]
+
+  Expires at:  2026-12-12T14:01:39.274178Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-12 21:46:39.368 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-12
+2026-12-12 21:46:39.384 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+----------------------------- Captured stderr call -----------------------------
+2026-12-12 21:46:39.740 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:518 - connector rpc request sent connector_id=conn_NCa1doZc_nBUug method=session.send_message request_id=rpc_-xJmPmq5rruOPA
+2026-12-12 21:46:39.740 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:541 - connector rpc response received connector_id=conn_NCa1doZc_nBUug method=session.send_message request_id=rpc_-xJmPmq5rruOPA elapsed_ms=0.2
+=========================== short test summary info ============================
+FAILED ../.ui-pr1-final-7865-tools/test_followup_contract.py::test_superseded_claim_cannot_overwrite_winner_lifecycle
+1 failed, 23 deselected in 2.75s

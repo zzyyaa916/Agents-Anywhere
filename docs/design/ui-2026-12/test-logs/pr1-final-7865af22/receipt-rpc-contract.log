@@ -1,0 +1,70 @@
+[REDACTED DERIVATIVE: dedicated test authentication values removed; original retained privately. See evidence-provenance.json.]
+No entry for terminal type "unknown";
+using dumb terminal settings.
+......F...F....                                                          [100%]
+=================================== FAILURES ===================================
+___________ test_original_result_replay_not_blocked_by_current_busy ____________
+../.ui-pr1-final-7865-tools/test_candidate_contract.py:103: in test_original_result_replay_not_blocked_by_current_busy
+    asyncio.run(run())
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+../.ui-pr1-final-7865-tools/test_candidate_contract.py:101: in run
+    result=await svc._send_message_admitted(await store.get_session(a),p,user_id=user)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+server/agent_server/services/session_run.py:1030: in _send_message_admitted
+    raise SessionRunConflictError(f"session is {runtime_status}")
+E   agent_server.services.session_run.SessionRunConflictError: session is running
+---------------------------- Captured stderr setup -----------------------------
+2026-12-12 21:39:23.434 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=2471158 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED-TEST-TOKEN]
+
+  Expires at:  2026-12-12T13:54:23.505209Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-12 21:39:23.581 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-12
+2026-12-12 21:39:23.602 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+________________ test_rpc_timeout_includes_send_queue_and_write ________________
+../.ui-pr1-final-7865-tools/test_candidate_contract.py:162: in test_rpc_timeout_includes_send_queue_and_write
+    asyncio.run(run())
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+../.ui-pr1-final-7865-tools/test_candidate_contract.py:157: in run
+    assert task.done(),'timeout applies only after send_json, write remains unbounded'
+E   AssertionError: timeout applies only after send_json, write remains unbounded
+E   assert False
+E    +  where False = <built-in method done of _asyncio.Task object at 0xf4689fa856c0>()
+E    +    where <built-in method done of _asyncio.Task object at 0xf4689fa856c0> = <Task pending name='Task-832' coro=<ConnectorRpcManager.request() running at /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-7865af22/server/agent_server/infra/connector_rpc.py:366> wait_for=<Future pending cb=[Task.task_wakeup()]>>.done
+=========================== short test summary info ============================
+FAILED ../.ui-pr1-final-7865-tools/test_candidate_contract.py::test_original_result_replay_not_blocked_by_current_busy
+FAILED ../.ui-pr1-final-7865-tools/test_candidate_contract.py::test_rpc_timeout_includes_send_queue_and_write
+2 failed, 13 passed in 12.87s

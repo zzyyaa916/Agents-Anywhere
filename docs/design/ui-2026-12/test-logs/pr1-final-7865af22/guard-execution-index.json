@@ -1,0 +1,17 @@
+{
+  "kind": "DERIVED index of observed tool console; raw child logs/exitCode in named run metadata",
+  "commandTemplate": "ai-ssh arm aa-task-run --class heavy -- /home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python /home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-final-7865-tools/<script>",
+  "observedAdmittedRuns": {
+    "run_targeted.py": "20261212T133916-2471020-13107",
+    "run_migration.py": "20261212T134150-2478905-10767",
+    "run_followup.py": "20261212T134427-2484215-26584",
+    "run_migration_retry.py": "20261212T134455-2485486-381",
+    "run_process.py": "20261212T134456-2485896-27952",
+    "run_followup_retry.py": "20261212T134530-2487221-15411",
+    "run_superseded.py": "20261212T134636-2489420-23373",
+    "run_related.py": "20261212T134637-2489668-10222",
+    "run_public_sending.py": "20261212T135014-2502308-13339"
+  },
+  "allWrapperExitCodes": 0,
+  "meaning": "wrappers continue and record failures; do not infer tests passed"
+}

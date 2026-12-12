@@ -1,0 +1,112 @@
+$ git rev-parse HEAD
+7865af22e1ed16b4a8b2002279c5d15c7d567612
+exit=0
+$ git status --short
+exit=0
+$ git diff --stat 28dd7da7..7865af22
+ server/agent_server/core/execution_lifecycle.py    |   3 +
+ server/agent_server/infra/connector_rpc.py         |  50 ++++-
+ server/agent_server/infra/db/migrations.py         |  62 +++++-
+ server/agent_server/infra/db/schema.py             |   4 +
+ .../services/connector_notifications.py            |  46 +++-
+ server/agent_server/services/session_run.py        | 244 ++++++++++++++++++++-
+ server/migrations/versions/v2_76.py                |  55 +++++
+ server/tests/test_database_migrations.py           |   8 +-
+ .../tests/test_execution_lifecycle_integration.py  |   2 +-
+ 9 files changed, 445 insertions(+), 29 deletions(-)
+exit=0
+$ git diff --name-only 28dd7da7..7865af22 -- server/migrations/versions
+server/migrations/versions/v2_76.py
+exit=0
+$ git diff 28dd7da7..7865af22 -- server/agent_server/infra/db/migrations.py server/migrations/versions/v2_75.py
+diff --git a/server/agent_server/infra/db/migrations.py b/server/agent_server/infra/db/migrations.py
+index 5d0ad97d..a90a08c5 100644
+--- a/server/agent_server/infra/db/migrations.py
++++ b/server/agent_server/infra/db/migrations.py
+@@ -21,8 +21,8 @@ from sqlalchemy.pool import NullPool
+ from agent_server.infra.db.engine import resolve_db_url
+ 
+ BASELINE_V2_REVISION = "v2_0"
+-CURRENT_SCHEMA_REVISION = "v2_75"
+-CURRENT_SCHEMA_VERSION = "2.75"
++CURRENT_SCHEMA_REVISION = "v2_76"
++CURRENT_SCHEMA_VERSION = "2.76"
+ POSTGRES_MIGRATION_LOCK_ID = 0x414147454E545332
+ DEFAULT_MIGRATION_LOCK_TIMEOUT_SECONDS = 120.0
+ 
+@@ -741,18 +741,20 @@ def _classify_sync(connection) -> UnversionedDatabase:
+                     return UnversionedDatabase("unknown")
+                 revision = "v2_74"
+             if "client_message_receipts" in tables:
+-                # PR1-MSG-001: the v2_75 table is additive; require its exact
+-                # columns so a partially-created schema stays unknown.
+-                required = {
+-                    "session_id", "client_message_id", "content_digest", "state",
+-                    "attempt_id", "result_json", "error_code", "error_message",
+-                    "created_at", "updated_at", "dispatched_at",
+-                }
+-                if revision != "v2_74" or not required.issubset(
+-                    _column_names(inspector, "client_message_receipts")
++                # PR1-MIG-001: table/columns alone are not enough. A missing
++                # composite PK would make ON CONFLICT unusable and must never
++                # be stamped as a valid current schema.
++                if revision != "v2_74" or not _client_receipts_complete(
++                    inspector, include_fencing=False
+                 ):
+                     return UnversionedDatabase("unknown")
+                 revision = "v2_75"
++                if "phase" in _column_names(inspector, "client_message_receipts"):
++                    if not _client_receipts_complete(
++                        inspector, include_fencing=True
++                    ):
++                        return UnversionedDatabase("unknown")
++                    revision = "v2_76"
+             return UnversionedDatabase("v2", revision)
+         if "approvals" in tables:
+             if {"presence_instance_id", "presence_connection_id"}.issubset(
+@@ -777,6 +779,44 @@ _FILE_GRANT_NOT_NULL = {"id": True, "user_id": True, "connector_id": True, "sess
+                         "root": True, "kind": True, "created_at": True, "revoked_at": False}
+ 
+ 
++_CLIENT_RECEIPT_NOT_NULL = {
++    "session_id", "client_message_id", "content_digest", "state", "attempt_id",
++    "created_at", "updated_at",
++}
++
++
++def _client_receipts_complete(inspector, *, include_fencing: bool) -> bool:
++    table = "client_message_receipts"
++    if table not in inspector.get_table_names():
++        return False
++    columns = {column["name"]: column for column in inspector.get_columns(table)}
++    required = set(_CLIENT_RECEIPT_NOT_NULL)
++    if include_fencing:
++        required.add("phase")
++        if not {"lease_expires_at", "work_id", "lifecycle_attempt_id"}.issubset(columns):
++            return False
++    if not required.issubset(columns):
++        return False
++    if any(columns[name].get("nullable", True) for name in _CLIENT_RECEIPT_NOT_NULL):
++        return False
++    pk = inspector.get_pk_constraint(table)
++    if set(pk.get("constrained_columns") or []) != {"session_id", "client_message_id"}:
++        return False
++    foreign_keys = inspector.get_foreign_keys(table)
++    if not any(
++        fk.get("referred_table") == "sessions"
++        and set(fk.get("constrained_columns") or []) == {"session_id"}
++        and str((fk.get("options") or {}).get("ondelete", "")).upper() == "CASCADE"
++        for fk in foreign_keys
++    ):
++        return False
++    checks = " ".join(
++        str(check.get("sqltext") or "")
++        for check in inspector.get_check_constraints(table)
++    )
++    return "state" in checks and "claimed" in checks
++
++
+ def _file_grants_complete(connection) -> bool:
+     constraints = connection.execute(text(
+         "SELECT contype::text, convalidated, pg_get_constraintdef(oid) FROM pg_constraint "
+exit=0

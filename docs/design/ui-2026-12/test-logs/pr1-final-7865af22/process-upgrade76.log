@@ -1,0 +1,4 @@
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade v2_75 -> v2_76, PR1-MSG-001/PR1-RECOVERY-001: dispatch phase, lease and work fencing.
+database schema is now 2.76 (v2_76)

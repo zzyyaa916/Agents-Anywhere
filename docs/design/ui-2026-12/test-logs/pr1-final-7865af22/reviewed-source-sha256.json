@@ -1,0 +1,11 @@
+{
+  "server/agent_server/core/execution_lifecycle.py": "738d4336e4fbe323844ee6b6fa721d9175899ff31c41ea63b67a69f41aa6dbac",
+  "server/agent_server/infra/connector_rpc.py": "e464044188fe7b01ca0eefdb331cbc4de02a71873511a7114a58d197ddf7ed73",
+  "server/agent_server/infra/db/migrations.py": "2b30dcc79a51542826f1e8d6c620e19281bf4df6e9fcc8e71376e797581c8637",
+  "server/agent_server/infra/db/schema.py": "a2bd79a9cdc817d7706499b5805bba89823c2b99338411db78a3fb05d4873df3",
+  "server/agent_server/services/connector_notifications.py": "d567491ea2130cf6b289d4f2c6af678b29fbbc69a7b5dcacff7a9ef98cb6e63d",
+  "server/agent_server/services/session_run.py": "4be3e85e8d12842db8618532d198f9d9c7e818e3cbb7c8d7c76c201d30810dd4",
+  "server/migrations/versions/v2_76.py": "d1b8cf373207fabef767558a7c83fa6ad1b79f1655b77ba8839bbdcafda7f974",
+  "server/tests/test_database_migrations.py": "74a286874ceaa6b3a2bdaedc430ab659baaedd6d3be31da8497d554f765442c5",
+  "server/tests/test_execution_lifecycle_integration.py": "2d0dc1972b81e4908801add498d0faaac64c7575a43d7bcdb6a96e3b2cf5fb61"
+}

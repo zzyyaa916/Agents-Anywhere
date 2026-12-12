@@ -1,0 +1,11 @@
+PASS real backup restore v75 all table fingerprints {"tableCount": 95, "backupSHA256": "b6e37c052f920b81a923ab8ef49a7ea3c052db1876cc00ad974c4fb49ffeaadd"}
+PASS actual old28 application on restored75 DB {"http": {"authConfig": 200, "login": 200, "identity": 200, "sessions": 200, "target": 200, "runtimes": 200}}
+PASS old28 on v76 rejected; binary rollback alone unsupported {"exitCode": 1}
+PASS actual candidate76 clone necessary business endpoints {"http": {"authConfig": 200, "login": 200, "identity": 200, "sessions": 200, "target": 200, "runtimes": 200}}
+PASS real independent claimed process abnormal exit {"exitCode": 73}
+PASS real independent sending process abnormal exit {"exitCode": 73}
+PASS actual candidate Server SIGKILL {"pid": 2486373, "exitCode": -9}
+PASS candidate restart business endpoints {"http": {"authConfig": 200, "login": 200, "identity": 200, "sessions": 200, "target": 200, "runtimes": 200}, "pid": 2486391}
+PASS crash expired pre-dispatch safely reclaim and old fenced {"claim": {"status": "claimed", "attemptId": "att_23236cbd6591463e8a19597d5f0193fe"}, "oldDispatchAllowed": false}
+PASS crash sending expires unknown and no blind retry {"result": {"status": "unknown"}}
+PASS v76 backup preserves new writes when restored AS V76 {"restoreDatabase": "aa_pr1_process76_7e54525d_restored76_test", "backupSHA256": "c7f3e13a337f765995e5ac3a50b568db594c7a0caeaa066f05ffa8e1065e7235"}

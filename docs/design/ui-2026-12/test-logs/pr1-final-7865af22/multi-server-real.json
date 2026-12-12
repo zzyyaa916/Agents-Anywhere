@@ -1,0 +1,19 @@
+{
+  "head": "7865af22e1ed16b4a8b2002279c5d15c7d567612",
+  "command": [
+    "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-7865af22/experiments/pr1_integrated/ta03_dual_server.py",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-final-7865-tools/private/ta03"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-7865af22/server",
+  "startedUTC": "2026-12-12T13:48:19.146620+00:00",
+  "finishedUTC": "2026-12-12T13:48:41.638447+00:00",
+  "exitCode": 0,
+  "node": "v24.21.0",
+  "python": "Python 3.12.16",
+  "TZ": "Asia/Shanghai",
+  "environment": "ARM; own disposable test DB only; guarded scope; synthetic runtime/socket facts unless log says otherwise",
+  "rawOriginalSHA256": "1989515b1ba34eda886170701c525a5282d6933f72f48988c179c495730bcec2",
+  "publishedLogSHA256": "1989515b1ba34eda886170701c525a5282d6933f72f48988c179c495730bcec2",
+  "publishedLogKind": "original copy"
+}

@@ -1,0 +1,281 @@
+[REDACTED DERIVATIVE: dedicated test authentication values removed; original retained privately. See evidence-provenance.json.]
+No entry for terminal type "unknown";
+using dumb terminal settings.
+F..FFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+_________ test_expired_claim_fences_old_attempt_and_concurrent_reclaim _________
+../.ui-pr1-final-7865-tools/test_followup_contract.py:17: in test_expired_claim_fences_old_attempt_and_concurrent_reclaim
+    asyncio.run(run())
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+../.ui-pr1-final-7865-tools/test_followup_contract.py:14: in run
+    assert len(winners)==1,claims
+E   AssertionError: [{'status': 'claimed', 'attemptId': 'att_622504817a6a4aecb2636726c3105ff9'}, {'status': 'claimed', 'attemptId': 'att_e...tt_9e47b9320a0e45ac936db37971b87b72'}, {'status': 'claimed', 'attemptId': 'att_f67136d2ec7c4fb4a6f8fe115f111697'}, ...]
+E   assert 16 == 1
+E    +  where 16 = len([{'status': 'claimed', 'attemptId': 'att_622504817a6a4aecb2636726c3105ff9'}, {'status': 'claimed', 'attemptId': 'att_e...tt_9e47b9320a0e45ac936db37971b87b72'}, {'status': 'claimed', 'attemptId': 'att_f67136d2ec7c4fb4a6f8fe115f111697'}, ...])
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+2026-12-12 21:45:32.612 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=2487243 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED-TEST-TOKEN]
+
+  Expires at:  2026-12-12T14:00:32.691987Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-12 21:45:32.775 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-12
+2026-12-12 21:45:32.797 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+______________ test_late_outer_ok_runtime_unknown_not_dispatched _______________
+../.ui-pr1-final-7865-tools/test_followup_contract.py:49: in test_late_outer_ok_runtime_unknown_not_dispatched
+    asyncio.run(run())
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+../.ui-pr1-final-7865-tools/test_followup_contract.py:47: in run
+    r=await row(store,a,'late');assert r['state']=='unknown',f"late runtime unknown falsely persisted {r['state']}: {r['result_json']}"
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: late runtime unknown falsely persisted dispatched: {"ok":false,"code":"operation_outcome_unknown","phase":"outcome_unknown","messageAccepted":null}
+E   assert 'dispatched' == 'unknown'
+E     
+E     - unknown
+E     + dispatched
+---------------------------- Captured stderr setup -----------------------------
+2026-12-12 21:45:34.924 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=2487243 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED-TEST-TOKEN]
+
+  Expires at:  2026-12-12T14:00:34.999249Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-12 21:45:35.087 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-12
+2026-12-12 21:45:35.112 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+----------------------------- Captured stderr call -----------------------------
+2026-12-12 21:45:35.413 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:518 - connector rpc request sent connector_id=conn_L8-4GgbRW1UGXQ method=session.send_message request_id=rpc_84YQcXtX3q72Hg
+_______ test_native_finish_before_unknown_persistence_is_not_lost[False] _______
+../.ui-pr1-final-7865-tools/test_followup_contract.py:75: in test_native_finish_before_unknown_persistence_is_not_lost
+    asyncio.run(run())
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+../.ui-pr1-final-7865-tools/test_followup_contract.py:74: in run
+    r=await row(store,a,'early');assert r['state']=='dispatched',f"native complete precedes unknown write: durable receipt remains {r['state']}"
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: native complete precedes unknown write: durable receipt remains unknown
+E   assert 'unknown' == 'dispatched'
+E     
+E     - dispatched
+E     + unknown
+---------------------------- Captured stderr setup -----------------------------
+2026-12-12 21:45:35.651 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=2487243 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED-TEST-TOKEN]
+
+  Expires at:  2026-12-12T14:00:35.727309Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-12 21:45:35.811 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-12
+2026-12-12 21:45:35.829 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+----------------------------- Captured stderr call -----------------------------
+2026-12-12 21:45:36.237 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:518 - connector rpc request sent connector_id=conn_ucC8Q9ySPE6q2w method=session.send_message request_id=rpc_dSrGm909QFaW1w
+_______ test_native_finish_before_unknown_persistence_is_not_lost[True] ________
+../.ui-pr1-final-7865-tools/test_followup_contract.py:75: in test_native_finish_before_unknown_persistence_is_not_lost
+    asyncio.run(run())
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+../.ui-pr1-final-7865-tools/test_followup_contract.py:74: in run
+    r=await row(store,a,'early');assert r['state']=='dispatched',f"native complete precedes unknown write: durable receipt remains {r['state']}"
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: native complete precedes unknown write: durable receipt remains unknown
+E   assert 'unknown' == 'dispatched'
+E     
+E     - dispatched
+E     + unknown
+---------------------------- Captured stderr setup -----------------------------
+2026-12-12 21:45:36.437 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=2487243 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED-TEST-TOKEN]
+
+  Expires at:  2026-12-12T14:00:36.520110Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-12 21:45:36.585 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-12
+2026-12-12 21:45:36.612 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+_________ test_late_dispatched_cannot_regress_to_unknown_same_attempt __________
+../.ui-pr1-final-7865-tools/test_followup_contract.py:84: in test_late_dispatched_cannot_regress_to_unknown_same_attempt
+    asyncio.run(run())
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+../.ui-pr1-final-7865-tools/test_followup_contract.py:83: in run
+    assert (await row(store,a,'regress'))['state']=='dispatched','same attempt outcome regressed after success'
+E   AssertionError: same attempt outcome regressed after success
+E   assert 'unknown' == 'dispatched'
+E     
+E     - dispatched
+E     + unknown
+---------------------------- Captured stderr setup -----------------------------
+2026-12-12 21:45:37.120 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=2487243 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED-TEST-TOKEN]
+
+  Expires at:  2026-12-12T14:00:37.368751Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-12 21:45:37.447 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-12
+2026-12-12 21:45:37.466 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+__________________ test_real_redis_routed_late_ack_reconciles __________________
+../.ui-pr1-final-7865-tools/test_followup_contract.py:104: in test_real_redis_routed_late_ack_reconciles
+    asyncio.run(run())
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+../.ui-pr1-final-7865-tools/test_followup_contract.py:98: in run
+    assert (await row(store,a,'routed-late'))['state']=='dispatched','routed owner timed out without forwarding late response'
+E   AssertionError: routed owner timed out without forwarding late response
+E   assert 'unknown' == 'dispatched'
+E     
+E     - dispatched
+E     + unknown
+---------------------------- Captured stderr setup -----------------------------
+2026-12-12 21:45:37.856 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=2487243 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED-TEST-TOKEN]
+
+  Expires at:  2026-12-12T14:00:37.926644Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-12 21:45:38.007 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-12
+2026-12-12 21:45:38.025 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+----------------------------- Captured stderr call -----------------------------
+2026-12-12 21:45:38.318 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:518 - connector rpc request sent connector_id=conn_5UyuJ3tLiCPDEw method=session.send_message request_id=rpc_6-w2LagsUhqsUw
+=========================== short test summary info ============================
+FAILED ../.ui-pr1-final-7865-tools/test_followup_contract.py::test_expired_claim_fences_old_attempt_and_concurrent_reclaim
+FAILED ../.ui-pr1-final-7865-tools/test_followup_contract.py::test_late_outer_ok_runtime_unknown_not_dispatched
+FAILED ../.ui-pr1-final-7865-tools/test_followup_contract.py::test_native_finish_before_unknown_persistence_is_not_lost[False]
+FAILED ../.ui-pr1-final-7865-tools/test_followup_contract.py::test_native_finish_before_unknown_persistence_is_not_lost[True]
+FAILED ../.ui-pr1-final-7865-tools/test_followup_contract.py::test_late_dispatched_cannot_regress_to_unknown_same_attempt
+FAILED ../.ui-pr1-final-7865-tools/test_followup_contract.py::test_real_redis_routed_late_ack_reconciles
+6 failed, 2 passed, 15 deselected in 8.06s
