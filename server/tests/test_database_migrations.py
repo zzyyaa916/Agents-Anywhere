@@ -1206,6 +1206,7 @@ def _insert_required(connection, table: str, values: dict) -> None:
 
 
 def test_v2_53_backfills_hourly_usage_rollups(fresh_database_url) -> None:
+    # Historical downgrade contract ends before forward-only receipt migrations.
     url = fresh_database_url
     upgrade_database(db_url=url, revision="v2_52")
     engine = create_engine(_sync_url(url))
@@ -1238,7 +1239,7 @@ def test_v2_53_backfills_hourly_usage_rollups(fresh_database_url) -> None:
     finally:
         engine.dispose()
 
-    upgrade_database(db_url=url)
+    upgrade_database(db_url=url, revision="v2_74")
 
     engine = create_engine(_sync_url(url))
     try:
@@ -1347,6 +1348,7 @@ def test_v2_43_adds_the_runtime_phase_column(fresh_database_url) -> None:
 
 
 def test_v2_42_replaces_dashboard_tables_with_usage_events(fresh_database_url) -> None:
+    # Historical downgrade contract ends before forward-only receipt migrations.
     url = fresh_database_url
     upgrade_database(db_url=url, revision="v2_41")
     engine = create_engine(_sync_url(url))
@@ -1358,8 +1360,8 @@ def test_v2_42_replaces_dashboard_tables_with_usage_events(fresh_database_url) -
     finally:
         engine.dispose()
 
-    upgrade_database(db_url=url)
-    upgrade_database(db_url=url)
+    upgrade_database(db_url=url, revision="v2_74")
+    upgrade_database(db_url=url, revision="v2_74")
 
     engine = create_engine(_sync_url(url))
     try:
@@ -2566,9 +2568,10 @@ def test_v2_35_replaces_the_session_item_time_index(fresh_database_url) -> None:
 
 
 def test_v2_54_history_deletion_metadata_upgrade_and_downgrade(fresh_database_url):
+    # Historical downgrade contract ends before forward-only receipt migrations.
     url = fresh_database_url
     upgrade_database(db_url=url, revision="v2_53")
-    upgrade_database(db_url=url)
+    upgrade_database(db_url=url, revision="v2_74")
     engine = create_engine(_sync_url(url))
     try:
         inspector = inspect(engine)
@@ -2590,9 +2593,10 @@ def test_v2_54_history_deletion_metadata_upgrade_and_downgrade(fresh_database_ur
 
 
 def test_v2_56_quota_column_roundtrip(fresh_database_url):
+    # Historical downgrade contract ends before forward-only receipt migrations.
     url = fresh_database_url
     upgrade_database(db_url=url, revision="v2_55")
-    upgrade_database(db_url=url)
+    upgrade_database(db_url=url, revision="v2_74")
     engine = create_engine(_sync_url(url))
     try:
         assert "quota_json" in {c["name"] for c in inspect(engine).get_columns("sessions")}
@@ -2689,9 +2693,10 @@ def test_partial_unversioned_auto_resume_refuses_stamp(fresh_database_url,remove
 
 
 def test_cost_ledger_upgrade_downgrade_roundtrip(fresh_database_url):
+    # Historical downgrade contract ends before forward-only receipt migrations.
     url = fresh_database_url
     upgrade_database(db_url=url, revision="v2_62")
-    upgrade_database(db_url=url)
+    upgrade_database(db_url=url, revision="v2_74")
     engine = create_engine(_sync_url(url))
     try:
         assert {"token_usage", "token_usage_links"} <= set(inspect(engine).get_table_names())
@@ -2703,7 +2708,7 @@ def test_cost_ledger_upgrade_downgrade_roundtrip(fresh_database_url):
         assert "token_usage" not in inspect(engine).get_table_names()
     finally:
         engine.dispose()
-    upgrade_database(db_url=url)
+    upgrade_database(db_url=url, revision="v2_74")
 
 
 @pytest.mark.parametrize("table", ["token_usage", "token_usage_links"])
@@ -2789,13 +2794,14 @@ def test_partial_unversioned_scheduled_schema_is_rejected(
 
 
 def test_v2_65_feature_tables_upgrade_and_downgrade(fresh_database_url):
+    # Historical downgrade contract ends before forward-only receipt migrations.
     url = fresh_database_url
     upgrade_database(db_url=url, revision="v2_64")
     tables = ['committees']
     engine = create_engine(_sync_url(url))
     try:
         assert not set(tables) & set(inspect(engine).get_table_names())
-        upgrade_database(db_url=url)
+        upgrade_database(db_url=url, revision="v2_74")
         assert set(tables) <= set(inspect(engine).get_table_names())
         command.downgrade(_alembic_config(url), "v2_64")
         assert not set(tables) & set(inspect(engine).get_table_names())
@@ -2804,13 +2810,14 @@ def test_v2_65_feature_tables_upgrade_and_downgrade(fresh_database_url):
 
 
 def test_v2_66_feature_tables_upgrade_and_downgrade(fresh_database_url):
+    # Historical downgrade contract ends before forward-only receipt migrations.
     url = fresh_database_url
     upgrade_database(db_url=url, revision="v2_65")
     tables = ['extension_configs', 'extension_tokens', 'extension_review_requests']
     engine = create_engine(_sync_url(url))
     try:
         assert not set(tables) & set(inspect(engine).get_table_names())
-        upgrade_database(db_url=url)
+        upgrade_database(db_url=url, revision="v2_74")
         assert set(tables) <= set(inspect(engine).get_table_names())
         command.downgrade(_alembic_config(url), "v2_65")
         assert not set(tables) & set(inspect(engine).get_table_names())
@@ -2818,6 +2825,7 @@ def test_v2_66_feature_tables_upgrade_and_downgrade(fresh_database_url):
         engine.dispose()
 
 def test_v2_69_links_groups_and_backfills_committee_message_times(fresh_database_url):
+    # Historical downgrade contract ends before forward-only receipt migrations.
     url = fresh_database_url
     upgrade_database(db_url=url, revision="v2_68")
     engine = create_engine(_sync_url(url))
@@ -2844,7 +2852,7 @@ def test_v2_69_links_groups_and_backfills_committee_message_times(fresh_database
     finally:
         engine.dispose()
 
-    upgrade_database(db_url=url)
+    upgrade_database(db_url=url, revision="v2_74")
 
     engine = create_engine(_sync_url(url))
     try:
@@ -2879,14 +2887,15 @@ def test_v2_69_links_groups_and_backfills_committee_message_times(fresh_database
 
 
 def test_pr1_skillsmp_device_migration_chain_round_trip(fresh_database_url):
+    # Historical downgrade contract ends before forward-only receipt migrations.
     url = fresh_database_url
-    upgrade_database(db_url=url)
+    upgrade_database(db_url=url, revision="v2_74")
     engine = create_engine(_sync_url(url))
     additions = {"skillsmp_cache", "device_system_cache", "server_backups", "session_ui_defaults"}
     try:
         assert additions | {"group_links", "committee_attachments"} <= set(inspect(engine).get_table_names())
         with engine.begin() as connection:
-            assert connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == CURRENT_SCHEMA_REVISION
+            assert connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "v2_74"
             _insert_required(connection, "users", {"id": "migration-owner"})
         command.downgrade(_alembic_config(url), "v2_69")
         assert not additions & set(inspect(engine).get_table_names())
@@ -2894,7 +2903,7 @@ def test_pr1_skillsmp_device_migration_chain_round_trip(fresh_database_url):
         upgrade_database(db_url=url, revision="v2_70")
         with engine.begin() as connection:
             connection.execute(text("INSERT INTO skillsmp_cache (key,payload,fetched_at) VALUES ('roundtrip','{}',1)"))
-        upgrade_database(db_url=url)
+        upgrade_database(db_url=url, revision="v2_74")
         with engine.connect() as connection:
             assert connection.execute(text("SELECT payload FROM skillsmp_cache WHERE key='roundtrip'")).scalar_one() == "{}"
         command.downgrade(_alembic_config(url), "v2_70")
@@ -2902,7 +2911,7 @@ def test_pr1_skillsmp_device_migration_chain_round_trip(fresh_database_url):
         assert not (additions - {"skillsmp_cache"}) & set(inspect(engine).get_table_names())
         command.downgrade(_alembic_config(url), "v2_68")
         assert not {"group_links", "committee_attachments"} & set(inspect(engine).get_table_names())
-        upgrade_database(db_url=url)
+        upgrade_database(db_url=url, revision="v2_74")
         with engine.connect() as connection:
             assert connection.execute(text("SELECT id FROM users WHERE id='migration-owner'")).scalar_one() == "migration-owner"
     finally:

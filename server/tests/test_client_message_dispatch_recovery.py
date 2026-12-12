@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock
 from sqlalchemy import update
 from conftest import _isolate_shared_database
 from test_client_message_dispatch import (
-    setup, Socket, FastManager, row, digest, receipts, RedisCoordinator,
+    api, setup, Socket, FastManager, row, digest, receipts, RedisCoordinator,
     ConnectorRpcManager, SessionRunService, SessionRunConflictError,
     MessageCreateRequest, lc, ExecutionLifecycleNotificationHandler,
 )

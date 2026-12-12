@@ -187,7 +187,7 @@ def test_v2_73_migration_round_trip(fresh_database_url):
 
     from agent_server.infra.db.migrations import _alembic_config, upgrade_database
 
-    upgrade_database(db_url=fresh_database_url, revision="head")
+    upgrade_database(db_url=fresh_database_url, revision="v2_74")
 
     async def columns():
         engine = create_async_engine(fresh_database_url)
@@ -204,7 +204,7 @@ def test_v2_73_migration_round_trip(fresh_database_url):
         finally:
             await engine.dispose()
 
-    assert asyncio.run(columns()) == (1, 2, "v2_76")
+    assert asyncio.run(columns()) == (1, 2, "v2_74")
     command.downgrade(_alembic_config(fresh_database_url), "v2_72")
     assert asyncio.run(columns()) == (0, 0, "v2_72")
     command.upgrade(_alembic_config(fresh_database_url), "v2_73")
@@ -227,7 +227,7 @@ def test_http_create_and_send_accept_work_before_dispatch_and_bind(api, monkeypa
     async def is_online(cid):
         return cid == connector
 
-    async def request(cid, method, params, *, timeout=30):
+    async def request(cid, method, params, *, timeout=30, late_callback=None):
         if method == "session.capabilities":
             return {"capabilitySet": {"revision": 1, "capabilities": [{
                 "capabilityId": "session.send_message", "scope": "session", "runtime": "codex",
@@ -512,7 +512,7 @@ def test_a12_mig01_unversioned_v2_74_requires_complete_structure(fresh_database_
         upgrade_database,
     )
 
-    upgrade_database(db_url=fresh_database_url, revision="head")
+    upgrade_database(db_url=fresh_database_url, revision="v2_74")
     engine = create_engine(_sync_url(fresh_database_url))
     try:
         with engine.begin() as conn:
@@ -536,7 +536,7 @@ def test_a12_mig01_round_trip_72_73_74_72_74(fresh_database_url):
     for step in ("v2_73", "v2_74"):
         command.upgrade(config, step)
     command.downgrade(config, "v2_72")
-    command.upgrade(config, "head")
+    command.upgrade(config, "v2_74")
 
     async def state():
         engine = create_async_engine(fresh_database_url)
