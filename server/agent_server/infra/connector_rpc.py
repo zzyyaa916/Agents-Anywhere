@@ -19,6 +19,14 @@ class ConnectorOfflineError(RuntimeError):
     pass
 
 
+class ConnectorDispatchNotStartedError(ConnectorOfflineError):
+    """The transport failure is proven to have happened before write."""
+
+
+class ConnectorDispatchUnknownError(ConnectorOfflineError):
+    """The request may have reached the Connector; never treat as failed."""
+
+
 class DuplicateConnectorConnectionError(RuntimeError):
     pass
 
@@ -379,10 +387,10 @@ class ConnectorRpcManager:
             )
             return result, connection.connection_id
         if not self._coordinator.distributed:
-            raise ConnectorOfflineError("connector is offline")
+            raise ConnectorDispatchNotStartedError("connector is offline")
         lease = await self._get_lease(connector_id)
         if lease is None or not lease.ready:
-            raise ConnectorOfflineError("connector is offline")
+            raise ConnectorDispatchNotStartedError("connector is offline")
         result = await self._route(
             lease,
             {
@@ -405,7 +413,7 @@ class ConnectorRpcManager:
         timeout: float = 30,
     ) -> Any:
         if self._connections.get(connection.connector_id) is not connection:
-            raise ConnectorOfflineError("connector connection was replaced")
+            raise ConnectorDispatchNotStartedError("connector connection was replaced")
         return await self._request_local(
             connection,
             method,
@@ -474,7 +482,7 @@ class ConnectorRpcManager:
                 if self._connections.get(
                     connector_id
                 ) is not connection or not self._is_local_online(connection):
-                    raise ConnectorOfflineError("connector is offline")
+                    raise ConnectorDispatchNotStartedError("connector is offline")
                 try:
                     await connection.websocket.send_json(
                         {
@@ -494,8 +502,12 @@ class ConnectorRpcManager:
                     await self.unregister(connector_id, connection)
                     if future.done():
                         future.exception()
-                    raise ConnectorOfflineError("connector disconnected") from exc
-            response = await asyncio.wait_for(future, timeout=timeout)
+                    # A write may have partially reached the Connector.
+                    raise ConnectorDispatchUnknownError("connector disconnected while sending") from exc
+            try:
+                response = await asyncio.wait_for(future, timeout=timeout)
+            except asyncio.TimeoutError as exc:
+                raise ConnectorDispatchUnknownError("connector ACK timed out") from exc
             logger.info(
                 "connector rpc response received connector_id={} method={} request_id={} elapsed_ms={:.1f}",
                 connector_id,
@@ -538,8 +550,11 @@ class ConnectorRpcManager:
                 json.dumps(envelope, ensure_ascii=False, separators=(",", ":")),
             )
             if not subscribers:
-                raise ConnectorOfflineError("connector owner is unavailable")
-            response = await asyncio.wait_for(future, timeout=timeout)
+                raise ConnectorDispatchNotStartedError("connector owner is unavailable")
+            try:
+                response = await asyncio.wait_for(future, timeout=timeout)
+            except asyncio.TimeoutError as exc:
+                raise ConnectorDispatchUnknownError("connector routed ACK timed out") from exc
         finally:
             self._routed_pending.pop(request_id, None)
         if response.get("ok") is True:
@@ -548,9 +563,9 @@ class ConnectorRpcManager:
         error_type = error.get("type")
         message = error.get("message") or "connector RPC routing failed"
         if error_type == "offline":
-            raise ConnectorOfflineError(message)
+            raise ConnectorDispatchUnknownError(message)
         if error_type == "timeout":
-            raise TimeoutError(message)
+            raise ConnectorDispatchUnknownError(message)
         raise ConnectorRpcError(error.get("code", "connector_error"), message)
 
     async def _listen(self) -> None:

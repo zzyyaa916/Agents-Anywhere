@@ -21,8 +21,8 @@ from sqlalchemy.pool import NullPool
 from agent_server.infra.db.engine import resolve_db_url
 
 BASELINE_V2_REVISION = "v2_0"
-CURRENT_SCHEMA_REVISION = "v2_74"
-CURRENT_SCHEMA_VERSION = "2.74"
+CURRENT_SCHEMA_REVISION = "v2_75"
+CURRENT_SCHEMA_VERSION = "2.75"
 POSTGRES_MIGRATION_LOCK_ID = 0x414147454E545332
 DEFAULT_MIGRATION_LOCK_TIMEOUT_SECONDS = 120.0
 
@@ -740,6 +740,19 @@ def _classify_sync(connection) -> UnversionedDatabase:
                 if revision != "v2_73" or not _file_grants_complete(connection):
                     return UnversionedDatabase("unknown")
                 revision = "v2_74"
+            if "client_message_receipts" in tables:
+                # PR1-MSG-001: the v2_75 table is additive; require its exact
+                # columns so a partially-created schema stays unknown.
+                required = {
+                    "session_id", "client_message_id", "content_digest", "state",
+                    "attempt_id", "result_json", "error_code", "error_message",
+                    "created_at", "updated_at", "dispatched_at",
+                }
+                if revision != "v2_74" or not required.issubset(
+                    _column_names(inspector, "client_message_receipts")
+                ):
+                    return UnversionedDatabase("unknown")
+                revision = "v2_75"
             return UnversionedDatabase("v2", revision)
         if "approvals" in tables:
             if {"presence_instance_id", "presence_connection_id"}.issubset(

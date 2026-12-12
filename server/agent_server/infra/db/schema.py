@@ -821,6 +821,20 @@ session_runtime_event_receipts = Table(
     Column("source_event_id", Text, primary_key=True),
     Column("event_digest", Text, nullable=False),
 )
+client_message_receipts = Table(
+    "client_message_receipts", metadata,
+    Column("session_id", Text, ForeignKey("sessions.id", ondelete="CASCADE"), primary_key=True),
+    Column("client_message_id", Text, primary_key=True),
+    Column("content_digest", Text, nullable=False),
+    Column("state", Text, nullable=False),
+    Column("attempt_id", Text, nullable=False),
+    Column("result_json", Text, nullable=True),
+    Column("error_code", Text, nullable=True),
+    Column("error_message", Text, nullable=True),
+    Column("created_at", Text, nullable=False),
+    Column("updated_at", Text, nullable=False),
+    Column("dispatched_at", Text, nullable=True),
+)
 session_planning = Table("session_planning", metadata,
     Column("session_id", Text, ForeignKey("sessions.id", ondelete="CASCADE"), primary_key=True),
     Column("payload", Text, nullable=False))
