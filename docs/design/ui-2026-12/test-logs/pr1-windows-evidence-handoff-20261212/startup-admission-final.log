@@ -1,0 +1,5 @@
+[20261212T075113-1925419-16076] class=heavy start=2026-12-12T07:51:13+00:00 cmd=/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python /home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-takeover-tools/start_windows_link.py
+[20261212T075113-1925419-16076] admitted avail=19599MB psi_full60=0.00 disk=12G waited=0s
+[20261212T075113-1925419-16076] launching scope=aa-task-20261212T075113-1925419-16076
+{"serverUrl": "http://127.0.0.1:56641", "sourceHEAD": "175a87ea1213d1a3d9dfd82a5e524c3f2c7df1b9", "checkoutHEAD": "45feb38a5f07c03b881bc436db9ed71e2adbc7b9", "serverPid": 1925740, "redisPid": 1925655, "pgData": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-takeover-tools/pg", "pgSocket": "/var/lib/ai-agents/codex/pr1-winlink-sockets", "database": "aa_pr1_windows_link_test", "credentialFile": "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-takeover-tools/windows-dsh-handoff/test-server-account.json", "owner": "ai-codex", "TZ": "Asia/Shanghai", "authConfigHTTP": 200, "loginHTTP": 200, "authMeHTTP": 200, "postgresRedis": "private Unix sockets, no TCP listeners", "newAccountOnly": true}
+[20261212T075113-1925419-16076] exit=0 reason=ok end=2026-12-12T07:51:17+00:00

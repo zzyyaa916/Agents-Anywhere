@@ -1,0 +1,20 @@
+2026-12-12 15:49:57.621 CST [1923872] LOG:  starting PostgreSQL 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1) on aarch64-unknown-linux-gnu, compiled by gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 64-bit
+2026-12-12 15:49:57.621 CST [1923872] LOG:  Unix-domain socket path "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-takeover-tools/windows-link-private/.s.PGSQL.56621" is too long (maximum 107 bytes)
+2026-12-12 15:49:57.621 CST [1923872] WARNING:  could not create Unix-domain socket in directory "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-takeover-tools/windows-link-private"
+2026-12-12 15:49:57.621 CST [1923872] FATAL:  could not create any Unix-domain sockets
+2026-12-12 15:49:57.622 CST [1923872] LOG:  database system is shut down
+2026-12-12 15:50:26.273 CST [1924470] LOG:  starting PostgreSQL 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1) on aarch64-unknown-linux-gnu, compiled by gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 64-bit
+2026-12-12 15:50:26.275 CST [1924470] LOG:  listening on Unix socket "/var/lib/ai-agents/codex/pr1-winlink-sockets/.s.PGSQL.56621"
+2026-12-12 15:50:26.284 CST [1924490] LOG:  database system was shut down at 2026-12-12 15:39:20 CST
+2026-12-12 15:50:26.290 CST [1924470] LOG:  database system is ready to accept connections
+2026-12-12 15:50:29.123 CST [1924470] LOG:  received fast shutdown request
+2026-12-12 15:50:29.126 CST [1924470] LOG:  aborting any active transactions
+2026-12-12 15:50:29.130 CST [1924470] LOG:  background worker "logical replication launcher" (PID 1924499) exited with exit code 1
+2026-12-12 15:50:29.130 CST [1924488] LOG:  shutting down
+2026-12-12 15:50:29.132 CST [1924488] LOG:  checkpoint starting: shutdown immediate
+2026-12-12 15:50:29.160 CST [1924488] LOG:  checkpoint complete: wrote 948 buffers (46.3%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.019 s, sync=0.005 s, total=0.031 s; sync files=303, longest=0.002 s, average=0.001 s; distance=4406 kB, estimate=4406 kB; lsn=0/10F0FE38, redo lsn=0/10F0FE38
+2026-12-12 15:50:29.176 CST [1924470] LOG:  database system is shut down
+2026-12-12 15:51:13.328 CST [1925586] LOG:  starting PostgreSQL 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1) on aarch64-unknown-linux-gnu, compiled by gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 64-bit
+2026-12-12 15:51:13.330 CST [1925586] LOG:  listening on Unix socket "/var/lib/ai-agents/codex/pr1-winlink-sockets/.s.PGSQL.56621"
+2026-12-12 15:51:13.338 CST [1925605] LOG:  database system was shut down at 2026-12-12 15:50:29 CST
+2026-12-12 15:51:13.345 CST [1925586] LOG:  database system is ready to accept connections

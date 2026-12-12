@@ -1,0 +1,1 @@
+Managed servers use the fixed AI config; do not override -F. Use: ai-ssh arm '<command>'

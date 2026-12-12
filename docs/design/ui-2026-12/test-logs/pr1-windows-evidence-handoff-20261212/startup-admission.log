@@ -1,0 +1,13 @@
+[20261212T074957-1923741-27543] class=heavy start=2026-12-12T07:49:57+00:00 cmd=/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python /home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-takeover-tools/start_windows_link.py
+[20261212T074957-1923741-27543] admitted avail=19610MB psi_full60=0.00 disk=12G waited=0s
+[20261212T074957-1923741-27543] launching scope=aa-task-20261212T074957-1923741-27543
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-takeover-tools/start_windows_link.py", line 21, in <module>
+    run([pg/'pg_ctl','-D',data,'-l',private/'postgres.private.log','-o',f"-h '' -p {port} -k {private} -c timezone=Asia/Shanghai -c shared_buffers=16MB",'start'])
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-takeover-tools/start_windows_link.py", line 20, in run
+    with (private/'startup.private.log').open('ab') as f:subprocess.run(list(map(str,args)),env=env,stdout=f,stderr=subprocess.STDOUT,check=True)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_ctl', '-D', '/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-takeover-tools/pg', '-l', '/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-takeover-tools/windows-link-private/postgres.private.log', '-o', "-h '' -p 56621 -k /home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-takeover-tools/windows-link-private -c timezone=Asia/Shanghai -c shared_buffers=16MB", 'start']' returned non-zero exit status 1.
+[20261212T074957-1923741-27543] exit=1 reason=ok end=2026-12-12T07:49:57+00:00

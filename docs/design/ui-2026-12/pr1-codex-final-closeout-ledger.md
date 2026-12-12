@@ -794,3 +794,9 @@ NO-GO。本轮R1/TA02、A12-MIG01、Windows祖先链源码复审通过范围保�
 | 当前修复负责人 | DSH（等待总指挥统一命令）；Codex只审核/探查/记录，不修改产品代码 |
 
 真实Windows操作与原始证据一次性配合清单在统一报告第8节。未完成必要验收不豁免；用户单账号、新版IPC例外按原裁定保留。最终独立复审/整体回归必须针对DSH统一修复后的最终HEAD，不能拿本轮HEAD替代。
+
+### 2026-12-12 总指挥认可45feb38a后的剩余证据交接
+
+两项P1已由总指挥确认；ARM已通过测试保持有效，未重复。本轮只补协作环境就绪检查：Codex自有Server回环56641及新专用测试API账号就绪，PG/Redis私有Unix socket无TCP。旧56541登录配置500，不作为可用入口。Codex本人SSH转发56641被`administratively prohibited`拒绝，Windows端到端仍BLOCKED；交DSH用自己的既有授权身份核验，必要系统转发权限由DSH按现有治理处理，本方未修改或绕过SSH策略。
+
+[安全交接](pr1-windows-safe-handoff.md)给出隧道命令、可信指纹、专用凭据文件路径和一次性原件清单；[两项P1联合契约及21项验收矩阵](pr1-joint-fix-acceptance-contract.md)固定receipt/RPC/attempt fencing/迟到结果对账/生命周期/旧客户端/迁移/升级回滚联合边界。新增确认产品缺陷为0；Windows锁、TA06、并行接管、AA2.8原件结果未到，不能最终封版施工清单或安排修复。冻结设计及产品代码未改，生产未操作。

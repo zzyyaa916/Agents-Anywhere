@@ -1,0 +1,7 @@
+{
+  "snapshotTimeUTC": "2026-12-12T07:55:31.233226+00:00",
+  "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/windows-link-private/snapshots/server-startup-20261212T0755.private.log",
+  "privateOriginalSHA256": "cbe0c76c2338d7b5f43f3ede89b68ab20b1e25cb362f15f6f5630c888cc81134",
+  "publicDerivative": "server-startup.redacted.log",
+  "redactions": "setup-token value only; this derivative is NOT an untouched raw original"
+}

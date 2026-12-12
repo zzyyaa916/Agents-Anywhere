@@ -1,0 +1,39 @@
+{
+  "timeUTC": "2026-12-12T07:55:31.738890+00:00",
+  "sourceHEAD": "175a87ea1213d1a3d9dfd82a5e524c3f2c7df1b9",
+  "node": "v24.21.0",
+  "python": "Python 3.12.16",
+  "TZ": "Asia/Shanghai",
+  "regressionSuitesRepeated": 0,
+  "checks": [
+    {
+      "port": 56541,
+      "path": "/api/v2/auth/config",
+      "error": "HTTP Error 500: Internal Server Error"
+    },
+    {
+      "port": 56541,
+      "path": "/api/v2/health",
+      "status": 200
+    },
+    {
+      "port": 56641,
+      "path": "/api/v2/auth/config",
+      "status": 200
+    },
+    {
+      "port": 56641,
+      "path": "/api/v2/health",
+      "status": 200
+    }
+  ],
+  "sshProbe": {
+    "status": "BLOCKED",
+    "exitCode": 1,
+    "reason": "UID-bound ai-ssh forwarding administratively prohibited",
+    "evidence": "ssh-tunnel-probe-retry.stderr.log",
+    "windowsIdentityNotTested": true
+  },
+  "windowsEvidenceReceived": false,
+  "note": "Only environment readiness, no model tasks, no product code changes"
+}
