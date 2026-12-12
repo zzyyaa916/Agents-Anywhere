@@ -844,7 +844,7 @@ def _client_receipts_complete(inspector, *, include_fencing: bool) -> bool:
     )).scalars().all()
     return all(any(index["column_names"] == columns
                    and index["name"] in valid_indexes
-                   and not index.get("dialect_options", {}).get("postgresql_where")
+                   and index.get("dialect_options", {}).get("postgresql_where") is None
                    for index in indexes) for columns in required_indexes)
 
 
