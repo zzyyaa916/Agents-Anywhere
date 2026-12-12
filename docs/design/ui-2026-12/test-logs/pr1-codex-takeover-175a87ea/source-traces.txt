@@ -1,0 +1,304 @@
+
+SOURCE EVIDENCE ONLY: server/agent_server/infra/connector_rpc.py@175a87ea
+75:             self._connections.get(connection.connector_id) is connection
+76:             and not connection.invalidated
+77:             and self._is_local_live(connection)
+78:         )
+79: 
+80:     async def _invalidate(self, connection: ConnectorConnection, reason: str) -> None:
+81:         connection.invalidated = True
+82:         self._fail_pending(connection, reason)
+83:         if connection.abort_notifications is not None:
+84:             await connection.abort_notifications()
+85: 
+86:     async def begin_drain(self, connection: ConnectorConnection) -> bool:
+87:         """Keep the lease until accepted work finishes, but stop routing RPCs."""
+88:         if not self.accepts_notifications(connection):
+89:             await self._invalidate(connection, "connector ownership was lost")
+90:             return False
+91:         previous = self._lease_value(connection)
+92:         connection.draining = True
+93:         self._fail_pending(connection, "connector disconnected")
+94:         if self._coordinator.distributed and not await self._coordinator.replace_if_value(
+95:             self._lease_key(connection.connector_id), previous, self._lease_value(connection),
+96:             ttl_seconds=self._heartbeat_timeout_seconds,
+97:         ):
+98:             await self._invalidate(connection, "connector ownership was lost")
+99:             return False
+100:         connection.last_seen_monotonic = self._clock()
+
+SOURCE EVIDENCE ONLY: server/agent_server/infra/connector_rpc.py@175a87ea
+455:         return None
+456: 
+457:     async def _request_local(
+458:         self,
+459:         connection: ConnectorConnection,
+460:         method: str,
+461:         params: dict[str, Any],
+462:         *,
+463:         timeout: float,
+464:     ) -> Any:
+465:         connector_id = connection.connector_id
+466:         request_id = f"rpc_{secrets.token_urlsafe(10)}"
+467:         request_started_at = time.monotonic()
+468:         future: asyncio.Future[dict[str, Any]] = (
+469:             asyncio.get_running_loop().create_future()
+470:         )
+471:         connection.pending[request_id] = future
+472:         try:
+473:             async with connection.send_lock:
+474:                 if self._connections.get(
+475:                     connector_id
+476:                 ) is not connection or not self._is_local_online(connection):
+477:                     raise ConnectorOfflineError("connector is offline")
+478:                 try:
+479:                     await connection.websocket.send_json(
+480:                         {
+481:                             "id": request_id,
+482:                             "type": "request",
+483:                             "method": method,
+484:                             "params": params,
+485:                         }
+486:                     )
+487:                     logger.info(
+488:                         "connector rpc request sent connector_id={} method={} request_id={}",
+489:                         connector_id,
+490:                         method,
+491:                         request_id,
+492:                     )
+493:                 except (RuntimeError, OSError) as exc:
+494:                     await self.unregister(connector_id, connection)
+495:                     if future.done():
+496:                         future.exception()
+497:                     raise ConnectorOfflineError("connector disconnected") from exc
+498:             response = await asyncio.wait_for(future, timeout=timeout)
+499:             logger.info(
+500:                 "connector rpc response received connector_id={} method={} request_id={} elapsed_ms={:.1f}",
+501:                 connector_id,
+502:                 method,
+503:                 request_id,
+504:                 (time.monotonic() - request_started_at) * 1000,
+505:             )
+506:         finally:
+507:             connection.pending.pop(request_id, None)
+508: 
+509:         if response.get("ok") is True:
+510:             return response.get("result")
+511:         error = response.get("error") or {}
+512:         raise ConnectorRpcError(
+513:             error.get("code", "connector_error"),
+514:             error.get("message", "connector error"),
+515:         )
+516: 
+517:     async def _route(
+518:         self,
+
+SOURCE EVIDENCE ONLY: server/agent_server/infra/connector_rpc.py@175a87ea
+765:             return value.decode("utf-8")
+766:         return str(value)
+767: 
+768:     def _fail_pending(self, connection: ConnectorConnection, message: str) -> None:
+769:         for future in connection.pending.values():
+770:             if not future.done():
+771:                 future.set_exception(ConnectorOfflineError(message))
+772: 
+773:     def _fail_routed_pending(self, message: str) -> None:
+774:         for future in self._routed_pending.values():
+775:             if not future.done():
+776:                 future.set_exception(ConnectorOfflineError(message))
+777:         self._routed_pending.clear()
+
+SOURCE EVIDENCE ONLY: server/agent_server/services/session_run.py@175a87ea
+652:     async def _claim_client_message(
+653:         self, session_id: str, client_message_id: str, digest: str
+654:     ) -> str:
+655:         """Persisted idempotency receipt for a client message.
+656: 
+657:         Reuses the existing per-session runtime-event receipt table, unique on
+658:         (session_id, source_event_id). The first request wins; a later request
+659:         with the same digest is a duplicate and is never dispatched again.
+660:         """
+661:         from sqlalchemy import select
+662:         from sqlalchemy.dialects.postgresql import insert as pg_insert
+663:         from agent_server.infra.db.schema import session_runtime_event_receipts as receipts
+664: 
+665:         key = "client:" + client_message_id
+666:         async with self._store._engine.begin() as conn:
+667:             inserted = await conn.execute(
+668:                 pg_insert(receipts)
+669:                 .values(session_id=session_id, source_event_id=key, event_digest=digest)
+670:                 .on_conflict_do_nothing(index_elements=["session_id", "source_event_id"])
+671:                 .returning(receipts.c.source_event_id)
+672:             )
+673:             if inserted.first() is not None:
+674:                 return "claimed"
+675:             existing = await conn.execute(
+676:                 select(receipts.c.event_digest).where(
+677:                     receipts.c.session_id == session_id,
+678:                     receipts.c.source_event_id == key,
+679:                 )
+680:             )
+681:             previous = existing.scalar_one_or_none()
+682:         return "conflict" if previous != digest else "duplicate"
+683: 
+684:     async def send_message(
+685:         self,
+686:         session_id: str,
+687:         payload: MessageCreateRequest,
+688:         *,
+689:         user_id: str,
+690:         automation: bool = False,
+691:         lifecycle_source: str = "user",
+692:     ) -> RpcResponsePayload:
+693:         try:
+694:             session = await self._store.get_session(session_id, user_id=user_id)
+695:         except KeyError:
+696:             raise SessionRunNotFoundError("session not found") from None
+697: 
+698:         if not automation and self._review_user is not None:
+699:             await self._review_user(session_id)
+700:         if session.archived:
+701:             raise SessionRunConflictError(_session_source_error_detail(session))
+702:         if not session.takeover:
+703:             raise SessionRunConflictError("session is read-only until takeover is enabled")
+704:         if not automation and hasattr(self._store, "cancel_auto_resume"):
+705:             await self._store.cancel_auto_resume(session_id)
+706:         if not await self._manager.is_online(session.connectorId):
+707:             raise SessionRunConflictError("connector is offline")
+708:         if payload.clientMessageId:
+709:             digest = hashlib.sha256(
+710:                 json.dumps(
+711:                     payload.model_dump(mode="json", exclude={"clientMessageId"}),
+712:                     sort_keys=True,
+713:                     ensure_ascii=False,
+714:                 ).encode()
+715:             ).hexdigest()
+716:             claim = await self._claim_client_message(
+717:                 session_id, payload.clientMessageId, digest
+718:             )
+719:             if claim == "conflict":
+720:                 raise SessionRunConflictError({
+721:                     "code": "client_message_conflict",
+722:                     "message": "clientMessageId was already used with different content",
+723:                 })
+724:             if claim == "duplicate":
+725:                 return RpcResponsePayload(
+726:                     ok=True,
+727:                     result={"duplicate": True, "clientMessageId": payload.clientMessageId},
+728:                 )
+729:         async with self._admitted(session.connectorId, _session_runtime_id(session), user_id=user_id):
+730:             claimed = "unmanaged"
+731:             if not automation and hasattr(self._store, "claim_manual_resume_queue"):
+732:                 try:
+733:                     claimed = await self._store.claim_manual_resume_queue(session_id, payload)
+734:                 except ValueError as error:
+735:                     raise SessionRunConflictError(str(error)) from error
+736:                 if claimed == "sent":
+737:                     return RpcResponsePayload(ok=True, result={"queueConsumed":True})
+738:             source = "queue" if claimed == "claimed" else lifecycle_source
+739:             try:
+740:                 result = await self._send_message_admitted(session, payload, user_id=user_id,
+741:                                                            lifecycle_source=source)
+742:             except Exception:
+743:                 if claimed == "claimed": await self._store.finish_manual_resume_queue(session_id,payload.clientMessageId,"unknown")
+744:                 raise
+745:             if claimed == "claimed": await self._store.finish_manual_resume_queue(session_id,payload.clientMessageId,"sent")
+746:             return result
+747: 
+748:     async def _send_message_admitted(
+749:         self,
+750:         session: SessionView,
+
+SOURCE EVIDENCE ONLY: server/agent_server/services/session_run.py@175a87ea
+830:             # Older Connectors ignore unknown params; they never report bound facts.
+831:             params["executionBinding"] = binding
+832:         try:
+833:             await self._store.start_active_run(
+834:                 session_id=session_id,
+835:                 runtime=session.runtime,
+836:                 runtime_id=_session_runtime_id(session),
+837:                 external_session_id=session.externalSessionId,
+838:                 params=params,
+839:             )
+840:         except KeyError:
+841:             raise SessionRunNotFoundError("session not found") from None
+842: 
+843:         try:
+844:             result = await self._manager.request(
+845:                 session.connectorId,
+846:                 "session.send_message",
+847:                 params,
+848:             )
+849:         except ConnectorOfflineError as exc:
+850:             await self._store.clear_active_run(session_id)
+851:             await self._control_execution_work(session_id, binding, "failed")
+852:             raise SessionRunConflictError(str(exc)) from exc
+853:         except ConnectorRpcError as exc:
+854:             await self._store.clear_active_run(session_id)
+855:             await self._control_execution_work(session_id, binding, "unknown")
+856:             raise SessionRunUpstreamError(exc.message or exc.code) from exc
+857:         if isinstance(result, dict) and result.get("ok") is False:
+858:             await self._store.clear_active_run(session_id)
+859:             await self._control_execution_work(session_id, binding, "failed")
+860:             await self._persist_operation_source_state(session, result)
+861:             code = result.get("code")
+862:             message = result.get("message")
+863:             raise SessionRunConflictError(
+864:                 {
+865:                     "code": code if isinstance(code, str) else "runtime_operation_failed",
+866:                     "message": (
+867:                         message
+868:                         if isinstance(message, str)
+
+SOURCE EVIDENCE ONLY: server/agent_server/core/execution_lifecycle.py@175a87ea
+391: def record_control(current: dict | None, *, kind: str, work_id: str | None = None,
+392:                    operation_id_hash: str | None = None) -> dict | None:
+393:     """Server-accepted control (cancel/interrupt/failed dispatch) on current work."""
+394:     if current is None:
+395:         return None
+396:     if work_id is not None and current["work"]["workId"] != work_id:
+397:         raise LifecycleRejected("control does not bind to current work")
+398:     if current["control"] is not None and current["control"]["kind"] == kind:
+399:         return current
+400:     nxt = _copy(current)
+401:     nxt["control"] = {"workId": current["work"]["workId"], "attemptId": current["work"]["attemptId"],
+402:                       "operationIdHash": operation_id_hash, "kind": kind}
+403:     return validate(nxt)
+404: 
+405: 
+406: def require_review(current: dict | None) -> dict | None:
+407:     if current is None or current["work"]["reviewRequired"]:
+408:         return current
+409:     nxt = _copy(current)
+410:     nxt["work"]["reviewRequired"] = True
+411:     return validate(nxt)
+412: 
+413: 
+414: # ---------------------------------------------------------------- projection
+415: 
+416: 
+417: def execution_finished_normally(reg: dict | None) -> bool:
+418:     """Lifecycle facts alone say: current attempt ended natively normal and drained."""
+419:     if reg is None or reg["control"] is not None:
+420:         return False
+421:     work, e, t, d = reg["work"], reg["execution"], reg["terminal"], reg["drain"]
+422:     if work["attemptId"] is None or e is None or t is None or d is None:
+423:         return False
+424:     binding = (work["workId"], work["attemptId"])
+425:     if (e["workId"], e["attemptId"]) != binding or (t["workId"], t["attemptId"]) != binding \
+426:             or (d["workId"], d["attemptId"]) != binding:
+427:         return False
+428:     if (t["nativeExecutionId"], t["hostEpoch"]) != (e["nativeExecutionId"], e["hostEpoch"]):
+429:         return False
+430:     if (d["nativeExecutionId"], d["hostEpoch"]) != (t["nativeExecutionId"], t["hostEpoch"]):
+431:         return False
+432:     if t["outcome"] != "normal" or t["conflict"] or t["normalSource"] not in NORMAL_SOURCES:
+433:         return False
+434:     return d["observationSeq"] > t["observationSeq"]
+435: 
+436: 
+437: def stopped_abnormally(reg: dict | None) -> bool:
+438:     if reg is None:
+439:         return False
+440:     if reg["control"] is not None:
+441:         return True

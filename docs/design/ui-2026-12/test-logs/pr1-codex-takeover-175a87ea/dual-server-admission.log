@@ -1,0 +1,7 @@
+[20261212T073857-1910730-1347] class=heavy start=2026-12-12T07:38:57+00:00 cmd=/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python /home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-takeover-tools/run_dual_server.py
+[20261212T073857-1910730-1347] admitted avail=19587MB psi_full60=0.00 disk=12G waited=0s
+[20261212T073857-1910730-1347] launching scope=aa-task-20261212T073857-1910730-1347
+pg-dual-start 0
+dual-server 0
+pg-dual-stop 0
+[20261212T073857-1910730-1347] exit=0 reason=ok end=2026-12-12T07:39:20+00:00

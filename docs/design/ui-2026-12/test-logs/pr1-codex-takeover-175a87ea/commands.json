@@ -1,0 +1,116 @@
+{
+  "HEAD": "175a87ea1213d1a3d9dfd82a5e524c3f2c7df1b9",
+  "TZ": "Asia/Shanghai",
+  "testCounts": {
+    "executed": 0,
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0
+  },
+  "admission": "BLOCKED: NoNewPrivs=1 prevents aa-task-run sudo; runner never started",
+  "commands": [
+    {
+      "command": [
+        "id"
+      ],
+      "exitCode": 0,
+      "log": "baseline-00.log",
+      "SHA256": "b4170b0d9004c7f53bed9f95af01c445b971068a6c6091c7b4c8a42837556627"
+    },
+    {
+      "command": [
+        "hostname"
+      ],
+      "exitCode": 0,
+      "log": "baseline-01.log",
+      "SHA256": "99ce2e43511aa5e29f71b46ad1f44e088c5324f41726902b9b371f0b6848c54d"
+    },
+    {
+      "command": [
+        "uname",
+        "-m"
+      ],
+      "exitCode": 0,
+      "log": "baseline-02.log",
+      "SHA256": "5121ae59314a84da7b4d9587374398f1afa2000b243b3e54f491adefaac54f92"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "safe.directory=/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-integrated",
+        "-C",
+        "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-integrated",
+        "status",
+        "--short",
+        "--branch"
+      ],
+      "exitCode": 0,
+      "log": "baseline-03.log",
+      "SHA256": "8f2b0193a76d07ac36afa47eb8f08229deadc831640b7f90194fa84d88a2cd51"
+    },
+    {
+      "command": [
+        "git",
+        "-C",
+        "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover",
+        "ls-remote",
+        "origin",
+        "refs/heads/feat/pr1-final-integrated"
+      ],
+      "exitCode": 0,
+      "log": "baseline-04.log",
+      "SHA256": "d31edf3e1d98fa4dc2ce6059e657b5552482478335e238dde4514800a2c82b48"
+    },
+    {
+      "command": [
+        "/opt/node24/bin/node",
+        "--version"
+      ],
+      "exitCode": 0,
+      "log": "baseline-05.log",
+      "SHA256": "f2ec568164f99546161909b0189b57bb5be3e80f8e2ccd8a51a4aed8c4055a04"
+    },
+    {
+      "command": [
+        "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/python",
+        "--version"
+      ],
+      "exitCode": 0,
+      "log": "baseline-06.log",
+      "SHA256": "9d0ae83e540febd225949f3df4aba97c7a9f79fcf745d6c835780f52a57b50cf"
+    },
+    {
+      "command": [
+        "sha256sum",
+        "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-integrated/docs/design/ui-2026-12/aa-fork-ui-design.html"
+      ],
+      "exitCode": 0,
+      "log": "baseline-07.log",
+      "SHA256": "25414035b374d7267cd00432027eed974d40bbb881c900f121ff0dd9f42dac4e"
+    },
+    {
+      "command": [
+        "grep",
+        "NoNewPrivs",
+        "/proc/self/status"
+      ],
+      "exitCode": 0,
+      "log": "baseline-08.log",
+      "SHA256": "6a81498f9c250da76545c43c57b29f96387c6ff23b5abaf4c64ebc512582d568"
+    },
+    {
+      "command": [
+        "/usr/local/bin/aa-task-run",
+        "--class",
+        "heavy",
+        "--",
+        "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/python",
+        "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/run_audit.py"
+      ],
+      "exitCode": 1,
+      "log": "baseline-09.log",
+      "SHA256": "d6f52ee0a598ed69e751482abd1cabce3f0139ba1b2ed66ec487455ff0106015"
+    }
+  ]
+}

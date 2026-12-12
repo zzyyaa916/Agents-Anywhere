@@ -1,0 +1,85 @@
+{
+  "HEAD": "175a87ea1213d1a3d9dfd82a5e524c3f2c7df1b9",
+  "UTC": "2026-12-12T07:27:51.298551+00:00",
+  "scope": "read-only Git source inspection; not real client acceptance or migration execution",
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "-c",
+        "safe.directory=*",
+        "-C",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated",
+        "diff",
+        "--name-status",
+        "60bc4697..HEAD",
+        "--",
+        "server/migrations/versions"
+      ],
+      "exit": 0,
+      "stdout": "A\tserver/migrations/versions/v2_67.py\nA\tserver/migrations/versions/v2_68.py\nA\tserver/migrations/versions/v2_69.py\nA\tserver/migrations/versions/v2_70.py\nA\tserver/migrations/versions/v2_71.py\nA\tserver/migrations/versions/v2_72.py\nA\tserver/migrations/versions/v2_73.py\nA\tserver/migrations/versions/v2_74.py\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "safe.directory=*",
+        "-C",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated",
+        "log",
+        "--oneline",
+        "--diff-filter=M",
+        "--",
+        "server/migrations/versions/v2_72.py",
+        "server/migrations/versions/v2_73.py",
+        "server/migrations/versions/v2_74.py"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "safe.directory=*",
+        "-C",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated",
+        "diff",
+        "60bc4697..HEAD",
+        "--",
+        "server/agent_server/api/auth.py"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "safe.directory=*",
+        "-C",
+        "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-integrated",
+        "log",
+        "--format=%h %an %s",
+        "735a0612..HEAD",
+        "--",
+        "server/agent_server",
+        "connector/connector",
+        "web-next/src",
+        "desktop-workbench"
+      ],
+      "exit": 0,
+      "stdout": "175a87ea DSH fix(server): persist client-message idempotency receipts before dispatch\n4875cc1d DSH fix(con): guard POSIX-only reader workspace on Windows; align Windows test paths\n3d5e6825 Claude-Code feat(con+dsk): Fork Codex shares the official CODEX_HOME and restores official desktop linkage\nc2b62fb3 Claude-Code fix(con): port upstream #541 Codex takeover fixes (send failure, stale running state)\n61807c85 Claude-Code fix(be+con+fe): A-7/A-8 plan 1: no automatic reset-credit use without trusted execution identity\nb3cf43bd Claude-Code fix(be): TA-06 never sign or accept tokens with an empty or published server secret\n42b6f24f Claude Code merge: integrate Claude final line (feat/pr1-final-claude 963daec8) into unified PR1 candidate\n82c30e03 Claude fix(con): TA-04 Windows root ancestor chain and TA-01 executor hardening\n69c1efa9 Claude fix(be): R1-CX-01/02 entry type checks and atomic live-host CAS; A12-MIG-01 structural v2_74 recognition\n4edc2a2b Claude feat(be+con): TA-02 Goal and other host-originated executions can complete automatically\nb147fb43 Claude fix(be+con): A-12 keep preview root as a path, normalise client paths, picker drives; align legacy fs tests\ncfc0ca63 Claude feat(con): A-12 Windows handle-based file boundary (pending real Windows acceptance)\n436b6c89 Claude feat(be): A-12 stop in-flight transfers once their grant is revoked\n3e77b6c7 Claude fix(fe): A-12 grants panel in the session All files tab and tree reload after grant changes\na5a74579 Claude wip(be): A-12 Connector refusal maps to 403\ncd98bc37 Claude wip(fe): A-12 file access grants panel (view, authorize, revoke, broad-root confirmation)\ne370fe15 Claude wip(fe): A-12 bind every file request to its session; pickers list directories only\n4c5c4bcc Claude wip(be): A-12 v2_74 recognition, real-PG endpoint and isolation tests\n6129380d Claude wip(con+be): A-12 file access grants (Server gate, Connector handle-based boundary)\ndc94198a Claude feat(be): R1 entry sources, auto-resume continuation and review work binding\n3326416e Claude fix(be+con): R1-CX-01/02 strict type checks and trusted live lifecycle host\n825a6ba7 Claude chore(be): lint A-9 test and board progress imports\nf3c802be Claude fix(be): A-9 queued work counts as running only with a real Server dispatcher\n2b11884f Claude feat(fe): R1 board ignores snapshots older than a card's known work revision\n9dd626a6 Claude feat(con): R1 Claude adapter reports whitelisted success and drains after release\n06b08a5b Claude fix(be): recognise only complete v2_73 lifecycle structure; declare constraints in metadata\n16305879 Claude feat(con+be): R1 automatic completion from bounded execution lifecycle facts\n",
+      "stderr": ""
+    }
+  ],
+  "files": {
+    "server/migrations/versions/v2_72.py": "74b105d4bb0b9ac4daba8ff9bda2a65cfaf4b855791c7b32ba9e0676326a50d6",
+    "server/migrations/versions/v2_73.py": "68f77b12007a1ce3bee70ad3b1b7b286a67aa809fc7c5a2198b0ac6a34e78d43",
+    "server/migrations/versions/v2_74.py": "5874bc1653beb1deb571781b953c84ff9d546cfc27dc3ecf672cc20b6dd03f37",
+    "docs/design/ui-2026-12/pr1-codex-final-closeout-ledger.md": "2f6731b3765058451b1eaa00b9acdc64f7541102f47b419916874d895c87fe52"
+  }
+}

@@ -772,3 +772,25 @@ NO-GO。本轮R1/TA02、A12-MIG01、Windows祖先链源码复审通过范围保�
 | CODEX-LINKAGE | 施工完成：Fork Codex 共用官方 CODEX_HOME，系统 Codex/IPC/deeplink 默认开启；移植上游 d8c4e60a（#541）；旧 Fork 历史目录保留；待 DSH 独立审核与 Windows 实机 | c2b62fb3、3d5e6825、aecd0b4a；`pr1-codex-official-linkage-restore.md` |
 | CODEX-IPC-26.1201 | 新发现：官方扩展自 26.1123 起不再包含 owner/follower IPC 方法名（26.1106 仍有）；上游无适配；未改版本表；owner/follower 预计不可用，待 Windows 实测并另行裁定 | 同上 §4 |
 | 测试服务中断 | 本方隔离 PG/Redis/测试 Server 于 06:52 UTC 被外部停止；已按原配置重启，测试账号与凭据有效 | `test-logs/pr1-codex-linkage-aecd0b4a/` |
+
+## 2026-12-12 Codex 接替最终审核：统一缺陷与验收状态对账
+
+本段只追加本轮状态，保留上述历史审核/失败记录和总指挥既有裁定。当前产品HEAD `175a87ea1213d1a3d9dfd82a5e524c3f2c7df1b9`，完整定义见 [统一报告](pr1-final-unified-defect-report.md)。仍 NO-GO，不进入产品修复或生产部署。
+
+| 事项 | 本轮对账 |
+|---|---|
+| PR1-MSG-001 | 既有消息幂等P1，CONFIRMED DEFECT / PENDING FIX / RETEST REQUIRED；Claude原始未提交报告/7项日志校验保全；统一交总指挥下令DSH修复，不单独提前施工 |
+| PR1-RECOVERY-001 | 新P1，已发送RPC失去ACK后误记明确失败，源码+协议探针确认；不依赖消息ID，与R1-CX/TA02不重复；真实模型复验待Windows |
+| Windows锁超时 | 事故真实、根因未定位，BLOCKED原始日志；ARM真实Redis窄路径通过不能关单 |
+| 非IPC | 结束后Home/导入/接管/AA-SEND-OK继承PASS；当前官方运行中双writer负测NOT RUN，不能最终判安全 |
+| 新版IPC | 按用户裁定OUT OF SCOPE；不研究/不适配，不作为上线阻断 |
+| 真实任务恢复 | 不能用session保留/online代替；模型任务断线、异常退出、Server重启矩阵待Windows，且受两项P1影响 |
+| A7/A8 | 总指挥既有关单继承；源码双层fail closed及本轮定向自动化通过；不消费生产卡，不重新施工 |
+| OAuth | 同账号退出/重登操作已通过，保留；补验正常真实任务与旧资格拒绝，无需再要求登录。不同账号NOT RUN — single-account-user-exception（非阻断） |
+| AA 2.8.0 | 真实隔离安装已通过，禁止重复安装/覆盖日常环境；真实连接ARM、任务、安全降级、升级回滚及数据完整尚NOT RUN |
+| Windows os.getuid | 4875cc1d独立审核通过、37 passed/18 skipped继承，不重开施工 |
+| TA06 | DSH正式9443只读检查SAFE事实继承；独立原件/SHA审核BLOCKED，未再次访问生产 |
+| 迁移 | 旧迁移未改，当前v2_74；receipt新增状态迁移待施工，旧client receipt必须保守unknown/对账；schema downgrade不得冒充用户数据无损回滚 |
+| 当前修复负责人 | DSH（等待总指挥统一命令）；Codex只审核/探查/记录，不修改产品代码 |
+
+真实Windows操作与原始证据一次性配合清单在统一报告第8节。未完成必要验收不豁免；用户单账号、新版IPC例外按原裁定保留。最终独立复审/整体回归必须针对DSH统一修复后的最终HEAD，不能拿本轮HEAD替代。

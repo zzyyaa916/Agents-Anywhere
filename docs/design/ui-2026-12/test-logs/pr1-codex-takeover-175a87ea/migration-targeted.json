@@ -1,0 +1,20 @@
+{
+  "head": "175a87ea1213d1a3d9dfd82a5e524c3f2c7df1b9",
+  "command": [
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/test_database_migrations.py",
+    "-k",
+    "empty_database_upgrades_to_current_schema or pr1_skillsmp_device_migration_chain_round_trip or current_schema_version_is_v2_74 or unversioned_v70_v71_schema_recognition"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/server",
+  "started": "2026-12-12T07:37:31.568118+00:00",
+  "exitCode": 0,
+  "TZ": "Asia/Shanghai",
+  "node": "v24.21.0",
+  "python": "Python 3.12.16",
+  "environment": "ARM ai-codex owned isolated PostgreSQL; aa-task-run; no model authentication or production data",
+  "sha256": "e5e4fc06d1f0d801479d1074e9af617ed5bdcd489efea57a9316c7c1d82a76fb"
+}

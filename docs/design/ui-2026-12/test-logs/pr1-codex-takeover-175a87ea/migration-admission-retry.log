@@ -1,0 +1,15 @@
+[20261212T073735-1907695-20982] class=heavy start=2026-12-12T07:37:35+00:00 cmd=/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python /home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-takeover-tools/run_migrations.py
+[20261212T073735-1907695-20982] admitted avail=19580MB psi_full60=0.00 disk=12G waited=20s
+[20261212T073735-1907695-20982] launching scope=aa-task-20261212T073735-1907695-20982
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-takeover-tools/run_migrations.py", line 18, in <module>
+    assert run('pg-migration-start',[pg/'pg_ctl','-D',data,'-l',base/'postgres.private.log','-o',f'-h 127.0.0.1 -p {port} -k {sock} -c timezone=Asia/Shanghai -c shared_buffers=16MB','start'])==0
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-takeover-tools/run_migrations.py", line 11, in run
+    with (out/(label+'.log')).open('xb') as f:r=subprocess.run(list(map(str,command)),cwd=cwd,env=env,stdout=f,stderr=subprocess.STDOUT)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileExistsError: [Errno 17] File exists: '/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-codex-takeover-175a87ea/pg-migration-start.log'
+[20261212T073735-1907695-20982] exit=1 reason=ok end=2026-12-12T07:37:55+00:00

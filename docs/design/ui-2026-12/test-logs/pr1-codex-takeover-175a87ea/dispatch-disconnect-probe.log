@@ -1,0 +1,3 @@
+2026-12-12 15:30:39.301 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=probe-only method=session.send_message request_id=rpc_HTGwJtI9ejz5dQ
+transport_sent=1 acknowledgement_received=0 exception=ConnectorOfflineError
+connector disconnected

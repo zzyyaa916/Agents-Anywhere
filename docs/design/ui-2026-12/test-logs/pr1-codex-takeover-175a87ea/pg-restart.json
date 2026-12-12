@@ -1,0 +1,21 @@
+{
+  "head": "175a87ea1213d1a3d9dfd82a5e524c3f2c7df1b9",
+  "command": [
+    "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_ctl",
+    "-D",
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/pg",
+    "-l",
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/postgres.private.log",
+    "-o",
+    "-h 127.0.0.1 -p 56621 -k /home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/sockets -c timezone=Asia/Shanghai -c shared_buffers=16MB",
+    "start"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover",
+  "started": "2026-12-12T07:30:18.817178+00:00",
+  "exitCode": 0,
+  "TZ": "Asia/Shanghai",
+  "node": "v24.21.0",
+  "python": "Python 3.12.16",
+  "environment": "ARM ai-codex owned isolated PostgreSQL; aa-task-run; no model authentication or production data",
+  "sha256": "66afd0411ccc09366e99fdd99b85f21899c8d2d064f5835126859618802153ad"
+}

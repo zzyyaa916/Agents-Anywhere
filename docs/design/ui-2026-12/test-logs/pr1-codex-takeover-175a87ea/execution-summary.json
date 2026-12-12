@@ -1,0 +1,40 @@
+{
+  "productHEAD": "175a87ea1213d1a3d9dfd82a5e524c3f2c7df1b9",
+  "node": "v24.21.0",
+  "python": "3.12.16",
+  "TZ": "Asia/Shanghai",
+  "pytest": {
+    "passed": 151,
+    "failed": 0,
+    "skipped": 0,
+    "deselected": 153
+  },
+  "auxiliaryProtocolProbe": {
+    "passed": 1,
+    "notRealModelAcceptance": true
+  },
+  "realRedisChecks": {
+    "passed": 5,
+    "notWindowsIncidentReproduction": true
+  },
+  "preservedFailures": [
+    "local aa-task-run refused by NoNewPrivs",
+    "run_audit_more.py overall exit1 after tests passed: Redis missing liblzf.so.1",
+    "migration wrapper canceled exit143; its child targeted tests completed exit0; original whole task exit not archived",
+    "duplicate migration launch exit1 FileExistsError, exclusive evidence logs protected"
+  ],
+  "realModelTests": "NOT RUN; ARM lacks model login; Windows required",
+  "windowsAA280": "NOT RUN; prior installation PASS inherited",
+  "migrationSupplement": {
+    "pytestPassed": 14,
+    "pytestDeselected": 151,
+    "roundtripChecksPassed": 8,
+    "scope": "schema roundtrip and user/session row counts, not lossless PR1 data rollback"
+  },
+  "originalEvidenceIntegrity": "inherited seven SHA256SUMS verified",
+  "dualServerChecks": {
+    "passed": 17,
+    "failed": 0,
+    "scope": "two real uvicorn + real PG/Redis, synthetic Connector socket/lifecycle facts; not model acceptance"
+  }
+}

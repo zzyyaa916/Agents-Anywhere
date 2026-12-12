@@ -1,0 +1,1 @@
+{"passed": 5, "failed": 0, "skipped": 0, "checks": ["lease-renewed-past-initial-ttl", "second-coordinator-excluded", "release-allows-next-owner", "cancel-releases-lock", "same-task-reentry-rejected-as-source-specifies"], "scope": "real isolated Redis; two coordinator objects, not two Server processes"}

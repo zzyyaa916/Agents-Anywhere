@@ -1,0 +1,21 @@
+{
+  "head": "175a87ea1213d1a3d9dfd82a5e524c3f2c7df1b9",
+  "command": [
+    "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/createdb",
+    "-h",
+    "127.0.0.1",
+    "-p",
+    "56621",
+    "-U",
+    "codex_takeover_test",
+    "aa_pr1_takeover_test"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover",
+  "started": "2026-12-12T07:28:48.489051+00:00",
+  "exitCode": 0,
+  "TZ": "Asia/Shanghai",
+  "node": "v24.21.0",
+  "python": "Python 3.12.16",
+  "environment": "ARM ai-codex owned isolated PostgreSQL; aa-task-run; no model authentication or production data",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

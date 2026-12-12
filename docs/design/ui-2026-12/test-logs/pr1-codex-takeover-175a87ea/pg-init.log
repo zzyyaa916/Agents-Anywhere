@@ -1,0 +1,23 @@
+The files belonging to this database system will be owned by user "ai-codex".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+creating directory /home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-takeover-tools/pg ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 100
+selecting default "shared_buffers" ... 128MB
+selecting default time zone ... Asia/Shanghai
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+syncing data to disk ... ok
+
+Success. You can now start the database server using:
+
+    /tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_ctl -D '/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-takeover-tools/pg' -l logfile start
+

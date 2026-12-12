@@ -1,0 +1,48 @@
+# PR1 lock / recovery independent static review
+
+Reviewed repository `ui-pr1-final-integrated`, HEAD `175a87ea1213d1a3d9dfd82a5e524c3f2c7df1b9`, 2026-12-12. Product files unchanged. No runtime tests executed; aa-task-run admission unavailable as reported by parent. This is source evidence, not real-model acceptance.
+
+## Confirmed source defect: dispatched RPC disconnect is recorded as definite failure
+
+Suggested unified ID PR1-RECOVERY-01, P1. CONFIRMED DEFECT (static), PENDING FIX / RETEST REQUIRED; release blocking recovery correctness. Independent of client-message receipt defect: trigger works with clientMessageId omitted and persists even after adding receipt result states unless the transport classification / lifecycle handling is corrected too.
+
+1. `server/agent_server/infra/connector_rpc.py:471` puts a future into pending; `:479` sends the RPC; `:498` waits for ACK. Pending therefore contains both not-yet-sent and already-sent operations.
+2. On ordinary WS disconnect, `api/connector_ingress.py:732` calls `begin_drain`; `infra/connector_rpc.py:93` calls `_fail_pending`; `:768-771` assigns `ConnectorOfflineError` to **every** pending future. `_invalidate(:80-84)` does the same. No delivery phase or post-send acknowledgement state survives in the exception. `_request_local:493-497` likewise maps a send exception to offline even where partial/complete delivery cannot be excluded.
+3. `services/session_run.py:849-852` catches that exception, clears active_run, and records lifecycle `control.kind=failed`, regardless of whether the connector accepted/executed the command. This is a false definite-failure claim after dispatch. The operation can have executed while its ACK is lost.
+4. `services/session_run.py:921-926` persists the control via lifecycle transition. `core/execution_lifecycle.py:391-403` stores it; `:419-420` makes `execution_finished_normally` false whenever control exists, even if later trusted native normal terminal and drained facts arrive. `:440-441` projects it as stopped abnormally. No same-attempt clearing/reconciliation path was found.
+
+Impact: lost ACK / task in progress on network disconnect can be recorded as failed and remain abnormal after successful native execution. The API 409 can also invite a new-ID retry while execution status is unknown. Do not claim actual double execution without real-model reproduction. This does not prove all ordinary post-ACK disconnects fail: the trigger window is accepted/sent RPC before ACK.
+
+Minimal reproduction steps: start a real model send; delay/drop ACK after Connector/native acceptance; disconnect its backend WS before Server receives response; observe `ConnectorOfflineError` plus `control=failed`; reconnect and allow same native task to finish; inspect lifecycle terminal/drain and finished-normal projection. Repeat through a second Server routing to the owning instance and on Server shutdown. No production resources or quota cards.
+
+Helper `repro_dispatch_disconnect.py` is deliberately UNEXECUTED: real ConnectorRpcManager, FakeSocket, successful send then begin_drain, asserting ConnectorOfflineError. It proves only transport classification when executed; does not replace real Connector/model acceptance. Script SHA256 `55568da4d7f0fd81c4a21e8a2718013d190e4ce185911ac2b39e26b9b42266f5`.
+
+Minimal repair requirements: preserve delivery phase through local/routed RPC and distinguish proven non-delivery from outcome unknown; never record definitive failure after possibly accepted dispatch; keep enough persistent attempt/receipt identity for reconciliation; trusted late native facts must reconcile the same work safely without permitting blind redelivery or overriding actual user cancel/interrupt; avoid clearing execution ownership merely because transport disappeared. Do not fix by blanket treating every offline operation as success or retry. Receipt and lifecycle unknown policies must agree.
+
+Acceptance: real Windows model running against ARM Server; post-accept/pre-ACK disconnect, Connector reconnect, Server restart, multi-Server routed requests; same work/native ID, no duplicate dispatch, no false failed or false normal completion; eventual trusted normal terminal+drain reconciles correctly, genuinely unconfirmed state remains explicitly unknown; true pre-send offline remains safe retry. Existing clientMessageId, no-ID legacy-client path both covered. DB migration conditional on chosen persistent representation; receipt migration already required separately. Old clients affected by response/retry interpretation. Windows required. Not a request to repair now.
+
+Nonduplication: ledger R1-CX-01 is malformed lifecycle event validation; R1-CX-02 is trusted-presence CAS atomicity; TA-02 is autonomous Goal/native binding. None covers transport delivery classification or persistent failed control after lost ACK. Preserve their PASS conclusions. Relevant failed-control line was authored Claude in `163058798`; this reviewer did not write it (git blame verified). This finding augments R1's recovery boundary, not reopening the already reviewed event/CAS fixes.
+
+Source hashes:
+
+- connector_rpc.py `7e4ca61140862a8c89543abeb11ec7d53de8bd06fcf76fd93fcf93b65d9d73b1`
+- session_run.py `5522e8c093c14d13c1b248514580bda03c9c5edd12700f292d0b5edfa358af3b`
+- core/execution_lifecycle.py `fc202af9f873fcdf0cf0a83e8bb2ea547c8b50e4f4173e8e956a1d2e505d3add`
+
+## Windows distributed lifecycle lock timeout
+
+BLOCKED — actual root cause not established. DSH `dedupe-server3.stderr.log` and lock-owner/slow-hold context absent from accessible tracked evidence. Do not infer environment problem, Redis failure, deadlock, or normal contention from one TimeoutError. ARM untested due admission, not passed.
+
+Source facts: lifecycle guard `infra/connector_rpc.py:69-71` uses `RedisCoordinator.lock`. `infra/redis_coordinator.py:421-445` waits up to 300s using Redis SET NX PX; default lease also 300s. `:452-478` renews every max 10s via token-checked refresh; renewal failure cancels owner task. `:489-511` cancels renewal and compare-deletes on exit; token mismatch is error. Multi-Server uses common prefix/key and SET NX; local fallback uses asyncio.Lock. Neither variant supports reentry. Redis connection constructor `:118-124` sets socket_connect_timeout but no general socket_timeout; slow Redis I/O can prolong awaited operations. This is not proof of the reported incident.
+
+Lock holders: HTTP ingest `api/connector_ingress.py:442-445` (entire ingestion batch); WS admission `:564-609`; token revoke `api/connectors.py:198-207`; history deletion / recovery `services/history_deletion.py:106,112,183`; Connector deletion `services/connector_deletion.py:33,86`; project directory prepare/release `services/project_directories.py:19`; runtime configuration deletion `services/device_runtimes.py:701`.
+
+Message sending does not directly acquire lifecycle guard. Its state/catalog/scanner HTTP ingest can contend with these holders. HTTP ingest can await runtime status apply (`services/connector_ingest.py:209-210,513`, `device_runtimes.py:779`) under lifecycle guard. Runtime start/stop holds runtime guard across RPC, while runtime synchronization uses synchronous HTTP ingest; this is a lock-dependency surface needing logs/targeted interleaving tests, not a proved cycle. Built-in runtime.statusChanged uses WS (`connector/server/client.py:473`), and model-channel runtime_event spawns rather than waits on workers in production (`services/model_channels.py:579-584,795-805`, ChannelDriver default wait=False). Therefore these paths alone do **not** establish HTTP-ingest/RPC deadlock or same-task lifecycle reentry. delete_config's stop intentionally occurs before lifecycle guard (`device_runtimes.py:699-701`).
+
+One combined Windows evidence request: full Server startup and request traceback log with timestamps, original `dedupe-server3.stderr.log` + SHA256SUMS, Connector log same window, actual HEAD/command/Redis prefix/topology, all slow-lock acquire/hold/renew failures, and whether concurrent deletion/revoke/directory/history scan occurred. No secrets. To identify owner retrospectively, existing logs may be insufficient: add test-only sampling/instrumentation in isolated repro, not disable lock or extend timeout blindly. ARM targeted tests must cover ingest/start-stop, reconnect, cancellation release, multi-Server contention under same key before closing.
+
+## Recovery scope
+
+Session/history synchronization exists separately from task execution recovery. `connector/server/client.py:288-294` schedules event-runtime recovery and scanner; `server/runtime_sync.py:108-119` resets recovery generation and resynchronizes event adapters, `:165-185,315-457` forces timeline recovery, preserves active snapshot as non-complete and defers destructive replacement. This is sensible protection against snapshot/live-event races, not proof real model recovers. `connector/server/rpc.py:119-130` cancels outstanding command-dispatch tasks on connection clear; accepted native tasks have separate runtime ownership but all acceptance-boundary cases require real testing. Session/native mapping and online alone do not prove work/Goal resumption, eventual terminal evidence, or exactly-once delivery.
+
+No additional confirmed lock defect or all-task-recovery conclusion. Real model interruption/Connector crash/Server restart matrix remains NOT RUN / Windows required. Avoid treating deliberate fail-closed stale host rejection as product data loss without native evidence. ARM cannot substitute mocked task or unauthenticated Codex failure for real successful execution.

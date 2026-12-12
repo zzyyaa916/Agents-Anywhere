@@ -1,0 +1,215 @@
+[
+ {
+  "step": "connector online",
+  "ok": true,
+  "device": "conn_tJL_Jy94_Zi92w"
+ },
+ {
+  "step": "codex runtime created",
+  "ok": true,
+  "status": 201,
+  "runtime": "rti_iNApnL0sG9QxXPuQ"
+ },
+ {
+  "step": "runtime running",
+  "ok": true
+ },
+ {
+  "step": "model catalog",
+  "ok": true,
+  "status": 200,
+  "selection": {
+   "model": "sel_model_8f2Uw8oO29rD1XilMFRlkXWA"
+  }
+ },
+ {
+  "step": "project created",
+  "ok": true,
+  "status": 200,
+  "body": {
+   "project": {
+    "id": "proj_Y6UwQ8pzqUcGzg",
+    "userId": "usr_24ff1945e17ddd864687a5c8",
+    "connectorId": "conn_tJL_Jy94_Zi92w",
+    "name": "arm-dedupe-f1bf59",
+    "workspacePath": "/var/lib/ai-agents/claude/pyt/dedupe-run5/ws/arm-dedupe-f1bf59",
+    "manuallyCreated": true,
+    "pinned": false,
+    "pinnedAt": null,
+    "activeSessionCount": 0,
+    "sidebarSessionCounts": {
+     "active": 0,
+     "archived": 0
+    },
+    "lastActivityAt": null,
+    "createdAt": "2026-12-09T15:19:39.063479Z",
+    "updatedAt": "2026-12-09T15:19:39.063479Z"
+   },
+   "serverTime": "2026-12-09T15:19:39.079142Z",
+   "attachedSessions": 0
+  }
+ },
+ {
+  "step": "session created",
+  "ok": true,
+  "status": 200,
+  "session": "sess_wZGOb2Gtt8Jt5Q",
+  "body": {
+   "session": {
+    "reviewState": null,
+    "quotaLimit": null,
+    "id": "sess_wZGOb2Gtt8Jt5Q",
+    "connectorId": "conn_tJL_Jy94_Zi92w",
+    "projectId": "proj_Y6UwQ8pzqUcGzg",
+    "connectorStatus": "online",
+    "runtime": "codex",
+    "runtimeId": "rti_iNApnL0sG9QxXPuQ",
+    "runtimeType": "codex",
+    "runtimeName": "codex",
+    "runtimeTypeDisplayName": "Codex",
+    "externalSessionId": "01a25b63-87b3-7012-976d-da4511227a6c",
+    "title": null,
+    "cwd": "/var/lib/ai-agents/claude/pyt/dedupe-run5/ws/arm-dedupe-f1bf59",
+    "status": "idle",
+    "takeover": true,
+    "pinned": false,
+    "pinnedAt": null,
+    "archived": false,
+    "archivedAt": null,
+    "userArchived": false,
+    "sourceAvailability": "available",
+    "sourceAvailabilityReason": null,
+    "sourceAvailabilityUpdatedAt": null,
+    "sourceObservationOrigin": null,
+    "archiveSource": null,
+    "unread": false,
+    "lastReadSeq": 1,
+    "latestTurnEndSeq": 0,
+    "lastSyncedAt": "2026-12-09T15:19:39.332651Z",
+    "sourceObservedAt": null,
+    "lastActivityAt": null,
+    "lastItemAt": null,
+    "lastItemOrderSeq": null,
+    "sortAt": "2026-12-09T15:19:39.141261Z",
+    "updatedSeq": 1
+   },
+   "connectorResult": {
+    "sessionId": "sess_wZGOb2Gtt8Jt5Q",
+    "externalSessionId": "01a25b63-87b3-7012-976d-da4511227a6c",
+    "thread": {
+     "id": "01a25b63-87b3-7012-976d-da4511227a6c"
+    },
+    "runtime": "codex",
+    "runtimeId": "rti_iNApnL0sG9QxXPuQ"
+   },
+   "attachments": []
+  }
+ },
+ {
+  "step": "C1 same id+content twice: executed once",
+  "ok": false,
+  "first": [
+   409,
+   {
+    "detail": "session is running"
+   }
+  ],
+  "second": [
+   200,
+   {
+    "ok": true,
+    "result": {
+     "duplicate": true,
+     "clientMessageId": "c1a-029b92f797bd41b3a44f5b0b7b26ab8a"
+    },
+    "error": null
+   }
+  ],
+  "userItems": 0,
+  "receipts": 1
+ },
+ {
+  "step": "C1 8 concurrent same id: executed once",
+  "ok": false,
+  "statuses": [
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200
+  ],
+  "duplicates": 7,
+  "userItems": 0
+ },
+ {
+  "step": "C1 same id different content: 409",
+  "ok": true
+ },
+ {
+  "step": "C1 new id executes",
+  "ok": false
+ },
+ {
+  "step": "C1 same id in two sessions: both execute",
+  "ok": false
+ },
+ {
+  "step": "C1 after Server restart: still duplicate, not re-executed",
+  "ok": false,
+  "resp": [
+   200,
+   {
+    "ok": true,
+    "result": {
+     "duplicate": true,
+     "clientMessageId": "c1a-029b92f797bd41b3a44f5b0b7b26ab8a"
+    },
+    "error": null
+   }
+  ]
+ },
+ {
+  "step": "C1 after Connector restart: still duplicate, not re-executed",
+  "ok": false,
+  "resp": [
+   200,
+   {
+    "ok": true,
+    "result": {
+     "duplicate": true,
+     "clientMessageId": "c1a-029b92f797bd41b3a44f5b0b7b26ab8a"
+    },
+    "error": null
+   }
+  ]
+ },
+ {
+  "step": "C2 failed-before-dispatch message can be retried (no silent loss)",
+  "ok": false,
+  "firstAttempt": [
+   409,
+   {
+    "detail": {
+     "code": "runtime_not_started",
+     "message": "runtime is not started"
+    }
+   }
+  ],
+  "receiptAfterFailure": 1,
+  "retry": [
+   200,
+   {
+    "ok": true,
+    "result": {
+     "duplicate": true,
+     "clientMessageId": "c2-6d59c1d3dd094be99c2de302b7f0b0f0"
+    },
+    "error": null
+   }
+  ],
+  "userItemsForMessage": 0
+ }
+]

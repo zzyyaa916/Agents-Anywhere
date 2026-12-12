@@ -1,0 +1,19 @@
+{
+  "head": "175a87ea1213d1a3d9dfd82a5e524c3f2c7df1b9",
+  "command": [
+    "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_ctl",
+    "-D",
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/pg",
+    "stop",
+    "-m",
+    "fast"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover",
+  "started": "2026-12-12T07:29:44.743794+00:00",
+  "exitCode": 0,
+  "TZ": "Asia/Shanghai",
+  "node": "v24.21.0",
+  "python": "Python 3.12.16",
+  "environment": "ARM ai-codex owned isolated PostgreSQL; aa-task-run; no model authentication or production data",
+  "sha256": "ca19178a35ab4153b75b494963b66ce8243e1b94c173107c87b44d09db23652d"
+}

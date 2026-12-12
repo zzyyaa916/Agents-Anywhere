@@ -1,0 +1,3 @@
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda1        96G   84G   12G  88% /
+tmpfs           3.0G  3.0G     0 100% /tmp

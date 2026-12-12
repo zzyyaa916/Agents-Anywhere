@@ -1,0 +1,13 @@
+6e06f1c38 (t4wefan  2026-06-09 18:37:43 +0800 843)         try:
+6e06f1c38 (t4wefan  2026-06-09 18:37:43 +0800 844)             result = await self._manager.request(
+6e06f1c38 (t4wefan  2026-06-09 18:37:43 +0800 845)                 session.connectorId,
+c0909c467 (t4we fan 2026-08-12 12:51:36 +0800 846)                 "session.send_message",
+6e06f1c38 (t4wefan  2026-06-09 18:37:43 +0800 847)                 params,
+6e06f1c38 (t4wefan  2026-06-09 18:37:43 +0800 848)             )
+6e06f1c38 (t4wefan  2026-06-09 18:37:43 +0800 849)         except ConnectorOfflineError as exc:
+6e06f1c38 (t4wefan  2026-06-09 18:37:43 +0800 850)             await self._store.clear_active_run(session_id)
+163058798 (Claude   2026-12-06 23:05:46 +0000 851)             await self._control_execution_work(session_id, binding, "failed")
+6e06f1c38 (t4wefan  2026-06-09 18:37:43 +0800 852)             raise SessionRunConflictError(str(exc)) from exc
+6e06f1c38 (t4wefan  2026-06-09 18:37:43 +0800 853)         except ConnectorRpcError as exc:
+6e06f1c38 (t4wefan  2026-06-09 18:37:43 +0800 854)             await self._store.clear_active_run(session_id)
+163058798 (Claude   2026-12-06 23:05:46 +0000 855)             await self._control_execution_work(session_id, binding, "unknown")

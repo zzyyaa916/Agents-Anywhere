@@ -1,0 +1,1 @@
+/tmp/aa280-verify.xuusHF/pkg/usr/bin/redis-server: error while loading shared libraries: liblzf.so.1: cannot open shared object file: No such file or directory
