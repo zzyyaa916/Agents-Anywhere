@@ -204,7 +204,7 @@ def test_v2_73_migration_round_trip(fresh_database_url):
         finally:
             await engine.dispose()
 
-    assert asyncio.run(columns()) == (1, 2, "v2_74")
+    assert asyncio.run(columns()) == (1, 2, "v2_76")
     command.downgrade(_alembic_config(fresh_database_url), "v2_72")
     assert asyncio.run(columns()) == (0, 0, "v2_72")
     command.upgrade(_alembic_config(fresh_database_url), "v2_73")

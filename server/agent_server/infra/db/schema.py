@@ -834,6 +834,10 @@ client_message_receipts = Table(
     Column("created_at", Text, nullable=False),
     Column("updated_at", Text, nullable=False),
     Column("dispatched_at", Text, nullable=True),
+    Column("phase", Text, nullable=False, server_default="claimed"),
+    Column("lease_expires_at", Text, nullable=True),
+    Column("work_id", Text, nullable=True),
+    Column("lifecycle_attempt_id", Text, nullable=True),
 )
 session_planning = Table("session_planning", metadata,
     Column("session_id", Text, ForeignKey("sessions.id", ondelete="CASCADE"), primary_key=True),

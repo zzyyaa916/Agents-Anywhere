@@ -1912,13 +1912,55 @@ class ExecutionLifecycleNotificationHandler:
         except ValueError as exc:
             raise NotificationValidationError("invalid_execution_lifecycle", str(exc)) from exc
         try:
-            await self._store.transition_execution_lifecycle(session_id, fn, connector_id=connector_id,
-                                                             required_instance=trusted)
+            reg = await self._store.transition_execution_lifecycle(
+                session_id, fn, connector_id=connector_id,
+                required_instance=trusted,
+            )
+            await _reconcile_client_receipts(self._store, session_id, reg)
         except (lc.LifecycleRejected, KeyError) as exc:
             logger.info("dropped execution lifecycle event session_id={} event={} reason={}",
                         session_id, event, exc)
             return IngestEffect()
         return IngestEffect(session_id=session_id, dashboard_changed=True)
+
+
+async def _reconcile_client_receipts(store, session_id: str, reg) -> None:
+    """Converge an ID-receipt unknown only on trusted, exact native facts.
+
+    A normal native terminal+drain bound to the exact work/attempt is stronger
+    than a missing HTTP ACK. A stale or mismatched fact never updates a newer
+    attempt.
+    """
+    from sqlalchemy import update
+    from datetime import datetime, timezone
+    from agent_server.core import execution_lifecycle as lc
+    from agent_server.infra.db.schema import client_message_receipts as receipts
+
+    engine = getattr(store, "_engine", None)
+    if engine is None or not lc.execution_finished_normally(reg):
+        return
+    work = reg["work"]
+    observed_at = datetime.now(timezone.utc).isoformat()
+    async with engine.begin() as conn:
+        await conn.execute(
+            update(receipts)
+            .where(
+                receipts.c.session_id == session_id,
+                receipts.c.work_id == work["workId"],
+                receipts.c.lifecycle_attempt_id == work["attemptId"],
+                receipts.c.state == "unknown",
+            )
+            .values(
+                state="dispatched",
+                phase="dispatched",
+                result_json='{"ok":true,"reconciled":"native_terminal"}',
+                error_code=None,
+                error_message=None,
+                dispatched_at=observed_at,
+                updated_at=observed_at,
+                lease_expires_at=None,
+            )
+        )
 
 
 def _bounded(value, limit):

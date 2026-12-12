@@ -68,6 +68,7 @@ class ConnectorRpcManager:
         self.instance_id = instance_id or f"srv_{secrets.token_urlsafe(12)}"
         self._connections: dict[str, ConnectorConnection] = {}
         self._routed_pending: dict[str, asyncio.Future[dict[str, Any]]] = {}
+        self._late_pending: dict[str, asyncio.Future[dict[str, Any]]] = {}
         self._routing_tasks: set[asyncio.Task[None]] = set()
         self._heartbeat_timeout_seconds = heartbeat_timeout_seconds
         self._clock = clock
@@ -360,12 +361,14 @@ class ConnectorRpcManager:
         params: dict[str, Any],
         *,
         timeout: float = 30,
+        late_callback: Callable[[dict[str, Any]], Awaitable[None]] | None = None,
     ) -> Any:
         result, _ = await self.request_bound(
             connector_id,
             method,
             params,
             timeout=timeout,
+            late_callback=late_callback,
         )
         return result
 
@@ -376,6 +379,7 @@ class ConnectorRpcManager:
         params: dict[str, Any],
         *,
         timeout: float = 30,
+        late_callback: Callable[[dict[str, Any]], Awaitable[None]] | None = None,
     ) -> tuple[Any, str]:
         connection = self._connections.get(connector_id)
         if connection is not None and self._is_local_online(connection):
@@ -384,6 +388,7 @@ class ConnectorRpcManager:
                 method,
                 params,
                 timeout=timeout,
+                late_callback=late_callback,
             )
             return result, connection.connection_id
         if not self._coordinator.distributed:
@@ -401,6 +406,7 @@ class ConnectorRpcManager:
                 "timeout": timeout,
             },
             timeout=timeout,
+            late_callback=late_callback,
         )
         return result, lease.connection_id
 
@@ -458,9 +464,25 @@ class ConnectorRpcManager:
         if not isinstance(request_id, str):
             return None
         future = connection.pending.get(request_id)
+        if future is None:
+            future = self._late_pending.get(request_id)
         if future is not None and not future.done():
             future.set_result(message)
         return None
+
+    async def _await_late_response(
+        self,
+        request_id: str,
+        future: asyncio.Future[dict[str, Any]],
+        callback: Callable[[dict[str, Any]], Awaitable[None]],
+    ) -> None:
+        try:
+            response = await asyncio.wait_for(asyncio.shield(future), timeout=300)
+        except (asyncio.TimeoutError, asyncio.CancelledError):
+            return
+        finally:
+            self._late_pending.pop(request_id, None)
+        await callback(response)
 
     async def _request_local(
         self,
@@ -469,6 +491,7 @@ class ConnectorRpcManager:
         params: dict[str, Any],
         *,
         timeout: float,
+        late_callback: Callable[[dict[str, Any]], Awaitable[None]] | None = None,
     ) -> Any:
         connector_id = connection.connector_id
         request_id = f"rpc_{secrets.token_urlsafe(10)}"
@@ -505,8 +528,15 @@ class ConnectorRpcManager:
                     # A write may have partially reached the Connector.
                     raise ConnectorDispatchUnknownError("connector disconnected while sending") from exc
             try:
-                response = await asyncio.wait_for(future, timeout=timeout)
+                response = await asyncio.wait_for(asyncio.shield(future), timeout=timeout)
             except asyncio.TimeoutError as exc:
+                if late_callback is not None:
+                    self._late_pending[request_id] = future
+                    task = asyncio.create_task(
+                        self._await_late_response(request_id, future, late_callback)
+                    )
+                    self._routing_tasks.add(task)
+                    task.add_done_callback(self._routing_tasks.discard)
                 raise ConnectorDispatchUnknownError("connector ACK timed out") from exc
             logger.info(
                 "connector rpc response received connector_id={} method={} request_id={} elapsed_ms={:.1f}",
@@ -532,6 +562,7 @@ class ConnectorRpcManager:
         payload: dict[str, Any],
         *,
         timeout: float,
+        late_callback: Callable[[dict[str, Any]], Awaitable[None]] | None = None,
     ) -> Any:
         request_id = f"route_{secrets.token_urlsafe(12)}"
         future: asyncio.Future[dict[str, Any]] = (
@@ -552,8 +583,15 @@ class ConnectorRpcManager:
             if not subscribers:
                 raise ConnectorDispatchNotStartedError("connector owner is unavailable")
             try:
-                response = await asyncio.wait_for(future, timeout=timeout)
+                response = await asyncio.wait_for(asyncio.shield(future), timeout=timeout)
             except asyncio.TimeoutError as exc:
+                if late_callback is not None:
+                    self._late_pending[request_id] = future
+                    task = asyncio.create_task(
+                        self._await_late_response(request_id, future, late_callback)
+                    )
+                    self._routing_tasks.add(task)
+                    task.add_done_callback(self._routing_tasks.discard)
                 raise ConnectorDispatchUnknownError("connector routed ACK timed out") from exc
         finally:
             self._routed_pending.pop(request_id, None)
@@ -562,6 +600,8 @@ class ConnectorRpcManager:
         error = response.get("error") or {}
         error_type = error.get("type")
         message = error.get("message") or "connector RPC routing failed"
+        if error_type == "not_started":
+            raise ConnectorDispatchNotStartedError(message)
         if error_type == "offline":
             raise ConnectorDispatchUnknownError(message)
         if error_type == "timeout":
@@ -580,6 +620,8 @@ class ConnectorRpcManager:
             if payload.get("type") == "response":
                 request_id = payload.get("requestId")
                 future = self._routed_pending.get(request_id)
+                if future is None:
+                    future = self._late_pending.get(request_id)
                 if future is not None and not future.done():
                     future.set_result(payload)
                 continue
@@ -635,6 +677,10 @@ class ConnectorRpcManager:
                 "ok": True,
                 "result": result,
             }
+        except ConnectorDispatchNotStartedError as exc:
+            response = self._route_error(
+                request_id, "not_started", "connector_not_started", str(exc)
+            )
         except ConnectorOfflineError as exc:
             response = self._route_error(
                 request_id, "offline", "connector_offline", str(exc)

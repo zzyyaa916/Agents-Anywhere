@@ -9,6 +9,7 @@ import time
 from collections.abc import Awaitable, Callable
 from contextlib import AbstractAsyncContextManager, nullcontext
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from typing import Any
 from uuid import uuid4
 
@@ -651,20 +652,68 @@ class SessionRunService:
     ) -> None:
         await self._store.clear_active_run(session_id)
 
+    async def _lookup_client_message(
+        self, session_id: str, client_message_id: str, digest: str
+    ) -> dict[str, Any] | None:
+        """Read an existing receipt before admission/busy checks.
+
+        A completed dispatch is a durable result and must replay even if the
+        native session is currently busy.
+        """
+        from sqlalchemy import select
+        from agent_server.infra.db.schema import client_message_receipts as receipts
+
+        async with self._store._engine.begin() as conn:
+            row = (
+                await conn.execute(
+                    select(
+                        receipts.c.content_digest,
+                        receipts.c.state,
+                        receipts.c.result_json,
+                        receipts.c.phase,
+                        receipts.c.lease_expires_at,
+                    ).where(
+                        receipts.c.session_id == session_id,
+                        receipts.c.client_message_id == client_message_id,
+                    )
+                )
+            ).mappings().one_or_none()
+        if row is None:
+            return None
+        if row["content_digest"] != digest:
+            return {"status": "conflict"}
+        if row["state"] == "dispatched" and row["result_json"]:
+            try:
+                return {"status": "duplicate", "result": json.loads(row["result_json"])}
+            except (TypeError, json.JSONDecodeError):
+                return {"status": "unknown"}
+        if row["state"] == "unknown":
+            return {"status": "unknown"}
+        if row["state"] == "claimed" and row["phase"] != "claimed":
+            return {"status": "unknown"}
+        return None
+
+    @staticmethod
+    def _lease_now(seconds: int = 300) -> str:
+        return datetime.fromtimestamp(
+            time.time() + seconds, timezone.utc
+        ).isoformat().replace("+00:00", "Z")
+
     async def _claim_client_message(
         self, session_id: str, client_message_id: str, digest: str
     ) -> dict[str, Any]:
         """Atomically claim a client message or return its durable outcome.
 
-        The receipt is written only after all pre-dispatch checks have passed.
-        A claimed row is never reported as success. A failed row is retried
-        only through a compare-and-swap that replaces its attempt id.
+        A lease plus phase lets a later request distinguish a crashed attempt
+        that never entered the transport (safe to retry) from one that may
+        have reached the Connector (unknown, never blind-retried).
         """
         from sqlalchemy import select, update
         from sqlalchemy.dialects.postgresql import insert as pg_insert
         from agent_server.infra.db.schema import client_message_receipts as receipts
 
         now = utc_now()
+        lease = self._lease_now()
         attempt_id = "att_" + uuid4().hex
         async with self._store._engine.begin() as conn:
             inserted = await conn.execute(
@@ -674,7 +723,9 @@ class SessionRunService:
                     client_message_id=client_message_id,
                     content_digest=digest,
                     state="claimed",
+                    phase="claimed",
                     attempt_id=attempt_id,
+                    lease_expires_at=lease,
                     created_at=now,
                     updated_at=now,
                 )
@@ -692,6 +743,8 @@ class SessionRunService:
                         receipts.c.content_digest,
                         receipts.c.state,
                         receipts.c.result_json,
+                        receipts.c.phase,
+                        receipts.c.lease_expires_at,
                     ).where(
                         receipts.c.session_id == session_id,
                         receipts.c.client_message_id == client_message_id,
@@ -707,6 +760,51 @@ class SessionRunService:
                     return {"status": "unknown"}
             if row["state"] in {"unknown", "dispatched"}:
                 return {"status": "unknown"}
+
+            expired = (
+                row["lease_expires_at"] is None
+                or str(row["lease_expires_at"]) < now
+            )
+            if row["state"] == "claimed" and expired:
+                if row["phase"] == "claimed":
+                    # Proven not to have entered the transport. Fence the old
+                    # attempt before allowing a new claim.
+                    await conn.execute(
+                        update(receipts)
+                        .where(
+                            receipts.c.session_id == session_id,
+                            receipts.c.client_message_id == client_message_id,
+                            receipts.c.state == "claimed",
+                            receipts.c.phase == "claimed",
+                        )
+                        .values(
+                            state="failed",
+                            phase="failed",
+                            error_code="stale_claim_not_dispatched",
+                            error_message="previous claim never entered dispatch",
+                            updated_at=now,
+                        )
+                    )
+                    row = {**dict(row), "state": "failed"}
+                else:
+                    await conn.execute(
+                        update(receipts)
+                        .where(
+                            receipts.c.session_id == session_id,
+                            receipts.c.client_message_id == client_message_id,
+                            receipts.c.state == "claimed",
+                        )
+                        .values(
+                            state="unknown",
+                            phase="unknown",
+                            error_code="stale_claim_dispatch_unknown",
+                            error_message="previous claim may have reached the Connector",
+                            updated_at=now,
+                        )
+                    )
+                    return {"status": "unknown"}
+            if row["state"] == "claimed":
+                return {"status": "in_progress"}
             if row["state"] == "failed":
                 attempt_id = "att_" + uuid4().hex
                 retried = await conn.execute(
@@ -719,7 +817,9 @@ class SessionRunService:
                     )
                     .values(
                         state="claimed",
+                        phase="claimed",
                         attempt_id=attempt_id,
+                        lease_expires_at=lease,
                         result_json=None,
                         error_code=None,
                         error_message=None,
@@ -730,9 +830,55 @@ class SessionRunService:
                 if retried.rowcount:
                     return {"status": "claimed", "attemptId": attempt_id}
                 return {"status": "in_progress"}
-            # claimed: another request owns the live attempt, or a crash left
-            # it claimed. Never report success and never blind-retry.
             return {"status": "in_progress"}
+
+    async def _bind_client_message(
+        self, session_id: str, client_message_id: str, attempt_id: str, binding
+    ) -> None:
+        if not binding:
+            return
+        from sqlalchemy import update
+        from agent_server.infra.db.schema import client_message_receipts as receipts
+
+        async with self._store._engine.begin() as conn:
+            await conn.execute(
+                update(receipts)
+                .where(
+                    receipts.c.session_id == session_id,
+                    receipts.c.client_message_id == client_message_id,
+                    receipts.c.attempt_id == attempt_id,
+                )
+                .values(
+                    work_id=binding.get("workId"),
+                    lifecycle_attempt_id=binding.get("attemptId"),
+                    updated_at=utc_now(),
+                )
+            )
+
+    async def _start_client_dispatch(
+        self, session_id: str, client_message_id: str, attempt_id: str
+    ) -> bool:
+        """Fence the claim immediately before touching the transport."""
+        from sqlalchemy import update
+        from agent_server.infra.db.schema import client_message_receipts as receipts
+
+        async with self._store._engine.begin() as conn:
+            result = await conn.execute(
+                update(receipts)
+                .where(
+                    receipts.c.session_id == session_id,
+                    receipts.c.client_message_id == client_message_id,
+                    receipts.c.attempt_id == attempt_id,
+                    receipts.c.state == "claimed",
+                    receipts.c.phase == "claimed",
+                )
+                .values(
+                    phase="sending",
+                    lease_expires_at=self._lease_now(180),
+                    updated_at=utc_now(),
+                )
+            )
+        return bool(result.rowcount)
 
     async def _finish_client_message(
         self,
@@ -751,7 +897,9 @@ class SessionRunService:
 
         values: dict[str, Any] = {
             "state": state,
+            "phase": state,
             "updated_at": utc_now(),
+            "lease_expires_at": None,
             "error_code": error_code,
             "error_message": error_message,
         }
@@ -784,6 +932,31 @@ class SessionRunService:
             session = await self._store.get_session(session_id, user_id=user_id)
         except KeyError:
             raise SessionRunNotFoundError("session not found") from None
+
+        if payload.clientMessageId:
+            digest = hashlib.sha256(
+                json.dumps(
+                    payload.model_dump(mode="json", exclude={"clientMessageId"}),
+                    sort_keys=True,
+                    ensure_ascii=False,
+                ).encode()
+            ).hexdigest()
+            existing = await self._lookup_client_message(
+                session_id, payload.clientMessageId, digest
+            )
+            if existing is not None:
+                if existing["status"] == "conflict":
+                    raise SessionRunConflictError({
+                        "code": "client_message_conflict",
+                        "message": "clientMessageId was already used with different content",
+                    })
+                if existing["status"] == "duplicate":
+                    return RpcResponsePayload(ok=True, result=existing["result"])
+                if existing["status"] == "unknown":
+                    raise SessionRunConflictError({
+                        "code": "client_message_unknown",
+                        "message": "previous dispatch outcome is unknown; automatic retry is disabled",
+                    })
 
         if not automation and self._review_user is not None:
             await self._review_user(session_id)
@@ -930,6 +1103,11 @@ class SessionRunService:
             if binding:
                 # Older Connectors ignore unknown params; they never report bound facts.
                 params["executionBinding"] = binding
+                if receipt:
+                    await self._bind_client_message(
+                        session_id, payload.clientMessageId,
+                        receipt["attemptId"], binding,
+                    )
             try:
                 await self._store.start_active_run(
                     session_id=session_id,
@@ -948,11 +1126,40 @@ class SessionRunService:
                 )
             raise
 
+        if receipt:
+            started = await self._start_client_dispatch(
+                session_id, payload.clientMessageId, receipt["attemptId"]
+            )
+            if not started:
+                raise SessionRunConflictError({
+                    "code": "client_message_dispatch_fenced",
+                    "message": "this claim was superseded or already dispatched; retry is unsafe",
+                })
+
+        late_callback = None
+        if receipt:
+            async def _late_ack(response: dict[str, Any]) -> None:
+                if response.get("ok") is True:
+                    await self._finish_client_message(
+                        session_id, payload.clientMessageId, receipt["attemptId"],
+                        "dispatched", result=response.get("result"),
+                    )
+                else:
+                    error = response.get("error") or {}
+                    await self._finish_client_message(
+                        session_id, payload.clientMessageId, receipt["attemptId"],
+                        "unknown",
+                        error_code=str(error.get("code") or "late_ack_unknown"),
+                        error_message=str(error.get("message") or "late ACK was not successful"),
+                    )
+            late_callback = _late_ack
+
         try:
             result = await self._manager.request(
                 session.connectorId,
                 "session.send_message",
                 params,
+                late_callback=late_callback,
             )
         except ConnectorDispatchNotStartedError as exc:
             await self._store.clear_active_run(session_id)
@@ -965,7 +1172,6 @@ class SessionRunService:
             raise SessionRunConflictError(str(exc)) from exc
         except (ConnectorDispatchUnknownError, ConnectorOfflineError) as exc:
             # Offline after the send boundary is unknown, not a definite failure.
-            await self._control_execution_work(session_id, binding, "unknown")
             if receipt:
                 await self._finish_client_message(
                     session_id, payload.clientMessageId, receipt["attemptId"],
@@ -977,7 +1183,6 @@ class SessionRunService:
             }) from exc
         except ConnectorRpcError as exc:
             await self._store.clear_active_run(session_id)
-            await self._control_execution_work(session_id, binding, "unknown")
             if receipt:
                 await self._finish_client_message(
                     session_id, payload.clientMessageId, receipt["attemptId"],
@@ -987,7 +1192,6 @@ class SessionRunService:
         except Exception as exc:
             # The transport phase was not classified; conservatively keep the
             # attempt unknown rather than inviting a duplicate native turn.
-            await self._control_execution_work(session_id, binding, "unknown")
             if receipt:
                 await self._finish_client_message(
                     session_id, payload.clientMessageId, receipt["attemptId"],
@@ -995,6 +1199,25 @@ class SessionRunService:
                 )
             raise
         if isinstance(result, dict) and result.get("ok") is False:
+            unknown_outcome = (
+                result.get("messageAccepted") is None
+                and result.get("phase") in {"outcome_unknown", "unknown"}
+            ) or result.get("code") in {
+                "operation_outcome_unknown",
+                "command_outcome_unknown",
+                "message_outcome_unknown",
+            }
+            if unknown_outcome:
+                if receipt:
+                    await self._finish_client_message(
+                        session_id, payload.clientMessageId, receipt["attemptId"],
+                        "unknown", error_code=str(result.get("code") or "outcome_unknown"),
+                        error_message=str(result.get("message") or "runtime outcome unknown"),
+                    )
+                raise SessionRunConflictError({
+                    "code": "dispatch_unknown",
+                    "message": "runtime accepted outcome is unknown; automatic retry is disabled",
+                })
             await self._store.clear_active_run(session_id)
             await self._control_execution_work(session_id, binding, "failed")
             if receipt:
@@ -1074,7 +1297,10 @@ class SessionRunService:
         if transition is None or not binding:
             return
         try:
-            await transition(session_id, lambda cur: lc.record_control(cur, kind=kind, work_id=binding.get("workId")))
+            await transition(session_id, lambda cur: lc.record_control(
+                cur, kind=kind, work_id=binding.get("workId"),
+                attempt_id=binding.get("attemptId"),
+            ))
         except (lc.LifecycleRejected, KeyError):
             pass  # superseded by newer work; nothing to mark
 

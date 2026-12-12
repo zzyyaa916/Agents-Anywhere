@@ -389,12 +389,15 @@ def record_native_drain(current: dict | None, *, trusted_instance: str | None = 
 
 
 def record_control(current: dict | None, *, kind: str, work_id: str | None = None,
+                   attempt_id: str | None = None,
                    operation_id_hash: str | None = None) -> dict | None:
     """Server-accepted control (cancel/interrupt/failed dispatch) on current work."""
     if current is None:
         return None
     if work_id is not None and current["work"]["workId"] != work_id:
         raise LifecycleRejected("control does not bind to current work")
+    if attempt_id is not None and current["work"]["attemptId"] != attempt_id:
+        raise LifecycleRejected("control does not bind to current attempt")
     if current["control"] is not None and current["control"]["kind"] == kind:
         return current
     nxt = _copy(current)
