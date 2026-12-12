@@ -1,0 +1,6 @@
+[20261212T122857-2369455-10511] class=heavy start=2026-12-12T12:28:57+00:00 cmd=/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python /home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-final-28dd-tools/run_corrections.py
+[20261212T122857-2369455-10511] admitted avail=19361MB psi_full60=0.00 disk=12G waited=0s
+[20261212T122857-2369455-10511] launching scope=aa-task-20261212T122857-2369455-10511
+corrected-route-and-late-ack exit=1
+migration-fixture-env-retry exit=1
+[20261212T122857-2369455-10511] exit=0 reason=ok end=2026-12-12T12:29:21+00:00

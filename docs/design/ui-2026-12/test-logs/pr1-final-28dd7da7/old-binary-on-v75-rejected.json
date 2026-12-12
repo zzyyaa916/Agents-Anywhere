@@ -1,0 +1,16 @@
+{
+  "candidateHEAD": "28dd7da70c33f8534cadc614148367d59fda4f38",
+  "command": [
+    "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python",
+    "-c",
+    "import asyncio;from agent_server.infra.db.engine import build_engine;from agent_server.infra.db.migrations import require_current_database;asyncio.run(require_current_database(build_engine()))"
+  ],
+  "startedUTC": "2026-12-12T12:33:10.728373+00:00",
+  "exitCode": 1,
+  "TZ": "Asia/Shanghai",
+  "node": "v24.21.0",
+  "python": "Python 3.12.16",
+  "rawOriginalSHA256": "9229f30be3ed9bf497880ab2888b5af96c2f65e8d88d361c6245e016ff9f4b59",
+  "publishedLogSHA256": "9229f30be3ed9bf497880ab2888b5af96c2f65e8d88d361c6245e016ff9f4b59",
+  "publishedLogKind": "original copy"
+}

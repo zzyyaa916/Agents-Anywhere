@@ -1,0 +1,6 @@
+[20261212T123458-2378029-13862] class=heavy start=2026-12-12T12:34:58+00:00 cmd=/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python /home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-final-28dd-tools/run_supplement.py
+[20261212T123458-2378029-13862] admitted avail=19380MB psi_full60=0.00 disk=12G waited=0s
+[20261212T123458-2378029-13862] launching scope=aa-task-20261212T123458-2378029-13862
+server-related-independent exit=1
+multi-server-real exit=0
+[20261212T123458-2378029-13862] exit=0 reason=ok end=2026-12-12T12:37:16+00:00

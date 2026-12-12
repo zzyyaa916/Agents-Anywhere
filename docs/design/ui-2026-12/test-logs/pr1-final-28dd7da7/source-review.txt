@@ -1,0 +1,137 @@
+$ git rev-parse HEAD
+28dd7da70c33f8534cadc614148367d59fda4f38
+exit=0
+$ git status --short
+exit=0
+$ git diff --stat 175a87ea..28dd7da7
+ server/agent_server/infra/connector_rpc.py  |  35 ++--
+ server/agent_server/infra/db/migrations.py  |  17 +-
+ server/agent_server/infra/db/schema.py      |  14 ++
+ server/agent_server/services/session_run.py | 255 ++++++++++++++++++++++------
+ server/migrations/versions/v2_75.py         |  78 +++++++++
+ 5 files changed, 335 insertions(+), 64 deletions(-)
+exit=0
+$ git diff --name-only 175a87ea..28dd7da7 -- server/migrations/versions
+server/migrations/versions/v2_75.py
+exit=0
+$ git diff 175a87ea..28dd7da7 -- server/agent_server/infra/db/migrations.py server/migrations/versions/v2_75.py
+diff --git a/server/agent_server/infra/db/migrations.py b/server/agent_server/infra/db/migrations.py
+index ad761a9a..5d0ad97d 100644
+--- a/server/agent_server/infra/db/migrations.py
++++ b/server/agent_server/infra/db/migrations.py
+@@ -21,8 +21,8 @@ from sqlalchemy.pool import NullPool
+ from agent_server.infra.db.engine import resolve_db_url
+ 
+ BASELINE_V2_REVISION = "v2_0"
+-CURRENT_SCHEMA_REVISION = "v2_74"
+-CURRENT_SCHEMA_VERSION = "2.74"
++CURRENT_SCHEMA_REVISION = "v2_75"
++CURRENT_SCHEMA_VERSION = "2.75"
+ POSTGRES_MIGRATION_LOCK_ID = 0x414147454E545332
+ DEFAULT_MIGRATION_LOCK_TIMEOUT_SECONDS = 120.0
+ 
+@@ -740,6 +740,19 @@ def _classify_sync(connection) -> UnversionedDatabase:
+                 if revision != "v2_73" or not _file_grants_complete(connection):
+                     return UnversionedDatabase("unknown")
+                 revision = "v2_74"
++            if "client_message_receipts" in tables:
++                # PR1-MSG-001: the v2_75 table is additive; require its exact
++                # columns so a partially-created schema stays unknown.
++                required = {
++                    "session_id", "client_message_id", "content_digest", "state",
++                    "attempt_id", "result_json", "error_code", "error_message",
++                    "created_at", "updated_at", "dispatched_at",
++                }
++                if revision != "v2_74" or not required.issubset(
++                    _column_names(inspector, "client_message_receipts")
++                ):
++                    return UnversionedDatabase("unknown")
++                revision = "v2_75"
+             return UnversionedDatabase("v2", revision)
+         if "approvals" in tables:
+             if {"presence_instance_id", "presence_connection_id"}.issubset(
+diff --git a/server/migrations/versions/v2_75.py b/server/migrations/versions/v2_75.py
+new file mode 100644
+index 00000000..bf7614d0
+--- /dev/null
++++ b/server/migrations/versions/v2_75.py
+@@ -0,0 +1,78 @@
++"""PR1-MSG-001: persist client-message dispatch state and attempt identity.
++
++New table only; historical migrations and runtime-event receipts are untouched.
++"""
++
++import sqlalchemy as sa
++from alembic import op
++
++revision = "v2_75"
++down_revision = "v2_74"
++branch_labels = None
++depends_on = None
++
++
++def upgrade():
++    op.create_table(
++        "client_message_receipts",
++        sa.Column(
++            "session_id",
++            sa.Text(),
++            sa.ForeignKey("sessions.id", ondelete="CASCADE"),
++            primary_key=True,
++        ),
++        sa.Column("client_message_id", sa.Text(), primary_key=True),
++        sa.Column("content_digest", sa.Text(), nullable=False),
++        sa.Column("state", sa.Text(), nullable=False),
++        sa.Column("attempt_id", sa.Text(), nullable=False),
++        sa.Column("result_json", sa.Text(), nullable=True),
++        sa.Column("error_code", sa.Text(), nullable=True),
++        sa.Column("error_message", sa.Text(), nullable=True),
++        sa.Column("created_at", sa.Text(), nullable=False),
++        sa.Column("updated_at", sa.Text(), nullable=False),
++        sa.Column("dispatched_at", sa.Text(), nullable=True),
++        sa.CheckConstraint(
++            "state IN ('claimed', 'dispatched', 'failed', 'unknown')",
++            name="ck_client_message_receipts_state",
++        ),
++    )
++    op.create_index(
++        "idx_client_message_receipts_state",
++        "client_message_receipts",
++        ["state", "updated_at"],
++    )
++    # Historical 175a client receipts had no durable outcome. They must not be
++    # treated as success or silently retried; preserve them as unknown.
++    op.execute(
++        """
++        INSERT INTO client_message_receipts (
++            session_id, client_message_id, content_digest, state, attempt_id,
++            result_json, error_code, error_message, created_at, updated_at,
++            dispatched_at
++        )
++        SELECT
++            r.session_id,
++            substr(r.source_event_id, 8),
++            r.event_digest,
++            'unknown',
++            'legacy-' || md5(r.session_id || ':' || r.source_event_id),
++            NULL,
++            'legacy_receipt_unknown',
++            'historical receipt had no dispatch outcome',
++            to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
++            to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
++            NULL
++        FROM session_runtime_event_receipts AS r
++        WHERE r.source_event_id LIKE 'client:%'
++        ON CONFLICT (session_id, client_message_id) DO NOTHING
++        """
++    )
++
++
++def downgrade():
++    # Dropping this table would discard durable claimed/dispatched/unknown
++    # outcomes and could turn an unknown dispatch into a blind retry.
++    raise RuntimeError(
++        "v2_75 cannot be downgraded losslessly; restore the pre-upgrade backup "
++        "or keep v2_75 and roll back application binaries only"
++    )
+exit=0

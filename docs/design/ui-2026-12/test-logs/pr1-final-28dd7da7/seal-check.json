@@ -1,0 +1,7 @@
+{
+  "candidateHead": "28dd7da70c33f8534cadc614148367d59fda4f38",
+  "frozenDesignSHA256": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7",
+  "credentialScan": "PASS: actual test password/signing secret/setup tokens absent from published phase artifacts",
+  "productWorktreeStatus": "",
+  "scope": "only new phase artifacts scanned; prior 11/11 evidence not rechecked"
+}

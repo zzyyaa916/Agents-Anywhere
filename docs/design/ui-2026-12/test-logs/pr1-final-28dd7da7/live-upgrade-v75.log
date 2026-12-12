@@ -1,0 +1,4 @@
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade v2_74 -> v2_75, PR1-MSG-001: persist client-message dispatch state and attempt identity.
+database schema is now 2.75 (v2_75)

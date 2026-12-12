@@ -1,0 +1,24 @@
+{
+  "timeUTC": "2026-12-12T12:45:09.606255+00:00",
+  "candidateHEAD": "28dd7da70c33f8534cadc614148367d59fda4f38",
+  "schemaRevision": "v2_75",
+  "serverPid": 2391306,
+  "http": {
+    "auth/config": 200,
+    "login": 200,
+    "/auth/me": 200,
+    "/sessions/list": 200,
+    "/sessions/sess_5O07Lhbvu1lvCA/meta": 200,
+    "/connectors/conn_W1gXLGX1J_7A4A/runtimes": 200
+  },
+  "runtimes": [
+    {
+      "id": null,
+      "runtimeType": "codex",
+      "status": "running",
+      "active": true
+    }
+  ],
+  "WindowsTunnelReconfirmed": false,
+  "scope": "ARM local readiness after controlled crash, not model acceptance"
+}

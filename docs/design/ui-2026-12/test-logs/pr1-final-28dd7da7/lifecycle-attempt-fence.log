@@ -1,0 +1,46 @@
+[REDACTED DERIVATIVE: dedicated test authentication values removed; original retained privately. See evidence-provenance.json.]
+No entry for terminal type "unknown";
+using dumb terminal settings.
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_stale_attempt_control_cannot_mark_continued_work_unknown _________
+../.ui-pr1-final-28dd-tools/test_candidate_contract.py:209: in test_stale_attempt_control_cannot_mark_continued_work_unknown
+    asyncio.run(run())
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+../.ui-pr1-final-28dd-tools/test_candidate_contract.py:208: in run
+    assert after['control'] is None,'old attempt callback marks the newer attempt unknown because only workId is fenced'
+E   AssertionError: old attempt callback marks the newer attempt unknown because only workId is fenced
+E   assert {'kind': 'unknown', 'workId': 'RG90YTjUJob8Z3n6TOl6ZQ', 'attemptId': 'Mgtj3U43YpU5J4S4Be6WLA', 'operationIdHash': None} is None
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+2026-12-12 20:40:39.818 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=2396573 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED-TEST-TOKEN]
+
+  Expires at:  2026-12-12T12:55:39.891138Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-12 20:40:39.988 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-12
+2026-12-12 20:40:40.005 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+=========================== short test summary info ============================
+FAILED ../.ui-pr1-final-28dd-tools/test_candidate_contract.py::test_stale_attempt_control_cannot_mark_continued_work_unknown
+1 failed, 13 deselected in 2.62s

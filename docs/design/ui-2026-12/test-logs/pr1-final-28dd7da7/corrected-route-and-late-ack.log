@@ -1,0 +1,75 @@
+[REDACTED DERIVATIVE: dedicated test authentication values removed; original retained privately. See evidence-provenance.json.]
+No entry for terminal type "unknown";
+using dumb terminal settings.
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+___________ test_real_redis_routed_presend_failure_keeps_not_started ___________
+../.ui-pr1-final-28dd-tools/test_candidate_contract.py:181: in test_real_redis_routed_presend_failure_keeps_not_started
+    asyncio.run(run())
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+../.ui-pr1-final-28dd-tools/test_candidate_contract.py:175: in run
+    await caller._route(lease,{'type':'request','connectorId':'d','method':'session.send_message','params':{}},timeout=1)
+server/agent_server/infra/connector_rpc.py:566: in _route
+    raise ConnectorDispatchUnknownError(message)
+E   agent_server.infra.connector_rpc.ConnectorDispatchUnknownError: connector is offline
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+______________ test_late_ack_reconciles_persisted_unknown_receipt ______________
+../.ui-pr1-final-28dd-tools/test_candidate_contract.py:196: in test_late_ack_reconciles_persisted_unknown_receipt
+    asyncio.run(run())
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+../.ui-pr1-final-28dd-tools/test_candidate_contract.py:194: in run
+    assert (await row(store,a,'late-ack'))['state']=='dispatched','late ACK is discarded, receipt stays unknown'
+E   AssertionError: late ACK is discarded, receipt stays unknown
+E   assert 'unknown' == 'dispatched'
+E     
+E     - dispatched
+E     + unknown
+---------------------------- Captured stderr setup -----------------------------
+2026-12-12 20:29:00.321 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=2369494 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED-TEST-TOKEN]
+
+  Expires at:  2026-12-12T12:44:00.393123Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-12 20:29:00.482 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-12
+2026-12-12 20:29:00.505 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+----------------------------- Captured stderr call -----------------------------
+2026-12-12 20:29:00.784 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:495 - connector rpc request sent connector_id=conn_XfHsNfXGTGBJUA method=session.send_message request_id=rpc_EhkLscryloVx9A
+=========================== short test summary info ============================
+FAILED ../.ui-pr1-final-28dd-tools/test_candidate_contract.py::test_real_redis_routed_presend_failure_keeps_not_started
+FAILED ../.ui-pr1-final-28dd-tools/test_candidate_contract.py::test_late_ack_reconciles_persisted_unknown_receipt
+2 failed, 11 deselected in 2.87s

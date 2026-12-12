@@ -1,0 +1,11 @@
+[20261212T123304-2374956-10703] class=heavy start=2026-12-12T12:33:04+00:00 cmd=/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python /home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-final-28dd-tools/switch_56641.py
+[20261212T123304-2374956-10703] admitted avail=19371MB psi_full60=0.00 disk=12G waited=0s
+[20261212T123304-2374956-10703] launching scope=aa-task-20261212T123304-2374956-10703
+PASS old Server stopped after preservation {"pid": 1925740}
+PASS real backup restore all table data fingerprints match {"tables": 94, "restoreDatabase": "aa_pr1_restore_539abc08_test"}
+PASS actual 175a application works on restored v74 DB {"http": {"authConfig": 200, "login": 200, "identity": 200, "sessions": 200, "targetSession": 200, "runtimes": 200}}
+PASS old binary alone cannot roll back against v75 (rejection verified) {"exitCode": 1}
+PASS v75 preserves all pre-upgrade non-version table data {}
+PASS 56641 candidate required business HTTP readiness {"http": {"authConfig": 200, "login": 200, "identity": 200, "sessions": 200, "targetSession": 200, "runtimes": 200}, "pid": 2375297}
+Candidate server remains running; no product code changed; backup kept private.
+[20261212T123304-2374956-10703] exit=0 reason=ok end=2026-12-12T12:33:14+00:00

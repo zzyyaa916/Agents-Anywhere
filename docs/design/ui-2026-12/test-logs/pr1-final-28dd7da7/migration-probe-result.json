@@ -1,0 +1,49 @@
+{
+  "candidateHEAD": "28dd7da70c33f8534cadc614148367d59fda4f38",
+  "database": "aa_pr1_mig_b6f4d72d_test",
+  "partialDatabase": "aa_pr1_mig_b6f4d72d_partial_test",
+  "checks": [
+    {
+      "check": "actual PostgreSQL DDL failure rolled back v75 table and version",
+      "ok": true
+    },
+    {
+      "check": "real upgrade v74 to v75",
+      "ok": true
+    },
+    {
+      "check": "legacy client receipts become unknown; runtime receipt retained",
+      "ok": true,
+      "rows": [
+        {
+          "session_id": "sess_3ux8IEIS6r6CZQ",
+          "client_message_id": "legacy",
+          "content_digest": "digest-a",
+          "state": "unknown"
+        },
+        {
+          "session_id": "sess_kZXR-bipOKvtYA",
+          "client_message_id": "legacy",
+          "content_digest": "digest-b",
+          "state": "unknown"
+        }
+      ]
+    },
+    {
+      "check": "downgrade refuses without data/version loss (not application rollback proof)",
+      "ok": true
+    },
+    {
+      "check": "unversioned v75 missing receipt primary key must be rejected",
+      "ok": false,
+      "actualKind": "v2",
+      "actualRevision": "v2_75"
+    },
+    {
+      "check": "accepted unversioned schema is actually usable",
+      "ok": false,
+      "error": "(sqlalchemy.dialects.postgresql.asyncpg.ProgrammingError) there is no unique or exclusion constraint matching the ON CONFLICT specification"
+    }
+  ],
+  "allPass": false
+}

@@ -1,0 +1,24 @@
+{
+  "head": "28dd7da70c33f8534cadc614148367d59fda4f38",
+  "command": [
+    "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "--tb=short",
+    "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-final-28dd-tools/test_candidate_contract.py",
+    "-k",
+    "stale_attempt_control"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-28dd7da7",
+  "startedUTC": "2026-12-12T12:40:37.477096+00:00",
+  "finishedUTC": "2026-12-12T12:40:41.238123+00:00",
+  "exitCode": 1,
+  "node": "v24.21.0",
+  "python": "Python 3.12.16",
+  "TZ": "Asia/Shanghai",
+  "environment": "ARM; own disposable test DB only; guarded scope; synthetic runtime/socket facts unless log says otherwise",
+  "rawOriginalSHA256": "b29e8442e8e42cb99e11b78b26bf7a9045a2370427d99963a2850b54a9d2a47d",
+  "publishedLogSHA256": "d6cb4fe51503e9f6c1c7e0111323a70cd92da05fef83801956fc209ca87bc774",
+  "publishedLogKind": "redacted derivative"
+}

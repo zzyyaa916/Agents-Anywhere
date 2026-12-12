@@ -1,0 +1,560 @@
+diff --git a/server/agent_server/infra/connector_rpc.py b/server/agent_server/infra/connector_rpc.py
+index 8768b37d..ae586b9e 100644
+--- a/server/agent_server/infra/connector_rpc.py
++++ b/server/agent_server/infra/connector_rpc.py
+@@ -19,6 +19,14 @@ class ConnectorOfflineError(RuntimeError):
+     pass
+ 
+ 
++class ConnectorDispatchNotStartedError(ConnectorOfflineError):
++    """The transport failure is proven to have happened before write."""
++
++
++class ConnectorDispatchUnknownError(ConnectorOfflineError):
++    """The request may have reached the Connector; never treat as failed."""
++
++
+ class DuplicateConnectorConnectionError(RuntimeError):
+     pass
+ 
+@@ -379,10 +387,10 @@ class ConnectorRpcManager:
+             )
+             return result, connection.connection_id
+         if not self._coordinator.distributed:
+-            raise ConnectorOfflineError("connector is offline")
++            raise ConnectorDispatchNotStartedError("connector is offline")
+         lease = await self._get_lease(connector_id)
+         if lease is None or not lease.ready:
+-            raise ConnectorOfflineError("connector is offline")
++            raise ConnectorDispatchNotStartedError("connector is offline")
+         result = await self._route(
+             lease,
+             {
+@@ -405,7 +413,7 @@ class ConnectorRpcManager:
+         timeout: float = 30,
+     ) -> Any:
+         if self._connections.get(connection.connector_id) is not connection:
+-            raise ConnectorOfflineError("connector connection was replaced")
++            raise ConnectorDispatchNotStartedError("connector connection was replaced")
+         return await self._request_local(
+             connection,
+             method,
+@@ -474,7 +482,7 @@ class ConnectorRpcManager:
+                 if self._connections.get(
+                     connector_id
+                 ) is not connection or not self._is_local_online(connection):
+-                    raise ConnectorOfflineError("connector is offline")
++                    raise ConnectorDispatchNotStartedError("connector is offline")
+                 try:
+                     await connection.websocket.send_json(
+                         {
+@@ -494,8 +502,12 @@ class ConnectorRpcManager:
+                     await self.unregister(connector_id, connection)
+                     if future.done():
+                         future.exception()
+-                    raise ConnectorOfflineError("connector disconnected") from exc
+-            response = await asyncio.wait_for(future, timeout=timeout)
++                    # A write may have partially reached the Connector.
++                    raise ConnectorDispatchUnknownError("connector disconnected while sending") from exc
++            try:
++                response = await asyncio.wait_for(future, timeout=timeout)
++            except asyncio.TimeoutError as exc:
++                raise ConnectorDispatchUnknownError("connector ACK timed out") from exc
+             logger.info(
+                 "connector rpc response received connector_id={} method={} request_id={} elapsed_ms={:.1f}",
+                 connector_id,
+@@ -538,8 +550,11 @@ class ConnectorRpcManager:
+                 json.dumps(envelope, ensure_ascii=False, separators=(",", ":")),
+             )
+             if not subscribers:
+-                raise ConnectorOfflineError("connector owner is unavailable")
+-            response = await asyncio.wait_for(future, timeout=timeout)
++                raise ConnectorDispatchNotStartedError("connector owner is unavailable")
++            try:
++                response = await asyncio.wait_for(future, timeout=timeout)
++            except asyncio.TimeoutError as exc:
++                raise ConnectorDispatchUnknownError("connector routed ACK timed out") from exc
+         finally:
+             self._routed_pending.pop(request_id, None)
+         if response.get("ok") is True:
+@@ -548,9 +563,9 @@ class ConnectorRpcManager:
+         error_type = error.get("type")
+         message = error.get("message") or "connector RPC routing failed"
+         if error_type == "offline":
+-            raise ConnectorOfflineError(message)
++            raise ConnectorDispatchUnknownError(message)
+         if error_type == "timeout":
+-            raise TimeoutError(message)
++            raise ConnectorDispatchUnknownError(message)
+         raise ConnectorRpcError(error.get("code", "connector_error"), message)
+ 
+     async def _listen(self) -> None:
+diff --git a/server/agent_server/infra/db/migrations.py b/server/agent_server/infra/db/migrations.py
+index ad761a9a..5d0ad97d 100644
+--- a/server/agent_server/infra/db/migrations.py
++++ b/server/agent_server/infra/db/migrations.py
+@@ -21,8 +21,8 @@ from sqlalchemy.pool import NullPool
+ from agent_server.infra.db.engine import resolve_db_url
+ 
+ BASELINE_V2_REVISION = "v2_0"
+-CURRENT_SCHEMA_REVISION = "v2_74"
+-CURRENT_SCHEMA_VERSION = "2.74"
++CURRENT_SCHEMA_REVISION = "v2_75"
++CURRENT_SCHEMA_VERSION = "2.75"
+ POSTGRES_MIGRATION_LOCK_ID = 0x414147454E545332
+ DEFAULT_MIGRATION_LOCK_TIMEOUT_SECONDS = 120.0
+ 
+@@ -740,6 +740,19 @@ def _classify_sync(connection) -> UnversionedDatabase:
+                 if revision != "v2_73" or not _file_grants_complete(connection):
+                     return UnversionedDatabase("unknown")
+                 revision = "v2_74"
++            if "client_message_receipts" in tables:
++                # PR1-MSG-001: the v2_75 table is additive; require its exact
++                # columns so a partially-created schema stays unknown.
++                required = {
++                    "session_id", "client_message_id", "content_digest", "state",
++                    "attempt_id", "result_json", "error_code", "error_message",
++                    "created_at", "updated_at", "dispatched_at",
++                }
++                if revision != "v2_74" or not required.issubset(
++                    _column_names(inspector, "client_message_receipts")
++                ):
++                    return UnversionedDatabase("unknown")
++                revision = "v2_75"
+             return UnversionedDatabase("v2", revision)
+         if "approvals" in tables:
+             if {"presence_instance_id", "presence_connection_id"}.issubset(
+diff --git a/server/agent_server/infra/db/schema.py b/server/agent_server/infra/db/schema.py
+index 1e213156..9febb7ec 100644
+--- a/server/agent_server/infra/db/schema.py
++++ b/server/agent_server/infra/db/schema.py
+@@ -821,6 +821,20 @@ session_runtime_event_receipts = Table(
+     Column("source_event_id", Text, primary_key=True),
+     Column("event_digest", Text, nullable=False),
+ )
++client_message_receipts = Table(
++    "client_message_receipts", metadata,
++    Column("session_id", Text, ForeignKey("sessions.id", ondelete="CASCADE"), primary_key=True),
++    Column("client_message_id", Text, primary_key=True),
++    Column("content_digest", Text, nullable=False),
++    Column("state", Text, nullable=False),
++    Column("attempt_id", Text, nullable=False),
++    Column("result_json", Text, nullable=True),
++    Column("error_code", Text, nullable=True),
++    Column("error_message", Text, nullable=True),
++    Column("created_at", Text, nullable=False),
++    Column("updated_at", Text, nullable=False),
++    Column("dispatched_at", Text, nullable=True),
++)
+ session_planning = Table("session_planning", metadata,
+     Column("session_id", Text, ForeignKey("sessions.id", ondelete="CASCADE"), primary_key=True),
+     Column("payload", Text, nullable=False))
+diff --git a/server/agent_server/services/session_run.py b/server/agent_server/services/session_run.py
+index c0138cd9..1048e5c4 100644
+--- a/server/agent_server/services/session_run.py
++++ b/server/agent_server/services/session_run.py
+@@ -43,6 +43,8 @@ from agent_server.core.runtime_identity import (
+ )
+ from agent_server.core.utc import utc_now
+ from agent_server.infra.connector_rpc import (
++    ConnectorDispatchNotStartedError,
++    ConnectorDispatchUnknownError,
+     ConnectorOfflineError,
+     ConnectorRpcError,
+     ConnectorRpcManager,
+@@ -651,35 +653,123 @@ class SessionRunService:
+ 
+     async def _claim_client_message(
+         self, session_id: str, client_message_id: str, digest: str
+-    ) -> str:
+-        """Persisted idempotency receipt for a client message.
++    ) -> dict[str, Any]:
++        """Atomically claim a client message or return its durable outcome.
+ 
+-        Reuses the existing per-session runtime-event receipt table, unique on
+-        (session_id, source_event_id). The first request wins; a later request
+-        with the same digest is a duplicate and is never dispatched again.
++        The receipt is written only after all pre-dispatch checks have passed.
++        A claimed row is never reported as success. A failed row is retried
++        only through a compare-and-swap that replaces its attempt id.
+         """
+-        from sqlalchemy import select
++        from sqlalchemy import select, update
+         from sqlalchemy.dialects.postgresql import insert as pg_insert
+-        from agent_server.infra.db.schema import session_runtime_event_receipts as receipts
++        from agent_server.infra.db.schema import client_message_receipts as receipts
+ 
+-        key = "client:" + client_message_id
++        now = utc_now()
++        attempt_id = "att_" + uuid4().hex
+         async with self._store._engine.begin() as conn:
+             inserted = await conn.execute(
+                 pg_insert(receipts)
+-                .values(session_id=session_id, source_event_id=key, event_digest=digest)
+-                .on_conflict_do_nothing(index_elements=["session_id", "source_event_id"])
+-                .returning(receipts.c.source_event_id)
++                .values(
++                    session_id=session_id,
++                    client_message_id=client_message_id,
++                    content_digest=digest,
++                    state="claimed",
++                    attempt_id=attempt_id,
++                    created_at=now,
++                    updated_at=now,
++                )
++                .on_conflict_do_nothing(
++                    index_elements=["session_id", "client_message_id"]
++                )
++                .returning(receipts.c.client_message_id)
+             )
+             if inserted.first() is not None:
+-                return "claimed"
+-            existing = await conn.execute(
+-                select(receipts.c.event_digest).where(
++                return {"status": "claimed", "attemptId": attempt_id}
++
++            row = (
++                await conn.execute(
++                    select(
++                        receipts.c.content_digest,
++                        receipts.c.state,
++                        receipts.c.result_json,
++                    ).where(
++                        receipts.c.session_id == session_id,
++                        receipts.c.client_message_id == client_message_id,
++                    )
++                )
++            ).mappings().one()
++            if row["content_digest"] != digest:
++                return {"status": "conflict"}
++            if row["state"] == "dispatched" and row["result_json"]:
++                try:
++                    return {"status": "duplicate", "result": json.loads(row["result_json"])}
++                except (TypeError, json.JSONDecodeError):
++                    return {"status": "unknown"}
++            if row["state"] in {"unknown", "dispatched"}:
++                return {"status": "unknown"}
++            if row["state"] == "failed":
++                attempt_id = "att_" + uuid4().hex
++                retried = await conn.execute(
++                    update(receipts)
++                    .where(
++                        receipts.c.session_id == session_id,
++                        receipts.c.client_message_id == client_message_id,
++                        receipts.c.content_digest == digest,
++                        receipts.c.state == "failed",
++                    )
++                    .values(
++                        state="claimed",
++                        attempt_id=attempt_id,
++                        result_json=None,
++                        error_code=None,
++                        error_message=None,
++                        updated_at=now,
++                        dispatched_at=None,
++                    )
++                )
++                if retried.rowcount:
++                    return {"status": "claimed", "attemptId": attempt_id}
++                return {"status": "in_progress"}
++            # claimed: another request owns the live attempt, or a crash left
++            # it claimed. Never report success and never blind-retry.
++            return {"status": "in_progress"}
++
++    async def _finish_client_message(
++        self,
++        session_id: str,
++        client_message_id: str,
++        attempt_id: str,
++        state: str,
++        *,
++        result: Any = None,
++        error_code: str | None = None,
++        error_message: str | None = None,
++    ) -> None:
++        """CAS the receipt outcome; a late attempt cannot overwrite a newer one."""
++        from sqlalchemy import update
++        from agent_server.infra.db.schema import client_message_receipts as receipts
++
++        values: dict[str, Any] = {
++            "state": state,
++            "updated_at": utc_now(),
++            "error_code": error_code,
++            "error_message": error_message,
++        }
++        if state == "dispatched":
++            values["result_json"] = json.dumps(
++                result, ensure_ascii=False, separators=(",", ":")
++            )
++            values["dispatched_at"] = utc_now()
++        async with self._store._engine.begin() as conn:
++            await conn.execute(
++                update(receipts)
++                .where(
+                     receipts.c.session_id == session_id,
+-                    receipts.c.source_event_id == key,
++                    receipts.c.client_message_id == client_message_id,
++                    receipts.c.attempt_id == attempt_id,
+                 )
++                .values(**values)
+             )
+-            previous = existing.scalar_one_or_none()
+-        return "conflict" if previous != digest else "duplicate"
+ 
+     async def send_message(
+         self,
+@@ -705,27 +795,6 @@ class SessionRunService:
+             await self._store.cancel_auto_resume(session_id)
+         if not await self._manager.is_online(session.connectorId):
+             raise SessionRunConflictError("connector is offline")
+-        if payload.clientMessageId:
+-            digest = hashlib.sha256(
+-                json.dumps(
+-                    payload.model_dump(mode="json", exclude={"clientMessageId"}),
+-                    sort_keys=True,
+-                    ensure_ascii=False,
+-                ).encode()
+-            ).hexdigest()
+-            claim = await self._claim_client_message(
+-                session_id, payload.clientMessageId, digest
+-            )
+-            if claim == "conflict":
+-                raise SessionRunConflictError({
+-                    "code": "client_message_conflict",
+-                    "message": "clientMessageId was already used with different content",
+-                })
+-            if claim == "duplicate":
+-                return RpcResponsePayload(
+-                    ok=True,
+-                    result={"duplicate": True, "clientMessageId": payload.clientMessageId},
+-                )
+         async with self._admitted(session.connectorId, _session_runtime_id(session), user_id=user_id):
+             claimed = "unmanaged"
+             if not automation and hasattr(self._store, "claim_manual_resume_queue"):
+@@ -824,21 +893,60 @@ class SessionRunService:
+             params["attachments"] = attachment_payloads
+             params["timelineAttachments"] = [_timeline_attachment_payload(item) for item in attachment_payloads]
+ 
++        receipt: dict[str, Any] | None = None
++        if payload.clientMessageId:
++            digest = hashlib.sha256(
++                json.dumps(
++                    payload.model_dump(mode="json", exclude={"clientMessageId"}),
++                    sort_keys=True,
++                    ensure_ascii=False,
++                ).encode()
++            ).hexdigest()
++            claim = await self._claim_client_message(
++                session_id, payload.clientMessageId, digest
++            )
++            if claim["status"] == "conflict":
++                raise SessionRunConflictError({
++                    "code": "client_message_conflict",
++                    "message": "clientMessageId was already used with different content",
++                })
++            if claim["status"] == "duplicate":
++                return RpcResponsePayload(ok=True, result=claim["result"])
++            if claim["status"] == "unknown":
++                raise SessionRunConflictError({
++                    "code": "client_message_unknown",
++                    "message": "previous dispatch outcome is unknown; automatic retry is disabled",
++                })
++            if claim["status"] == "in_progress":
++                raise SessionRunConflictError({
++                    "code": "client_message_in_progress",
++                    "message": "the same clientMessageId is still being processed",
++                })
++            receipt = claim
++
+         # R1: the new work is durably accepted in PG before dispatch or ACK.
+-        binding = await self._accept_execution_work(session_id, source=lifecycle_source)
+-        if binding:
+-            # Older Connectors ignore unknown params; they never report bound facts.
+-            params["executionBinding"] = binding
+         try:
+-            await self._store.start_active_run(
+-                session_id=session_id,
+-                runtime=session.runtime,
+-                runtime_id=_session_runtime_id(session),
+-                external_session_id=session.externalSessionId,
+-                params=params,
+-            )
+-        except KeyError:
+-            raise SessionRunNotFoundError("session not found") from None
++            binding = await self._accept_execution_work(session_id, source=lifecycle_source)
++            if binding:
++                # Older Connectors ignore unknown params; they never report bound facts.
++                params["executionBinding"] = binding
++            try:
++                await self._store.start_active_run(
++                    session_id=session_id,
++                    runtime=session.runtime,
++                    runtime_id=_session_runtime_id(session),
++                    external_session_id=session.externalSessionId,
++                    params=params,
++                )
++            except KeyError:
++                raise SessionRunNotFoundError("session not found") from None
++        except Exception as exc:
++            if receipt:
++                await self._finish_client_message(
++                    session_id, payload.clientMessageId, receipt["attemptId"],
++                    "failed", error_code="pre_dispatch_failed", error_message=str(exc),
++                )
++            raise
+ 
+         try:
+             result = await self._manager.request(
+@@ -846,17 +954,55 @@ class SessionRunService:
+                 "session.send_message",
+                 params,
+             )
+-        except ConnectorOfflineError as exc:
++        except ConnectorDispatchNotStartedError as exc:
+             await self._store.clear_active_run(session_id)
+             await self._control_execution_work(session_id, binding, "failed")
++            if receipt:
++                await self._finish_client_message(
++                    session_id, payload.clientMessageId, receipt["attemptId"],
++                    "failed", error_code="not_dispatched", error_message=str(exc),
++                )
+             raise SessionRunConflictError(str(exc)) from exc
++        except (ConnectorDispatchUnknownError, ConnectorOfflineError) as exc:
++            # Offline after the send boundary is unknown, not a definite failure.
++            await self._control_execution_work(session_id, binding, "unknown")
++            if receipt:
++                await self._finish_client_message(
++                    session_id, payload.clientMessageId, receipt["attemptId"],
++                    "unknown", error_code="dispatch_unknown", error_message=str(exc),
++                )
++            raise SessionRunConflictError({
++                "code": "dispatch_unknown",
++                "message": "dispatch result is unknown; automatic retry is disabled",
++            }) from exc
+         except ConnectorRpcError as exc:
+             await self._store.clear_active_run(session_id)
+             await self._control_execution_work(session_id, binding, "unknown")
++            if receipt:
++                await self._finish_client_message(
++                    session_id, payload.clientMessageId, receipt["attemptId"],
++                    "unknown", error_code=exc.code, error_message=exc.message,
++                )
+             raise SessionRunUpstreamError(exc.message or exc.code) from exc
++        except Exception as exc:
++            # The transport phase was not classified; conservatively keep the
++            # attempt unknown rather than inviting a duplicate native turn.
++            await self._control_execution_work(session_id, binding, "unknown")
++            if receipt:
++                await self._finish_client_message(
++                    session_id, payload.clientMessageId, receipt["attemptId"],
++                    "unknown", error_code="dispatch_unknown", error_message=str(exc),
++                )
++            raise
+         if isinstance(result, dict) and result.get("ok") is False:
+             await self._store.clear_active_run(session_id)
+             await self._control_execution_work(session_id, binding, "failed")
++            if receipt:
++                await self._finish_client_message(
++                    session_id, payload.clientMessageId, receipt["attemptId"],
++                    "failed", error_code=str(result.get("code") or "runtime_operation_failed"),
++                    error_message=str(result.get("message") or "runtime operation failed"),
++                )
+             await self._persist_operation_source_state(session, result)
+             code = result.get("code")
+             message = result.get("message")
+@@ -870,6 +1016,11 @@ class SessionRunService:
+                     ),
+                 }
+             )
++        if receipt:
++            await self._finish_client_message(
++                session_id, payload.clientMessageId, receipt["attemptId"],
++                "dispatched", result=result,
++            )
+         if quota:
+             await self.finish_quota(session_id, resumed=True, expected=quota)
+         if payload.skills:
+diff --git a/server/migrations/versions/v2_75.py b/server/migrations/versions/v2_75.py
+new file mode 100644
+index 00000000..bf7614d0
+--- /dev/null
++++ b/server/migrations/versions/v2_75.py
+@@ -0,0 +1,78 @@
++"""PR1-MSG-001: persist client-message dispatch state and attempt identity.
++
++New table only; historical migrations and runtime-event receipts are untouched.
++"""
++
++import sqlalchemy as sa
++from alembic import op
++
++revision = "v2_75"
++down_revision = "v2_74"
++branch_labels = None
++depends_on = None
++
++
++def upgrade():
++    op.create_table(
++        "client_message_receipts",
++        sa.Column(
++            "session_id",
++            sa.Text(),
++            sa.ForeignKey("sessions.id", ondelete="CASCADE"),
++            primary_key=True,
++        ),
++        sa.Column("client_message_id", sa.Text(), primary_key=True),
++        sa.Column("content_digest", sa.Text(), nullable=False),
++        sa.Column("state", sa.Text(), nullable=False),
++        sa.Column("attempt_id", sa.Text(), nullable=False),
++        sa.Column("result_json", sa.Text(), nullable=True),
++        sa.Column("error_code", sa.Text(), nullable=True),
++        sa.Column("error_message", sa.Text(), nullable=True),
++        sa.Column("created_at", sa.Text(), nullable=False),
++        sa.Column("updated_at", sa.Text(), nullable=False),
++        sa.Column("dispatched_at", sa.Text(), nullable=True),
++        sa.CheckConstraint(
++            "state IN ('claimed', 'dispatched', 'failed', 'unknown')",
++            name="ck_client_message_receipts_state",
++        ),
++    )
++    op.create_index(
++        "idx_client_message_receipts_state",
++        "client_message_receipts",
++        ["state", "updated_at"],
++    )
++    # Historical 175a client receipts had no durable outcome. They must not be
++    # treated as success or silently retried; preserve them as unknown.
++    op.execute(
++        """
++        INSERT INTO client_message_receipts (
++            session_id, client_message_id, content_digest, state, attempt_id,
++            result_json, error_code, error_message, created_at, updated_at,
++            dispatched_at
++        )
++        SELECT
++            r.session_id,
++            substr(r.source_event_id, 8),
++            r.event_digest,
++            'unknown',
++            'legacy-' || md5(r.session_id || ':' || r.source_event_id),
++            NULL,
++            'legacy_receipt_unknown',
++            'historical receipt had no dispatch outcome',
++            to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
++            to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
++            NULL
++        FROM session_runtime_event_receipts AS r
++        WHERE r.source_event_id LIKE 'client:%'
++        ON CONFLICT (session_id, client_message_id) DO NOTHING
++        """
++    )
++
++
++def downgrade():
++    # Dropping this table would discard durable claimed/dispatched/unknown
++    # outcomes and could turn an unknown dispatch into a blind retry.
++    raise RuntimeError(
++        "v2_75 cannot be downgraded losslessly; restore the pre-upgrade backup "
++        "or keep v2_75 and roll back application binaries only"
++    )

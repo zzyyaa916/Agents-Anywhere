@@ -1,0 +1,6 @@
+[20261212T124028-2395847-15354] class=heavy start=2026-12-12T12:40:28+00:00 cmd=/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python /home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-final-28dd-tools/run_final_probes.py
+[20261212T124028-2395847-15354] admitted avail=19389MB psi_full60=0.00 disk=12G waited=0s
+[20261212T124028-2395847-15354] launching scope=aa-task-20261212T124028-2395847-15354
+a12-owned-temp-retry exit=0
+lifecycle-attempt-fence exit=1
+[20261212T124028-2395847-15354] exit=0 reason=ok end=2026-12-12T12:40:41+00:00

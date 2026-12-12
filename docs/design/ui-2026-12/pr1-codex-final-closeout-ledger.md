@@ -810,3 +810,14 @@ Windows→ARM56641隧道、登录和身份200已由总指挥确认，实机可�
 ### 最终探查收尾与施工清单封版（2026-12-12）
 
 以pr1-final-unified-construction-list.md为本轮封版施工清单：2项确认P1联合修复，3项未解决阻断风险，原21项矩阵统一修复后执行。最新takeover sess_5O07Lhbvu1lvCA现场已保存，无重启，本机目标业务已自行恢复；尚无充分证据确认新增产品根因或与旧Windows锁同源，列RISK-TKO-001不虚构第三P1。原任务history同turn已有工具exit0和PARALLEL-SAFE-OK；非并行互斥/完整R1恢复PASS。旧锁与TA06谓词缺口分别RISK-LOCK-001/RISK-TA06-001保留。DSH暂停175a87ea实机，非IPC、AA2.8、OAuth、真实恢复和消息幂等/RPC未知结果全部移至产品修复后；不是取消验收，不重跑已认可ARM或11/11校验。只收既有记录的一次性补证，不改产品/系统、不部署、不启动区块7，等待总指挥下令。
+
+
+### 28dd7da7独立复审及定向验收（2026-12-12）
+
+DSH提交0d8bcb2b/28dd7da7已独立审核；本次只改报告/证据，未改产品。详见[本候选验收报告](pr1-final-acceptance-28dd7da7-report.md)及21项逐项矩阵。
+
+结论NO-GO：PR1-MSG-001与PR1-RECOVERY-001部分修复仍未关闭。真实服务进程崩溃遗留claimed、Server实际重启后仍永久in_progress；原成功重放被busy阻断；显式runtime unknown写failed、迟到ACK/native无法对账、lifecycle旧attempt能污染新attempt、routed发送前失败分类与写入超时预算仍有缺口。均归原两项根因补修，不拆重复缺陷。
+
+新增PR1-MIG-001（P2，阻断）：无版本v75识别只查列，缺复合主键仍错误stamp75，真实PG认领随后ON CONFLICT失败。新旧正常迁移、DDL失败事务回滚、历史数据保留、备份恢复并启动旧应用通过各自窄范围；不能直接在75运行175a旧应用，写入后无损回滚未验。三项schema版本测试断言漂移另须维护。
+
+56641已换28dd7da7/v75且必要业务接口200；旧故障现场与升级前备份保留。Windows本候选最终实机结果未到，三项既有风险未关闭。代码/定向门禁失败，最终整体回归NOT RUN—prerequisite failed；不以旧HEAD或模拟结果替代。d104封版施工合同保留为历史依据，本追加记录本候选未达标及集中补修项，仍待总指挥下令DSH施工。

@@ -1,0 +1,814 @@
+{
+  "sourceHEAD": "28dd7da70c33f8534cadc614148367d59fda4f38",
+  "schemaRevision": "v2_75",
+  "serverPid": 2375297,
+  "serverURL": "http://127.0.0.1:56641",
+  "checks": [
+    {
+      "check": "old Server stopped after preservation",
+      "ok": true,
+      "pid": 1925740
+    },
+    {
+      "check": "real backup restore all table data fingerprints match",
+      "ok": true,
+      "tables": 94,
+      "restoreDatabase": "aa_pr1_restore_539abc08_test"
+    },
+    {
+      "check": "actual 175a application works on restored v74 DB",
+      "ok": true,
+      "http": {
+        "authConfig": 200,
+        "login": 200,
+        "identity": 200,
+        "sessions": 200,
+        "targetSession": 200,
+        "runtimes": 200
+      }
+    },
+    {
+      "check": "old binary alone cannot roll back against v75 (rejection verified)",
+      "ok": true,
+      "exitCode": 1
+    },
+    {
+      "check": "v75 preserves all pre-upgrade non-version table data",
+      "ok": true
+    },
+    {
+      "check": "56641 candidate required business HTTP readiness",
+      "ok": true,
+      "http": {
+        "authConfig": 200,
+        "login": 200,
+        "identity": 200,
+        "sessions": 200,
+        "targetSession": 200,
+        "runtimes": 200
+      },
+      "pid": 2375297
+    }
+  ],
+  "preUpgradeBackupPrivate": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-final-28dd-tools/private/pre-v75-live.dump",
+  "backupSHA256": "466b3d170287fc098f55268441ec976952e674f5049614a60269090a88f8b0ae",
+  "restoreDatabase": "aa_pr1_restore_539abc08_test",
+  "allTableFingerprintsBefore": {
+    "_deprecated_app_releases": {
+      "n": 1,
+      "digest": "49d862f926935ef7ddeb6adc7df406a5"
+    },
+    "account_usage_snapshots": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "account_usage_sources": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "alembic_version": {
+      "n": 1,
+      "digest": "794d974034d5462ff692f966604b8018"
+    },
+    "channel_device_fences": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "channel_device_gates": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "channel_rotation_intents": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "channel_sync_outbox": {
+      "n": 1,
+      "digest": "021d10ef30229d3c77d629cd9cb16ece"
+    },
+    "claude_usage_probe": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "codex_reset_receipts": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "committee_attachments": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "committee_skill_receipts": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "committees": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "connector_enrollments": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "connector_protocol_capabilities": {
+      "n": 1,
+      "digest": "a0a9659f604bda1839424c2445700cc3"
+    },
+    "connector_runtime_catalogs": {
+      "n": 2,
+      "digest": "8430b39e1d490a8d4b284e1fa6a2416c"
+    },
+    "connector_runtime_types": {
+      "n": 4,
+      "digest": "80b46193ea957de3631b7f3fefc0c30a"
+    },
+    "connector_terminal_roots": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "connectors": {
+      "n": 1,
+      "digest": "58073f579ba6c3d80819346d5bf72c69"
+    },
+    "device_runtimes": {
+      "n": 1,
+      "digest": "3269fe67a829117cb937f02a448c1cca"
+    },
+    "device_system_cache": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "email_verification_codes": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "email_verification_limits": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "extension_configs": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "extension_review_requests": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "extension_tokens": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "fs_preview_tokens": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "goal_event_outbox": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "goal_operations": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "group_links": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "history_deletion_audit": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "history_deletions": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "inline_comment_batches": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "instance_settings": {
+      "n": 1,
+      "digest": "5e4df8b232418520a0f227b4a5fcc034"
+    },
+    "legacy_import_archive": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "mobile_login_tokens": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "model_channel_selections": {
+      "n": 1,
+      "digest": "c7c9b4324ad9f82a5968f5d7109a7795"
+    },
+    "model_profiles": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "oauth_accounts": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "oauth_authorization_codes": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "oauth_clients": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "pairing_codes": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "plan_documents": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "planning_creations": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "planning_operations": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "projects": {
+      "n": 4,
+      "digest": "1fd0518b24ac948ccec83802aaf8dd46"
+    },
+    "retired_device_runtimes": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "review_feedback": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "review_loops": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "runtime_admissions": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "runtime_channel_overrides": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "runtime_channel_switches": {
+      "n": 1,
+      "digest": "1a38943e14947af72dd01976585ad137"
+    },
+    "runtime_channel_sync": {
+      "n": 1,
+      "digest": "b2a26f59f847a6a5501930faa58e602b"
+    },
+    "runtime_heartbeats": {
+      "n": 2,
+      "digest": "0b34f181ea956a48e2367138b3a4423f"
+    },
+    "runtime_model_assignments": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "runtime_workflows": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "scheduled_jobs": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "scheduled_occurrences": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "server_backups": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "session_active_runs": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "session_auto_resumes": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "session_event_activity": {
+      "n": 9,
+      "digest": "11fccbc5735121a412b075ce599394d1"
+    },
+    "session_file_grants": {
+      "n": 1,
+      "digest": "4b41f41afe65c611c9cb13d26f6f2098"
+    },
+    "session_forwards": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "session_goal_state": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "session_goals": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "session_inventory_scans": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "session_planning": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "session_resume_queue": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "session_runtime_event_receipts": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "session_shares": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "session_skill_settings": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "session_ui_defaults": {
+      "n": 1,
+      "digest": "10abf023502c0b1e6e4f4e31fe04c6a9"
+    },
+    "sessions": {
+      "n": 9,
+      "digest": "71f3e6a0d34026174cefe8d910219a7e"
+    },
+    "skill_preferences": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "skill_usage_receipts": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "skillsmp_cache": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "task_groups": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "timeline_items": {
+      "n": 804,
+      "digest": "a8eb5a089e487bf75586dc1b9e0c13e8"
+    },
+    "token_usage": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "token_usage_links": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "tokens_link_states": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "tokens_links": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "ui_user_settings": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "usage_events": {
+      "n": 10,
+      "digest": "39f4840e4ea4acb4e12028ea4e3c88e7"
+    },
+    "usage_hourly_connectors": {
+      "n": 1,
+      "digest": "48830f6ae9e1db8e471674b5bc7d0ee0"
+    },
+    "usage_hourly_counts": {
+      "n": 6,
+      "digest": "b3d652fe09408a3cc0959e4f62f9687d"
+    },
+    "usage_hourly_runtime_sessions": {
+      "n": 1,
+      "digest": "f1ad1f4133f39374c345ad2c9c39e0a6"
+    },
+    "usage_hourly_runtime_users": {
+      "n": 1,
+      "digest": "08d19b28b96a97d0006a2a679dbe597a"
+    },
+    "usage_hourly_sessions": {
+      "n": 1,
+      "digest": "d5e8e492e9cf98943a5561178544d1e3"
+    },
+    "usage_hourly_users": {
+      "n": 2,
+      "digest": "b6538c06faa1d63681d621ca461590ea"
+    },
+    "usage_inventory_snapshots": {
+      "n": 5,
+      "digest": "bc73b4883b4107e2c6526bf1f453e42b"
+    },
+    "user_notifications": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "users": {
+      "n": 1,
+      "digest": "3e28ded3397e7d3576eef1058abbb158"
+    }
+  },
+  "allTableFingerprintsRestored": {
+    "_deprecated_app_releases": {
+      "n": 1,
+      "digest": "49d862f926935ef7ddeb6adc7df406a5"
+    },
+    "account_usage_snapshots": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "account_usage_sources": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "alembic_version": {
+      "n": 1,
+      "digest": "794d974034d5462ff692f966604b8018"
+    },
+    "channel_device_fences": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "channel_device_gates": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "channel_rotation_intents": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "channel_sync_outbox": {
+      "n": 1,
+      "digest": "021d10ef30229d3c77d629cd9cb16ece"
+    },
+    "claude_usage_probe": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "codex_reset_receipts": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "committee_attachments": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "committee_skill_receipts": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "committees": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "connector_enrollments": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "connector_protocol_capabilities": {
+      "n": 1,
+      "digest": "a0a9659f604bda1839424c2445700cc3"
+    },
+    "connector_runtime_catalogs": {
+      "n": 2,
+      "digest": "8430b39e1d490a8d4b284e1fa6a2416c"
+    },
+    "connector_runtime_types": {
+      "n": 4,
+      "digest": "80b46193ea957de3631b7f3fefc0c30a"
+    },
+    "connector_terminal_roots": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "connectors": {
+      "n": 1,
+      "digest": "58073f579ba6c3d80819346d5bf72c69"
+    },
+    "device_runtimes": {
+      "n": 1,
+      "digest": "3269fe67a829117cb937f02a448c1cca"
+    },
+    "device_system_cache": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "email_verification_codes": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "email_verification_limits": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "extension_configs": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "extension_review_requests": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "extension_tokens": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "fs_preview_tokens": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "goal_event_outbox": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "goal_operations": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "group_links": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "history_deletion_audit": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "history_deletions": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "inline_comment_batches": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "instance_settings": {
+      "n": 1,
+      "digest": "5e4df8b232418520a0f227b4a5fcc034"
+    },
+    "legacy_import_archive": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "mobile_login_tokens": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "model_channel_selections": {
+      "n": 1,
+      "digest": "c7c9b4324ad9f82a5968f5d7109a7795"
+    },
+    "model_profiles": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "oauth_accounts": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "oauth_authorization_codes": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "oauth_clients": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "pairing_codes": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "plan_documents": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "planning_creations": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "planning_operations": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "projects": {
+      "n": 4,
+      "digest": "1fd0518b24ac948ccec83802aaf8dd46"
+    },
+    "retired_device_runtimes": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "review_feedback": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "review_loops": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "runtime_admissions": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "runtime_channel_overrides": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "runtime_channel_switches": {
+      "n": 1,
+      "digest": "1a38943e14947af72dd01976585ad137"
+    },
+    "runtime_channel_sync": {
+      "n": 1,
+      "digest": "b2a26f59f847a6a5501930faa58e602b"
+    },
+    "runtime_heartbeats": {
+      "n": 2,
+      "digest": "0b34f181ea956a48e2367138b3a4423f"
+    },
+    "runtime_model_assignments": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "runtime_workflows": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "scheduled_jobs": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "scheduled_occurrences": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "server_backups": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "session_active_runs": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "session_auto_resumes": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "session_event_activity": {
+      "n": 9,
+      "digest": "11fccbc5735121a412b075ce599394d1"
+    },
+    "session_file_grants": {
+      "n": 1,
+      "digest": "4b41f41afe65c611c9cb13d26f6f2098"
+    },
+    "session_forwards": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "session_goal_state": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "session_goals": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "session_inventory_scans": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "session_planning": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "session_resume_queue": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "session_runtime_event_receipts": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "session_shares": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "session_skill_settings": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "session_ui_defaults": {
+      "n": 1,
+      "digest": "10abf023502c0b1e6e4f4e31fe04c6a9"
+    },
+    "sessions": {
+      "n": 9,
+      "digest": "71f3e6a0d34026174cefe8d910219a7e"
+    },
+    "skill_preferences": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "skill_usage_receipts": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "skillsmp_cache": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "task_groups": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "timeline_items": {
+      "n": 804,
+      "digest": "a8eb5a089e487bf75586dc1b9e0c13e8"
+    },
+    "token_usage": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "token_usage_links": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "tokens_link_states": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "tokens_links": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "ui_user_settings": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "usage_events": {
+      "n": 10,
+      "digest": "39f4840e4ea4acb4e12028ea4e3c88e7"
+    },
+    "usage_hourly_connectors": {
+      "n": 1,
+      "digest": "48830f6ae9e1db8e471674b5bc7d0ee0"
+    },
+    "usage_hourly_counts": {
+      "n": 6,
+      "digest": "b3d652fe09408a3cc0959e4f62f9687d"
+    },
+    "usage_hourly_runtime_sessions": {
+      "n": 1,
+      "digest": "f1ad1f4133f39374c345ad2c9c39e0a6"
+    },
+    "usage_hourly_runtime_users": {
+      "n": 1,
+      "digest": "08d19b28b96a97d0006a2a679dbe597a"
+    },
+    "usage_hourly_sessions": {
+      "n": 1,
+      "digest": "d5e8e492e9cf98943a5561178544d1e3"
+    },
+    "usage_hourly_users": {
+      "n": 2,
+      "digest": "b6538c06faa1d63681d621ca461590ea"
+    },
+    "usage_inventory_snapshots": {
+      "n": 5,
+      "digest": "bc73b4883b4107e2c6526bf1f453e42b"
+    },
+    "user_notifications": {
+      "n": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "users": {
+      "n": 1,
+      "digest": "3e28ded3397e7d3576eef1058abbb158"
+    }
+  },
+  "modelAcceptance": false,
+  "windowsTunnel": "Existing DSH forwarding target unchanged; Windows end-to-end reconfirmation required"
+}

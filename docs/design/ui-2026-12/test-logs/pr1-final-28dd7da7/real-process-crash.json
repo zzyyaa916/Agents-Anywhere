@@ -1,0 +1,44 @@
+{
+  "head": "28dd7da70c33f8534cadc614148367d59fda4f38",
+  "timeUTC": "2026-12-12T12:37:46.547210+00:00",
+  "oldServerPid": 2375297,
+  "newServerPid": 2391306,
+  "claimOwnerProcessReallyExited": 73,
+  "realServerSIGKILLAndRestart": true,
+  "claimMadeBySeparateServiceProcessNotHTTP": true,
+  "historicalAgeInjected": true,
+  "initialClaim": {
+    "status": "claimed",
+    "attemptId": "att_cc874368658a44a2a9d330720037f3d1"
+  },
+  "afterRestartClaim": {
+    "status": "in_progress"
+  },
+  "persistedReceipt": [
+    {
+      "client_message_id": "audit-crash-6251dccb4ce8438c9197a5f8efb14e23",
+      "state": "claimed",
+      "attempt_id": "att_cc874368658a44a2a9d330720037f3d1",
+      "updated_at": "2000-01-01T00:00:00Z"
+    }
+  ],
+  "fourServiceProcesses": [
+    {
+      "status": "claimed",
+      "attemptId": "att_67349695f28c438f9e3e9ba8f0607e84"
+    },
+    {
+      "status": "in_progress"
+    },
+    {
+      "status": "in_progress"
+    },
+    {
+      "status": "in_progress"
+    }
+  ],
+  "concurrentOneWinner": true,
+  "crashClaimRecoveryPassed": false,
+  "modelMessagesSent": 0,
+  "scope": "Real PostgreSQL and real process crash; NOT model execution or dropped-ACK acceptance"
+}

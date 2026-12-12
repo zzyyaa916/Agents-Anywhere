@@ -1,0 +1,1305 @@
+No entry for terminal type "unknown";
+using dumb terminal settings.
+.........................F.FFF...................FFFFFFF................ [ 84%]
+.............                                                            [100%]
+=================================== FAILURES ===================================
+_______________________ test_v2_73_migration_round_trip ________________________
+agent_server/infra/db/migrations.py:152: in _run_outside_event_loop
+    asyncio.get_running_loop()
+E   RuntimeError: no running event loop
+
+During handling of the above exception, another exception occurred:
+tests/test_execution_lifecycle_integration.py:190: in test_v2_73_migration_round_trip
+    upgrade_database(db_url=fresh_database_url, revision="head")
+agent_server/infra/db/migrations.py:45: in upgrade_database
+    _run_outside_event_loop(lambda: _upgrade_database(db_url=db_url, revision=revision))
+agent_server/infra/db/migrations.py:154: in _run_outside_event_loop
+    operation()
+agent_server/infra/db/migrations.py:45: in <lambda>
+    _run_outside_event_loop(lambda: _upgrade_database(db_url=db_url, revision=revision))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+agent_server/infra/db/migrations.py:51: in _upgrade_database
+    with postgres_migration_lock(resolved_url, timeout_seconds=timeout):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+agent_server/infra/db/migrations.py:121: in postgres_migration_lock
+    raise errors[0]
+agent_server/infra/db/migrations.py:76: in hold
+    async with engine.connect() as connection:
+               ^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/base.py:152: in __aenter__
+    return await self.start(is_ctxmanager=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/engine.py:283: in start
+    await greenlet_spawn(self.sync_engine.connect)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:214: in greenlet_spawn
+    result = context.throw(*sys.exc_info())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3279: in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:154: in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3303: in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:460: in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:1355: in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:728: in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/impl.py:301: in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:401: in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:690: in __init__
+    self.__connect()
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:947: in __connect
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py:166: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:943: in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/create.py:645: in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:869: in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py:982: in connect
+    return await_(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:171: in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:209: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:378: in create
+    cls._handle_exception_no_connection(dbapi, error)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py:856: in _handle_exception_no_connection
+    super()._handle_exception_no_connection(dbapi, error)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:409: in _handle_exception_no_connection
+    raise error.with_traceback(exc_info[2])
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:376: in create
+    connection = await connection_awaitable
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connection.py:2498: in connect
+    return await connect_utils._connect(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1307: in _connect
+    raise last_error or exceptions.TargetServerAttributeNotMatched(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1278: in _connect
+    conn = await _connect_addr(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1092: in _connect_addr
+    return await __connect_addr(params, True, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1162: in __connect_addr
+    tr, pr = await connector
+             ^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:996: in _create_ssl_connection
+    tr, pr = await loop.create_connection(
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1132: in create_connection
+    raise exceptions[0]
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1107: in create_connection
+    sock = await self._connect_sock(
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1010: in _connect_sock
+    await self.sock_connect(sock, address)
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py:651: in sock_connect
+    return await fut
+           ^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py:691: in _sock_connect_cb
+    raise OSError(err, f'Connect call failed {address}')
+E   ConnectionRefusedError: [Errno 111] Connect call failed ('127.0.0.1', 5432)
+______ test_unversioned_v2_73_only_recognised_when_complete[drop_object] _______
+agent_server/infra/db/migrations.py:152: in _run_outside_event_loop
+    asyncio.get_running_loop()
+E   RuntimeError: no running event loop
+
+During handling of the above exception, another exception occurred:
+tests/test_execution_lifecycle_integration.py:277: in test_unversioned_v2_73_only_recognised_when_complete
+    upgrade_database(db_url=upgrade_database_url, revision="v2_73")
+agent_server/infra/db/migrations.py:45: in upgrade_database
+    _run_outside_event_loop(lambda: _upgrade_database(db_url=db_url, revision=revision))
+agent_server/infra/db/migrations.py:154: in _run_outside_event_loop
+    operation()
+agent_server/infra/db/migrations.py:45: in <lambda>
+    _run_outside_event_loop(lambda: _upgrade_database(db_url=db_url, revision=revision))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+agent_server/infra/db/migrations.py:51: in _upgrade_database
+    with postgres_migration_lock(resolved_url, timeout_seconds=timeout):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+agent_server/infra/db/migrations.py:121: in postgres_migration_lock
+    raise errors[0]
+agent_server/infra/db/migrations.py:76: in hold
+    async with engine.connect() as connection:
+               ^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/base.py:152: in __aenter__
+    return await self.start(is_ctxmanager=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/engine.py:283: in start
+    await greenlet_spawn(self.sync_engine.connect)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:214: in greenlet_spawn
+    result = context.throw(*sys.exc_info())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3279: in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:154: in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3303: in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:460: in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:1355: in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:728: in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/impl.py:301: in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:401: in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:690: in __init__
+    self.__connect()
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:947: in __connect
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py:166: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:943: in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/create.py:645: in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:869: in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py:982: in connect
+    return await_(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:171: in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:209: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:378: in create
+    cls._handle_exception_no_connection(dbapi, error)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py:856: in _handle_exception_no_connection
+    super()._handle_exception_no_connection(dbapi, error)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:409: in _handle_exception_no_connection
+    raise error.with_traceback(exc_info[2])
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:376: in create
+    connection = await connection_awaitable
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connection.py:2498: in connect
+    return await connect_utils._connect(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1307: in _connect
+    raise last_error or exceptions.TargetServerAttributeNotMatched(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1278: in _connect
+    conn = await _connect_addr(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1092: in _connect_addr
+    return await __connect_addr(params, True, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1162: in __connect_addr
+    tr, pr = await connector
+             ^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:996: in _create_ssl_connection
+    tr, pr = await loop.create_connection(
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1132: in create_connection
+    raise exceptions[0]
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1107: in create_connection
+    sock = await self._connect_sock(
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1010: in _connect_sock
+    await self.sock_connect(sock, address)
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py:651: in sock_connect
+    return await fut
+           ^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py:691: in _sock_connect_cb
+    raise OSError(err, f'Connect call failed {address}')
+E   ConnectionRefusedError: [Errno 111] Connect call failed ('127.0.0.1', 5432)
+_______ test_unversioned_v2_73_only_recognised_when_complete[not_valid] ________
+agent_server/infra/db/migrations.py:152: in _run_outside_event_loop
+    asyncio.get_running_loop()
+E   RuntimeError: no running event loop
+
+During handling of the above exception, another exception occurred:
+tests/test_execution_lifecycle_integration.py:277: in test_unversioned_v2_73_only_recognised_when_complete
+    upgrade_database(db_url=upgrade_database_url, revision="v2_73")
+agent_server/infra/db/migrations.py:45: in upgrade_database
+    _run_outside_event_loop(lambda: _upgrade_database(db_url=db_url, revision=revision))
+agent_server/infra/db/migrations.py:154: in _run_outside_event_loop
+    operation()
+agent_server/infra/db/migrations.py:45: in <lambda>
+    _run_outside_event_loop(lambda: _upgrade_database(db_url=db_url, revision=revision))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+agent_server/infra/db/migrations.py:51: in _upgrade_database
+    with postgres_migration_lock(resolved_url, timeout_seconds=timeout):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+agent_server/infra/db/migrations.py:121: in postgres_migration_lock
+    raise errors[0]
+agent_server/infra/db/migrations.py:76: in hold
+    async with engine.connect() as connection:
+               ^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/base.py:152: in __aenter__
+    return await self.start(is_ctxmanager=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/engine.py:283: in start
+    await greenlet_spawn(self.sync_engine.connect)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:214: in greenlet_spawn
+    result = context.throw(*sys.exc_info())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3279: in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:154: in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3303: in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:460: in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:1355: in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:728: in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/impl.py:301: in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:401: in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:690: in __init__
+    self.__connect()
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:947: in __connect
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py:166: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:943: in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/create.py:645: in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:869: in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py:982: in connect
+    return await_(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:171: in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:209: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:378: in create
+    cls._handle_exception_no_connection(dbapi, error)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py:856: in _handle_exception_no_connection
+    super()._handle_exception_no_connection(dbapi, error)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:409: in _handle_exception_no_connection
+    raise error.with_traceback(exc_info[2])
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:376: in create
+    connection = await connection_awaitable
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connection.py:2498: in connect
+    return await connect_utils._connect(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1307: in _connect
+    raise last_error or exceptions.TargetServerAttributeNotMatched(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1278: in _connect
+    conn = await _connect_addr(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1092: in _connect_addr
+    return await __connect_addr(params, True, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1162: in __connect_addr
+    tr, pr = await connector
+             ^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:996: in _create_ssl_connection
+    tr, pr = await loop.create_connection(
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1132: in create_connection
+    raise exceptions[0]
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1107: in create_connection
+    sock = await self._connect_sock(
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1010: in _connect_sock
+    await self.sock_connect(sock, address)
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py:651: in sock_connect
+    return await fut
+           ^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py:691: in _sock_connect_cb
+    raise OSError(err, f'Connect call failed {address}')
+E   ConnectionRefusedError: [Errno 111] Connect call failed ('127.0.0.1', 5432)
+__________ test_unversioned_v2_73_only_recognised_when_complete[none] __________
+agent_server/infra/db/migrations.py:152: in _run_outside_event_loop
+    asyncio.get_running_loop()
+E   RuntimeError: no running event loop
+
+During handling of the above exception, another exception occurred:
+tests/test_execution_lifecycle_integration.py:277: in test_unversioned_v2_73_only_recognised_when_complete
+    upgrade_database(db_url=upgrade_database_url, revision="v2_73")
+agent_server/infra/db/migrations.py:45: in upgrade_database
+    _run_outside_event_loop(lambda: _upgrade_database(db_url=db_url, revision=revision))
+agent_server/infra/db/migrations.py:154: in _run_outside_event_loop
+    operation()
+agent_server/infra/db/migrations.py:45: in <lambda>
+    _run_outside_event_loop(lambda: _upgrade_database(db_url=db_url, revision=revision))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+agent_server/infra/db/migrations.py:51: in _upgrade_database
+    with postgres_migration_lock(resolved_url, timeout_seconds=timeout):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+agent_server/infra/db/migrations.py:121: in postgres_migration_lock
+    raise errors[0]
+agent_server/infra/db/migrations.py:76: in hold
+    async with engine.connect() as connection:
+               ^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/base.py:152: in __aenter__
+    return await self.start(is_ctxmanager=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/engine.py:283: in start
+    await greenlet_spawn(self.sync_engine.connect)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:214: in greenlet_spawn
+    result = context.throw(*sys.exc_info())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3279: in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:154: in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3303: in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:460: in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:1355: in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:728: in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/impl.py:301: in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:401: in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:690: in __init__
+    self.__connect()
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:947: in __connect
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py:166: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:943: in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/create.py:645: in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:869: in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py:982: in connect
+    return await_(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:171: in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:209: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:378: in create
+    cls._handle_exception_no_connection(dbapi, error)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py:856: in _handle_exception_no_connection
+    super()._handle_exception_no_connection(dbapi, error)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:409: in _handle_exception_no_connection
+    raise error.with_traceback(exc_info[2])
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:376: in create
+    connection = await connection_awaitable
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connection.py:2498: in connect
+    return await connect_utils._connect(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1307: in _connect
+    raise last_error or exceptions.TargetServerAttributeNotMatched(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1278: in _connect
+    conn = await _connect_addr(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1092: in _connect_addr
+    return await __connect_addr(params, True, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1162: in __connect_addr
+    tr, pr = await connector
+             ^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:996: in _create_ssl_connection
+    tr, pr = await loop.create_connection(
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1132: in create_connection
+    raise exceptions[0]
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1107: in create_connection
+    sock = await self._connect_sock(
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1010: in _connect_sock
+    await self.sock_connect(sock, address)
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py:651: in sock_connect
+    return await fut
+           ^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py:691: in _sock_connect_cb
+    raise OSError(err, f'Connect call failed {address}')
+E   ConnectionRefusedError: [Errno 111] Connect call failed ('127.0.0.1', 5432)
+______ test_a12_mig01_unversioned_v2_74_requires_complete_structure[None] ______
+agent_server/infra/db/migrations.py:152: in _run_outside_event_loop
+    asyncio.get_running_loop()
+E   RuntimeError: no running event loop
+
+During handling of the above exception, another exception occurred:
+tests/test_execution_lifecycle_integration.py:515: in test_a12_mig01_unversioned_v2_74_requires_complete_structure
+    upgrade_database(db_url=fresh_database_url, revision="head")
+agent_server/infra/db/migrations.py:45: in upgrade_database
+    _run_outside_event_loop(lambda: _upgrade_database(db_url=db_url, revision=revision))
+agent_server/infra/db/migrations.py:154: in _run_outside_event_loop
+    operation()
+agent_server/infra/db/migrations.py:45: in <lambda>
+    _run_outside_event_loop(lambda: _upgrade_database(db_url=db_url, revision=revision))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+agent_server/infra/db/migrations.py:51: in _upgrade_database
+    with postgres_migration_lock(resolved_url, timeout_seconds=timeout):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+agent_server/infra/db/migrations.py:121: in postgres_migration_lock
+    raise errors[0]
+agent_server/infra/db/migrations.py:76: in hold
+    async with engine.connect() as connection:
+               ^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/base.py:152: in __aenter__
+    return await self.start(is_ctxmanager=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/engine.py:283: in start
+    await greenlet_spawn(self.sync_engine.connect)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:214: in greenlet_spawn
+    result = context.throw(*sys.exc_info())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3279: in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:154: in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3303: in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:460: in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:1355: in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:728: in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/impl.py:301: in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:401: in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:690: in __init__
+    self.__connect()
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:947: in __connect
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py:166: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:943: in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/create.py:645: in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:869: in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py:982: in connect
+    return await_(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:171: in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:209: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:378: in create
+    cls._handle_exception_no_connection(dbapi, error)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py:856: in _handle_exception_no_connection
+    super()._handle_exception_no_connection(dbapi, error)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:409: in _handle_exception_no_connection
+    raise error.with_traceback(exc_info[2])
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:376: in create
+    connection = await connection_awaitable
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connection.py:2498: in connect
+    return await connect_utils._connect(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1307: in _connect
+    raise last_error or exceptions.TargetServerAttributeNotMatched(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1278: in _connect
+    conn = await _connect_addr(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1092: in _connect_addr
+    return await __connect_addr(params, True, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1162: in __connect_addr
+    tr, pr = await connector
+             ^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:996: in _create_ssl_connection
+    tr, pr = await loop.create_connection(
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1132: in create_connection
+    raise exceptions[0]
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1107: in create_connection
+    sock = await self._connect_sock(
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1010: in _connect_sock
+    await self.sock_connect(sock, address)
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py:651: in sock_connect
+    return await fut
+           ^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py:691: in _sock_connect_cb
+    raise OSError(err, f'Connect call failed {address}')
+E   ConnectionRefusedError: [Errno 111] Connect call failed ('127.0.0.1', 5432)
+_ test_a12_mig01_unversioned_v2_74_requires_complete_structure[ALTER TABLE session_file_grants DROP CONSTRAINT session_file_grants_session_id_fkey] _
+agent_server/infra/db/migrations.py:152: in _run_outside_event_loop
+    asyncio.get_running_loop()
+E   RuntimeError: no running event loop
+
+During handling of the above exception, another exception occurred:
+tests/test_execution_lifecycle_integration.py:515: in test_a12_mig01_unversioned_v2_74_requires_complete_structure
+    upgrade_database(db_url=fresh_database_url, revision="head")
+agent_server/infra/db/migrations.py:45: in upgrade_database
+    _run_outside_event_loop(lambda: _upgrade_database(db_url=db_url, revision=revision))
+agent_server/infra/db/migrations.py:154: in _run_outside_event_loop
+    operation()
+agent_server/infra/db/migrations.py:45: in <lambda>
+    _run_outside_event_loop(lambda: _upgrade_database(db_url=db_url, revision=revision))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+agent_server/infra/db/migrations.py:51: in _upgrade_database
+    with postgres_migration_lock(resolved_url, timeout_seconds=timeout):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+agent_server/infra/db/migrations.py:121: in postgres_migration_lock
+    raise errors[0]
+agent_server/infra/db/migrations.py:76: in hold
+    async with engine.connect() as connection:
+               ^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/base.py:152: in __aenter__
+    return await self.start(is_ctxmanager=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/engine.py:283: in start
+    await greenlet_spawn(self.sync_engine.connect)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:214: in greenlet_spawn
+    result = context.throw(*sys.exc_info())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3279: in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:154: in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3303: in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:460: in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:1355: in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:728: in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/impl.py:301: in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:401: in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:690: in __init__
+    self.__connect()
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:947: in __connect
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py:166: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:943: in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/create.py:645: in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:869: in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py:982: in connect
+    return await_(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:171: in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:209: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:378: in create
+    cls._handle_exception_no_connection(dbapi, error)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py:856: in _handle_exception_no_connection
+    super()._handle_exception_no_connection(dbapi, error)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:409: in _handle_exception_no_connection
+    raise error.with_traceback(exc_info[2])
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:376: in create
+    connection = await connection_awaitable
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connection.py:2498: in connect
+    return await connect_utils._connect(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1307: in _connect
+    raise last_error or exceptions.TargetServerAttributeNotMatched(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1278: in _connect
+    conn = await _connect_addr(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1092: in _connect_addr
+    return await __connect_addr(params, True, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1162: in __connect_addr
+    tr, pr = await connector
+             ^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:996: in _create_ssl_connection
+    tr, pr = await loop.create_connection(
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1132: in create_connection
+    raise exceptions[0]
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1107: in create_connection
+    sock = await self._connect_sock(
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1010: in _connect_sock
+    await self.sock_connect(sock, address)
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py:651: in sock_connect
+    return await fut
+           ^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py:691: in _sock_connect_cb
+    raise OSError(err, f'Connect call failed {address}')
+E   ConnectionRefusedError: [Errno 111] Connect call failed ('127.0.0.1', 5432)
+_ test_a12_mig01_unversioned_v2_74_requires_complete_structure[DROP INDEX uq_session_file_grants_active] _
+agent_server/infra/db/migrations.py:152: in _run_outside_event_loop
+    asyncio.get_running_loop()
+E   RuntimeError: no running event loop
+
+During handling of the above exception, another exception occurred:
+tests/test_execution_lifecycle_integration.py:515: in test_a12_mig01_unversioned_v2_74_requires_complete_structure
+    upgrade_database(db_url=fresh_database_url, revision="head")
+agent_server/infra/db/migrations.py:45: in upgrade_database
+    _run_outside_event_loop(lambda: _upgrade_database(db_url=db_url, revision=revision))
+agent_server/infra/db/migrations.py:154: in _run_outside_event_loop
+    operation()
+agent_server/infra/db/migrations.py:45: in <lambda>
+    _run_outside_event_loop(lambda: _upgrade_database(db_url=db_url, revision=revision))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+agent_server/infra/db/migrations.py:51: in _upgrade_database
+    with postgres_migration_lock(resolved_url, timeout_seconds=timeout):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+agent_server/infra/db/migrations.py:121: in postgres_migration_lock
+    raise errors[0]
+agent_server/infra/db/migrations.py:76: in hold
+    async with engine.connect() as connection:
+               ^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/base.py:152: in __aenter__
+    return await self.start(is_ctxmanager=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/engine.py:283: in start
+    await greenlet_spawn(self.sync_engine.connect)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:214: in greenlet_spawn
+    result = context.throw(*sys.exc_info())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3279: in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:154: in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3303: in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:460: in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:1355: in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:728: in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/impl.py:301: in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:401: in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:690: in __init__
+    self.__connect()
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:947: in __connect
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py:166: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:943: in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/create.py:645: in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:869: in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py:982: in connect
+    return await_(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:171: in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:209: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:378: in create
+    cls._handle_exception_no_connection(dbapi, error)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py:856: in _handle_exception_no_connection
+    super()._handle_exception_no_connection(dbapi, error)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:409: in _handle_exception_no_connection
+    raise error.with_traceback(exc_info[2])
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:376: in create
+    connection = await connection_awaitable
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connection.py:2498: in connect
+    return await connect_utils._connect(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1307: in _connect
+    raise last_error or exceptions.TargetServerAttributeNotMatched(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1278: in _connect
+    conn = await _connect_addr(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1092: in _connect_addr
+    return await __connect_addr(params, True, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1162: in __connect_addr
+    tr, pr = await connector
+             ^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:996: in _create_ssl_connection
+    tr, pr = await loop.create_connection(
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1132: in create_connection
+    raise exceptions[0]
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1107: in create_connection
+    sock = await self._connect_sock(
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1010: in _connect_sock
+    await self.sock_connect(sock, address)
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py:651: in sock_connect
+    return await fut
+           ^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py:691: in _sock_connect_cb
+    raise OSError(err, f'Connect call failed {address}')
+E   ConnectionRefusedError: [Errno 111] Connect call failed ('127.0.0.1', 5432)
+_ test_a12_mig01_unversioned_v2_74_requires_complete_structure[ALTER TABLE session_file_grants DROP CONSTRAINT ck_session_file_grants_kind] _
+agent_server/infra/db/migrations.py:152: in _run_outside_event_loop
+    asyncio.get_running_loop()
+E   RuntimeError: no running event loop
+
+During handling of the above exception, another exception occurred:
+tests/test_execution_lifecycle_integration.py:515: in test_a12_mig01_unversioned_v2_74_requires_complete_structure
+    upgrade_database(db_url=fresh_database_url, revision="head")
+agent_server/infra/db/migrations.py:45: in upgrade_database
+    _run_outside_event_loop(lambda: _upgrade_database(db_url=db_url, revision=revision))
+agent_server/infra/db/migrations.py:154: in _run_outside_event_loop
+    operation()
+agent_server/infra/db/migrations.py:45: in <lambda>
+    _run_outside_event_loop(lambda: _upgrade_database(db_url=db_url, revision=revision))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+agent_server/infra/db/migrations.py:51: in _upgrade_database
+    with postgres_migration_lock(resolved_url, timeout_seconds=timeout):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+agent_server/infra/db/migrations.py:121: in postgres_migration_lock
+    raise errors[0]
+agent_server/infra/db/migrations.py:76: in hold
+    async with engine.connect() as connection:
+               ^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/base.py:152: in __aenter__
+    return await self.start(is_ctxmanager=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/engine.py:283: in start
+    await greenlet_spawn(self.sync_engine.connect)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:214: in greenlet_spawn
+    result = context.throw(*sys.exc_info())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3279: in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:154: in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3303: in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:460: in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:1355: in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:728: in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/impl.py:301: in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:401: in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:690: in __init__
+    self.__connect()
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:947: in __connect
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py:166: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:943: in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/create.py:645: in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:869: in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py:982: in connect
+    return await_(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:171: in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:209: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:378: in create
+    cls._handle_exception_no_connection(dbapi, error)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py:856: in _handle_exception_no_connection
+    super()._handle_exception_no_connection(dbapi, error)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:409: in _handle_exception_no_connection
+    raise error.with_traceback(exc_info[2])
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:376: in create
+    connection = await connection_awaitable
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connection.py:2498: in connect
+    return await connect_utils._connect(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1307: in _connect
+    raise last_error or exceptions.TargetServerAttributeNotMatched(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1278: in _connect
+    conn = await _connect_addr(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1092: in _connect_addr
+    return await __connect_addr(params, True, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1162: in __connect_addr
+    tr, pr = await connector
+             ^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:996: in _create_ssl_connection
+    tr, pr = await loop.create_connection(
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1132: in create_connection
+    raise exceptions[0]
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1107: in create_connection
+    sock = await self._connect_sock(
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1010: in _connect_sock
+    await self.sock_connect(sock, address)
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py:651: in sock_connect
+    return await fut
+           ^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py:691: in _sock_connect_cb
+    raise OSError(err, f'Connect call failed {address}')
+E   ConnectionRefusedError: [Errno 111] Connect call failed ('127.0.0.1', 5432)
+_ test_a12_mig01_unversioned_v2_74_requires_complete_structure[ALTER TABLE session_file_grants ALTER COLUMN root DROP NOT NULL] _
+agent_server/infra/db/migrations.py:152: in _run_outside_event_loop
+    asyncio.get_running_loop()
+E   RuntimeError: no running event loop
+
+During handling of the above exception, another exception occurred:
+tests/test_execution_lifecycle_integration.py:515: in test_a12_mig01_unversioned_v2_74_requires_complete_structure
+    upgrade_database(db_url=fresh_database_url, revision="head")
+agent_server/infra/db/migrations.py:45: in upgrade_database
+    _run_outside_event_loop(lambda: _upgrade_database(db_url=db_url, revision=revision))
+agent_server/infra/db/migrations.py:154: in _run_outside_event_loop
+    operation()
+agent_server/infra/db/migrations.py:45: in <lambda>
+    _run_outside_event_loop(lambda: _upgrade_database(db_url=db_url, revision=revision))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+agent_server/infra/db/migrations.py:51: in _upgrade_database
+    with postgres_migration_lock(resolved_url, timeout_seconds=timeout):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+agent_server/infra/db/migrations.py:121: in postgres_migration_lock
+    raise errors[0]
+agent_server/infra/db/migrations.py:76: in hold
+    async with engine.connect() as connection:
+               ^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/base.py:152: in __aenter__
+    return await self.start(is_ctxmanager=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/engine.py:283: in start
+    await greenlet_spawn(self.sync_engine.connect)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:214: in greenlet_spawn
+    result = context.throw(*sys.exc_info())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3279: in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:154: in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3303: in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:460: in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:1355: in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:728: in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/impl.py:301: in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:401: in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:690: in __init__
+    self.__connect()
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:947: in __connect
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py:166: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:943: in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/create.py:645: in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:869: in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py:982: in connect
+    return await_(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:171: in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:209: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:378: in create
+    cls._handle_exception_no_connection(dbapi, error)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py:856: in _handle_exception_no_connection
+    super()._handle_exception_no_connection(dbapi, error)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:409: in _handle_exception_no_connection
+    raise error.with_traceback(exc_info[2])
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:376: in create
+    connection = await connection_awaitable
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connection.py:2498: in connect
+    return await connect_utils._connect(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1307: in _connect
+    raise last_error or exceptions.TargetServerAttributeNotMatched(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1278: in _connect
+    conn = await _connect_addr(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1092: in _connect_addr
+    return await __connect_addr(params, True, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1162: in __connect_addr
+    tr, pr = await connector
+             ^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:996: in _create_ssl_connection
+    tr, pr = await loop.create_connection(
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1132: in create_connection
+    raise exceptions[0]
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1107: in create_connection
+    sock = await self._connect_sock(
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1010: in _connect_sock
+    await self.sock_connect(sock, address)
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py:651: in sock_connect
+    return await fut
+           ^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py:691: in _sock_connect_cb
+    raise OSError(err, f'Connect call failed {address}')
+E   ConnectionRefusedError: [Errno 111] Connect call failed ('127.0.0.1', 5432)
+____ test_a12_mig01_unversioned_v2_74_requires_complete_structure[damage5] _____
+agent_server/infra/db/migrations.py:152: in _run_outside_event_loop
+    asyncio.get_running_loop()
+E   RuntimeError: no running event loop
+
+During handling of the above exception, another exception occurred:
+tests/test_execution_lifecycle_integration.py:515: in test_a12_mig01_unversioned_v2_74_requires_complete_structure
+    upgrade_database(db_url=fresh_database_url, revision="head")
+agent_server/infra/db/migrations.py:45: in upgrade_database
+    _run_outside_event_loop(lambda: _upgrade_database(db_url=db_url, revision=revision))
+agent_server/infra/db/migrations.py:154: in _run_outside_event_loop
+    operation()
+agent_server/infra/db/migrations.py:45: in <lambda>
+    _run_outside_event_loop(lambda: _upgrade_database(db_url=db_url, revision=revision))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+agent_server/infra/db/migrations.py:51: in _upgrade_database
+    with postgres_migration_lock(resolved_url, timeout_seconds=timeout):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+agent_server/infra/db/migrations.py:121: in postgres_migration_lock
+    raise errors[0]
+agent_server/infra/db/migrations.py:76: in hold
+    async with engine.connect() as connection:
+               ^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/base.py:152: in __aenter__
+    return await self.start(is_ctxmanager=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/engine.py:283: in start
+    await greenlet_spawn(self.sync_engine.connect)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:214: in greenlet_spawn
+    result = context.throw(*sys.exc_info())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3279: in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:154: in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3303: in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:460: in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:1355: in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:728: in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/impl.py:301: in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:401: in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:690: in __init__
+    self.__connect()
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:947: in __connect
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py:166: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:943: in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/create.py:645: in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:869: in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py:982: in connect
+    return await_(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:171: in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:209: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:378: in create
+    cls._handle_exception_no_connection(dbapi, error)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py:856: in _handle_exception_no_connection
+    super()._handle_exception_no_connection(dbapi, error)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:409: in _handle_exception_no_connection
+    raise error.with_traceback(exc_info[2])
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:376: in create
+    connection = await connection_awaitable
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connection.py:2498: in connect
+    return await connect_utils._connect(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1307: in _connect
+    raise last_error or exceptions.TargetServerAttributeNotMatched(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1278: in _connect
+    conn = await _connect_addr(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1092: in _connect_addr
+    return await __connect_addr(params, True, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1162: in __connect_addr
+    tr, pr = await connector
+             ^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:996: in _create_ssl_connection
+    tr, pr = await loop.create_connection(
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1132: in create_connection
+    raise exceptions[0]
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1107: in create_connection
+    sock = await self._connect_sock(
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1010: in _connect_sock
+    await self.sock_connect(sock, address)
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py:651: in sock_connect
+    return await fut
+           ^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py:691: in _sock_connect_cb
+    raise OSError(err, f'Connect call failed {address}')
+E   ConnectionRefusedError: [Errno 111] Connect call failed ('127.0.0.1', 5432)
+___________________ test_a12_mig01_round_trip_72_73_74_72_74 ___________________
+agent_server/infra/db/migrations.py:152: in _run_outside_event_loop
+    asyncio.get_running_loop()
+E   RuntimeError: no running event loop
+
+During handling of the above exception, another exception occurred:
+tests/test_execution_lifecycle_integration.py:535: in test_a12_mig01_round_trip_72_73_74_72_74
+    upgrade_database(db_url=fresh_database_url, revision="v2_72")
+agent_server/infra/db/migrations.py:45: in upgrade_database
+    _run_outside_event_loop(lambda: _upgrade_database(db_url=db_url, revision=revision))
+agent_server/infra/db/migrations.py:154: in _run_outside_event_loop
+    operation()
+agent_server/infra/db/migrations.py:45: in <lambda>
+    _run_outside_event_loop(lambda: _upgrade_database(db_url=db_url, revision=revision))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+agent_server/infra/db/migrations.py:51: in _upgrade_database
+    with postgres_migration_lock(resolved_url, timeout_seconds=timeout):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+agent_server/infra/db/migrations.py:121: in postgres_migration_lock
+    raise errors[0]
+agent_server/infra/db/migrations.py:76: in hold
+    async with engine.connect() as connection:
+               ^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/base.py:152: in __aenter__
+    return await self.start(is_ctxmanager=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/engine.py:283: in start
+    await greenlet_spawn(self.sync_engine.connect)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:214: in greenlet_spawn
+    result = context.throw(*sys.exc_info())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3279: in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:154: in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3303: in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:460: in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:1355: in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:728: in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/impl.py:301: in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:401: in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:690: in __init__
+    self.__connect()
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:947: in __connect
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py:166: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:943: in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/create.py:645: in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:869: in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py:982: in connect
+    return await_(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:171: in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:209: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:378: in create
+    cls._handle_exception_no_connection(dbapi, error)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py:856: in _handle_exception_no_connection
+    super()._handle_exception_no_connection(dbapi, error)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:409: in _handle_exception_no_connection
+    raise error.with_traceback(exc_info[2])
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:376: in create
+    connection = await connection_awaitable
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connection.py:2498: in connect
+    return await connect_utils._connect(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1307: in _connect
+    raise last_error or exceptions.TargetServerAttributeNotMatched(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1278: in _connect
+    conn = await _connect_addr(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1092: in _connect_addr
+    return await __connect_addr(params, True, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:1162: in __connect_addr
+    tr, pr = await connector
+             ^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py:996: in _create_ssl_connection
+    tr, pr = await loop.create_connection(
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1132: in create_connection
+    raise exceptions[0]
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1107: in create_connection
+    sock = await self._connect_sock(
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:1010: in _connect_sock
+    await self.sock_connect(sock, address)
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py:651: in sock_connect
+    return await fut
+           ^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/selector_events.py:691: in _sock_connect_cb
+    raise OSError(err, f'Connect call failed {address}')
+E   ConnectionRefusedError: [Errno 111] Connect call failed ('127.0.0.1', 5432)
+=========================== short test summary info ============================
+FAILED tests/test_execution_lifecycle_integration.py::test_v2_73_migration_round_trip
+FAILED tests/test_execution_lifecycle_integration.py::test_unversioned_v2_73_only_recognised_when_complete[drop_object]
+FAILED tests/test_execution_lifecycle_integration.py::test_unversioned_v2_73_only_recognised_when_complete[not_valid]
+FAILED tests/test_execution_lifecycle_integration.py::test_unversioned_v2_73_only_recognised_when_complete[none]
+FAILED tests/test_execution_lifecycle_integration.py::test_a12_mig01_unversioned_v2_74_requires_complete_structure[None]
+FAILED tests/test_execution_lifecycle_integration.py::test_a12_mig01_unversioned_v2_74_requires_complete_structure[ALTER TABLE session_file_grants DROP CONSTRAINT session_file_grants_session_id_fkey]
+FAILED tests/test_execution_lifecycle_integration.py::test_a12_mig01_unversioned_v2_74_requires_complete_structure[DROP INDEX uq_session_file_grants_active]
+FAILED tests/test_execution_lifecycle_integration.py::test_a12_mig01_unversioned_v2_74_requires_complete_structure[ALTER TABLE session_file_grants DROP CONSTRAINT ck_session_file_grants_kind]
+FAILED tests/test_execution_lifecycle_integration.py::test_a12_mig01_unversioned_v2_74_requires_complete_structure[ALTER TABLE session_file_grants ALTER COLUMN root DROP NOT NULL]
+FAILED tests/test_execution_lifecycle_integration.py::test_a12_mig01_unversioned_v2_74_requires_complete_structure[damage5]
+FAILED tests/test_execution_lifecycle_integration.py::test_a12_mig01_round_trip_72_73_74_72_74
+11 failed, 74 passed in 45.02s
