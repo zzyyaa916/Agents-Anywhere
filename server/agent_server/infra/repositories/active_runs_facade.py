@@ -47,5 +47,16 @@ class ActiveRunRepositoryMixin:
         }
 
 
-    async def clear_active_run(self, session_id: str) -> None:
-        await self.active_runs.delete(session_id)
+    async def clear_active_run(self, session_id: str, *, expected_binding: dict | None = None) -> None:
+        if expected_binding is None:
+            await self.active_runs.delete(session_id)
+            return
+        row = await self.active_runs.get(session_id)
+        if row is None:
+            return
+        params = _json_loads(row["params_json"])
+        if not isinstance(params, dict) or params.get("executionBinding") != expected_binding:
+            return
+        # The result may belong to an older work/attempt. CAS the exact run
+        # read above so a concurrently replaced active run cannot be deleted.
+        await self.active_runs.delete(session_id, expected_params_json=row["params_json"])

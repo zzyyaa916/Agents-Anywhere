@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import base64
 import binascii
 import hashlib
@@ -1186,7 +1187,7 @@ class SessionRunService:
                 if response.get("ok") is True:
                     late_result = response.get("result")
                     state = self._dispatch_result_state(late_result)
-                    await self._finish_client_message(
+                    changed = await self._finish_client_message(
                         session_id, payload.clientMessageId, receipt["attemptId"],
                         state, result=late_result,
                         error_code=(str(late_result.get("code") or state)
@@ -1194,12 +1195,16 @@ class SessionRunService:
                     )
                 else:
                     error = response.get("error") or {}
-                    await self._finish_client_message(
+                    state = "failed" if error.get("type") == "not_started" else "unknown"
+                    changed = await self._finish_client_message(
                         session_id, payload.clientMessageId, receipt["attemptId"],
-                        "failed" if error.get("type") == "not_started" else "unknown",
+                        state,
                         error_code=str(error.get("code") or "late_ack_unknown"),
                         error_message=str(error.get("message") or "late ACK was not successful"),
                     )
+                if state == "failed" and changed and binding:
+                    await self._control_execution_work(session_id, binding, "failed")
+                    await self._store.clear_active_run(session_id, expected_binding=binding)
             late_callback = _late_ack
 
         try:
@@ -1237,6 +1242,14 @@ class SessionRunService:
                     "unknown", error_code=exc.code, error_message=exc.message,
                 )
             raise SessionRunUpstreamError(exc.message or exc.code) from exc
+        except asyncio.CancelledError:
+            if receipt:
+                await asyncio.shield(self._finish_client_message(
+                    session_id, payload.clientMessageId, receipt["attemptId"],
+                    "unknown", error_code="request_cancelled",
+                    error_message="request cancelled; dispatch outcome requires reconciliation",
+                ))
+            raise
         except Exception as exc:
             # The transport phase was not classified; conservatively keep the
             # attempt unknown rather than inviting a duplicate native turn.

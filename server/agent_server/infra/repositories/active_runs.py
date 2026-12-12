@@ -64,6 +64,9 @@ class ActiveRunRepository:
                 )
             ).mappings().first()
 
-    async def delete(self, session_id: str) -> None:
+    async def delete(self, session_id: str, *, expected_params_json: str | None = None) -> None:
         async with self._engine.begin() as conn:
-            await conn.execute(delete(active_runs_t).where(active_runs_t.c.session_id == session_id))
+            statement = delete(active_runs_t).where(active_runs_t.c.session_id == session_id)
+            if expected_params_json is not None:
+                statement = statement.where(active_runs_t.c.params_json == expected_params_json)
+            await conn.execute(statement)
