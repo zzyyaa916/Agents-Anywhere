@@ -70,8 +70,9 @@ def upgrade():
 
 
 def downgrade():
-    op.drop_index(
-        "idx_client_message_receipts_state",
-        table_name="client_message_receipts",
+    # Dropping this table would discard durable claimed/dispatched/unknown
+    # outcomes and could turn an unknown dispatch into a blind retry.
+    raise RuntimeError(
+        "v2_75 cannot be downgraded losslessly; restore the pre-upgrade backup "
+        "or keep v2_75 and roll back application binaries only"
     )
-    op.drop_table("client_message_receipts")
