@@ -1407,6 +1407,7 @@ class FakeLocalRpc:
         params: dict[str, Any],
         *,
         timeout: float = 30,
+        late_callback=None,
     ) -> Any:
         if method == "fs.accessInfo" and not self.fail:
             # A-12 capability probe; not recorded so file-call assertions stay exact.

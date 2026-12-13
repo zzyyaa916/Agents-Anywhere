@@ -21,7 +21,7 @@ def test_dispatch_uses_current_persisted_switch_without_caching(api, monkeypatch
         async def is_online(self, cid):
             return cid == connector
 
-        async def request(self, cid, method, params, *, timeout=30):
+        async def request(self, cid, method, params, *, timeout=30, late_callback=None):
             self.requests.append((method, dict(params)))
             if method == 'session.capabilities':
                 return {'capabilitySet':{'revision':1,'capabilities':[{
