@@ -526,3 +526,38 @@ def test_shared_message_entries_never_return_success_for_inner_unknown_without_o
         finally:
             await manager.close()
     asyncio.run(run())
+
+
+@pytest.mark.parametrize("committed_binding", [False, True])
+def test_initial_receipt_binding_failure_marks_only_its_work_failed_before_retry(api, committed_binding):
+    service, store, manager, device, owner, payload = setup_initial(api)
+
+    async def run():
+        sock = CreateSocket(manager, device)
+        await manager.register(device, sock)
+        original = service._bind_client_message
+        sid = None
+
+        async def fail_binding(session_id, *args):
+            nonlocal sid
+            sid = session_id
+            if committed_binding:
+                await original(session_id, *args)
+            raise RuntimeError("injected receipt binding storage failure")
+        service._bind_client_message = fail_binding
+        try:
+            with pytest.raises(RuntimeError, match="binding storage failure"):
+                await service.create_and_start_session(payload, user_id=owner)
+            receipt = await row(store, sid, payload.clientMessageId)
+            assert receipt["state"] == "failed" and receipt["phase"] == "not_dispatched"
+            assert not sock.sent
+            register, _ = await store.read_execution_lifecycle(sid)
+            assert register["control"] and register["control"]["kind"] == "failed"
+            service._bind_client_message = original
+            assert (await service.send_message(sid, MessageCreateRequest(content=payload.content,
+                clientMessageId=payload.clientMessageId), user_id=owner)).ok
+            assert (await row(store, sid, payload.clientMessageId))["state"] == "dispatched"
+            assert len(sock.sent) == 1
+        finally:
+            await manager.close()
+    asyncio.run(run())

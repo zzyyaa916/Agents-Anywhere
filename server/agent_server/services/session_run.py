@@ -454,6 +454,7 @@ class SessionRunService:
                     session.id, payload.clientMessageId, receipt["attemptId"], "failed",
                     error_code="pre_dispatch_failed", error_message=str(exc), not_dispatched=True,
                 )
+            await self._control_execution_work(session.id, binding, "failed")
             raise
 
         try:
