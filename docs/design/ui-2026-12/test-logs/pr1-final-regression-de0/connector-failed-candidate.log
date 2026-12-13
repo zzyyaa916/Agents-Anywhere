@@ -1,0 +1,68 @@
+No entry for terminal type "unknown";
+using dumb terminal settings.
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+____________ test_controller_materialises_attachments_for_ipc_turns ____________
+tests/test_codex_ipc_attachments.py:146: in test_controller_materialises_attachments_for_ipc_turns
+    asyncio.run(run())
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_codex_ipc_attachments.py:126: in run
+    result = await controller.start_turn(
+connector/runtimes/codex/ipc/control.py:220: in start_turn
+    codex_attachments = await materialize_codex_attachments(
+connector/runtimes/codex/turns/attachments.py:44: in materialize_codex_attachments
+    await asyncio.to_thread(write_runtime_attachment, target, downloaded.content, "codex")
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/threads.py:25: in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/concurrent/futures/thread.py:59: in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+connector/runtime_protocol/attachments.py:60: in write_runtime_attachment
+    with os.fdopen(descriptor, "wb") as stream:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   OSError: [Errno 28] No space left on device
+_________ test_candidate_thread_ids_prefers_locks_then_recent_sessions _________
+OSError: [Errno 28] No space left on device
+
+During handling of the above exception, another exception occurred:
+tests/test_codex_ipc_follower.py:85: in test_candidate_thread_ids_prefers_locks_then_recent_sessions
+    (home / "session_index.jsonl").write_text(
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/pathlib.py:1047: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   OSError: [Errno 28] No space left on device
+_________ test_service_scans_candidates_and_follows_announced_threads __________
+OSError: [Errno 28] No space left on device
+
+During handling of the above exception, another exception occurred:
+tests/test_codex_ipc_follower.py:502: in test_service_scans_candidates_and_follows_announced_threads
+    asyncio.run(run())
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_codex_ipc_follower.py:449: in run
+    (home / "session_index.jsonl").write_text(
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/pathlib.py:1047: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   OSError: [Errno 28] No space left on device
+=========================== short test summary info ============================
+FAILED tests/test_codex_ipc_attachments.py::test_controller_materialises_attachments_for_ipc_turns
+FAILED tests/test_codex_ipc_follower.py::test_candidate_thread_ids_prefers_locks_then_recent_sessions
+FAILED tests/test_codex_ipc_follower.py::test_service_scans_candidates_and_follows_announced_threads
+3 failed in 1.87s

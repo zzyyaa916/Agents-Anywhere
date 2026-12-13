@@ -1,0 +1,20 @@
+PASS real backup restore v75 all table fingerprints {"tableCount": 95, "backupSHA256": "01f50946cdb6291631a18e4dffe667c6512f34c2892eb9c1718fa7e813415cb5"}
+PASS actual old28 application on restored75 DB {"http": {"authConfig": 200, "login": 200, "identity": 200, "sessions": 200, "target": 200, "runtimes": 200}}
+PASS old28 on v76 rejected; binary rollback alone unsupported {"exitCode": 1}
+PASS actual candidate76 clone necessary business endpoints {"http": {"authConfig": 200, "login": 200, "identity": 200, "sessions": 200, "target": 200, "runtimes": 200}}
+Traceback (most recent call last):
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-msg002-tools/process_probe.py", line 78, in <module>
+    assert seed.returncode==0,seed.stderr
+           ^^^^^^^^^^^^^^^^^^
+AssertionError: Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-msg002/server/tests/test_initial_message_receipts.py", line 8, in <module>
+    from conftest import _isolate_shared_database  # noqa: F401
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-msg002/server/tests/conftest.py", line 62, in <module>
+    TEST_DATABASE_URL = _test_database_url()
+                        ^^^^^^^^^^^^^^^^^^^^
+  File "/home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-msg002/server/tests/conftest.py", line 47, in _test_database_url
+    raise pytest.UsageError(
+pytest.UsageError: AGENT_SERVER_TEST_DB_URL is not set. The Server tests need a throwaway PostgreSQL database; see tests/conftest.py for the local setup.
+

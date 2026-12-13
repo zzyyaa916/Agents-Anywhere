@@ -1,0 +1,132 @@
+{
+  "records": [
+    {
+      "jobId": "20261213T005849-3639129-11351",
+      "originalReadable": false,
+      "path": "/var/log/aa-task/20261213T005849-3639129-11351.log",
+      "originalSHA256": null,
+      "error": "PermissionError; no permission or system changes attempted"
+    },
+    {
+      "jobId": "20261213T005939-3642578-4088",
+      "originalReadable": false,
+      "path": "/var/log/aa-task/20261213T005939-3642578-4088.log",
+      "originalSHA256": null,
+      "error": "PermissionError; no permission or system changes attempted"
+    },
+    {
+      "jobId": "20261213T010013-3645790-27370",
+      "originalReadable": false,
+      "path": "/var/log/aa-task/20261213T010013-3645790-27370.log",
+      "originalSHA256": null,
+      "error": "PermissionError; no permission or system changes attempted"
+    },
+    {
+      "jobId": "20261213T010203-3648595-21097",
+      "originalReadable": false,
+      "path": "/var/log/aa-task/20261213T010203-3648595-21097.log",
+      "originalSHA256": null,
+      "error": "PermissionError; no permission or system changes attempted"
+    },
+    {
+      "jobId": "20261213T011103-3675585-29193",
+      "originalReadable": false,
+      "path": "/var/log/aa-task/20261213T011103-3675585-29193.log",
+      "originalSHA256": null,
+      "error": "PermissionError; no permission or system changes attempted"
+    },
+    {
+      "jobId": "20261213T011239-3681185-27695",
+      "originalReadable": false,
+      "path": "/var/log/aa-task/20261213T011239-3681185-27695.log",
+      "originalSHA256": null,
+      "error": "PermissionError; no permission or system changes attempted"
+    },
+    {
+      "jobId": "20261213T011422-3684091-1776",
+      "originalReadable": false,
+      "path": "/var/log/aa-task/20261213T011422-3684091-1776.log",
+      "originalSHA256": null,
+      "error": "PermissionError; no permission or system changes attempted"
+    },
+    {
+      "jobId": "20261213T012124-3707139-15216",
+      "originalReadable": false,
+      "path": "/var/log/aa-task/20261213T012124-3707139-15216.log",
+      "originalSHA256": null,
+      "error": "PermissionError; no permission or system changes attempted"
+    },
+    {
+      "jobId": "20261213T012253-3713531-29194",
+      "originalReadable": false,
+      "path": "/var/log/aa-task/20261213T012253-3713531-29194.log",
+      "originalSHA256": null,
+      "error": "PermissionError; no permission or system changes attempted"
+    },
+    {
+      "jobId": "20261213T012559-3721526-9283",
+      "originalReadable": false,
+      "path": "/var/log/aa-task/20261213T012559-3721526-9283.log",
+      "originalSHA256": null,
+      "error": "PermissionError; no permission or system changes attempted"
+    },
+    {
+      "jobId": "20261213T012813-3727013-27733",
+      "originalReadable": false,
+      "path": "/var/log/aa-task/20261213T012813-3727013-27733.log",
+      "originalSHA256": null,
+      "error": "PermissionError; no permission or system changes attempted"
+    },
+    {
+      "jobId": "20261213T012905-3728616-21283",
+      "originalReadable": false,
+      "path": "/var/log/aa-task/20261213T012905-3728616-21283.log",
+      "originalSHA256": null,
+      "error": "PermissionError; no permission or system changes attempted"
+    },
+    {
+      "jobId": "20261213T012949-3729831-13817",
+      "originalReadable": false,
+      "path": "/var/log/aa-task/20261213T012949-3729831-13817.log",
+      "originalSHA256": null,
+      "error": "PermissionError; no permission or system changes attempted"
+    },
+    {
+      "jobId": "20261213T013540-3758527-23433",
+      "originalReadable": false,
+      "path": "/var/log/aa-task/20261213T013540-3758527-23433.log",
+      "originalSHA256": null,
+      "error": "PermissionError; no permission or system changes attempted"
+    },
+    {
+      "jobId": "20261213T013801-3762758-8765",
+      "originalReadable": false,
+      "path": "/var/log/aa-task/20261213T013801-3762758-8765.log",
+      "originalSHA256": null,
+      "error": "PermissionError; no permission or system changes attempted"
+    },
+    {
+      "jobId": "20261213T014846-3826506-21622",
+      "originalReadable": false,
+      "path": "/var/log/aa-task/20261213T014846-3826506-21622.log",
+      "originalSHA256": null,
+      "error": "PermissionError; no permission or system changes attempted"
+    },
+    {
+      "jobId": "20261213T020459-3933804-15927",
+      "originalReadable": false,
+      "path": "/var/log/aa-task/20261213T020459-3933804-15927.log",
+      "originalSHA256": null,
+      "error": "PermissionError; no permission or system changes attempted"
+    },
+    {
+      "jobId": "20261213T020953-3947226-26855",
+      "originalReadable": false,
+      "path": "/var/log/aa-task/20261213T020953-3947226-26855.log",
+      "originalSHA256": null,
+      "error": "PermissionError; no permission or system changes attempted"
+    }
+  ],
+  "gap": "System-owned Guard originals are not readable by this account. Actual child test logs are preserved separately.",
+  "minimumCoordination": "Export only these known own job logs read-only through existing authorized operations; no chmod, SSH policy, or resource-governance changes."
+}

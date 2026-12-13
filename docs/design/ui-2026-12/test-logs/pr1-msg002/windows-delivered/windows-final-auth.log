@@ -1,0 +1,4 @@
+config {'emailVerificationRequired': False, 'needsBootstrap': False, 'registrationOpen': False, 'oauthRegistrationOpen': False, 'oauthEnabled': False, 'oauthProviderLabel': None, 'passwordResetEnabled': False, 'setupTokenExpiresAt': None, 'serverTime': '2026-12-12T15:43:44.845126Z'}
+me {'userId': 'usr_83f887aa534a3905c960f04e', 'email': 'dsh-pr1-windows@test.invalid', 'emailVerified': True, 'displayName': 'DSH isolated Windows acceptance', 'role': 'admin', 'disabled': False, 'avatar': None, 'serverTime': '2026-12-12T15:43:45.326776Z'}
+connectors {"connectors": [{"id": "conn_W1gXLGX1J_7A4A", "userId": "usr_83f887aa534a3905c960f04e", "name": "joint-aa-parallel", "connectorKind": "cli", "deviceOs": "windows", "status": "offline", "lastSeenAt": "2026-12-12T09:29:36.340870Z", "createdAt": "2026-12-12T08:30:50.059927Z", "updatedAt": "2026-12-12T09:29:36.340870Z"}], "serverTime": "2026-12-12T15:43:45.671567Z"}
+sessions 9

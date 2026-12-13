@@ -1,0 +1,1501 @@
+{
+  "snapshotUTC": "2026-12-13T05:27:16.498377+00:00",
+  "files": [
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/backup-pg-restore.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/backup-pg-restore.log",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/backup-pg-restore.log",
+      "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/connector-failed-baseline.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/connector-failed-baseline.log",
+      "originalSHA256": "2a159cb567e3d22f954e389476b8cf7b0e093b576b98f9a449cc3bbec62ac65b",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/connector-failed-baseline.log",
+      "publishedSHA256": "2a159cb567e3d22f954e389476b8cf7b0e093b576b98f9a449cc3bbec62ac65b",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/connector-failed-candidate.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/connector-failed-candidate.log",
+      "originalSHA256": "1e80b9ba987a7ccd13ea4428aacee47bb017c64788c181f813ac34f213f16e0e",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/connector-failed-candidate.log",
+      "publishedSHA256": "1e80b9ba987a7ccd13ea4428aacee47bb017c64788c181f813ac34f213f16e0e",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/connector-full.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/connector-full.log",
+      "originalSHA256": "95ef62115933545b48c865131f98eec711d53b040490ae4f2fd37158a426aecf",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/connector-full.log",
+      "publishedSHA256": "95ef62115933545b48c865131f98eec711d53b040490ae4f2fd37158a426aecf",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/desktop-build-info.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/desktop-build-info.log",
+      "originalSHA256": "03756278f19d497d1bc09de50c56fb65355c31ff9265ca7ead8e8bb027681125",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/desktop-build-info.log",
+      "publishedSHA256": "03756278f19d497d1bc09de50c56fb65355c31ff9265ca7ead8e8bb027681125",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/desktop-main-build.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/desktop-main-build.log",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/desktop-main-build.log",
+      "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/desktop-main-test.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/desktop-main-test.log",
+      "originalSHA256": "8a475f07693a2cbb21374a258d6f11238126379169b0e4e5c83c0dc6c78ae6d0",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/desktop-main-test.log",
+      "publishedSHA256": "8a475f07693a2cbb21374a258d6f11238126379169b0e4e5c83c0dc6c78ae6d0",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/desktop-renderer-build.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/desktop-renderer-build.log",
+      "originalSHA256": "dc6f5e16714815513632a84416d620456e14d309a35329e53c2b61c874868e54",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/desktop-renderer-build.log",
+      "publishedSHA256": "dc6f5e16714815513632a84416d620456e14d309a35329e53c2b61c874868e54",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/desktop-renderer-protocol.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/desktop-renderer-protocol.log",
+      "originalSHA256": "53b21ae1fc4862f5158c9a01cc63525c1da6c8dc654ea5ae5fcd3a4b70fded8e",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/desktop-renderer-protocol.log",
+      "publishedSHA256": "53b21ae1fc4862f5158c9a01cc63525c1da6c8dc654ea5ae5fcd3a4b70fded8e",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/desktop-renderer-test.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/desktop-renderer-test.log",
+      "originalSHA256": "c033f66719630fb07f009ebcf3d98370a22943f9d986e1acf137ab52bccfd648",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/desktop-renderer-test.log",
+      "publishedSHA256": "c033f66719630fb07f009ebcf3d98370a22943f9d986e1acf137ab52bccfd648",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/desktop-renderer-typecheck.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/desktop-renderer-typecheck.log",
+      "originalSHA256": "3e040b4819d4ee62e0367d41c78acf27cd07f26cfb2fd2650cef3f807b11d06b",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/desktop-renderer-typecheck.log",
+      "publishedSHA256": "3e040b4819d4ee62e0367d41c78acf27cd07f26cfb2fd2650cef3f807b11d06b",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/desktop-workbench-cache-copy.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/desktop-workbench-cache-copy.log",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/desktop-workbench-cache-copy.log",
+      "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/desktop-workbench-resolved-deps.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/desktop-workbench-resolved-deps.log",
+      "originalSHA256": "7425cc8e9aeb8248478f95090e22c15ffe82f5cbcb4eb74da297bcf8757037bb",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/desktop-workbench-resolved-deps.log",
+      "publishedSHA256": "7425cc8e9aeb8248478f95090e22c15ffe82f5cbcb4eb74da297bcf8757037bb",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/failure-comparison-admission.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/failure-comparison-admission.log",
+      "originalSHA256": "f26a28715a18881d862b08561262bbafb9c16d244045bcf6292373ae7fc8e270",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/failure-comparison-admission.log",
+      "publishedSHA256": "f26a28715a18881d862b08561262bbafb9c16d244045bcf6292373ae7fc8e270",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/live-pg-dump.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/live-pg-dump.log",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/live-pg-dump.log",
+      "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/live-upgrade-v76.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/live-upgrade-v76.log",
+      "originalSHA256": "39af082d5b2e3a874630ddcebc9c9f96f2f4cbaef885235da572ee0f59a661b3",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/live-upgrade-v76.log",
+      "publishedSHA256": "39af082d5b2e3a874630ddcebc9c9f96f2f4cbaef885235da572ee0f59a661b3",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/lock-event-chain.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/lock-event-chain.log",
+      "originalSHA256": "83c5539a9940d0abfa79ec8d8fe785df0f3ecb17bc6b3ade885bc831544716b6",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/lock-event-chain.log",
+      "publishedSHA256": "83c5539a9940d0abfa79ec8d8fe785df0f3ecb17bc6b3ade885bc831544716b6",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/lock-first-events.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/lock-first-events.log",
+      "originalSHA256": "42d720661a22b77fe7fac1192861c04a209021ec9d13821a003e6b3241e463c4",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/lock-first-events.log",
+      "publishedSHA256": "42d720661a22b77fe7fac1192861c04a209021ec9d13821a003e6b3241e463c4",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/matrix-real-admission.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/matrix-real-admission.log",
+      "originalSHA256": "0d7551040eb98f17b430186a6f14f60b102ca57ff9d4c2c786c2c401ed8cb480",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/matrix-real-admission.log",
+      "publishedSHA256": "0d7551040eb98f17b430186a6f14f60b102ca57ff9d4c2c786c2c401ed8cb480",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/migration-current-de0.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/migration-current-de0.log",
+      "originalSHA256": "0315dec9223751c31666dbde2fc0a3f05962a5499e2a8c05294b8a65d017f8aa",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/migration-current-de0.log",
+      "publishedSHA256": "0315dec9223751c31666dbde2fc0a3f05962a5499e2a8c05294b8a65d017f8aa",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/multi-server-final-de0.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/multi-server-final-de0.log",
+      "originalSHA256": "8b572248ec554a9c3d55a40e733c85bacfbe2439e2b69ae2c4662b62c42b8dfa",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/multi-server-final-de0.log",
+      "publishedSHA256": "8b572248ec554a9c3d55a40e733c85bacfbe2439e2b69ae2c4662b62c42b8dfa",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/node-full-admission.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/node-full-admission.log",
+      "originalSHA256": "8b984dcc87d06ec31e65115ef82c0617d616c378f41d0ef3172945caba27c876",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/node-full-admission.log",
+      "publishedSHA256": "8b984dcc87d06ec31e65115ef82c0617d616c378f41d0ef3172945caba27c876",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/old28-on76-rejected.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/old28-on76-rejected.log",
+      "originalSHA256": "2f3713028080424cd57386de6dd3e86a971d1d013285fb7e52d25964f7e48293",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/old28-on76-rejected.log",
+      "publishedSHA256": "2f3713028080424cd57386de6dd3e86a971d1d013285fb7e52d25964f7e48293",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/process-current-de0.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/process-current-de0.log",
+      "originalSHA256": "fcd2ced63749baffce4130cfdd7949dbae1f45f452207708a2aeccf77330fd26",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/process-current-de0.log",
+      "publishedSHA256": "fcd2ced63749baffce4130cfdd7949dbae1f45f452207708a2aeccf77330fd26",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/process-pg-dump75.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/process-pg-dump75.log",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/process-pg-dump75.log",
+      "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/process-pg-dump76.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/process-pg-dump76.log",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/process-pg-dump76.log",
+      "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/process-pg-restore75.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/process-pg-restore75.log",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/process-pg-restore75.log",
+      "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/process-pg-restore76.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/process-pg-restore76.log",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/process-pg-restore76.log",
+      "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/process-upgrade76.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/process-upgrade76.log",
+      "originalSHA256": "39af082d5b2e3a874630ddcebc9c9f96f2f4cbaef885235da572ee0f59a661b3",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/process-upgrade76.log",
+      "publishedSHA256": "39af082d5b2e3a874630ddcebc9c9f96f2f4cbaef885235da572ee0f59a661b3",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/python-full-admission.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/python-full-admission.log",
+      "originalSHA256": "c5e35d0bf8fc41897827badc2ac2692241a5fdf4122218f68d18c3e4e00414e7",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/python-full-admission.log",
+      "publishedSHA256": "c5e35d0bf8fc41897827badc2ac2692241a5fdf4122218f68d18c3e4e00414e7",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/server-failed-baseline.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/server-failed-baseline.log",
+      "originalSHA256": "3696fcf19b19794a625b855d8a9106c8fa2c72f8d9025587a2381ba204a2fa25",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/server-failed-baseline.log",
+      "publishedSHA256": "8aa4c67bf677ecdb6dcf11239e245ace8995424e26d6e77f925416ffaef9041c",
+      "kind": "explicit redacted derivative"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/server-failed-candidate.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/server-failed-candidate.log",
+      "originalSHA256": "9b8bfd74ffd69a0b6aef32c01f042e430d34b45406f749262a2f2bd43ff053d9",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/server-failed-candidate.log",
+      "publishedSHA256": "e79321a0e4c687912ff5f5ab2bcbc586702f05f7c3f3685d566184c4acb39fce",
+      "kind": "explicit redacted derivative"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/server-full.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/server-full.log",
+      "originalSHA256": "8f1b55977a23a1bff8b9637a80fd3dde03ec9b5e1db8d2a6935947c4ead53c69",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/server-full.log",
+      "publishedSHA256": "2425c5711ab00f1f937429dcd35ed19a66a05e4fbb8c8a1e5ce94d5ee927f098",
+      "kind": "explicit redacted derivative"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/web-build.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/web-build.log",
+      "originalSHA256": "ef7391b63ebe6033074d386f7e62a9a5035d105f28915c31f12ed7a2a292659e",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/web-build.log",
+      "publishedSHA256": "ef7391b63ebe6033074d386f7e62a9a5035d105f28915c31f12ed7a2a292659e",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/web-next-cache-copy.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/web-next-cache-copy.log",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/web-next-cache-copy.log",
+      "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/web-next-resolved-deps.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/web-next-resolved-deps.log",
+      "originalSHA256": "1b7a6d35c5d182d7e81035f57b833b6b291cbf45842c03df1b1ba5988a85d465",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/web-next-resolved-deps.log",
+      "publishedSHA256": "1b7a6d35c5d182d7e81035f57b833b6b291cbf45842c03df1b1ba5988a85d465",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/web-protocol.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/web-protocol.log",
+      "originalSHA256": "577da48743b9e522814e6421fdb9d311442e77ec29050c66764255dfd42f1f92",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/web-protocol.log",
+      "publishedSHA256": "577da48743b9e522814e6421fdb9d311442e77ec29050c66764255dfd42f1f92",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/web-test.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/web-test.log",
+      "originalSHA256": "553bf0d38d4e6a873660505b85e8c005a56f57fb21ae26364e5011d7360dc0a9",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/web-test.log",
+      "publishedSHA256": "553bf0d38d4e6a873660505b85e8c005a56f57fb21ae26364e5011d7360dc0a9",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/web-typecheck.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/web-typecheck.log",
+      "originalSHA256": "385fa2e8cda03e6d8de0a95739ad3f7a552f53c60248b955762102263c9c7e79",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/web-typecheck.log",
+      "publishedSHA256": "385fa2e8cda03e6d8de0a95739ad3f7a552f53c60248b955762102263c9c7e79",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/baseline-comparisons-runner.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/baseline-comparisons-runner.log",
+      "originalSHA256": "cf78395338cbc933a9786136030c0410d0684ab665761d74a4a7a18e41272016",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/baseline-comparisons-runner.log",
+      "publishedSHA256": "cf78395338cbc933a9786136030c0410d0684ab665761d74a4a7a18e41272016",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/connector-compat-72f38aff.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/connector-compat-72f38aff.log",
+      "originalSHA256": "0718811b38b86468af299f605d1f7f72e94d3777f0ec44ae787e0f2759353956",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/connector-compat-72f38aff.log",
+      "publishedSHA256": "0718811b38b86468af299f605d1f7f72e94d3777f0ec44ae787e0f2759353956",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/connector-enospc-retest-d8520cd8.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/connector-enospc-retest-d8520cd8.log",
+      "originalSHA256": "733849ea81778fec3b2fd62e88dbc128e4817dd36b32515077e0a4abec8f7fa5",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/connector-enospc-retest-d8520cd8.log",
+      "publishedSHA256": "733849ea81778fec3b2fd62e88dbc128e4817dd36b32515077e0a4abec8f7fa5",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/create-entry-72f38aff.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/create-entry-72f38aff.log",
+      "originalSHA256": "2e6048d613ed6fd5b5985c5d3d853a649aa2fde4f4a94db80ff77b23d9df6afe",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/create-entry-72f38aff.log",
+      "publishedSHA256": "9f9640f68ce3655c3c6fd238216658a5611a8b3e37b7a313865555b07c20ee17",
+      "kind": "explicit redacted derivative"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/deadline-cleanup-final.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/deadline-cleanup-final.log",
+      "originalSHA256": "7350188efb731818624603c5f16206b889f749c277c719934e42e8166fa9041e",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/deadline-cleanup-final.log",
+      "publishedSHA256": "7350188efb731818624603c5f16206b889f749c277c719934e42e8166fa9041e",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/desktop-failure-timezone-diagnostic-utc.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/desktop-failure-timezone-diagnostic-utc.log",
+      "originalSHA256": "12a451e1923e024ccf8e619bf28a6dc0902ceea7b566a0639030c5f5a1aa8a86",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/desktop-failure-timezone-diagnostic-utc.log",
+      "publishedSHA256": "12a451e1923e024ccf8e619bf28a6dc0902ceea7b566a0639030c5f5a1aa8a86",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/desktop-six-failures-baseline-shanghai.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/desktop-six-failures-baseline-shanghai.log",
+      "originalSHA256": "18fbddd2f39a70df64f49fe1662ddfd2e1051dc7cd5e3ee7c7fc004cc5845427",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/desktop-six-failures-baseline-shanghai.log",
+      "publishedSHA256": "18fbddd2f39a70df64f49fe1662ddfd2e1051dc7cd5e3ee7c7fc004cc5845427",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/dual-initial-115efbe3.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/dual-initial-115efbe3.log",
+      "originalSHA256": "c4e713ae9aa6eb4909d83d165f111d7544fe56b254197ad0d7e59f18cfd9bc7a",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/dual-initial-115efbe3.log",
+      "publishedSHA256": "c4e713ae9aa6eb4909d83d165f111d7544fe56b254197ad0d7e59f18cfd9bc7a",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/dual-initial-final-115efbe3.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/dual-initial-final-115efbe3.log",
+      "originalSHA256": "3109d4897c71da05dd811744c32fdf64b374f878dec35f94f001dabd8e776ce0",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/dual-initial-final-115efbe3.log",
+      "publishedSHA256": "3109d4897c71da05dd811744c32fdf64b374f878dec35f94f001dabd8e776ce0",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/dual-initial-release-d8520cd8.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/dual-initial-release-d8520cd8.log",
+      "originalSHA256": "47bf957ea66a8b5ff51465e27b8cee75e04943602e55430601d7805508bbce23",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/dual-initial-release-d8520cd8.log",
+      "publishedSHA256": "47bf957ea66a8b5ff51465e27b8cee75e04943602e55430601d7805508bbce23",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/dual-initial-retry-115efbe3.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/dual-initial-retry-115efbe3.log",
+      "originalSHA256": "1417a8374bf2a20a13085dc9ad73d3da3d104f654464090a5e720dd955b2baf3",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/dual-initial-retry-115efbe3.log",
+      "publishedSHA256": "1417a8374bf2a20a13085dc9ad73d3da3d104f654464090a5e720dd955b2baf3",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/final-core-runner-115efbe3.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/final-core-runner-115efbe3.log",
+      "originalSHA256": "fee0fb6ccfc2849ff321438bc78589f9b7d6acfbcf6ae9a9056898e81b9966fb",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/final-core-runner-115efbe3.log",
+      "publishedSHA256": "fee0fb6ccfc2849ff321438bc78589f9b7d6acfbcf6ae9a9056898e81b9966fb",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/initial-attempt1.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/initial-attempt1.log",
+      "originalSHA256": "105bd984e68ab387b7b1b18895bf38abeb0ca30f0ff5a16cb64fad3e3e56b932",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/initial-attempt1.log",
+      "publishedSHA256": "f09653d8b20f8c4a41080d2048d06c886d47ec32cd789d7cd1ae0b936059fe65",
+      "kind": "explicit redacted derivative"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/initial-attempt2.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/initial-attempt2.log",
+      "originalSHA256": "09d0b7d33bdb5d3c49fe5e346eb10bc38ad469c15977799a6827cba6bc0aa95a",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/initial-attempt2.log",
+      "publishedSHA256": "09d0b7d33bdb5d3c49fe5e346eb10bc38ad469c15977799a6827cba6bc0aa95a",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/initial-attempt3.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/initial-attempt3.log",
+      "originalSHA256": "66ee939ac0aeaacbf27e3fd1c0a07e06f04bfdeaad4448c636b80c7e78499d25",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/initial-attempt3.log",
+      "publishedSHA256": "66ee939ac0aeaacbf27e3fd1c0a07e06f04bfdeaad4448c636b80c7e78499d25",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/initial-cleanup-beforefix-115.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/initial-cleanup-beforefix-115.log",
+      "originalSHA256": "c3666947d0fc9c38afaf667670a921155c78fa945f74d6a5f48212177ee1a594",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/initial-cleanup-beforefix-115.log",
+      "publishedSHA256": "cb1715a8b6139e5f559f052b27e2e7c0b1b7228fa4e53c525b63271126be5622",
+      "kind": "explicit redacted derivative"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/initial-final-115efbe3.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/initial-final-115efbe3.log",
+      "originalSHA256": "b40bb28251377e8c1961a394154713e5ac1ea7c949ca339df945dd8c2fbdc2fb",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/initial-final-115efbe3.log",
+      "publishedSHA256": "b40bb28251377e8c1961a394154713e5ac1ea7c949ca339df945dd8c2fbdc2fb",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/initial-final-4a324d9d.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/initial-final-4a324d9d.log",
+      "originalSHA256": "e108c58e2ac211f0bf29784ca833bddb512bef3826fa4360a759b563f5ccb957",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/initial-final-4a324d9d.log",
+      "publishedSHA256": "e108c58e2ac211f0bf29784ca833bddb512bef3826fa4360a759b563f5ccb957",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/initial-final-72f38aff.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/initial-final-72f38aff.log",
+      "originalSHA256": "97855bf7e96fb2ea2ed0967475499ba833cdd4b8ea4a3aa39da68f44b88409c3",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/initial-final-72f38aff.log",
+      "publishedSHA256": "97855bf7e96fb2ea2ed0967475499ba833cdd4b8ea4a3aa39da68f44b88409c3",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/initial-final-d8520cd8.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/initial-final-d8520cd8.log",
+      "originalSHA256": "33e72ba050d23d740ea553402b4cc93fa6fa75fbc777872e351d59bc1635e197",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/initial-final-d8520cd8.log",
+      "publishedSHA256": "33e72ba050d23d740ea553402b4cc93fa6fa75fbc777872e351d59bc1635e197",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/migration-current-115efbe3.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/migration-current-115efbe3.log",
+      "originalSHA256": "681df014ee00c96576d8b027d5cef99e131a5aa064cab227f4c5485ce7cbdf84",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/migration-current-115efbe3.log",
+      "publishedSHA256": "681df014ee00c96576d8b027d5cef99e131a5aa064cab227f4c5485ce7cbdf84",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/msg002-before-fix-de0.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/msg002-before-fix-de0.log",
+      "originalSHA256": "442001432c16fef898bccd14201f27ff5fdbfe6140b33d3263835aa3b8734ffc",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/msg002-before-fix-de0.log",
+      "publishedSHA256": "09c57337e3b9f33f0a684c7e86013da75e062a2b46ee741df8933985aa67daa6",
+      "kind": "explicit redacted derivative"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/old28-on76-rejected.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/old28-on76-rejected.log",
+      "originalSHA256": "2f3713028080424cd57386de6dd3e86a971d1d013285fb7e52d25964f7e48293",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/old28-on76-rejected.log",
+      "publishedSHA256": "2f3713028080424cd57386de6dd3e86a971d1d013285fb7e52d25964f7e48293",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/process-current-115efbe3.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/process-current-115efbe3.log",
+      "originalSHA256": "c1db8c1519a0d81cfaeee564b00083f02cae4a21fb9f175e5e365293d23c985d",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/process-current-115efbe3.log",
+      "publishedSHA256": "c1db8c1519a0d81cfaeee564b00083f02cae4a21fb9f175e5e365293d23c985d",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/process-pg-dump75.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/process-pg-dump75.log",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/process-pg-dump75.log",
+      "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/process-pg-restore75.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/process-pg-restore75.log",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/process-pg-restore75.log",
+      "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/process-release-d8520cd8.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/process-release-d8520cd8.log",
+      "originalSHA256": "9951a053efa51078daa996f44aeeb05a424d064bf4482b6ec7e03597d12a1fec",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/process-release-d8520cd8.log",
+      "publishedSHA256": "9951a053efa51078daa996f44aeeb05a424d064bf4482b6ec7e03597d12a1fec",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/process-retry-115efbe3.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/process-retry-115efbe3.log",
+      "originalSHA256": "ea5e32c9ba62f521cb46fdf74424f2cfa094cdb231ebda0d5d704ef53dc977da",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/process-retry-115efbe3.log",
+      "publishedSHA256": "ea5e32c9ba62f521cb46fdf74424f2cfa094cdb231ebda0d5d704ef53dc977da",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/process-upgrade76.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/process-upgrade76.log",
+      "originalSHA256": "39af082d5b2e3a874630ddcebc9c9f96f2f4cbaef885235da572ee0f59a661b3",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/process-upgrade76.log",
+      "publishedSHA256": "39af082d5b2e3a874630ddcebc9c9f96f2f4cbaef885235da572ee0f59a661b3",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/queue-r2-commands-final.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/queue-r2-commands-final.log",
+      "originalSHA256": "d31ecea757ecf854e3e6d440d4760e0a403c5699c29aaceb4d61cceb0d81bbf4",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/queue-r2-commands-final.log",
+      "publishedSHA256": "d31ecea757ecf854e3e6d440d4760e0a403c5699c29aaceb4d61cceb0d81bbf4",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/release-core-runner-d8520cd8.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/release-core-runner-d8520cd8.log",
+      "originalSHA256": "852c4211d2f73915377878c9b870fa6a80d951c3151370f6c54271fbe0a62b61",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/release-core-runner-d8520cd8.log",
+      "publishedSHA256": "852c4211d2f73915377878c9b870fa6a80d951c3151370f6c54271fbe0a62b61",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/release-old28-on76-rejected.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/release-old28-on76-rejected.log",
+      "originalSHA256": "2f3713028080424cd57386de6dd3e86a971d1d013285fb7e52d25964f7e48293",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/release-old28-on76-rejected.log",
+      "publishedSHA256": "2f3713028080424cd57386de6dd3e86a971d1d013285fb7e52d25964f7e48293",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/release-process-pg-dump75.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/release-process-pg-dump75.log",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/release-process-pg-dump75.log",
+      "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/release-process-pg-dump76.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/release-process-pg-dump76.log",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/release-process-pg-dump76.log",
+      "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/release-process-pg-restore75.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/release-process-pg-restore75.log",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/release-process-pg-restore75.log",
+      "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/release-process-pg-restore76.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/release-process-pg-restore76.log",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/release-process-pg-restore76.log",
+      "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/release-process-upgrade76.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/release-process-upgrade76.log",
+      "originalSHA256": "39af082d5b2e3a874630ddcebc9c9f96f2f4cbaef885235da572ee0f59a661b3",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/release-process-upgrade76.log",
+      "publishedSHA256": "39af082d5b2e3a874630ddcebc9c9f96f2f4cbaef885235da572ee0f59a661b3",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/retry-old28-on76-rejected.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/retry-old28-on76-rejected.log",
+      "originalSHA256": "2f3713028080424cd57386de6dd3e86a971d1d013285fb7e52d25964f7e48293",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/retry-old28-on76-rejected.log",
+      "publishedSHA256": "2f3713028080424cd57386de6dd3e86a971d1d013285fb7e52d25964f7e48293",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/retry-process-pg-dump75.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/retry-process-pg-dump75.log",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/retry-process-pg-dump75.log",
+      "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/retry-process-pg-dump76.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/retry-process-pg-dump76.log",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/retry-process-pg-dump76.log",
+      "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/retry-process-pg-restore75.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/retry-process-pg-restore75.log",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/retry-process-pg-restore75.log",
+      "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/retry-process-pg-restore76.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/retry-process-pg-restore76.log",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/retry-process-pg-restore76.log",
+      "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/retry-process-upgrade76.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/retry-process-upgrade76.log",
+      "originalSHA256": "39af082d5b2e3a874630ddcebc9c9f96f2f4cbaef885235da572ee0f59a661b3",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/retry-process-upgrade76.log",
+      "publishedSHA256": "39af082d5b2e3a874630ddcebc9c9f96f2f4cbaef885235da572ee0f59a661b3",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/server-full-115efbe3.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/server-full-115efbe3.log",
+      "originalSHA256": "3b276f7a49d9ff13327061c7311ca8a22db90e4c57c20ec8073b946b25627321",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/server-full-115efbe3.log",
+      "publishedSHA256": "f89785b4df0c4ef480d83b957c20e306e8000c0e00a7a383b52e8f2f88e7979e",
+      "kind": "explicit redacted derivative"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/server-full-d8520cd8.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/server-full-d8520cd8.log",
+      "originalSHA256": "9a63691b54a56644488f02ca2a680f92941e834afe0002812df973f0ed90b6cf",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/server-full-d8520cd8.log",
+      "publishedSHA256": "8f6bcaf7ce68d1b5f55ff47dbe7e211d4f686e40a7080a3bf3e51c58ab5c0773",
+      "kind": "explicit redacted derivative"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/server-targeted-final.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/server-targeted-final.log",
+      "originalSHA256": "26af386ba8d367f941342e9bd24ebb29911371b1f7f7ea873b46fff99c421445",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/server-targeted-final.log",
+      "publishedSHA256": "26af386ba8d367f941342e9bd24ebb29911371b1f7f7ea873b46fff99c421445",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/web-env-pg-backup.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/web-env-pg-backup.log",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/web-env-pg-backup.log",
+      "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/web-env-pg-restore.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/web-env-pg-restore.log",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/web-env-pg-restore.log",
+      "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/web-final-build-d8520cd8.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/web-final-build-d8520cd8.log",
+      "originalSHA256": "c46b536ccfed5cdd56fe7875f750de1bc44ba1c70a1e4f62bf84f4acd4bf84b3",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/web-final-build-d8520cd8.log",
+      "publishedSHA256": "c46b536ccfed5cdd56fe7875f750de1bc44ba1c70a1e4f62bf84f4acd4bf84b3",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-codex-takeover/docs/design/ui-2026-12/test-logs/pr1-msg002/web-final-build-retry-d8520cd8.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/web-final-build-retry-d8520cd8.log",
+      "originalSHA256": "949254918835559bfd66c867ba1d6c1414fa877a2080ee4447d3cf14e81e927d",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/web-final-build-retry-d8520cd8.log",
+      "publishedSHA256": "949254918835559bfd66c867ba1d6c1414fa877a2080ee4447d3cf14e81e927d",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/windows-evidence-inbox/20261213T082900/PR1-Windows-final-acceptance.md",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/windows-delivered/windows-delivered/PR1-Windows-final-acceptance.md",
+      "originalSHA256": "d1ca09fddcbab791795a552b371dc5a3ee5cb8fe3a9a9cd15d2844905b4f9085",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/windows-delivered/PR1-Windows-final-acceptance.md",
+      "publishedSHA256": "d1ca09fddcbab791795a552b371dc5a3ee5cb8fe3a9a9cd15d2844905b4f9085",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/windows-evidence-inbox/20261213T082900/SHA256SUMS",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/windows-delivered/windows-delivered/SHA256SUMS",
+      "originalSHA256": "dca1bbc89cd2320eaad63faba18661f70bc33fb84e7f8ced955915dac7ae6926",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/windows-delivered/SHA256SUMS",
+      "publishedSHA256": "dca1bbc89cd2320eaad63faba18661f70bc33fb84e7f8ced955915dac7ae6926",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/windows-evidence-inbox/20261213T082900/aa280-login-404.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/windows-delivered/windows-delivered/aa280-login-404.log",
+      "originalSHA256": "9bf1ce1f9acbc23c0380074dcd69bfba3dea949c2e3b9a52fdb1799c7f024e5e",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/windows-delivered/aa280-login-404.log",
+      "publishedSHA256": "9bf1ce1f9acbc23c0380074dcd69bfba3dea949c2e3b9a52fdb1799c7f024e5e",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/windows-evidence-inbox/20261213T082900/windows-final-a7a8.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/windows-delivered/windows-delivered/windows-final-a7a8.log",
+      "originalSHA256": "afa9ba4ea49299bf094b76944b7e337b502b6e02bf8205028205a3642d7d07d5",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/windows-delivered/windows-final-a7a8.log",
+      "publishedSHA256": "afa9ba4ea49299bf094b76944b7e337b502b6e02bf8205028205a3642d7d07d5",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/windows-evidence-inbox/20261213T082900/windows-final-after-takeover.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/windows-delivered/windows-delivered/windows-final-after-takeover.log",
+      "originalSHA256": "fefe4e9555e1692ea12fb18bc9474266ef0fe556894a8975ac8c118bada29d46",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/windows-delivered/windows-final-after-takeover.log",
+      "publishedSHA256": "fefe4e9555e1692ea12fb18bc9474266ef0fe556894a8975ac8c118bada29d46",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/windows-evidence-inbox/20261213T082900/windows-final-auth.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/windows-delivered/windows-delivered/windows-final-auth.log",
+      "originalSHA256": "975f8e6b2d8632d91563c63e990544668f992f5bb7ee1a2efa717f1dd4caa276",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/windows-delivered/windows-final-auth.log",
+      "publishedSHA256": "975f8e6b2d8632d91563c63e990544668f992f5bb7ee1a2efa717f1dd4caa276",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/windows-evidence-inbox/20261213T082900/windows-final-concurrent.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/windows-delivered/windows-delivered/windows-final-concurrent.log",
+      "originalSHA256": "e9f96461d102cca818772436acbb2a99652552537596703dee17d0969605ed4a",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/windows-delivered/windows-final-concurrent.log",
+      "publishedSHA256": "e9f96461d102cca818772436acbb2a99652552537596703dee17d0969605ed4a",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/windows-evidence-inbox/20261213T082900/windows-final-connector-status.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/windows-delivered/windows-delivered/windows-final-connector-status.log",
+      "originalSHA256": "d765cb407cb4d5f98b9e140a246824e3307b9f7a348c4a7b5e58aa44090d5367",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/windows-delivered/windows-final-connector-status.log",
+      "publishedSHA256": "d765cb407cb4d5f98b9e140a246824e3307b9f7a348c4a7b5e58aa44090d5367",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/windows-evidence-inbox/20261213T082900/windows-final-create.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/windows-delivered/windows-delivered/windows-final-create.log",
+      "originalSHA256": "285d1e28bb3f80d932b5678ba8497e3ba05391f73b7a31757a80461ed4b1f3b8",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/windows-delivered/windows-final-create.log",
+      "publishedSHA256": "285d1e28bb3f80d932b5678ba8497e3ba05391f73b7a31757a80461ed4b1f3b8",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/windows-evidence-inbox/20261213T082900/windows-final-goal-task.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/windows-delivered/windows-delivered/windows-final-goal-task.log",
+      "originalSHA256": "c21d3cc03f37d353adf501e07e8719cdb10e842b104c533f68b3d32f7956822b",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/windows-delivered/windows-final-goal-task.log",
+      "publishedSHA256": "c21d3cc03f37d353adf501e07e8719cdb10e842b104c533f68b3d32f7956822b",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/windows-evidence-inbox/20261213T082900/windows-final-goal.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/windows-delivered/windows-delivered/windows-final-goal.log",
+      "originalSHA256": "1c1c2c9504b395d1ab6fe3401bb02f35486d18bbb0cfbff29292b48c9b3354e0",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/windows-delivered/windows-final-goal.log",
+      "publishedSHA256": "1c1c2c9504b395d1ab6fe3401bb02f35486d18bbb0cfbff29292b48c9b3354e0",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/windows-evidence-inbox/20261213T082900/windows-final-idempotency.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/windows-delivered/windows-delivered/windows-final-idempotency.log",
+      "originalSHA256": "ca316d3942036426359ac1b7441b58996209771993b641353378e299bf26f42a",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/windows-delivered/windows-final-idempotency.log",
+      "publishedSHA256": "ca316d3942036426359ac1b7441b58996209771993b641353378e299bf26f42a",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/windows-evidence-inbox/20261213T082900/windows-final-oauth-logout.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/windows-delivered/windows-delivered/windows-final-oauth-logout.log",
+      "originalSHA256": "62ef6bf798a8086752cd141ea1897da12c51b6f2816e76f6e86c81dc4e18f0cf",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/windows-delivered/windows-final-oauth-logout.log",
+      "publishedSHA256": "62ef6bf798a8086752cd141ea1897da12c51b6f2816e76f6e86c81dc4e18f0cf",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/windows-evidence-inbox/20261213T082900/windows-final-oauth-task.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/windows-delivered/windows-delivered/windows-final-oauth-task.log",
+      "originalSHA256": "6070fcb56d895ca5e01e99ec42ba54d70867e35f340aca3ce221c180e2d422e7",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/windows-delivered/windows-final-oauth-task.log",
+      "publishedSHA256": "6070fcb56d895ca5e01e99ec42ba54d70867e35f340aca3ce221c180e2d422e7",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/windows-evidence-inbox/20261213T082900/windows-final-takeover.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/windows-delivered/windows-delivered/windows-final-takeover.log",
+      "originalSHA256": "4f298b9d4bdb58babfd8c2c5e6980d1fce70063ab240f982fc6a2514750632eb",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/windows-delivered/windows-final-takeover.log",
+      "publishedSHA256": "4f298b9d4bdb58babfd8c2c5e6980d1fce70063ab240f982fc6a2514750632eb",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/windows-evidence-inbox/20261213T082900/windows-final-takeover2.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/windows-delivered/windows-delivered/windows-final-takeover2.log",
+      "originalSHA256": "4856b75ee42b8333d0f0aa23e55b77d31f45903e374252fa8ff773d366e770b9",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/windows-delivered/windows-final-takeover2.log",
+      "publishedSHA256": "4856b75ee42b8333d0f0aa23e55b77d31f45903e374252fa8ff773d366e770b9",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-takeover-tools/windows-evidence-inbox/20261212T161500/PR1-DSH-independent-audit-de0.md",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/prior-audit/prior-independent-audit/PR1-DSH-independent-audit-de0.md",
+      "originalSHA256": "b5b0662a9bd28ded50eba8a6a6875afbc81b7841db57ab82498093ba3b97c492",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/prior-independent-audit/PR1-DSH-independent-audit-de0.md",
+      "publishedSHA256": "b5b0662a9bd28ded50eba8a6a6875afbc81b7841db57ab82498093ba3b97c492",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/before-web-server.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/applications/application-logs/msg002/before-web-server.log",
+      "originalSHA256": "265a89868e299af81c1f03fb88e83783ada38815b77d28896d611f9f39a20e28",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/application-logs/msg002/before-web-server.log",
+      "publishedSHA256": "265a89868e299af81c1f03fb88e83783ada38815b77d28896d611f9f39a20e28",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/candidate76-beforecrash.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/applications/application-logs/msg002/candidate76-beforecrash.log",
+      "originalSHA256": "c4bce6ff8fc72af2d623bf3a88fc227bc1c983db9490f56a7dd341f545d4aa97",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/application-logs/msg002/candidate76-beforecrash.log",
+      "publishedSHA256": "c4bce6ff8fc72af2d623bf3a88fc227bc1c983db9490f56a7dd341f545d4aa97",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/de0-static-server.private.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/applications/application-logs/msg002/de0-static-server.private.log",
+      "originalSHA256": "b9959f1b371df4853e7c4760386e42a5c8fa5469f3bdb27d1ca87847b985f244",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/application-logs/msg002/de0-static-server.private.log",
+      "publishedSHA256": "eb8a705cde01bcdf59feea5d9607b0f2c6633893b99e25b1487deec32e5c36d7",
+      "kind": "explicit redacted derivative"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/dual-initial/server-A.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/applications/application-logs/msg002/dual-initial/server-A.log",
+      "originalSHA256": "e4ffce41bf931c7584ee073fbf1149d55ce0f617eebedef1857435d56aa05289",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/application-logs/msg002/dual-initial/server-A.log",
+      "publishedSHA256": "953b1c5b183dc7f001a8d78c740abba3a20f48ce3f9f3f871c1a599e94dd4deb",
+      "kind": "explicit redacted derivative"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/dual-initial/server-B.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/applications/application-logs/msg002/dual-initial/server-B.log",
+      "originalSHA256": "f3cf24dcc241ed6608baa1d1ee2c60722a304da26b337abe99fd594a2dce287b",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/application-logs/msg002/dual-initial/server-B.log",
+      "publishedSHA256": "539cf0b8f28f7fc4ae7d02df26a20da77d6275bc8a96e1f7e6f2c56a63761ad5",
+      "kind": "explicit redacted derivative"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/dual-initial-final/server-A.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/applications/application-logs/msg002/dual-initial-final/server-A.log",
+      "originalSHA256": "8e04d9de3336dd813720aef5ac9217086ac630a23a514c0396a5a2a9d09fa213",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/application-logs/msg002/dual-initial-final/server-A.log",
+      "publishedSHA256": "d89ea670caab6b833b679be07268a512a386455e07799a86d662ce3626b9ca1b",
+      "kind": "explicit redacted derivative"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/dual-initial-final/server-B.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/applications/application-logs/msg002/dual-initial-final/server-B.log",
+      "originalSHA256": "94ac5a296514701a0f42e7d8fe734725b9f4ef16cf87ec1336c9ea2c6e39259b",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/application-logs/msg002/dual-initial-final/server-B.log",
+      "publishedSHA256": "f8ce85acc8c63d5c20242c30638cd8ebddf4df95f626e7d28f6d76f3fc8bda42",
+      "kind": "explicit redacted derivative"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/dual-initial-release/server-A.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/applications/application-logs/msg002/dual-initial-release/server-A.log",
+      "originalSHA256": "a87bc2ee78286d98de9c34b32cce52165d5f83aee6835d2befa9334f523fe258",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/application-logs/msg002/dual-initial-release/server-A.log",
+      "publishedSHA256": "9c7eab0e91c6851cbc9f1f974328d5956ee1b52c0bc189978d4e2703e6b98360",
+      "kind": "explicit redacted derivative"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/dual-initial-release/server-B.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/applications/application-logs/msg002/dual-initial-release/server-B.log",
+      "originalSHA256": "4f951468cfa70ed5952b87e66119720078b5812e65bf8b3da7cb0bb72fb4325a",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/application-logs/msg002/dual-initial-release/server-B.log",
+      "publishedSHA256": "a528b7119ffc30a3b2f5f9ae08561a50602ea5124654639941b40c7bb2f44659",
+      "kind": "explicit redacted derivative"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/dual-initial-retry/server-A.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/applications/application-logs/msg002/dual-initial-retry/server-A.log",
+      "originalSHA256": "c03655c12670ab4358185f75a082cb420332638e8c6fade7bf8b0ff47f63066e",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/application-logs/msg002/dual-initial-retry/server-A.log",
+      "publishedSHA256": "c4a7933d52cf56a93ec32e91eebfa969e4354c1a3b8b688110efc37ba57b5938",
+      "kind": "explicit redacted derivative"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/dual-initial-retry/server-B.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/applications/application-logs/msg002/dual-initial-retry/server-B.log",
+      "originalSHA256": "852d5c314f41d661019b7e181645d55e53b1714b49f9af2dd0c076a34352166d",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/application-logs/msg002/dual-initial-retry/server-B.log",
+      "publishedSHA256": "44f34611a906525cac0d41f4d61389c3fe8578ee9a4af53d5461a0dd01cd0a79",
+      "kind": "explicit redacted derivative"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/old28-restored75.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/applications/application-logs/msg002/old28-restored75.log",
+      "originalSHA256": "9adff746b5800c31997b7871b828c2b2f825d25cecb4ee5e2cb4cd27b5def1fd",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/application-logs/msg002/old28-restored75.log",
+      "publishedSHA256": "9adff746b5800c31997b7871b828c2b2f825d25cecb4ee5e2cb4cd27b5def1fd",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/process-release/baseline7865-on76-with-new-writes.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/applications/application-logs/msg002/process-release/baseline7865-on76-with-new-writes.log",
+      "originalSHA256": "18e0bdd40dcd42092e416c36747288747414536f1db865771171ad10f77775cf",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/application-logs/msg002/process-release/baseline7865-on76-with-new-writes.log",
+      "publishedSHA256": "18e0bdd40dcd42092e416c36747288747414536f1db865771171ad10f77775cf",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/process-release/candidate76-aftercrash.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/applications/application-logs/msg002/process-release/candidate76-aftercrash.log",
+      "originalSHA256": "0c7b596afd286de88f349e62a0c439c82621aa1335b4c0a575bfd487bec67d98",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/application-logs/msg002/process-release/candidate76-aftercrash.log",
+      "publishedSHA256": "0c7b596afd286de88f349e62a0c439c82621aa1335b4c0a575bfd487bec67d98",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/process-release/candidate76-beforecrash.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/applications/application-logs/msg002/process-release/candidate76-beforecrash.log",
+      "originalSHA256": "701052466e0df765301dfb66a6ef495efd351363b48bb9dc6b8ff8beaf086203",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/application-logs/msg002/process-release/candidate76-beforecrash.log",
+      "publishedSHA256": "701052466e0df765301dfb66a6ef495efd351363b48bb9dc6b8ff8beaf086203",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/process-release/old28-restored75.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/applications/application-logs/msg002/process-release/old28-restored75.log",
+      "originalSHA256": "71a3d9435715c38b6692bc6214e8b342533dd234b587862f32040f34e8001976",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/application-logs/msg002/process-release/old28-restored75.log",
+      "publishedSHA256": "71a3d9435715c38b6692bc6214e8b342533dd234b587862f32040f34e8001976",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/process-retry/baseline7865-on76-with-new-writes.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/applications/application-logs/msg002/process-retry/baseline7865-on76-with-new-writes.log",
+      "originalSHA256": "c18270c018955c7ca774becba97e2cc7184cf75b8a27e0f1f3585ca08e004001",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/application-logs/msg002/process-retry/baseline7865-on76-with-new-writes.log",
+      "publishedSHA256": "c18270c018955c7ca774becba97e2cc7184cf75b8a27e0f1f3585ca08e004001",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/process-retry/candidate76-aftercrash.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/applications/application-logs/msg002/process-retry/candidate76-aftercrash.log",
+      "originalSHA256": "f4420ce17e97c718e2f00835015043aad31bc28e5ba227acd8afa4617c168fc8",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/application-logs/msg002/process-retry/candidate76-aftercrash.log",
+      "publishedSHA256": "f4420ce17e97c718e2f00835015043aad31bc28e5ba227acd8afa4617c168fc8",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/process-retry/candidate76-beforecrash.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/applications/application-logs/msg002/process-retry/candidate76-beforecrash.log",
+      "originalSHA256": "6fed9d29c91b733df163e16721695c11e227de9fa1db70c9ae1c53a1d4975233",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/application-logs/msg002/process-retry/candidate76-beforecrash.log",
+      "publishedSHA256": "6fed9d29c91b733df163e16721695c11e227de9fa1db70c9ae1c53a1d4975233",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/process-retry/old28-restored75.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/applications/application-logs/msg002/process-retry/old28-restored75.log",
+      "originalSHA256": "9de3fe606cb87ab4e819a4d90a4baedc20d1e1fba0d04c5bd0f1b9227b970e09",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/application-logs/msg002/process-retry/old28-restored75.log",
+      "publishedSHA256": "9de3fe606cb87ab4e819a4d90a4baedc20d1e1fba0d04c5bd0f1b9227b970e09",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-final-regression-tools/private/baseline7865-on76-with-new-writes.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/applications/application-logs/de0/baseline7865-on76-with-new-writes.log",
+      "originalSHA256": "c138cc0c77d6a0e3e3cacd40014e51611e788dddda57b319f85fbf3f96177a49",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/application-logs/de0/baseline7865-on76-with-new-writes.log",
+      "publishedSHA256": "c138cc0c77d6a0e3e3cacd40014e51611e788dddda57b319f85fbf3f96177a49",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-final-regression-tools/private/candidate-server.private.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/applications/application-logs/de0/candidate-server.private.log",
+      "originalSHA256": "53c4720ff59ddd51501e8d3097cdee50dddb9776eabbed7dd7b40d6c3e0b7ae0",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/application-logs/de0/candidate-server.private.log",
+      "publishedSHA256": "53c4720ff59ddd51501e8d3097cdee50dddb9776eabbed7dd7b40d6c3e0b7ae0",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-final-regression-tools/private/candidate76-aftercrash.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/applications/application-logs/de0/candidate76-aftercrash.log",
+      "originalSHA256": "4e0daf00ef6004232f903b38a0fa68b50b890fe8307150ad918c0754dc7680ea",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/application-logs/de0/candidate76-aftercrash.log",
+      "publishedSHA256": "4e0daf00ef6004232f903b38a0fa68b50b890fe8307150ad918c0754dc7680ea",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-final-regression-tools/private/candidate76-beforecrash.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/applications/application-logs/de0/candidate76-beforecrash.log",
+      "originalSHA256": "a29069c38d5fe325f9d2aa3783eb526cc5f186277b30ba144e58626fd43702cc",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/application-logs/de0/candidate76-beforecrash.log",
+      "publishedSHA256": "a29069c38d5fe325f9d2aa3783eb526cc5f186277b30ba144e58626fd43702cc",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-final-regression-tools/private/old28-restored75.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/applications/application-logs/de0/old28-restored75.log",
+      "originalSHA256": "17548baf9f0a0cb19a007ee3564f71740536adb32e0318c17f73181c08beef4f",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/application-logs/de0/old28-restored75.log",
+      "publishedSHA256": "17548baf9f0a0cb19a007ee3564f71740536adb32e0318c17f73181c08beef4f",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-final-regression-tools/private/pre-switch-candidate-log.private.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/applications/application-logs/de0/pre-switch-candidate-log.private.log",
+      "originalSHA256": "40c3892ff9f8eb69df020900c7bc758f91ddb1a60d8e02ff88d9a8fa725d5e9a",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/application-logs/de0/pre-switch-candidate-log.private.log",
+      "publishedSHA256": "40c3892ff9f8eb69df020900c7bc758f91ddb1a60d8e02ff88d9a8fa725d5e9a",
+      "kind": "byte-identical original copy"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-final-regression-tools/private/ta03/server-A.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/applications/application-logs/de0/ta03/server-A.log",
+      "originalSHA256": "f2c072b7672cdeaa74a4475004a7c3d8b377d5e344c3c8f49dd75ad1e03263fc",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/application-logs/de0/ta03/server-A.log",
+      "publishedSHA256": "342ba4515b4548ad0d20e6dea6bf20696090437d0ff88b445b9d09fbb0ae4476",
+      "kind": "explicit redacted derivative"
+    },
+    {
+      "source": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-final-regression-tools/private/ta03/server-B.log",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/applications/application-logs/de0/ta03/server-B.log",
+      "originalSHA256": "13b1399eb42f51812cb27054da47a6fdcfcbfea0c62ca1ad1c49dc4203552240",
+      "published": "docs/design/ui-2026-12/test-logs/pr1-msg002/application-logs/de0/ta03/server-B.log",
+      "publishedSHA256": "51094f084a205ec25f24d4c6eccf72f14002e69e0b8803f445a23d4ea08af074",
+      "kind": "explicit redacted derivative"
+    }
+  ],
+  "metadataOriginals": [
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/backup-pg-restore.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/backup-pg-restore.json",
+      "originalSHA256": "1d3e55bfdfedb881134dc084777e78a2bdd1b0327d33d7b46fb496275a08f726"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/candidate-environment.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/candidate-environment.json",
+      "originalSHA256": "1153693c74abc432c584a9ca119dd0c85a887d46d31fdb8335b212123d3cf7ab"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/connector-failed-baseline.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/connector-failed-baseline.json",
+      "originalSHA256": "ad9f54bd6d58a19d3b23ce22c3231bb7e57fbb51c62abd68c132f1ac4f719c61"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/connector-failed-candidate.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/connector-failed-candidate.json",
+      "originalSHA256": "bf1e71f0d662d4f74025795a4e446a3a55eb1abf4ba55e7f79520fe5d513aa6a"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/connector-full.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/connector-full.json",
+      "originalSHA256": "b3bf6439c612ee43bf45db5fcdc78cb9e31e40c9f4d74cfcf707b20ba788b6e2"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/desktop-build-info.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/desktop-build-info.json",
+      "originalSHA256": "294432bc63150193b2ffed849a589072ff3d25d2ca6efda3e9f70e9de4838e74"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/desktop-main-build.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/desktop-main-build.json",
+      "originalSHA256": "015a7b60eac06e7321c97ae25ce99af0dddb338382713e1811c85c69a0680252"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/desktop-main-test.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/desktop-main-test.json",
+      "originalSHA256": "5f85c09ac206c955ebfc0cf721a7ce88e7d63df5b5e6b432ccddba34714f2470"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/desktop-renderer-build.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/desktop-renderer-build.json",
+      "originalSHA256": "55a12d12663320f7f2c4cce3e04a0580e15a8fc947715e6996fc09a68abc9253"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/desktop-renderer-protocol.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/desktop-renderer-protocol.json",
+      "originalSHA256": "a4a7a9712f2169b1f54fb7471ab75eb2ecbc6bef12a9fa486b195d52ed083be0"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/desktop-renderer-test.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/desktop-renderer-test.json",
+      "originalSHA256": "93bbcb2cb7ec98214ffbe93f2e1f835f514355043deb0198371975b8aeca41ce"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/desktop-renderer-typecheck.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/desktop-renderer-typecheck.json",
+      "originalSHA256": "beb23e5f4f077ea75be56f7e48abab56d517b2c005c7d5e93cf19ad64f1a7493"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/desktop-workbench-cache-copy.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/desktop-workbench-cache-copy.json",
+      "originalSHA256": "bbec5c6b0d4adbc3fe6cfffa445e7a0a77a1fc577cf177cf27e7619569e40932"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/desktop-workbench-resolved-deps.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/desktop-workbench-resolved-deps.json",
+      "originalSHA256": "1b92420cca148013626b87b95a87ae7201bee6cba972e2836272990da7c81fef"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/failed-selectors-comparison.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/failed-selectors-comparison.json",
+      "originalSHA256": "0160c6962916cedc4a9aa4272231cc323147502d26c7e442da6150be989a6e0a"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/live-pg-dump.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/live-pg-dump.json",
+      "originalSHA256": "faf04250476ebd957a55e39fa4ceedd04a1eb1cd974a99c1fd605f2d2fd7544b"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/live-upgrade-v76.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/live-upgrade-v76.json",
+      "originalSHA256": "0551f6555b5bbbf83562154a822d8d5356179d1d3988e4df9963b3c2b6c90401"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/migration-current-de0.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/migration-current-de0.json",
+      "originalSHA256": "1bb99d959d32a7f16b5b7f7d4762d4fe4b454d71222e472f9b89bbbc809b5bdc"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/migration-probe-result.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/migration-probe-result.json",
+      "originalSHA256": "3abfd8bc042575db5fdf0ba0495545133edb2cf3cb59d6f7ba9ff0fc4eb97688"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/multi-server-final-de0.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/multi-server-final-de0.json",
+      "originalSHA256": "17f1d6c42748cba43d35db9fd5488551b9189ba59fc1dbc8b97a6c3387abe052"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/new-evidence-receipt.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/new-evidence-receipt.json",
+      "originalSHA256": "4cd511b89c684d2f102faa9173e204a7426c079ed9317724568f854dcaa8eeae"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/node-source-status.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/node-source-status.json",
+      "originalSHA256": "10309abb5fd0c8b24cfe1b523fddb6ae94b2263054f59cae7cab5656cf090da6"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/process-current-de0.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/process-current-de0.json",
+      "originalSHA256": "2a50e29581088e38311f83d5b00f0f088717787a9453674ffd6daf224555e226"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/readiness-followup.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/readiness-followup.json",
+      "originalSHA256": "d6202107ece69a7ae048478c9936b496e22b193d11de24fddda90b3c32f7196a"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/real-process-backup-result.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/real-process-backup-result.json",
+      "originalSHA256": "cee9f388a56d9e70b8d9978b97034ad4fd6d7a3a34ce3199716a64dc1e8e26e6"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/server-failed-baseline.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/server-failed-baseline.json",
+      "originalSHA256": "308bc3c94367d01aae77087a99eedaea12eec2a685094e871a6a4b1197108f42"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/server-failed-candidate.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/server-failed-candidate.json",
+      "originalSHA256": "e39d206ac4b3f6c433a66ef4c348cb20356b91760b0b0b2a3b6a678676d7c189"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/server-full.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/server-full.json",
+      "originalSHA256": "610bf5b6b9bc859f16a0cf344ca1c9acb0f9008d8e39cdf417bf8cf0a77e2287"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/web-build.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/web-build.json",
+      "originalSHA256": "e1e7f737317c264edd00e67edb77faf4ee2e7d6f97b8d91a359d3c359d00c630"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/web-next-cache-copy.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/web-next-cache-copy.json",
+      "originalSHA256": "9f7a704610ea57bc0975ef4bb9be8ca7f087722ae5bdd6be1fa1bca27c611bbc"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/web-next-resolved-deps.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/web-next-resolved-deps.json",
+      "originalSHA256": "12566913f4be13e368ae8e44cde7ec0a554f6ae1936d896320be0191fc487d5c"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/web-protocol.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/web-protocol.json",
+      "originalSHA256": "013dc07e92bb33292679c449a7ecace8ed6e6470bda696c02cd30fc9b1202ea2"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/web-test.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/web-test.json",
+      "originalSHA256": "58812a7e1a24964a08e4047327f08a8009afcb3a270668bf0d0347380a2f35c5"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-final-regression-de0/web-typecheck.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/de0/original-metadata/web-typecheck.json",
+      "originalSHA256": "7d1de159fa6bd7e7d401fb9921f6d200c159a60b29dc9568377093d070631799"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/assertion-lineage.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/assertion-lineage.json",
+      "originalSHA256": "45f59aa7dd20e259533f2cc05c0b04e27c4493175d0594639c9f4c68270c38e0"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/baseline-comparisons-runner.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/baseline-comparisons-runner.json",
+      "originalSHA256": "7443ecc6008d701f75a416674df3d667f3bb8bcf6e004bbb4d47a3e243d0bcd0"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/completed-migration-fixture.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/completed-migration-fixture.json",
+      "originalSHA256": "e2191bbc265832a9a3b3b5f2d3996bb2972c5ed54e8fc0676d3dc0090d4539ec"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/connector-compat-72f38aff.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/connector-compat-72f38aff.json",
+      "originalSHA256": "a19cbc80f5a9a1579c93256fea852685ee07c4851f522026a5fc74cf52f42c30"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/connector-enospc-retest-d8520cd8.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/connector-enospc-retest-d8520cd8.json",
+      "originalSHA256": "753608b1ba0e0e5ce8ca9bb4e2262259715c4a6f747f87062a778f1f5b2de4a3"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/create-entry-72f38aff.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/create-entry-72f38aff.json",
+      "originalSHA256": "6db324862cf6e34d4c2ac48899fcd7dd31a37b1f20f067f98a6fcc68a7686210"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/deadline-cleanup-final.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/deadline-cleanup-final.json",
+      "originalSHA256": "71d4a6fcaf73b4b918e32ec0d5608bbd5b6c4fa2da12ece35bbbe1ebaaeeaf56"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/desktop-failure-timezone-diagnostic-utc.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/desktop-failure-timezone-diagnostic-utc.json",
+      "originalSHA256": "466505c1365ffabb91184429e25d4a23da9d3618c9bd0e684e120496be5d7494"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/desktop-six-failures-baseline-shanghai.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/desktop-six-failures-baseline-shanghai.json",
+      "originalSHA256": "df8b8c09f4a02ea97adedf5a8d9b2dba71d606e04394b84f0433a3ed28589471"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/disposable-migration-cleanup.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/disposable-migration-cleanup.json",
+      "originalSHA256": "7b3d673f0dccd6d74980f9770b01e41f733c3b29d28c73d62ba34beab475797a"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/dual-initial-115efbe3.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/dual-initial-115efbe3.json",
+      "originalSHA256": "be26d538d2a629dc293a066e064403fb8a7650076e483ee599a7f4fa9c3c8f4a"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/dual-initial-final-115efbe3.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/dual-initial-final-115efbe3.json",
+      "originalSHA256": "868f8ef243010ae4b624446b7a5b134558b45a2ed4dd39c1425d0dca39ff4523"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/dual-initial-release-d8520cd8.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/dual-initial-release-d8520cd8.json",
+      "originalSHA256": "c90f2a4d9f59a003d0a52ad70589d1f119ff511c793cf056ea3a5d6082538fd7"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/dual-initial-retry-115efbe3.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/dual-initial-retry-115efbe3.json",
+      "originalSHA256": "09907dc62a707e7fc936e74e6ac1cd95c59f3513ba8d4dbd527c04455bf25d6e"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/final-core-runner-115efbe3.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/final-core-runner-115efbe3.json",
+      "originalSHA256": "8406df4f0ab65ce3444f5edcdf8d5332efc6a5703ce1b41c0f6cf3d786590fec"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/final-server-regression-triage.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/final-server-regression-triage.json",
+      "originalSHA256": "2b36fbc0a2bfabf4f3937d0d0def1d702088868ef0b1cba52ea6e23dc2aa6248"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/full115-interruption.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/full115-interruption.json",
+      "originalSHA256": "44c1adbeab045c31d62652063a1819ec5284ca069b46bcb8ee87aecddb5f249a"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/guard-tool-receipt-transcription.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/guard-tool-receipt-transcription.json",
+      "originalSHA256": "7f32d8a16a46b04afaf06750d9e8768d89476a978e7fb7ad3742f07ee135f56f"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/initial-attempt1.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/initial-attempt1.json",
+      "originalSHA256": "73cc6b492d7872bb282f15cda7deb6375813dee26adf98674cc174a9e39a44ca"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/initial-attempt2.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/initial-attempt2.json",
+      "originalSHA256": "79fa228696b78e3dd8abf8de490eeff776cb3ba3cb72bd37ad12a20b2090cc34"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/initial-attempt3.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/initial-attempt3.json",
+      "originalSHA256": "81044501d6a481249674242b0db0a73cdf6eef21031215f7658fd0e3a1dece4a"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/initial-cleanup-beforefix-115.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/initial-cleanup-beforefix-115.json",
+      "originalSHA256": "b6ceb50de7b3b5338dd5aeb90f81d41dbe2c7e13b3ac18c2b05b8f46ab01719c"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/initial-final-115efbe3.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/initial-final-115efbe3.json",
+      "originalSHA256": "f1e1ec0f19b6908ffe7cf4565794fd13da9d610ddf747a23db69948f6695942f"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/initial-final-4a324d9d.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/initial-final-4a324d9d.json",
+      "originalSHA256": "7da460509038554fa57cff8c70a7d9e8e137a9a0a3cc00a76427214250ecb7d7"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/initial-final-72f38aff.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/initial-final-72f38aff.json",
+      "originalSHA256": "9a76858d1a11755d51018a6372197f22d0fbdfeb4a10fae827a76d6c5d53432d"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/initial-final-d8520cd8.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/initial-final-d8520cd8.json",
+      "originalSHA256": "0a29da346bd7871a46a3e15c9d4484afd488ed77a38b11a317040a5d0cb14474"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/migration-current-115efbe3.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/migration-current-115efbe3.json",
+      "originalSHA256": "6e237b01d31ba43eda6c45052b4fec05b8155b6a39425d48b83444e2869f2fef"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/migration-probe-result.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/migration-probe-result.json",
+      "originalSHA256": "02735ed51dd77c20708914e0ecc440ed0476406e57da628d08b681a753e8e6d6"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/msg002-before-fix-de0.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/msg002-before-fix-de0.json",
+      "originalSHA256": "d0c8e016df5e59e56d636d6059d4b0ef88b3c44506438637f2685b952003cfd4"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/post-pytest-process-observation.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/post-pytest-process-observation.json",
+      "originalSHA256": "eb89a2831e061184da85095b17d13c82e3d4db5f3d67c11dc145d71364e2c6d2"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/process-current-115efbe3.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/process-current-115efbe3.json",
+      "originalSHA256": "71f43b6fe3bc836db9188beed42a72e502503a3384df8309d91618cf8f75dee8"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/process-harness-failure-scene.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/process-harness-failure-scene.json",
+      "originalSHA256": "07c68f615774e5dbc48ef658451b899d24ec3b93bf606283d667977b3b51769a"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/process-release-d8520cd8.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/process-release-d8520cd8.json",
+      "originalSHA256": "ca0e315c59447e0c71819a62ee51686d7aaa78eefd30ab11c5c282a47a186abb"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/process-retry-115efbe3.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/process-retry-115efbe3.json",
+      "originalSHA256": "93a8fefe32eb2d501f2a78869fb7fdae4c3029637ae70bff73840b560be6afe0"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/queue-r2-commands-final.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/queue-r2-commands-final.json",
+      "originalSHA256": "1d4aaec2f61118ec7e96e1e5ab09f044b486eebdbd7d7c7440bb93fec1e944d0"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/real-process-backup-result-release.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/real-process-backup-result-release.json",
+      "originalSHA256": "e8b41068c45251d3188ecd6123a8462053b8db123a931e72b94933851955756a"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/real-process-backup-result.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/real-process-backup-result.json",
+      "originalSHA256": "eda6a0122266a26385c21f1d0420d2862dbec0e576c1e2441203fb5d1320a67c"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/release-core-runner-d8520cd8.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/release-core-runner-d8520cd8.json",
+      "originalSHA256": "28966bf75605847825b3567163287aeb8ae78cb41d02a90ea94c49083331b720"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/server-full-115efbe3.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/server-full-115efbe3.json",
+      "originalSHA256": "96d14d4c4bde402356172b35f15d587c0da09ebec410ba821dbe4eef8ba89899"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/server-full-d8520cd8.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/server-full-d8520cd8.json",
+      "originalSHA256": "bb1544bb2178ca81bd2a1d4a1aef7912e454b8f744ee2cab2938a9ea2a78739e"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/server-targeted-final.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/server-targeted-final.json",
+      "originalSHA256": "898e83c0395c213e93bb18619c4d1f197b6504e03e3ee1fd4c5526eeb0bca864"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/source-proof-final.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/source-proof-final.json",
+      "originalSHA256": "8bd1fd1b2dd683f12263e1eeae0f12d3b9112fc4f6cbd3b6c12de957e2522e45"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/trial-scope.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/trial-scope.json",
+      "originalSHA256": "b550057863b3dd0b462b4097d11286ebbb84b67be0c899ac08b0c73667262ab9"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/unchanged-component-lineage.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/unchanged-component-lineage.json",
+      "originalSHA256": "fccce06bf0b7725d9857c765781ad42053f7c07398abaef56ad9a1c06e74e615"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/web-candidate-environment.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/web-candidate-environment.json",
+      "originalSHA256": "c2208d12837d45d538924e40036ca859e83b06650de8d3915efc4710a40b8e80"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/web-environment-de0.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/web-environment-de0.json",
+      "originalSHA256": "73e29e5eb41231c563d252bb9d183f8802b994d60ef61f6db8c40245a334687b"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/web-final-build-d8520cd8.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/web-final-build-d8520cd8.json",
+      "originalSHA256": "26c167e0a19e6b9aae145020315f10467936e6de951ae0365954fe3fbdea0fbb"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/web-final-build-retry-d8520cd8.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/web-final-build-retry-d8520cd8.json",
+      "originalSHA256": "9db0983e9db452be744f1ca918d262bd3157ddb65803dc0be18e9fc6c4a6e13c"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/windows-evidence-receipt.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/windows-evidence-receipt.json",
+      "originalSHA256": "e163a5ae6deea879cd76ee59dbc5f21f5cc557cf7d4ed8d94d949601f83ad5de"
+    },
+    {
+      "file": "docs/design/ui-2026-12/test-logs/pr1-msg002/windows-task-state-readonly.json",
+      "privateOriginal": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/original-evidence/msg002/original-metadata/windows-task-state-readonly.json",
+      "originalSHA256": "6deb992248d202c0d4339df35841ccb40aab2e6c693a0442d22fac1a0bf59107"
+    }
+  ],
+  "scope": "Original test logs retained privately; application logs are point-in-time snapshots. Received excerpts are not complete source logs.",
+  "historicalScriptLimit": "Some historical scratch runner/helper paths were reused before per-run source snapshots; current final scripts are not represented as original earlier script bytes. Use recorded HEAD and command. Uncommitted draft runs are not fixed-candidate results."
+}

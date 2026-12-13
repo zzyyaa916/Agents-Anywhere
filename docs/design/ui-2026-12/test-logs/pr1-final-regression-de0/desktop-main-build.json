@@ -1,0 +1,19 @@
+{
+  "head": "de0ef02561665293c13890ffd17f64f80a16aeb4",
+  "command": [
+    "/opt/node24/bin/node",
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-7865af22/desktop-workbench/node_modules/typescript/bin/tsc",
+    "-p",
+    "tsconfig.json"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-7865af22/desktop-workbench",
+  "startedUTC": "2026-12-13T01:04:17.174798+00:00",
+  "finishedUTC": "2026-12-13T01:04:20.599577+00:00",
+  "exitCode": 0,
+  "node": "v24.21.0",
+  "TZ": "Asia/Shanghai",
+  "environment": "ARM full Node automated tests/build; no Windows install or GUI/model acceptance",
+  "rawOriginalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "publishedLogSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "publishedLogKind": "byte-identical original copy"
+}

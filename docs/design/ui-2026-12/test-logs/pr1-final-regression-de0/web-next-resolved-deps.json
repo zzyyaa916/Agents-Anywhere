@@ -1,0 +1,18 @@
+{
+  "head": "de0ef02561665293c13890ffd17f64f80a16aeb4",
+  "command": [
+    "/opt/node24/bin/node",
+    "-e",
+    "const fs=require('fs');let p=JSON.parse(fs.readFileSync('package.json'));let d={};for(let n of Object.keys({...p.dependencies,...p.devDependencies})){try{d[n]=JSON.parse(fs.readFileSync('node_modules/'+n+'/package.json')).version}catch(e){d[n]='MISSING'}}console.log(JSON.stringify(d,null,2))"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-7865af22/web-next",
+  "startedUTC": "2026-12-13T01:00:51.062173+00:00",
+  "finishedUTC": "2026-12-13T01:00:51.101001+00:00",
+  "exitCode": 0,
+  "node": "v24.21.0",
+  "TZ": "Asia/Shanghai",
+  "environment": "ARM full Node automated tests/build; no Windows install or GUI/model acceptance",
+  "rawOriginalSHA256": "1b7a6d35c5d182d7e81035f57b833b6b291cbf45842c03df1b1ba5988a85d465",
+  "publishedLogSHA256": "1b7a6d35c5d182d7e81035f57b833b6b291cbf45842c03df1b1ba5988a85d465",
+  "publishedLogKind": "byte-identical original copy"
+}

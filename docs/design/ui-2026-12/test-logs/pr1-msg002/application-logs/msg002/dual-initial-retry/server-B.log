@@ -1,0 +1,31 @@
+[REDACTED DERIVATIVE: credentials/encoding normalized; exact private original retained. See evidence-provenance.json.]
+INFO:     Started server process [3723255]
+INFO:     Waiting for application startup.
+2026-12-13 09:26:26.920 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=3723255 workers=1 event_workers=2
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED-TEST-TOKEN]
+
+  Expires at:  2026-12-13T01:41:27.395221Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:56632 (Press CTRL+C to quit)
+2026-12-13 09:26:27.439 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+INFO:     127.0.0.1:34986 - "WebSocket /api/v2/dashboard/ws?ticket=[REDACTED-WS-TICKET]" [accepted]
+INFO:     connection open
+2026-12-13 09:26:37.200 +08:00 | INFO     | agent_server.services.connector_notifications:apply:1921 - dropped execution lifecycle event session_id=sess_AKEAkdvzGVgeDA event=drained reason=event binds to a superseded work or attempt
+INFO:     127.0.0.1:55328 - "WebSocket /api/v2/connector/ws" [accepted]
+INFO:     connection open
+2026-12-13 09:26:43.250 +08:00 | INFO     | agent_server.api.connector_ingress:connector_ws:643 - connector connected: conn_aceg9H22hg6uaw
+2026-12-13 09:26:43.251 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_aceg9H22hg6uaw method=runtime.discover request_id=rpc_97SQzmsVJglwVg
+2026-12-13 09:26:44.415 +08:00 | INFO     | agent_server.api.connector_ingress:connector_ws:713 - connector disconnected: conn_aceg9H22hg6uaw
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [3723255]

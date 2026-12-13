@@ -1,0 +1,126 @@
+===== FIRST_RENEW line 4057 =====
+4037:     response = await f(request)
+4038:                ^^^^^^^^^^^^^^^^
+4039:   File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\routing.py", line 763, in app
+4040:     raw_response = await run_endpoint_function(
+4041:                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4042:   File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\routing.py", line 382, in run_endpoint_function
+4043:     return await dependant.call(**values)
+4044:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4045:   File "F:\Codex项目\aa-review-fb5770\server\agent_server\api\connector_ingress.py", line 442, in connector_ingest
+4046:     async with db.connector_lifecycle(connector_id):
+4047:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4048:   File "C:\Users\Circl\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py", line 231, in __aexit__
+4049:     await self.gen.athrow(value)
+4050:   File "F:\Codex项目\aa-review-fb5770\server\agent_server\infra\repositories\facade.py", line 141, in connector_lifecycle
+4051:     async with guard:
+4052:                ^^^^^
+4053:   File "C:\Users\Circl\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py", line 231, in __aexit__
+4054:     await self.gen.athrow(value)
+4055:   File "F:\Codex项目\aa-review-fb5770\server\agent_server\infra\redis_coordinator.py", line 502, in lock
+4056:     raise RuntimeError(
+4057: RuntimeError: failed to renew distributed lock: agents-anywhere:lock:connector-lifecycle:conn_jxEmypgIj7VkfA
+4058: 2026-12-09 22:53:57.626 +08:00 | ERROR    | agent_server.app:coordination_unavailable:417 - redis coordination unavailable: Timeout reading from 127.0.0.1:56547
+4059: ERROR:    Exception in ASGI application
+4060: Traceback (most recent call last):
+4061:   File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\redis\asyncio\connection.py", line 1644, in read_response
+4062:     response = await self._read_response_from_parser(
+4063:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4064:   File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\redis\asyncio\connection.py", line 1720, in _read_response_from_parser
+4065:     return await self._parser.read_response(
+4066:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4067:   File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\redis\_parsers\resp3.py", line 202, in read_response
+4068:     response = await self._read_response(
+4069:                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+4070:   File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\redis\_parsers\resp3.py", line 215, in _read_response
+4071:     raw = await self._readline()
+4072:           ^^^^^^^^^^^^^^^^^^^^^^
+4073:   File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\redis\_parsers\base.py", line 650, in _readline
+4074:     data = await self._stream.readline()
+4075:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4076:   File "C:\Users\Circl\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\asyncio\streams.py", line 568, in readline
+4077:     line = await self.readuntil(sep)
+===== FIRST_ACQUIRE line 1223 =====
+1203:   File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\routing.py", line 763, in app
+1204:     raw_response = await run_endpoint_function(
+1205:                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1206:   File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\routing.py", line 382, in run_endpoint_function
+1207:     return await dependant.call(**values)
+1208:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1209:   File "F:\Codex项目\aa-review-fb5770\server\agent_server\api\connector_ingress.py", line 442, in connector_ingest
+1210:     async with db.connector_lifecycle(connector_id):
+1211:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1212:   File "C:\Users\Circl\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py", line 210, in __aenter__
+1213:     return await anext(self.gen)
+1214:            ^^^^^^^^^^^^^^^^^^^^^
+1215:   File "F:\Codex项目\aa-review-fb5770\server\agent_server\infra\repositories\facade.py", line 141, in connector_lifecycle
+1216:     async with guard:
+1217:                ^^^^^
+1218:   File "C:\Users\Circl\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py", line 210, in __aenter__
+1219:     return await anext(self.gen)
+1220:            ^^^^^^^^^^^^^^^^^^^^^
+1221:   File "F:\Codex项目\aa-review-fb5770\server\agent_server\infra\redis_coordinator.py", line 444, in lock
+1222:     raise TimeoutError(f"timed out acquiring distributed lock: {name}")
+1223: TimeoutError: timed out acquiring distributed lock: connector-lifecycle:conn_jxEmypgIj7VkfA
+1224: 2026-12-09 22:11:43.378 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_jxEmypgIj7VkfA method=runtime.config request_id=rpc_g3DUC493R_INoQ
+1225: 2026-12-09 22:11:43.833 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_jxEmypgIj7VkfA method=runtime.config request_id=rpc_g3DUC493R_INoQ elapsed_ms=453.0
+1226: 2026-12-09 22:11:55.332 +08:00 | INFO     | agent_server.api.connector_ingress:_handle:374 - connector notification handled connector_id=conn_jxEmypgIj7VkfA method=connector.heartbeat session_id=None elapsed_ms=13219.0
+1227: 2026-12-09 22:11:55.458 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_jxEmypgIj7VkfA method=session.state request_id=rpc_o4m0rGVXE23mtQ
+1228: 2026-12-09 22:11:55.823 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_jxEmypgIj7VkfA method=session.state request_id=rpc_o4m0rGVXE23mtQ elapsed_ms=359.0
+1229: 2026-12-09 22:11:55.824 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_jxEmypgIj7VkfA method=session.capabilities request_id=rpc_mU9BirvTulbqHg
+1230: 2026-12-09 22:11:56.064 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_jxEmypgIj7VkfA method=session.capabilities request_id=rpc_mU9BirvTulbqHg elapsed_ms=250.0
+1231: 2026-12-09 22:12:06.844 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_jxEmypgIj7VkfA method=session.send_message request_id=rpc_-TmSM4xqcSOmgA
+1232: 2026-12-09 22:12:07.746 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_jxEmypgIj7VkfA method=session.send_message request_id=rpc_-TmSM4xqcSOmgA elapsed_ms=906.0
+1233: 2026-12-09 22:12:09.864 +08:00 | INFO     | agent_server.api.connector_ingress:_handle:374 - connector notification handled connector_id=conn_jxEmypgIj7VkfA method=connector.heartbeat session_id=None elapsed_ms=8922.0
+1234: 2026-12-09 22:12:12.058 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_jxEmypgIj7VkfA method=session.state request_id=rpc_8q7YaeemtSUicQ
+1235: 2026-12-09 22:12:13.053 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_jxEmypgIj7VkfA method=session.state request_id=rpc_8q7YaeemtSUicQ elapsed_ms=1000.0
+1236: 2026-12-09 22:12:28.559 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_jxEmypgIj7VkfA method=accountUsage.collect request_id=rpc_W8mt3GS4aWsU6w
+1237: 2026-12-09 22:12:32.179 +08:00 | INFO     | agent_server.api.connector_ingress:_handle:374 - connector notification handled connector_id=conn_jxEmypgIj7VkfA method=connector.heartbeat session_id=None elapsed_ms=11171.0
+1238: 2026-12-09 22:12:35.478 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_jxEmypgIj7VkfA method=accountUsage.collect request_id=rpc_W8mt3GS4aWsU6w elapsed_ms=6922.0
+1239: 2026-12-09 22:12:36.968 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_jxEmypgIj7VkfA method=runtime.config request_id=rpc_ccx4IIWZ-88wFA
+1240: 2026-12-09 22:12:37.786 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_jxEmypgIj7VkfA method=runtime.config request_id=rpc_ccx4IIWZ-88wFA elapsed_ms=828.0
+1241: 2026-12-09 22:12:48.937 +08:00 | INFO     | agent_server.api.connector_ingress:_handle:374 - connector notification handled connector_id=conn_jxEmypgIj7VkfA method=connector.heartbeat session_id=None elapsed_ms=7687.0
+1242: 2026-12-09 22:12:58.896 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+1243: 2026-12-09 22:13:08.061 +08:00 | INFO     | agent_server.api.connector_ingress:_handle:374 - connector notification handled connector_id=conn_jxEmypgIj7VkfA method=connector.heartbeat session_id=None elapsed_ms=6953.0
+===== FIRST_ACQUIRE_AFTER_RENEW line 5004 =====
+4984:   File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\routing.py", line 763, in app
+4985:     raw_response = await run_endpoint_function(
+4986:                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4987:   File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\routing.py", line 382, in run_endpoint_function
+4988:     return await dependant.call(**values)
+4989:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4990:   File "F:\Codex项目\aa-review-fb5770\server\agent_server\api\connector_ingress.py", line 442, in connector_ingest
+4991:     async with db.connector_lifecycle(connector_id):
+4992:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4993:   File "C:\Users\Circl\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py", line 210, in __aenter__
+4994:     return await anext(self.gen)
+4995:            ^^^^^^^^^^^^^^^^^^^^^
+4996:   File "F:\Codex项目\aa-review-fb5770\server\agent_server\infra\repositories\facade.py", line 141, in connector_lifecycle
+4997:     async with guard:
+4998:                ^^^^^
+4999:   File "C:\Users\Circl\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py", line 210, in __aenter__
+5000:     return await anext(self.gen)
+5001:            ^^^^^^^^^^^^^^^^^^^^^
+5002:   File "F:\Codex项目\aa-review-fb5770\server\agent_server\infra\redis_coordinator.py", line 444, in lock
+5003:     raise TimeoutError(f"timed out acquiring distributed lock: {name}")
+5004: TimeoutError: timed out acquiring distributed lock: connector-lifecycle:conn_jxEmypgIj7VkfA
+5005: ERROR:    Exception in ASGI application
+5006: Traceback (most recent call last):
+5007:   File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\uvicorn\protocols\websockets\websockets_sansio_impl.py", line 416, in run_asgi
+5008:     result = await self.app(self.scope, self.receive, self.send)
+5009:              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5010:   File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 63, in __call__
+5011:     return await self.app(scope, receive, send)
+5012:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5013:   File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\applications.py", line 1224, in __call__
+5014:     await super().__call__(scope, receive, send)
+5015:   File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\applications.py", line 96, in __call__
+5016:     await self.middleware_stack(scope, receive, send)
+5017:   File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\middleware\errors.py", line 151, in __call__
+5018:     await self.app(scope, receive, send)
+5019:   File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\telemetry\_asgi.py", line 151, in __call__
+5020:     await self.app(scope, receive, send)
+5021:   File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\fastapi\_body_limit.py", line 80, in __call__
+5022:     await self.app(scope, receive, send)
+5023:   File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\starlette\middleware\cors.py", line 79, in __call__
+5024:     await self.app(scope, receive, send)

@@ -1,0 +1,21 @@
+{
+  "sourceClean": true,
+  "head": "7865af22e1ed16b4a8b2002279c5d15c7d567612",
+  "command": [
+    "/opt/node24/bin/node",
+    "--test",
+    "test/account-usage.test.mjs",
+    "test/file-preview-lifecycle.test.mjs"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-baseline-7865af22/desktop-workbench/renderer",
+  "startedUTC": "2026-12-13T01:30:52.226136+00:00",
+  "finishedUTC": "2026-12-13T01:31:00.508184+00:00",
+  "exitCode": 1,
+  "node": "v24.21.0",
+  "python": "Python 3.12.16",
+  "TZ": "Asia/Shanghai",
+  "environment": "ARM; own disposable test DB only; guarded scope; synthetic runtime/socket facts unless log says otherwise",
+  "rawOriginalSHA256": "18fbddd2f39a70df64f49fe1662ddfd2e1051dc7cd5e3ee7c7fc004cc5845427",
+  "publishedLogSHA256": "18fbddd2f39a70df64f49fe1662ddfd2e1051dc7cd5e3ee7c7fc004cc5845427",
+  "publishedLogKind": "byte-identical original copy"
+}

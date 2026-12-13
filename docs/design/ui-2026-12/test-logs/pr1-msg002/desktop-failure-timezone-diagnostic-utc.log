@@ -1,0 +1,49 @@
+✔ opening only reads cache, windows show individual sources and server ages (234.344814ms)
+✔ only refresh posts; successful data starts at server age zero (97.77087ms)
+✔ Codex errors, parse warnings and inactive window reset are explicit (73.454283ms)
+✔ a disabled Claude probe does not disable the Codex refresh (89.997143ms)
+✔ transport failure keeps the exact prior values, source and age (67.081764ms)
+✔ retry disables refresh until server retry time without discarding data (42.289815ms)
+✔ offline disables refresh until server retry time without discarding data (37.594667ms)
+✔ circuit disables refresh until server retry time without discarding data (49.208657ms)
+✔ device wall-clock skew does not bypass server retry time or change data age (40.569005ms)
+✔ usage stays compact and shows each Claude window update (34.436368ms)
+✔ each Claude window preserves its own update source (41.532051ms)
+✔ inactive window and auth_expired preserve cached data (32.604837ms)
+✔ inactive window and parse_error preserve cached data (32.387875ms)
+✔ rapid file switches reuse the editor, keep old content read-only, and ignore stale reads (120.323286ms)
+✔ a detached preview retries its file read when its login token arrives (37.461106ms)
+✔ a detached attachment retries its download when its login token arrives (35.604295ms)
+✔ resolved file switches preserve the tree and split panels without listing directories again (222.863745ms)
+✔ a newly mounted preview inherits nested expansion from the fixed file tab (252.538083ms)
+✔ breadcrumb file navigation reveals the new branch while preserving old expansion (200.448889ms)
+✔ reused previews switch browsing roots and reject a stale directory response (113.874647ms)
+✔ twenty preview switches keep one editor and do not reload the directory (523.467118ms)
+ℹ Initial open + 20 switches: 1 directory list, 21 text reads, 1 editor, 1 live model
+✔ Windows file browser starts at the project instead of the drive list (26.110957ms)
+✖ a new preview collapses on the first click and preserves its tree and resized width (65.725437ms)
+✔ new file tabs share the tree and split while preserving drafts in existing editors (158.959239ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 23
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4183.66296
+
+✖ failing tests:
+
+test at test/file-preview-lifecycle.test.mjs:299:1
+✖ a new preview collapses on the first click and preserves its tree and resized width (65.725437ms)
+  AssertionError [ERR_ASSERTION]: keyboard resize increases the initial width
+      at TestContext.<anonymous> (file:///home/aa-fork/workspaces/AI%E9%A1%B9%E7%9B%AE/%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%8E%A2%E6%9F%A5/ui-pr1-baseline-7865af22/desktop-workbench/renderer/test/file-preview-lifecycle.test.mjs:353:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -1,0 +1,54 @@
+first_renew line 4057
+4045:   File "F:\Codex项目\aa-review-fb5770\server\agent_server\api\connector_ingress.py", line 442, in connector_ingest
+4046:     async with db.connector_lifecycle(connector_id):
+4047:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4048:   File "C:\Users\Circl\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py", line 231, in __aexit__
+4049:     await self.gen.athrow(value)
+4050:   File "F:\Codex项目\aa-review-fb5770\server\agent_server\infra\repositories\facade.py", line 141, in connector_lifecycle
+4051:     async with guard:
+4052:                ^^^^^
+4053:   File "C:\Users\Circl\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py", line 231, in __aexit__
+4054:     await self.gen.athrow(value)
+4055:   File "F:\Codex项目\aa-review-fb5770\server\agent_server\infra\redis_coordinator.py", line 502, in lock
+4056:     raise RuntimeError(
+4057: RuntimeError: failed to renew distributed lock: agents-anywhere:lock:connector-lifecycle:conn_jxEmypgIj7VkfA
+4058: 2026-12-09 22:53:57.626 +08:00 | ERROR    | agent_server.app:coordination_unavailable:417 - redis coordination unavailable: Timeout reading from 127.0.0.1:56547
+4059: ERROR:    Exception in ASGI application
+4060: Traceback (most recent call last):
+4061:   File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\redis\asyncio\connection.py", line 1644, in read_response
+4062:     response = await self._read_response_from_parser(
+4063:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4064:   File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\redis\asyncio\connection.py", line 1720, in _read_response_from_parser
+4065:     return await self._parser.read_response(
+4066:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4067:   File "F:\Codex项目\Agents-Anywhere\server\.venv\Lib\site-packages\redis\_parsers\resp3.py", line 202, in read_response
+4068:     response = await self._read_response(
+4069:                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+---
+first_acquire line 1223
+1211:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1212:   File "C:\Users\Circl\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py", line 210, in __aenter__
+1213:     return await anext(self.gen)
+1214:            ^^^^^^^^^^^^^^^^^^^^^
+1215:   File "F:\Codex项目\aa-review-fb5770\server\agent_server\infra\repositories\facade.py", line 141, in connector_lifecycle
+1216:     async with guard:
+1217:                ^^^^^
+1218:   File "C:\Users\Circl\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py", line 210, in __aenter__
+1219:     return await anext(self.gen)
+1220:            ^^^^^^^^^^^^^^^^^^^^^
+1221:   File "F:\Codex项目\aa-review-fb5770\server\agent_server\infra\redis_coordinator.py", line 444, in lock
+1222:     raise TimeoutError(f"timed out acquiring distributed lock: {name}")
+1223: TimeoutError: timed out acquiring distributed lock: connector-lifecycle:conn_jxEmypgIj7VkfA
+1224: 2026-12-09 22:11:43.378 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_jxEmypgIj7VkfA method=runtime.config request_id=rpc_g3DUC493R_INoQ
+1225: 2026-12-09 22:11:43.833 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_jxEmypgIj7VkfA method=runtime.config request_id=rpc_g3DUC493R_INoQ elapsed_ms=453.0
+1226: 2026-12-09 22:11:55.332 +08:00 | INFO     | agent_server.api.connector_ingress:_handle:374 - connector notification handled connector_id=conn_jxEmypgIj7VkfA method=connector.heartbeat session_id=None elapsed_ms=13219.0
+1227: 2026-12-09 22:11:55.458 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_jxEmypgIj7VkfA method=session.state request_id=rpc_o4m0rGVXE23mtQ
+1228: 2026-12-09 22:11:55.823 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_jxEmypgIj7VkfA method=session.state request_id=rpc_o4m0rGVXE23mtQ elapsed_ms=359.0
+1229: 2026-12-09 22:11:55.824 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_jxEmypgIj7VkfA method=session.capabilities request_id=rpc_mU9BirvTulbqHg
+1230: 2026-12-09 22:11:56.064 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_jxEmypgIj7VkfA method=session.capabilities request_id=rpc_mU9BirvTulbqHg elapsed_ms=250.0
+1231: 2026-12-09 22:12:06.844 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_jxEmypgIj7VkfA method=session.send_message request_id=rpc_-TmSM4xqcSOmgA
+1232: 2026-12-09 22:12:07.746 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_jxEmypgIj7VkfA method=session.send_message request_id=rpc_-TmSM4xqcSOmgA elapsed_ms=906.0
+1233: 2026-12-09 22:12:09.864 +08:00 | INFO     | agent_server.api.connector_ingress:_handle:374 - connector notification handled connector_id=conn_jxEmypgIj7VkfA method=connector.heartbeat session_id=None elapsed_ms=8922.0
+1234: 2026-12-09 22:12:12.058 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:487 - connector rpc request sent connector_id=conn_jxEmypgIj7VkfA method=session.state request_id=rpc_8q7YaeemtSUicQ
+1235: 2026-12-09 22:12:13.053 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:499 - connector rpc response received connector_id=conn_jxEmypgIj7VkfA method=session.state request_id=rpc_8q7YaeemtSUicQ elapsed_ms=1000.0
+---

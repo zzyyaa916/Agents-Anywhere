@@ -1,0 +1,6 @@
+[20261212T155410-2843120-2103] class=heavy start=2026-12-12T15:54:10+00:00 cmd=/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python /home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-final-regression-tools/run_matrix_real.py
+[20261212T155410-2843120-2103] admitted avail=20168MB psi_full60=0.00 disk=10G waited=285s
+[20261212T155410-2843120-2103] launching scope=aa-task-20261212T155410-2843120-2103
+migration-current-de0 exit=0
+process-current-de0 exit=0
+[20261212T155410-2843120-2103] exit=0 reason=ok end=2026-12-12T15:59:27+00:00

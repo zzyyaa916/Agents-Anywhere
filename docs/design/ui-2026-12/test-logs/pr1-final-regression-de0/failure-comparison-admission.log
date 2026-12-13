@@ -1,0 +1,8 @@
+[20261212T154827-2803322-26726] class=heavy start=2026-12-12T15:48:27+00:00 cmd=/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python /home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-final-regression-tools/run_failure_comparison.py
+[20261212T154827-2803322-26726] admitted avail=20082MB psi_full60=0.00 disk=10G waited=660s
+[20261212T154827-2803322-26726] launching scope=aa-task-20261212T154827-2803322-26726
+server-failed-baseline exit=1
+server-failed-candidate exit=1
+connector-failed-baseline exit=1
+connector-failed-candidate exit=1
+[20261212T154827-2803322-26726] exit=0 reason=ok end=2026-12-12T16:01:10+00:00

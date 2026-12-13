@@ -1,0 +1,96 @@
+[REDACTED DERIVATIVE: credentials/encoding normalized; exact private original retained. See evidence-provenance.json.]
+No entry for terminal type "unknown";
+using dumb terminal settings.
+........................................................................ [  3%]
+........................................................................ [  7%]
+..........................................F............................. [ 10%]
+..............................F....................................s.ss. [ 14%]
+.................s..............s....................................... [ 17%]
+..........s......................ssssss.s.s............................. [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 39%]
+...........................................s............................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 50%]
+.................................................................... [ 53%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 71%]
+........................................................................ [ 75%]
+................................................................... [ 78%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_original_queue_takes_priority_and_manual_retry_dedupes __________
+tests/test_auto_resume.py:322: in test_original_queue_takes_priority_and_manual_retry_dedupes
+    and result.result["queueConsumed"]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'queueConsumed'
+---------------------------- Captured stderr setup -----------------------------
+2026-12-13 09:41:13.664 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=3770993 workers=1 event_workers=0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED-TEST-TOKEN]
+
+  Expires at:  2026-12-13T01:56:13.734895Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+2026-12-13 09:41:13.818 +08:00 | INFO     | agent_server.services.usage_maintenance:run_once:54 - usage inventory snapshot recorded date=2026-12-13
+2026-12-13 09:41:13.834 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+------------------------------ Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+________ test_rpc_manager_unregisters_connector_when_ws_send_is_closed _________
+tests/test_backend_mvp.py:2711: in test_rpc_manager_unregisters_connector_when_ws_send_is_closed
+    assert asyncio.run(run_request()) == "connector disconnected"
+E   AssertionError: assert 'connector di...me is unknown' == 'connector disconnected'
+E     
+E     - connector disconnected
+E     + connector dispatch or ACK outcome is unknown
+=============================== warnings summary ===============================
+tests/test_attachment_streaming.py::test_large_jpeg_gets_thumbnail_after_draft_decode
+  /home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/lib/python3.12/site-packages/PIL/Image.py:3593: DecompressionBombWarning: Image size (48000000 pixels) exceeds limit of 32000000 pixels, could be decompression bomb DOS attack.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 15 durations =============================
+37.55s call     tests/test_static_path_safety.py::test_static_routes_reject_escape[GET-/directory]
+17.39s setup    tests/test_scheduled_jobs_integration.py::test_health_api_uses_server_clock_and_clears_stuck
+15.56s call     tests/test_review_loop.py::test_user_can_continue_past_round_ten_without_lifetime_fuse
+15.17s call     tests/test_model_config.py::test_changing_the_model_later_does_not_mark_the_assignment_modified
+15.11s call     tests/test_session_inventory.py::test_inventory_and_push_include_all_owned_active_and_archived_sessions
+13.17s setup    tests/test_file_access_integration.py::test_extra_grant_then_revoke_and_preview_token_dies
+11.08s call     tests/test_database_migrations.py::test_v2_41_drops_the_sidebar_order_table
+8.32s call     tests/test_client_message_dispatch.py::test_trusted_late_native_result_reconciles_unknown[False]
+6.90s call     tests/test_backend_mvp.py::test_archive_endpoint_rejects_too_many_ids
+6.68s call     tests/test_backend_mvp.py::test_session_snapshot_and_timeline_default_to_latest_hundred_items
+6.55s call     tests/test_timeline_write_connections.py::test_cancelled_large_timeline_write_releases_its_connections[asyncio]
+6.32s call     tests/test_backend_mvp.py::test_claude_timeline_sync_without_complete_merges_existing_timeline
+5.30s call     tests/test_review_loop.py::test_two_loops_on_same_session_each_finish_two_rounds
+5.09s call     tests/test_backend_mvp.py::test_interrupt_not_found_result_clears_stale_active_run
+3.83s call     tests/test_backend_mvp.py::test_protocol_catalog_ingest_is_rejected
+=========================== short test summary info ============================
+FAILED tests/test_auto_resume.py::test_original_queue_takes_priority_and_manual_retry_dedupes
+FAILED tests/test_backend_mvp.py::test_rpc_manager_unregisters_connector_when_ws_send_is_closed
+2 failed, 1991 passed, 15 skipped, 1 warning, 9 subtests passed in 1526.89s (0:25:26)

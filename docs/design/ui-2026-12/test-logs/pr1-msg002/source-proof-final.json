@@ -1,0 +1,135 @@
+{
+  "HEAD": "d8520cd83d68f2de2b3bcb85659647daa03f9510",
+  "base": "de0ef02561665293c13890ffd17f64f80a16aeb4",
+  "changedFiles": {
+    "CHANGELOG.md": "8cded59860244846a9cbddb08e9840f843af9a710d324e8018f8b935fd7b0805",
+    "docs/api/client-message-receipts.md": "3c1269ec46b5aaa1e0d60444a9124387a03c5bab93f8c957d1f2fa166b3d9d3c",
+    "server/agent_server/services/session_run.py": "5234507c7cb8feb9f774ab7a3a014976d119ac764a89fc63c4523264022e071d",
+    "server/tests/test_backend_mvp.py": "ed33a0e2eebb18404cc564b30435ec24096c8ca866e8fae8023746a68c0cba78",
+    "server/tests/test_dispatch_account_binding.py": "cc70c8c11e4abec802f6a6bf509a2a251274779cd39e1766667a370f42098be5",
+    "server/tests/test_initial_message_receipts.py": "2b230ffb0545191e47d35b4552bebf9c7aceadf3f519946df1824c1e35bda974"
+  },
+  "assertions": [
+    {
+      "path": "server/tests/test_client_message_dispatch.py",
+      "assertionsUnchanged": true,
+      "fileUnchanged": true,
+      "count": 27
+    },
+    {
+      "path": "server/tests/test_client_message_dispatch_recovery.py",
+      "assertionsUnchanged": true,
+      "fileUnchanged": true,
+      "count": 19
+    },
+    {
+      "path": "server/tests/test_backend_mvp.py",
+      "assertionsUnchanged": true,
+      "fileUnchanged": false,
+      "count": 1215
+    },
+    {
+      "path": "server/tests/test_dispatch_account_binding.py",
+      "assertionsUnchanged": true,
+      "fileUnchanged": false,
+      "count": 5
+    }
+  ],
+  "componentTrees": {
+    "de0ef025": {
+      "web-next": "4c3f899c1fb51e2ea78162e7e5be693c6416c933",
+      "desktop-workbench": "272bb4024d71cf0496c8cd4de26b5f4c449b0bed",
+      "connector": "f4e073fc5db293934cd0f0aa002b5e54d83c5ab9",
+      "server/migrations/versions": "d286fb216d02bda163037b07f52c4c3541640933",
+      "server/agent_server/infra/db/schema.py": "ed6db0b8acf174ef2181b0c8eb427d9eb4631766",
+      "server/agent_server/core/models.py": "3a561792713072c19abc2b52cc6fe990504be9c1"
+    },
+    "72f38aff": {
+      "web-next": "4c3f899c1fb51e2ea78162e7e5be693c6416c933",
+      "desktop-workbench": "272bb4024d71cf0496c8cd4de26b5f4c449b0bed",
+      "connector": "f4e073fc5db293934cd0f0aa002b5e54d83c5ab9",
+      "server/migrations/versions": "d286fb216d02bda163037b07f52c4c3541640933",
+      "server/agent_server/infra/db/schema.py": "ed6db0b8acf174ef2181b0c8eb427d9eb4631766",
+      "server/agent_server/core/models.py": "3a561792713072c19abc2b52cc6fe990504be9c1"
+    },
+    "115efbe3": {
+      "web-next": "4c3f899c1fb51e2ea78162e7e5be693c6416c933",
+      "desktop-workbench": "272bb4024d71cf0496c8cd4de26b5f4c449b0bed",
+      "connector": "f4e073fc5db293934cd0f0aa002b5e54d83c5ab9",
+      "server/migrations/versions": "d286fb216d02bda163037b07f52c4c3541640933",
+      "server/agent_server/infra/db/schema.py": "ed6db0b8acf174ef2181b0c8eb427d9eb4631766",
+      "server/agent_server/core/models.py": "3a561792713072c19abc2b52cc6fe990504be9c1"
+    },
+    "d8520cd83d68f2de2b3bcb85659647daa03f9510": {
+      "web-next": "4c3f899c1fb51e2ea78162e7e5be693c6416c933",
+      "desktop-workbench": "272bb4024d71cf0496c8cd4de26b5f4c449b0bed",
+      "connector": "f4e073fc5db293934cd0f0aa002b5e54d83c5ab9",
+      "server/migrations/versions": "d286fb216d02bda163037b07f52c4c3541640933",
+      "server/agent_server/infra/db/schema.py": "ed6db0b8acf174ef2181b0c8eb427d9eb4631766",
+      "server/agent_server/core/models.py": "3a561792713072c19abc2b52cc6fe990504be9c1"
+    }
+  },
+  "frozenDesignSHA256": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7",
+  "serviceLocations": {
+    "create_and_start_session": 205,
+    "_dispatch_initial_message": 355,
+    "_claim_message_receipt": 844,
+    "_receipt_late_callback": 907,
+    "_claim_client_message": 1011,
+    "_send_message_admitted": 1336,
+    "steer_session": 1792,
+    "_steer_session": 1820
+  },
+  "delegatingCallers": [
+    {
+      "path": "server/agent_server/services/auto_resume/service.py",
+      "line": 310,
+      "method": "send_message"
+    },
+    {
+      "path": "server/agent_server/services/checkpoints.py",
+      "line": 306,
+      "method": "send_message"
+    },
+    {
+      "path": "server/agent_server/services/forwarding.py",
+      "line": 48,
+      "method": "send_message"
+    },
+    {
+      "path": "server/agent_server/services/forwarding.py",
+      "line": 65,
+      "method": "create_and_start_session"
+    },
+    {
+      "path": "server/agent_server/services/review/loop.py",
+      "line": 365,
+      "method": "create_and_start_session"
+    },
+    {
+      "path": "server/agent_server/services/review/loop.py",
+      "line": 373,
+      "method": "send_message"
+    },
+    {
+      "path": "server/agent_server/services/review/loop.py",
+      "line": 461,
+      "method": "send_message"
+    },
+    {
+      "path": "server/agent_server/services/scheduled_jobs.py",
+      "line": 303,
+      "method": "send_message"
+    },
+    {
+      "path": "server/agent_server/services/scheduled_jobs.py",
+      "line": 314,
+      "method": "create_and_start_session"
+    },
+    {
+      "path": "server/agent_server/services/task_groups.py",
+      "line": 160,
+      "method": "create_and_start_session"
+    }
+  ]
+}

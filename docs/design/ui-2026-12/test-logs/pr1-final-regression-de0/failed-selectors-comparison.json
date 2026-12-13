@@ -1,0 +1,186 @@
+[
+  {
+    "component": "server",
+    "fullFailedSelectors": [
+      "tests/test_auto_resume.py::test_original_queue_takes_priority_and_manual_retry_dedupes",
+      "tests/test_backend_mvp.py::test_rpc_manager_unregisters_connector_when_ws_send_is_closed",
+      "tests/test_backend_mvp.py::test_patch_session_selections_routes_to_runtime_and_reads_live_state",
+      "tests/test_backend_mvp.py::test_send_message_forwards_client_message_id_to_connector",
+      "tests/test_backend_mvp.py::test_send_message_and_display_use_live_capabilities_when_cache_disagrees[False-True]",
+      "tests/test_backend_mvp.py::test_failed_live_capability_read_is_retryable_without_dispatching_message",
+      "tests/test_backend_mvp.py::test_send_message_starts_new_turn_from_error_state",
+      "tests/test_backend_mvp.py::test_send_message_forwards_uploaded_attachment_metadata_to_connector",
+      "tests/test_backend_mvp.py::test_ingest_preserves_runtime_owned_user_message_identity_and_attachments",
+      "tests/test_backend_mvp.py::test_send_message_omits_unspecified_overrides",
+      "tests/test_backend_mvp.py::test_send_message_records_active_run",
+      "tests/test_backend_mvp.py::test_send_message_persists_runtime_source_failure_and_clears_run",
+      "tests/test_backend_mvp.py::test_send_message_carries_runtime_for_codex_session",
+      "tests/test_backend_mvp.py::test_send_message_carries_runtime_for_claude_session",
+      "tests/test_backend_mvp.py::test_timeline_items_do_not_own_active_run",
+      "tests/test_backend_mvp.py::test_claude_history_sync_uses_runtime_owned_user_identity",
+      "tests/test_backend_mvp.py::test_timeline_sync_does_not_infer_user_identity_from_active_run",
+      "tests/test_dispatch_account_binding.py::test_dispatch_uses_current_persisted_switch_without_caching",
+      "tests/test_usage_statistics.py::test_platform_message_records_usage_event",
+      "tests/test_usage_statistics.py::test_connector_notifications_record_quality_events",
+      "tests/test_usage_statistics.py::test_usage_live_reports_presence_and_running_turns"
+    ],
+    "comparableSelectors": [
+      {
+        "selector": "tests/test_auto_resume.py::test_original_queue_takes_priority_and_manual_retry_dedupes",
+        "sameTestFile": true,
+        "baselineFileSHA256": "d444ce9de13d868d51565e7a1518cedfc1db2f11956a5248adb08469168ff388",
+        "candidateFileSHA256": "d444ce9de13d868d51565e7a1518cedfc1db2f11956a5248adb08469168ff388"
+      },
+      {
+        "selector": "tests/test_backend_mvp.py::test_rpc_manager_unregisters_connector_when_ws_send_is_closed",
+        "sameTestFile": true,
+        "baselineFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6",
+        "candidateFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6"
+      },
+      {
+        "selector": "tests/test_backend_mvp.py::test_patch_session_selections_routes_to_runtime_and_reads_live_state",
+        "sameTestFile": true,
+        "baselineFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6",
+        "candidateFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6"
+      },
+      {
+        "selector": "tests/test_backend_mvp.py::test_send_message_forwards_client_message_id_to_connector",
+        "sameTestFile": true,
+        "baselineFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6",
+        "candidateFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6"
+      },
+      {
+        "selector": "tests/test_backend_mvp.py::test_send_message_and_display_use_live_capabilities_when_cache_disagrees[False-True]",
+        "sameTestFile": true,
+        "baselineFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6",
+        "candidateFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6"
+      },
+      {
+        "selector": "tests/test_backend_mvp.py::test_failed_live_capability_read_is_retryable_without_dispatching_message",
+        "sameTestFile": true,
+        "baselineFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6",
+        "candidateFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6"
+      },
+      {
+        "selector": "tests/test_backend_mvp.py::test_send_message_starts_new_turn_from_error_state",
+        "sameTestFile": true,
+        "baselineFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6",
+        "candidateFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6"
+      },
+      {
+        "selector": "tests/test_backend_mvp.py::test_send_message_forwards_uploaded_attachment_metadata_to_connector",
+        "sameTestFile": true,
+        "baselineFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6",
+        "candidateFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6"
+      },
+      {
+        "selector": "tests/test_backend_mvp.py::test_ingest_preserves_runtime_owned_user_message_identity_and_attachments",
+        "sameTestFile": true,
+        "baselineFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6",
+        "candidateFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6"
+      },
+      {
+        "selector": "tests/test_backend_mvp.py::test_send_message_omits_unspecified_overrides",
+        "sameTestFile": true,
+        "baselineFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6",
+        "candidateFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6"
+      },
+      {
+        "selector": "tests/test_backend_mvp.py::test_send_message_records_active_run",
+        "sameTestFile": true,
+        "baselineFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6",
+        "candidateFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6"
+      },
+      {
+        "selector": "tests/test_backend_mvp.py::test_send_message_persists_runtime_source_failure_and_clears_run",
+        "sameTestFile": true,
+        "baselineFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6",
+        "candidateFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6"
+      },
+      {
+        "selector": "tests/test_backend_mvp.py::test_send_message_carries_runtime_for_codex_session",
+        "sameTestFile": true,
+        "baselineFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6",
+        "candidateFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6"
+      },
+      {
+        "selector": "tests/test_backend_mvp.py::test_send_message_carries_runtime_for_claude_session",
+        "sameTestFile": true,
+        "baselineFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6",
+        "candidateFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6"
+      },
+      {
+        "selector": "tests/test_backend_mvp.py::test_timeline_items_do_not_own_active_run",
+        "sameTestFile": true,
+        "baselineFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6",
+        "candidateFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6"
+      },
+      {
+        "selector": "tests/test_backend_mvp.py::test_claude_history_sync_uses_runtime_owned_user_identity",
+        "sameTestFile": true,
+        "baselineFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6",
+        "candidateFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6"
+      },
+      {
+        "selector": "tests/test_backend_mvp.py::test_timeline_sync_does_not_infer_user_identity_from_active_run",
+        "sameTestFile": true,
+        "baselineFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6",
+        "candidateFileSHA256": "888ff44fb9aa3203403b0b54ab666ffa95d225557e051ce2d5ddd585faff8aa6"
+      },
+      {
+        "selector": "tests/test_dispatch_account_binding.py::test_dispatch_uses_current_persisted_switch_without_caching",
+        "sameTestFile": true,
+        "baselineFileSHA256": "d258c73964269c790dcbde3fdb909d8288c4ea452944a7b79a8c02f475c2434b",
+        "candidateFileSHA256": "d258c73964269c790dcbde3fdb909d8288c4ea452944a7b79a8c02f475c2434b"
+      },
+      {
+        "selector": "tests/test_usage_statistics.py::test_platform_message_records_usage_event",
+        "sameTestFile": true,
+        "baselineFileSHA256": "6412234fb4bdb67f5abe94e155125009c707095974d9f6922da9959dc1afde93",
+        "candidateFileSHA256": "6412234fb4bdb67f5abe94e155125009c707095974d9f6922da9959dc1afde93"
+      },
+      {
+        "selector": "tests/test_usage_statistics.py::test_connector_notifications_record_quality_events",
+        "sameTestFile": true,
+        "baselineFileSHA256": "6412234fb4bdb67f5abe94e155125009c707095974d9f6922da9959dc1afde93",
+        "candidateFileSHA256": "6412234fb4bdb67f5abe94e155125009c707095974d9f6922da9959dc1afde93"
+      },
+      {
+        "selector": "tests/test_usage_statistics.py::test_usage_live_reports_presence_and_running_turns",
+        "sameTestFile": true,
+        "baselineFileSHA256": "6412234fb4bdb67f5abe94e155125009c707095974d9f6922da9959dc1afde93",
+        "candidateFileSHA256": "6412234fb4bdb67f5abe94e155125009c707095974d9f6922da9959dc1afde93"
+      }
+    ],
+    "candidateOnlySelectors": []
+  },
+  {
+    "component": "connector",
+    "fullFailedSelectors": [
+      "tests/test_codex_ipc_attachments.py::test_controller_materialises_attachments_for_ipc_turns",
+      "tests/test_codex_ipc_follower.py::test_candidate_thread_ids_prefers_locks_then_recent_sessions",
+      "tests/test_codex_ipc_follower.py::test_service_scans_candidates_and_follows_announced_threads"
+    ],
+    "comparableSelectors": [
+      {
+        "selector": "tests/test_codex_ipc_attachments.py::test_controller_materialises_attachments_for_ipc_turns",
+        "sameTestFile": true,
+        "baselineFileSHA256": "e0f466012c4ce8884c115069866198d1a8ca7b8ba34847512ca85799e177c5b1",
+        "candidateFileSHA256": "e0f466012c4ce8884c115069866198d1a8ca7b8ba34847512ca85799e177c5b1"
+      },
+      {
+        "selector": "tests/test_codex_ipc_follower.py::test_candidate_thread_ids_prefers_locks_then_recent_sessions",
+        "sameTestFile": true,
+        "baselineFileSHA256": "5d677b29813ee6fa386e075949866da722fb757976b2c9834b7a130913fab298",
+        "candidateFileSHA256": "5d677b29813ee6fa386e075949866da722fb757976b2c9834b7a130913fab298"
+      },
+      {
+        "selector": "tests/test_codex_ipc_follower.py::test_service_scans_candidates_and_follows_announced_threads",
+        "sameTestFile": true,
+        "baselineFileSHA256": "5d677b29813ee6fa386e075949866da722fb757976b2c9834b7a130913fab298",
+        "candidateFileSHA256": "5d677b29813ee6fa386e075949866da722fb757976b2c9834b7a130913fab298"
+      }
+    ],
+    "candidateOnlySelectors": []
+  }
+]

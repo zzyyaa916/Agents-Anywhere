@@ -1,0 +1,3 @@
+msg002-before-fix-de0 exit=1
+desktop-six-failures-baseline-shanghai exit=1
+desktop-failure-timezone-diagnostic-utc exit=1

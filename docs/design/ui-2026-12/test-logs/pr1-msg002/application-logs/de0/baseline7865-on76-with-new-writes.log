@@ -1,0 +1,10 @@
+INFO:     Started server process [2866426]
+INFO:     Waiting for application startup.
+2026-12-12 23:59:23.776 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=2866426 workers=1 event_workers=0
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:56643 (Press CTRL+C to quit)
+2026-12-12 23:59:23.904 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [2866426]

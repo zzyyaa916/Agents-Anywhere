@@ -1,0 +1,18 @@
+send 409 {"detail":"session is running"}
+0 running
+1 running
+2 running
+3 running
+4 running
+5 running
+6 running
+7 running
+8 running
+9 running
+10 running
+11 running
+12 running
+13 running
+14 running
+goal 
+[('assistant', 'WIN-OAUTH-OK'), ('assistant', 'WIN-OAUTH-OK'), ('user', '只回复 WIN-CONCURRENT-OK'), ('assistant', 'WIN-CONCURRENT-OK')]

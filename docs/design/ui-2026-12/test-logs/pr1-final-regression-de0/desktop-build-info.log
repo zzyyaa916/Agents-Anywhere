@@ -1,0 +1,4 @@
+
+> agents-anywhere-desktop-workbench@2.9.0 build:info
+> node scripts/write-build-info.mjs
+

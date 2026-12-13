@@ -1,0 +1,4 @@
+
+> agents-anywhere-desktop-renderer@2.9.0 protocol:check
+> node scripts/generate-protocol-types.mjs --check
+

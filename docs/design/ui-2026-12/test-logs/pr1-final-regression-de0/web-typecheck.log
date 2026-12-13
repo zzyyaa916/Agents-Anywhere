@@ -1,0 +1,4 @@
+
+> agents-anywhere-web-next@2.9.0 typecheck
+> tsc --noEmit
+

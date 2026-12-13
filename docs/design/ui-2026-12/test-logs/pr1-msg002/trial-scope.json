@@ -1,0 +1,27 @@
+{
+  "uncommittedDrafts": {
+    "labels": [
+      "initial-attempt1",
+      "initial-attempt2",
+      "initial-attempt3"
+    ],
+    "recordedGitHEADIsBaseOnly": "de0ef025",
+    "workingTreeModified": true,
+    "exactDraftSourceSnapshotCaptured": false,
+    "acceptanceEvidence": false
+  },
+  "addedRegressionBeforeFix": {
+    "label": "initial-cleanup-beforefix-115",
+    "productSourceHEAD": "115efbe3",
+    "workingTreeChange": "new regression test only; product unchanged",
+    "expectedResult": "2 failed; original pytest exit1; runner exit0 means expected failure reproduced, not test PASS"
+  },
+  "interruptedFullRun": {
+    "label": "server-full-115efbe3",
+    "exitCode": 2,
+    "completedFullSuite": false,
+    "reason": "stopped for MSG002 lifecycle cleanup correction; raw output retained"
+  },
+  "fixedPassingEvidence": "Use immutable actual HEAD and commands in each run JSON; final acceptance candidate is d8520cd8",
+  "historicalRunnerPaths": "Some scratch helper paths were reused; current helper copies do not certify original earlier helper bytes"
+}

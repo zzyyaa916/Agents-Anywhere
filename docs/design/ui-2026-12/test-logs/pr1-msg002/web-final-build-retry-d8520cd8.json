@@ -1,0 +1,20 @@
+{
+  "head": "d8520cd83d68f2de2b3bcb85659647daa03f9510",
+  "command": [
+    "/opt/node24/bin/npm",
+    "run",
+    "build"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-msg002/web-next",
+  "startedUTC": "2026-12-13T02:10:28.444455+00:00",
+  "finishedUTC": "2026-12-13T02:11:23.885097+00:00",
+  "exitCode": 0,
+  "node": "v24.21.0",
+  "python": "Python 3.12.16",
+  "TZ": "Asia/Shanghai",
+  "NEXT_OUTPUT": "export",
+  "nextVersion": "16.5.0",
+  "rawOriginalSHA256": "949254918835559bfd66c867ba1d6c1414fa877a2080ee4447d3cf14e81e927d",
+  "publishedLogSHA256": "949254918835559bfd66c867ba1d6c1414fa877a2080ee4447d3cf14e81e927d",
+  "publishedLogKind": "byte-identical original copy"
+}

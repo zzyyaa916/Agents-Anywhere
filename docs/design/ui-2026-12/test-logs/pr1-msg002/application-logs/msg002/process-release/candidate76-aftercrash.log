@@ -1,0 +1,11 @@
+2026-12-13 09:39:19.785 +08:00 | INFO     | agent_server.app:create_app:540 - serving web static files from /home/aa-fork/workspaces/AI项目/服务器探查/ui-pr1-final-7865af22/web-next/out
+INFO:     Started server process [3769453]
+INFO:     Waiting for application startup.
+2026-12-13 09:39:19.787 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=3769453 workers=1 event_workers=0
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:56643 (Press CTRL+C to quit)
+2026-12-13 09:39:20.247 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [3769453]

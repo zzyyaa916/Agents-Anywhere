@@ -1,0 +1,27 @@
+{
+  "head": "72f38aff56c80052a781422268b5a4846815594f",
+  "command": [
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "--tb=short",
+    "tests/test_connector_rpc_manager.py",
+    "tests/test_execution_lifecycle_integration.py",
+    "tests/test_database_migrations.py",
+    "tests/test_architecture_boundaries.py",
+    "tests/test_auto_consume_restriction.py",
+    "tests/test_redis_infrastructure.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-msg002/server",
+  "startedUTC": "2026-12-13T01:14:28.008937+00:00",
+  "finishedUTC": "2026-12-13T01:18:43.512523+00:00",
+  "exitCode": 0,
+  "node": "v24.21.0",
+  "python": "Python 3.12.16",
+  "TZ": "Asia/Shanghai",
+  "environment": "ARM; own disposable test DB only; guarded scope; synthetic runtime/socket facts unless log says otherwise",
+  "rawOriginalSHA256": "26af386ba8d367f941342e9bd24ebb29911371b1f7f7ea873b46fff99c421445",
+  "publishedLogSHA256": "26af386ba8d367f941342e9bd24ebb29911371b1f7f7ea873b46fff99c421445",
+  "publishedLogKind": "byte-identical original copy"
+}

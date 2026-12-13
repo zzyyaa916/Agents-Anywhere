@@ -1,0 +1,26 @@
+{
+  "candidateHEAD": "de0ef02561665293c13890ffd17f64f80a16aeb4",
+  "command": [
+    "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+    "-h",
+    "/var/lib/ai-agents/codex/pr1-winlink-sockets",
+    "-p",
+    "56621",
+    "-U",
+    "codex_takeover_test",
+    "--exit-on-error",
+    "--no-owner",
+    "--no-privileges",
+    "-d",
+    "aa_pr1_restore_350ad9e7_test",
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-final-regression-tools/private/pre-v76-live.dump"
+  ],
+  "startedUTC": "2026-12-12T15:24:14.645368+00:00",
+  "exitCode": 0,
+  "TZ": "Asia/Shanghai",
+  "node": "v24.21.0",
+  "python": "Python 3.12.16",
+  "rawOriginalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "publishedLogSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "publishedLogKind": "byte-identical original copy"
+}

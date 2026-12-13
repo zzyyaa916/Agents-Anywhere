@@ -1,0 +1,20 @@
+{
+  "head": "de0ef02561665293c13890ffd17f64f80a16aeb4",
+  "checkedUTC": "2026-12-12T15:31:42.349917+00:00",
+  "schema": "v2_76",
+  "redisPing": true,
+  "python": "Python 3.12.16",
+  "node": "v24.21.0",
+  "WindowsTunnel": "not independently measurable from ARM; Windows endpoint confirmation pending",
+  "login": 200,
+  "connectorAPI": 200,
+  "effectiveConnectorStatus": "offline",
+  "runtimeAPI": 200,
+  "runtimes": [
+    {
+      "runtimeId": "rti_AWP5tjuoWYH7oXSf",
+      "status": "running",
+      "active": true
+    }
+  ]
+}

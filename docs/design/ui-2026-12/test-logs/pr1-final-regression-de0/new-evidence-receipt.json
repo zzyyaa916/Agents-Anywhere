@@ -1,0 +1,26 @@
+[
+  {
+    "file": "PR1-DSH-independent-audit-de0.md",
+    "receivedSHA256": "b5b0662a9bd28ded50eba8a6a6875afbc81b7841db57ab82498093ba3b97c492",
+    "kind": "DSH delivered original report",
+    "sourceFullLogSHA256": null,
+    "providerChecksumVerified": true,
+    "note": "commander supplied SHA256 matched"
+  },
+  {
+    "file": "lock-event-chain.log",
+    "receivedSHA256": "83c5539a9940d0abfa79ec8d8fe785df0f3ecb17bc6b3ade885bc831544716b6",
+    "kind": "DSH excerpt; NOT full original Server log",
+    "sourceFullLogSHA256": "1a8cc4f60c070dfb7d5555468f29383fe682d2a016a18c4e9b2e23f4ff39ec93",
+    "providerChecksumVerified": false,
+    "note": "supplemental excerpts are not in previously accepted11-file manifest; received hash fixes review bytes; extraction command/source checksum linkage still not independently checked"
+  },
+  {
+    "file": "lock-first-events.log",
+    "receivedSHA256": "42d720661a22b77fe7fac1192861c04a209021ec9d13821a003e6b3241e463c4",
+    "kind": "DSH excerpt; NOT full original Server log",
+    "sourceFullLogSHA256": "1a8cc4f60c070dfb7d5555468f29383fe682d2a016a18c4e9b2e23f4ff39ec93",
+    "providerChecksumVerified": false,
+    "note": "supplemental excerpts are not in previously accepted11-file manifest; received hash fixes review bytes; extraction command/source checksum linkage still not independently checked"
+  }
+]

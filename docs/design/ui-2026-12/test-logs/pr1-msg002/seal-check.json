@@ -1,0 +1,14 @@
+{
+  "productHEAD": "d8520cd83d68f2de2b3bcb85659647daa03f9510",
+  "verifiedRemoteHEAD": "d8520cd83d68f2de2b3bcb85659647daa03f9510",
+  "productTrackedWorktreeClean": true,
+  "designSHA256": "01670204df1f3f563236097aa7c6f3db0646061f63645fcfaa20a9a380ddefd7",
+  "publishedCredentialScan": "PASS",
+  "schema": "v2_76; no new or changed migrations",
+  "live56641HEAD": "de0ef02561665293c13890ffd17f64f80a16aeb4",
+  "live56641StaticWeb": true,
+  "webBuildHEAD": "d8520cd83d68f2de2b3bcb85659647daa03f9510",
+  "newCandidateBackendDeployed": false,
+  "reviewStatus": "PENDING DSH TARGETED INDEPENDENT REVIEW",
+  "recommendation": "NO-GO pending required gates"
+}

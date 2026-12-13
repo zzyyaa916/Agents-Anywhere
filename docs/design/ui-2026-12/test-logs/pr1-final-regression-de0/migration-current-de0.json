@@ -1,0 +1,18 @@
+{
+  "head": "de0ef02561665293c13890ffd17f64f80a16aeb4",
+  "command": [
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/python",
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-final-regression-tools/migration_probe.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-7865af22",
+  "startedUTC": "2026-12-12T15:58:56.495607+00:00",
+  "finishedUTC": "2026-12-12T15:59:04.012929+00:00",
+  "exitCode": 0,
+  "node": "v24.21.0",
+  "python": "Python 3.12.16",
+  "TZ": "Asia/Shanghai",
+  "environment": "ARM; own disposable test DB only; guarded scope; synthetic runtime/socket facts unless log says otherwise",
+  "rawOriginalSHA256": "0315dec9223751c31666dbde2fc0a3f05962a5499e2a8c05294b8a65d017f8aa",
+  "publishedLogSHA256": "0315dec9223751c31666dbde2fc0a3f05962a5499e2a8c05294b8a65d017f8aa",
+  "publishedLogKind": "byte-identical original copy"
+}

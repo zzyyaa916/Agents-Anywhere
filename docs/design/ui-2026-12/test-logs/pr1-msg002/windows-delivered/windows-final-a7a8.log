@@ -1,0 +1,1 @@
+{"autoConsumeResetCredit": false, "autoResetWeeklyRemainingPercent": 1, "autoResetMinHoursUntilWeeklyReset": 48, "autoResume": true, "defaultRuntime": null, "enterMode": "queue", "committeeMaxRounds": 10, "reviewLoopDefault": false, "autoConsumeRestriction": "execution_identity_unverified"}

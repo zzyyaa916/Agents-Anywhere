@@ -1,0 +1,22 @@
+{
+  "head": "de0ef02561665293c13890ffd17f64f80a16aeb4",
+  "command": [
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "--tb=short",
+    "tests"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-7865af22/server",
+  "startedUTC": "2026-12-12T15:28:53.575508+00:00",
+  "finishedUTC": "2026-12-12T15:57:08.216630+00:00",
+  "exitCode": 1,
+  "node": "v24.21.0",
+  "python": "Python 3.12.16",
+  "TZ": "Asia/Shanghai",
+  "environment": "ARM; own disposable test DB only; guarded scope; synthetic runtime/socket facts unless log says otherwise",
+  "rawOriginalSHA256": "8f1b55977a23a1bff8b9637a80fd3dde03ec9b5e1db8d2a6935947c4ead53c69",
+  "publishedLogSHA256": "2425c5711ab00f1f937429dcd35ed19a66a05e4fbb8c8a1e5ce94d5ee927f098",
+  "publishedLogKind": "explicit redacted derivative"
+}

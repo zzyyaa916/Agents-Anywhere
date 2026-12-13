@@ -1,0 +1,19 @@
+{
+  "head": "115efbe3a865df22e76ff44fecbc447b8c2fff8b",
+  "command": [
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/python",
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/dual_initial_probe.py",
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/dual-initial"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-msg002/server",
+  "startedUTC": "2026-12-13T01:23:11.151856+00:00",
+  "finishedUTC": "2026-12-13T01:23:45.251168+00:00",
+  "exitCode": 1,
+  "node": "v24.21.0",
+  "python": "Python 3.12.16",
+  "TZ": "Asia/Shanghai",
+  "environment": "ARM; own disposable test DB only; guarded scope; synthetic runtime/socket facts unless log says otherwise",
+  "rawOriginalSHA256": "c4e713ae9aa6eb4909d83d165f111d7544fe56b254197ad0d7e59f18cfd9bc7a",
+  "publishedLogSHA256": "c4e713ae9aa6eb4909d83d165f111d7544fe56b254197ad0d7e59f18cfd9bc7a",
+  "publishedLogKind": "byte-identical original copy"
+}

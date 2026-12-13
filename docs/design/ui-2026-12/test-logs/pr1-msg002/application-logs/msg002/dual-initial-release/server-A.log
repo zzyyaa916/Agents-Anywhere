@@ -1,0 +1,65 @@
+[REDACTED DERIVATIVE: credentials/encoding normalized; exact private original retained. See evidence-provenance.json.]
+INFO:     Started server process [3769750]
+INFO:     Waiting for application startup.
+2026-12-13 09:39:33.554 +08:00 | INFO     | agent_server.app:lifespan:160 - server concurrency pid=3769750 workers=1 event_workers=2
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED-TEST-TOKEN]
+
+  Expires at:  2026-12-13T01:54:34.049456Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:56631 (Press CTRL+C to quit)
+2026-12-13 09:39:34.075 +08:00 | INFO     | agent_server.services.channel_reconciliation:_compensate:142 - channel reconciliation statistics {'pending': 0, 'oldestPendingUpdate': None, 'outboxPending': 0, 'oldestNotification': None, 'failed': 0}
+INFO:     127.0.0.1:58958 - "WebSocket /api/v2/connector/ws" [accepted]
+INFO:     connection open
+2026-12-13 09:39:35.621 +08:00 | INFO     | agent_server.api.connector_ingress:connector_ws:643 - connector connected: conn_js7wy7znT6HZdw
+2026-12-13 09:39:35.621 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_js7wy7znT6HZdw method=runtime.discover request_id=rpc_JpPlZ_YXmblfkA
+INFO:     127.0.0.1:34692 - "WebSocket /api/v2/dashboard/ws?ticket=[REDACTED-WS-TICKET]" 403
+INFO:     connection rejected (403 Forbidden)
+2026-12-13 09:39:43.880 +08:00 | INFO     | agent_server.services.connector_notifications:apply:1921 - dropped execution lifecycle event session_id=sess_3-Zid7Ccm7y-fw event=terminal reason=event binds to a superseded work or attempt
+2026-12-13 09:39:48.913 +08:00 | INFO     | agent_server.api.connector_ingress:connector_ws:713 - connector disconnected: conn_js7wy7znT6HZdw
+2026-12-13 09:39:50.971 +08:00 | INFO     | agent_server.services.connector_notifications:apply:1921 - dropped execution lifecycle event session_id=sess_3-Zid7Ccm7y-fw event=started reason=reporting host is not the current live instance
+2026-12-13 09:39:50.989 +08:00 | INFO     | agent_server.services.connector_notifications:apply:1921 - dropped execution lifecycle event session_id=sess_3-Zid7Ccm7y-fw event=terminal reason=reporting host is not the current live instance
+2026-12-13 09:39:51.006 +08:00 | INFO     | agent_server.services.connector_notifications:apply:1921 - dropped execution lifecycle event session_id=sess_3-Zid7Ccm7y-fw event=drained reason=reporting host is not the current live instance
+INFO:     127.0.0.1:56566 - "WebSocket /api/v2/connector/ws" [accepted]
+INFO:     connection open
+2026-12-13 09:39:51.183 +08:00 | INFO     | agent_server.api.connector_ingress:connector_ws:643 - connector connected: conn_NCxkG28Gxbo7TA
+2026-12-13 09:39:51.183 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_NCxkG28Gxbo7TA method=runtime.discover request_id=rpc_gR2OA7StBHyzMg
+2026-12-13 09:39:52.347 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_NCxkG28Gxbo7TA method=session.create request_id=rpc_IcM4hx3_ldROIg
+2026-12-13 09:39:52.451 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_NCxkG28Gxbo7TA method=session.state request_id=rpc_BvgPoqq3dEQT2A
+2026-12-13 09:39:52.472 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_NCxkG28Gxbo7TA method=session.capabilities request_id=rpc_t0hxvXmFGBhqUw
+2026-12-13 09:39:52.535 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_NCxkG28Gxbo7TA method=session.state request_id=rpc_OsecX83x72If9Q
+2026-12-13 09:39:52.548 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_NCxkG28Gxbo7TA method=session.capabilities request_id=rpc_Usx8c7JbmJzbLw
+2026-12-13 09:39:52.608 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_NCxkG28Gxbo7TA method=session.state request_id=rpc_iguvL9LmkP8oTw
+2026-12-13 09:39:52.617 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_NCxkG28Gxbo7TA method=session.state request_id=rpc_jf5akawfS_04TA
+2026-12-13 09:39:52.619 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_NCxkG28Gxbo7TA method=session.state request_id=rpc_nBFeJ_9fzm0K2Q
+2026-12-13 09:39:52.620 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_NCxkG28Gxbo7TA method=session.state request_id=rpc_lVNoLAOgFBwiNw
+2026-12-13 09:39:52.622 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_NCxkG28Gxbo7TA method=session.state request_id=rpc_tzWgwT_AABaScw
+2026-12-13 09:39:52.625 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_NCxkG28Gxbo7TA method=session.state request_id=rpc_k7joNH_88ep3ew
+2026-12-13 09:39:52.625 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_NCxkG28Gxbo7TA method=session.state request_id=rpc_55OxqbDWosulqA
+2026-12-13 09:39:52.626 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_NCxkG28Gxbo7TA method=session.state request_id=rpc_e5zziBuxp1QZzw
+2026-12-13 09:39:52.639 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_NCxkG28Gxbo7TA method=session.capabilities request_id=rpc_Sa2j8-LXc9N_wA
+2026-12-13 09:39:52.651 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_NCxkG28Gxbo7TA method=session.capabilities request_id=rpc_XezFfoxADJ7XSw
+2026-12-13 09:39:52.663 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_NCxkG28Gxbo7TA method=session.capabilities request_id=rpc_jiziITyXFeiRmg
+2026-12-13 09:39:52.674 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_NCxkG28Gxbo7TA method=session.capabilities request_id=rpc_FDVjGnMMMbZxSg
+2026-12-13 09:39:52.740 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_NCxkG28Gxbo7TA method=session.capabilities request_id=rpc_H2Tawv8bPjRnWw
+2026-12-13 09:39:52.751 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_NCxkG28Gxbo7TA method=session.capabilities request_id=rpc_Bdfncq8s4_0U8g
+2026-12-13 09:39:52.775 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_NCxkG28Gxbo7TA method=session.capabilities request_id=rpc_DyLswcByUG3agA
+2026-12-13 09:39:52.785 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_NCxkG28Gxbo7TA method=session.capabilities request_id=rpc_PxyiyGTvDilrTA
+2026-12-13 09:39:52.845 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_NCxkG28Gxbo7TA method=session.state request_id=rpc_6eP6iwJkaV89UA
+2026-12-13 09:39:52.858 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_NCxkG28Gxbo7TA method=session.capabilities request_id=rpc_njNXu1WULhC7eg
+2026-12-13 09:39:52.931 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_NCxkG28Gxbo7TA method=session.create request_id=rpc_MXuY4WI4Y6yeNA
+2026-12-13 09:39:52.976 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_NCxkG28Gxbo7TA method=session.state request_id=rpc_BSf5k3rFaM25TA
+2026-12-13 09:39:52.992 +08:00 | INFO     | agent_server.infra.connector_rpc:_request_local:536 - connector rpc request sent connector_id=conn_NCxkG28Gxbo7TA method=session.capabilities request_id=rpc_TspdnTSo8Bd8NQ
+2026-12-13 09:39:53.005 +08:00 | INFO     | agent_server.api.connector_ingress:connector_ws:713 - connector disconnected: conn_NCxkG28Gxbo7TA
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [3769750]

@@ -1,0 +1,29 @@
+{
+  "de0": {
+    "HEAD": "de0ef02561665293c13890ffd17f64f80a16aeb4",
+    "componentTrees": {
+      "web-next": "4c3f899c1fb51e2ea78162e7e5be693c6416c933",
+      "desktop-workbench": "272bb4024d71cf0496c8cd4de26b5f4c449b0bed",
+      "connector": "f4e073fc5db293934cd0f0aa002b5e54d83c5ab9",
+      "server/migrations/versions": "d286fb216d02bda163037b07f52c4c3541640933"
+    }
+  },
+  "msg002": {
+    "HEAD": "72f38aff56c80052a781422268b5a4846815594f",
+    "componentTrees": {
+      "web-next": "4c3f899c1fb51e2ea78162e7e5be693c6416c933",
+      "desktop-workbench": "272bb4024d71cf0496c8cd4de26b5f4c449b0bed",
+      "connector": "f4e073fc5db293934cd0f0aa002b5e54d83c5ab9",
+      "server/migrations/versions": "d286fb216d02bda163037b07f52c4c3541640933"
+    }
+  },
+  "7865": {
+    "HEAD": "7865af22e1ed16b4a8b2002279c5d15c7d567612",
+    "componentTrees": {
+      "web-next": "4c3f899c1fb51e2ea78162e7e5be693c6416c933",
+      "desktop-workbench": "272bb4024d71cf0496c8cd4de26b5f4c449b0bed",
+      "connector": "f4e073fc5db293934cd0f0aa002b5e54d83c5ab9",
+      "server/migrations/versions": "d286fb216d02bda163037b07f52c4c3541640933"
+    }
+  }
+}

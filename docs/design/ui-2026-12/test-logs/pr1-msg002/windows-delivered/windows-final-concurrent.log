@@ -1,0 +1,4 @@
+responses [(200, '{"ok":true,"result":{"externalSessionId":"01a26cc0-c529-70c1-84ae-062b0cd0ec8e","runtime":"codex","runtimeId":"rti_AWP5tjuoWYH7oXSf"},"error":null}'), (409, '{"detail":{"code":"client_message_in_progress","message":"the same clientMessageId is still being processed"}}')]
+items 8
+assistant 3
+['WIN-OAUTH-OK', 'WIN-OAUTH-OK', 'WIN-CONCURRENT-OK']

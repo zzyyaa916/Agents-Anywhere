@@ -1,0 +1,23 @@
+{
+  "sourceClean": true,
+  "head": "de0ef02561665293c13890ffd17f64f80a16aeb4",
+  "command": [
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "--tb=short",
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/test_initial_baseline.py::test_initial_receipt_and_completed_message_replay_and_conflict"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-7865af22/server",
+  "startedUTC": "2026-12-13T01:30:47.309937+00:00",
+  "finishedUTC": "2026-12-13T01:30:52.217441+00:00",
+  "exitCode": 1,
+  "node": "v24.21.0",
+  "python": "Python 3.12.16",
+  "TZ": "Asia/Shanghai",
+  "environment": "ARM; own disposable test DB only; guarded scope; synthetic runtime/socket facts unless log says otherwise",
+  "rawOriginalSHA256": "442001432c16fef898bccd14201f27ff5fdbfe6140b33d3263835aa3b8734ffc",
+  "publishedLogSHA256": "09c57337e3b9f33f0a684c7e86013da75e062a2b46ee741df8933985aa67daa6",
+  "publishedLogKind": "explicit redacted derivative"
+}

@@ -1,0 +1,18 @@
+{
+  "head": "de0ef02561665293c13890ffd17f64f80a16aeb4",
+  "command": [
+    "/opt/node24/bin/npm",
+    "run",
+    "test"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-7865af22/web-next",
+  "startedUTC": "2026-12-13T01:01:58.657820+00:00",
+  "finishedUTC": "2026-12-13T01:02:56.868601+00:00",
+  "exitCode": 0,
+  "node": "v24.21.0",
+  "TZ": "Asia/Shanghai",
+  "environment": "ARM full Node automated tests/build; no Windows install or GUI/model acceptance",
+  "rawOriginalSHA256": "553bf0d38d4e6a873660505b85e8c005a56f57fb21ae26364e5011d7360dc0a9",
+  "publishedLogSHA256": "553bf0d38d4e6a873660505b85e8c005a56f57fb21ae26364e5011d7360dc0a9",
+  "publishedLogKind": "byte-identical original copy"
+}

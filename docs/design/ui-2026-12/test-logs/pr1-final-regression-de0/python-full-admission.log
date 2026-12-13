@@ -1,0 +1,7 @@
+[20261212T152853-2678110-14839] class=heavy start=2026-12-12T15:28:53+00:00 cmd=/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python /home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-final-regression-tools/run_python_full.py
+[20261212T152853-2678110-14839] admitted avail=19355MB psi_full60=0.00 disk=10G waited=0s
+[20261212T152853-2678110-14839] launching scope=aa-task-20261212T152853-2678110-14839
+server-full exit=1
+connector-full exit=1
+multi-server-final-de0 exit=0
+[20261212T152853-2678110-14839] exit=1 reason=ok end=2026-12-12T15:58:55+00:00

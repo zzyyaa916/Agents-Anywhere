@@ -1,0 +1,7 @@
+create 200 {"session":{"reviewState":null,"quotaLimit":null,"id":"sess_kaAis-97SV03_g","connectorId":"conn_W1gXLGX1J_7A4A","projectId":"proj_8FkDNAUyIkj14A","connectorStatus":"online","runtime":"codex","runtimeId":"rti_AWP5tjuoWYH7oXSf","runtimeType":"codex","runtimeName":"codex","runtimeTypeDisplayName":"Codex","externalSessionId":"01a26cc9-eb56-76a0-8b87-50b7c291ebb9","title":"WIN TAKEOVER TEST","cwd":"F:\\Codex项目\\2026-12-09\\new-chat","status":"waiting","takeover":true,"pinned":false,"pinnedAt":null,"archived":false,"archivedAt":null,"userArchived":false,"sourceAvailability":"available","sourceAvaila
+sid sess_kaAis-97SV03_g
+state 0 running
+takeover 0 200 {"session":{"reviewState":null,"quotaLimit":null,"id":"sess_kaAis-97SV03_g","connectorId":"conn_W1gXLGX1J_7A4A","projectId":"proj_8FkDNAUyIkj14A","connectorStatus":"online","runtime":"codex","runtimeI
+takeover 1 200 {"session":{"reviewState":null,"quotaLimit":null,"id":"sess_kaAis-97SV03_g","connectorId":"conn_W1gXLGX1J_7A4A","projectId":"proj_8FkDNAUyIkj14A","connectorStatus":"online","runtime":"codex","runtimeI
+send_parallel 409 {"detail":"session is running"}
+timeline 1

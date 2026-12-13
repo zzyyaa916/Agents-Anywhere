@@ -1,0 +1,40 @@
+{
+  "kind": "Conversation tool receipt transcription, NOT a filesystem original or original-log SHA",
+  "receipts": [
+    {
+      "jobId": "20261213T013801-3762758-8765",
+      "class": "heavy",
+      "admitted": true,
+      "exitCode": 1,
+      "reason": "ok",
+      "end": "2026-12-13T02:07:58+00:00",
+      "script": "run_release_all.py"
+    },
+    {
+      "jobId": "20261213T014846-3826506-21622",
+      "class": "heavy",
+      "admitted": true,
+      "waitedSeconds": 1150,
+      "exitCode": 0,
+      "end": "2026-12-13T02:08:02+00:00",
+      "script": "run_enospc_retest.py"
+    },
+    {
+      "jobId": "20261213T020459-3933804-15927",
+      "class": "heavy",
+      "admitted": true,
+      "waitedSeconds": 205,
+      "exitCode": 1,
+      "end": "2026-12-13T02:08:26+00:00",
+      "script": "build_candidate_web.py"
+    },
+    {
+      "jobId": "20261213T020953-3947226-26855",
+      "class": "heavy",
+      "admitted": true,
+      "exitCode": 0,
+      "end": "2026-12-13T02:11:27+00:00",
+      "script": "build_candidate_web_retry.py"
+    }
+  ]
+}

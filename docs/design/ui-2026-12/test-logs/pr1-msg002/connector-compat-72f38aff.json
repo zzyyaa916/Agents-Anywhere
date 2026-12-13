@@ -1,0 +1,27 @@
+{
+  "head": "72f38aff56c80052a781422268b5a4846815594f",
+  "command": [
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "--tb=short",
+    "tests/test_codex_account_activity.py",
+    "tests/test_codex_account_scope.py",
+    "tests/test_codex_ipc_attach_race.py",
+    "tests/test_codex_sdk_client.py",
+    "-k",
+    "not configured_codex_binary and not login_shell"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-msg002/connector",
+  "startedUTC": "2026-12-13T01:20:20.404455+00:00",
+  "finishedUTC": "2026-12-13T01:20:24.516723+00:00",
+  "exitCode": 0,
+  "node": "v24.21.0",
+  "python": "Python 3.12.16",
+  "TZ": "Asia/Shanghai",
+  "environment": "ARM; own disposable test DB only; guarded scope; synthetic runtime/socket facts unless log says otherwise",
+  "rawOriginalSHA256": "0718811b38b86468af299f605d1f7f72e94d3777f0ec44ae787e0f2759353956",
+  "publishedLogSHA256": "0718811b38b86468af299f605d1f7f72e94d3777f0ec44ae787e0f2759353956",
+  "publishedLogKind": "byte-identical original copy"
+}

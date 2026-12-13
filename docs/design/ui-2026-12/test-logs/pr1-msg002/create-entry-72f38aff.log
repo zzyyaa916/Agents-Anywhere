@@ -1,0 +1,128 @@
+[REDACTED DERIVATIVE: credentials/encoding normalized; exact private original retained. See evidence-provenance.json.]
+No entry for terminal type "unknown";
+using dumb terminal settings.
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+___ test_session_create_and_start_preallocates_session_and_passes_selections ___
+tests/test_backend_mvp.py:639: in test_session_create_and_start_preallocates_session_and_passes_selections
+    response = client.post(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/httpx2/_client.py:1203: in post
+    return self.request(
+tests/conftest.py:126: in request
+    return super().request(method, _api_v2_test_path(str(url)), *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/testclient.py:518: in request
+    return super().request(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/httpx2/_client.py:793: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/httpx2/_client.py:990: in send
+    raise exc
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/httpx2/_client.py:984: in send
+    response.read()
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/httpx2/_models.py:889: in read
+    self._content = b"".join(self.iter_bytes())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/httpx2/_models.py:905: in iter_bytes
+    for raw_bytes in self.iter_raw():
+                     ^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/httpx2/_models.py:960: in iter_raw
+    for raw_stream_bytes in self.stream:
+                            ^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/httpx2/_client.py:138: in __iter__
+    yield from self._stream
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/testclient.py:384: in iter_body
+    exit_stack.close()
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py:618: in close
+    self.__exit__(None, None, None)
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py:610: in __exit__
+    raise exc_details[1]
+/var/lib/ai-agents/codex/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/contextlib.py:595: in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/testclient.py:399: in close_app
+    raise exception
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/anyio/from_thread.py:272: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/testclient.py:366: in run_app
+    await self.app(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/applications.py:1224: in __call__
+    await super().__call__(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/middleware/errors.py:186: in __call__
+    raise exc
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/middleware/errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/telemetry/_asgi.py:151: in __call__
+    await self.app(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/_body_limit.py:80: in __call__
+    await self.app(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/middleware/cors.py:91: in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/middleware/cors.py:149: in simple_response
+    await self.app(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/routing.py:683: in __call__
+    await self.middleware_stack(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py:2930: in app
+    await route.handle(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py:1917: in handle
+    await self.original_router.handle(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py:3016: in handle
+    await included_router._handle_selected(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py:1946: in _handle_selected
+    await original_route.handle(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py:1374: in handle
+    await effective_context.app(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py:176: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py:162: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py:763: in app
+    raw_response = await run_endpoint_function(
+../../.ui-pr0-tools/venv/lib/python3.12/site-packages/fastapi/routing.py:382: in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+agent_server/api/sessions.py:413: in create_and_start_session
+    result = await run_service.create_and_start_session(payload, user_id=user_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+agent_server/services/session_run.py:259: in create_and_start_session
+    return await self._create_and_start_admitted(
+agent_server/services/session_run.py:350: in _create_and_start_admitted
+    return await self._dispatch_initial_message(
+agent_server/services/session_run.py:496: in _dispatch_initial_message
+    connector_result = await self._manager.request(
+E   TypeError: test_session_create_and_start_preallocates_session_and_passes_selections.<locals>.FakeCreateAndStartRpc.request() got an unexpected keyword argument 'late_callback'
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+----------------------------- Captured stderr call -----------------------------
+
+============================================================
+  AGENT SERVER  ·  first-run setup required
+
+  Paste this token into the setup page to create the admin:
+
+    setup-token: [REDACTED-TEST-TOKEN]
+
+  Expires at:  2026-12-13T01:35:26.920890Z  (in ~15 min)
+  Expired? A new token is generated automatically — re-check this log.
+============================================================
+
+=========================== short test summary info ============================
+FAILED tests/test_backend_mvp.py::test_session_create_and_start_preallocates_session_and_passes_selections
+1 failed, 1 passed, 233 deselected in 3.82s

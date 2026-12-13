@@ -1,0 +1,4 @@
+replay 200 {"ok":true,"result":{"externalSessionId":"01a26cc0-c529-70c1-84ae-062b0cd0ec8e","runtime":"codex","runtimeId":"rti_AWP5tjuoWYH7oXSf"},"error":null}
+conflict 409 {"detail":{"code":"client_message_conflict","message":"clientMessageId was already used with different content"}}
+items 4
+assistant 1

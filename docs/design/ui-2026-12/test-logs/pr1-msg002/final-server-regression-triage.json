@@ -1,0 +1,26 @@
+{
+  "HEAD": "d8520cd83d68f2de2b3bcb85659647daa03f9510",
+  "fullSuiteExitCode": 1,
+  "result": {
+    "passed": 1991,
+    "failed": 2,
+    "skipped": 15,
+    "subtestsPassed": 9
+  },
+  "newFailedSelectors": [],
+  "failures": [
+    {
+      "selector": "tests/test_auto_resume.py::test_original_queue_takes_priority_and_manual_retry_dedupes",
+      "root": "Legacy assertion expects queueConsumed instead of durable original success replay required by the approved receipt contract",
+      "baseline": "same selector fails on7865 andde0",
+      "status": "BASELINE CONTRACT ASSERTION CONFLICT; NOT WAIVED; no product return changed to satisfy it"
+    },
+    {
+      "selector": "tests/test_backend_mvp.py::test_rpc_manager_unregisters_connector_when_ws_send_is_closed",
+      "root": "Legacy exact error text connector disconnected differs from explicit unknown dispatch/ACK classification",
+      "baseline": "same assertion and failure on7865 andde0",
+      "status": "BASELINE ERROR-TEXT ASSERTION; NOT WAIVED; typed unknown safety unchanged"
+    }
+  ],
+  "scope": "All cases finished normally, original process exit1. New initial message tests passed; no new confirmed product defect from these two failures. Final GO remains blocked by outstanding acceptance gates."
+}

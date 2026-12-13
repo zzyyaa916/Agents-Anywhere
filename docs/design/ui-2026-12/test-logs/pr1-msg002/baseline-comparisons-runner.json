@@ -1,0 +1,19 @@
+{
+  "sourceClean": true,
+  "head": "115efbe3a865df22e76ff44fecbc447b8c2fff8b",
+  "command": [
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/python",
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/run_comparisons.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-msg002",
+  "startedUTC": "2026-12-13T01:30:47.148612+00:00",
+  "finishedUTC": "2026-12-13T01:31:04.801774+00:00",
+  "exitCode": 0,
+  "node": "v24.21.0",
+  "python": "Python 3.12.16",
+  "TZ": "Asia/Shanghai",
+  "environment": "ARM; own disposable test DB only; guarded scope; synthetic runtime/socket facts unless log says otherwise",
+  "rawOriginalSHA256": "cf78395338cbc933a9786136030c0410d0684ab665761d74a4a7a18e41272016",
+  "publishedLogSHA256": "cf78395338cbc933a9786136030c0410d0684ab665761d74a4a7a18e41272016",
+  "publishedLogKind": "byte-identical original copy"
+}

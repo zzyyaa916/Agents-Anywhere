@@ -1,0 +1,18 @@
+{
+  "head": "115efbe3a865df22e76ff44fecbc447b8c2fff8b",
+  "command": [
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/python",
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/process_probe_retry.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-msg002",
+  "startedUTC": "2026-12-13T01:25:59.391233+00:00",
+  "finishedUTC": "2026-12-13T01:26:23.413735+00:00",
+  "exitCode": 0,
+  "node": "v24.21.0",
+  "python": "Python 3.12.16",
+  "TZ": "Asia/Shanghai",
+  "environment": "ARM; own disposable test DB only; guarded scope; synthetic runtime/socket facts unless log says otherwise",
+  "rawOriginalSHA256": "ea5e32c9ba62f521cb46fdf74424f2cfa094cdb231ebda0d5d704ef53dc977da",
+  "publishedLogSHA256": "ea5e32c9ba62f521cb46fdf74424f2cfa094cdb231ebda0d5d704ef53dc977da",
+  "publishedLogKind": "byte-identical original copy"
+}

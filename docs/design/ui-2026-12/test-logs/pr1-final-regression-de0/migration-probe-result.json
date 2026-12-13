@@ -1,0 +1,211 @@
+{
+  "candidateHEAD": "de0ef02561665293c13890ffd17f64f80a16aeb4",
+  "database": "aa_pr1_v76_dd4a4d3d_test",
+  "preV75Database": "aa_pr1_v76_dd4a4d3d_pre75_test",
+  "restore75Database": "aa_pr1_v76_dd4a4d3d_restore75_test",
+  "clones": [
+    "aa_pr1_v76_dd4a4d3d_pre75_test",
+    "aa_pr1_v76_dd4a4d3d_complete_test",
+    "aa_pr1_v76_dd4a4d3d_missingpk_test",
+    "aa_pr1_v76_dd4a4d3d_missingfk_test",
+    "aa_pr1_v76_dd4a4d3d_missingcheck_test",
+    "aa_pr1_v76_dd4a4d3d_weakcheck_test",
+    "aa_pr1_v76_dd4a4d3d_missingresult_test",
+    "aa_pr1_v76_dd4a4d3d_nullablephase_test",
+    "aa_pr1_v76_dd4a4d3d_wrongtype_test",
+    "aa_pr1_v76_dd4a4d3d_uniqueonly_test",
+    "aa_pr1_v76_dd4a4d3d_unvalidatedcheck_test",
+    "aa_pr1_v76_dd4a4d3d_partialindex_test",
+    "aa_pr1_v76_dd4a4d3d_missinglease_test",
+    "aa_pr1_v76_dd4a4d3d_wrongfkcolumn_test",
+    "aa_pr1_v76_dd4a4d3d_restore75_test"
+  ],
+  "checks": [
+    {
+      "check": "actual v74 to v75 chain",
+      "ok": true
+    },
+    {
+      "check": "v76 failed DDL all-or-nothing version/columns/data",
+      "ok": true
+    },
+    {
+      "check": "actual v75 to v76 upgrade",
+      "ok": true
+    },
+    {
+      "check": "historical claimed conservatively unknown",
+      "ok": true
+    },
+    {
+      "check": "all historical identities/digests/results retained",
+      "ok": true
+    },
+    {
+      "check": "non-claimed states unchanged and legacy rows intact",
+      "ok": true
+    },
+    {
+      "check": "downgrade refusal preserves v76 data/version ONLY",
+      "ok": true
+    },
+    {
+      "check": "unversioned structure complete",
+      "ok": true,
+      "actualKind": "v2",
+      "actualRevision": "v2_76",
+      "database": "aa_pr1_v76_dd4a4d3d_complete_test"
+    },
+    {
+      "check": "unversioned structure missingpk",
+      "ok": true,
+      "actualKind": "unknown",
+      "actualRevision": null,
+      "database": "aa_pr1_v76_dd4a4d3d_missingpk_test"
+    },
+    {
+      "check": "incomplete schema refuses stamp missingpk",
+      "ok": true,
+      "stampPresent": false
+    },
+    {
+      "check": "unversioned structure missingfk",
+      "ok": true,
+      "actualKind": "unknown",
+      "actualRevision": null,
+      "database": "aa_pr1_v76_dd4a4d3d_missingfk_test"
+    },
+    {
+      "check": "incomplete schema refuses stamp missingfk",
+      "ok": true,
+      "stampPresent": false
+    },
+    {
+      "check": "unversioned structure missingcheck",
+      "ok": true,
+      "actualKind": "unknown",
+      "actualRevision": null,
+      "database": "aa_pr1_v76_dd4a4d3d_missingcheck_test"
+    },
+    {
+      "check": "incomplete schema refuses stamp missingcheck",
+      "ok": true,
+      "stampPresent": false
+    },
+    {
+      "check": "unversioned structure weakcheck",
+      "ok": true,
+      "actualKind": "unknown",
+      "actualRevision": null,
+      "database": "aa_pr1_v76_dd4a4d3d_weakcheck_test"
+    },
+    {
+      "check": "incomplete schema refuses stamp weakcheck",
+      "ok": true,
+      "stampPresent": false
+    },
+    {
+      "check": "unversioned structure missingresult",
+      "ok": true,
+      "actualKind": "unknown",
+      "actualRevision": null,
+      "database": "aa_pr1_v76_dd4a4d3d_missingresult_test"
+    },
+    {
+      "check": "incomplete schema refuses stamp missingresult",
+      "ok": true,
+      "stampPresent": false
+    },
+    {
+      "check": "unversioned structure nullablephase",
+      "ok": true,
+      "actualKind": "unknown",
+      "actualRevision": null,
+      "database": "aa_pr1_v76_dd4a4d3d_nullablephase_test"
+    },
+    {
+      "check": "incomplete schema refuses stamp nullablephase",
+      "ok": true,
+      "stampPresent": false
+    },
+    {
+      "check": "unversioned structure wrongtype",
+      "ok": true,
+      "actualKind": "unknown",
+      "actualRevision": null,
+      "database": "aa_pr1_v76_dd4a4d3d_wrongtype_test"
+    },
+    {
+      "check": "incomplete schema refuses stamp wrongtype",
+      "ok": true,
+      "stampPresent": false
+    },
+    {
+      "check": "unversioned structure uniqueonly",
+      "ok": true,
+      "actualKind": "unknown",
+      "actualRevision": null,
+      "database": "aa_pr1_v76_dd4a4d3d_uniqueonly_test"
+    },
+    {
+      "check": "incomplete schema refuses stamp uniqueonly",
+      "ok": true,
+      "stampPresent": false
+    },
+    {
+      "check": "unversioned structure unvalidatedcheck",
+      "ok": true,
+      "actualKind": "unknown",
+      "actualRevision": null,
+      "database": "aa_pr1_v76_dd4a4d3d_unvalidatedcheck_test"
+    },
+    {
+      "check": "incomplete schema refuses stamp unvalidatedcheck",
+      "ok": true,
+      "stampPresent": false
+    },
+    {
+      "check": "unversioned structure partialindex",
+      "ok": true,
+      "actualKind": "unknown",
+      "actualRevision": null,
+      "database": "aa_pr1_v76_dd4a4d3d_partialindex_test"
+    },
+    {
+      "check": "incomplete schema refuses stamp partialindex",
+      "ok": true,
+      "stampPresent": false
+    },
+    {
+      "check": "unversioned structure missinglease",
+      "ok": true,
+      "actualKind": "unknown",
+      "actualRevision": null,
+      "database": "aa_pr1_v76_dd4a4d3d_missinglease_test"
+    },
+    {
+      "check": "incomplete schema refuses stamp missinglease",
+      "ok": true,
+      "stampPresent": false
+    },
+    {
+      "check": "unversioned structure wrongfkcolumn",
+      "ok": true,
+      "actualKind": "unknown",
+      "actualRevision": null,
+      "database": "aa_pr1_v76_dd4a4d3d_wrongfkcolumn_test"
+    },
+    {
+      "check": "incomplete schema refuses stamp wrongfkcolumn",
+      "ok": true,
+      "stampPresent": false
+    },
+    {
+      "check": "actual v75 backup restore receipt data and version",
+      "ok": true,
+      "restore": "aa_pr1_v76_dd4a4d3d_restore75_test",
+      "backupSHA256": "a0f60929d618caa0b8518604a73b366b5bf47bd3c8893144438f41f42d0f4aca"
+    }
+  ],
+  "allPass": true
+}

@@ -1,0 +1,22 @@
+AA 2.8 isolated login probe (sanitized)
+
+Server: http://127.0.0.1:56641 (ARM API-only test server)
+Client: C:\Users\Circl\AA-Fork-Joint-Acceptance\aa280-installed
+AA version: 2.8.0
+
+Observed after entering the server address in the AA 2.8 login window:
+  user-visible web page: {"detail":"Not Found"}
+
+Direct HTTP probes:
+  /                         404
+  /login                    404
+  /app                      404
+  /dashboard                404
+  /api/v2/auth/config       200 application/json
+
+Conclusion: 56641 exposes the API but not the Web login/UI assets required by
+the AA 2.8 desktop login window. Real AA 2.8 login/history/task/upgrade/rollback
+could not execute in this environment. No production server was used.
+
+Daily AA config was restored to https://81.71.71.114:9443 after the probe;
+the AA client was closed. No daily history/config was intentionally overwritten.

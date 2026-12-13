@@ -1,0 +1,30 @@
+{
+  "sourceClean": true,
+  "head": "115efbe3a865df22e76ff44fecbc447b8c2fff8b",
+  "command": [
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "--tb=short",
+    "tests/test_initial_message_receipts.py",
+    "tests/test_client_message_dispatch.py",
+    "tests/test_client_message_dispatch_recovery.py",
+    "tests/test_backend_mvp.py::test_session_create_and_start_preallocates_session_and_passes_selections",
+    "tests/test_backend_mvp.py::test_claude_session_create_without_external_session_uses_create_and_start",
+    "tests/test_backend_mvp.py::test_steer_routes_running_codex_session_without_turn_id",
+    "tests/test_backend_mvp.py::test_running_dsh_steer_is_routed_by_capability",
+    "tests/test_dispatch_account_binding.py"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-msg002/server",
+  "startedUTC": "2026-12-13T01:29:49.417185+00:00",
+  "finishedUTC": "2026-12-13T01:30:47.094014+00:00",
+  "exitCode": 0,
+  "node": "v24.21.0",
+  "python": "Python 3.12.16",
+  "TZ": "Asia/Shanghai",
+  "environment": "ARM; own disposable test DB only; guarded scope; synthetic runtime/socket facts unless log says otherwise",
+  "rawOriginalSHA256": "b40bb28251377e8c1961a394154713e5ac1ea7c949ca339df945dd8c2fbdc2fb",
+  "publishedLogSHA256": "b40bb28251377e8c1961a394154713e5ac1ea7c949ca339df945dd8c2fbdc2fb",
+  "publishedLogKind": "byte-identical original copy"
+}

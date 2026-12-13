@@ -1,0 +1,26 @@
+[
+  {
+    "path": "server/tests/test_backend_mvp.py",
+    "originalAssertionsUnchanged": true,
+    "originalAssertCount": 1215,
+    "fileUnchanged": false
+  },
+  {
+    "path": "server/tests/test_dispatch_account_binding.py",
+    "originalAssertionsUnchanged": true,
+    "originalAssertCount": 5,
+    "fileUnchanged": false
+  },
+  {
+    "path": "server/tests/test_client_message_dispatch.py",
+    "originalAssertionsUnchanged": true,
+    "originalAssertCount": 27,
+    "fileUnchanged": true
+  },
+  {
+    "path": "server/tests/test_client_message_dispatch_recovery.py",
+    "originalAssertionsUnchanged": true,
+    "originalAssertCount": 19,
+    "fileUnchanged": true
+  }
+]

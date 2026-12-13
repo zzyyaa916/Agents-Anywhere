@@ -1,0 +1,8 @@
+{
+  "kind": "harness import failed before crash injection; not a product failure",
+  "ownedProbePIDs": [
+    3714542
+  ],
+  "privateLogSHA256": "d185ae639ca2cd9aa83a8b9c6815dfa7753ffe7d818891bf7b774b4b6cf66f64",
+  "cleanup": "SIGTERM only to owned 56643 probe; live56641 unchanged"
+}

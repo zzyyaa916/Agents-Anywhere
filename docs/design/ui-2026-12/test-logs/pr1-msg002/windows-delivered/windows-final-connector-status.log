@@ -1,0 +1,2 @@
+{"connectors": [{"id": "conn_W1gXLGX1J_7A4A", "userId": "usr_83f887aa534a3905c960f04e", "name": "joint-aa-parallel", "connectorKind": "cli", "deviceOs": "windows", "status": "online", "lastSeenAt": "2026-12-12T15:44:05.263899Z", "createdAt": "2026-12-12T08:30:50.059927Z", "updatedAt": "2026-12-12T15:44:05.263899Z"}], "serverTime": "2026-12-12T15:44:08.677648Z"}
+sessions 9

@@ -1,0 +1,150 @@
+{
+  "HEAD": "de0ef02561665293c13890ffd17f64f80a16aeb4",
+  "UTC": "2026-12-13T01:44:30.620183+00:00",
+  "kind": "read-only metadata/timeline inspection; no model invocation",
+  "sessions": [
+    {
+      "session": {
+        "id": "sess_CTp8ST1Rev_QQw",
+        "status": "running",
+        "connectorStatus": "offline",
+        "takeover": true,
+        "externalSessionId": "01a26cc0-c529-70c1-84ae-062b0cd0ec8e",
+        "lastActivityAt": "2026-12-13T00:26:32.000000Z"
+      },
+      "runtimeState": {
+        "sessionId": "sess_CTp8ST1Rev_QQw",
+        "runtime": "codex",
+        "runtimeId": "rti_AWP5tjuoWYH7oXSf",
+        "runtimeType": "codex",
+        "externalSessionId": "01a26cc0-c529-70c1-84ae-062b0cd0ec8e",
+        "status": "running",
+        "selections": {},
+        "statusReason": null,
+        "error": null,
+        "metadata": {
+          "source": "codex.turn/started",
+          "pendingSelectionScopes": [],
+          "runtimeType": "codex",
+          "runtimeId": "rti_AWP5tjuoWYH7oXSf"
+        },
+        "contextUsed": null,
+        "contextLimit": null,
+        "updatedSeq": 32787,
+        "createdAt": "2026-12-13T00:28:07.003407Z",
+        "updatedAt": "2026-12-13T00:28:07.003407Z"
+      },
+      "timelineItemCount": 7,
+      "timelineFacts": [
+        {
+          "id": "codex_item_957cd3911b64509e4c16875c1f48dd04",
+          "type": "message",
+          "status": "done",
+          "role": "user",
+          "completedAt": null
+        },
+        {
+          "id": "codex_item_e18db144e69c05b33a2bebd8222dd003",
+          "type": "message",
+          "status": "done",
+          "role": "assistant",
+          "completedAt": null
+        },
+        {
+          "id": "codex_item_f80ff144d71deec24225a6b765cbf09b",
+          "type": "message",
+          "status": "done",
+          "role": "assistant",
+          "completedAt": null
+        },
+        {
+          "id": "codex_item_5bc8d1509b2465f74655af08e1a5e60d",
+          "type": "message",
+          "status": "done",
+          "role": "user",
+          "completedAt": null
+        },
+        {
+          "id": "codex_item_2ad09464a1a8201b587454cfb8ad3cff",
+          "type": "message",
+          "status": "done",
+          "role": "assistant",
+          "completedAt": null
+        },
+        {
+          "id": "goal_1d2b85ef-64c1-4b02-81b4-d73df3d748c5",
+          "type": "marker",
+          "status": "done",
+          "role": "system",
+          "completedAt": null
+        },
+        {
+          "id": "timing_f63e0d8a2d074f7fb11d7dad662cb689",
+          "type": "system",
+          "status": "done",
+          "role": "system",
+          "completedAt": null
+        }
+      ],
+      "HTTP": [
+        200,
+        200,
+        200
+      ]
+    },
+    {
+      "session": {
+        "id": "sess_kaAis-97SV03_g",
+        "status": "running",
+        "connectorStatus": "offline",
+        "takeover": true,
+        "externalSessionId": "01a26cc9-eb56-76a0-8b87-50b7c291ebb9",
+        "lastActivityAt": "2026-12-13T00:25:07.000000Z"
+      },
+      "runtimeState": {
+        "sessionId": "sess_kaAis-97SV03_g",
+        "runtime": "codex",
+        "runtimeId": "rti_AWP5tjuoWYH7oXSf",
+        "runtimeType": "codex",
+        "externalSessionId": "01a26cc9-eb56-76a0-8b87-50b7c291ebb9",
+        "status": "running",
+        "selections": {},
+        "statusReason": null,
+        "error": null,
+        "metadata": {
+          "source": "codex.item/started",
+          "pendingSelectionScopes": [],
+          "runtimeType": "codex",
+          "runtimeId": "rti_AWP5tjuoWYH7oXSf"
+        },
+        "contextUsed": null,
+        "contextLimit": null,
+        "updatedSeq": 8198,
+        "createdAt": "2026-12-13T00:26:29.295389Z",
+        "updatedAt": "2026-12-13T00:26:29.295389Z"
+      },
+      "timelineItemCount": 2,
+      "timelineFacts": [
+        {
+          "id": "timing_4643273dda5d4bd7b1e144b20ca5f314",
+          "type": "system",
+          "status": "done",
+          "role": "system",
+          "completedAt": null
+        },
+        {
+          "id": "codex_item_e4d0276687f4c2b868adcad9ee723cf9",
+          "type": "message",
+          "status": "done",
+          "role": "user",
+          "completedAt": null
+        }
+      ],
+      "HTTP": [
+        200,
+        200,
+        200
+      ]
+    }
+  ]
+}

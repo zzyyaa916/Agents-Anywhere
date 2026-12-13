@@ -1,0 +1,309 @@
+{
+  "sourceHEAD": "de0ef02561665293c13890ffd17f64f80a16aeb4",
+  "schemaRevision": "v2_76",
+  "checks": [
+    {
+      "check": "web-env-pg-backup",
+      "ok": true,
+      "exitCode": 0,
+      "command": [
+        "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+        "-h",
+        "/var/lib/ai-agents/codex/pr1-winlink-sockets",
+        "-p",
+        "56621",
+        "-U",
+        "codex_takeover_test",
+        "-Fc",
+        "-f",
+        "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/before-static-web.dump",
+        "aa_pr1_windows_link_test"
+      ],
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "check": "web-env-pg-restore",
+      "ok": true,
+      "exitCode": 0,
+      "command": [
+        "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_restore",
+        "-h",
+        "/var/lib/ai-agents/codex/pr1-winlink-sockets",
+        "-p",
+        "56621",
+        "-U",
+        "codex_takeover_test",
+        "--exit-on-error",
+        "--no-owner",
+        "--no-privileges",
+        "-d",
+        "aa_pr1_web_restore_09c57ad0_test",
+        "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-msg002-tools/private/before-static-web.dump"
+      ],
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "check": "pre-Web backup restores exact table fingerprints",
+      "ok": true,
+      "tables": 95,
+      "backupSHA256": "8120dc8b4a0fbad5e66d037636c6a8a4cc1da5d8b4b0c621ae126582e0c91a28",
+      "restoreDatabase": "aa_pr1_web_restore_09c57ad0_test"
+    },
+    {
+      "check": "complete exported Web /",
+      "ok": true,
+      "status": 200,
+      "SHA256": "87aff732be8a4c01995733097302db91a6c51fa12d7828a5a3fefc03e2582a9c"
+    },
+    {
+      "check": "complete exported Web /login",
+      "ok": true,
+      "status": 200,
+      "SHA256": "14916d7db42c8f33d4add954d5efb32e597fc57c7485901658d9d6c8404e0ddd"
+    },
+    {
+      "check": "complete exported Web /app",
+      "ok": true,
+      "status": 200,
+      "SHA256": "87aff732be8a4c01995733097302db91a6c51fa12d7828a5a3fefc03e2582a9c"
+    },
+    {
+      "check": "complete exported Web /dashboard",
+      "ok": true,
+      "status": 200,
+      "SHA256": "87aff732be8a4c01995733097302db91a6c51fa12d7828a5a3fefc03e2582a9c"
+    },
+    {
+      "check": "real exported root JS/CSS assets reachable",
+      "ok": true,
+      "assets": [
+        {
+          "path": "/_next/static/chunks/08xcn2-b4k1oz.js",
+          "status": 200,
+          "SHA256": "a05ad0ff38e7952b8b35145f5fb9722ae4649b3aec4cffc9b7abe81e2e489d7c"
+        },
+        {
+          "path": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+          "status": 200,
+          "SHA256": "0973c1d64c88adc8e3c950410cb58b288f72118d5965b78049438deb8f2f9683"
+        },
+        {
+          "path": "/_next/static/chunks/0ej8kuktn40mw.js",
+          "status": 200,
+          "SHA256": "891236fbded903188fea94338e8733a2a18429821624ef787f1d021f72c69394"
+        },
+        {
+          "path": "/_next/static/chunks/0ek6ym2t5_fd7.js",
+          "status": 200,
+          "SHA256": "aa79d16dc09e490f4455df7892c40eda9bd64a7cd1d41e2fc144221ca84d399e"
+        },
+        {
+          "path": "/_next/static/chunks/0oa629l5n6p2q.js",
+          "status": 200,
+          "SHA256": "033cfa7543b9a0ff63523bd23c33d7c279f10257c4544789eb7891c438742519"
+        },
+        {
+          "path": "/_next/static/chunks/0sype21wgm6rd.css",
+          "status": 200,
+          "SHA256": "9389a0f69240729d99938edd26a94d8fec51536c2dd6a0daf1473247e89c5599"
+        },
+        {
+          "path": "/_next/static/chunks/0ubbcsft0ml26.js",
+          "status": 200,
+          "SHA256": "5e1b9a9142a7e039e932e18a7238b6efd42c3919e1c8a2f1eedfcfdfa9d15ddc"
+        },
+        {
+          "path": "/_next/static/chunks/0vgy_wcx3ij58.js",
+          "status": 200,
+          "SHA256": "c963a8f0161ea3f561e1574f30614c58eff1c1b18048f285036470329172705a"
+        },
+        {
+          "path": "/_next/static/chunks/159hsdkd5lc-j.js",
+          "status": 200,
+          "SHA256": "3d8e6f8f6c38b7cfa953132ba3b0608d0eaca2876243836e1f3179eb4e31f253"
+        },
+        {
+          "path": "/_next/static/chunks/1761u5k10elb1.js",
+          "status": 200,
+          "SHA256": "59c011753d0e4ed71a6f4a6d047aed03211eab2b7fb23415872863c00ec86634"
+        },
+        {
+          "path": "/_next/static/chunks/1nw47-f-afm28.css",
+          "status": 200,
+          "SHA256": "3393666b991b79fb343cba523b0850ac96114f2ca8c076c8ea66279e1536f83f"
+        },
+        {
+          "path": "/_next/static/chunks/1thuqo8sw02q0.js",
+          "status": 200,
+          "SHA256": "2f236e0150455e350a56897e0741564e8c5e4c276ee3649ee9144eb59b256592"
+        },
+        {
+          "path": "/_next/static/chunks/1vjlmsy5p4wo5.js",
+          "status": 200,
+          "SHA256": "1fd21224f51e21206f58d7d56363457d9fe4ff5060274adc68a7c3610a8c71a5"
+        },
+        {
+          "path": "/_next/static/chunks/22nuqojbt9ntl.js",
+          "status": 200,
+          "SHA256": "bc0f9bfc85a56a251c081e86681ee312d043008b0db6c83843ab77be77e7e629"
+        },
+        {
+          "path": "/_next/static/chunks/2dns_nbxt3obb.js",
+          "status": 200,
+          "SHA256": "ff557e3938666073cb3c6462e3e0448fe08ca97b9dbfb8a8158e84c3db4ceafa"
+        },
+        {
+          "path": "/_next/static/chunks/2oam3y-c-noxz.js",
+          "status": 200,
+          "SHA256": "41cd8c2df6b057dc51b93f14bc91e5aea60086559190057dcb8bf645aac0186f"
+        },
+        {
+          "path": "/_next/static/chunks/30ns82q-gp99e.js",
+          "status": 200,
+          "SHA256": "4f2dc02b303100c4ab79458ac444aac958ae2a78e5cd515ff0a183fb5ca0c4cf"
+        },
+        {
+          "path": "/_next/static/chunks/32rj-qqly1he9.js",
+          "status": 200,
+          "SHA256": "fde575fafcbc7abd89c447fdc643a86edf5683c25e393142eb2c1a2d3a3f8300"
+        },
+        {
+          "path": "/_next/static/chunks/35mwdyyf5l5vl.js",
+          "status": 200,
+          "SHA256": "f8cf3c3e7583f856a2757666ec46855ac697e7f0d565bf148452c1f5ae65f08b"
+        },
+        {
+          "path": "/_next/static/chunks/3f21t0udg6-94.js",
+          "status": 200,
+          "SHA256": "e8b8f092bf5f1b9c31bc998edda5d24fb188314c5521cd151548e765e02e63e1"
+        },
+        {
+          "path": "/_next/static/chunks/3i3ag9ra3yfoy.js",
+          "status": 200,
+          "SHA256": "e179ae6b492e3b518a380b9dd8ada402001fafd2ce9181f23307643075d4f9e9"
+        },
+        {
+          "path": "/_next/static/chunks/3txpv5nph9sqx.css",
+          "status": 200,
+          "SHA256": "ec2f0fec83ffc419759d57e4a5e3ed1f245923ff54913d7b8dcee8350e3cc13a"
+        },
+        {
+          "path": "/_next/static/chunks/3vmfr3myqelhb.js",
+          "status": 200,
+          "SHA256": "c07fc9fe155d2be5608ded4b1d097e4733571911adef906adf221fee31e46a99"
+        },
+        {
+          "path": "/_next/static/chunks/44hfo9dwj7p6f.js",
+          "status": 200,
+          "SHA256": "7542c865469015a0705f60463411337e2003f92c811326b005b425a29f0c3c16"
+        },
+        {
+          "path": "/_next/static/chunks/44rcydzpl9dg-.js",
+          "status": 200,
+          "SHA256": "b930e3717eca402337e85b07644f1404d4c25236abbf48a2cd1ad000e364f26d"
+        },
+        {
+          "path": "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+          "status": 200,
+          "SHA256": "8425ce667e25694132262149b9a5bee7399eba67843103caf91300c383bf20d1"
+        },
+        {
+          "path": "/_next/static/media/07a39a8a4660cc7c-s.p.0r6juujl39pe6.woff2",
+          "status": 200,
+          "SHA256": "5f3d6ad60f29d6cb708414ec6887163d63bf197377ef5417d2483ff31ace6c3b"
+        },
+        {
+          "path": "/_next/static/media/3679aa72a9b9035f-s.p.0h6ig86gwutp4.woff2",
+          "status": 200,
+          "SHA256": "7a0049db01fdd8fc7af7ef36675862a72a5c76d0cb45ae63c9f5b6f1b769dac7"
+        },
+        {
+          "path": "/_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2",
+          "status": 200,
+          "SHA256": "9b6f5ff45b278c744b5f379a2c4ecbaf858a842b8eaf82ac8d21b699ca16c608"
+        },
+        {
+          "path": "/_next/static/media/d902bc2bfdd0a4cb-s.p.1g73gv09-xcb6.woff2",
+          "status": 200,
+          "SHA256": "60c06664b5a95c7de6cc3e00d1f9034d78bd1e40b564016b241674449a067d4d"
+        },
+        {
+          "path": "/_next/static/media/e63b65bb308a9351-s.p.3j3877k49yy0l.woff2",
+          "status": 200,
+          "SHA256": "6ee678c33f388dd7ba59700ebea635deb98821baafd817b09891f7927177f702"
+        }
+      ]
+    },
+    {
+      "check": "test account login",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "check": "API business interfaces remain available",
+      "ok": true,
+      "statuses": {
+        "/auth/me": 200,
+        "/sessions/list": 200,
+        "/sessions/sess_CTp8ST1Rev_QQw/meta": 200,
+        "/sessions/sess_CTp8ST1Rev_QQw/timeline": 200,
+        "/sessions/sess_CTp8ST1Rev_QQw/runtime/state": 200,
+        "/connectors/conn_W1gXLGX1J_7A4A/runtimes": 200,
+        "/task-groups/board": 200
+      }
+    },
+    {
+      "check": "desktop OAuth authorize agents-anywhere-fork-desktop",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "check": "desktop OAuth PKCE token exchange agents-anywhere-fork-desktop",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "check": "desktop OAuth authorize agents-anywhere-desktop",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "check": "desktop OAuth PKCE token exchange agents-anywhere-desktop",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "check": "same-port authenticated dashboard WebSocket",
+      "ok": true
+    },
+    {
+      "check": "Windows native completion is not inferred from stored running",
+      "ok": true,
+      "sessions": [
+        {
+          "id": "sess_CTp8ST1Rev_QQw",
+          "status": "running",
+          "connectorStatus": "offline",
+          "lastActivityAt": "2026-12-13T00:26:32.000000Z"
+        },
+        {
+          "id": "sess_kaAis-97SV03_g",
+          "status": "running",
+          "connectorStatus": "offline",
+          "lastActivityAt": "2026-12-13T00:25:07.000000Z"
+        }
+      ],
+      "requirement": "Windows Connector reconnect and actual model/desktop verification remain required"
+    }
+  ],
+  "serverURL": "http://127.0.0.1:56641",
+  "serverPid": 3681571,
+  "tunnelTargetUnchanged": true,
+  "rootHashRoute": "/#/desktop-oauth",
+  "staticBuildFileCount": 402,
+  "staticBuildTreeSHA256": "f9f547fdef6b4d6c6a2b6f9c1dd3779a8a354e3d916030f33402f03fb60f8447",
+  "browserOrWindowsAcceptance": false,
+  "TZ": "Asia/Shanghai",
+  "node": "v24.21.0",
+  "python": "Python 3.12.16"
+}

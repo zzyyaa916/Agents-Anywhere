@@ -1,0 +1,24 @@
+{
+  "head": "de0ef02561665293c13890ffd17f64f80a16aeb4",
+  "command": [
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr0-tools/venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "--tb=short",
+    "tests/test_codex_ipc_attachments.py::test_controller_materialises_attachments_for_ipc_turns",
+    "tests/test_codex_ipc_follower.py::test_candidate_thread_ids_prefers_locks_then_recent_sessions",
+    "tests/test_codex_ipc_follower.py::test_service_scans_candidates_and_follows_announced_threads"
+  ],
+  "cwd": "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/ui-pr1-final-7865af22/connector",
+  "startedUTC": "2026-12-12T16:01:07.123166+00:00",
+  "finishedUTC": "2026-12-12T16:01:10.100667+00:00",
+  "exitCode": 1,
+  "TZ": "Asia/Shanghai",
+  "node": "v24.21.0",
+  "python": "Python 3.12.16",
+  "kind": "targeted failure comparison, not a substituted full suite",
+  "rawOriginalSHA256": "1e80b9ba987a7ccd13ea4428aacee47bb017c64788c181f813ac34f213f16e0e",
+  "publishedLogSHA256": "1e80b9ba987a7ccd13ea4428aacee47bb017c64788c181f813ac34f213f16e0e",
+  "publishedLogKind": "byte-identical original copy"
+}
