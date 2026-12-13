@@ -5219,8 +5219,8 @@ def test_send_message_and_display_use_live_capabilities_when_cache_disagrees(
     connector_id, _, session_id, headers = create_connector_and_session(client)
 
     class LiveRpc(FakeLocalRpc):
-        async def request(self, connector_id, method, params, timeout=30):
-            result = await super().request(connector_id, method, params, timeout=timeout)
+        async def request(self, connector_id, method, params, timeout=30, late_callback=None):
+            result = await super().request(connector_id, method, params, timeout=timeout, late_callback=late_callback)
             if method == "session.capabilities":
                 for item in result["capabilitySet"]["capabilities"]:
                     if item["capabilityId"] == "session.send_message":
@@ -5580,6 +5580,7 @@ def test_send_message_persists_runtime_source_failure_and_clears_run(tmp_path):
             params: dict[str, Any],
             *,
             timeout: float = 30,
+            late_callback=None,
         ) -> Any:
             if method != "session.send_message":
                 return await super().request(
