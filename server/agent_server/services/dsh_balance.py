@@ -41,7 +41,7 @@ class DshBalanceService:
     def __init__(self, store, rpc):
         self.store, self.rpc = store, rpc
         self.cache = {}
-        self.lock = asyncio.Lock()
+        self.pending = {}
 
     async def get(
         self,
@@ -58,11 +58,19 @@ class DshBalanceService:
             (r["connectorId"], r["runtimeId"]) for r in sources
         }:
             raise KeyError("runtime not owned")
-        key = (user_id, connector_id, runtime_id)
-        async with self.lock:
-            cached = self.cache.get(key)
-            if not force and cached and cached[0] > time.monotonic():
-                return cached[1]
+        key = (user_id, connector_id, runtime_id, session_id, external_session_id)
+        cached = self.cache.get(key)
+        if not force and cached and cached[0] > time.monotonic():
+            return cached[1]
+        task = self.pending.get(key)
+        if task is None:
+            task = asyncio.create_task(self._read(key))
+            self.pending[key] = task
+        return await asyncio.shield(task)
+
+    async def _read(self, key):
+        _, connector_id, runtime_id, session_id, external_session_id = key
+        try:
             value = {"status": "unknown"}
             try:
                 if await self.rpc.is_online(connector_id):
@@ -97,6 +105,8 @@ class DshBalanceService:
                 self.cache.clear()
             self.cache[key] = (time.monotonic() + 60, result)
             return result
+        finally:
+            self.pending.pop(key, None)
 
     async def list(self, user_id):
         sources = await self.store.dsh_balance_sources(user_id)

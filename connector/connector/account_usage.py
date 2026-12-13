@@ -305,7 +305,7 @@ class LocalAccountUsage:
                     **info,
                     "windows": [],
                     "stale": True,
-                    "error_code": "account_changed",
+                    "error_code": info.get("error_code") or "account_changed",
                 }
             key = "account-usage/" + runtime + "/" + info["account_key"]
             cached = dict(self.kv.get(key) or {})

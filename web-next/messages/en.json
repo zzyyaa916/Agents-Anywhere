@@ -2587,6 +2587,9 @@
       "balanceHealthy": "Balance is sufficient",
       "balanceLow": "Insufficient balance; new tasks may not start",
       "balanceUnknown": "Balance is temporarily unreadable",
+      "balanceRequestFailed": "Balance request failed. Try again.",
+      "balanceNoSources": "No configured DeepSeek Harness balance sources.",
+      "balanceCheckedAt": "Balance checked at {time}",
       "reread": "Read again",
       "reading": "Reading…",
       "circuitBlocked": "Probe circuit open until tomorrow",
@@ -2595,12 +2598,13 @@
       "blockedUntil": "Retry after {time}",
       "sourceProbe": "probe",
       "sourceCache": "cache",
-      "authExpired": "Login token expired",
+      "authExpired": "Claude Code usage probe login token expired",
       "parseError": "Unable to parse usage",
       "probeOffline": "Probe device offline",
       "probeDisabled": "Claude probe is not configured; refresh still updates Codex",
       "parseWarnings": "Some usage windows could not be parsed: {detail}",
-      "codexUnavailable": "Codex usage unavailable: {code}"
+      "codexUnavailable": "Codex usage unavailable: {code}",
+      "runtimeUsageUnavailable": "{runtime} usage unavailable: {code}"
     },
     "devices": {
       "title": "Devices",

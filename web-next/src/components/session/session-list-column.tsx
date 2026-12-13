@@ -19,6 +19,7 @@ import { useLocale, useTranslations } from "next-intl"
 import { toast } from "sonner"
 
 import { useAuth } from "@/components/auth/auth-context"
+import { HistoryDeleteDialog } from "@/components/sidebar/history-delete-dialog"
 import { SessionAgentIcon } from "@/components/sidebar/session-agent-icon"
 import {
   ContextMenu,
@@ -55,7 +56,7 @@ type DialogState =
   | { kind: "rename-project"; project: ProjectView; value: string }
   | { kind: "move"; session: WorkspaceSessionView; target: string }
   | { kind: "delete-session"; session: WorkspaceSessionView }
-  | { kind: "delete-project"; project: ProjectView; count: number | null }
+  | { kind: "delete-project"; project: ProjectView }
   | { kind: "archive-project"; project: ProjectView }
   | { kind: "archived"; project: ProjectView }
   | null
@@ -101,7 +102,6 @@ function relativeTime(iso: string | null | undefined, locale: string, now = Date
 
 const DIALOG_BUTTON = "inline-flex h-8 items-center justify-center rounded-lg border border-[#d6d6cf] bg-card px-[13px] text-[13px] whitespace-nowrap hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-40"
 const DIALOG_PRIMARY = "inline-flex h-8 items-center justify-center rounded-lg border border-foreground bg-foreground px-[13px] text-[13px] whitespace-nowrap text-background hover:bg-black disabled:cursor-not-allowed disabled:opacity-40"
-const DIALOG_DANGER = "inline-flex h-8 items-center justify-center rounded-lg border border-[#d93b3b] bg-[#d93b3b] px-[13px] text-[13px] whitespace-nowrap text-white hover:bg-[#b42b2b] disabled:cursor-not-allowed disabled:opacity-40"
 const FIELD_INPUT = "mt-3 h-[34px] w-full rounded-lg border border-[#d6d6cf] bg-card px-2.5 text-sm outline-none focus:border-[#3b5bdb]"
 
 /**
@@ -127,9 +127,6 @@ export function SessionListColumn({
     renameSession,
     updateProject,
     archiveProjectSessions,
-    deleteSession,
-    deleteProject,
-    projectDeletionCount,
     upsertSession,
     refreshData,
   } = useWorkspace()
@@ -248,23 +245,6 @@ export function SessionListColumn({
           setDialog(null)
           return
         }
-        case "delete-session": {
-          await deleteSession(dialog.session.id)
-          toast.success(t("deleted"))
-          setDialog(null)
-          return
-        }
-        case "delete-project": {
-          const count = dialog.count ?? (await projectDeletionCount(dialog.project.id).catch(() => 0))
-          const ok = await deleteProject(dialog.project.id, count)
-          if (ok) {
-            toast.success(t("projectDeleted"))
-            setDialog(null)
-          } else {
-            toast.error(t("deleteProjectFailed"))
-          }
-          return
-        }
         case "archive-project": {
           const ok = await archiveProjectSessions(dialog.project.id)
           if (ok) {
@@ -282,18 +262,6 @@ export function SessionListColumn({
       toast.error(error instanceof Error ? error.message : t("actionFailed"))
     } finally {
       setBusy(false)
-    }
-  }
-
-  const openDeleteProject = async (project: ProjectView) => {
-    setDialog({ kind: "delete-project", project, count: null })
-    try {
-      const count = await projectDeletionCount(project.id)
-      setDialog((current) => current?.kind === "delete-project" && current.project.id === project.id
-        ? { ...current, count }
-        : current)
-    } catch {
-      // The dialog keeps the unresolved count and asks again on confirm.
     }
   }
 
@@ -375,7 +343,7 @@ export function SessionListColumn({
                     onRename={() => group.project ? setDialog({ kind: "rename-project", project: group.project, value: group.project.name }) : undefined}
                     onArchived={() => group.project ? setDialog({ kind: "archived", project: group.project }) : undefined}
                     onArchive={() => group.project ? setDialog({ kind: "archive-project", project: group.project }) : undefined}
-                    onDelete={() => group.project ? void openDeleteProject(group.project) : undefined}
+                    onDelete={() => { if (group.project) setDialog({ kind: "delete-project", project: group.project }) }}
                     labels={{
                       options: t("projectOptions"),
                       pin: t("pinProject"),
@@ -428,7 +396,15 @@ export function SessionListColumn({
         {!groups.length ? <p className="px-2 py-6 text-center text-xs text-muted-foreground">{t("empty")}</p> : null}
       </div>
 
-      {dialog?.kind === "archived" ? (
+      {dialog?.kind === "delete-project" || dialog?.kind === "delete-session" ? (
+        <HistoryDeleteDialog
+          open
+          project={dialog.kind === "delete-project"}
+          id={dialog.kind === "delete-project" ? dialog.project.id : dialog.session.id}
+          name={dialog.kind === "delete-project" ? dialog.project.name : dialog.session.title || dialog.session.id}
+          onOpenChange={(open) => { if (!open) setDialog(null) }}
+        />
+      ) : dialog?.kind === "archived" ? (
         <ArchivedDrawer
           project={dialog.project}
           sessions={archivedFor(dialog.project)}
@@ -808,24 +784,20 @@ function ListDialog({
 }) {
   const t = useTranslations("dashboard.sessionList")
   const tCommon = useTranslations("common")
-  if (!state) return null
+  if (!state || state.kind === "delete-session" || state.kind === "delete-project") return null
 
   const title = (() => {
     switch (state.kind) {
       case "rename-session": return t("renameSession")
       case "rename-project": return t("renameProject")
       case "move": return t("moveToProject")
-      case "delete-session": return t("deleteSessionTitle")
-      case "delete-project": return t("deleteProjectTitle")
       case "archive-project": return t("archiveProjectTitle", { name: state.project.name })
       case "archived": return `${t("archivedList")} · ${state.project.name}`
       default: return ""
     }
   })()
 
-  const submitLabel = state.kind === "delete-session" || state.kind === "delete-project"
-    ? t("delete")
-    : state.kind === "archive-project"
+  const submitLabel = state.kind === "archive-project"
       ? t("archiveProject")
       : t("confirm")
 
@@ -853,7 +825,7 @@ function ListDialog({
           {state.kind === "archived" ? null : (
             <button
               type="button"
-              className={state.kind === "delete-session" || state.kind === "delete-project" ? DIALOG_DANGER : DIALOG_PRIMARY}
+              className={DIALOG_PRIMARY}
               onClick={onSubmit}
             >
               {submitLabel}
@@ -868,21 +840,6 @@ function ListDialog({
 function DialogBody({ state }: { state: NonNullable<DialogState> }) {
   const t = useTranslations("dashboard.sessionList")
   switch (state.kind) {
-    case "delete-session":
-      return (
-        <>
-          <div className="mt-1.5 truncate text-xs text-muted-foreground" title={state.session.title ?? ""}>
-            {t("quote", { title: state.session.title ?? "" })}
-          </div>
-          <div className="mt-1 text-xs text-[#a8a8a0]">{t("deleteSessionNote")}</div>
-        </>
-      )
-    case "delete-project":
-      return (
-        <div className="mt-1.5 truncate text-xs text-muted-foreground" title={state.project.name}>
-          {t("deleteProjectNote", { name: state.project.name, count: state.count ?? "…" })}
-        </div>
-      )
     case "archive-project":
       return <div className="mt-1.5 text-xs text-muted-foreground">{t("archiveProjectNote", { name: state.project.name })}</div>
     case "archived":

@@ -5,6 +5,7 @@ export type BalanceRow = {
   connectorId: string
   runtimeId: string
   status: string
+  checkedAt?: string
   balances: { currency: string; total: string }[]
 }
 

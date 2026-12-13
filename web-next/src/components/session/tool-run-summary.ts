@@ -29,13 +29,13 @@ export function toolRunIsLive(items: TimelineItem[]): boolean {
  * Elapsed time for a tool run: from the first entry's creation until the last
  * completed entry, or until `now` while the run is still live.
  */
-export function toolRunDurationMs(items: TimelineItem[], now = Date.now()): number {
+export function toolRunDurationMs(items: TimelineItem[], now = Date.now(), live = toolRunIsLive(items)): number {
   const times = items
     .map((item) => Date.parse(item.createdAt))
     .filter((value) => Number.isFinite(value))
   if (times.length === 0) return 0
   const started = Math.min(...times)
-  if (toolRunIsLive(items)) return Math.max(0, now - started)
+  if (live) return Math.max(0, now - started)
   const completed = items
     .map((item) => (item.completedAt ? Date.parse(item.completedAt) : Number.NaN))
     .filter((value) => Number.isFinite(value))

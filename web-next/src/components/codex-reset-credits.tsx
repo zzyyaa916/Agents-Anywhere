@@ -82,6 +82,7 @@ export function CodexResetCredits({ onReset }: { onReset?: () => void }) {
   if (!loaded) return null
   const state = creditsState(data)
   const groups = data ? groupUsableCredits(data.accounts) : []
+  if (state === "empty") return null
 
   return (
     <section aria-label={t("title")} className="mt-4">
@@ -91,8 +92,6 @@ export function CodexResetCredits({ onReset }: { onReset?: () => void }) {
           <div className="text-sm font-semibold">{t("unavailableTitle")}</div>
           <div className="text-xs text-muted-foreground">{t("unavailableHint")}</div>
         </div>
-      ) : state === "empty" ? (
-        <div className="rounded-xl border bg-card p-4 text-center text-sm text-muted-foreground">{t("noCards")}</div>
       ) : (
         <div className="flex flex-col gap-2">
           {groups.map((group) => (

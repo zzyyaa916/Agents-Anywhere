@@ -93,6 +93,7 @@ function hashToScreen(hash: string): AuthScreen {
     path === "joint" ||
     path.startsWith("joint/") ||
     path.startsWith("session/") ||
+    path === "new-session" ||
     path.startsWith("new-session/") ||
     path.startsWith("settings") ||
     path === "admin" ||

@@ -43,3 +43,25 @@ def test_recheck_requires_receipt_after_interrupt_and_future_reset():
     assert recheck_window_usable(usable, NOW, NOW)
     assert not recheck_window_usable(usable, received + timedelta(seconds=1), NOW)
     assert not recheck_window_usable(usable, NOW, NOW + timedelta(hours=2))
+
+
+def test_quota_poll_rechecks_a_past_deadline_but_not_a_future_one(monkeypatch):
+    import asyncio
+    from unittest.mock import AsyncMock
+
+    from agent_server.api import session_quota
+
+    quota = {"state": "limited", "resetsAt": "2000-01-01T00:00:00Z"}
+    session = SimpleNamespace(quotaLimit=quota)
+    recheck = AsyncMock(return_value={"state": "ready"})
+    monkeypatch.setattr(session_quota, "owned", AsyncMock(return_value=session))
+    monkeypatch.setattr(session_quota, "cached_usage_recheck", recheck)
+    monkeypatch.setattr(session_quota, "recovery_response", AsyncMock())
+
+    asyncio.run(session_quota.quota_state("session", None, "user", None))
+    recheck.assert_awaited_once_with(None, session, quota, None, "user")
+
+    recheck.reset_mock()
+    quota["resetsAt"] = "2999-01-01T00:00:00Z"
+    asyncio.run(session_quota.quota_state("session", None, "user", None))
+    recheck.assert_not_awaited()

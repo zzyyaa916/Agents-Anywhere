@@ -233,7 +233,7 @@ def test_refresh_failure_leaves_file_byte_identical(probe_credentials):
     path, _ = probe_credentials; before = path.read_bytes()
     def fail(*a, **kw): raise OSError('never forward exception text')
     result = module.fetch_usage(['claude'], opener=SimpleNamespace(open=fail))
-    assert result == {'error_code': 'auth_expired'}
+    assert result == {'error_code': 'unavailable'}
     assert path.read_bytes() == before, 'credential file changed'
 
 

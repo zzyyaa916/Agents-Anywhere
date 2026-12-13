@@ -1816,6 +1816,7 @@ export function SessionDetail({
                   {renderPlanEntries(planPlacement.before.get(groupKey) ?? [])}
                   <LiveTimelineGroupEntry
                     group={group}
+                    currentTurnRunning={runtimeStatus === "running" && group === timelineGroups.at(-1)}
                     token={token}
                     session={session}
                     interactionByTarget={interactionByTarget}
@@ -1867,7 +1868,7 @@ export function SessionDetail({
                 <span>
                   {runtimeStatus === "waiting" || runtimeStatus === "pending"
                     ? tSession("runtimePending", { runtime: takeoverAgent })
-                    : tSession("runtimeWorking", { runtime: takeoverAgent })}
+                    : <RuntimeWorkTimer key={session.id} label={tSession("runtimeWorking", { runtime: takeoverAgent })} />}
                 </span>
               </div>
             ) : null}
@@ -2354,8 +2355,19 @@ const LiveTimelineGroupEntry = React.memo(function LiveTimelineGroupEntry({
     && keys.every((key) => key === "group" || previous[key] === next[key])
 })
 
+function RuntimeWorkTimer({ label }: { label: string }) {
+  const [started] = React.useState(Date.now)
+  const [now, setNow] = React.useState(started)
+  React.useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [])
+  return <>{label} · {formatToolDuration(now - started)}</>
+}
+
 export function TimelineGroupEntry({
   group,
+  currentTurnRunning = false,
   token,
   session,
   interactionByTarget,
@@ -2370,6 +2382,7 @@ export function TimelineGroupEntry({
   onRespondInteraction,
 }: {
   group: TimelineGroup
+  currentTurnRunning?: boolean
   token: string
   session: SessionView
   interactionByTarget: ReadonlyMap<string | null, Notice>
@@ -2396,6 +2409,7 @@ export function TimelineGroupEntry({
     return (
       <ToolRunGroup
         group={group}
+        currentTurnRunning={currentTurnRunning}
         token={token}
         session={session}
         interactionByTarget={interactionByTarget}
@@ -2497,6 +2511,7 @@ function ReconnectGroup({
 
 function ToolRunGroup({
   group,
+  currentTurnRunning,
   session,
   interactionByTarget,
   resolvingNoticeId,
@@ -2506,6 +2521,7 @@ function ToolRunGroup({
   onRespondInteraction,
 }: {
   group: TimelineToolRunGroup
+  currentTurnRunning: boolean
   token: string
   session: SessionView
   interactionByTarget: ReadonlyMap<string | null, Notice>
@@ -2521,15 +2537,22 @@ function ToolRunGroup({
 }) {
   const tSession = useTranslations("dashboard.session")
   const entries = toolRunEntries(group.items)
-  const displayItems = entries.length > 0 ? entries : group.items
+  const displayItems = group.items
+  const live = currentTurnRunning && toolRunIsLive(group.items)
+  const [now, setNow] = React.useState(Date.now)
+  React.useEffect(() => {
+    if (!live) return
+    setNow(Date.now())
+    const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [live])
   if (displayItems.length === 0) return null
-  const live = toolRunIsLive(group.items)
-  const duration = formatToolDuration(toolRunDurationMs(group.items))
+  const duration = formatToolDuration(toolRunDurationMs(group.items, now, live))
   const firstTitle = timelineToolTitle(displayItems[0]!, session, tSession)
   const currentTitle = timelineToolTitle(displayItems[displayItems.length - 1]!, session, tSession)
   const label = live
     ? liveToolRunLabel({ duration, currentTitle })
-    : collapsedToolRunLabel({ count: displayItems.length, firstTitle, duration })
+    : entries.length ? collapsedToolRunLabel({ count: entries.length, firstTitle, duration }) : firstTitle
 
   return (
     <div className="min-w-0 max-w-full overflow-hidden pl-[38px]">
@@ -2557,6 +2580,9 @@ function ToolRunGroup({
               {displayItems.map((item) => (
                 <li key={item.id} className="break-words">
                   {timelineToolTitle(item, session, tSession)}
+                  {item.type === "system" && item.content.kind === "reasoning" && typeof item.content.text === "string" ? (
+                    <div className="whitespace-pre-wrap">{item.content.text}</div>
+                  ) : null}
                 </li>
               ))}
             </ol>

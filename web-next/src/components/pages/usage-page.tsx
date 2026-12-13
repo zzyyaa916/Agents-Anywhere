@@ -108,37 +108,48 @@ export function UsagePage() {
   const [tab, setTab] = React.useState<"quota" | "cost">("quota")
   // 近 30 天 is a real rolling window, not the current calendar month.
   const [range, setRange] = React.useState<"7d" | "30d">("30d")
-  const [balances, setBalances] = React.useState<Parameters<typeof dshBalanceSummary>[0]>(null)
+  const [balanceResult, setBalanceResult] = React.useState<{
+    token: string
+    rows: NonNullable<Parameters<typeof dshBalanceSummary>[0]> | null
+    failed: boolean
+  } | null>(null)
+  const balanceRequest = React.useRef(0)
+  const currentBalance = balanceResult?.token === token ? balanceResult : null
+  const balances = currentBalance?.rows ?? null
   const [cost, setCost] = React.useState<CostReport | null>(null)
   const [costFailed, setCostFailed] = React.useState(false)
 
   const refreshStatus = data?.refresh?.status ?? "idle"
-  const { blocked: refreshBlocked, pending: refreshPending, retry: refreshRetry } = refreshState
-  const refreshLabel = refreshPending
-    ? t("refreshing")
-    : refreshStatus === "circuit" && refreshBlocked
-      ? t("circuitBlocked")
-      : refreshRetry
-        ? t("retryLater")
-        : t("refresh")
+  const { blocked: refreshBlocked, pending: refreshPending } = refreshState
+  const refreshLabel = refreshPending ? t("refreshing") : t("refresh")
 
   const [balanceBusy, setBalanceBusy] = React.useState(false)
   const loadBalances = React.useCallback(async () => {
     if (!token) return
+    const request = ++balanceRequest.current
     setBalanceBusy(true)
     try {
       const data = await apiClient.get<{ balances: Parameters<typeof dshBalanceSummary>[0] }>("/dsh-balances", { token })
-      setBalances(Array.isArray(data.balances) ? data.balances : [])
+      if (!Array.isArray(data.balances)) throw new Error("Invalid balance response")
+      if (balanceRequest.current === request) setBalanceResult({ token, rows: data.balances, failed: false })
     } catch {
-      setBalances([])
+      if (balanceRequest.current === request) setBalanceResult({ token, rows: null, failed: true })
     } finally {
-      setBalanceBusy(false)
+      if (balanceRequest.current === request) setBalanceBusy(false)
     }
   }, [token])
 
-  React.useEffect(() => { void loadBalances() }, [loadBalances])
+  React.useEffect(() => {
+    void loadBalances()
+    return () => { balanceRequest.current += 1 }
+  }, [loadBalances])
 
   const balance = React.useMemo(() => dshBalanceSummary(balances), [balances])
+
+  const balanceTimes = balances?.filter(row => row.balances.some(value => value.currency === "CNY"))
+    .map(row => Date.parse(row.checkedAt ?? "")) ?? []
+  const balanceCheckedAt = balanceTimes.length && balanceTimes.every(Number.isFinite)
+    ? new Date(Math.min(...balanceTimes)).toISOString() : null
 
   const snapshots = (data?.snapshots ?? []) as Snapshot[]
 
@@ -211,7 +222,7 @@ export function UsagePage() {
                 data-slot="usage-refresh"
                 aria-label="刷新额度"
                 className="rounded-lg border px-2.5 py-1 text-xs disabled:opacity-40"
-                disabled={refreshPending || refreshBlocked}
+                disabled={refreshPending}
                 onClick={() => void refresh()}
               >
                 {refreshLabel}
@@ -238,7 +249,7 @@ export function UsagePage() {
                           · {snapshot.accountLabel}{snapshot.planType ? ` · ${snapshot.planType}` : ""}
                         </span>
                       </div>
-                      {snapshot.errorCode ? <p role="status">{t("codexUnavailable", { code: snapshot.errorCode })}</p> : null}
+                      {snapshot.errorCode ? <p role="status">{t("runtimeUsageUnavailable", { runtime: aiDisplayName(snapshot.runtime), code: snapshot.errorCode })}</p> : null}
                       {snapshot.windows.map((window, index) => {
                         const source = usageSource(window)
                         const sampleTime = window.receivedAt ?? (snapshot.runtime !== "claude_code" ? snapshot.fetchedAt : null)
@@ -290,9 +301,16 @@ export function UsagePage() {
             <div className="mt-2 text-[26px] font-semibold tabular-nums leading-none" data-slot="dsh-balance">
               {balance.amount === null ? t("unknown") : `${costCurrencySymbol("CNY")}${balance.amount.toFixed(2)}`}
             </div>
+            <p role="status" className="mt-2 text-[11px] text-muted-foreground">
+              {balanceBusy ? t("reading")
+                : currentBalance?.failed ? t("balanceRequestFailed")
+                : balances?.length === 0 ? t("balanceNoSources")
+                : balanceCheckedAt ? t("balanceCheckedAt", { time: clock(balanceCheckedAt) })
+                : currentBalance ? t("balanceUnknown") : null}
+            </p>
             <div className="mt-2 text-[11px] text-muted-foreground">
               {t("dshAuto")} ·{" "}
-              <button className="text-primary disabled:opacity-40" disabled={balanceBusy} onClick={() => void loadBalances()}>
+              <button type="button" className="text-primary disabled:opacity-40" disabled={balanceBusy || !token} onClick={() => void loadBalances()}>
                 {balanceBusy ? t("reading") : t("reread")}
               </button>
             </div>

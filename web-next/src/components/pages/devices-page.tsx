@@ -383,11 +383,13 @@ export function DevicesPage() {
             <div className="divide-y rounded-xl border">
               {(runtimes[device.id] ?? []).map((runtime) => (
                 <div key={runtime.runtimeId} className="flex items-center gap-2.5 px-3 py-2.5">
-                  <SessionAgentIcon
-                    runtime={runtime.runtimeId}
-                    runtimeType={runtime.runtimeType}
-                    colored
-                  />
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full border bg-background [&>svg]:size-[62%]">
+                    <SessionAgentIcon
+                      runtime={runtime.runtimeId}
+                      runtimeType={runtime.runtimeType}
+                      colored
+                    />
+                  </span>
                   <div className="min-w-0 flex-1">
                     <span className="text-[13px]">
                       {runtime.displayName.replace(/^DSH$/, "DeepSeek Harness")}
@@ -403,7 +405,7 @@ export function DevicesPage() {
                     </div>
                   </div>
                   <button
-                    className={button}
+                    className={`${button} shrink-0`}
                     disabled={device.status === "offline" || Boolean(runtimeBusy)}
                     onClick={() => void restart(runtime)}
                   >

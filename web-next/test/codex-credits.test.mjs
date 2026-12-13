@@ -5,6 +5,11 @@ registerSource()
 const m = await import('../src/features/codex-credits/model.ts')
 const now = Date.parse('2026-12-04T00:00:00Z')
 const acct = (credits, status = 'available') => ({ accountKey: 'k', connectorId: 'c', runtimeId: 'r', status, credits })
+test('an unread account cannot turn a partial empty result into a known zero-card state', () => {
+  assert.equal(m.creditsState({ accounts: [acct([]), acct([], 'unavailable')], autoConsumeResetCredit: false }), 'unavailable')
+  assert.equal(m.creditsState({ accounts: [acct([]), acct([])], autoConsumeResetCredit: false }), 'empty')
+  assert.equal(m.creditsState({ accounts: [], autoConsumeResetCredit: false }), 'unavailable')
+})
 test('groups usable credits by expiry date, skips expired/used/no-id', () => {
   const g = m.groupUsableCredits([acct([
     { id: 'a', expiresAt: '2026-12-26T00:00:00Z', status: 'available' },

@@ -206,11 +206,15 @@ def _refresh(path, previous, client, *, force=False, user_agent):
             return latest, True
     except urllib.error.HTTPError as error:
         error.close()
-        raise AuthExpired() from None
-    except CredentialLockTimeout:
+        if error.code in {400, 401, 403}:
+            raise AuthExpired() from None
+        raise
+    except (CredentialLockTimeout, AuthExpired):
         raise
     except Exception:  # noqa: BLE001 -- Never include credential, response or exception text.
-        raise AuthExpired("write_failed_after_refresh" if refreshed else None) from None
+        if refreshed:
+            raise AuthExpired("write_failed_after_refresh") from None
+        raise
     finally:
         if temporary is not None:
             try:
@@ -230,8 +234,8 @@ def fetch_usage(command, *, opener=None):
         path = config / ".credentials.json"
         try:
             credentials, _ = _credentials(path)
-        except Exception:  # noqa: BLE001 -- sanitized credential read failure
-            raise AuthExpired() from None
+        except FileNotFoundError:
+            return {"error_code": "account_unavailable"}
         # Both endpoints use direct TLS, with proxies and redirects disabled.
         client = opener or urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
         refreshed = False

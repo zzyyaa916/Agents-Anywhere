@@ -62,8 +62,10 @@ export function groupUsableCredits(accounts: ResetCreditAccount[], now: number =
 
 /** 页面整体状态：读不到 / 没卡 / 有卡。 */
 export function creditsState(data: ResetCreditsResponse | null): "unavailable" | "empty" | "ready" {
-  if (!data || data.accounts.length === 0 || data.accounts.every((account) => account.status === "unavailable")) return "unavailable"
-  return groupUsableCredits(data.accounts).length ? "ready" : "empty"
+  if (!data || data.accounts.length === 0) return "unavailable"
+  if (groupUsableCredits(data.accounts).length) return "ready"
+  // A failed account read cannot establish that every account has zero cards.
+  return data.accounts.every((account) => account.status === "available") ? "empty" : "unavailable"
 }
 
 const OUTCOME_KEYS: Record<ConsumeOutcome, string> = {

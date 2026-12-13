@@ -1,5 +1,7 @@
 "use client"
 
+import { AgentChoiceLogo } from "@/components/sidebar/session-agent-icon"
+
 import * as React from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -7,7 +9,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { SessionHeaderPanel } from "@/components/session/session-header-panel"
 import { reviewApi, type ReviewState } from "@/features/review-loop/api"
 
-const FIELD = "mt-1 h-[34px] w-full rounded-lg border border-[#d6d6cf] bg-card px-2.5 text-sm outline-none focus:border-[#3b5bdb]"
 const INPUT = "h-[34px] rounded-lg border border-[#d6d6cf] bg-card px-2.5 text-sm shadow-none"
 const SMALL_BUTTON = "h-7 px-2.5 text-xs"
 const DIALOG_BUTTON = "h-8 px-[13px] text-[13px]"
@@ -16,6 +17,7 @@ export function ReviewLoopControls({ token, sessionId }: { token: string; sessio
   const [open, setOpen] = React.useState(false)
   const [data, setData] = React.useState<ReviewState | null>(null)
   const [command, setCommand] = React.useState("")
+  const reviewerGroup = React.useId()
   const [reviewer, setReviewer] = React.useState("")
   const [rounds, setRounds] = React.useState(3)
   const [limit, setLimit] = React.useState(10)
@@ -101,13 +103,16 @@ export function ReviewLoopControls({ token, sessionId }: { token: string; sessio
         <p className="mb-4 text-xs text-muted-foreground">自动审核 · {stateLabel}</p>
         <div className="space-y-3 text-xs">
           <p className="leading-relaxed text-muted-foreground">跨 AI 审核会实际执行测试并产生用量；PASS 永不自动合并。</p>
-          <label className="block">
-            <span className="mb-1 block text-xs text-muted-foreground">审核方</span>
-            <select aria-label="审核方" value={reviewer} className={FIELD} onChange={(e) => setReviewer(e.target.value)}>
-              <option value="">请选择审核 AI</option>
-              {reviewers.map((row) => <option key={row.runtimeId} value={row.runtimeId}>{row.label}</option>)}
-            </select>
-          </label>
+          <fieldset className="space-y-1">
+            <legend className="mb-1 text-xs text-muted-foreground">审核方</legend>
+            {reviewers.map((row) => (
+              <label key={row.runtimeId} className="flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5">
+                <input type="radio" name={reviewerGroup} checked={reviewer === row.runtimeId} onChange={() => setReviewer(row.runtimeId)} />
+                <AgentChoiceLogo runtime={row.runtime} />
+                {row.label}
+              </label>
+            ))}
+          </fieldset>
           {!loop?.enabled && (
             <>
               <Input aria-label="受影响测试命令" placeholder="受影响测试命令（缓存及输出用临时目录）" className={INPUT} value={command} onChange={(e) => setCommand(e.target.value)} />

@@ -32,14 +32,22 @@ export function SessionAgentIcon({ runtime, runtimeType, colored = false }: { ru
     : type === "dsh" || type === "deepseek" || type === "deepseekharness" ? "deepseek"
     : null
 
-  if (!agent) return <Bot aria-label={runtime} role="img" data-icon="inline-start" />
+  if (!agent) return <Bot className="size-4 shrink-0" width={16} height={16} aria-label={runtime} role="img" data-icon="inline-start" />
 
   const icon = agentIcons[agent]
   const label = agent === "pi" ? "Pi" : agent === "codex" ? "Codex" : agent === "claude" ? "Claude Code" : "DeepSeek Harness"
 
   return (
-    <svg viewBox={icon.viewBox} fill={colored ? agentColors[agent] ?? "currentColor" : "currentColor"} role="img" aria-label={label} data-icon="inline-start">
+    <svg className="size-4 shrink-0" width={16} height={16} viewBox={icon.viewBox} fill={colored ? agentColors[agent] ?? "currentColor" : "currentColor"} role="img" aria-label={label} data-icon="inline-start">
       <path d={icon.path} />
     </svg>
+  )
+}
+
+export function AgentChoiceLogo({ runtime, runtimeType }: { runtime: string; runtimeType?: string }) {
+  return (
+    <span aria-hidden="true" className="flex size-[22px] shrink-0 items-center justify-center rounded-full border bg-background [&>svg]:size-[62%]">
+      <SessionAgentIcon runtime={runtime} runtimeType={runtimeType} colored />
+    </span>
   )
 }
