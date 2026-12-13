@@ -1,0 +1,34 @@
+{
+  "scope": "Inherit user-approved candidate results; byte integrity only, no repeated audit or AA test",
+  "source": ".ui-pr1-takeover-tools/windows-evidence-inbox/20261213T150800",
+  "files": [
+    {
+      "file": "PR1-Windows-final-go-nogo.md",
+      "SHA256": "d4ff63043f8f1b6346ceca412fcacdc5be958fd6169c453d8769846269241706"
+    },
+    {
+      "file": "windows-after-final.log",
+      "SHA256": "26e0f2c41d26e311f3e88e7c0cb27df6cad44471783afc3216b0805c52b2d495"
+    },
+    {
+      "file": "windows-final3-auth.log",
+      "SHA256": "a24ac876e2a2e29362ad9ae878375e2f8c042fd93442f24b73ef18b6425c48af"
+    },
+    {
+      "file": "windows-final4-auth.log",
+      "SHA256": "21c6029208346422e93270ad2f0874f0dafa2db6a41a44971221d27fdceb8e3b"
+    },
+    {
+      "file": "windows-goal-d852.log",
+      "SHA256": "3919a4bda33b21286e8c59480053ef4b3598fb61bc99116029d4e94bdb47f78e"
+    },
+    {
+      "file": "windows-msg002-d8522-create.log",
+      "SHA256": "96ce5cb13fc423d2e7ce3f05f21a240c715af8ed7d1d70c6df5bb4cd3cc5ab60"
+    },
+    {
+      "file": "windows-msg002-d8522-replay.log",
+      "SHA256": "96f24f4c1525f8e26ef1e3fcfece11f4a800156c9a46508f5d84432cd67c5c37"
+    }
+  ]
+}

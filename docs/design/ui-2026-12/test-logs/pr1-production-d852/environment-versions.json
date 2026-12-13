@@ -1,0 +1,11 @@
+{
+  "productHEAD": "d8520cd83d68f2de2b3bcb85659647daa03f9510",
+  "WebBuildNode": "24.21.0",
+  "WebBuildTZ": "Asia/Shanghai",
+  "serverPython": "3.12.16",
+  "productionOpsPython": "3.11.6",
+  "productionHostZone": "CST",
+  "operationProofTimestamps": "UTC ISO8601",
+  "WebBuildProof": "inherited fixed-candidate successful full build; not newly rebuilt in production",
+  "productChangesDuringDeployment": false
+}

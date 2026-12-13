@@ -1,0 +1,17 @@
+{
+  "UTC": "2026-12-13T08:01:49.122256+00:00",
+  "TLSHealth": {
+    "status": "ok",
+    "version": "2.9.0",
+    "serverTime": "2026-12-13T08:01:48.976288Z"
+  },
+  "containerHealthy": true,
+  "restartCount": 0,
+  "readyConnectorCount": 4,
+  "currentConnectorReady": true,
+  "HTTP500": 0,
+  "tracebacks": 0,
+  "lockRenewFailures": 0,
+  "lockAcquireTimeouts": 0,
+  "historicalRisksNotClosed": true
+}

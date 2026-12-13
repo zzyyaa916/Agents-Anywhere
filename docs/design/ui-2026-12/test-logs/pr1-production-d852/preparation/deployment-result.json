@@ -1,0 +1,30 @@
+{
+  "HEAD": "d8520cd83d68f2de2b3bcb85659647daa03f9510",
+  "startedUTC": "2026-12-13T07:51:04.600922+00:00",
+  "ordinaryWritesOpened": false,
+  "checks": [],
+  "taskBoundary": {
+    "oldClaudeRuns": "owner confirmed ended in this conversation; historical records retained",
+    "currentNativeThread": "01a26924-32f6-73d1-a899-76ce0fa77156",
+    "currentExecution": "independent native/Connector retained; no stop/restart/replay of native or Connector; control through already-authenticated independent SSH",
+    "pendingQueue": 0,
+    "unfinishedChannelSwitches": 0
+  },
+  "writerStoppedUTC": "2026-12-13T07:51:05.399827+00:00",
+  "finalDatabaseBackup": {
+    "file": "/opt/agents-anywhere-fork/backups/pr1-d852-20261213T071641Z/final-stopped-writer.dump",
+    "bytes": 28356115,
+    "SHA256": "b5daee0848f18dbc51bcc60c1d72c411e49f6a23918e7ccaa4685a3f58168b13",
+    "dumpExit": 0,
+    "TOCExit": 0
+  },
+  "finalFilesBackup": {
+    "file": "/opt/agents-anywhere-fork/backups/pr1-d852-20261213T071641Z/files-final-stopped-writer.tar.gz",
+    "SHA256": "d3f9a518c63230af8274ec6d85e3cd9ed3592beebcbdb71daf6041ef126624a9",
+    "bytes": 46771922,
+    "archiveAndListExit": 0
+  },
+  "status": "FAILED",
+  "failedPhase": "final-backup-restore-proof",
+  "safePreWriteRollback": true
+}

@@ -1,0 +1,14 @@
+{
+  "kind": "selected operational lines with query redaction, NOT complete original server log",
+  "source": "/opt/agents-anywhere-fork/backups/pr1-d852-20261213T071641Z/attempt2/production-server.private.log",
+  "sourceSHA256": "16199dddef0cb104c6e73df9ed6a236c705d99162ad67870303e69c2b68c19d0",
+  "sourceCommand": "docker logs --since 2026-12-13T07:54:48Z agents-anywhere-fork-server-1",
+  "selectedLines": 88,
+  "originalRetainedPrivate": true,
+  "selection": [
+    "connector connected:",
+    "server concurrency pid=",
+    "Application startup complete",
+    "connector ingest HTTP200"
+  ]
+}

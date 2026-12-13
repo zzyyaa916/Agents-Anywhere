@@ -1,0 +1,9 @@
+# 广州 d852 正式部署证据
+
+ROOT-SHA256SUMS对应取回的24项原字节；其源路径/各文件SHA见SOURCE-FILES.json。SHA256SUMS为归档后含补充证明的完整清单。部署前正式库v2_66，两个独立恢复快照先完成升级演练/数据对账，最终停写备份又实际恢复并核对77张原有业务表。
+
+preparation/deployment-result.json及deployment-exception.private.log保留首次脚本因未定义SQL返回顺序而失败、迁移前恢复旧服务的原件；restore-comparison-diagnostic.json证明逐表内容无差异。attempt2使用排序后的同一逐表计数与SHA比较，未放宽内容校验。两个带private后缀的收录日志仅含已核对无密钥的运维异常栈/迁移信息；实际数据库dump、fork.env、容器完整inspect、进程环境和完整生产Server日志均未公开。
+
+production-server-selected.redacted.log是按明确规则提取的脱敏片段，不是完整原日志；原件SHA/路径和提取规则见log-extraction-provenance.json。完整Server原件仍在广州root保护的备份目录。execution-exit-receipts.json明确是工具回执转录，不冒充系统原始日志。Windows证明只做清单字节校验并继承用户裁定，没有重复AA测试或代码审核。
+
+74项部署检查含安全预期401/403；不等于74项模型/GUI测试。真实Connector在线以Redis ready租约/新Server接收日志和当前任务时间线共同证明，不把数据库offline字段或健康200单独当作在线证明。post-open快照只有dump/TOC校验，不冒称已再次实际恢复；最终停写备份有实际恢复和全量旧字段指纹证明。

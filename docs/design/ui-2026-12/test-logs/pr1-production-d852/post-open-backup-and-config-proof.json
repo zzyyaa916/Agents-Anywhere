@@ -1,0 +1,19 @@
+{
+  "UTC": "2026-12-13T08:00:49.236632+00:00",
+  "postOpenSnapshot": {
+    "schema": "v2_76",
+    "file": "/opt/agents-anywhere-fork/backups/pr1-d852-20261213T071641Z/attempt2/post-open-v2_76.dump",
+    "bytes": 28401615,
+    "SHA256": "66c7d5dd45c23b18eed7751f8d34580c727be8166b3b040b448008ae2e37d019",
+    "dumpAndTOCExit": 0,
+    "actualRestoreRetested": false,
+    "limit": "online point-in-time snapshot, not continuous backup or zero-loss cross-schema downgrade"
+  },
+  "config": {
+    "composeUnchanged": true,
+    "onlyForkImageSelectorChanged": true,
+    "signingSecretPreserved": true,
+    "formalOriginPreserved": true
+  },
+  "postOpenOldBackupRestoreAllowed": false
+}

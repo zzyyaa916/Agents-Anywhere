@@ -1,0 +1,23 @@
+{
+  "UTC": "2026-12-13T07:56:19.129369+00:00",
+  "HEAD": "d8520cd83d68f2de2b3bcb85659647daa03f9510",
+  "containerRunning": true,
+  "containerHealth": "healthy",
+  "restartCount": 0,
+  "memoryLimit": 805306368,
+  "cpuNano": 1000000000,
+  "facts": {
+    "connector": "conn_PoLq_CzIQgCSCw|offline|2026-12-13T07:56:02.418568Z||",
+    "currentSession": "sess_lNrWJAlMqy2XIg|running|01a26924-32f6-73d1-a899-76ce0fa77156|2026-12-13T07:56:07.795610Z",
+    "currentActiveRun": "sess_lNrWJAlMqy2XIg|running|01a26924-32f6-73d1-a899-76ce0fa77156|2026-12-13T07:50:51.929100Z",
+    "currentTimeline": "message|done|assistant|2026-12-13T07:56:06.853700Z\ntool|done|tool|2026-12-13T07:55:56.611038Z\nsystem|done||2026-12-13T07:50:51.000000Z\nsystem|done||2026-12-13T07:55:07.132770Z\nsystem|running||2026-12-13T07:55:04.975414Z",
+    "schema": "v2_76"
+  },
+  "logCounts": {
+    "connectorAccepted": 0,
+    "HTTP500": 0,
+    "tracebacks": 0,
+    "lockRenewFailures": 0,
+    "lockAcquireTimeouts": 0
+  }
+}

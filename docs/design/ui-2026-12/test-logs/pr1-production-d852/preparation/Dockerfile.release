@@ -1,0 +1,10 @@
+FROM agents-anywhere-fork:2.8.0-60bc4697
+LABEL org.opencontainers.image.revision="d8520cd83d68f2de2b3bcb85659647daa03f9510" org.opencontainers.image.version="2.9.0"
+RUN rm -rf /app/server /app/connector /app/web-static /app/connector-dist
+COPY server /app/server
+COPY connector /app/connector
+COPY web-static /app/web-static
+COPY connector-dist /app/connector-dist
+ENV AGENT_SERVER_STATIC_DIR=/app/web-static PYTHONPATH=/app/server:/app/connector PYTHONDONTWRITEBYTECODE=1
+WORKDIR /app/server
+CMD ["/opt/venv/bin/python", "-m", "agent_server.main"]

@@ -1,0 +1,1 @@
+{"SAFE": true, "processes": [{"PID": 1, "source": "actual Server /proc/PID/environ; signing code uses os.environ", "exists": true, "min32": true, "notPublicDefault": true, "insecureFlagOff": true}, {"PID": 7, "source": "actual Server /proc/PID/environ; signing code uses os.environ", "exists": true, "min32": true, "notPublicDefault": true, "insecureFlagOff": true}]}

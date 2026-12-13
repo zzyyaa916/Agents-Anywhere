@@ -1,0 +1,22 @@
+{
+  "provenance": "Transcribed from actual tools/maintenance execution responses; not an original server log",
+  "operations": [
+    {
+      "operation": "first deployment script",
+      "scriptExit": 1,
+      "maintenanceWrapperExit": 0,
+      "reason": "SQL result order mismatch only; actual77table contents equal; restored old service before migration"
+    },
+    {
+      "operation": "second deployment script",
+      "scriptExit": 0,
+      "maintenanceWrapperExit": 0
+    },
+    {
+      "operation": "ARM Connector wheel build",
+      "aaTaskRunExit": 0,
+      "GuardID": "20261213T072331-224304-30611"
+    }
+  ],
+  "maintenanceTransportFailure": "An earlier canonical-terminal4096byte truncation closed the session before production-stop execution. Corrected by file transport and short launch; no product change."
+}

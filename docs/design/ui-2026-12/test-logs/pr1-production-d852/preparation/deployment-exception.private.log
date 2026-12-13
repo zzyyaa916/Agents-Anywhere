@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/opt/agents-anywhere-fork/backups/pr1-d852-20261213T071641Z/deploy-d852.py", line 108, in <module>
+    assert fingerprint(ref)==baseline,'final restored backup differs'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: final restored backup differs

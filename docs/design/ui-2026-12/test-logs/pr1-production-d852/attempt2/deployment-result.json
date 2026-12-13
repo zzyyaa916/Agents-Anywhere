@@ -1,0 +1,568 @@
+{
+  "HEAD": "d8520cd83d68f2de2b3bcb85659647daa03f9510",
+  "startedUTC": "2026-12-13T07:54:09.510523+00:00",
+  "ordinaryWritesOpened": true,
+  "checks": [
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/api/v2/health",
+      "method": "GET",
+      "status": 200,
+      "contentType": "application/json"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/api/v2/auth/config",
+      "method": "GET",
+      "status": 200,
+      "contentType": "application/json"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/login",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/app",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/dashboard",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/install.sh",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/x-shellscript; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/_next/static/chunks/08xcn2-b4k1oz.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/_next/static/chunks/0ej8kuktn40mw.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/_next/static/chunks/0ek6ym2t5_fd7.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/_next/static/chunks/0oa629l5n6p2q.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/_next/static/chunks/0sype21wgm6rd.css",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/_next/static/chunks/0ubbcsft0ml26.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/_next/static/chunks/0vgy_wcx3ij58.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/_next/static/chunks/159hsdkd5lc-j.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/_next/static/chunks/1761u5k10elb1.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/_next/static/chunks/1nw47-f-afm28.css",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/_next/static/chunks/1thuqo8sw02q0.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/_next/static/chunks/1vjlmsy5p4wo5.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/_next/static/chunks/22nuqojbt9ntl.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/_next/static/chunks/2dns_nbxt3obb.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/_next/static/chunks/2oam3y-c-noxz.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/_next/static/chunks/30ns82q-gp99e.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/_next/static/chunks/32rj-qqly1he9.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/_next/static/chunks/35mwdyyf5l5vl.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/_next/static/chunks/3f21t0udg6-94.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/_next/static/chunks/3i3ag9ra3yfoy.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/_next/static/chunks/3txpv5nph9sqx.css",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/_next/static/chunks/3vmfr3myqelhb.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/_next/static/chunks/44hfo9dwj7p6f.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/_next/static/chunks/44rcydzpl9dg-.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/api/v2/auth/me",
+      "method": "GET",
+      "status": 401,
+      "contentType": "application/json"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/api/v2/sessions/list",
+      "method": "GET",
+      "status": 401,
+      "contentType": "application/json"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/api/v2/auth/login",
+      "method": "POST",
+      "status": 401,
+      "contentType": "application/json"
+    },
+    {
+      "base": "http://127.0.0.1:18501",
+      "path": "/api/v2/ws",
+      "kind": "unauthenticated Upgrade rejected; not authenticated-stream acceptance",
+      "status": 403
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/api/v2/health",
+      "method": "GET",
+      "status": 200,
+      "contentType": "application/json"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/api/v2/auth/config",
+      "method": "GET",
+      "status": 200,
+      "contentType": "application/json"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/login",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/app",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/dashboard",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/install.sh",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/x-shellscript; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/_next/static/chunks/08xcn2-b4k1oz.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/_next/static/chunks/0ej8kuktn40mw.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/_next/static/chunks/0ek6ym2t5_fd7.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/_next/static/chunks/0oa629l5n6p2q.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/_next/static/chunks/0sype21wgm6rd.css",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/_next/static/chunks/0ubbcsft0ml26.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/_next/static/chunks/0vgy_wcx3ij58.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/_next/static/chunks/159hsdkd5lc-j.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/_next/static/chunks/1761u5k10elb1.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/_next/static/chunks/1nw47-f-afm28.css",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/_next/static/chunks/1thuqo8sw02q0.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/_next/static/chunks/1vjlmsy5p4wo5.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/_next/static/chunks/22nuqojbt9ntl.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/_next/static/chunks/2dns_nbxt3obb.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/_next/static/chunks/2oam3y-c-noxz.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/_next/static/chunks/30ns82q-gp99e.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/_next/static/chunks/32rj-qqly1he9.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/_next/static/chunks/35mwdyyf5l5vl.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/_next/static/chunks/3f21t0udg6-94.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/_next/static/chunks/3i3ag9ra3yfoy.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/_next/static/chunks/3txpv5nph9sqx.css",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/_next/static/chunks/3vmfr3myqelhb.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/_next/static/chunks/44hfo9dwj7p6f.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/_next/static/chunks/44rcydzpl9dg-.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/api/v2/auth/me",
+      "method": "GET",
+      "status": 401,
+      "contentType": "application/json"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/api/v2/sessions/list",
+      "method": "GET",
+      "status": 401,
+      "contentType": "application/json"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/api/v2/auth/login",
+      "method": "POST",
+      "status": 401,
+      "contentType": "application/json"
+    },
+    {
+      "base": "https://81.71.71.114:9443",
+      "path": "/api/v2/ws",
+      "kind": "unauthenticated Upgrade rejected; not authenticated-stream acceptance",
+      "status": 403
+    }
+  ],
+  "taskBoundary": {
+    "oldClaudeRuns": "owner confirmed ended in this conversation; historical records retained",
+    "currentNativeThread": "01a26924-32f6-73d1-a899-76ce0fa77156",
+    "currentExecution": "independent native/Connector retained; no stop/restart/replay of native or Connector; control through already-authenticated independent SSH",
+    "pendingQueue": 0,
+    "unfinishedChannelSwitches": 0
+  },
+  "writerStoppedUTC": "2026-12-13T07:54:10.275849+00:00",
+  "finalDatabaseBackup": {
+    "file": "/opt/agents-anywhere-fork/backups/pr1-d852-20261213T071641Z/attempt2/final-stopped-writer.dump",
+    "bytes": 28358610,
+    "SHA256": "b3bb4942252e8f16ad6df018277c46980e11778d2551b0276d0587c15c0bbba6",
+    "dumpExit": 0,
+    "TOCExit": 0
+  },
+  "finalFilesBackup": {
+    "file": "/opt/agents-anywhere-fork/backups/pr1-d852-20261213T071641Z/attempt2/files-final-stopped-writer.tar.gz",
+    "SHA256": "d3f9a518c63230af8274ec6d85e3cd9ed3592beebcbdb71daf6041ef126624a9",
+    "bytes": 46771922,
+    "archiveAndListExit": 0
+  },
+  "finalRestore": {
+    "database": "aa_pr1_final_backup_d852_20261213_r2",
+    "restoreExit": 0,
+    "all77OldBusinessTablesMatch": true
+  },
+  "migration": {
+    "from": "v2_66",
+    "to": "v2_76",
+    "exitCode": 0,
+    "all77OldBusinessTablesMatch": true
+  },
+  "writeOpenDecisionUTC": "2026-12-13T07:54:48.757527+00:00",
+  "status": "DEPLOYED",
+  "endedUTC": "2026-12-13T07:55:17.271292+00:00",
+  "container": "8a60d07100d8728463fe98a9aa9dc37f913053932d66336b6fe18f70deb551a8",
+  "image": "sha256:92c15ae2c972f544a483b13867c7528241af4c72840db52a15cbb0b06f62433d",
+  "version": "2.9.0",
+  "address": "https://81.71.71.114:9443",
+  "userCount": 1,
+  "sessionCount": 40,
+  "timelineItems": 23240,
+  "nativeAndConnectorStopped": false,
+  "oldClaudeRecordsDeleted": false,
+  "rollbackExecuted": false
+}

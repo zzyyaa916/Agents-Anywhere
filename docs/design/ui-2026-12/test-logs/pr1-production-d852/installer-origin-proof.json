@@ -1,0 +1,9 @@
+{
+  "kind": "derived observation from real public HTTPS GET with normal certificate verification",
+  "URL": "https://81.71.71.114:9443/install.sh",
+  "scriptSHA256": "ad97f6bffb869569f8ae2528edf3b27006f5157ef4b8744d2c84760b93fa4230",
+  "formalHTTPSOriginPresent": true,
+  "newWheelURLPresent": true,
+  "wheelVersion": "2.9.0",
+  "installerExecutedOnUserMachine": false
+}

@@ -1,0 +1,11 @@
+{
+  "imageTag": "agents-anywhere-fork:2.9.0-d8520cd8",
+  "imageID": "sha256:92c15ae2c972f544a483b13867c7528241af4c72840db52a15cbb0b06f62433d",
+  "HEAD": "d8520cd83d68f2de2b3bcb85659647daa03f9510",
+  "baseImageID": "sha256:75cf92dad7b394e102058591996270e08ff4d498beedf82592635435feb72c65",
+  "releaseSHA256": "2a97134873f44f31680f1f6582247ad697e915d194d3a3b443dae09b232673ee",
+  "wheelSHA256": "fd6051fb3e58b59b970489650522cd2488d596e415fc7f3c6706064ec2ecefb5",
+  "buildExit": 0,
+  "webAndServerBundled": true,
+  "productionSwitched": false
+}

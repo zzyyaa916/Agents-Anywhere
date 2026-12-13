@@ -1,0 +1,86 @@
+{
+  "preparation/restore-proof.json": {
+    "originalFile": "/opt/agents-anywhere-fork/backups/pr1-d852-20261213T071641Z/restore-proof.json",
+    "SHA256": "968af4227e329ae986f893104aa0420e5b73d85a2cba11ab4c12e4da8fa84ee1"
+  },
+  "preparation/clone-migration-proof.json": {
+    "originalFile": "/opt/agents-anywhere-fork/backups/pr1-d852-20261213T071641Z/clone-migration-proof.json",
+    "SHA256": "4296edfeedf77f7d1ff9c59f9349f64dcaf2cac620da2e148659e1f5dcb3ce06"
+  },
+  "preparation/migration-data-proof.json": {
+    "originalFile": "/opt/agents-anywhere-fork/backups/pr1-d852-20261213T071641Z/migration-data-proof.json",
+    "SHA256": "9ac1d48e6d0dcf233ca2f4100834d242a99a151e594111aeee00eb862375b9ce"
+  },
+  "preparation/ta06-process-boolean.py": {
+    "originalFile": "/opt/agents-anywhere-fork/backups/pr1-d852-20261213T071641Z/ta06-process-boolean.py",
+    "SHA256": "61c21f2a365fc6852b963ec559ec2e7fd42f62774632b054cf010fc683386eeb"
+  },
+  "preparation/ta06-process-boolean.json": {
+    "originalFile": "/opt/agents-anywhere-fork/backups/pr1-d852-20261213T071641Z/ta06-process-boolean.json",
+    "SHA256": "4d17adb717446f2280e83d5aa8665c7cff5a491461ca080017d60a358249b1b8"
+  },
+  "preparation/dependency-proof.json": {
+    "originalFile": "/opt/agents-anywhere-fork/backups/pr1-d852-20261213T071641Z/dependency-proof.json",
+    "SHA256": "0b2643a68ecbfd38d0795d3b2c144e0a93f193da0ef8cd1bb4d6aaa59397eab9"
+  },
+  "preparation/candidate-image-proof.json": {
+    "originalFile": "/opt/agents-anywhere-fork/backups/pr1-d852-20261213T071641Z/candidate-image-proof.json",
+    "SHA256": "e376c6aa2f823c80f26a61c96f19163d58f2f0d30476a3db8a5ef43bb0abec5f"
+  },
+  "preparation/candidate-artifact-proof.json": {
+    "originalFile": "/opt/agents-anywhere-fork/backups/pr1-d852-20261213T071641Z/candidate-artifact-proof.json",
+    "SHA256": "52f0b3070717e8b86a4aac420898325b1533ef625265d2783cd428318ef219c6"
+  },
+  "preparation/restore-comparison-diagnostic.json": {
+    "originalFile": "/opt/agents-anywhere-fork/backups/pr1-d852-20261213T071641Z/restore-comparison-diagnostic.json",
+    "SHA256": "59b19d154450f19679f7e26e458433d231ff1af1576bfa0a1a0bdca287843ef0"
+  },
+  "preparation/deployment-result.json": {
+    "originalFile": "/opt/agents-anywhere-fork/backups/pr1-d852-20261213T071641Z/deployment-result.json",
+    "SHA256": "9b04a2db0a2ab96db6e33ce4b0b10a41500ad0682f8157eef615dd1c061fe393"
+  },
+  "preparation/deployment-exception.private.log": {
+    "originalFile": "/opt/agents-anywhere-fork/backups/pr1-d852-20261213T071641Z/deployment-exception.private.log",
+    "SHA256": "eb1e4e76f7a5458274d2ae2815260c963ce88af219da05ae86691c1ffe81ef08"
+  },
+  "attempt2/deployment-result.json": {
+    "originalFile": "/opt/agents-anywhere-fork/backups/pr1-d852-20261213T071641Z/attempt2/deployment-result.json",
+    "SHA256": "a59329e4125bc41b33cac06ed33c2a796cd6625e22181835b56bc457e8a467da"
+  },
+  "attempt2/final-old-columns-fingerprints.json": {
+    "originalFile": "/opt/agents-anywhere-fork/backups/pr1-d852-20261213T071641Z/attempt2/final-old-columns-fingerprints.json",
+    "SHA256": "0ca3957abf9c7f088dc4c1381786e21601dadacf47947fccba420f812d8cefa5"
+  },
+  "attempt2/post-deploy-live-proof.json": {
+    "originalFile": "/opt/agents-anywhere-fork/backups/pr1-d852-20261213T071641Z/attempt2/post-deploy-live-proof.json",
+    "SHA256": "60a36b3bfe941ecb97fb9678a3d068c0ba047c39a01b05226a908ae7061472c0"
+  },
+  "attempt2/connector-presence-proof.json": {
+    "originalFile": "/opt/agents-anywhere-fork/backups/pr1-d852-20261213T071641Z/attempt2/connector-presence-proof.json",
+    "SHA256": "0b7f8e20915c530949908d0459f773178b5801001c70d542123301fa139e8f5a"
+  },
+  "attempt2/ta06-after-process-boolean.json": {
+    "originalFile": "/opt/agents-anywhere-fork/backups/pr1-d852-20261213T071641Z/attempt2/ta06-after-process-boolean.json",
+    "SHA256": "4d17adb717446f2280e83d5aa8665c7cff5a491461ca080017d60a358249b1b8"
+  },
+  "attempt2/deployment-check-summary.json": {
+    "originalFile": "/opt/agents-anywhere-fork/backups/pr1-d852-20261213T071641Z/attempt2/deployment-check-summary.json",
+    "SHA256": "96bf431d076148f0ff42afa612e92420c51f5cf3471424ccb6627b3e1b303623"
+  },
+  "attempt2/production-migration.private.log": {
+    "originalFile": "/opt/agents-anywhere-fork/backups/pr1-d852-20261213T071641Z/attempt2/production-migration.private.log",
+    "SHA256": "240b8c95fdb0d0999912982e71b48f3f7a0f0e979cecf7828ebfcc786c348ab9"
+  },
+  "attempt2/deploy-d852.py": {
+    "originalFile": "/opt/agents-anywhere-fork/backups/pr1-d852-20261213T071641Z/attempt2/deploy-d852.py",
+    "SHA256": "953b56cf239c804afb723445d33af191ed2cd12070ce10029ff3722025fa4544"
+  },
+  "preparation/deploy-d852.py": {
+    "originalFile": "/opt/agents-anywhere-fork/backups/pr1-d852-20261213T071641Z/deploy-d852.py",
+    "SHA256": "14ea32fad7982bd5bff18ab6c9bc8322d701fe42a94e75b48ee807990fe69543"
+  },
+  "preparation/Dockerfile.release": {
+    "originalFile": "/opt/agents-anywhere-fork/release-2.9.0-d8520cd8/Dockerfile.release",
+    "SHA256": "eb410638a7b45bf45ae4e184a6b921149a0e2064eeac40768329419b385ca5e6"
+  }
+}
