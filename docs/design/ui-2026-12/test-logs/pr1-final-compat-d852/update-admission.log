@@ -1,0 +1,5 @@
+[20261213T061815-127070-8731] class=heavy start=2026-12-13T06:18:15+00:00 cmd=/home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr0-tools/venv/bin/python /home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-final-compat-tools/update_candidate.py
+[20261213T061815-127070-8731] admitted avail=20211MB psi_full60=0.00 disk=10G waited=0s
+[20261213T061815-127070-8731] launching scope=aa-task-20261213T061815-127070-8731
+PASS isolated56641 Server and Web now d852; business interfaces200; no model/Windows compatibility conclusion
+[20261213T061815-127070-8731] exit=0 reason=ok end=2026-12-13T06:18:18+00:00

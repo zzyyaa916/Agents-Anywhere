@@ -1,0 +1,13 @@
+{
+  "files": [
+    {
+      "file": "PR1-MSG002-independent-audit.md",
+      "SHA256": "cd023bbb1a065744e1779634777e2ea5ead33ebc5897ec70c5f050705a79565d"
+    },
+    {
+      "file": "REQUEST-ARM-UPDATE-56641.txt",
+      "SHA256": "3cc4d6d89acec6aa33a621a74a35b625cd0bebf69de501ea638b979e83eff313"
+    }
+  ],
+  "action": "hash verification only; independent code review inherited, not repeated"
+}

@@ -1,0 +1,91 @@
+{
+  "HEAD": "d8520cd83d68f2de2b3bcb85659647daa03f9510",
+  "serverPID": 127349,
+  "staticBuildHEAD": "d8520cd83d68f2de2b3bcb85659647daa03f9510",
+  "UTC": "2026-12-13T06:18:18.541617+00:00",
+  "checks": [
+    {
+      "path": "/",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/login",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/app",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/dashboard",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/api/v2/health",
+      "status": 200,
+      "contentType": "application/json"
+    },
+    {
+      "path": "/api/v2/auth/config",
+      "status": 200,
+      "contentType": "application/json"
+    },
+    {
+      "path": "POST auth/login",
+      "status": 200
+    },
+    {
+      "path": "/auth/me",
+      "status": 200
+    },
+    {
+      "path": "/sessions/list",
+      "status": 200
+    },
+    {
+      "path": "/sessions/sess_CTp8ST1Rev_QQw/meta",
+      "status": 200
+    },
+    {
+      "path": "/sessions/sess_CTp8ST1Rev_QQw/timeline",
+      "status": 200
+    },
+    {
+      "path": "/sessions/sess_CTp8ST1Rev_QQw/runtime/state",
+      "status": 200
+    },
+    {
+      "path": "/connectors/conn_W1gXLGX1J_7A4A/runtimes",
+      "status": 200
+    },
+    {
+      "path": "/task-groups/board",
+      "status": 200
+    }
+  ],
+  "database": "aa_pr1_windows_link_test",
+  "backupSHA256": "8e26a13fec12dc1730f9cbcf7742865eec2d2351dbab47b12c27af050544b444",
+  "backupCommand": [
+    "/tmp/aa280-verify.xuusHF/pkg/usr/lib/postgresql/18/bin/pg_dump",
+    "-h",
+    "/var/lib/ai-agents/codex/pr1-winlink-sockets",
+    "-p",
+    "56621",
+    "-U",
+    "codex_takeover_test",
+    "-Fc",
+    "-f",
+    "/home/aa-fork/workspaces/AI\u9879\u76ee/\u670d\u52a1\u5668\u63a2\u67e5/.ui-pr1-final-compat-tools/private/before-d852-candidate.dump",
+    "aa_pr1_windows_link_test"
+  ],
+  "backupExitCode": 0,
+  "connectorVersion": "Windows exact commit not yet supplied; do not infer from online or runtime status",
+  "node": "v24.21.0",
+  "python": "Python 3.12.16",
+  "TZ": "Asia/Shanghai",
+  "modelExecution": false
+}

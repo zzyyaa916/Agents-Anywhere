@@ -1,0 +1,20 @@
+{
+  "provenance": "Transcribed from tool execution return, not the inaccessible system Guard original. No page/requests executed; no screenshot created.",
+  "attempts": [
+    {
+      "GuardID": "20261213T061550-122484-28552",
+      "command": "aa-task-run --class heavy -- own Python browser_probe.py",
+      "exitCode": 1,
+      "stage": "Chromium launch",
+      "errorSummary": "No usable sandbox; host user namespace/AppArmor restrictions"
+    },
+    {
+      "GuardID": "20261213T061640-124231-32690",
+      "command": "aa-task-run --class heavy -- own Python browser_probe_snap.py",
+      "exitCode": 1,
+      "stage": "Snap Chromium launch",
+      "errorSummary": "Snap does not accept current HOME mount path"
+    }
+  ],
+  "security": "No sandbox disabling, TLS bypass, HOME or system policy modification."
+}

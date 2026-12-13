@@ -1,0 +1,25 @@
+{
+  "kind": "light owned disposable database maintenance, not a test or migration rerun",
+  "droppedDatabases": [
+    "aa_pr1_v76_dd4a4d3d_test",
+    "aa_pr1_v76_dd4a4d3d_pre75_test",
+    "aa_pr1_v76_dd4a4d3d_complete_test",
+    "aa_pr1_v76_dd4a4d3d_missingpk_test",
+    "aa_pr1_v76_dd4a4d3d_missingfk_test",
+    "aa_pr1_v76_dd4a4d3d_missingcheck_test",
+    "aa_pr1_v76_dd4a4d3d_weakcheck_test",
+    "aa_pr1_v76_dd4a4d3d_missingresult_test",
+    "aa_pr1_v76_dd4a4d3d_nullablephase_test",
+    "aa_pr1_v76_dd4a4d3d_wrongtype_test",
+    "aa_pr1_v76_dd4a4d3d_uniqueonly_test",
+    "aa_pr1_v76_dd4a4d3d_unvalidatedcheck_test",
+    "aa_pr1_v76_dd4a4d3d_partialindex_test",
+    "aa_pr1_v76_dd4a4d3d_missinglease_test",
+    "aa_pr1_v76_dd4a4d3d_wrongfkcolumn_test",
+    "aa_pr1_v76_dd4a4d3d_restore75_test"
+  ],
+  "fixtureSHA256": "390d06d166ac4ddd48171f465a563f11876b489dcbacc87ed11b3881ffd415bb",
+  "preserved": "all logs; v75 backup; failed probe scene; live56641; historical incident databases",
+  "UTC": "2026-12-13T06:14:17.273138+00:00",
+  "forcedDisconnects": false
+}
