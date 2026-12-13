@@ -624,6 +624,7 @@ def test_session_create_and_start_preallocates_session_and_passes_selections(tmp
             params: dict[str, Any],
             *,
             timeout: float = 30,
+            late_callback=None,
         ) -> dict[str, str]:
             self.requests.append((method, params))
             assert requested_connector_id == connector_id

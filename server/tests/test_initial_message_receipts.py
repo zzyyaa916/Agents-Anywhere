@@ -479,3 +479,50 @@ def test_foreign_initial_ack_never_proves_success_or_safe_retry(api, late, accep
         finally:
             await manager.close()
     asyncio.run(run())
+
+
+def test_initial_failure_before_dispatch_retries_on_same_session(api):
+    service, store, manager, device, owner, payload = setup_initial(api)
+
+    async def run():
+        sock = CreateSocket(manager, device)
+        await manager.register(device, sock)
+        original = service._accept_execution_work
+        service._accept_execution_work = AsyncMock(side_effect=SessionRunConflictError("pre-dispatch rejection"))
+        try:
+            with pytest.raises(SessionRunConflictError):
+                await service.create_and_start_session(payload, user_id=owner)
+            sid = service._accept_execution_work.await_args.args[0]
+            receipt = await row(store, sid, payload.clientMessageId)
+            assert receipt["state"] == "failed" and receipt["phase"] == "not_dispatched"
+            assert not sock.sent
+            service._accept_execution_work = original
+            assert (await service.send_message(sid, MessageCreateRequest(content=payload.content,
+                clientMessageId=payload.clientMessageId), user_id=owner)).ok
+            assert sock.sent[0]["params"]["sessionId"] == sid and len(sock.sent) == 1
+        finally:
+            await manager.close()
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("method", ["send", "steer"])
+def test_shared_message_entries_never_return_success_for_inner_unknown_without_ok(api, method):
+    service, store, manager, device, owner, payload = setup_initial(api)
+
+    async def run():
+        sock = CreateSocket(manager, device)
+        await manager.register(device, sock)
+        try:
+            created = await service.create_and_start_session(payload, user_id=owner)
+            sid = created["session"].id
+            sock.result = lambda frame: {"messageAccepted": None, "phase": "outcome_unknown"}
+            service._read_runtime_status.return_value = "running" if method == "steer" else "idle"
+            with pytest.raises(SessionRunConflictError):
+                if method == "steer":
+                    await service.steer_session(sid, SessionSteerRequest(content="unknown", clientMessageId="inner-unknown"), user_id=owner)
+                else:
+                    await service.send_message(sid, MessageCreateRequest(content="unknown", clientMessageId="inner-unknown"), user_id=owner)
+            assert (await row(store, sid, "inner-unknown"))["state"] == "unknown"
+        finally:
+            await manager.close()
+    asyncio.run(run())
