@@ -306,10 +306,22 @@ async def read_runtime_state_snapshot(
     background, where a real change is pushed to subscribers.
     """
 
-    cached_state = await runtime_state_cache.get(session.id)
-    if cached_state is not None:
-        return project_quota_state(session, cached_state)
-    return project_quota_state(session, await db.get_session_runtime_state(session.id, user_id=user_id))
+    state = await runtime_state_cache.get(session.id)
+    if state is None:
+        state = await db.get_session_runtime_state(session.id, user_id=user_id)
+    return await with_active_run_start(db, project_quota_state(session, state))
+
+
+async def with_active_run_start(db: Store, state: SessionRuntimeState) -> SessionRuntimeState:
+    if state.status != "running":
+        return state
+    active = await db.get_active_run(state.sessionId)
+    if not active or active["status"] != "running" or (
+        active["externalSessionId"] != state.externalSessionId
+        or active["runtimeId"] != state.runtimeId
+    ):
+        return state
+    return state.model_copy(update={"metadata": {**state.metadata, "activeRunStartedAt": active["startedAt"]}})
 
 
 async def refresh_runtime_state_in_background(
@@ -727,7 +739,7 @@ async def session_runtime_state(
         )
     except KeyError:
         raise HTTPException(status_code=404, detail="session not found") from None
-    return SessionRuntimeStateResponse(state=state, serverTime=utc_now())
+    return SessionRuntimeStateResponse(state=await with_active_run_start(db, state), serverTime=utc_now())
 
 
 @router.get("/{session_id}/runtime/capabilities", response_model=ProtocolCapabilitiesResponse)

@@ -11,6 +11,8 @@ export function AutoResumeControl({
   const key = JSON.stringify([token, sessionId]),
     active = React.useRef(key);
   active.current = key;
+  const revision = React.useRef(0);
+  const saving = React.useRef<string | null>(null);
   const [saved, setSaved] = React.useState<{
       key: string;
       view: ResumeView;
@@ -22,15 +24,15 @@ export function AutoResumeControl({
     let current = true;
     setBusy(false);
     setError("");
-    const read = () =>
-      void autoResumeApi
-        .get(token, sessionId)
-        .then((view) => {
-          if (current) setSaved({ key, view });
-        })
-        .catch(() => {
-          if (current) setError("自动续跑状态读取失败");
-        });
+    const read = () => {
+      if (saving.current === key) return;
+      const request = ++revision.current;
+      void autoResumeApi.get(token, sessionId).then((view) => {
+        if (current && revision.current === request) setSaved({ key, view });
+      }).catch(() => {
+        if (current && revision.current === request) setError("自动续跑状态读取失败");
+      });
+    };
     read();
     const timer = setInterval(read, 15000);
     return () => {
@@ -65,6 +67,9 @@ export function AutoResumeControl({
             checked={enabled}
             disabled={busy || !data?.available}
             onChange={async (e) => {
+              if (saving.current === key) return;
+              saving.current = key;
+              ++revision.current;
               const next = e.target.checked;
               setBusy(true);
               try {
@@ -76,6 +81,7 @@ export function AutoResumeControl({
               } catch {
                 if (active.current === key) setError("自动续跑设置保存失败");
               } finally {
+                if (saving.current === key) saving.current = null;
                 if (active.current === key) setBusy(false);
               }
             }}
@@ -96,7 +102,7 @@ export function AutoResumeControl({
         {pendingText}
       </span>
       {data && error && (
-        <span className="sr-only" role="status">
+        <span className="ml-2 text-destructive" role="alert">
           {error}
         </span>
       )}

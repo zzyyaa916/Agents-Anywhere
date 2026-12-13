@@ -6,7 +6,7 @@ import time
 from sqlalchemy import select, update
 from sqlalchemy.dialects.postgresql import insert
 
-from agent_server.core.auto_resume import ACTIVE, fingerprint
+from agent_server.core.auto_resume import ACTIVE, MAX_WAIT_SECONDS, fingerprint
 from agent_server.infra.db import schema as db
 
 
@@ -94,8 +94,12 @@ class AutoResumeRepositoryMixin:
     async def cancel_auto_resume(self, session_id, *, stopped=False, enabled=None):
         async with self._engine.begin() as conn:
             config = await self._resume_settings(conn, session_id)
-            config.update(generation=config["generation"] + 1, chainCount=0)
-            if enabled is not None:
+            if enabled is not None and config["enabled"] == enabled:
+                return
+            config["generation"] += 1
+            if enabled is None:
+                config["chainCount"] = 0
+            else:
                 config["enabled"] = enabled
             if stopped:
                 config["stoppedRun"] = (
@@ -106,14 +110,27 @@ class AutoResumeRepositoryMixin:
                     )
                 ).scalar_one_or_none()
             await self._save_resume_settings(conn, session_id, config)
-            await conn.execute(
-                update(db.session_auto_resumes)
-                .where(
-                    db.session_auto_resumes.c.session_id == session_id,
-                    db.session_auto_resumes.c.state.in_(ACTIVE),
-                )
-                .values(state="cancelled", next_check_at=0)
-            )
+            events = db.session_auto_resumes
+            rows = (await conn.execute(
+                select(events).where(
+                    events.c.session_id == session_id,
+                    events.c.state.in_(ACTIVE | {"cancelled"}),
+                ).with_for_update()
+            )).mappings().all()
+            for row in rows:
+                payload = json.loads(row["payload"])
+                if row["state"] == "cancelled" and not payload.get("disabledBySetting"):
+                    continue
+                state = "cancelled"
+                payload.pop("disabledBySetting", None)
+                if enabled is False:
+                    payload["disabledBySetting"] = True
+                elif enabled is True and time.time() - payload["createdAt"] <= MAX_WAIT_SECONDS:
+                    state = "waiting"
+                    payload["generation"] = config["generation"]
+                await conn.execute(update(events).where(events.c.id == row["id"]).values(
+                    state=state, payload=json.dumps(payload), next_check_at=0,
+                ))
 
     async def register_auto_interruption(
         self, session, kind, metadata, error, quota, active
@@ -163,6 +180,7 @@ class AutoResumeRepositoryMixin:
                 "quota": quota,
                 "createdAt": time.time(),
                 "generation": config["generation"],
+                **({"disabledBySetting": True} if not config["enabled"] and state == "cancelled" else {}),
                 "cursor": cursor,
                 "attempt": config["chainCount"],
                 "originalMessageId": (active.get("params") or {}).get(
@@ -260,7 +278,7 @@ class AutoResumeRepositoryMixin:
                     .values(state=target)
                 )
 
-    async def authorize_auto_resume(self, identifier):
+    async def authorize_auto_resume(self, identifier, *, expected_generation=None):
         async with self._engine.begin() as conn:
             original = (
                 (
@@ -290,6 +308,7 @@ class AutoResumeRepositoryMixin:
                 row["state"] not in ACTIVE
                 or not config["enabled"]
                 or payload["generation"] != config["generation"]
+                or (expected_generation is not None and payload["generation"] != expected_generation)
                 or config["chainCount"] >= 3
             ):
                 return None

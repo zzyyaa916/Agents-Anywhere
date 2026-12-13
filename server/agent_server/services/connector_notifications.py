@@ -697,6 +697,10 @@ class SessionStateNotificationHandler:
                 runtime_id=runtime_id,
                 external_session_id=external_session_id,
             )
+        if runtime_state["status"] == "running":
+            active = await self._store.get_active_run(session_id)
+            if active and active.get("externalSessionId") == external_session_id and active.get("runtimeId") == runtime_id:
+                runtime_state["metadata"]["activeRunStartedAt"] = active["startedAt"]
         interrupted_run = await self._store.get_active_run(session_id) if runtime_state["status"] == "error" else None
         if runtime_state["status"] in {"idle", "error"}:
             await self._store.clear_active_run(session_id)

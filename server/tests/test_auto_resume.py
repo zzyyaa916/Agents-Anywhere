@@ -727,3 +727,22 @@ def test_native_user_intervention_during_confirmation_cancels_dispatch(setup):
     assert not any(
         c.args[1] == "session.send_message" for c in s.rpc.request.call_args_list
     )
+
+
+def test_reenable_rearms_disabled_interruption_but_not_explicit_stop(setup):
+    s = setup
+    prepare(s)
+    event = interrupt(s)
+    asyncio.run(s.store.cancel_auto_resume(s.sid, enabled=False))
+    assert asyncio.run(s.store.auto_resume_view(s.sid))["pending"]["state"] == "cancelled"
+    asyncio.run(s.store.cancel_auto_resume(s.sid, enabled=True))
+    rearmed = asyncio.run(s.store.auto_resume_view(s.sid))["pending"]
+    assert rearmed["id"] == event["id"]
+    assert rearmed["state"] == "waiting"
+    assert asyncio.run(s.store.authorize_auto_resume(
+        rearmed["id"], expected_generation=event["generation"],
+    )) is None
+    asyncio.run(s.store.cancel_auto_resume(s.sid, enabled=False))
+    asyncio.run(s.store.cancel_auto_resume(s.sid, stopped=True))
+    asyncio.run(s.store.cancel_auto_resume(s.sid, enabled=True))
+    assert asyncio.run(s.store.auto_resume_view(s.sid))["pending"]["state"] == "cancelled"

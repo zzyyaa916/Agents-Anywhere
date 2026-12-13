@@ -1868,7 +1868,7 @@ export function SessionDetail({
                 <span>
                   {runtimeStatus === "waiting" || runtimeStatus === "pending"
                     ? tSession("runtimePending", { runtime: takeoverAgent })
-                    : <RuntimeWorkTimer key={session.id} label={tSession("runtimeWorking", { runtime: takeoverAgent })} />}
+                    : <RuntimeWorkTimer startedAt={runtimeState?.metadata.activeRunStartedAt} serverTime={state?.serverTime} label={tSession("runtimeWorking", { runtime: takeoverAgent })} />}
                 </span>
               </div>
             ) : null}
@@ -2355,14 +2355,20 @@ const LiveTimelineGroupEntry = React.memo(function LiveTimelineGroupEntry({
     && keys.every((key) => key === "group" || previous[key] === next[key])
 })
 
-function RuntimeWorkTimer({ label }: { label: string }) {
-  const [started] = React.useState(Date.now)
-  const [now, setNow] = React.useState(started)
+function RuntimeWorkTimer({ label, startedAt, serverTime }: { label: string; startedAt: unknown; serverTime?: string }) {
+  const start = typeof startedAt === "string" ? Date.parse(startedAt) : Number.NaN
+  const clockOffset = React.useMemo(() => {
+    const sampled = Date.parse(serverTime ?? "")
+    return Number.isFinite(sampled) ? sampled - Date.now() : 0
+  }, [serverTime])
+  const [now, setNow] = React.useState(Date.now)
   React.useEffect(() => {
+    if (!Number.isFinite(start)) return
+    setNow(Date.now())
     const timer = window.setInterval(() => setNow(Date.now()), 1000)
     return () => window.clearInterval(timer)
-  }, [])
-  return <>{label} · {formatToolDuration(now - started)}</>
+  }, [start])
+  return <>{label}{Number.isFinite(start) ? ` · ${formatToolDuration(now + clockOffset - start)}` : null}</>
 }
 
 export function TimelineGroupEntry({

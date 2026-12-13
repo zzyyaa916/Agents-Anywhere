@@ -1,4 +1,3 @@
-from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -99,10 +98,7 @@ async def quota_state(
     quota = session.quotaLimit
     if quota and quota.get("state") == "ready":
         quota = await run_service.finish_quota(session_id, expected=quota)
-    deadline = quota_deadline(quota.get("resetsAt")) if quota else None
-    if quota and quota.get("state") == "limited" and (
-        deadline is None or deadline <= datetime.now(UTC)
-    ):
+    if quota and quota.get("state") == "limited":
         quota = await cached_usage_recheck(conn, session, quota, run_service, user_id)
     return await recovery_response(conn, session, quota)
 

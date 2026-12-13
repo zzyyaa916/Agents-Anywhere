@@ -302,7 +302,9 @@ class AutoResumeService:
     async def dispatch(self, event, session, user_id):
         identifier = event["id"]
         # Ownership and a fresh user generation are checked under the session row lock.
-        selected = await self.store.authorize_auto_resume(identifier)
+        selected = await self.store.authorize_auto_resume(
+            identifier, expected_generation=event["payload"]["generation"],
+        )
         if selected is None:
             return
         await self.marker(event, "sending", selected)
