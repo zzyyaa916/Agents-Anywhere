@@ -1107,12 +1107,6 @@ export function TaskComposer() {
       onDrop={onDrop}
     >
       <DragOverlay isDragging={isDragging} />
-      <div className="absolute right-4 top-4 flex gap-3">
-      <button onClick={() => setShowBoard(true)}>任务看板</button>
-      <button onClick={()=>setScheduled(true)}>定时任务与运行时</button>
-      <button onClick={()=>setCommittee(true)}>临时委员会</button>
-      <button onClick={()=>setExtensions(true)}>MCP 与扩展</button>
-      </div>
       {showCollapsedBrand ? (
         <div className="absolute left-13 top-2.5 flex h-9 items-center">
           <button

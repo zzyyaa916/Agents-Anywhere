@@ -149,3 +149,14 @@ for (const amount of ["0", "0.00", "-0.10"])
    (async()=>new Response(JSON.stringify({is_available:true,balance_infos:[{currency:"CNY",total_balance:amount}]}))) as typeof fetch)
   assert.equal(row.status,"insufficient");assert.ok(row.accountKey);assert.equal(row.balances[0]?.total,amount)
  })
+
+test("official authorization header accepts standard HTTP casing", async () => {
+  const result = await readBalance({
+    get: name => name === "deepseekAuth" ? {
+      authorize: async () => ({ kind: "api-key", headers: { Authorization: "Bearer fixture" } }),
+    } : undefined,
+  }, async () => Response.json({
+    is_available: true, balance_infos: [{currency:"CNY",total_balance:"12"}],
+  }), "deepseek-official");
+  assert.equal(result.status, "available");
+});

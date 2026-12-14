@@ -73,7 +73,7 @@ class DshBalanceService:
         try:
             value = {"status": "unknown"}
             try:
-                if await self.rpc.is_online(connector_id):
+                if await asyncio.wait_for(self.rpc.is_online(connector_id), 3):
                     value = await asyncio.wait_for(
                         self.rpc.request(
                             connector_id,
@@ -89,9 +89,9 @@ class DshBalanceService:
                                     else {}
                                 ),
                             },
-                            timeout=10,
+                            timeout=12,
                         ),
-                        10,
+                        13,
                     )
             except Exception:  # noqa: BLE001 - never retain positive recovery on failed reads
                 value = {"status": "unknown"}
@@ -108,11 +108,11 @@ class DshBalanceService:
         finally:
             self.pending.pop(key, None)
 
-    async def list(self, user_id):
+    async def list(self, user_id, *, force=False):
         sources = await self.store.dsh_balance_sources(user_id)
         return await asyncio.gather(
             *(
-                self.get(r["connectorId"], r["runtimeId"], user_id=user_id)
+                self.get(r["connectorId"], r["runtimeId"], user_id=user_id, force=force)
                 for r in sources
             )
         )

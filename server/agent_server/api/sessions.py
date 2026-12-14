@@ -971,45 +971,25 @@ async def session_snapshot(
         await usage_recorder.touch_session_view(session, user_id=user_id)
 
         stage_started_at = time.monotonic()
-        notices = await read_session_notices_for_snapshot(manager, session)
-        log_snapshot_stage("notices", stage_started_at)
-
-        stage_started_at = time.monotonic()
-        # First paint must not wait on a runtime-owned history read.
-        runtime_state = await read_runtime_state_snapshot(
-            db,
-            runtime_state_cache,
-            session,
-            user_id,
-        )
-        log_snapshot_stage("runtime_state", stage_started_at)
+        # Authorization has completed. The reads are independent and use
+        # separate repository connections. Recheck status after the timeline fence.
+        runtime_state = await read_runtime_state_snapshot(db, runtime_state_cache, session, user_id)
         session = session_with_runtime_state(session, runtime_state)
-
-        stage_started_at = time.monotonic()
         session = await with_effective_session_connector_status(manager, session)
-        log_snapshot_stage("connector_status", stage_started_at)
+        log_snapshot_stage("runtime_state", stage_started_at)
 
         stage_started_at = time.monotonic()
-        runtime_capabilities = await read_session_capabilities_with_fallback(
-            db,
-            manager,
-            session,
-            user_id,
+        notices, runtime_capabilities, model_catalog, permission_catalog = await asyncio.gather(
+            read_session_notices_for_snapshot(manager, session),
+            read_session_capabilities_with_fallback(db, manager, session, user_id),
+            catalogs.model_catalog(
+                session.connectorId, runtime_id=_session_runtime_id(session), user_id=user_id,
+            ),
+            catalogs.permission_catalog(
+                session.connectorId, runtime_id=_session_runtime_id(session), user_id=user_id,
+            ),
         )
-        log_snapshot_stage("capabilities", stage_started_at)
-
-        stage_started_at = time.monotonic()
-        model_catalog = await catalogs.model_catalog(
-            session.connectorId,
-            runtime_id=_session_runtime_id(session),
-            user_id=user_id,
-        )
-        permission_catalog = await catalogs.permission_catalog(
-            session.connectorId,
-            runtime_id=_session_runtime_id(session),
-            user_id=user_id,
-        )
-        log_snapshot_stage("catalogs", stage_started_at)
+        log_snapshot_stage("notices_capabilities_catalogs", stage_started_at)
 
         stage_started_at = time.monotonic()
         async with timeline_write_buffer.session_fence(session_id):
@@ -2084,9 +2064,10 @@ async def delete_session_contents(
     terminals: TerminalBroker = Depends(get_terminal_broker),
 ) -> None:
     try:
-        await delete_history_data(session_id, user_id=user_id, project=False, store=store,
-            runtime_state_cache=runtime_state_cache, timeline_buffer=timeline_buffer, terminals=terminals,
-            manager=manager, delete_contents=True)
+        async with asyncio.timeout(40):
+            await delete_history_data(session_id, user_id=user_id, project=False, store=store,
+                runtime_state_cache=runtime_state_cache, timeline_buffer=timeline_buffer, terminals=terminals,
+                manager=manager, delete_contents=True)
     except PermissionError:
         raise HTTPException(status_code=403, detail="forbidden") from None
     except KeyError:

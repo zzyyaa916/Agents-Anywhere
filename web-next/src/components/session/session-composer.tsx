@@ -320,16 +320,16 @@ export function SessionComposer({
       selectionId: reasoning.selectionId,
     })),
   })) ?? []
-  const modelSelectionValue = modelIdsForSelectionId(modelCatalog, runtimeSelections.model ?? null, dsh)
+  const modelSelectionValue = modelIdsForSelectionId(modelCatalog, runtimeSelections.model ?? null, true)
   const permissionSelectionValue = permissionIdForSelectionId(permissionCatalog, runtimeSelections.permission ?? null, dsh)
   const permissionValue = permissionSelectionValue
   const modelValue = modelSelectionValue?.modelId ?? ""
   const effortValue = modelSelectionValue?.reasoningId ?? ""
   const useDefaultModel = runtimeModelKnown && runtimeSelections.model === null
-  const selectedModel = dsh ? modelValue : currentCatalogId(modelItems, modelValue, creatingSession, useDefaultModel)
+  const selectedModel = modelValue || (!dsh && creatingSession ? currentCatalogId(modelItems, "", true, useDefaultModel) : "")
   const selectedModelItem = modelItems.find((item) => item.id === selectedModel)
   const effortItems = selectedModelItem?.reasoningItems ?? []
-  const selectedReasoning = dsh ? effortValue : currentCatalogId(effortItems, effortValue, creatingSession, useDefaultModel)
+  const selectedReasoning = effortValue || (!dsh && creatingSession ? currentCatalogId(effortItems, "", true, useDefaultModel) : "")
   const permissionLabel =
     permissionItems.find((item) => item.id === selectedPermissionMode)?.label ??
     (dsh && actualPermission
@@ -339,9 +339,11 @@ export function SessionComposer({
     permissionItems.find((item) => item.enabled)?.label ??
     tNew("permissionMode")
   const modelMismatch = runtimeState?.metadata.modelSelectionMismatch === true
-  const modelLabel = selectedModelItem?.label
+  const modelLabel = selectedModelItem && !selectedModelItem.enabled
+    ? selectedModelItem.label + " · " + (selectedModelItem.disabledReason || "模型不可用")
+    : selectedModelItem?.label
     ?? (dsh && actualModel?.model ? `${actualModel.model}（${actualModel.provider}）` : null)
-    ?? tNew("runtimeDefault")
+    ?? (useDefaultModel ? tNew("runtimeDefault") : runtimeSelections.model ? "所选模型不在当前目录" : "模型未确认")
   const effortLabel = effortItems.find((item) => item.id === selectedReasoning)?.label ?? (dsh ? actualModel?.reasoningEffort : null) ?? tNew("reasoning")
   const contextUsed = typeof runtimeState?.contextUsed === "number" ? runtimeState.contextUsed : null
   const contextLimit = typeof runtimeState?.contextLimit === "number" && runtimeState.contextLimit > 0 ? runtimeState.contextLimit : null
@@ -384,7 +386,7 @@ export function SessionComposer({
   const chooseModel = (modelId: string, reasoningId: string) => {
     if (!modelMismatch && modelId === selectedModel && reasoningId === selectedReasoning) return
     const nextSelection = selectionIdForModelCatalog(modelCatalog, modelId, reasoningId)
-    if (!nextSelection) return
+    if (!nextSelection) return toast.error("当前模型不支持所选思考强度")
     void onSelectionChange({ model: nextSelection })
   }
   const planningIntent = parsePlanningCommand(value)
@@ -909,12 +911,12 @@ export function SessionComposer({
                 <>
                 {modelItems.length > 0 ? (
                   <ModelThinkingControl
-                    models={modelItems}
+                    models={effortSelectorDisabled ? modelItems.map(item => ({ ...item, enabled: item.enabled && !item.reasoningItems.length })) : modelItems}
                     modelLabel={modelLabel}
                     effortLabel={effortLabel}
                     selectedModel={selectedModel}
                     selectedReasoning={selectedReasoning}
-                    disabled={modelSelectorDisabled || effortSelectorDisabled}
+                    disabled={modelSelectorDisabled || (effortSelectorDisabled && modelItems.every(item => item.reasoningItems.length > 0))}
                     pending={modelPending}
                     nextTurnLabel={tNew("nextTurn")}
                     onSelect={chooseModel}
@@ -1095,7 +1097,7 @@ type ModelThinkingOption = {
   id: string
   label: string
   enabled: boolean
-  reasoningItems: { id: string; label: string; enabled: boolean }[]
+  reasoningItems: { id: string; label: string; enabled: boolean; default?: boolean }[]
 }
 
 function ModelThinkingControl({
@@ -1123,8 +1125,8 @@ function ModelThinkingControl({
   const [view, setView] = React.useState<"effort" | "models">("effort")
   const [drag, setDrag] = React.useState(false)
   const trackRef = React.useRef<HTMLDivElement>(null)
-  const model = models.find((item) => item.id === selectedModel) ?? models[0]
-  const efforts = model?.reasoningItems ?? []
+  const model = models.find((item) => item.id === selectedModel)
+  const efforts = model?.reasoningItems.filter(item => item.enabled) ?? []
   const index = Math.max(0, efforts.findIndex((item) => item.id === selectedReasoning))
   const [preview, setPreview] = React.useState(index)
   const max = preview === efforts.length - 1 && efforts.length > 1
@@ -1150,8 +1152,8 @@ function ModelThinkingControl({
         >
           <Zap className="size-3.5 shrink-0" aria-hidden="true" />
           <span className="min-w-0 max-w-40 truncate">{modelLabel}</span>
-          {efforts.length > 0 ? <span className="text-[#a8a8a0]">·</span> : null}
-          {efforts.length > 0 ? <b className="shrink-0 font-semibold" style={{ color: max ? "#8b5cf6" : undefined }}>{efforts[Math.min(preview, efforts.length - 1)]?.label ?? effortLabel}</b> : null}
+          {selectedReasoning && efforts.some(e => e.id === selectedReasoning) ? <span className="text-[#a8a8a0]">·</span> : null}
+          {selectedReasoning && efforts.some(e => e.id === selectedReasoning) ? <b className="shrink-0 font-semibold" style={{ color: max ? "#8b5cf6" : undefined }}>{efforts[Math.min(preview, efforts.length - 1)]?.label ?? effortLabel}</b> : null}
           {pending ? <Badge variant="secondary">{nextTurnLabel}</Badge> : null}
           <span aria-hidden="true" className="text-[#a8a8a0]">▾</span>
         </button>
@@ -1168,7 +1170,7 @@ function ModelThinkingControl({
                   disabled={!item.enabled}
                   className="flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-[13px] hover:bg-accent disabled:opacity-40"
                   onClick={() => {
-                    onSelect(item.id, item.reasoningItems.find((reason) => reason.id === selectedReasoning)?.id ?? item.reasoningItems.find((reason) => reason.enabled)?.id ?? "")
+                    onSelect(item.id, item.reasoningItems.find((reason) => reason.enabled && reason.id === selectedReasoning)?.id ?? item.reasoningItems.find(reason => reason.enabled && reason.default)?.id ?? item.reasoningItems.find((reason) => reason.enabled)?.id ?? "")
                     setView("effort")
                   }}
                 >
@@ -1181,7 +1183,7 @@ function ModelThinkingControl({
         ) : (
           <div className="px-1 pb-1 pt-1 text-center">
             <div className="h-6 text-[15px] font-semibold" style={{ color: max ? "#8b5cf6" : undefined }}>
-              {efforts[Math.min(preview, Math.max(0, efforts.length - 1))]?.label ?? effortLabel}
+              {!model ? "请选择模型" : !efforts.length ? "此模型不支持思考强度" : efforts[Math.min(preview, efforts.length - 1)]?.label ?? effortLabel}
             </div>
             <button type="button" className="mb-2 text-xs text-muted-foreground hover:text-foreground" onClick={() => setView("models")}>{modelLabel} ›</button>
             {efforts.length > 0 ? (

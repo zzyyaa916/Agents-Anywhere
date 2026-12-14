@@ -46,3 +46,34 @@ test('a late preference never replaces a manual selection or a deliberate desele
 test('discussion entry retains DSH all-members selection instead of the single default',async t=>{
  const view=await mount(t,true);await view.load();assert.deepEqual(view.selected(),['codex','claude'])
 })
+
+const sample = (runtime, id=runtime) => ({catalog:{runtime,models:[{id,displayName:id,selectionId:'sel-'+id,reasoningItems:[],metadata:{}}]}})
+test('replacement catalog wins even if the cancelled request completes last',async t=>{
+ const view=await mount(t)
+ const pending=[]
+ dashboardApi.getConnectorRuntimeModelCatalog.mock.mockImplementation((_,device,runtime,signal)=>new Promise(resolve=>pending.push({resolve,signal,runtime})))
+ const toggle=ai=>act(async()=>view.host.querySelector('[data-slot="new-session-ai"][data-ai="'+ai+'"]').click())
+ await toggle('codex');await toggle('codex');await toggle('claude')
+ assert.ok(pending[0].signal.aborted)
+ await act(async()=>pending.at(-1).resolve(sample('claude','new-model')))
+ await act(async()=>pending[0].resolve(sample('codex','stale')))
+ assert.equal(view.host.querySelector('select').value,'new-model')
+ assert.doesNotMatch(view.host.textContent,/stale|读取模型…/)
+})
+test('empty, disabled, wrong provider, offline and timeout recover through refresh',async t=>{
+ const view=await mount(t)
+ const disabled=sample('codex');disabled.catalog.models[0].enabled=false
+ const answers=[{catalog:{models:[]}},disabled,sample('claude'),Error('offline'),Error('timeout'),sample('codex','recovered')]
+ dashboardApi.getConnectorRuntimeModelCatalog.mock.mockImplementation(async()=>{
+   const answer=answers.shift()
+   if(answer instanceof Error)throw answer
+   return answer
+ })
+ await view.load()
+ for(let i=0;i<5;i++){
+   assert.equal(view.host.querySelector('select').disabled,true)
+   assert.doesNotMatch(view.host.textContent,/读取模型…/)
+   await act(async()=>[...view.host.querySelectorAll('button')].find(b=>b.textContent==='刷新模型').click())
+ }
+ assert.equal(view.host.querySelector('select').value,'recovered')
+})

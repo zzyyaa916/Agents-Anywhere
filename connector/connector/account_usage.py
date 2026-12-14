@@ -421,7 +421,7 @@ class AccountUsageRpc:
             native = getattr(entry.runtime, "native_runtime", entry.runtime)
             try:
                 await asyncio.wait_for(native._ensure_client(), 2)
-                return await native._client.request("getAccountBalance", {k: params[k] for k in ("externalSessionId", "sessionId") if k in params}, timeout=8)
+                return await native._client.request("getAccountBalance", {k: params[k] for k in ("externalSessionId", "sessionId") if k in params}, timeout=9)
             except Exception:  # noqa: BLE001 - credentials and upstream errors stay local
                 return {"status": "unknown", "balances": [], "accountKey": None}
         runtime_id = params.get("runtimeId")

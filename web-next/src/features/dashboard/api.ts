@@ -181,7 +181,7 @@ export class DashboardApi {
   }
 
   deleteSession(token: string, sessionId: string): Promise<void> {
-    return this.client.delete(`/sessions/${encodeURIComponent(sessionId)}/contents`, { token });
+    return this.client.delete(`/sessions/${encodeURIComponent(sessionId)}/contents`, { token, signal: AbortSignal.timeout(45000) });
   }
 
   deleteProject(token: string, projectId: string, expectedSessionCount?: number): Promise<ProjectDeleteResponse> {
@@ -871,10 +871,11 @@ export class DashboardApi {
     token: string,
     connectorId: string,
     runtimeId: string,
+    signal?: AbortSignal,
   ): Promise<ProtocolModelCatalogResponse> {
     return this.client.get<ProtocolModelCatalogResponse>(
       `/connectors/${encodeURIComponent(connectorId)}/runtimes/${encodeURIComponent(runtimeId)}/catalogs/model`,
-      { token },
+      { token, signal },
     );
   }
 

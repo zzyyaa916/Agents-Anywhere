@@ -24,7 +24,7 @@ export function costCsv(data: CostReport) {
   const quote = (v: unknown) =>
     '"' + String(v ?? "").replaceAll('"', '""') + '"';
   return [
-    ["dimension", "key", "tokens", "estimated_cost", "currency"],
+    ["dimension", "key", "tokens", "estimated_cost", "currency", "unpriced_tokens"],
     ...(["byDay", "byAI", "byProject", "categories"] as const).flatMap((k) =>
       data[k].map((r) => [
         k,
@@ -32,6 +32,7 @@ export function costCsv(data: CostReport) {
         r.tokens,
         r.cost,
         data.currency,
+        r.unpricedTokens,
       ]),
     ),
   ]

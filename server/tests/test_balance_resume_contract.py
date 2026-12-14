@@ -69,3 +69,20 @@ def test_same_balance_for_usage_display_and_resume_gate(setup, amount, state, se
     assert len(
         [c for c in s.rpc.request.call_args_list if c.args[1] == "session.send_message"]
     ) == int(sent)
+
+def test_balance_manual_refresh_bypasses_unknown_cache():
+    import asyncio
+    from unittest.mock import AsyncMock
+
+    async def run():
+        store = SimpleNamespace(dsh_balance_sources=AsyncMock(return_value=[{"connectorId":"c","runtimeId":"d"}]))
+        rpc = SimpleNamespace(is_online=AsyncMock(side_effect=[False, True]), request=AsyncMock(return_value={
+            "status":"available", "accountKey":"a"*64, "balances":[{"currency":"CNY","total":"10.25"}],
+        }))
+        service = DshBalanceService(store, rpc)
+        assert (await service.list("u"))[0]["status"] == "unknown"
+        assert (await service.list("u"))[0]["status"] == "unknown"
+        assert (await service.list("u", force=True))[0]["balances"][0]["total"] == "10.25"
+        rpc.request.assert_awaited_once()
+
+    asyncio.run(run())

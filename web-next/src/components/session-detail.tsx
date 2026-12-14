@@ -297,7 +297,8 @@ function runtimeStateWithSelectionResult(
   selectionPatch: Record<string, string | null>,
   resultState: SessionRuntimeState | null | undefined,
 ): SessionRuntimeState {
-  const nextState = resultState && (!state || resultState.updatedSeq >= state.updatedSeq) ? resultState : state
+  if (state && resultState && resultState.updatedSeq < state.updatedSeq) return state
+  const nextState = resultState ?? state
   return runtimeStateWithSelections(nextState, session, {
     ...selectionPatch,
     ...(resultState?.selections ?? {}),
@@ -377,11 +378,28 @@ export function SessionDetail({
   } = useWorkspace()
   const quotaRecoveryRef = React.useRef<(() => Promise<boolean>) | null>(null)
   const recoverQuota = React.useCallback(() => quotaRecoveryRef.current?.(), [])
+  const isLocalOptimisticSession = isOptimisticSession(sessionId)
   const initialOptimisticState = getOptimisticSessionState(sessionId)
   const [state, setState] = React.useState<SessionRemoteState | null>(() =>
     initialOptimisticState ? remoteStateFromOptimisticState(initialOptimisticState) : null,
   )
   const [loading, setLoading] = React.useState(() => !initialOptimisticState)
+  const [preview, setPreview] = React.useState<{ id: string; token: string; items: TimelineItem[] } | null>(null)
+  const previewItems = loading && preview?.id === sessionId && preview.token === token ? preview.items : undefined
+  // Slow Connector reads must not gate the persisted timeline. Never apply
+  // preview cursors, runtime settings, approvals or permissions to live state.
+  React.useEffect(() => {
+    if (!loading || state || !token || !sessionId || isLocalOptimisticSession) return
+    let active = true
+    const timer = window.setTimeout(() => {
+      void dashboardApi.getLatestSessionTimeline(token, sessionId, 20).then(result => {
+        if (active && result.sessionId === sessionId && result.items.length) {
+          setPreview({ id: sessionId, token, items: result.items })
+        }
+      }).catch(() => undefined)
+    }, 140)
+    return () => { active = false; window.clearTimeout(timer) }
+  }, [loading, state, token, sessionId, isLocalOptimisticSession])
   const [error, setError] = React.useState<string | null>(null)
   const planning = useSessionPlanning(token, sessionId)
   const runtimeErrorText = useRuntimeErrorText()
@@ -522,7 +540,6 @@ export function SessionDetail({
   }, [runtimeState, runtimeStatus, session, state?.eventCursor, state?.serverTime])
 
   const composerDraft = composerDraftState.sessionId === sessionId ? composerDraftState.value : ""
-  const isLocalOptimisticSession = isOptimisticSession(sessionId)
   const creation = sessionCreations[sessionId]
   const creationFailed = creation?.status === "failed"
   const hasInitialSessionState = state !== null
@@ -1733,7 +1750,23 @@ export function SessionDetail({
     [timelineGroups, turnInProgress],
   )
 
-  if (loading && !session) return <SessionSkeleton />
+  if (loading && !session) {
+    const messages = previewItems?.filter(item =>
+      item.type === "message" && (item.role === "user" || item.role === "assistant") &&
+      isVisibleTimelineItem(item) && messageText(item).trim()).slice(-6)
+    if (!messages?.length) return <SessionSkeleton />
+    return (
+      <div data-slot="timeline-preview" aria-busy="true" className="mx-auto flex h-full w-full max-w-3xl flex-col justify-end gap-4 overflow-hidden px-4 pb-8">
+        {messages.map(item => (
+          <div key={item.id} className={cn("shrink-0 whitespace-pre-wrap break-words text-sm",
+            item.role === "user" && "max-w-[85%] self-end rounded-2xl bg-muted px-4 py-3")}>
+            {messageText(item)}
+          </div>
+        ))}
+        <div role="status" className="text-xs text-muted-foreground">正在同步完整会话…</div>
+      </div>
+    )
+  }
 
   if (error && !session) {
     return (
@@ -2910,6 +2943,12 @@ function mergeRuntimeState(
 ): SessionRuntimeState | null | undefined {
   if (!incoming || incoming.sessionId !== sessionId || incoming.updatedSeq < (current?.updatedSeq ?? 0)) {
     return current
+  }
+  // A partial status update does not clear an explicit model. A null model does.
+  if (current?.sessionId === sessionId && current.runtime === incoming.runtime &&
+      current.externalSessionId === incoming.externalSessionId && current.selections?.model &&
+      !Object.hasOwn(incoming.selections ?? {}, "model")) {
+    incoming = { ...incoming, selections: { ...incoming.selections, model: current.selections.model } }
   }
   // Even identical facts must advance the version watermark. Otherwise a
   // later, older observation could replace them with different facts.

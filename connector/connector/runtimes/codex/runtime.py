@@ -162,6 +162,7 @@ class CodexRuntime(AgentRuntime):
             notifications=self._notifications,
             on_handled=self._after_notification,
         )
+        self._catalog_retry_lock = asyncio.Lock()
         self._catalogs = CodexCatalogReader(
             config=self.config,
             ensure_started=self.start,
@@ -1360,8 +1361,13 @@ class CodexRuntime(AgentRuntime):
             if thread_id:
                 self.ipc_owner.notify_thread(thread_id)
 
-    def _get_model_list_result(self) -> CodexModelListResult | None:
-        return self._lifecycle.model_list_result
+    async def _get_model_list_result(self) -> CodexModelListResult | None:
+        # A failed bootstrap must not pin an empty list for the entire process.
+        async with self._catalog_retry_lock:
+            result = self._lifecycle.model_list_result
+            if result is None or not result.models:
+                await self._lifecycle.bootstrap()
+            return self._lifecycle.model_list_result
 
 
 def _followed(follower: Any, thread_id: str) -> bool:

@@ -1171,10 +1171,16 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     void refreshProjects().catch(() => undefined)
   }, [authSession?.accessToken, refreshProjects, removeDeletedSessions])
 
+  const deleting = React.useRef(new Map<string, Promise<void>>())
   const deleteSession = React.useCallback(async (sessionId: string): Promise<void> => {
     const token = authSession?.accessToken
     if (!token) throw new Error("Authentication required")
-    await dashboardApi.deleteSession(token, sessionId)
+    const key = JSON.stringify([token, sessionId])
+    const existing = deleting.current.get(key)
+    if (existing) return existing
+    const operation = dashboardApi.deleteSession(token, sessionId)
+    deleting.current.set(key, operation)
+    try { await operation } finally { deleting.current.delete(key) }
     if (currentAccessTokenRef.current !== token) return
     dashboardDataGenerationRef.current += 1
     projectDataGenerationRef.current += 1

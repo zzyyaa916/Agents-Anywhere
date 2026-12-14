@@ -116,3 +116,23 @@ def test_new_native_turn_can_promote_idle_cached_state() -> None:
     assert result is not None
     assert result.status == "running"
     assert result.metadata["turn_id"] == "current"
+
+
+@pytest.mark.anyio
+async def test_status_only_cold_read_preserves_sol_and_explicit_default():
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+    from connector.runtimes.codex.sessions.reader import CodexSessionReader
+
+    state = None
+    reader = SimpleNamespace(
+        session_states=SimpleNamespace(get=lambda _: state, get_by_external_session_id=lambda _: state), client=object(),
+        _read_native_activity=AsyncMock(return_value=NativeThreadActivity("running", "turn", "inProgress", "owner")),
+        _read_session_selections=AsyncMock(return_value={"model": "sol-high", "permission": "old"}),
+    )
+    first = await CodexSessionReader.get_session_state(reader, "s", "t")
+    assert first.selections["model"] == "sol-high"
+    state = SessionState(session_id="s", external_session_id="t", runtime="codex",
+                         status="idle", selections={"model": None})
+    assert (await CodexSessionReader.get_session_state(reader, "s", "t")).selections == {"model": None}
+    reader._read_session_selections.assert_awaited_once()

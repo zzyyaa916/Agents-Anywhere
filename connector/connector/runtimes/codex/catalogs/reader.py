@@ -22,7 +22,7 @@ from connector.runtimes.runtime_model import (
 )
 
 EnsureStarted = Callable[[], Awaitable[None]]
-GetModelListResult = Callable[[], CodexModelListResult | None]
+GetModelListResult = Callable[[], Awaitable[CodexModelListResult | None]]
 CODEX_MODEL_CATALOG_STATIC_REVISION = 3
 CODEX_PERMISSION_CATALOG_STATIC_REVISION = 1
 
@@ -39,7 +39,7 @@ class CodexCatalogReader:
         limit: int = 100,
     ) -> RuntimeModelCatalog:
         await self.ensure_started()
-        model_list_result = self.get_model_list_result()
+        model_list_result = await self.get_model_list_result()
         revision = runtime_catalog_revision(
             self.config.revision,
             CODEX_MODEL_CATALOG_STATIC_REVISION,

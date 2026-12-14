@@ -42,3 +42,9 @@ test('AI display names and token formatting are stable', () => {
   assert.equal(m.aiDisplayName('dsh'), 'DeepSeek Harness')
   assert.equal(m.formatTokens(12345), '12,345')
 })
+
+test('unknown, malformed and mirrored balances cannot inflate CNY', () => {
+  const wallet={...row('CNY','6'),accountKey:'same'}
+  assert.deepEqual(m.dshBalanceSummary([wallet,wallet]),{state:'insufficient',amount:6})
+  assert.deepEqual(m.dshBalanceSummary([row('CNY','error'),row('CNY','99','unknown')]),{state:'unknown',amount:null})
+})

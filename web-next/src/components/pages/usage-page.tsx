@@ -121,15 +121,16 @@ export function UsagePage() {
 
   const refreshStatus = data?.refresh?.status ?? "idle"
   const { blocked: refreshBlocked, pending: refreshPending } = refreshState
-  const refreshLabel = refreshPending ? t("refreshing") : t("refresh")
+  const refreshLabel = refreshPending ? t("refreshing") : refreshBlocked && refreshStatus === "circuit"
+    ? t("circuitBlocked") : refreshState.retry ? t("retryLater") : t("refresh")
 
   const [balanceBusy, setBalanceBusy] = React.useState(false)
-  const loadBalances = React.useCallback(async () => {
+  const loadBalances = React.useCallback(async (force = false) => {
     if (!token) return
     const request = ++balanceRequest.current
     setBalanceBusy(true)
     try {
-      const data = await apiClient.get<{ balances: Parameters<typeof dshBalanceSummary>[0] }>("/dsh-balances", { token })
+      const data = await apiClient.get<{ balances: Parameters<typeof dshBalanceSummary>[0] }>("/dsh-balances", { token, query: { force }, signal: AbortSignal.timeout(18000) })
       if (!Array.isArray(data.balances)) throw new Error("Invalid balance response")
       if (balanceRequest.current === request) setBalanceResult({ token, rows: data.balances, failed: false })
     } catch {
@@ -152,10 +153,22 @@ export function UsagePage() {
     ? new Date(Math.min(...balanceTimes)).toISOString() : null
 
   const snapshots = (data?.snapshots ?? []) as Snapshot[]
+  const claudeAccounts = snapshots.filter(s => s.runtime === "claude_code" || s.runtime === "claude")
+  // The refresh result describes the probe, not a specific account.
+  const probeNotice = (
+    <div className="text-xs text-destructive" data-slot="claude-probe">
+      {data?.refresh?.errorCode === "auth_expired" ? <p role="status">{t("authExpired")}</p> : null}
+      {data?.refresh?.errorCode === "parse_error" ? <p role="status">{t("parseError")}</p> : null}
+      {refreshStatus === "offline" ? <p role="status">{t("probeOffline")}</p> : null}
+      {refreshStatus === "disabled" ? <p role="status">{t("probeDisabled")}</p> : null}
+      {data?.refresh?.parseWarnings?.length ? <p role="status">{t("parseWarnings", { detail: data.refresh.parseWarnings.map(w => `${w.field}: ${w.reason}`).join("；") })}</p> : null}
+    </div>
+  )
 
   React.useEffect(() => {
     if (!token) return
     let alive = true
+    setCost(null)
     setCostFailed(false)
     apiClient
       .get<CostReport>("/cost-stats", { token, query: { range } })
@@ -178,18 +191,20 @@ export function UsagePage() {
   const currency = cost?.currency ?? "CNY"
   const estimatedLabel = currency === "CNY" ? t("estimated") : currency === "USD" ? t("estimatedUsd") : t("estimatedOther", { currency })
 
+  const missingUsage = ["codex", "claude", "dsh"].filter(runtime =>
+    !cost?.byAI.some(row => aiDisplayName(row.key) === aiDisplayName(runtime)))
   const costRows: BarRow[] = (cost?.byAI ?? []).map((row) => ({
     key: row.key,
     label: aiDisplayName(row.key),
     value: money(row.cost) ?? 0,
-    display: formatCost(row.cost, currency),
+    display: row.cost === null ? "价格未配置" : formatCost(row.cost, currency),
     runtime: aiRuntimeForIcon(row.key),
   }))
   const projectRows: BarRow[] = (cost?.byProject ?? []).map((row) => ({
     key: row.key,
     label: row.label ?? row.key,
     value: money(row.cost) ?? 0,
-    display: formatCost(row.cost, currency),
+    display: formatTokens(row.tokens) + " tokens · " + (row.cost === null ? "价格未配置" : formatCost(row.cost, currency)),
   }))
   const tokenRows: BarRow[] = (cost?.byAI ?? []).map((row) => ({
     key: row.key,
@@ -222,19 +237,15 @@ export function UsagePage() {
                 data-slot="usage-refresh"
                 aria-label="刷新额度"
                 className="rounded-lg border px-2.5 py-1 text-xs disabled:opacity-40"
-                disabled={refreshPending}
-                onClick={() => void refresh()}
+                disabled={refreshState.disabled}
+                onClick={() => { void refresh(); void loadBalances(true) }}
               >
                 {refreshLabel}
               </button>
             </div>
-            {data?.refresh?.errorCode === "auth_expired" ? <p role="status">{t("authExpired")}</p> : null}
-            {data?.refresh?.errorCode === "parse_error" ? <p role="status">{t("parseError")}</p> : null}
-            {refreshStatus === "offline" ? <p role="status">{t("probeOffline")}</p> : null}
-            {refreshStatus === "disabled" ? <p role="status">{t("probeDisabled")}</p> : null}
-            {data?.refresh?.parseWarnings?.length ? <p role="status">{t("parseWarnings", { detail: data.refresh.parseWarnings.map(w => `${w.field}: ${w.reason}`).join("；") })}</p> : null}
             {failed ? <p role="status" className="mb-2 text-xs text-[#b42b2b]">{t("refreshFailed")}</p> : null}
             {refreshBlocked ? <p role="status" className="mb-2 text-xs text-muted-foreground">{t("blockedUntil", { time: clock(data?.refresh?.nextAllowedAt) })}</p> : null}
+            {claudeAccounts.length !== 1 && probeNotice}
             {snapshots.length === 0 ? <p className="mt-2 text-xs text-muted-foreground">{t("noData")}</p> : (
               <div className="divide-y">
                 {snapshots.map((snapshot) => {
@@ -249,6 +260,7 @@ export function UsagePage() {
                           · {snapshot.accountLabel}{snapshot.planType ? ` · ${snapshot.planType}` : ""}
                         </span>
                       </div>
+                      {claudeAccounts.length === 1 && snapshot === claudeAccounts[0] && probeNotice}
                       {snapshot.errorCode ? <p role="status">{t("runtimeUsageUnavailable", { runtime: aiDisplayName(snapshot.runtime), code: snapshot.errorCode })}</p> : null}
                       {snapshot.windows.map((window, index) => {
                         const source = usageSource(window)
@@ -289,9 +301,6 @@ export function UsagePage() {
               </span>
               <div className="min-w-0 flex-1">
                 <div className="font-semibold">DeepSeek Harness 余额</div>
-                <div className="text-[11px] text-muted-foreground">
-                  {balance.state === "normal" ? t("balanceHealthy") : balance.state === "insufficient" ? t("balanceLow") : t("balanceUnknown")}
-                </div>
               </div>
               <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-xs ${balance.state === "normal" ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-100" : balance.state === "insufficient" ? "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-100" : "bg-muted text-muted-foreground"}`}>
                 <span className={`size-1.5 rounded-full ${balance.state === "normal" ? "bg-emerald-600" : balance.state === "insufficient" ? "bg-red-600" : "bg-muted-foreground/50"}`} />
@@ -299,19 +308,17 @@ export function UsagePage() {
               </span>
             </div>
             <div className="mt-2 text-[26px] font-semibold tabular-nums leading-none" data-slot="dsh-balance">
-              {balance.amount === null ? t("unknown") : `${costCurrencySymbol("CNY")}${balance.amount.toFixed(2)}`}
+              {balance.amount === null ? "" : `${costCurrencySymbol("CNY")}${balance.amount.toFixed(2)}`}
             </div>
             <p role="status" className="mt-2 text-[11px] text-muted-foreground">
-              {balanceBusy ? t("reading")
-                : currentBalance?.failed ? t("balanceRequestFailed")
+              {currentBalance?.failed ? t("balanceRequestFailed")
                 : balances?.length === 0 ? t("balanceNoSources")
                 : balanceCheckedAt ? t("balanceCheckedAt", { time: clock(balanceCheckedAt) })
-                : currentBalance ? t("balanceUnknown") : null}
+                : null}
             </p>
             <div className="mt-2 text-[11px] text-muted-foreground">
-              {t("dshAuto")} ·{" "}
-              <button type="button" className="text-primary disabled:opacity-40" disabled={balanceBusy || !token} onClick={() => void loadBalances()}>
-                {balanceBusy ? t("reading") : t("reread")}
+              <button type="button" aria-busy={balanceBusy} className="text-primary disabled:opacity-40" disabled={balanceBusy || !token} onClick={() => void loadBalances(true)}>
+                {t("reread")}
               </button>
             </div>
           </section>
@@ -332,7 +339,7 @@ export function UsagePage() {
           {costFailed ? <p className="rounded-xl border bg-card p-4 text-xs text-destructive">{t("costFailed")}</p> : !cost ? <p className="rounded-xl border bg-card p-4 text-xs text-muted-foreground">{t("loading")}</p> : (
             <>
               <div className="grid gap-3 sm:grid-cols-3">
-                <div className="rounded-xl border bg-card p-4"><div className="text-xs text-muted-foreground">{estimatedLabel}</div><div className="mt-1 text-2xl font-semibold tabular-nums">{formatCost(cost.totals.cost, currency)}</div></div>
+                <div className="rounded-xl border bg-card p-4"><div className="text-xs text-muted-foreground">{estimatedLabel}</div><div className="mt-1 text-2xl font-semibold tabular-nums">{cost.totals.cost === null ? "不可估算" : formatCost(cost.totals.cost, currency)}</div></div>
                 <div className="rounded-xl border bg-card p-4"><div className="text-xs text-muted-foreground">{t("review")}</div><div className="mt-1 text-2xl font-semibold tabular-nums">{formatCost(review?.cost, currency)}</div></div>
                 <div className="rounded-xl border bg-card p-4"><div className="text-xs text-muted-foreground">{t("tokens")}</div><div className="mt-1 text-2xl font-semibold tabular-nums">{formatTokens(cost.totals.tokens)}</div></div>
               </div>
@@ -351,6 +358,9 @@ export function UsagePage() {
               <section className="rounded-xl border bg-card p-4" data-slot="token-by-ai">
                 <h2 className="mb-2 text-sm font-semibold">{t("tokenByAI")}</h2>
                 <Bars rows={tokenRows} empty={t("noData")} showLogo />
+                {missingUsage.length > 0 && <p className="mt-2 text-xs text-muted-foreground">
+                  {missingUsage.map(aiDisplayName).join("、")} 在此期间没有上报用量
+                </p>}
               </section>
             </>
           )}

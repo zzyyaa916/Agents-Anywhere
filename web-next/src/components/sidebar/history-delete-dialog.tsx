@@ -1,5 +1,6 @@
 "use client"
 
+import { toast } from "sonner"
 import * as React from "react"
 import { useTranslations } from "next-intl"
 import { useWorkspace } from "@/components/workspace-context"
@@ -31,6 +32,7 @@ export function HistoryDeleteDialog({ open, onOpenChange, id, name, project = fa
   const [abandonConfirmed, setAbandonConfirmed] = React.useState(false)
   const [revision, setRevision] = React.useState(0)
   const submitting = React.useRef(false)
+  const background = React.useRef(false)
 
   React.useEffect(() => {
     if (!open) return
@@ -52,6 +54,7 @@ export function HistoryDeleteDialog({ open, onOpenChange, id, name, project = fa
 
   const submit = async () => {
     if (submitting.current || (project && (count === null || confirmation !== name))) return
+    background.current = false
     submitting.current = true
     setPending(true)
     setError(null)
@@ -61,8 +64,12 @@ export function HistoryDeleteDialog({ open, onOpenChange, id, name, project = fa
       } else {
         await deleteSession(id)
       }
-      onOpenChange(false)
+      if (!background.current) onOpenChange(false)
     } catch (cause) {
+      if (background.current) {
+        toast.error(isApiError(cause) && cause.detail || "删除未确认，请刷新核对后重试")
+        return
+      }
       setCleanupFailed(isApiError(cause) && ["device_cleanup_incomplete", "deletion_cleanup_failed"].includes(cause.code ?? ""))
       if (isApiError(cause) && cause.code === "session_running") {
         const payload = cause.payload as { detail?: { sessionIds?: unknown } } | undefined
@@ -76,7 +83,9 @@ export function HistoryDeleteDialog({ open, onOpenChange, id, name, project = fa
       } else if (isApiError(cause) && ["device_cleanup_incomplete", "deletion_cleanup_failed"].includes(cause.code ?? "")) {
         setError(cause.detail || t("failed"))
       } else {
-        setError(t("failed"))
+        setError(isApiError(cause) && cause.status === 0
+          ? "请求超时或连接中断，删除结果未确认，请刷新核对或重试"
+          : isApiError(cause) && cause.detail || t("failed"))
       }
     } finally {
       submitting.current = false
@@ -117,7 +126,9 @@ export function HistoryDeleteDialog({ open, onOpenChange, id, name, project = fa
         {abandonConfirmed && <p role="alert" className="text-sm text-destructive">{t("abandonWarning")}</p>}
         <AlertDialogFooter>
           {cleanupFailed && <Button variant="outline" disabled={pending} onClick={() => void abandon()}>{t(abandonConfirmed ? "abandonConfirm" : "abandon")}</Button>}
-          <AlertDialogCancel disabled={pending}>{common("cancel")}</AlertDialogCancel>
+          {pending && !project ? (
+            <Button variant="outline" onClick={() => { background.current = true; onOpenChange(false) }}>后台继续</Button>
+          ) : <AlertDialogCancel disabled={pending}>{common("cancel")}</AlertDialogCancel>}
           {project && count === null && error && <Button variant="outline" onClick={() => setRevision((value) => value + 1)}>{t("reload")}</Button>}
           <Button variant="destructive" onClick={() => void submit()} disabled={pending || (project && (count === null || confirmation !== name))}>
             {pending ? t("deleting") : t("confirm")}

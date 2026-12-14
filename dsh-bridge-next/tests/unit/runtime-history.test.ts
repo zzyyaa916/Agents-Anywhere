@@ -409,7 +409,7 @@ test('final DSH counters survive cold replay with one stable billable unit',()=>
  const live=projection.snapshot().filter(item=>item.content.kind==='token_usage')
  const cold=projectHistory(snapshot,'platform').filter(item=>item.content.kind==='token_usage')
  assert.equal(live.length,1);assert.deepEqual(live,cold)
- assert.deepEqual(live[0]?.content.usage,{inputTokens:100,outputTokens:30,cachedInputTokens:20,cacheWriteTokens:5})
+ assert.deepEqual(live[0]?.content.usage,{inputTokens:125,outputTokens:30,cachedInputTokens:20,cacheWriteTokens:5})
  assert.equal(live[0]?.source.itemType,'token_usage');assert.equal(live[0]?.status,'done')
 })
 
@@ -439,4 +439,15 @@ test('two DSH model requests carry per-message counts, not session totals', () =
  const projection=createProjection('native','platform')
  for(const e of snapshot.events)projection.apply(e)
  assert.deepEqual(projection.snapshot().filter(item=>item.content.kind==='token_usage'),bills)
+})
+
+test('cache-heavy DSH prompts use the inclusive AA input counter', () => {
+  const event = assistant([{type:'text', text:'answer'}])
+  const usage = {inputTokens: 5, cacheReadTokens: 20000, cacheWriteTokens: 7, outputTokens: 30}
+  const snapshot = log([...start, {...event, data: {...event.data, usage}}])
+  const bills = projectHistory(snapshot, 'platform').filter(item => item.content.kind === 'token_usage')
+  assert.equal(bills.length, 1)
+  assert.deepEqual(bills[0]?.content.usage, {
+    inputTokens: 20012, outputTokens: 30, cachedInputTokens: 20000, cacheWriteTokens: 7,
+  })
 })

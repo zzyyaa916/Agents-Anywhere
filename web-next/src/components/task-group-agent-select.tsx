@@ -1,6 +1,6 @@
 "use client"
 
-import { AgentChoiceLogo } from "@/components/sidebar/session-agent-icon"
+import { AiChoiceCard } from "@/components/ai-choice-card"
 
 import * as React from "react"
 import { useTranslations } from "next-intl"
@@ -90,14 +90,11 @@ export function TaskGroupAgentSelect({ token, connectorId, runtimes, label, init
   const [runtimeId, setRuntimeId] = React.useState(initialRuntimeId ?? runtimes[0]?.runtimeId ?? "")
   const config = useAgentConfiguration(token, connectorId, runtimes.find(row => row.runtimeId === runtimeId), onChange)
   return <div className="space-y-2">
-    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
+    <div role="group" aria-label={label} className="grid grid-cols-[repeat(auto-fit,minmax(min(110px,100%),1fr))] gap-2">
       {runtimes.map(row => (
-        <button key={row.runtimeId} type="button" aria-pressed={runtimeId === row.runtimeId} disabled={disabled}
-          className="inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-sm aria-pressed:border-primary aria-pressed:bg-accent disabled:opacity-40"
-          onClick={() => { if (row.runtimeId !== runtimeId) { onChange(null); setRuntimeId(row.runtimeId) } }}>
-          <AgentChoiceLogo runtime={row.runtimeId} runtimeType={row.runtimeType} />
-          {row.name || row.displayName}
-        </button>
+        <AiChoiceCard key={row.runtimeId} runtime={row.runtimeType} id={row.runtimeId}
+          label={row.name || row.displayName || row.runtimeType} selected={runtimeId === row.runtimeId} disabled={disabled}
+          onSelect={() => { if (row.runtimeId !== runtimeId) { onChange(null); setRuntimeId(row.runtimeId) } }} />
       ))}
     </div>
     <AgentConfigurationFields config={config} label={label} disabled={disabled} />

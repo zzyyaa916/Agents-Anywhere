@@ -102,6 +102,10 @@ def test_ledger_aggregation_prices_review_and_replay(api, monkeypatch):
 
     prices(1)
     result = client.get("/api/v2/cost-stats?range=7d", headers=headers).json()
+    month = client.get("/api/v2/cost-stats?range=30d", headers=headers).json()
+    for report in (result, month):
+        assert {r["key"]: r["tokens"] for r in report["byAI"]} == {"claude": 150, "codex": 150, "dsh": 150}
+        assert sum(r["tokens"] for r in report["byProject"]) == 450
     assert result["totals"]["tokens"] == 450
     assert result["totals"]["units"] == 3
     assert {r["label"] for r in result["byProject"]} == {"cost", "second-cost"}

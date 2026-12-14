@@ -362,3 +362,16 @@ async def test_rollback_fingerprint_failure_does_not_replace_original_error(fixt
         await worker.project_directory("prepare", {"connectorId": "conn", "operationId": "e" * 64, "parentPath": str(project), "name": "new"})
     assert caught.value is original
     assert (project / "new").is_dir()
+
+
+@pytest.mark.anyio
+async def test_project_parent_alias_refused(fixture, monkeypatch):
+    worker, _, parent = fixture
+    original = Path.is_symlink
+    monkeypatch.setattr(Path, "is_symlink", lambda path: path == parent or original(path))
+    with pytest.raises(ValueError, match="project_parent_symlink_refused"):
+        await worker.project_directory("prepare", {
+            "connectorId": "conn", "operationId": "e" * 64,
+            "parentPath": str(parent), "name": "child",
+        })
+    assert not (parent / "child").exists()

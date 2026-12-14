@@ -4,6 +4,7 @@
 export type BalanceRow = {
   connectorId: string
   runtimeId: string
+  accountKey?: string | null
   status: string
   checkedAt?: string
   balances: { currency: string; total: string }[]
@@ -33,13 +34,21 @@ export function parseAmount(value: string | number | null | undefined): number |
  * are never summed into a ¥ figure.
  */
 export function dshBalanceSummary(rows: BalanceRow[] | null | undefined): DshBalance {
-  const source = rows ?? []
+  // A single account can be visible on several devices. Never add its wallets twice.
+  const seen = new Set<string>()
+  const source = (rows ?? []).filter(row => {
+    if (row.status === "unknown") return false
+    if (!row.accountKey) return true
+    if (seen.has(row.accountKey)) return false
+    seen.add(row.accountKey)
+    return true
+  })
   const cny = source
     .flatMap((row) => row.balances ?? [])
     .filter((row) => row.currency === "CNY")
   const amounts = cny
-    .map((row) => parseAmount(row.total))
-    .filter((value): value is number => value !== null)
+    .map((row) => /^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i.test(row.total) ? Number(row.total) : null)
+    .filter((value): value is number => value !== null && Number.isFinite(value))
   if (source.length === 0 || amounts.length === 0) return { state: "unknown", amount: null }
   const total = amounts.reduce((sum, value) => sum + value, 0)
   return { state: total < 10 ? "insufficient" : "normal", amount: total }

@@ -1598,6 +1598,18 @@ def test_codex_sdk_thread_ref_ignores_private_sdk_handles() -> None:
     assert dumped == {"id": "thread_1"}
 
 
+def test_codex_empty_bootstrap_can_recover():
+    async def go():
+        from unittest.mock import AsyncMock
+        client = FakeCodexClient()
+        result = await client.list_models()
+        client.list_models = AsyncMock(side_effect=[TimeoutError(), result])
+        runtime = CodexRuntime(config=_config(), host=FakeHost(), client=client)
+        assert (await runtime.list_model_catalog()).models[0].id == "gpt-example"
+        assert client.list_models.await_count == 2
+    asyncio.run(go())
+
+
 def test_codex_runtime_model_catalog_from_app_server() -> None:
     asyncio.run(_test_codex_runtime_model_catalog_from_app_server())
 
@@ -3768,7 +3780,7 @@ async def _test_codex_runtime_materializes_attachments_for_turn_start() -> None:
     attachment = params["attachments"][0]
     assert attachment["name"] == "note.txt"
     assert attachment["mediaType"] == "text/plain"
-    assert attachment["path"].endswith("/sess_1/file_1-note.txt")
+    assert Path(attachment["path"]).as_posix().endswith("/sess_1/file_1-note.txt")
     assert attachment["byteSize"] == 5
 
 

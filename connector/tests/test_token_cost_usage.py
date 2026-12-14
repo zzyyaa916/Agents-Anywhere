@@ -489,3 +489,37 @@ def test_confirmed_reset_receipt_loss_replays_same_billable_unit(tmp_path):
     replay, growth = [c.args[0] for c in resumed.timeline_item_upsert.call_args_list]
     assert (pending.id, pending.content_hash) == (replay.id, replay.content_hash)
     assert growth.content["usage"]["inputTokens"] == 100
+
+
+def test_codex_native_counters_without_turn_preserve_usage_once(tmp_path):
+    host, _, projector = cost_projector(tmp_path)
+    total = {"inputTokens": 70, "outputTokens": 10}
+
+    async def go():
+        for _ in range(2):
+            await projector._project_event("s", "native", usage_event(total, total, turn=None))
+
+    asyncio.run(go())
+    host.timeline_item_upsert.assert_awaited_once()
+    assert host.timeline_item_upsert.call_args.args[0].content["usage"]["inputTokens"] == 70
+
+def test_sol_model_and_effort_round_trip():
+    from connector.runtimes.codex.domain.catalogs import model_catalog_from_codex_items
+    from connector.runtimes.codex.domain.selections import (
+        model_selection_from_thread_state, model_settings_from_selection, thread_settings_update, CodexPermissionSettings,
+    )
+
+    async def catalog():
+        return model_catalog_from_codex_items([{
+            "id": "gpt-6.2-sol", "displayName": "GPT-6.2 Sol",
+            "supportedReasoningEfforts": [{"reasoningEffort": "high"}],
+        }], 1)
+
+    async def go():
+        selection = (await catalog()).models[0].reasoning_items[0].selection_id
+        settings = await model_settings_from_selection(selection, catalog)
+        params = thread_settings_update(settings, CodexPermissionSettings())
+        assert params == {"model": "gpt-6.2-sol", "effort": "high"}
+        assert await model_selection_from_thread_state(params, catalog) == selection
+
+    asyncio.run(go())

@@ -459,10 +459,19 @@ class CodexSessionReader:
             cached=cached,
             native_activity=native_activity,
         )
-        if reconciled is not None:
-            return reconciled
-        if cached is not None:
-            return cached
+        observed = reconciled or cached
+        if observed is not None:
+            # A status-only observation is not a model reset. In particular a
+            # cold thread with native activity may never have hit thread/read.
+            if cached is None and external_session_id and "model" not in observed.selections and self.client is not None:
+                try:
+                    selections = await self._read_session_selections(external_session_id)
+                except Exception:  # status must remain available when the thread is offline
+                    logger.debug("codex session model unavailable during status read")
+                else:
+                    if selections.get("model"):
+                        return replace(observed, selections={**selections, **observed.selections})
+            return observed
         if external_session_id is None:
             return None
         selections = await self._read_session_selections(external_session_id)

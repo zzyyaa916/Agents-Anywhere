@@ -121,7 +121,7 @@ class CodexNotificationProjector:
             total = codex_counts(native.get("total"))
             last = codex_counts(native.get("last"))
             unit = event.turn_id or self.active_turn_ids.get(session_id)
-            if total is not None and last is not None and unit:
+            if total is not None and last is not None and thread_id:
                 initial = {k: total[k] - last[k] for k in total}
                 if any(v < 0 for v in initial.values()):
                     return
@@ -133,7 +133,7 @@ class CodexNotificationProjector:
                     self.host, session_id, "codex", thread_id, total,
                     initial=initial,
                     model=model or "unknown",
-                    client_message_id=self.timeline.client_for_turn(thread_id, unit),
+                    client_message_id=self.timeline.client_for_turn(thread_id, unit) if unit else None,
                 )
             return
         source_availability = {

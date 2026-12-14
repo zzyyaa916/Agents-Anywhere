@@ -16,7 +16,8 @@ from agent_server.services.repository_ports import HistoryDeletionRepository
 
 # Preparing a project tree can walk many directories; keep this separate from
 # the commit/release timeouts so a large project is not reported as offline.
-DEVICE_CLEANUP_PREPARE_TIMEOUT_SECONDS = 300
+PROJECT_PREPARE_TIMEOUT_SECONDS = 300
+DEVICE_CLEANUP_PREPARE_TIMEOUT_SECONDS = 15
 DEVICE_CLEANUP_COMMIT_TIMEOUT_SECONDS = 120
 
 if TYPE_CHECKING:
@@ -59,7 +60,7 @@ async def cleanup_deleted_history(
                 raise DeviceCleanupIncomplete("device cleanup requires an online Connector")
             plan = json.loads(audit["device_cleanup_json"])
             if not plan.get("deviceComplete"):
-                result = await manager.request(plan["request"]["connectorId"], "history.cleanup.commit", plan, timeout=DEVICE_CLEANUP_COMMIT_TIMEOUT_SECONDS)
+                result = await manager.request(plan["request"]["connectorId"], "history.cleanup.commit", plan, timeout=DEVICE_CLEANUP_COMMIT_TIMEOUT_SECONDS if audit.get("object_type") != "session" else 12)
                 if result.get("complete") is not True:
                     raise DeviceCleanupIncomplete("device cleanup did not complete")
                 plan["deviceComplete"] = True
@@ -127,7 +128,7 @@ async def delete_history_data(
             request = await store.history_device_cleanup_plan(object_id, user_id=user_id, project=project)
             request["operationId"] = uuid4().hex
             try:
-                prepared = await manager.request(connector_id, "history.cleanup.prepare", request, timeout=DEVICE_CLEANUP_PREPARE_TIMEOUT_SECONDS)
+                prepared = await manager.request(connector_id, "history.cleanup.prepare", request, timeout=PROJECT_PREPARE_TIMEOUT_SECONDS if project else DEVICE_CLEANUP_PREPARE_TIMEOUT_SECONDS)
             except Exception as exc:  # noqa: BLE001 - re-raised with the refusal code
                 code = _cleanup_refusal(exc)
                 if code is None:

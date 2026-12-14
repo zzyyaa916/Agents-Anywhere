@@ -229,7 +229,13 @@ export function createProjection(externalId: string, platformId: string, fingerp
       const usage=event.data.usage
       if(usage&&!inherited){
         const item=put('token_usage',event.data.message.id,event,'system','done','system', {kind:'token_usage',text:'Token 用量',clientMessageId:usageClientId??null,occurredAt:new Date(event.time).toISOString(),model:event.data.message.source.model,
-          usage:{inputTokens:usage.inputTokens,outputTokens:usage.outputTokens,cachedInputTokens:usage.cacheReadTokens??0,cacheWriteTokens:usage.cacheWriteTokens??0}},0)
+          // DSH TokenUsage counts disjoint inputs; AA includes cache reads and writes.
+          usage: {
+            inputTokens: usage.inputTokens + (usage.cacheReadTokens ?? 0) + (usage.cacheWriteTokens ?? 0),
+            outputTokens: usage.outputTokens,
+            cachedInputTokens: usage.cacheReadTokens ?? 0,
+            cacheWriteTokens: usage.cacheWriteTokens ?? 0,
+          }}, 0)
         item.source={...item.source,itemType:'token_usage'}
       }
       drafts.delete(key)

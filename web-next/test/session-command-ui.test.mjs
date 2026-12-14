@@ -541,3 +541,25 @@ test('saved Enter=steer dispatches a real supplement while Ctrl+Enter queues', a
   assert.equal(input.value,'')
   assert.match(host.textContent,/queued change/)
 })
+
+test('confirmed Sol selection survives catalog reload and never borrows the first effort', async t => {
+  const sol = { id:'sol', displayName:'GPT-6.2 Sol', metadata:{}, enabled:true,
+    reasoningItems:[{id:'low',displayName:'Low',selectionId:'sol-low',metadata:{}},
+      {id:'high',displayName:'High',selectionId:'sol-high',metadata:{}}] }
+  let update
+  function Host() {
+    const [state,set]=useState({selection:'sol-high',models:[sol]})
+    update=set
+    return h(SessionComposer,{token:'test',session,runtimeState:{status:'idle',metadata:{},selections:{model:state.selection}},
+      pendingInteractionCount:0,sending:false,interrupting:false,takeoverBusy:false,value:'',
+      effectiveCapabilities:capability,modelCatalog:{runtime:'codex',models:state.models},permissionCatalog:null,
+      runtimeCommands:[],onCommandQueryChange(){},onValueChange(){},onSelectionChange:async()=>true,onSend:async()=>true,
+      onInterrupt(){},onToggleTakeover(){},onCommand:async()=>({})})
+  }
+  const host=await mount(t,h(Host))
+  assert.match(host.textContent,/GPT-6.2 Sol.*High/)
+  await act(async()=>update({selection:'sol-high',models:[{...sol,id:'other',reasoningItems:[]}]}))
+  assert.doesNotMatch(host.textContent,/Runtime default|Low/i)
+  await act(async()=>update({selection:'sol-high',models:[sol]}))
+  assert.match(host.textContent,/GPT-6.2 Sol.*High/)
+})

@@ -70,5 +70,5 @@ async def export(
 
 
 @router.get("/dsh-balances")
-async def balances(conn: HTTPConnection, user_id: User):
-    return {"balances": await conn.app.state.dsh_balance_service.list(user_id)}
+async def balances(conn: HTTPConnection, user_id: User, force: bool = False):
+    return {"balances": await conn.app.state.dsh_balance_service.list(user_id, force=force)}

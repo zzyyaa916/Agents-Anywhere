@@ -47,3 +47,9 @@ test('first load and a new range show loading; only rejection shows unavailable'
  assert.doesNotMatch(node.textContent,/加载中/)
  globalThis.costTestData=data
 })
+
+test('three separate AI rows keep their unpriced tokens in CSV',()=>{
+ const byAI=['codex','claude','dsh'].map((key,i)=>({key,tokens:i+1,cost:null,unpricedTokens:i+1}))
+ const csv=costCsv({...data,byAI})
+ for(const row of byAI)assert.ok(csv.includes('"byAI","'+row.key+'","'+row.tokens+'","","USD","'+row.tokens+'"'))
+})

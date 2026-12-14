@@ -48,6 +48,7 @@ async function read(
   request: typeof fetch,
   provider?: string,
 ) {
+  let stage = "harness_unavailable";
   try {
     const account = ctx.get("deepseekAccount") as
       | {
@@ -134,7 +135,7 @@ async function read(
         },
         AbortSignal.timeout(8000),
       );
-      const header = grant?.headers.authorization;
+      const header = grant && new Headers(grant.headers).get("authorization");
       if (grant?.kind !== "api-key" || !header?.startsWith("Bearer "))
         return unknown;
       key = header.slice(7);
@@ -148,13 +149,21 @@ async function read(
         ? (await service.resolve("DEEPSEEK_API_KEY"))?.value
         : process.env.DEEPSEEK_API_KEY;
     }
-    if (!key) return unknown;
+    if (!key) {
+      console.warn("[AA balance] credential_unavailable");
+      return unknown;
+    }
+    stage = "network_failed";
     const response = await request("https://api.deepseek.com/user/balance", {
       headers: { Authorization: `Bearer ${key}` },
       redirect: "error",
       signal: AbortSignal.timeout(8000),
     });
-    if (!response.ok) return unknown;
+    if (!response.ok) {
+      console.warn("[AA balance]", [401, 403].includes(response.status) ? "auth_rejected" : "upstream_http_error");
+      return unknown;
+    }
+    stage = "invalid_response";
     const data = (await response.json()) as {
       is_available?: unknown;
       balance_infos?: { currency: unknown; total_balance: unknown }[];
@@ -163,8 +172,10 @@ async function read(
       typeof data.is_available !== "boolean" ||
       !Array.isArray(data.balance_infos) ||
       !data.balance_infos.length
-    )
+    ) {
+      console.warn("[AA balance] invalid_response");
       return unknown;
+    }
     const balances = walletTotals(
       data.balance_infos.map((b) => ({
         currency: b.currency,
@@ -181,6 +192,7 @@ async function read(
       balances,
     };
   } catch {
+    console.warn("[AA balance]", stage);
     return unknown;
   }
 }

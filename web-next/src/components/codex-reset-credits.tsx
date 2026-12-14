@@ -83,17 +83,12 @@ export function CodexResetCredits({ onReset }: { onReset?: () => void }) {
   const state = creditsState(data)
   const groups = data ? groupUsableCredits(data.accounts) : []
   if (state === "empty") return null
+  if (state === "unavailable") return <p role="status" className="mt-2 text-xs text-muted-foreground">Codex · {t("unavailableHint")}</p>
 
   return (
     <section aria-label={t("title")} className="mt-4">
       <h3 className="mb-2 text-sm font-semibold">{t("title")}</h3>
-      {state === "unavailable" ? (
-        <div className="rounded-xl border bg-card p-4">
-          <div className="text-sm font-semibold">{t("unavailableTitle")}</div>
-          <div className="text-xs text-muted-foreground">{t("unavailableHint")}</div>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2">
           {groups.map((group) => (
             <div key={`${group.accountKey}|${group.date}`} className="flex items-center rounded-xl border bg-card p-4">
               <div className="min-w-0 flex-1">
@@ -105,9 +100,8 @@ export function CodexResetCredits({ onReset }: { onReset?: () => void }) {
               </Button>
             </div>
           ))}
-        </div>
-      )}
-      {state !== "unavailable" && token ? <CodexAutoResetSettings token={token} identity={session?.userId} /> : null}
+      </div>
+      {token ? <CodexAutoResetSettings token={token} identity={session?.userId} /> : null}
 
       <AlertDialog open={confirm !== null} onOpenChange={(open) => { if (!open) setConfirm(null) }}>
         <AlertDialogContent>

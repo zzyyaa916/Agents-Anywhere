@@ -1,6 +1,6 @@
 "use client"
 
-import { AgentChoiceLogo } from "@/components/sidebar/session-agent-icon"
+import { AiChoiceCard } from "@/components/ai-choice-card"
 
 import * as React from "react"
 import { Button } from "@/components/ui/button"
@@ -17,7 +17,6 @@ export function ReviewLoopControls({ token, sessionId }: { token: string; sessio
   const [open, setOpen] = React.useState(false)
   const [data, setData] = React.useState<ReviewState | null>(null)
   const [command, setCommand] = React.useState("")
-  const reviewerGroup = React.useId()
   const [reviewer, setReviewer] = React.useState("")
   const [rounds, setRounds] = React.useState(3)
   const [limit, setLimit] = React.useState(10)
@@ -105,13 +104,13 @@ export function ReviewLoopControls({ token, sessionId }: { token: string; sessio
           <p className="leading-relaxed text-muted-foreground">跨 AI 审核会实际执行测试并产生用量；PASS 永不自动合并。</p>
           <fieldset className="space-y-1">
             <legend className="mb-1 text-xs text-muted-foreground">审核方</legend>
-            {reviewers.map((row) => (
-              <label key={row.runtimeId} className="flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5">
-                <input type="radio" name={reviewerGroup} checked={reviewer === row.runtimeId} onChange={() => setReviewer(row.runtimeId)} />
-                <AgentChoiceLogo runtime={row.runtime} />
-                {row.label}
-              </label>
-            ))}
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(110px,100%),1fr))] gap-2">
+              {reviewers.map(row => (
+                <AiChoiceCard key={row.runtimeId} runtime={row.runtime} id={row.runtimeId}
+                  label={row.label} selected={reviewer === row.runtimeId} disabled={busy}
+                  onSelect={() => setReviewer(row.runtimeId)} />
+              ))}
+            </div>
           </fieldset>
           {!loop?.enabled && (
             <>

@@ -199,7 +199,9 @@ class HistoryCleanup:
         parent = Path(request["parentPath"])
         if not parent.is_absolute() or not parent.is_dir() or ".." in parent.parts:
             raise ValueError("invalid_project_parent_directory")
-        path = self._path(str(parent.resolve() / name))
+        if any(p.is_symlink() or p.is_junction() for p in (parent, *parent.parents)):
+            raise ValueError("project_parent_symlink_refused")
+        path = self._path(str(parent.resolve(strict=True) / name))
         key = "project-directory/" + operation
         async with self.lock:
             state = self.kv.get(key)
@@ -216,7 +218,7 @@ class HistoryCleanup:
                             # Only the new project is shared; ancestors receive traversal, never read access.
                             for runtime in ("codex", "claude", "dsh"):
                                 for parent in path.parents:
-                                    if parent.stat().st_uid != os.getuid():
+                                    if not hasattr(os, "getuid") or parent.stat().st_uid != os.getuid():
                                         break
                                     share_runtime_path(parent, "--x", runtime=runtime)
                                 share_runtime_path(path, "rwx", runtime=runtime, inherit=True)
