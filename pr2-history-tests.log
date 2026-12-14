@@ -1,0 +1,64 @@
+......F..F..........................                                     [100%]
+================================== FAILURES ===================================
+___ test_sensitive_paths_symlinks_and_forged_receipts_are_refused[asyncio] ____
+
+fixture = (<connector.server.history_cleanup.HistoryCleanup object at 0x000001E89EAAEC90>, namespace(prepare_history_deletion=<A...>), WindowsPath('C:/Users/Circl/AppData/Local/Temp/pytest-of-Circl/pytest-69/test_sensitive_paths_symlinks_0/project'))
+
+    @pytest.mark.anyio
+    async def test_sensitive_paths_symlinks_and_forged_receipts_are_refused(fixture):
+        worker, _, project = fixture
+        for path in [worker.home, worker.data_dir, worker.home / ".ssh", worker.data_dir / "native/claude", Path(project.anchor)]:
+            with pytest.raises(ValueError): await worker.prepare(request(projectPath=str(path)))
+>       link = project.with_name("link"); link.symlink_to(project, target_is_directory=True)
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+..\ChatGPT\aafork开发\batch\connector\tests\test_history_cleanup.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/Circl/AppData/Local/Temp/pytest-of-Circl/pytest-69/test_sensitive_paths_symlinks_0/link')
+target = WindowsPath('C:/Users/Circl/AppData/Local/Temp/pytest-of-Circl/pytest-69/test_sensitive_paths_symlinks_0/project')
+target_is_directory = True
+
+    def symlink_to(self, target, target_is_directory=False):
+        """
+        Make this path a symlink pointing to the target path.
+        Note the order of arguments (link, target) is the reverse of os.symlink.
+        """
+        if not hasattr(os, "symlink"):
+            raise NotImplementedError("os.symlink() not available on this system")
+>       os.symlink(target, self, target_is_directory)
+E       OSError: [WinError 1314] 客户端没有所需的特权。: 'C:\\Users\\Circl\\AppData\\Local\\Temp\\pytest-of-Circl\\pytest-69\\test_sensitive_paths_symlinks_0\\project' -> 'C:\\Users\\Circl\\AppData\\Local\\Temp\\pytest-of-Circl\\pytest-69\\test_sensitive_paths_symlinks_0\\link'
+
+C:\Users\Circl\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1386: OSError
+__ test_parent_alias_is_canonicalized_and_shared_alias_still_blocks[asyncio] __
+
+fixture = (<connector.server.history_cleanup.HistoryCleanup object at 0x000001E89EA8F3E0>, namespace(prepare_history_deletion=<A...>), WindowsPath('C:/Users/Circl/AppData/Local/Temp/pytest-of-Circl/pytest-69/test_parent_alias_is_canonical0/project'))
+
+    @pytest.mark.anyio
+    async def test_parent_alias_is_canonicalized_and_shared_alias_still_blocks(fixture):
+        worker, _, project = fixture
+        alias = project.parent / "parent-alias"
+>       alias.symlink_to(project.parent, target_is_directory=True)
+
+..\ChatGPT\aafork开发\batch\connector\tests\test_history_cleanup.py:123: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/Circl/AppData/Local/Temp/pytest-of-Circl/pytest-69/test_parent_alias_is_canonical0/parent-alias')
+target = WindowsPath('C:/Users/Circl/AppData/Local/Temp/pytest-of-Circl/pytest-69/test_parent_alias_is_canonical0')
+target_is_directory = True
+
+    def symlink_to(self, target, target_is_directory=False):
+        """
+        Make this path a symlink pointing to the target path.
+        Note the order of arguments (link, target) is the reverse of os.symlink.
+        """
+        if not hasattr(os, "symlink"):
+            raise NotImplementedError("os.symlink() not available on this system")
+>       os.symlink(target, self, target_is_directory)
+E       OSError: [WinError 1314] 客户端没有所需的特权。: 'C:\\Users\\Circl\\AppData\\Local\\Temp\\pytest-of-Circl\\pytest-69\\test_parent_alias_is_canonical0' -> 'C:\\Users\\Circl\\AppData\\Local\\Temp\\pytest-of-Circl\\pytest-69\\test_parent_alias_is_canonical0\\parent-alias'
+
+C:\Users\Circl\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1386: OSError
+=========================== short test summary info ===========================
+FAILED ..\ChatGPT\aafork开发\batch\connector\tests\test_history_cleanup.py::test_sensitive_paths_symlinks_and_forged_receipts_are_refused[asyncio]
+FAILED ..\ChatGPT\aafork开发\batch\connector\tests\test_history_cleanup.py::test_parent_alias_is_canonicalized_and_shared_alias_still_blocks[asyncio]
+2 failed, 34 passed in 1.41s
