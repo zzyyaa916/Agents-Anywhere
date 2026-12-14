@@ -1,0 +1,82 @@
+[20261213T135453-913261-30139] class=heavy start=2026-12-13T13:54:53+00:00 cmd=bash /home/aa-fork/workspaces/AI项目/服务器探查/.ui-pr1-production-batch1-tools/web-check-activity.sh
+[20261213T135453-913261-30139] admitted avail=20142MB psi_full60=0.00 disk=10G waited=50s
+[20261213T135453-913261-30139] launching scope=aa-task-20261213T135453-913261-30139
+v24.21.0
+✔ runtime statuses collapse to exactly the eight frozen labels (1.74233ms)
+✔ a decision-required review overrides the header capsule but pending review stays a row marker (0.244962ms)
+✔ pending items collect only real review, approval and group fuse rows (0.438243ms)
+✔ a session with both pending review and waiting approval is counted once (0.257361ms)
+✔ tool runs follow the frozen design copy and duration rules (0.541723ms)
+✔ a live tool run counts from its first entry until now, and diffs are never tool entries (0.236041ms)
+✔ an unread account cannot turn a partial empty result into a known zero-card state (1.216567ms)
+✔ groups usable credits by expiry date, skips expired/used/no-id (1.927691ms)
+✔ accepts epoch milliseconds from the connector, not just ISO strings (0.315082ms)
+✔ expiry date uses Asia/Shanghai, so Beijing midnight keeps its own day (0.280882ms)
+✔ state: unavailable when no readable account, empty when no usable card (0.240922ms)
+✔ outcomes map to i18n keys and only reset is success (0.241642ms)
+✔ idempotency keys are unique (0.885325ms)
+✔ cancelling a session confirmation never sends deletion (186.425444ms)
+✔ project deletion displays the exact total and requires typing the project name (76.750542ms)
+✔ running conflict keeps confirmation open and points to the blocking session (48.408652ms)
+✔ project count changes require a fresh preview and another confirmation (73.799485ms)
+✔ a preview failure cannot silently confirm a zero-session project (49.218096ms)
+✔ a repeated click while deletion is pending sends only one request (41.553731ms)
+✔ abandoning failed device cleanup requires a separate confirmation (73.948165ms)
+✔ unexpected server errors never offer device cleanup abandonment (45.756956ms)
+✔ known cleanup failures show the server reason and preserve confirmation (40.707245ms)
+✔ running sessions ignore high-frequency sortAt updates and use ASCII id order (1.839851ms)
+✔ running sessions always sort before non-running sessions without consulting sortAt (0.298721ms)
+✔ non-running sessions retain sortAt descending and id descending order (0.256121ms)
+✔ a locally messaged session shares the running group during its optimistic second (0.272442ms)
+✔ optimistic ordering expires exactly at its deadline and uses the latest session state (0.314562ms)
+✔ mixed running and non-running ordering is antisymmetric and transitive (0.490603ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1918.006003
+
+> agents-anywhere-web-next@2.9.0 typecheck
+> tsc --noEmit
+
+
+> agents-anywhere-web-next@2.9.0 build
+> next build --webpack
+
+▲ Next.js 16.5.0 (webpack)
+✓ Running next.config.ts took 42ms
+- Experiments (use with caution):
+  · proxyClientMaxBodySize: 104857600
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 84s
+  Running TypeScript ...
+  Finished TypeScript in 18.3s ...
+  Collecting page data using 2 workers ...
+  Generating static pages using 2 workers (0/9) ...
+  Generating static pages using 2 workers (2/9)
+  Generating static pages using 2 workers (4/9)
+  Generating static pages using 2 workers (6/9)
+✓ Generating static pages using 2 workers (9/9) in 501ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /bootstrap
+├ ○ /login
+├ ○ /preview
+├ ○ /privacy
+├ ○ /register
+└   /share/[[...shareId]]
+  └ ● /share
+
+
+○  (Static)  prerendered as static content
+●  (SSG)     prerendered as static HTML (uses generateStaticParams)
+
+[20261213T135453-913261-30139] exit=0 reason=ok end=2026-12-13T13:57:51+00:00

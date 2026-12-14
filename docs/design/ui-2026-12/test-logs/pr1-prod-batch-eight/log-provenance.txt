@@ -1,0 +1,3 @@
+web-check-eight.log: display copy with terminal trailing whitespace removed.
+Original SHA256: b9329f3940d8901ad840706b9f049128259e3edd102a3a8a7b1810ebc5a60a8f
+Original retained in .ui-pr1-production-batch1-tools/private/web-check-eight.log.

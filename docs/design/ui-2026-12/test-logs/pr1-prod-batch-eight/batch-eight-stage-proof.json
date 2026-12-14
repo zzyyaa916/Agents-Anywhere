@@ -1,0 +1,89 @@
+{
+  "HEAD": "4dbf5bffb03b9e20a0bf584aefeb907d1e62d8fe",
+  "serverPID": 956814,
+  "staticBuildHEAD": "4dbf5bffb03b9e20a0bf584aefeb907d1e62d8fe",
+  "UTC": "2026-12-13T14:11:29.184947+00:00",
+  "checks": [
+    {
+      "path": "/",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/login",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/app",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/dashboard",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/api/v2/health",
+      "status": 200,
+      "contentType": "application/json"
+    },
+    {
+      "path": "/api/v2/auth/config",
+      "status": 200,
+      "contentType": "application/json"
+    },
+    {
+      "path": "POST auth/login",
+      "status": 200
+    },
+    {
+      "path": "/auth/me",
+      "status": 200
+    },
+    {
+      "path": "/sessions/list",
+      "status": 200
+    },
+    {
+      "path": "/sessions/sess_CTp8ST1Rev_QQw/meta",
+      "status": 200
+    },
+    {
+      "path": "/sessions/sess_CTp8ST1Rev_QQw/timeline",
+      "status": 200
+    },
+    {
+      "path": "/sessions/sess_CTp8ST1Rev_QQw/runtime/state",
+      "status": 200
+    },
+    {
+      "path": "/connectors/conn_W1gXLGX1J_7A4A/runtimes",
+      "status": 200
+    },
+    {
+      "path": "/task-groups/board",
+      "status": 200
+    },
+    {
+      "path": "authenticated dashboard WS first frame",
+      "status": 200,
+      "frameType": "dashboard.snapshot"
+    }
+  ],
+  "database": "aa_pr1_windows_link_test",
+  "backupSHA256": "785d3cea60138be6288320ddc0191397291feba4a4006c0746af54b77350e97e",
+  "backupCommand": [
+    "pg_dump",
+    "isolated aa_pr1_windows_link_test"
+  ],
+  "backupExitCode": 0,
+  "connectorStatus": "offline",
+  "connectorVersion": "Windows build certification pending; API status is separate",
+  "rootHTMLMatchesBuild": true,
+  "node": "v24.21.0",
+  "python": "Python 3.12.16",
+  "TZ": "Asia/Shanghai",
+  "modelExecution": false
+}
