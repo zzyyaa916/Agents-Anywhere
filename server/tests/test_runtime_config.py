@@ -594,7 +594,7 @@ def test_connector_runtime_scoped_reads_start_active_runtime_before_rpc(tmp_path
     assert rpc.requests[2][2] == {
         "runtime": "codex",
         "runtimeId": "codex",
-        "limit": 200,
+        "limit": 10000,
     }
     assert rpc.requests[3][2] == {
         "runtime": "codex",
@@ -713,7 +713,7 @@ def test_session_runtime_catalog_reads_start_active_runtime_before_rpc(tmp_path)
     assert rpc.requests[1][2] == {
         "runtime": "codex",
         "runtimeId": "codex",
-        "limit": 200,
+        "limit": 10000,
         "sessionId": session_id,
     }
     assert rpc.requests[2][2] == {

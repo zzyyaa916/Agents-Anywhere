@@ -796,7 +796,7 @@ async def session_runtime_model_catalog(
         manager,
         session,
         method="runtime.modelCatalog",
-        limit=200,
+        limit=10000,
     )
     return ProtocolModelCatalogResponse(
         catalog=await channels.channel_catalog(session.connectorId, _session_runtime_id(session), parse_runtime_model_catalog_response(result), user_id=user_id),
@@ -2025,6 +2025,20 @@ def session_with_runtime_state(
             "status": state.status,
         }
     )
+
+
+@router.get("/cleanup/tasks")
+async def history_cleanup_tasks(
+    user_id: str = Depends(current_user_id),
+    store: Store = Depends(get_store),
+):
+    tasks = await store.cleanup_tasks(user_id)
+    return {"tasks": [
+        {"id": row["object_id"], "project": row["object_type"] == "project",
+         "connectorId": row["connector_id"], "phase": row["phase"],
+         "reason": row["reason"], "updatedAt": row["updated_at"]}
+        for row in tasks if row["phase"] not in ("complete", "abandoned", "cancelled")
+    ]}
 
 
 @router.delete("/{session_id}", status_code=204)

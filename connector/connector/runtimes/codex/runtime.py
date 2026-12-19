@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import time
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -1367,8 +1368,8 @@ class CodexRuntime(AgentRuntime):
         # A failed bootstrap must not pin an empty list for the entire process.
         async with self._catalog_retry_lock:
             result = self._lifecycle.model_list_result
-            import time
-            if result is None or not result.models or time.monotonic() >= self._lifecycle.refresh_at:
+            if (result is None or not result.models or time.monotonic() >= self._lifecycle.refresh_at
+                    or self._lifecycle.catalog_scope != self._lifecycle.scope()):
                 await self._lifecycle.bootstrap()
             return self._lifecycle.model_list_result
 

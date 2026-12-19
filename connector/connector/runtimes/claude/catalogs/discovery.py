@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import asyncio
+import os
+from pathlib import Path
 from datetime import datetime, timezone
 import time
 from collections.abc import Callable, Mapping
@@ -12,6 +14,7 @@ from connector.runtimes.claude.domain.session import ClaudeSession
 from connector.runtimes.claude.sdk.client import (
     SdkLoader,
     build_sdk_options,
+    claude_sdk_environment,
     connect_client,
     disconnect_client,
     load_sdk,
@@ -46,6 +49,7 @@ class ClaudeModelDiscovery:
     _expires_at: float = field(default=0.0, init=False)
     stale: bool = field(default=True, init=False)
     fetched_at: str | None = field(default=None, init=False)
+    _scope: tuple | None = field(default=None, init=False)
     _attempted: bool = field(default=False, init=False)
     _inflight: asyncio.Task[tuple[dict[str, Any], ...] | None] | None = field(
         default=None,
@@ -60,7 +64,23 @@ class ClaudeModelDiscovery:
     def cached_models(self) -> tuple[dict[str, Any], ...]:
         return self._models or ()
 
+    def _credential_stamp(self):
+        env = claude_sdk_environment(self.config_values)
+        folder = env.get("CLAUDE_CONFIG_DIR") or os.getenv("CLAUDE_CONFIG_DIR") or str(Path.home() / ".claude")
+        try:
+            info = (Path(folder) / ".credentials.json").stat()
+            return (folder, info.st_ino, info.st_mtime_ns, info.st_size)
+        except OSError:
+            return (folder,)
+
     async def models(self) -> tuple[dict[str, Any], ...] | None:
+        scope = self._credential_stamp()
+        if self._scope != scope:
+            self._scope = scope
+            self._attempted = False
+            self._models = self.fetched_at = None
+            self.stale = True
+            self._inflight = None
         if self._attempted and self.clock() < self._expires_at:
             return self._models
         if self._inflight is None or self._inflight.done():
@@ -73,6 +93,7 @@ class ClaudeModelDiscovery:
                 self._inflight = None
 
     async def _refresh(self) -> tuple[dict[str, Any], ...] | None:
+        scope = self._scope
         started = self.clock()
         try:
             models = await asyncio.wait_for(
@@ -85,6 +106,8 @@ class ClaudeModelDiscovery:
                 exc,
             )
             models = None
+        if self._scope != scope or scope != self._credential_stamp():
+            return None
         self._attempted = True
         self.stale = not bool(models)
         if models:

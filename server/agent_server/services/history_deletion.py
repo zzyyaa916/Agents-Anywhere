@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import json
 from typing import TYPE_CHECKING, Any
-from uuid import uuid4
+import asyncio
+import hashlib
 
 from loguru import logger
 
@@ -46,6 +47,18 @@ def _cleanup_refusal(exc: BaseException) -> str | None:
     return None
 
 
+def _failure(exc: BaseException) -> str:
+    if isinstance(exc, (TimeoutError, asyncio.CancelledError)):
+        return "timeout"
+    if type(exc).__name__ == "ConnectorDispatchUnknownError":
+        return "dispatch_unknown"
+    if type(exc).__name__ in {"ConnectorOfflineError", "ConnectorDispatchNotStartedError"}:
+        return "offline"
+    if isinstance(exc, PermissionError):
+        return "cleanup_permission_denied"
+    return _cleanup_refusal(exc) or "unconfirmed"
+
+
 async def cleanup_deleted_history(
     store: HistoryDeletionRepository,
     timeline_buffer: TimelineWriteBuffer,
@@ -55,28 +68,45 @@ async def cleanup_deleted_history(
     manager: Any = None,
 ) -> None:
     for audit in audits:
-        if audit.get("device_cleanup_json"):
-            if manager is None:
-                raise DeviceCleanupIncomplete("device cleanup requires an online Connector")
-            plan = json.loads(audit["device_cleanup_json"])
-            if not plan.get("deviceComplete"):
-                result = await manager.request(plan["request"]["connectorId"], "history.cleanup.commit", plan, timeout=DEVICE_CLEANUP_COMMIT_TIMEOUT_SECONDS if audit.get("object_type") != "session" else 12)
-                if result.get("complete") is not True:
-                    raise DeviceCleanupIncomplete("device cleanup did not complete")
-                plan["deviceComplete"] = True
-                await store.mark_device_cleanup_complete(audit["id"], plan)
-        for sid in audit["session_ids"]:
-            await store.files.delete_session(sid)
-            await timeline_buffer.discard_session(sid)
-            await runtime_state_cache.discard(sid)
-            if terminals is not None:
-                for terminal in await terminals.get_for_session(sid):
-                    await terminals.remove(terminal.id)
-        if audit.get("device_cleanup_json"):
-            result = await manager.request(plan["request"]["connectorId"], "history.cleanup.release", plan, timeout=10)
-            if result.get("released") is not True:
-                raise DeviceCleanupIncomplete("device cleanup receipt was not released")
-        await store.finish_history_cleanup(audit["id"])
+        plan = json.loads(audit["device_cleanup_json"]) if audit.get("device_cleanup_json") else None
+        operation = plan["request"]["operationId"] if plan else None
+        phase = "commit"
+        try:
+            if audit.get("device_cleanup_json"):
+                if manager is None:
+                    raise DeviceCleanupIncomplete("device cleanup requires an online Connector")
+                if not plan.get("deviceComplete"):
+                    result = await manager.request(plan["request"]["connectorId"], "history.cleanup.commit", plan, timeout=DEVICE_CLEANUP_COMMIT_TIMEOUT_SECONDS if audit.get("object_type") != "session" else 12)
+                    if not isinstance(result, dict) or result.get("complete") is not True:
+                        raise DeviceCleanupIncomplete("device cleanup did not complete")
+                    plan["deviceComplete"] = True
+                    await store.mark_device_cleanup_complete(audit["id"], plan)
+            phase = "server_files"
+            if not plan or not plan.get("serverComplete"):
+                for sid in audit["session_ids"]:
+                    await store.files.delete_session(sid)
+                    await timeline_buffer.discard_session(sid)
+                    await runtime_state_cache.discard(sid)
+                    if terminals is not None:
+                        for terminal in await terminals.get_for_session(sid):
+                            await terminals.remove(terminal.id)
+                if plan:
+                    plan["serverComplete"] = True
+                    await store.mark_device_cleanup_complete(audit["id"], plan)
+            if audit.get("device_cleanup_json"):
+                phase = "release"
+                result = await manager.request(plan["request"]["connectorId"], "history.cleanup.release", plan, timeout=10)
+                if not isinstance(result, dict) or result.get("released") is not True:
+                    raise DeviceCleanupIncomplete("device cleanup receipt was not released")
+            await store.finish_history_cleanup(audit["id"])
+        except (Exception, asyncio.CancelledError) as exc:
+            if operation:
+                await store.cleanup_phase(operation, phase, _failure(exc))
+                if _cleanup_refusal(exc):
+                    raise DeviceCleanupIncomplete(_cleanup_refusal(exc)) from exc
+                if isinstance(exc, OSError) and not isinstance(exc, TimeoutError):
+                    raise DeviceCleanupIncomplete(_failure(exc)) from exc
+            raise
 
 
 async def delete_history_data(
@@ -101,16 +131,35 @@ async def delete_history_data(
             object_id=object_id, project=project, user_id=user_id
         )
         if not audits:
+            if delete_contents:
+                tasks = await store.cleanup_tasks(user_id, object_id=object_id, project=project)
+                if tasks and tasks[0]["phase"] == "complete":
+                    return []
             raise
         if audits[0].get("device_cleanup_json"):
             connector_id = json.loads(audits[0]["device_cleanup_json"])["request"]["connectorId"]
             async with store.connector_lifecycle(connector_id):
                 current = await store.pending_history_cleanup(object_id=object_id, project=project, user_id=user_id)
+                if not current and delete_contents:
+                    tasks = await store.cleanup_tasks(user_id, object_id=object_id, project=project)
+                    if not tasks or tasks[0]["phase"] != "complete":
+                        raise DeviceCleanupIncomplete("unconfirmed")
                 await cleanup_deleted_history(store, timeline_buffer, runtime_state_cache, current, terminals, manager)
         else:
             await cleanup_deleted_history(store, timeline_buffer, runtime_state_cache, audits, terminals, manager)
         return [sid for audit in audits for sid in audit["session_ids"]]
     async with store.connector_lifecycle(connector_id):
+        if delete_contents:
+            # Another request may have committed while waiting for this device lock.
+            try:
+                current_connector, ids = await store.history_deletion_target(object_id, user_id=user_id, project=project)
+            except KeyError:
+                tasks = await store.cleanup_tasks(user_id, object_id=object_id, project=project)
+                if tasks and tasks[0]["phase"] == "complete":
+                    return []
+                raise DeviceCleanupIncomplete("unconfirmed") from None
+            if current_connector != connector_id:
+                raise HistoryDeletionConflict([], "deletion_count_changed")
         states = await runtime_state_cache.get_many(ids)
         busy = {
             sid
@@ -126,10 +175,16 @@ async def delete_history_data(
             if manager is None:
                 raise DeviceCleanupIncomplete("device cleanup requires an online Connector")
             request = await store.history_device_cleanup_plan(object_id, user_id=user_id, project=project)
-            request["operationId"] = uuid4().hex
+            request["sessions"].sort(key=lambda item: item["sessionId"])
+            digest = hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
+            request["operationId"] = await store.begin_cleanup_task(user_id, object_id, project, connector_id, digest)
             try:
                 prepared = await manager.request(connector_id, "history.cleanup.prepare", request, timeout=PROJECT_PREPARE_TIMEOUT_SECONDS if project else DEVICE_CLEANUP_PREPARE_TIMEOUT_SECONDS)
-            except Exception as exc:  # noqa: BLE001 - re-raised with the refusal code
+                if (not isinstance(prepared, dict) or prepared.get("prepared") is not True
+                        or not isinstance(prepared.get("receipt"), str) or not prepared["receipt"]):
+                    raise DeviceCleanupIncomplete("invalid_receipt")
+            except (Exception, asyncio.CancelledError) as exc:
+                await store.cleanup_phase(request["operationId"], "prepare", _failure(exc))
                 code = _cleanup_refusal(exc)
                 if code is None:
                     raise
@@ -138,11 +193,14 @@ async def delete_history_data(
                 # 503, so the request keeps its retry semantics instead of
                 # surfacing a bare internal error.
                 raise DeviceCleanupIncomplete(code) from exc
-            if prepared.get("prepared") is not True:
-                raise DeviceCleanupIncomplete("Connector cannot safely delete device contents")
             device_cleanup = {"request": request, "receipt": prepared["receipt"]}
         committed = False
         try:
+            if device_cleanup:
+                latest = await runtime_state_cache.get_many(ids)
+                busy.update(sid for sid, state in latest.items() if state.status in BUSY_SESSION_STATUSES)
+                if busy:
+                    raise HistoryDeletionConflict(sorted(busy))
             ids = await store.delete_history(
                 object_id,
                 user_id=user_id,
@@ -152,8 +210,14 @@ async def delete_history_data(
                 **({"device_cleanup": device_cleanup} if device_cleanup is not None else {}),
             )
             committed = True
-        except BaseException:
+        except BaseException as failure:
             if device_cleanup is not None and not committed:
+                # A lost database acknowledgement must never cancel an audited receipt.
+                pending = await store.pending_history_cleanup(object_id=object_id, project=project, user_id=user_id)
+                if pending:
+                    raise
+                await store.cleanup_phase(request["operationId"], "cancelled",
+                                          "busy" if isinstance(failure, HistoryDeletionConflict) else "sql")
                 try:
                     await manager.request(connector_id, "history.cleanup.cancel", device_cleanup, timeout=10)
                 except Exception as exc:  # noqa: BLE001 - preserve the deletion error

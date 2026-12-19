@@ -283,6 +283,7 @@ def test_v2_0_database_upgrades_through_current_revision(fresh_database_url) -> 
         ("v2_50", "v2_51"),
         ("v2_51", "v2_52"),
         ("v2_52", "v2_53"),
+        ("v2_76", "v2_77"),
     ],
 )
 def test_every_adjacent_schema_upgrade(tmp_path,
@@ -1031,9 +1032,9 @@ def test_unversioned_runtime_schema_is_classified_by_actual_columns(tmp_path,
     )
 
 
-def test_current_schema_version_is_v2_76() -> None:
-    assert CURRENT_SCHEMA_REVISION == "v2_76"
-    assert CURRENT_SCHEMA_VERSION == "2.76"
+def test_current_schema_version_is_v2_77() -> None:
+    assert CURRENT_SCHEMA_REVISION == "v2_77"
+    assert CURRENT_SCHEMA_VERSION == "2.77"
 
 
 def test_v2_49_tracks_inventory_scans_without_rewriting_sessions(

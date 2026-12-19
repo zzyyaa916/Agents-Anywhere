@@ -9,13 +9,33 @@ import re
 import shutil
 import stat
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from uuid import uuid4
 
 from connector.core.fork_profile import fork_enabled, share_runtime_path, system_home
 from connector.core.json_kv import JsonKeyValueStore
 from connector.logging import logger
 from connector.paths import connector_data_dir
+
+
+def local_protected_paths(request):
+    """Only protection hints span OSes. Deletion targets always require native paths."""
+    values = request.get("protectedPaths", [])
+    if not isinstance(values, list):
+        raise ValueError("invalid_cleanup_protected_paths")
+    local = []
+    for value in values:
+        if not isinstance(value, str) or not value or "\0" in value:
+            raise ValueError("invalid_cleanup_protected_paths")
+        if Path(value).is_absolute():
+            local.append(value)
+        elif os.name == "nt" and PurePosixPath(value).is_absolute() and not value.startswith("//"):
+            continue
+        elif os.name != "nt" and PureWindowsPath(value).is_absolute():
+            continue
+        else:
+            raise ValueError("invalid_cleanup_protected_paths")
+    return local
 
 
 def remove_tree(path):
@@ -107,11 +127,7 @@ class HistoryCleanup:
         for session in sessions:
             if not isinstance(session, dict) or not isinstance(session.get("sessionId"), str) or not re.fullmatch(r"[A-Za-z0-9_-]+", session["sessionId"]):
                 raise ValueError("invalid_cleanup_session_id")
-        if not isinstance(request.get("protectedPaths", []), list) or any(
-            not isinstance(value, str) or not Path(value).is_absolute()
-            for value in request.get("protectedPaths", [])
-        ):
-            raise ValueError("invalid_cleanup_protected_paths")
+        local_protected_paths(request)
         for session in sessions:
             for name in ("cwd", "runtimeId", "runtime", "externalSessionId", "projectPath"):
                 if session.get(name) is not None and not isinstance(session[name], str):
@@ -135,7 +151,7 @@ class HistoryCleanup:
             worktrees = []
             if request.get("projectPath"):
                 p = self._path(request["projectPath"])
-                for other in request.get("protectedPaths", []):
+                for other in local_protected_paths(request):
                     q = Path(other).resolve()
                     if q == p or q.is_relative_to(p) or p.is_relative_to(q):
                         raise ValueError("cleanup_shared_project_path")
@@ -154,14 +170,14 @@ class HistoryCleanup:
                 cwd = Path(session["cwd"]).resolve() if session.get("cwd") else None
                 conversation_root = self.data_dir.resolve() / "conversations"
                 if cwd and cwd.is_relative_to(conversation_root) and cwd != conversation_root:
-                    shared = [Path(value).resolve() for value in request.get("protectedPaths", [])]
+                    shared = [Path(value).resolve() for value in local_protected_paths(request)]
                     if not any(q == cwd or q.is_relative_to(cwd) or cwd.is_relative_to(q) for q in shared):
                         directories.append(self._path(str(cwd)))
                 from connector.local.merge_winner import winner_cleanup_plan
                 winner = await asyncio.to_thread(winner_cleanup_plan, session.get("cwd"), session["sessionId"])
                 if winner and not (request.get("projectPath") and Path(session["cwd"]).resolve().is_relative_to(Path(request["projectPath"]).resolve())):
                     winner_path = Path(session["cwd"]).resolve()
-                    shared = [Path(value).resolve() for value in request.get("protectedPaths", [])]
+                    shared = [Path(value).resolve() for value in local_protected_paths(request)]
                     if not any(q == winner_path or q.is_relative_to(winner_path) or (winner_path.is_relative_to(q) and q != Path(winner["root"]).resolve()) for q in shared):
                         worktrees.append(winner)
                 if session.get("externalSessionId"):

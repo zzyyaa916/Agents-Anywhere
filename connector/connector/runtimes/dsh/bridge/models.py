@@ -128,6 +128,12 @@ def model_catalog(value: Any) -> RuntimeModelCatalog:
         models=_grouped_by_provider(models),
         discovery={
             "source": "dsh.llm",
+            "providerFailures": [
+                {"provider": failure["provider"], "status": failure["status"]}
+                for failure in (_dict(data.get("metadata")).get("failures") or [])
+                if isinstance(failure, dict) and isinstance(failure.get("provider"), str)
+                and failure.get("status") in ("offline", "failed")
+            ],
             "fetchedAt": _dict(data.get("metadata")).get("fetchedAt"),
             "status": _dict(data.get("metadata")).get("status", "unknown"),
             "stale": _dict(data.get("metadata")).get("status") in ("failed", "offline"),

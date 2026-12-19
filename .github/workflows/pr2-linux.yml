@@ -2,9 +2,15 @@ name: PR2 Connector Linux
 on:
   push:
     branches: [codex/pr2-discovery-cleanup]
-    paths: ['connector/**', '.github/workflows/pr2-linux.yml']
+    paths: ['connector/**', 'dsh-bridge-next/**', '.github/workflows/pr2-linux.yml']
 permissions:
   contents: read
+env:
+  UV_DEFAULT_INDEX: https://pypi.org/simple
+  UV_VERSION: 0.12.3
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: 22.23.2
+
 jobs:
   connector:
     runs-on: ubuntu-latest
@@ -20,4 +26,59 @@ jobs:
       - working-directory: connector
         run: |
           python --version
-          uv run --no-sync pytest -v -rsf tests/test_history_cleanup.py tests/test_token_cost_usage.py tests/test_runtime_model.py tests/test_codex_ipc_selections.py tests/test_claude_model_catalog.py tests/test_codex_native_activity.py tests/test_codex_runtime.py tests/test_codex_thread_settings.py tests/test_codex_sdk_client.py
+          uv run --no-sync pytest -v -rsf tests/test_history_cleanup.py tests/test_token_cost_usage.py tests/test_runtime_model.py tests/test_codex_ipc_selections.py tests/test_claude_model_catalog.py tests/test_codex_native_activity.py tests/test_codex_runtime.py tests/test_codex_thread_settings.py tests/test_codex_sdk_client.py tests/test_dsh_model_groups.py tests/test_dsh_provider.py
+  bridge:
+    name: DSH Bridge Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: agents_anywhere_test
+        ports:
+          - 5432:5432
+        options: >-
+          --tmpfs /var/lib/postgresql/data:rw
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      AGENT_SERVER_TEST_DB_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/agents_anywhere_test
+    defaults:
+      run:
+        working-directory: dsh-bridge-next
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install current plugin dependencies
+        uses: ./.github/actions/setup-yarn
+        with:
+          project: dsh-bridge-next
+          node-version: ${{ env.NODE_VERSION }}
+        env:
+          YARN_NPM_MINIMAL_AGE_GATE: "0"
+      - name: Set up uv and Python
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: |
+            connector/pyproject.toml
+            server/pyproject.toml
+      - name: Prepare Python integration fixtures
+        working-directory: .
+        run: |
+          uv sync --project connector
+          uv sync --project server
+          uv pip install --python server/.venv/bin/python --editable ./connector
+      - name: Typecheck, build and test plugin
+        env:
+          UV_NO_SYNC: "true"
+        run: corepack yarn check

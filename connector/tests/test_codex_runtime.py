@@ -7070,3 +7070,24 @@ class _SdkLowLevelTurnResult:
 @dataclass
 class _SdkId:
     id: str
+
+
+def test_codex_catalog_expiry_and_account_invalidation():
+    async def run():
+        client = FakeCodexClient()
+        runtime = CodexRuntime(config=_config(), host=FakeHost(), client=client)
+        first = await runtime.list_model_catalog()
+        assert first.discovery["fetchedAt"] and not first.discovery["stale"]
+        client.results.pop("model/list")
+        runtime._lifecycle.refresh_at = 0
+        stale = await runtime.list_model_catalog()
+        assert stale.models == first.models and stale.discovery["stale"]
+        client._account_generation = 1
+        changed = await runtime.list_model_catalog()
+        assert not changed.models and changed.discovery["fetchedAt"] is None
+        client.results["model/list"] = {"models": [{"id": "new-model"}]}
+        fresh = await runtime.list_model_catalog()
+        assert [item.id for item in fresh.models] == ["new-model"]
+        assert not fresh.discovery["stale"]
+        await runtime.stop()
+    asyncio.run(run())

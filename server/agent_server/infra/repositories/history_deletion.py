@@ -17,6 +17,41 @@ from agent_server.infra.db.engine import read_connection
 
 
 class HistoryDeletionRepositoryMixin:
+    async def cleanup_tasks(self, user_id, *, object_id=None, project=False):
+        t = db.history_cleanup_tasks
+        query = select(t).where(t.c.user_id == user_id)
+        if object_id is not None:
+            query = query.where(t.c.object_id == object_id, t.c.object_type == ("project" if project else "session"))
+        async with read_connection(self._engine) as conn:
+            return [dict(row) for row in (await conn.execute(query.order_by(t.c.updated_at.desc()))).mappings()]
+
+    async def begin_cleanup_task(self, user_id, object_id, project, connector_id, digest):
+        from sqlalchemy.dialects.postgresql import insert as pg_insert
+        t = db.history_cleanup_tasks
+        previous = await self.cleanup_tasks(user_id, object_id=object_id, project=project)
+        task = previous[0] if previous else {}
+        # Recover the device receipt if prepare succeeded but its reply was lost.
+        reuse = (task.get("phase") == "prepare" and task.get("plan_digest") == digest
+                 and task.get("connector_id") == connector_id)
+        operation = task["operation_id"] if reuse else uuid4().hex
+        values = dict(connector_id=connector_id, operation_id=operation, phase="prepare",
+                      plan_digest=digest, updated_at=utc_now(), reason=None)
+        async with self._engine.begin() as conn:
+            await conn.execute(pg_insert(t).values(user_id=user_id, object_id=object_id,
+                object_type="project" if project else "session", **values).on_conflict_do_update(
+                    index_elements=[t.c.user_id, t.c.object_type, t.c.object_id], set_=values))
+        return operation
+
+    async def cleanup_phase(self, operation, phase, reason=None, *, connection=None):
+        t = db.history_cleanup_tasks
+        stmt = update(t).where(t.c.operation_id == operation, t.c.phase.not_in(["complete", "abandoned"])).values(
+            phase=phase, reason=reason, updated_at=utc_now())
+        if connection is not None:
+            await connection.execute(stmt)
+        else:
+            async with self._engine.begin() as conn:
+                await conn.execute(stmt)
+
     async def history_source_deleted(
         self,
         *,
@@ -259,6 +294,8 @@ class HistoryDeletionRepositoryMixin:
                     deleted_at=now,
                 )
             )
+            if device_cleanup:
+                await self.cleanup_phase(device_cleanup["request"]["operationId"], "commit", connection=conn)
             # External storage is deleted after this transaction commits, driven by
             # the audit row.  A storage failure must not roll back the SQL rows or
             # leave already-deleted blobs unrecoverable.
@@ -302,12 +339,21 @@ class HistoryDeletionRepositoryMixin:
 
     async def abandon_device_cleanup(self, deletion_id):
         async with self._engine.begin() as conn:
+            await self._end_cleanup_task(conn, deletion_id, "abandoned")
             await conn.execute(update(db.history_deletion_audit).where(
                 db.history_deletion_audit.c.id == deletion_id
             ).values(device_cleanup_json=None))
 
+    async def _end_cleanup_task(self, conn, deletion_id, status):
+        audit = db.history_deletion_audit
+        raw = (await conn.execute(select(audit.c.device_cleanup_json).where(
+            audit.c.id == deletion_id).with_for_update())).scalar_one_or_none()
+        if raw:
+            await self.cleanup_phase(json.loads(raw)["request"]["operationId"], status, connection=conn)
+
     async def finish_history_cleanup(self, deletion_id):
         async with self._engine.begin() as conn:
+            await self._end_cleanup_task(conn, deletion_id, "complete")
             await conn.execute(
                 update(db.history_deletion_audit)
                 .where(db.history_deletion_audit.c.id == deletion_id)

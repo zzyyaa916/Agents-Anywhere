@@ -44,6 +44,12 @@ class DeviceCleanupIncomplete(RuntimeError):
 # of an internal error.
 CLEANUP_REFUSAL_CODES = frozenset(
     {
+        "native_session_in_use",
+        "native_history_cleanup_incomplete",
+        "cleanup_files_remaining",
+        "cleanup_receipt_mismatch",
+        "cleanup_directory_replaced",
+        "cleanup_symlink_refused",
         "native_history_deletion_unsupported",
         "cleanup_shared_project_path",
         "protected_cleanup_path",
@@ -52,6 +58,13 @@ CLEANUP_REFUSAL_CODES = frozenset(
 )
 
 _REFUSAL_MESSAGES = {
+    "native_session_in_use": "设备上的原生会话仍在运行，请先关闭该会话。",
+    "native_history_cleanup_incomplete": "原生代理没有确认历史清理完成。",
+    "cleanup_files_remaining": "设备仍有文件未清理，检查文件占用后重试。",
+    "cleanup_receipt_mismatch": "设备缺少匹配的清理凭据，请核对原设备及 Connector 数据目录。",
+    "cleanup_directory_replaced": "目录已经被替换，已停止清理以保护新文件。",
+    "cleanup_symlink_refused": "目录包含符号链接，已停止清理。",
+
     "native_history_deletion_unsupported": "当前运行时尚不支持原生聊天历史删除，无法完成永久删除；重复重试无法解决。",
     "cleanup_shared_project_path": "项目目录与其他项目或会话的工作目录重叠，已阻止删除以保护其他数据。请先检查共享目录关系。",
     "protected_cleanup_path": "此目录包含受保护的数据，不能作为项目目录整体删除。",
@@ -60,6 +73,12 @@ _REFUSAL_MESSAGES = {
 
 
 def cleanup_failure_message(error: Exception, fallback: str) -> str:
+    if isinstance(error, TimeoutError):
+        return "清理请求超时，结果待确认。请检查原生代理并重试该设备。"
+    if type(error).__name__ == "ConnectorDispatchUnknownError":
+        return "设备尚未确认清理结果，请重连后核对任务。"
+    if type(error).__name__ in {"ConnectorOfflineError", "ConnectorDispatchNotStartedError"}:
+        return "设备连接已断开，请重新连接后重试该设备。"
     messages = _REFUSAL_MESSAGES
     for candidate in (getattr(error, "code", None), getattr(error, "message", None), str(error)):
         if isinstance(candidate, str) and candidate in messages:

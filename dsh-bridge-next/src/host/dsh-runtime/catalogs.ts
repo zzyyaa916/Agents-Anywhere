@@ -12,7 +12,7 @@ export interface ModelItem {
 }
 export interface ModelCatalog {
   runtime: 'dsh', revision: number, models: ModelItem[],
-  metadata: { failures: { provider: string, name: string, message: string }[], routableProviders: string[] },
+  metadata: { status: 'unconfigured' | 'empty' | 'failed' | 'offline' | 'ready', fetchedAt: string, failures: { provider: string, name: string, message: string, status: "offline" | "failed" }[], routableProviders: string[] },
 }
 
 /** Model and permission directories never read DSH's remembered selections; only the Agent mode default follows DSH. */
@@ -26,14 +26,15 @@ export class RuntimeCatalogs {
   private permissionRevision = 0
   constructor(private ctx: Context, private changed: () => void) {}
 
-  invalidate(): void { this.loadedAt = 0; this.generation++; this.changed() }
+  invalidate(): void { this.loadedAt = 0; this.generation++; this.pending = undefined; this.cached = undefined; this.fingerprint = ""; this.changed() }
 
   models(force = false): Promise<ModelCatalog> {
     if (this.pending) return this.pending
     if (!force && this.cached && Date.now() - this.loadedAt < 5_000) return Promise.resolve(this.cached)
     const generation = this.generation
     const pending = this.readModels().then(catalog => {
-      const fingerprint = JSON.stringify({ models: catalog.models, metadata: catalog.metadata })
+      if (generation !== this.generation) return this.models()
+      const fingerprint = JSON.stringify({ models: catalog.models, metadata: { ...catalog.metadata, fetchedAt: undefined } })
       const changed = fingerprint !== this.fingerprint
       catalog.revision = changed ? Math.max(Date.now(), (this.cached?.revision ?? 0) + 1) : this.cached!.revision
       this.fingerprint = fingerprint; this.cached = catalog
@@ -72,15 +73,21 @@ export class RuntimeCatalogs {
           }
           return entry
         }))
-      } catch {
+      } catch (error) {
+        const code = (error as { code?: string } | null)?.code
+        const offline = code && ['OFFLINE', 'ENETUNREACH', 'ENOTFOUND', 'ECONNREFUSED', 'ETIMEDOUT'].includes(code)
         const message = 'DSH could not load this provider’s models. Refresh to retry.'
-        failures.push({ provider: provider.id, name: provider.name, message })
+        failures.push({ provider: provider.id, name: provider.name, message, status: offline ? 'offline' : 'failed' })
         return (this.cached?.models.filter(item => item.metadata.provider === provider.id) ?? []).map(item => ({ ...item, enabled: false, disabledReason: message }))
       }
     }))
     const models = groups.flat()
     labelModels(models)
-    return { runtime: 'dsh', revision: 0, models, metadata: { failures, routableProviders: providers.map(provider => provider.id) } }
+    return { runtime: 'dsh', revision: 0, models, metadata: {
+      fetchedAt: new Date().toISOString(),
+      status: !providers.length ? 'unconfigured' : failures.filter(item => item.status === 'offline').length === providers.length ? 'offline'
+        : failures.length || models.some(item => !item.enabled) ? 'failed' : models.length ? 'ready' : 'empty',
+      failures, routableProviders: providers.map(provider => provider.id) } }
   }
 
   permissions() {

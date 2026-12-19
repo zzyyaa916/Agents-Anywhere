@@ -386,3 +386,18 @@ async def test_cleanup_refuses_residual_files(fixture, monkeypatch):
     with pytest.raises(ValueError, match="files_remaining"):
         await worker.commit({"request": body, "receipt": proof["receipt"]})
     assert project.exists()
+
+
+@pytest.mark.anyio
+async def test_foreign_protection_hint_never_weakens_local_checks(fixture):
+    import os
+    worker, _, project = fixture
+    foreign = "/work/Other" if os.name == "nt" else r"D:\work\Other"
+    with pytest.raises(ValueError, match="shared"):
+        await worker.prepare(request(projectPath=str(project), protectedPaths=[foreign, str(project)]))
+    with pytest.raises(ValueError, match="invalid_cleanup_protected_paths"):
+        await worker.prepare(request(projectPath=str(project), protectedPaths=["relative"]))
+    body = request(projectPath=str(project), protectedPaths=[foreign])
+    receipt = await worker.prepare(body)
+    assert await worker.commit({"request": body, "receipt": receipt["receipt"]}) == {"complete": True}
+    assert not project.exists()

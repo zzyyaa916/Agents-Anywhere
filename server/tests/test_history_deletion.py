@@ -708,3 +708,70 @@ def test_lost_release_ack_is_retryable_without_repeating_native_deletion(api, tm
     request.side_effect = rpc
     assert client.delete(f"/projects/{project}/contents", headers=headers).status_code == 200
     native.delete_session_history.assert_awaited_once()
+
+
+@pytest.mark.parametrize("failure,reason", [(TimeoutError, "timeout"), (ConnectorOfflineError, "offline")])
+def test_multi_device_failure_isolated_and_recovered_after_reload(api, tmp_path, monkeypatch, failure, reason):
+    client, headers, _, sid, _, native, request, rpc = device_cleanup(api, tmp_path, monkeypatch)
+    other = create_device(client, headers, "Second")
+    project = create_project(client, headers, other, "Other")
+    second = add_session(client, other, project, "other_thread")
+    commits = []
+    failed = True
+
+    async def route(connector, method, params, **kwargs):
+        if connector != other:
+            return await rpc(connector, method, params, **kwargs)
+        if method.endswith("prepare"):
+            return {"prepared": True, "receipt": "test-receipt"}
+        if method.endswith("commit"):
+            commits.append(params["request"]["operationId"])
+            if failed:
+                raise failure("temporary")
+            return {"complete": True}
+        return {"released": True}
+
+    request.side_effect = route
+    assert client.delete(f"/sessions/{sid}/contents", headers=headers).status_code == 204
+    assert client.delete(f"/sessions/{second}/contents", headers=headers).status_code == 503
+    tasks = client.get("/sessions/cleanup/tasks", headers=headers).json()["tasks"]
+    assert [(t["connectorId"], t["phase"], t["reason"]) for t in tasks] == [(other, "commit", reason)]
+    assert client.get(f"/sessions/{second}/meta", headers=headers).status_code == 404
+    failed = False
+    assert client.delete(f"/sessions/{second}/contents", headers=headers).status_code == 204
+    assert client.delete(f"/sessions/{sid}/contents", headers=headers).status_code == 204
+    assert len(commits) == 2 and commits[0] == commits[1]
+    native.delete_session_history.assert_awaited_once()
+    assert client.get("/sessions/cleanup/tasks", headers=headers).json()["tasks"] == []
+
+
+def test_prepare_ack_lost_reuses_device_receipt_and_operation(api, tmp_path, monkeypatch):
+    client, headers, _, sid, _, native, request, rpc = device_cleanup(api, tmp_path, monkeypatch)
+    operations = []
+
+    async def lose_ack(connector, method, params, **kwargs):
+        result = await rpc(connector, method, params, **kwargs)
+        if method.endswith("prepare"):
+            operations.append(params["operationId"])
+            if len(operations) == 1:
+                raise TimeoutError
+        return result
+
+    request.side_effect = lose_ack
+    assert client.delete(f"/sessions/{sid}/contents", headers=headers).status_code == 503
+    assert client.get("/sessions/cleanup/tasks", headers=headers).json()["tasks"][0]["phase"] == "prepare"
+    assert client.delete(f"/sessions/{sid}/contents", headers=headers).status_code == 204
+    assert len(operations) == 2 and operations[0] == operations[1]
+    native.prepare_history_deletion.assert_awaited_once()
+    native.delete_session_history.assert_awaited_once()
+
+
+def test_concurrent_same_device_delete_calls_native_once(api, tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    client, headers, _, sid, _, native, _, _ = device_cleanup(api, tmp_path, monkeypatch)
+    def delete():
+        return client.delete(f"/sessions/{sid}/contents", headers=headers).status_code
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        responses = list(pool.map(lambda _: delete(), range(2)))
+    assert responses == [204, 204]
+    native.delete_session_history.assert_awaited_once()

@@ -19,6 +19,7 @@ class CodexRuntimeLifecycle:
     client: CodexRuntimeClient | None
     notifications: CodexNotificationProjector
     started: bool = False
+    catalog_scope: tuple | None = None
     refresh_at: float = 0
     fetched_at: str | None = None
     stale: bool = True
@@ -37,6 +38,13 @@ class CodexRuntimeLifecycle:
         if self.client is not None:
             await self.client.stop()
         self.started = False
+        self.invalidate_catalog()
+
+    def scope(self):
+        return (getattr(self.client, "_generation", 0), getattr(self.client, "_account_generation", 0))
+
+    def invalidate_catalog(self):
+        self.catalog_scope = None
         self.model_list_result = None
         self.refresh_at = 0
         self.fetched_at = None
@@ -46,11 +54,21 @@ class CodexRuntimeLifecycle:
         if self.client is None:
             return
         try:
-            self.model_list_result = await self.client.list_models()
+            scope = self.scope()
+            if self.catalog_scope != scope:
+                self.invalidate_catalog()
+            result = await self.client.list_models()
+            if scope != self.scope():
+                self.invalidate_catalog()
+                return
+            self.model_list_result = result
+            self.catalog_scope = scope
             self.fetched_at = datetime.now(timezone.utc).isoformat()
             self.refresh_at = time.monotonic() + 30
             self.stale = False
         except Exception as exc:  # noqa: BLE001
+            if self.catalog_scope != self.scope():
+                self.invalidate_catalog()
             self.stale = True
             self.refresh_at = time.monotonic() + 5
             logger.debug("codex bootstrap read failed method=model/list error={}", exc)

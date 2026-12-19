@@ -326,7 +326,7 @@ async def get_connector_runtime_model_catalog(
             "runtime.modelCatalog",
             runtime=runtime.runtimeType,
             runtime_id=runtime.runtimeId,
-            limit=200,
+            limit=10000,
         )
     except ModelConfigError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc

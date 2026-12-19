@@ -79,7 +79,19 @@ class ConnectorDeletionRecovery:
 
         pending = getattr(self._store, "pending_history_cleanup", None)
         if callable(pending):
+            # Bound concurrent recovery by device, not by audit. A slow offline
+            # device must not occupy every slot with its own queued sessions.
+            groups = {}
             for audit in await pending():
+                try:
+                    raw = audit.get("device_cleanup_json")
+                    key = json.loads(raw)["request"]["connectorId"] if raw else None
+                    groups.setdefault(key, []).append(audit)
+                except (ValueError, KeyError, TypeError):
+                    logger.warning("invalid history deletion receipt object_id={}", audit["object_id"])
+            slots = asyncio.Semaphore(4)
+
+            async def recover_one(audit):
                 try:
                     if audit.get("device_cleanup_json"):
                         connector_id = json.loads(audit["device_cleanup_json"])["request"]["connectorId"]
@@ -90,6 +102,13 @@ class ConnectorDeletionRecovery:
                         await cleanup_deleted_history(self._store, self._timeline_buffer, self._runtime_state_cache, [audit], self._terminals, self._manager)
                 except Exception:
                     logger.warning("history deletion cleanup deferred object_id={}", audit["object_id"])
+
+            async def recover_device(rows):
+                for audit in rows:
+                    async with slots:
+                        await recover_one(audit)
+
+            await asyncio.gather(*(recover_device(rows) for rows in groups.values()))
         # Only explicit pending deletions (2), never legacy revoked credentials (1).
         for connector_id, user_id in await self._store.pending_connector_deletions():
             try:
