@@ -1,0 +1,1787 @@
+diff --git a/.github/workflows/pr2-linux.yml b/.github/workflows/pr2-linux.yml
+new file mode 100644
+index 00000000..0af0e6cd
+--- /dev/null
++++ b/.github/workflows/pr2-linux.yml
+@@ -0,0 +1,84 @@
++name: PR2 Connector Linux
++on:
++  push:
++    branches: [codex/pr2-discovery-cleanup]
++    paths: ['connector/**', 'dsh-bridge-next/**', '.github/workflows/pr2-linux.yml']
++permissions:
++  contents: read
++env:
++  UV_DEFAULT_INDEX: https://pypi.org/simple
++  UV_VERSION: 0.12.3
++  PYTHON_VERSION: "3.12"
++  NODE_VERSION: 22.23.2
++
++jobs:
++  connector:
++    runs-on: ubuntu-latest
++    timeout-minutes: 15
++    steps:
++      - uses: actions/checkout@v6
++        with:
++          persist-credentials: false
++      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
++        with:
++          python-version: '3.12'
++      - run: uv sync --project connector
++      - working-directory: connector
++        run: |
++          python --version
++          uv run --no-sync pytest -v -rsf tests/test_history_cleanup.py tests/test_token_cost_usage.py tests/test_runtime_model.py tests/test_codex_ipc_selections.py tests/test_claude_model_catalog.py tests/test_codex_native_activity.py tests/test_codex_runtime.py tests/test_codex_thread_settings.py tests/test_codex_sdk_client.py tests/test_dsh_model_groups.py tests/test_dsh_provider.py
++  bridge:
++    name: DSH Bridge Linux
++    runs-on: ubuntu-latest
++    timeout-minutes: 20
++    services:
++      postgres:
++        image: postgres:17-alpine
++        env:
++          POSTGRES_USER: postgres
++          POSTGRES_PASSWORD: postgres
++          POSTGRES_DB: agents_anywhere_test
++        ports:
++          - 5432:5432
++        options: >-
++          --tmpfs /var/lib/postgresql/data:rw
++          --health-cmd "pg_isready -U postgres"
++          --health-interval 5s
++          --health-timeout 5s
++          --health-retries 10
++    env:
++      AGENT_SERVER_TEST_DB_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/agents_anywhere_test
++    defaults:
++      run:
++        working-directory: dsh-bridge-next
++    steps:
++      - name: Check out repository
++        uses: actions/checkout@v6
++        with:
++          persist-credentials: false
++      - name: Install current plugin dependencies
++        uses: ./.github/actions/setup-yarn
++        with:
++          project: dsh-bridge-next
++          node-version: ${{ env.NODE_VERSION }}
++        env:
++          YARN_NPM_MINIMAL_AGE_GATE: "0"
++      - name: Set up uv and Python
++        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
++        with:
++          version: ${{ env.UV_VERSION }}
++          python-version: ${{ env.PYTHON_VERSION }}
++          enable-cache: true
++          cache-dependency-glob: |
++            connector/pyproject.toml
++            server/pyproject.toml
++      - name: Prepare Python integration fixtures
++        working-directory: .
++        run: |
++          uv sync --project connector
++          uv sync --project server
++          uv pip install --python server/.venv/bin/python --editable ./connector
++      - name: Typecheck, build and test plugin
++        env:
++          UV_NO_SYNC: "true"
++        run: corepack yarn check
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index b4d013d8..9deb7acc 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -4,6 +4,9 @@
+ 
+ ## 未发布
+ 
++- 模型目录随设备和账号状态刷新，Codex 支持分页，Claude 区分兼容目录，DSH 按供应商显示可用性。
++- 跨系统设备删除保留本机目录保护，清理中断后可按设备恢复。Server 需按序升级到 v2_77。
++
+ - 新建、审核和转发共用 AI 选择卡片，进入会话时可先查看近期消息，选定设备后提前加载主目录。
+ 
+ - Web 新建会话支持刷新模型和创建子目录，区分未确认模型与运行时默认值，清理重复首页导航。
+diff --git a/connector/connector/runtime_protocol/catalogs.py b/connector/connector/runtime_protocol/catalogs.py
+index f5e4d094..085dc666 100644
+--- a/connector/connector/runtime_protocol/catalogs.py
++++ b/connector/connector/runtime_protocol/catalogs.py
+@@ -10,6 +10,7 @@ from .models import RuntimeModelCatalog
+ def model_catalog_payload(catalog: RuntimeModelCatalog) -> dict[str, Any]:
+     return {
+         "runtime": catalog.runtime,
++        **dict(catalog.discovery),
+         **({"runtimeId": catalog.runtime_id} if catalog.runtime_id is not None else {}),
+         "revision": catalog.revision,
+         "models": [
+diff --git a/connector/connector/runtime_protocol/models.py b/connector/connector/runtime_protocol/models.py
+index 5a09d21d..50ea6e01 100644
+--- a/connector/connector/runtime_protocol/models.py
++++ b/connector/connector/runtime_protocol/models.py
+@@ -141,6 +141,7 @@ class RuntimeModelCatalog:
+     revision: int
+     models: tuple[RuntimeModelItem, ...]
+     runtime_id: str | None = None
++    discovery: Mapping[str, Any] = field(default_factory=dict)
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+diff --git a/connector/connector/runtimes/claude/catalogs/discovery.py b/connector/connector/runtimes/claude/catalogs/discovery.py
+index 7a08b68a..f56bd52b 100644
+--- a/connector/connector/runtimes/claude/catalogs/discovery.py
++++ b/connector/connector/runtimes/claude/catalogs/discovery.py
+@@ -1,6 +1,9 @@
+ from __future__ import annotations
+ 
+ import asyncio
++import os
++from pathlib import Path
++from datetime import datetime, timezone
+ import time
+ from collections.abc import Callable, Mapping
+ from dataclasses import dataclass, field
+@@ -11,6 +14,7 @@ from connector.runtimes.claude.domain.session import ClaudeSession
+ from connector.runtimes.claude.sdk.client import (
+     SdkLoader,
+     build_sdk_options,
++    claude_sdk_environment,
+     connect_client,
+     disconnect_client,
+     load_sdk,
+@@ -43,6 +47,9 @@ class ClaudeModelDiscovery:
+     clock: Clock = time.monotonic
+     _models: tuple[dict[str, Any], ...] | None = field(default=None, init=False)
+     _expires_at: float = field(default=0.0, init=False)
++    stale: bool = field(default=True, init=False)
++    fetched_at: str | None = field(default=None, init=False)
++    _scope: tuple | None = field(default=None, init=False)
+     _attempted: bool = field(default=False, init=False)
+     _inflight: asyncio.Task[tuple[dict[str, Any], ...] | None] | None = field(
+         default=None,
+@@ -57,10 +64,26 @@ class ClaudeModelDiscovery:
+     def cached_models(self) -> tuple[dict[str, Any], ...]:
+         return self._models or ()
+ 
++    def _credential_stamp(self):
++        env = claude_sdk_environment(self.config_values)
++        folder = env.get("CLAUDE_CONFIG_DIR") or os.getenv("CLAUDE_CONFIG_DIR") or str(Path.home() / ".claude")
++        try:
++            info = (Path(folder) / ".credentials.json").stat()
++            return (folder, info.st_ino, info.st_mtime_ns, info.st_size)
++        except OSError:
++            return (folder,)
++
+     async def models(self) -> tuple[dict[str, Any], ...] | None:
++        scope = self._credential_stamp()
++        if self._scope != scope:
++            self._scope = scope
++            self._attempted = False
++            self._models = self.fetched_at = None
++            self.stale = True
++            self._inflight = None
+         if self._attempted and self.clock() < self._expires_at:
+             return self._models
+-        if self._inflight is None:
++        if self._inflight is None or self._inflight.done():
+             self._inflight = asyncio.create_task(self._refresh())
+         inflight = self._inflight
+         try:
+@@ -70,6 +93,7 @@ class ClaudeModelDiscovery:
+                 self._inflight = None
+ 
+     async def _refresh(self) -> tuple[dict[str, Any], ...] | None:
++        scope = self._scope
+         started = self.clock()
+         try:
+             models = await asyncio.wait_for(
+@@ -82,8 +106,12 @@ class ClaudeModelDiscovery:
+                 exc,
+             )
+             models = None
++        if self._scope != scope or scope != self._credential_stamp():
++            return None
+         self._attempted = True
++        self.stale = not bool(models)
+         if models:
++            self.fetched_at = datetime.now(timezone.utc).isoformat()
+             self._models = models
+             self._expires_at = self.clock() + CLAUDE_MODEL_DISCOVERY_TTL_SECONDS
+             logger.info(
+diff --git a/connector/connector/runtimes/claude/catalogs/reader.py b/connector/connector/runtimes/claude/catalogs/reader.py
+index 10ac2972..edaf238a 100644
+--- a/connector/connector/runtimes/claude/catalogs/reader.py
++++ b/connector/connector/runtimes/claude/catalogs/reader.py
+@@ -1,6 +1,6 @@
+ from __future__ import annotations
+ 
+-from dataclasses import dataclass, field
++from dataclasses import dataclass, field, replace
+ from typing import Any
+ 
+ from connector.runtime_protocol import (
+@@ -55,6 +55,14 @@ class ClaudeCatalogReader:
+             custom_models=self.config.values.get("customModels"),
+             cli_models=cli_models,
+         )
++        if not cli_models:
++            catalog = replace(catalog, models=tuple(
++                replace(item, enabled=False, disabled_reason="Claude CLI 未确认该模型")
++                for item in catalog.models))
++        catalog = replace(catalog, discovery={
++            "source": "claude.cli" if cli_models else "claude.static",
++            "fetchedAt": self.discovery.fetched_at, "stale": self.discovery.stale,
++        })
+         return mark_runtime_model(catalog, runtime_model_from_config(self.config.values))
+ 
+     async def resolve_model_selection(
+diff --git a/connector/connector/runtimes/codex/catalogs/reader.py b/connector/connector/runtimes/codex/catalogs/reader.py
+index d5f2cddc..5086c616 100644
+--- a/connector/connector/runtimes/codex/catalogs/reader.py
++++ b/connector/connector/runtimes/codex/catalogs/reader.py
+@@ -32,6 +32,7 @@ class CodexCatalogReader:
+     config: RuntimeConfig
+     ensure_started: EnsureStarted
+     get_model_list_result: GetModelListResult
++    discovery: Callable[[], dict] = dict
+ 
+     async def list_model_catalog(
+         self,
+@@ -74,6 +75,7 @@ class CodexCatalogReader:
+             runtime=catalog.runtime,
+             revision=catalog.revision,
+             models=models[:limit],
++            discovery=self.discovery(),
+         )
+ 
+     async def list_permission_catalog(
+diff --git a/connector/connector/runtimes/codex/lifecycle/runtime_lifecycle.py b/connector/connector/runtimes/codex/lifecycle/runtime_lifecycle.py
+index 3b6e6164..fcd09ebb 100644
+--- a/connector/connector/runtimes/codex/lifecycle/runtime_lifecycle.py
++++ b/connector/connector/runtimes/codex/lifecycle/runtime_lifecycle.py
+@@ -2,6 +2,8 @@ from __future__ import annotations
+ 
+ from collections.abc import Awaitable, Callable
+ from dataclasses import dataclass
++import time
++from datetime import datetime, timezone
+ 
+ from connector.logging import logger
+ from connector.runtimes.codex.notifications import CodexNotificationProjector
+@@ -17,6 +19,10 @@ class CodexRuntimeLifecycle:
+     client: CodexRuntimeClient | None
+     notifications: CodexNotificationProjector
+     started: bool = False
++    catalog_scope: tuple | None = None
++    refresh_at: float = 0
++    fetched_at: str | None = None
++    stale: bool = True
+     model_list_result: CodexModelListResult | None = None
+     on_handled: Callable[[CodexNotificationMessage], Awaitable[None]] | None = None
+ 
+@@ -32,13 +38,39 @@ class CodexRuntimeLifecycle:
+         if self.client is not None:
+             await self.client.stop()
+         self.started = False
++        self.invalidate_catalog()
++
++    def scope(self):
++        return (getattr(self.client, "_generation", 0), getattr(self.client, "_account_generation", 0))
++
++    def invalidate_catalog(self):
++        self.catalog_scope = None
++        self.model_list_result = None
++        self.refresh_at = 0
++        self.fetched_at = None
++        self.stale = True
+ 
+     async def bootstrap(self) -> None:
+         if self.client is None:
+             return
+         try:
+-            self.model_list_result = await self.client.list_models()
++            scope = self.scope()
++            if self.catalog_scope != scope:
++                self.invalidate_catalog()
++            result = await self.client.list_models()
++            if scope != self.scope():
++                self.invalidate_catalog()
++                return
++            self.model_list_result = result
++            self.catalog_scope = scope
++            self.fetched_at = datetime.now(timezone.utc).isoformat()
++            self.refresh_at = time.monotonic() + 30
++            self.stale = False
+         except Exception as exc:  # noqa: BLE001
++            if self.catalog_scope != self.scope():
++                self.invalidate_catalog()
++            self.stale = True
++            self.refresh_at = time.monotonic() + 5
+             logger.debug("codex bootstrap read failed method=model/list error={}", exc)
+ 
+     async def handle_notification(self, message: CodexNotificationMessage) -> None:
+diff --git a/connector/connector/runtimes/codex/runtime.py b/connector/connector/runtimes/codex/runtime.py
+index 22dba592..0f4ac294 100644
+--- a/connector/connector/runtimes/codex/runtime.py
++++ b/connector/connector/runtimes/codex/runtime.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import asyncio
++import time
+ from collections.abc import Mapping
+ from dataclasses import dataclass
+ from pathlib import Path
+@@ -167,6 +168,8 @@ class CodexRuntime(AgentRuntime):
+             config=self.config,
+             ensure_started=self.start,
+             get_model_list_result=self._get_model_list_result,
++            discovery=lambda: {"source": "codex.model/list", "fetchedAt": self._lifecycle.fetched_at,
++                               "stale": self._lifecycle.stale},
+         )
+         self._session_reader = CodexSessionReader(
+             host=self.host,
+@@ -1365,7 +1368,8 @@ class CodexRuntime(AgentRuntime):
+         # A failed bootstrap must not pin an empty list for the entire process.
+         async with self._catalog_retry_lock:
+             result = self._lifecycle.model_list_result
+-            if result is None or not result.models:
++            if (result is None or not result.models or time.monotonic() >= self._lifecycle.refresh_at
++                    or self._lifecycle.catalog_scope != self._lifecycle.scope()):
+                 await self._lifecycle.bootstrap()
+             return self._lifecycle.model_list_result
+ 
+diff --git a/connector/connector/runtimes/codex/sdk/client.py b/connector/connector/runtimes/codex/sdk/client.py
+index fdcb07a2..c5423be7 100644
+--- a/connector/connector/runtimes/codex/sdk/client.py
++++ b/connector/connector/runtimes/codex/sdk/client.py
+@@ -125,6 +125,12 @@ class TurnStreamState:
+     terminal_delivery: asyncio.Task[bool] | None = None
+ 
+ 
++class ModelPage(BaseModel):
++    model_config = ConfigDict(populate_by_name=True)
++    data: list[dict[str, Any]]
++    next_cursor: str | None = Field(default=None, alias="nextCursor")
++
++
+ class CodexThreadTurnsListResponse(BaseModel):
+     model_config = ConfigDict(populate_by_name=True)
+ 
+@@ -421,10 +427,30 @@ class CodexSdkClient:
+                 raise RuntimeInvalidRequestError(
+                     "Codex SDK client does not expose models()"
+                 )
+-            return await models(include_hidden=False)
+-
+-        result = await self.call_read_with_recovery("model/list", read_models)
+-        return model_list_result(result)
++            page = model_list_result(await models(include_hidden=False))
++            seen: set[str] = set()
++            unique = {}
++            while True:
++                for item in page.models:
++                    key = next((item[k] for k in ("id", "model", "modelId", "model_id", "name")
++                                if isinstance(item.get(k), str) and item[k]), None)
++                    if key:
++                        unique[key] = item
++                cursor = page.next_cursor
++                if not cursor:
++                    return CodexModelListResult(models=tuple(unique.values()))
++                if cursor in seen or len(seen) >= 1000:
++                    raise RuntimeInvalidRequestError("Invalid model/list pagination")
++                seen.add(cursor)
++                # The pinned models() helper accepts include_hidden only.
++                request = getattr(getattr(client, "_client", None), "request", None)
++                if not callable(request):
++                    raise RuntimeInvalidRequestError("SDK lacks model/list pagination")
++                page = model_list_result(await request("model/list", {
++                    "cursor": cursor, "includeHidden": False,
++                }, response_model=ModelPage))
++
++        return await self.call_read_with_recovery("model/list", read_models)
+ 
+     async def list_threads(
+         self,
+diff --git a/connector/connector/runtimes/dsh/bridge/models.py b/connector/connector/runtimes/dsh/bridge/models.py
+index cfd2111b..f9a6294c 100644
+--- a/connector/connector/runtimes/dsh/bridge/models.py
++++ b/connector/connector/runtimes/dsh/bridge/models.py
+@@ -126,6 +126,18 @@ def model_catalog(value: Any) -> RuntimeModelCatalog:
+         runtime=_runtime(data),
+         revision=_revision(data.get("revision")),
+         models=_grouped_by_provider(models),
++        discovery={
++            "source": "dsh.llm",
++            "providerFailures": [
++                {"provider": failure["provider"], "status": failure["status"]}
++                for failure in (_dict(data.get("metadata")).get("failures") or [])
++                if isinstance(failure, dict) and isinstance(failure.get("provider"), str)
++                and failure.get("status") in ("offline", "failed")
++            ],
++            "fetchedAt": _dict(data.get("metadata")).get("fetchedAt"),
++            "status": _dict(data.get("metadata")).get("status", "unknown"),
++            "stale": _dict(data.get("metadata")).get("status") in ("failed", "offline"),
++        },
+     )
+ 
+ 
+diff --git a/connector/connector/server/history_cleanup.py b/connector/connector/server/history_cleanup.py
+index 07b532cf..61ed5c37 100644
+--- a/connector/connector/server/history_cleanup.py
++++ b/connector/connector/server/history_cleanup.py
+@@ -9,7 +9,7 @@ import re
+ import shutil
+ import stat
+ import sys
+-from pathlib import Path
++from pathlib import Path, PurePosixPath, PureWindowsPath
+ from uuid import uuid4
+ 
+ from connector.core.fork_profile import fork_enabled, share_runtime_path, system_home
+@@ -18,6 +18,26 @@ from connector.logging import logger
+ from connector.paths import connector_data_dir
+ 
+ 
++def local_protected_paths(request):
++    """Only protection hints span OSes. Deletion targets always require native paths."""
++    values = request.get("protectedPaths", [])
++    if not isinstance(values, list):
++        raise ValueError("invalid_cleanup_protected_paths")
++    local = []
++    for value in values:
++        if not isinstance(value, str) or not value or "\0" in value:
++            raise ValueError("invalid_cleanup_protected_paths")
++        if Path(value).is_absolute():
++            local.append(value)
++        elif os.name == "nt" and PurePosixPath(value).is_absolute() and not value.startswith("//"):
++            continue
++        elif os.name != "nt" and PureWindowsPath(value).is_absolute():
++            continue
++        else:
++            raise ValueError("invalid_cleanup_protected_paths")
++    return local
++
++
+ def remove_tree(path):
+     def retry_readonly(function, name, error):
+         if os.name != "nt" or not isinstance(error, PermissionError):
+@@ -107,11 +127,7 @@ class HistoryCleanup:
+         for session in sessions:
+             if not isinstance(session, dict) or not isinstance(session.get("sessionId"), str) or not re.fullmatch(r"[A-Za-z0-9_-]+", session["sessionId"]):
+                 raise ValueError("invalid_cleanup_session_id")
+-        if not isinstance(request.get("protectedPaths", []), list) or any(
+-            not isinstance(value, str) or not Path(value).is_absolute()
+-            for value in request.get("protectedPaths", [])
+-        ):
+-            raise ValueError("invalid_cleanup_protected_paths")
++        local_protected_paths(request)
+         for session in sessions:
+             for name in ("cwd", "runtimeId", "runtime", "externalSessionId", "projectPath"):
+                 if session.get(name) is not None and not isinstance(session[name], str):
+@@ -135,7 +151,7 @@ class HistoryCleanup:
+             worktrees = []
+             if request.get("projectPath"):
+                 p = self._path(request["projectPath"])
+-                for other in request.get("protectedPaths", []):
++                for other in local_protected_paths(request):
+                     q = Path(other).resolve()
+                     if q == p or q.is_relative_to(p) or p.is_relative_to(q):
+                         raise ValueError("cleanup_shared_project_path")
+@@ -154,14 +170,14 @@ class HistoryCleanup:
+                 cwd = Path(session["cwd"]).resolve() if session.get("cwd") else None
+                 conversation_root = self.data_dir.resolve() / "conversations"
+                 if cwd and cwd.is_relative_to(conversation_root) and cwd != conversation_root:
+-                    shared = [Path(value).resolve() for value in request.get("protectedPaths", [])]
++                    shared = [Path(value).resolve() for value in local_protected_paths(request)]
+                     if not any(q == cwd or q.is_relative_to(cwd) or cwd.is_relative_to(q) for q in shared):
+                         directories.append(self._path(str(cwd)))
+                 from connector.local.merge_winner import winner_cleanup_plan
+                 winner = await asyncio.to_thread(winner_cleanup_plan, session.get("cwd"), session["sessionId"])
+                 if winner and not (request.get("projectPath") and Path(session["cwd"]).resolve().is_relative_to(Path(request["projectPath"]).resolve())):
+                     winner_path = Path(session["cwd"]).resolve()
+-                    shared = [Path(value).resolve() for value in request.get("protectedPaths", [])]
++                    shared = [Path(value).resolve() for value in local_protected_paths(request)]
+                     if not any(q == winner_path or q.is_relative_to(winner_path) or (winner_path.is_relative_to(q) and q != Path(winner["root"]).resolve()) for q in shared):
+                         worktrees.append(winner)
+                 if session.get("externalSessionId"):
+@@ -302,6 +318,9 @@ class HistoryCleanup:
+             from connector.local.merge_winner import cleanup_winner
+             for proof in state.get("worktrees", []):
+                 await asyncio.to_thread(cleanup_winner, proof)
++            for item in state["directories"]:
++                if item["identity"] is not None and os.path.lexists(item["path"]):
++                    raise ValueError("cleanup_files_remaining")
+             state.update(done=True, directories=[], worktrees=[], nativeDone=[])
+             self.kv.set(key, state)
+             return {"complete": True}
+diff --git a/connector/tests/test_claude_model_catalog.py b/connector/tests/test_claude_model_catalog.py
+index 3779b198..a6daa8e3 100644
+--- a/connector/tests/test_claude_model_catalog.py
++++ b/connector/tests/test_claude_model_catalog.py
+@@ -277,7 +277,10 @@ def test_unknown_cli_selection_refreshes_after_discovery_ttl(initial_failure) ->
+         clock = [0.0]
+         runtime._catalogs.discovery.clock = lambda: clock[0]
+         try:
+-            await runtime.list_model_catalog()
++            initial = await runtime.list_model_catalog()
++            if initial_failure:
++                assert initial.discovery == {"source": "claude.static", "stale": True, "fetchedAt": None}
++                assert not any(item.enabled for item in initial.models)
+             selection = _model_selection("claude-new-entitlement")
+             rejected = await runtime.start_turn("new", None, "hello", selections={"model": selection})
+             assert not rejected.ok
+@@ -290,6 +293,9 @@ def test_unknown_cli_selection_refreshes_after_discovery_ttl(initial_failure) ->
+             await asyncio.wait_for(runtime._sessions["new"].active_task, 1)
+             assert host.session_turn_ends[-1]["outcome"] == "completed"
+             assert client.options.kwargs["model"] == "claude-new-entitlement"
++            refreshed = await runtime.list_model_catalog()
++            assert refreshed.discovery["source"] == "claude.cli"
++            assert refreshed.discovery["fetchedAt"] and not refreshed.discovery["stale"]
+             assert discovery.created == 2
+             assert all(instance.queries == [] for instance in discovery.instances)
+         finally:
+diff --git a/connector/tests/test_codex_runtime.py b/connector/tests/test_codex_runtime.py
+index 05d30470..575b52dc 100644
+--- a/connector/tests/test_codex_runtime.py
++++ b/connector/tests/test_codex_runtime.py
+@@ -7070,3 +7070,24 @@ class _SdkLowLevelTurnResult:
+ @dataclass
+ class _SdkId:
+     id: str
++
++
++def test_codex_catalog_expiry_and_account_invalidation():
++    async def run():
++        client = FakeCodexClient()
++        runtime = CodexRuntime(config=_config(), host=FakeHost(), client=client)
++        first = await runtime.list_model_catalog()
++        assert first.discovery["fetchedAt"] and not first.discovery["stale"]
++        client.results.pop("model/list")
++        runtime._lifecycle.refresh_at = 0
++        stale = await runtime.list_model_catalog()
++        assert stale.models == first.models and stale.discovery["stale"]
++        client._account_generation = 1
++        changed = await runtime.list_model_catalog()
++        assert not changed.models and changed.discovery["fetchedAt"] is None
++        client.results["model/list"] = {"models": [{"id": "new-model"}]}
++        fresh = await runtime.list_model_catalog()
++        assert [item.id for item in fresh.models] == ["new-model"]
++        assert not fresh.discovery["stale"]
++        await runtime.stop()
++    asyncio.run(run())
+diff --git a/connector/tests/test_codex_sdk_client.py b/connector/tests/test_codex_sdk_client.py
+index df066c8f..83fb95eb 100644
+--- a/connector/tests/test_codex_sdk_client.py
++++ b/connector/tests/test_codex_sdk_client.py
+@@ -112,6 +112,29 @@ def test_codex_sdk_secret_question_returns_error_without_hanging_reader() -> Non
+     asyncio.run(run())
+ 
+ 
++@pytest.mark.parametrize("repeat", [True, False])
++def test_model_pages_merge_or_reject_loop(repeat):
++    async def run():
++        native = _FakeLowLevelAsyncCodex()
++        async def first(**kwargs):
++            return {"data": [{"id": "a"}], "nextCursor": "page2"}
++        native.models = first
++        async def next_page(method, params, *, response_model):
++            assert method == "model/list" and params == {"cursor": "page2", "includeHidden": False}
++            return response_model.model_validate({"data": [{"id": "a"}, {"id": "b", "supportedReasoningEfforts": ["high"]}],
++                                                  "nextCursor": "page2" if repeat else None})
++        native.low_level.request = next_page
++        client = CodexSdkClient(native)
++        if repeat:
++            with pytest.raises(Exception, match="pagination"):
++                await client.list_models()
++        else:
++            result = await client.list_models()
++            assert [m["id"] for m in result.models] == ["a", "b"]
++            assert result.models[1]["supportedReasoningEfforts"] == ["high"]
++    asyncio.run(run())
++
++
+ def test_codex_sdk_lists_paginated_thread_turns_in_chronological_order() -> None:
+     asyncio.run(_test_codex_sdk_lists_paginated_thread_turns_in_chronological_order())
+ 
+diff --git a/connector/tests/test_history_cleanup.py b/connector/tests/test_history_cleanup.py
+index 07baaa77..3acc3131 100644
+--- a/connector/tests/test_history_cleanup.py
++++ b/connector/tests/test_history_cleanup.py
+@@ -375,3 +375,29 @@ async def test_project_parent_alias_refused(fixture, monkeypatch):
+             "parentPath": str(parent), "name": "child",
+         })
+     assert not (parent / "child").exists()
++
++
++@pytest.mark.anyio
++async def test_cleanup_refuses_residual_files(fixture, monkeypatch):
++    worker, _, project = fixture
++    body = request(projectPath=str(project))
++    proof = await worker.prepare(body)
++    monkeypatch.setattr("connector.server.history_cleanup.remove_tree", lambda path: None)
++    with pytest.raises(ValueError, match="files_remaining"):
++        await worker.commit({"request": body, "receipt": proof["receipt"]})
++    assert project.exists()
++
++
++@pytest.mark.anyio
++async def test_foreign_protection_hint_never_weakens_local_checks(fixture):
++    import os
++    worker, _, project = fixture
++    foreign = "/work/Other" if os.name == "nt" else r"D:\work\Other"
++    with pytest.raises(ValueError, match="shared"):
++        await worker.prepare(request(projectPath=str(project), protectedPaths=[foreign, str(project)]))
++    with pytest.raises(ValueError, match="invalid_cleanup_protected_paths"):
++        await worker.prepare(request(projectPath=str(project), protectedPaths=["relative"]))
++    body = request(projectPath=str(project), protectedPaths=[foreign])
++    receipt = await worker.prepare(body)
++    assert await worker.commit({"request": body, "receipt": receipt["receipt"]}) == {"complete": True}
++    assert not project.exists()
+diff --git a/dsh-bridge-next/src/host/dsh-runtime/catalogs.ts b/dsh-bridge-next/src/host/dsh-runtime/catalogs.ts
+index 99562d1a..97a9123f 100644
+--- a/dsh-bridge-next/src/host/dsh-runtime/catalogs.ts
++++ b/dsh-bridge-next/src/host/dsh-runtime/catalogs.ts
+@@ -12,7 +12,7 @@ export interface ModelItem {
+ }
+ export interface ModelCatalog {
+   runtime: 'dsh', revision: number, models: ModelItem[],
+-  metadata: { failures: { provider: string, name: string, message: string }[], routableProviders: string[] },
++  metadata: { status: 'unconfigured' | 'empty' | 'failed' | 'offline' | 'ready', fetchedAt: string, failures: { provider: string, name: string, message: string, status: "offline" | "failed" }[], routableProviders: string[] },
+ }
+ 
+ /** Model and permission directories never read DSH's remembered selections; only the Agent mode default follows DSH. */
+@@ -26,14 +26,15 @@ export class RuntimeCatalogs {
+   private permissionRevision = 0
+   constructor(private ctx: Context, private changed: () => void) {}
+ 
+-  invalidate(): void { this.loadedAt = 0; this.generation++; this.changed() }
++  invalidate(): void { this.loadedAt = 0; this.generation++; this.pending = undefined; this.cached = undefined; this.fingerprint = ""; this.changed() }
+ 
+   models(force = false): Promise<ModelCatalog> {
+     if (this.pending) return this.pending
+     if (!force && this.cached && Date.now() - this.loadedAt < 5_000) return Promise.resolve(this.cached)
+     const generation = this.generation
+     const pending = this.readModels().then(catalog => {
+-      const fingerprint = JSON.stringify({ models: catalog.models, metadata: catalog.metadata })
++      if (generation !== this.generation) return this.models()
++      const fingerprint = JSON.stringify({ models: catalog.models, metadata: { ...catalog.metadata, fetchedAt: undefined } })
+       const changed = fingerprint !== this.fingerprint
+       catalog.revision = changed ? Math.max(Date.now(), (this.cached?.revision ?? 0) + 1) : this.cached!.revision
+       this.fingerprint = fingerprint; this.cached = catalog
+@@ -72,15 +73,21 @@ export class RuntimeCatalogs {
+           }
+           return entry
+         }))
+-      } catch {
++      } catch (error) {
++        const code = (error as { code?: string } | null)?.code
++        const offline = code && ['OFFLINE', 'ENETUNREACH', 'ENOTFOUND', 'ECONNREFUSED', 'ETIMEDOUT'].includes(code)
+         const message = 'DSH could not load this provider’s models. Refresh to retry.'
+-        failures.push({ provider: provider.id, name: provider.name, message })
++        failures.push({ provider: provider.id, name: provider.name, message, status: offline ? 'offline' : 'failed' })
+         return (this.cached?.models.filter(item => item.metadata.provider === provider.id) ?? []).map(item => ({ ...item, enabled: false, disabledReason: message }))
+       }
+     }))
+     const models = groups.flat()
+     labelModels(models)
+-    return { runtime: 'dsh', revision: 0, models, metadata: { failures, routableProviders: providers.map(provider => provider.id) } }
++    return { runtime: 'dsh', revision: 0, models, metadata: {
++      fetchedAt: new Date().toISOString(),
++      status: !providers.length ? 'unconfigured' : failures.filter(item => item.status === 'offline').length === providers.length ? 'offline'
++        : failures.length || models.some(item => !item.enabled) ? 'failed' : models.length ? 'ready' : 'empty',
++      failures, routableProviders: providers.map(provider => provider.id) } }
+   }
+ 
+   permissions() {
+diff --git a/dsh-bridge-next/tests/unit/provider-directory.test.ts b/dsh-bridge-next/tests/unit/provider-directory.test.ts
+new file mode 100644
+index 00000000..062f5382
+--- /dev/null
++++ b/dsh-bridge-next/tests/unit/provider-directory.test.ts
+@@ -0,0 +1,37 @@
++import { test } from 'node:test'
++import assert from 'node:assert/strict'
++import { RuntimeCatalogs } from '../../src/host/dsh-runtime/catalogs.js'
++
++test('provider changes invalidate cache and distinguish failure, offline and empty', async () => {
++  let ids: string[] = []
++  let code = ''
++  const llm = {
++    listProviders: () => ids.map(id => ({ id, name: id })),
++    listModels: async (id: string) => {
++      if (code) throw Object.assign(new Error(), { code })
++      return id === 'empty' ? [] : [{ id: 'same' }]
++    },
++    resolveModelInfo: async () => ({ reasoning: { efforts: [{ id: 'high' }] } }),
++  }
++  const directory = new RuntimeCatalogs({ get: () => llm } as never, () => {})
++  assert.equal((await directory.models()).metadata.status, 'unconfigured')
++  ids = ['one', 'two']
++  directory.invalidate()
++  const models = (await directory.models()).models
++  assert.equal(models.length, 2)
++  assert.notEqual(models[0].selectionId, models[1].selectionId)
++  assert.equal(models[0].reasoningItems[0].id, 'high')
++  ids = ['two']
++  directory.invalidate()
++  assert.deepEqual((await directory.models()).models.map(m => m.metadata.provider), ['two'])
++  code = 'OFFLINE'
++  const stale = await directory.models(true)
++  assert.equal(stale.metadata.status, 'offline')
++  assert.equal(stale.models[0].enabled, false)
++  code = 'INVALID'
++  assert.equal((await directory.models(true)).metadata.status, 'failed')
++  code = ''
++  ids = ['empty']
++  directory.invalidate()
++  assert.equal((await directory.models()).metadata.status, 'empty')
++})
+diff --git a/server/agent_server/api/connector_runtimes.py b/server/agent_server/api/connector_runtimes.py
+index 3c4fb71a..b85eb93a 100644
+--- a/server/agent_server/api/connector_runtimes.py
++++ b/server/agent_server/api/connector_runtimes.py
+@@ -326,7 +326,7 @@ async def get_connector_runtime_model_catalog(
+             "runtime.modelCatalog",
+             runtime=runtime.runtimeType,
+             runtime_id=runtime.runtimeId,
+-            limit=200,
++            limit=10000,
+         )
+     except ModelConfigError as exc:
+         raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
+diff --git a/server/agent_server/api/sessions.py b/server/agent_server/api/sessions.py
+index 85c42cda..1117369b 100644
+--- a/server/agent_server/api/sessions.py
++++ b/server/agent_server/api/sessions.py
+@@ -796,7 +796,7 @@ async def session_runtime_model_catalog(
+         manager,
+         session,
+         method="runtime.modelCatalog",
+-        limit=200,
++        limit=10000,
+     )
+     return ProtocolModelCatalogResponse(
+         catalog=await channels.channel_catalog(session.connectorId, _session_runtime_id(session), parse_runtime_model_catalog_response(result), user_id=user_id),
+@@ -2027,6 +2027,20 @@ def session_with_runtime_state(
+     )
+ 
+ 
++@router.get("/cleanup/tasks")
++async def history_cleanup_tasks(
++    user_id: str = Depends(current_user_id),
++    store: Store = Depends(get_store),
++):
++    tasks = await store.cleanup_tasks(user_id)
++    return {"tasks": [
++        {"id": row["object_id"], "project": row["object_type"] == "project",
++         "connectorId": row["connector_id"], "phase": row["phase"],
++         "reason": row["reason"], "updatedAt": row["updated_at"]}
++        for row in tasks if row["phase"] not in ("complete", "abandoned", "cancelled")
++    ]}
++
++
+ @router.delete("/{session_id}", status_code=204)
+ async def delete_session_history(
+     session_id: str,
+diff --git a/server/agent_server/core/history_deletion.py b/server/agent_server/core/history_deletion.py
+index 46390103..4d3eff90 100644
+--- a/server/agent_server/core/history_deletion.py
++++ b/server/agent_server/core/history_deletion.py
+@@ -44,6 +44,12 @@ class DeviceCleanupIncomplete(RuntimeError):
+ # of an internal error.
+ CLEANUP_REFUSAL_CODES = frozenset(
+     {
++        "native_session_in_use",
++        "native_history_cleanup_incomplete",
++        "cleanup_files_remaining",
++        "cleanup_receipt_mismatch",
++        "cleanup_directory_replaced",
++        "cleanup_symlink_refused",
+         "native_history_deletion_unsupported",
+         "cleanup_shared_project_path",
+         "protected_cleanup_path",
+@@ -52,6 +58,13 @@ CLEANUP_REFUSAL_CODES = frozenset(
+ )
+ 
+ _REFUSAL_MESSAGES = {
++    "native_session_in_use": "设备上的原生会话仍在运行，请先关闭该会话。",
++    "native_history_cleanup_incomplete": "原生代理没有确认历史清理完成。",
++    "cleanup_files_remaining": "设备仍有文件未清理，检查文件占用后重试。",
++    "cleanup_receipt_mismatch": "设备缺少匹配的清理凭据，请核对原设备及 Connector 数据目录。",
++    "cleanup_directory_replaced": "目录已经被替换，已停止清理以保护新文件。",
++    "cleanup_symlink_refused": "目录包含符号链接，已停止清理。",
++
+     "native_history_deletion_unsupported": "当前运行时尚不支持原生聊天历史删除，无法完成永久删除；重复重试无法解决。",
+     "cleanup_shared_project_path": "项目目录与其他项目或会话的工作目录重叠，已阻止删除以保护其他数据。请先检查共享目录关系。",
+     "protected_cleanup_path": "此目录包含受保护的数据，不能作为项目目录整体删除。",
+@@ -60,6 +73,12 @@ _REFUSAL_MESSAGES = {
+ 
+ 
+ def cleanup_failure_message(error: Exception, fallback: str) -> str:
++    if isinstance(error, TimeoutError):
++        return "清理请求超时，结果待确认。请检查原生代理并重试该设备。"
++    if type(error).__name__ == "ConnectorDispatchUnknownError":
++        return "设备尚未确认清理结果，请重连后核对任务。"
++    if type(error).__name__ in {"ConnectorOfflineError", "ConnectorDispatchNotStartedError"}:
++        return "设备连接已断开，请重新连接后重试该设备。"
+     messages = _REFUSAL_MESSAGES
+     for candidate in (getattr(error, "code", None), getattr(error, "message", None), str(error)):
+         if isinstance(candidate, str) and candidate in messages:
+diff --git a/server/agent_server/infra/db/migrations.py b/server/agent_server/infra/db/migrations.py
+index 6e506a81..54376c8c 100644
+--- a/server/agent_server/infra/db/migrations.py
++++ b/server/agent_server/infra/db/migrations.py
+@@ -21,8 +21,8 @@ from sqlalchemy.pool import NullPool
+ from agent_server.infra.db.engine import resolve_db_url
+ 
+ BASELINE_V2_REVISION = "v2_0"
+-CURRENT_SCHEMA_REVISION = "v2_76"
+-CURRENT_SCHEMA_VERSION = "2.76"
++CURRENT_SCHEMA_REVISION = "v2_77"
++CURRENT_SCHEMA_VERSION = "2.77"
+ POSTGRES_MIGRATION_LOCK_ID = 0x414147454E545332
+ DEFAULT_MIGRATION_LOCK_TIMEOUT_SECONDS = 120.0
+ 
+@@ -755,6 +755,13 @@ def _classify_sync(connection) -> UnversionedDatabase:
+                     ):
+                         return UnversionedDatabase("unknown")
+                     revision = "v2_76"
++                    if "history_cleanup_tasks" in tables:
++                        if not {"user_id", "object_type", "object_id", "connector_id", "operation_id",
++                                "plan_digest", "phase", "reason", "updated_at"}.issubset(
++                            _column_names(inspector, "history_cleanup_tasks")
++                        ):
++                            return UnversionedDatabase("unknown")
++                        revision = "v2_77"
+             return UnversionedDatabase("v2", revision)
+         if "approvals" in tables:
+             if {"presence_instance_id", "presence_connection_id"}.issubset(
+diff --git a/server/agent_server/infra/db/schema.py b/server/agent_server/infra/db/schema.py
+index ed6db0b8..16e6c3ab 100644
+--- a/server/agent_server/infra/db/schema.py
++++ b/server/agent_server/infra/db/schema.py
+@@ -984,6 +984,19 @@ history_deletions = Table(
+     Column("deletion_id", Text, nullable=False, index=True),
+     Column("deleted_at", Text, nullable=False),
+ )
++history_cleanup_tasks = Table(
++    "history_cleanup_tasks", metadata,
++    Column("user_id", Text, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
++    Column("object_type", Text, primary_key=True),
++    Column("object_id", Text, primary_key=True),
++    Column("connector_id", Text, nullable=False),
++    Column("operation_id", Text, nullable=False),
++    Column("plan_digest", Text, nullable=False),
++    Column("phase", Text, nullable=False),
++    Column("reason", Text),
++    Column("updated_at", Text, nullable=False),
++)
++
+ history_deletion_audit = Table(
+     "history_deletion_audit", metadata,
+     Column("id", Text, primary_key=True),
+diff --git a/server/agent_server/infra/repositories/history_deletion.py b/server/agent_server/infra/repositories/history_deletion.py
+index fcf0e717..eb458b5e 100644
+--- a/server/agent_server/infra/repositories/history_deletion.py
++++ b/server/agent_server/infra/repositories/history_deletion.py
+@@ -17,6 +17,41 @@ from agent_server.infra.db.engine import read_connection
+ 
+ 
+ class HistoryDeletionRepositoryMixin:
++    async def cleanup_tasks(self, user_id, *, object_id=None, project=False):
++        t = db.history_cleanup_tasks
++        query = select(t).where(t.c.user_id == user_id)
++        if object_id is not None:
++            query = query.where(t.c.object_id == object_id, t.c.object_type == ("project" if project else "session"))
++        async with read_connection(self._engine) as conn:
++            return [dict(row) for row in (await conn.execute(query.order_by(t.c.updated_at.desc()))).mappings()]
++
++    async def begin_cleanup_task(self, user_id, object_id, project, connector_id, digest):
++        from sqlalchemy.dialects.postgresql import insert as pg_insert
++        t = db.history_cleanup_tasks
++        previous = await self.cleanup_tasks(user_id, object_id=object_id, project=project)
++        task = previous[0] if previous else {}
++        # Recover the device receipt if prepare succeeded but its reply was lost.
++        reuse = (task.get("phase") == "prepare" and task.get("plan_digest") == digest
++                 and task.get("connector_id") == connector_id)
++        operation = task["operation_id"] if reuse else uuid4().hex
++        values = dict(connector_id=connector_id, operation_id=operation, phase="prepare",
++                      plan_digest=digest, updated_at=utc_now(), reason=None)
++        async with self._engine.begin() as conn:
++            await conn.execute(pg_insert(t).values(user_id=user_id, object_id=object_id,
++                object_type="project" if project else "session", **values).on_conflict_do_update(
++                    index_elements=[t.c.user_id, t.c.object_type, t.c.object_id], set_=values))
++        return operation
++
++    async def cleanup_phase(self, operation, phase, reason=None, *, connection=None):
++        t = db.history_cleanup_tasks
++        stmt = update(t).where(t.c.operation_id == operation, t.c.phase.not_in(["complete", "abandoned"])).values(
++            phase=phase, reason=reason, updated_at=utc_now())
++        if connection is not None:
++            await connection.execute(stmt)
++        else:
++            async with self._engine.begin() as conn:
++                await conn.execute(stmt)
++
+     async def history_source_deleted(
+         self,
+         *,
+@@ -259,6 +294,8 @@ class HistoryDeletionRepositoryMixin:
+                     deleted_at=now,
+                 )
+             )
++            if device_cleanup:
++                await self.cleanup_phase(device_cleanup["request"]["operationId"], "commit", connection=conn)
+             # External storage is deleted after this transaction commits, driven by
+             # the audit row.  A storage failure must not roll back the SQL rows or
+             # leave already-deleted blobs unrecoverable.
+@@ -302,12 +339,21 @@ class HistoryDeletionRepositoryMixin:
+ 
+     async def abandon_device_cleanup(self, deletion_id):
+         async with self._engine.begin() as conn:
++            await self._end_cleanup_task(conn, deletion_id, "abandoned")
+             await conn.execute(update(db.history_deletion_audit).where(
+                 db.history_deletion_audit.c.id == deletion_id
+             ).values(device_cleanup_json=None))
+ 
++    async def _end_cleanup_task(self, conn, deletion_id, status):
++        audit = db.history_deletion_audit
++        raw = (await conn.execute(select(audit.c.device_cleanup_json).where(
++            audit.c.id == deletion_id).with_for_update())).scalar_one_or_none()
++        if raw:
++            await self.cleanup_phase(json.loads(raw)["request"]["operationId"], status, connection=conn)
++
+     async def finish_history_cleanup(self, deletion_id):
+         async with self._engine.begin() as conn:
++            await self._end_cleanup_task(conn, deletion_id, "complete")
+             await conn.execute(
+                 update(db.history_deletion_audit)
+                 .where(db.history_deletion_audit.c.id == deletion_id)
+diff --git a/server/agent_server/services/connector_deletion.py b/server/agent_server/services/connector_deletion.py
+index b1ece486..10d2324c 100644
+--- a/server/agent_server/services/connector_deletion.py
++++ b/server/agent_server/services/connector_deletion.py
+@@ -79,7 +79,19 @@ class ConnectorDeletionRecovery:
+ 
+         pending = getattr(self._store, "pending_history_cleanup", None)
+         if callable(pending):
++            # Bound concurrent recovery by device, not by audit. A slow offline
++            # device must not occupy every slot with its own queued sessions.
++            groups = {}
+             for audit in await pending():
++                try:
++                    raw = audit.get("device_cleanup_json")
++                    key = json.loads(raw)["request"]["connectorId"] if raw else None
++                    groups.setdefault(key, []).append(audit)
++                except (ValueError, KeyError, TypeError):
++                    logger.warning("invalid history deletion receipt object_id={}", audit["object_id"])
++            slots = asyncio.Semaphore(4)
++
++            async def recover_one(audit):
+                 try:
+                     if audit.get("device_cleanup_json"):
+                         connector_id = json.loads(audit["device_cleanup_json"])["request"]["connectorId"]
+@@ -90,6 +102,13 @@ class ConnectorDeletionRecovery:
+                         await cleanup_deleted_history(self._store, self._timeline_buffer, self._runtime_state_cache, [audit], self._terminals, self._manager)
+                 except Exception:
+                     logger.warning("history deletion cleanup deferred object_id={}", audit["object_id"])
++
++            async def recover_device(rows):
++                for audit in rows:
++                    async with slots:
++                        await recover_one(audit)
++
++            await asyncio.gather(*(recover_device(rows) for rows in groups.values()))
+         # Only explicit pending deletions (2), never legacy revoked credentials (1).
+         for connector_id, user_id in await self._store.pending_connector_deletions():
+             try:
+diff --git a/server/agent_server/services/history_deletion.py b/server/agent_server/services/history_deletion.py
+index ea88d824..3ad13c5b 100644
+--- a/server/agent_server/services/history_deletion.py
++++ b/server/agent_server/services/history_deletion.py
+@@ -2,7 +2,8 @@ from __future__ import annotations
+ 
+ import json
+ from typing import TYPE_CHECKING, Any
+-from uuid import uuid4
++import asyncio
++import hashlib
+ 
+ from loguru import logger
+ 
+@@ -46,6 +47,18 @@ def _cleanup_refusal(exc: BaseException) -> str | None:
+     return None
+ 
+ 
++def _failure(exc: BaseException) -> str:
++    if isinstance(exc, (TimeoutError, asyncio.CancelledError)):
++        return "timeout"
++    if type(exc).__name__ == "ConnectorDispatchUnknownError":
++        return "dispatch_unknown"
++    if type(exc).__name__ in {"ConnectorOfflineError", "ConnectorDispatchNotStartedError"}:
++        return "offline"
++    if isinstance(exc, PermissionError):
++        return "cleanup_permission_denied"
++    return _cleanup_refusal(exc) or "unconfirmed"
++
++
+ async def cleanup_deleted_history(
+     store: HistoryDeletionRepository,
+     timeline_buffer: TimelineWriteBuffer,
+@@ -55,28 +68,45 @@ async def cleanup_deleted_history(
+     manager: Any = None,
+ ) -> None:
+     for audit in audits:
+-        if audit.get("device_cleanup_json"):
+-            if manager is None:
+-                raise DeviceCleanupIncomplete("device cleanup requires an online Connector")
+-            plan = json.loads(audit["device_cleanup_json"])
+-            if not plan.get("deviceComplete"):
+-                result = await manager.request(plan["request"]["connectorId"], "history.cleanup.commit", plan, timeout=DEVICE_CLEANUP_COMMIT_TIMEOUT_SECONDS if audit.get("object_type") != "session" else 12)
+-                if result.get("complete") is not True:
+-                    raise DeviceCleanupIncomplete("device cleanup did not complete")
+-                plan["deviceComplete"] = True
+-                await store.mark_device_cleanup_complete(audit["id"], plan)
+-        for sid in audit["session_ids"]:
+-            await store.files.delete_session(sid)
+-            await timeline_buffer.discard_session(sid)
+-            await runtime_state_cache.discard(sid)
+-            if terminals is not None:
+-                for terminal in await terminals.get_for_session(sid):
+-                    await terminals.remove(terminal.id)
+-        if audit.get("device_cleanup_json"):
+-            result = await manager.request(plan["request"]["connectorId"], "history.cleanup.release", plan, timeout=10)
+-            if result.get("released") is not True:
+-                raise DeviceCleanupIncomplete("device cleanup receipt was not released")
+-        await store.finish_history_cleanup(audit["id"])
++        plan = json.loads(audit["device_cleanup_json"]) if audit.get("device_cleanup_json") else None
++        operation = plan["request"]["operationId"] if plan else None
++        phase = "commit"
++        try:
++            if audit.get("device_cleanup_json"):
++                if manager is None:
++                    raise DeviceCleanupIncomplete("device cleanup requires an online Connector")
++                if not plan.get("deviceComplete"):
++                    result = await manager.request(plan["request"]["connectorId"], "history.cleanup.commit", plan, timeout=DEVICE_CLEANUP_COMMIT_TIMEOUT_SECONDS if audit.get("object_type") != "session" else 12)
++                    if not isinstance(result, dict) or result.get("complete") is not True:
++                        raise DeviceCleanupIncomplete("device cleanup did not complete")
++                    plan["deviceComplete"] = True
++                    await store.mark_device_cleanup_complete(audit["id"], plan)
++            phase = "server_files"
++            if not plan or not plan.get("serverComplete"):
++                for sid in audit["session_ids"]:
++                    await store.files.delete_session(sid)
++                    await timeline_buffer.discard_session(sid)
++                    await runtime_state_cache.discard(sid)
++                    if terminals is not None:
++                        for terminal in await terminals.get_for_session(sid):
++                            await terminals.remove(terminal.id)
++                if plan:
++                    plan["serverComplete"] = True
++                    await store.mark_device_cleanup_complete(audit["id"], plan)
++            if audit.get("device_cleanup_json"):
++                phase = "release"
++                result = await manager.request(plan["request"]["connectorId"], "history.cleanup.release", plan, timeout=10)
++                if not isinstance(result, dict) or result.get("released") is not True:
++                    raise DeviceCleanupIncomplete("device cleanup receipt was not released")
++            await store.finish_history_cleanup(audit["id"])
++        except (Exception, asyncio.CancelledError) as exc:
++            if operation:
++                await store.cleanup_phase(operation, phase, _failure(exc))
++                if _cleanup_refusal(exc):
++                    raise DeviceCleanupIncomplete(_cleanup_refusal(exc)) from exc
++                if isinstance(exc, OSError) and not isinstance(exc, TimeoutError):
++                    raise DeviceCleanupIncomplete(_failure(exc)) from exc
++            raise
+ 
+ 
+ async def delete_history_data(
+@@ -101,16 +131,35 @@ async def delete_history_data(
+             object_id=object_id, project=project, user_id=user_id
+         )
+         if not audits:
++            if delete_contents:
++                tasks = await store.cleanup_tasks(user_id, object_id=object_id, project=project)
++                if tasks and tasks[0]["phase"] == "complete":
++                    return []
+             raise
+         if audits[0].get("device_cleanup_json"):
+             connector_id = json.loads(audits[0]["device_cleanup_json"])["request"]["connectorId"]
+             async with store.connector_lifecycle(connector_id):
+                 current = await store.pending_history_cleanup(object_id=object_id, project=project, user_id=user_id)
++                if not current and delete_contents:
++                    tasks = await store.cleanup_tasks(user_id, object_id=object_id, project=project)
++                    if not tasks or tasks[0]["phase"] != "complete":
++                        raise DeviceCleanupIncomplete("unconfirmed")
+                 await cleanup_deleted_history(store, timeline_buffer, runtime_state_cache, current, terminals, manager)
+         else:
+             await cleanup_deleted_history(store, timeline_buffer, runtime_state_cache, audits, terminals, manager)
+         return [sid for audit in audits for sid in audit["session_ids"]]
+     async with store.connector_lifecycle(connector_id):
++        if delete_contents:
++            # Another request may have committed while waiting for this device lock.
++            try:
++                current_connector, ids = await store.history_deletion_target(object_id, user_id=user_id, project=project)
++            except KeyError:
++                tasks = await store.cleanup_tasks(user_id, object_id=object_id, project=project)
++                if tasks and tasks[0]["phase"] == "complete":
++                    return []
++                raise DeviceCleanupIncomplete("unconfirmed") from None
++            if current_connector != connector_id:
++                raise HistoryDeletionConflict([], "deletion_count_changed")
+         states = await runtime_state_cache.get_many(ids)
+         busy = {
+             sid
+@@ -126,10 +175,16 @@ async def delete_history_data(
+             if manager is None:
+                 raise DeviceCleanupIncomplete("device cleanup requires an online Connector")
+             request = await store.history_device_cleanup_plan(object_id, user_id=user_id, project=project)
+-            request["operationId"] = uuid4().hex
++            request["sessions"].sort(key=lambda item: item["sessionId"])
++            digest = hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
++            request["operationId"] = await store.begin_cleanup_task(user_id, object_id, project, connector_id, digest)
+             try:
+                 prepared = await manager.request(connector_id, "history.cleanup.prepare", request, timeout=PROJECT_PREPARE_TIMEOUT_SECONDS if project else DEVICE_CLEANUP_PREPARE_TIMEOUT_SECONDS)
+-            except Exception as exc:  # noqa: BLE001 - re-raised with the refusal code
++                if (not isinstance(prepared, dict) or prepared.get("prepared") is not True
++                        or not isinstance(prepared.get("receipt"), str) or not prepared["receipt"]):
++                    raise DeviceCleanupIncomplete("invalid_receipt")
++            except (Exception, asyncio.CancelledError) as exc:
++                await store.cleanup_phase(request["operationId"], "prepare", _failure(exc))
+                 code = _cleanup_refusal(exc)
+                 if code is None:
+                     raise
+@@ -138,11 +193,14 @@ async def delete_history_data(
+                 # 503, so the request keeps its retry semantics instead of
+                 # surfacing a bare internal error.
+                 raise DeviceCleanupIncomplete(code) from exc
+-            if prepared.get("prepared") is not True:
+-                raise DeviceCleanupIncomplete("Connector cannot safely delete device contents")
+             device_cleanup = {"request": request, "receipt": prepared["receipt"]}
+         committed = False
+         try:
++            if device_cleanup:
++                latest = await runtime_state_cache.get_many(ids)
++                busy.update(sid for sid, state in latest.items() if state.status in BUSY_SESSION_STATUSES)
++                if busy:
++                    raise HistoryDeletionConflict(sorted(busy))
+             ids = await store.delete_history(
+                 object_id,
+                 user_id=user_id,
+@@ -152,8 +210,14 @@ async def delete_history_data(
+                 **({"device_cleanup": device_cleanup} if device_cleanup is not None else {}),
+             )
+             committed = True
+-        except BaseException:
++        except BaseException as failure:
+             if device_cleanup is not None and not committed:
++                # A lost database acknowledgement must never cancel an audited receipt.
++                pending = await store.pending_history_cleanup(object_id=object_id, project=project, user_id=user_id)
++                if pending:
++                    raise
++                await store.cleanup_phase(request["operationId"], "cancelled",
++                                          "busy" if isinstance(failure, HistoryDeletionConflict) else "sql")
+                 try:
+                     await manager.request(connector_id, "history.cleanup.cancel", device_cleanup, timeout=10)
+                 except Exception as exc:  # noqa: BLE001 - preserve the deletion error
+diff --git a/server/agent_server/services/repository_ports.py b/server/agent_server/services/repository_ports.py
+index 8ebe0385..79c1563a 100644
+--- a/server/agent_server/services/repository_ports.py
++++ b/server/agent_server/services/repository_ports.py
+@@ -728,6 +728,10 @@ class HistoryDeletionRepository(Protocol):
+ 
+     def connector_lifecycle(self, connector_id: str) -> AbstractAsyncContextManager[None]: ...
+ 
++    async def cleanup_tasks(self, user_id: str, *, object_id: str | None = None, project: bool = False) -> list[dict[str, Any]]: ...
++    async def begin_cleanup_task(self, user_id: str, object_id: str, project: bool, connector_id: str, digest: str) -> str: ...
++    async def cleanup_phase(self, operation: str, phase: str, reason: str | None = None) -> None: ...
++
+     async def history_deletion_target(self, object_id: str, *, user_id: str, project: bool) -> tuple[str, list[str]]: ...
+ 
+     async def delete_history(self, object_id: str, *, user_id: str, project: bool,
+diff --git a/server/migrations/versions/v2_77.py b/server/migrations/versions/v2_77.py
+new file mode 100644
+index 00000000..59717e42
+--- /dev/null
++++ b/server/migrations/versions/v2_77.py
+@@ -0,0 +1,45 @@
++"""Track device cleanup before and after the history deletion transaction."""
++from alembic import op
++import sqlalchemy as sa
++import json
++from sqlalchemy import Column, Text, ForeignKey
++
++revision = "v2_77"
++down_revision = "v2_76"
++branch_labels = None
++depends_on = None
++
++
++def upgrade():
++    tasks = op.create_table(
++        "history_cleanup_tasks",
++        Column("user_id", Text, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
++        Column("object_type", Text, primary_key=True),
++        Column("object_id", Text, primary_key=True),
++        Column("connector_id", Text, nullable=False),
++        Column("operation_id", Text, nullable=False),
++        Column("plan_digest", Text, nullable=False),
++        Column("phase", Text, nullable=False),
++        Column("reason", Text),
++        Column("updated_at", Text, nullable=False),
++    )
++
++    # Rehydrate pending pre-upgrade receipts without touching the audit or user history.
++    conn = op.get_bind()
++    rows = conn.execute(sa.text(
++        "SELECT user_id, object_type, object_id, device_cleanup_json, deleted_at "
++        "FROM history_deletion_audit WHERE cleanup_pending=1 AND device_cleanup_json IS NOT NULL"
++    )).mappings()
++    for row in rows:
++        plan = json.loads(row["device_cleanup_json"])
++        request = plan["request"]
++        conn.execute(tasks.insert().values(
++            user_id=row["user_id"], object_type=row["object_type"], object_id=row["object_id"],
++            connector_id=request["connectorId"], operation_id=request["operationId"], plan_digest="",
++            phase="server_files" if plan.get("deviceComplete") else "commit",
++            updated_at=row["deleted_at"],
++        ))
++
++
++def downgrade():
++    op.drop_table("history_cleanup_tasks")
+diff --git a/server/tests/test_database_migrations.py b/server/tests/test_database_migrations.py
+index b7287a7f..3c86c838 100644
+--- a/server/tests/test_database_migrations.py
++++ b/server/tests/test_database_migrations.py
+@@ -283,6 +283,7 @@ def test_v2_0_database_upgrades_through_current_revision(fresh_database_url) ->
+         ("v2_50", "v2_51"),
+         ("v2_51", "v2_52"),
+         ("v2_52", "v2_53"),
++        ("v2_76", "v2_77"),
+     ],
+ )
+ def test_every_adjacent_schema_upgrade(tmp_path,
+@@ -1031,9 +1032,9 @@ def test_unversioned_runtime_schema_is_classified_by_actual_columns(tmp_path,
+     )
+ 
+ 
+-def test_current_schema_version_is_v2_76() -> None:
+-    assert CURRENT_SCHEMA_REVISION == "v2_76"
+-    assert CURRENT_SCHEMA_VERSION == "2.76"
++def test_current_schema_version_is_v2_77() -> None:
++    assert CURRENT_SCHEMA_REVISION == "v2_77"
++    assert CURRENT_SCHEMA_VERSION == "2.77"
+ 
+ 
+ def test_v2_49_tracks_inventory_scans_without_rewriting_sessions(
+@@ -2981,3 +2982,25 @@ def test_unversioned_v70_v71_schema_recognition(
+                 )).scalar_one() == '{"kept":true}'
+     finally:
+         engine.dispose()
++
++
++def test_v2_77_preserves_existing_device_receipts(fresh_database_url):
++    url = fresh_database_url
++    upgrade_database(db_url=url, revision="v2_76")
++    engine = create_engine(_sync_url(url))
++    plan = json.dumps({"request": {"connectorId": "device", "operationId": "a" * 32},
++                       "receipt": "synthetic", "deviceComplete": True})
++    try:
++        with engine.begin() as conn:
++            conn.execute(text("INSERT INTO users (id,password_hash,created_at,updated_at) "
++                              "VALUES ('owner','test','now','now')"))
++            conn.execute(text("INSERT INTO history_deletion_audit "
++                              "(id,user_id,object_type,object_id,session_count,device_cleanup_json,deleted_at) "
++                              "VALUES ('audit','owner','session','disposable',1,:plan,'now')"), {"plan": plan})
++        upgrade_database(db_url=url, revision="v2_77")
++        with engine.connect() as conn:
++            row = conn.execute(text("SELECT connector_id, phase, operation_id FROM history_cleanup_tasks")).one()
++            assert tuple(row) == ("device", "server_files", "a" * 32)
++            assert conn.execute(text("SELECT device_cleanup_json FROM history_deletion_audit")).scalar_one() == plan
++    finally:
++        engine.dispose()
+diff --git a/server/tests/test_history_deletion.py b/server/tests/test_history_deletion.py
+index d0b8bc46..6a4d1eae 100644
+--- a/server/tests/test_history_deletion.py
++++ b/server/tests/test_history_deletion.py
+@@ -708,3 +708,70 @@ def test_lost_release_ack_is_retryable_without_repeating_native_deletion(api, tm
+     request.side_effect = rpc
+     assert client.delete(f"/projects/{project}/contents", headers=headers).status_code == 200
+     native.delete_session_history.assert_awaited_once()
++
++
++@pytest.mark.parametrize("failure,reason", [(TimeoutError, "timeout"), (ConnectorOfflineError, "offline")])
++def test_multi_device_failure_isolated_and_recovered_after_reload(api, tmp_path, monkeypatch, failure, reason):
++    client, headers, _, sid, _, native, request, rpc = device_cleanup(api, tmp_path, monkeypatch)
++    other = create_device(client, headers, "Second")
++    project = create_project(client, headers, other, "Other")
++    second = add_session(client, other, project, "other_thread")
++    commits = []
++    failed = True
++
++    async def route(connector, method, params, **kwargs):
++        if connector != other:
++            return await rpc(connector, method, params, **kwargs)
++        if method.endswith("prepare"):
++            return {"prepared": True, "receipt": "test-receipt"}
++        if method.endswith("commit"):
++            commits.append(params["request"]["operationId"])
++            if failed:
++                raise failure("temporary")
++            return {"complete": True}
++        return {"released": True}
++
++    request.side_effect = route
++    assert client.delete(f"/sessions/{sid}/contents", headers=headers).status_code == 204
++    assert client.delete(f"/sessions/{second}/contents", headers=headers).status_code == 503
++    tasks = client.get("/sessions/cleanup/tasks", headers=headers).json()["tasks"]
++    assert [(t["connectorId"], t["phase"], t["reason"]) for t in tasks] == [(other, "commit", reason)]
++    assert client.get(f"/sessions/{second}/meta", headers=headers).status_code == 404
++    failed = False
++    assert client.delete(f"/sessions/{second}/contents", headers=headers).status_code == 204
++    assert client.delete(f"/sessions/{sid}/contents", headers=headers).status_code == 204
++    assert len(commits) == 2 and commits[0] == commits[1]
++    native.delete_session_history.assert_awaited_once()
++    assert client.get("/sessions/cleanup/tasks", headers=headers).json()["tasks"] == []
++
++
++def test_prepare_ack_lost_reuses_device_receipt_and_operation(api, tmp_path, monkeypatch):
++    client, headers, _, sid, _, native, request, rpc = device_cleanup(api, tmp_path, monkeypatch)
++    operations = []
++
++    async def lose_ack(connector, method, params, **kwargs):
++        result = await rpc(connector, method, params, **kwargs)
++        if method.endswith("prepare"):
++            operations.append(params["operationId"])
++            if len(operations) == 1:
++                raise TimeoutError
++        return result
++
++    request.side_effect = lose_ack
++    assert client.delete(f"/sessions/{sid}/contents", headers=headers).status_code == 503
++    assert client.get("/sessions/cleanup/tasks", headers=headers).json()["tasks"][0]["phase"] == "prepare"
++    assert client.delete(f"/sessions/{sid}/contents", headers=headers).status_code == 204
++    assert len(operations) == 2 and operations[0] == operations[1]
++    native.prepare_history_deletion.assert_awaited_once()
++    native.delete_session_history.assert_awaited_once()
++
++
++def test_concurrent_same_device_delete_calls_native_once(api, tmp_path, monkeypatch):
++    from concurrent.futures import ThreadPoolExecutor
++    client, headers, _, sid, _, native, _, _ = device_cleanup(api, tmp_path, monkeypatch)
++    def delete():
++        return client.delete(f"/sessions/{sid}/contents", headers=headers).status_code
++    with ThreadPoolExecutor(max_workers=2) as pool:
++        responses = list(pool.map(lambda _: delete(), range(2)))
++    assert responses == [204, 204]
++    native.delete_session_history.assert_awaited_once()
+diff --git a/server/tests/test_runtime_config.py b/server/tests/test_runtime_config.py
+index e4eb2567..aeac89c0 100644
+--- a/server/tests/test_runtime_config.py
++++ b/server/tests/test_runtime_config.py
+@@ -594,7 +594,7 @@ def test_connector_runtime_scoped_reads_start_active_runtime_before_rpc(tmp_path
+     assert rpc.requests[2][2] == {
+         "runtime": "codex",
+         "runtimeId": "codex",
+-        "limit": 200,
++        "limit": 10000,
+     }
+     assert rpc.requests[3][2] == {
+         "runtime": "codex",
+@@ -713,7 +713,7 @@ def test_session_runtime_catalog_reads_start_active_runtime_before_rpc(tmp_path)
+     assert rpc.requests[1][2] == {
+         "runtime": "codex",
+         "runtimeId": "codex",
+-        "limit": 200,
++        "limit": 10000,
+         "sessionId": session_id,
+     }
+     assert rpc.requests[2][2] == {
+diff --git a/web-next/src/components/pages/new-session-page.tsx b/web-next/src/components/pages/new-session-page.tsx
+index efa3a877..a6646ade 100644
+--- a/web-next/src/components/pages/new-session-page.tsx
++++ b/web-next/src/components/pages/new-session-page.tsx
+@@ -27,10 +27,10 @@ import { ApiError } from "@/lib/api/errors"
+ 
+ type Step = 1 | 2 | 3 | 4
+ 
+-type RuntimeInstance = { connectorId: string; runtimeId: string; type: string }
++type RuntimeInstance = { version?: string; connectorId: string; runtimeId: string; type: string }
+ type Candidate = { type: string; label: string; count: number; instances: RuntimeInstance[] }
+-type Catalog = { models: ProtocolModelItem[]; error: string }
+-type AiConfig = { model: string; effort: string; speakMode: SpeakMode }
++type Catalog = { stale?: boolean; source?: string; fetchedAt?: string; models: ProtocolModelItem[]; error: string }
++type AiConfig = { explicit?: boolean; model: string; effort: string; speakMode: SpeakMode }
+ 
+ const MAX_AI = 3
+ 
+@@ -153,7 +153,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
+           instances: [],
+         }
+         if (!current.instances.some((item) => item.connectorId === connector.id && item.runtimeId === runtime.runtimeId)) {
+-          current.instances.push({ connectorId: connector.id, runtimeId: runtime.runtimeId, type })
++          current.instances.push({ connectorId: connector.id, runtimeId: runtime.runtimeId, type, version: runtime.updatedAt })
+           current.count = new Set(current.instances.map((item) => item.connectorId)).size
+         }
+         seen.set(type, current)
+@@ -230,6 +230,13 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
+   const instancesReady = selectedTypes.length > 0 && selectedInstances.length === selectedTypes.length && selectedInstances.every(Boolean)
+ 
+   const [revision, reloadModels] = React.useReducer((n: number) => n + 1, 0)
++  const catalogCache = React.useMemo(() => new Map<string, Catalog>(), [token])
++  React.useEffect(() => {
++    if (!selectedTypes.length) return
++    const timer = window.setInterval(() => { if (!document.hidden) reloadModels() }, 60000)
++    window.addEventListener("online", reloadModels)
++    return () => { window.clearInterval(timer); window.removeEventListener("online", reloadModels) }
++  }, [selectedTypes.length])
+   const targets = JSON.stringify(selectedTypes.map(type => {
+     const list = (candidates.find(c => c.type === type)?.instances ?? [])
+       .filter(i => connectors.some(c => c.id === i.connectorId && c.status === "online"))
+@@ -240,8 +247,11 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
+     if (!token) return
+     const controller = new AbortController()
+     for (const { type, instance } of JSON.parse(targets) as { type: string; instance?: RuntimeInstance }[]) {
++      const key = JSON.stringify(instance)
++      const cached = instance && catalogCache.get(key)
++      if (cached) setCatalogs(current => ({ ...current, [type]: { ...cached, stale: true } }))
+       const fail = (error: string) => {
+-        if (!controller.signal.aborted) setCatalogs(current => ({ ...current, [type]: { models: [], error } }))
++        if (!controller.signal.aborted) setCatalogs(current => ({ ...current, [type]: { models: [], ...cached, stale: true, error } }))
+       }
+       if (!instance) { fail("设备离线"); continue }
+       const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(15000)])
+@@ -254,10 +264,19 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
+           const models = (catalog?.models ?? []).filter(item =>
+             catalogItemEnabled(item) && (item.selectionId || item.reasoningItems?.some(r => catalogItemEnabled(r) && r.selectionId)))
+ 
+-          setCatalogs(current => ({ ...current, [type]: { models, error: "" } }))
++          const info = catalog as typeof catalog & { source?: string; fetchedAt?: string; stale?: boolean; status?: string }
++          const status = info?.status
++          const error = status === "unconfigured" ? "未配置 Provider" : status === "offline" ? "Provider 离线"
++            : status === "failed" ? "部分模型读取失败" : status === "empty" ? "Provider 没有模型"
++            : info?.stale ? "目录已过期，请刷新" : ""
++          const entry = { models, error, source: info?.source, fetchedAt: info?.fetchedAt,
++            stale: Boolean(info?.stale && status !== "failed") }
++          catalogCache.set(key, entry)
++          setCatalogs(current => ({ ...current, [type]: entry }))
+           setConfigs(current => {
+             const existing = current[type]
+             if (existing && selectionIdForModelCatalog({ ...catalog, models }, existing.model, existing.effort)) return current
++            if (existing?.explicit) return current
+             return { ...current, [type]: defaultConfig(models, existing) }
+           })
+         })
+@@ -265,7 +284,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
+         .finally(() => signal.removeEventListener("abort", timedOut))
+     }
+     return () => controller.abort()
+-  }, [targets, revision, token])
++  }, [targets, revision, token, catalogCache])
+ 
+   const toggleType = (type: string) => {
+     defaultPrefilled.current = true
+@@ -449,7 +468,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
+     try {
+       for (const type of selectedTypes) {
+         const config = configs[type]
+-        if (!config || !catalogs[type] || !selectionIdForModelCatalog(
++        if (!config || !catalogs[type] || catalogs[type].stale || !selectionIdForModelCatalog(
+           { models: catalogs[type].models } as never, config.model, config.effort,
+         )) throw new Error("请返回第一步刷新并选择可用模型")
+       }
+@@ -577,6 +596,8 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
+                   const candidate = visibleCandidates.find((item) => item.type === type)
+                   const catalog = catalogs[type]
+                   const config = configs[type]
++                  const invalidChoice = config?.explicit && catalog && !selectionIdForModelCatalog(
++                    { models: catalog.models } as never, config.model, config.effort)
+                   const reasoning = catalog && config ? enabledReasoning(catalog.models, config.model) : []
+                   return (
+                     <div key={type} data-slot="new-session-ai-config" data-ai={type} className="rounded-xl border bg-card px-3 py-2.5">
+@@ -585,6 +606,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
+                           <SessionAgentIcon runtime={type} runtimeType={type} colored />
+                         </span>
+                         <b className="min-w-0 truncate text-[13px] font-semibold">{candidate?.label ?? type}</b>
++                        {invalidChoice ? <span className="text-xs text-destructive">已选模型或思考强度不可用，请重新选择</span> : null}
+                         {catalog?.error ? <span className="ml-auto text-[11px] text-destructive">{t("catalogFailed")} · {catalog.error}</span> : null}
+                         <button type="button" className="ml-auto text-xs text-primary" onClick={reloadModels}>刷新模型</button>
+                       </div>
+@@ -594,7 +616,9 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
+                           data-slot="new-session-model"
+                           aria-label={`${candidate?.label ?? type} ${t("modelLabel")}`}
+                           className="h-[30px] min-w-[180px] max-w-full rounded-lg border bg-background px-2 text-[13px] outline-none focus:border-[#3b5bdb] disabled:opacity-60"
+-                          value={config?.model ?? ""}
++                          onFocus={() => reloadModels()}
++                          title={[catalog?.source, catalog?.fetchedAt, catalog?.stale ? "缓存待确认" : ""].filter(Boolean).join(" · ")}
++                          value={invalidChoice ? "" : config?.model ?? ""}
+                           disabled={!catalog || catalog.models.length === 0}
+                           onChange={(event) => {
+                             const modelId = event.target.value
+@@ -602,6 +626,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
+                             setConfigs((current) => ({
+                               ...current,
+                               [type]: {
++                                explicit: true,
+                                 model: modelId,
+                                 effort: choices.find((item) => item.default)?.id ?? choices[0]?.id ?? "",
+                                 speakMode: current[type]?.speakMode ?? "active",
+@@ -609,6 +634,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
+                             }))
+                           }}
+                         >
++                          {invalidChoice ? <option disabled value="">请重新选择模型</option> : null}
+                           {!catalog ? <option value="">{t("loadingModels")}</option> : null}
+                           {catalog && catalog.models.length === 0 ? <option value="">{t("noModels")}</option> : null}
+                           {catalog?.models.map((item) => (
+@@ -627,7 +653,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
+                             ariaLabel={`${candidate?.label ?? type} ${t("effortLabel")}`}
+                             onChange={(effort) => setConfigs((current) => ({
+                               ...current,
+-                              [type]: { ...(current[type] ?? config), effort },
++                              [type]: { ...(current[type] ?? config), effort, explicit: true },
+                             }))}
+                           />
+                         ) : (
+diff --git a/web-next/src/components/session-detail.tsx b/web-next/src/components/session-detail.tsx
+index 60499d1c..40a4657e 100644
+--- a/web-next/src/components/session-detail.tsx
++++ b/web-next/src/components/session-detail.tsx
+@@ -384,6 +384,7 @@ export function SessionDetail({
+     initialOptimisticState ? remoteStateFromOptimisticState(initialOptimisticState) : null,
+   )
+   const [loading, setLoading] = React.useState(() => !initialOptimisticState)
++  const [modelRefresh, refreshModels] = React.useReducer((n: number) => n + 1, 0)
+   const [preview, setPreview] = React.useState<{ id: string; token: string; items: TimelineItem[] } | null>(null)
+   const previewItems = loading && preview?.id === sessionId && preview.token === token ? preview.items : undefined
+   // Slow Connector reads must not gate the persisted timeline. Never apply
+@@ -681,6 +682,28 @@ export function SessionDetail({
+     catalogFetchKeyRef.current = null
+   }, [sessionId])
+ 
++  React.useEffect(() => {
++    if (!canUseModelCatalog || session?.connectorStatus !== "online") return
++    let active = true
++    let reading = false
++    const refresh = () => {
++      if (reading || document.hidden) return
++      reading = true
++      void dashboardApi.getSessionModelCatalog(token, sessionId, AbortSignal.timeout(15000))
++        .then(({ catalog }) => {
++          if (active && catalog) setState(current => current?.session.id === sessionId
++            ? { ...current, catalogs: { ...current.catalogs, model: catalog } } : current)
++        }).catch(() => {
++          if (active) setState(current => current?.session.id === sessionId && current.catalogs.model
++            ? { ...current, catalogs: { ...current.catalogs, model: { ...current.catalogs.model, stale: true } } } : current)
++        }).finally(() => { reading = false })
++    }
++    if (modelRefresh || state?.catalogs.model) refresh()
++    const timer = window.setInterval(refresh, 60000)
++    window.addEventListener("online", refresh)
++    return () => { active = false; window.clearInterval(timer); window.removeEventListener("online", refresh) }
++  }, [sessionId, token, canUseModelCatalog, session?.connectorStatus, modelRefresh])
++
+   React.useEffect(() => {
+     const runtime = sessionRuntime
+     if (!runtime) return
+@@ -1970,6 +1993,7 @@ export function SessionDetail({
+             interrupting={interrupting}
+             value={composerDraft}
+             effectiveCapabilities={state?.effectiveCapabilities ?? null}
++            onRefreshModels={refreshModels}
+             modelCatalog={state?.catalogs.model ?? null}
+             permissionCatalog={state?.catalogs.permission ?? null}
+             runtimeCommands={runtimeCommands}
+diff --git a/web-next/src/components/session/session-composer.tsx b/web-next/src/components/session/session-composer.tsx
+index 9c2d081d..002f2993 100644
+--- a/web-next/src/components/session/session-composer.tsx
++++ b/web-next/src/components/session/session-composer.tsx
+@@ -89,6 +89,7 @@ export function SessionComposer({
+   interrupting,
+   value,
+   effectiveCapabilities,
++  onRefreshModels,
+   modelCatalog,
+   permissionCatalog,
+   runtimeCommands = [],
+@@ -117,6 +118,7 @@ export function SessionComposer({
+   interrupting: boolean
+   value: string
+   effectiveCapabilities: ProtocolCapabilitySet | null
++  onRefreshModels?: () => void
+   modelCatalog: ProtocolModelCatalog | null
+   permissionCatalog: ProtocolPermissionCatalog | null
+   runtimeCommands: RuntimeCommand[]
+@@ -298,6 +300,8 @@ export function SessionComposer({
+     selectionId: item.selectionId,
+     badge: isDshAutoReviewPermission(permissionCatalog, item.id) ? "EXP" : undefined,
+   })) ?? []
++  const catalogInfo = modelCatalog as (typeof modelCatalog & { stale?: boolean; status?: string }) | null
++  const staleModels = catalogInfo?.stale && catalogInfo.status !== "failed"
+   const modelItems = modelCatalog?.models.map((item) => ({
+     id: item.id,
+     label: modelCatalogDisplayName(
+@@ -307,8 +311,8 @@ export function SessionComposer({
+       tNew("defaultReasoning"),
+     ),
+     default: item.default,
+-    enabled: catalogItemEnabled(item),
+-    disabledReason: catalogItemDisabledReason(item),
++    enabled: !staleModels && catalogItemEnabled(item),
++    disabledReason: staleModels ? "模型目录已过期，请刷新" : catalogItemDisabledReason(item),
+     selectionId: item.selectionId,
+     group: item.group ?? null,
+     reasoningItems: item.reasoningItems.map((reasoning) => ({
+@@ -884,11 +888,12 @@ export function SessionComposer({
+               onPickSkill={insertSkill}
+               onOpenAllSkills={() => { setSkillQuery(""); setSkillsOpen(true) }}
+             />
++            {staleModels ? <button type="button" className="text-xs text-muted-foreground" onClick={onRefreshModels}>模型目录已过期 · 刷新</button> : null}
+             {hasSelectors ? (
+               compactSelectors ? (
+                 <SelectionSettingsDrawer
+                   requestOpenKey={selectorRequest}
+-                  onOpenChange={(open) => { if (!open) setSelectorRequest(0) }}
++                  onOpenChange={(open) => { if (!open) setSelectorRequest(0); else onRefreshModels?.() }}
+                   disabled={selectorsDisabled}
+                   permissionDisabled={permissionSelectorDisabled}
+                   modelDisabled={modelSelectorDisabled}
+@@ -911,6 +916,7 @@ export function SessionComposer({
+                 <>
+                 {modelItems.length > 0 ? (
+                   <ModelThinkingControl
++                    onRefresh={onRefreshModels}
+                     models={effortSelectorDisabled ? modelItems.map(item => ({ ...item, enabled: item.enabled && !item.reasoningItems.length })) : modelItems}
+                     modelLabel={modelLabel}
+                     effortLabel={effortLabel}
+@@ -1101,6 +1107,7 @@ type ModelThinkingOption = {
+ }
+ 
+ function ModelThinkingControl({
++  onRefresh,
+   models,
+   modelLabel,
+   effortLabel,
+@@ -1111,6 +1118,7 @@ function ModelThinkingControl({
+   nextTurnLabel,
+   onSelect,
+ }: {
++  onRefresh?: () => void
+   models: ModelThinkingOption[]
+   modelLabel: string
+   effortLabel: string
+@@ -1143,7 +1151,7 @@ function ModelThinkingControl({
+   }
+ 
+   return (
+-    <Popover open={open} onOpenChange={(next) => { setOpen(next); if (!next) setView("effort") }}>
++    <Popover open={open} onOpenChange={(next) => { setOpen(next); if (next) onRefresh?.(); else setView("effort") }}>
+       <PopoverTrigger asChild>
+         <button
+           type="button"
+diff --git a/web-next/src/components/workspace-context.tsx b/web-next/src/components/workspace-context.tsx
+index ec666475..60e552f5 100644
+--- a/web-next/src/components/workspace-context.tsx
++++ b/web-next/src/components/workspace-context.tsx
+@@ -2,6 +2,7 @@
+ import { dispatchSkillChange } from "@/features/skills/changes"
+ 
+ import * as React from "react"
++import { toast } from "sonner"
+ import { AccountUsageProvider } from "@/components/account-usage"
+ import {
+   defaultFilter,
+@@ -1204,6 +1205,62 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
+     return true
+   }, [authSession?.accessToken, refreshProjects, removeDeletedSessions, goHome])
+ 
++  React.useEffect(() => {
++    const token = authSession?.accessToken
++    if (!token) return
++    let active = true
++    const notices = new Set<string>()
++    const retrying = new Set<string>()
++    const reasons: Record<string, string> = {
++      native_session_in_use: "原生会话仍在运行", dispatch_unknown: "设备未确认请求结果",
++      offline: "设备离线", timeout: "请求超时", unconfirmed: "设备未确认",
++      cleanup_permission_denied: "目录权限不足", cleanup_receipt_mismatch: "清理凭据不匹配",
++      native_history_deletion_unsupported: "原生代理不支持历史清理",
++      cleanup_shared_project_path: "目录重叠，已保护", cleanup_files_remaining: "设备仍有残留文件",
++      cleanup_directory_replaced: "目录已替换", cleanup_symlink_refused: "目录包含符号链接",
++    }
++    let generation = 0
++    const read = async () => {
++      const seq = ++generation
++      try {
++        const { tasks } = await dashboardApi.cleanupTasks(token)
++        if (!active || seq !== generation || !Array.isArray(tasks)) return
++        const seen = new Set<string>()
++        for (const task of tasks) {
++          const key = JSON.stringify([task.connectorId, task.project, task.id])
++          seen.add(key)
++          if (notices.has(key)) continue
++          notices.add(key)
++          const retry = async () => {
++            if (!active || retrying.has(key)) return
++            retrying.add(key)
++            try {
++              if (task.project) await deleteProject(task.id)
++              else await deleteSession(task.id)
++            } catch { if (active) toast.error("清理仍未完成，请核对设备状态") }
++            finally { retrying.delete(key); notices.delete(key); if (active) void read() }
++          }
++          const confirmAgain = task.phase === "prepare" && task.project
++          toast.warning(`${task.connectorId} · ${task.id} · ${reasons[task.reason ?? ""] ?? "清理待确认"}`, {
++            id: key, duration: Infinity,
++            description: confirmAgain ? "请在原项目重新确认删除范围" : "设备清理尚未完成",
++            action: confirmAgain ? undefined : { label: "重试此设备", onClick: () => void retry() },
++          })
++        }
++        for (const id of notices) if (!seen.has(id)) { toast.dismiss(id); notices.delete(id) }
++      } catch { /* Keep the existing notices until the server confirms their removal. */ }
++    }
++    void read()
++    const timer = window.setInterval(() => { if (!document.hidden) void read() }, 30000)
++    window.addEventListener("online", read)
++    return () => {
++      active = false
++      window.clearInterval(timer)
++      window.removeEventListener("online", read)
++      for (const id of notices) toast.dismiss(id)
++    }
++  }, [authSession?.accessToken, deleteSession, deleteProject])
++
+   const archiveProjectSessions = React.useCallback(async (projectId: string): Promise<boolean> => {
+     const token = authSession?.accessToken
+     if (!token) return false
+diff --git a/web-next/src/features/dashboard/api.ts b/web-next/src/features/dashboard/api.ts
+index e35bc814..3c7ef702 100644
+--- a/web-next/src/features/dashboard/api.ts
++++ b/web-next/src/features/dashboard/api.ts
+@@ -180,6 +180,12 @@ export class DashboardApi {
+     return this.client.post(`/${project ? "projects" : "sessions"}/${encodeURIComponent(id)}/contents/abandon`, {}, { token });
+   }
+ 
++  cleanupTasks(token: string) {
++    return this.client.get<{ tasks: Array<{ id: string; project: boolean; connectorId: string; phase: string; reason: string | null }> }>(
++      "/sessions/cleanup/tasks", { token, signal: AbortSignal.timeout(10000) },
++    )
++  }
++
+   deleteSession(token: string, sessionId: string): Promise<void> {
+     return this.client.delete(`/sessions/${encodeURIComponent(sessionId)}/contents`, { token, signal: AbortSignal.timeout(45000) });
+   }
+@@ -825,10 +831,11 @@ export class DashboardApi {
+   getSessionModelCatalog(
+     token: string,
+     sessionId: string,
++    signal?: AbortSignal,
+   ): Promise<ProtocolModelCatalogResponse> {
+     return this.client.get<ProtocolModelCatalogResponse>(
+       `/sessions/${encodeURIComponent(sessionId)}/runtime/catalogs/model`,
+-      { token },
++      { token, signal },
+     );
+   }
+ 
