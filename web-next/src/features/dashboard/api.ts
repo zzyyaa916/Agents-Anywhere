@@ -180,6 +180,12 @@ export class DashboardApi {
     return this.client.post(`/${project ? "projects" : "sessions"}/${encodeURIComponent(id)}/contents/abandon`, {}, { token });
   }
 
+  cleanupTasks(token: string) {
+    return this.client.get<{ tasks: Array<{ id: string; project: boolean; connectorId: string; phase: string; reason: string | null }> }>(
+      "/sessions/cleanup/tasks", { token, signal: AbortSignal.timeout(10000) },
+    )
+  }
+
   deleteSession(token: string, sessionId: string): Promise<void> {
     return this.client.delete(`/sessions/${encodeURIComponent(sessionId)}/contents`, { token, signal: AbortSignal.timeout(45000) });
   }
@@ -825,10 +831,11 @@ export class DashboardApi {
   getSessionModelCatalog(
     token: string,
     sessionId: string,
+    signal?: AbortSignal,
   ): Promise<ProtocolModelCatalogResponse> {
     return this.client.get<ProtocolModelCatalogResponse>(
       `/sessions/${encodeURIComponent(sessionId)}/runtime/catalogs/model`,
-      { token },
+      { token, signal },
     );
   }
 

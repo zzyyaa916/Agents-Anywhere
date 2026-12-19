@@ -2,6 +2,7 @@
 import { dispatchSkillChange } from "@/features/skills/changes"
 
 import * as React from "react"
+import { toast } from "sonner"
 import { AccountUsageProvider } from "@/components/account-usage"
 import {
   defaultFilter,
@@ -1203,6 +1204,62 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     void refreshProjects().catch(() => undefined)
     return true
   }, [authSession?.accessToken, refreshProjects, removeDeletedSessions, goHome])
+
+  React.useEffect(() => {
+    const token = authSession?.accessToken
+    if (!token) return
+    let active = true
+    const notices = new Set<string>()
+    const retrying = new Set<string>()
+    const reasons: Record<string, string> = {
+      native_session_in_use: "原生会话仍在运行", dispatch_unknown: "设备未确认请求结果",
+      offline: "设备离线", timeout: "请求超时", unconfirmed: "设备未确认",
+      cleanup_permission_denied: "目录权限不足", cleanup_receipt_mismatch: "清理凭据不匹配",
+      native_history_deletion_unsupported: "原生代理不支持历史清理",
+      cleanup_shared_project_path: "目录重叠，已保护", cleanup_files_remaining: "设备仍有残留文件",
+      cleanup_directory_replaced: "目录已替换", cleanup_symlink_refused: "目录包含符号链接",
+    }
+    let generation = 0
+    const read = async () => {
+      const seq = ++generation
+      try {
+        const { tasks } = await dashboardApi.cleanupTasks(token)
+        if (!active || seq !== generation || !Array.isArray(tasks)) return
+        const seen = new Set<string>()
+        for (const task of tasks) {
+          const key = JSON.stringify([task.connectorId, task.project, task.id])
+          seen.add(key)
+          if (notices.has(key)) continue
+          notices.add(key)
+          const retry = async () => {
+            if (!active || retrying.has(key)) return
+            retrying.add(key)
+            try {
+              if (task.project) await deleteProject(task.id)
+              else await deleteSession(task.id)
+            } catch { if (active) toast.error("清理仍未完成，请核对设备状态") }
+            finally { retrying.delete(key); notices.delete(key); if (active) void read() }
+          }
+          const confirmAgain = task.phase === "prepare" && task.project
+          toast.warning(`${task.connectorId} · ${task.id} · ${reasons[task.reason ?? ""] ?? "清理待确认"}`, {
+            id: key, duration: Infinity,
+            description: confirmAgain ? "请在原项目重新确认删除范围" : "设备清理尚未完成",
+            action: confirmAgain ? undefined : { label: "重试此设备", onClick: () => void retry() },
+          })
+        }
+        for (const id of notices) if (!seen.has(id)) { toast.dismiss(id); notices.delete(id) }
+      } catch { /* Keep the existing notices until the server confirms their removal. */ }
+    }
+    void read()
+    const timer = window.setInterval(() => { if (!document.hidden) void read() }, 30000)
+    window.addEventListener("online", read)
+    return () => {
+      active = false
+      window.clearInterval(timer)
+      window.removeEventListener("online", read)
+      for (const id of notices) toast.dismiss(id)
+    }
+  }, [authSession?.accessToken, deleteSession, deleteProject])
 
   const archiveProjectSessions = React.useCallback(async (projectId: string): Promise<boolean> => {
     const token = authSession?.accessToken

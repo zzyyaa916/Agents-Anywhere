@@ -2982,3 +2982,25 @@ def test_unversioned_v70_v71_schema_recognition(
                 )).scalar_one() == '{"kept":true}'
     finally:
         engine.dispose()
+
+
+def test_v2_77_preserves_existing_device_receipts(fresh_database_url):
+    url = fresh_database_url
+    upgrade_database(db_url=url, revision="v2_76")
+    engine = create_engine(_sync_url(url))
+    plan = json.dumps({"request": {"connectorId": "device", "operationId": "a" * 32},
+                       "receipt": "synthetic", "deviceComplete": True})
+    try:
+        with engine.begin() as conn:
+            conn.execute(text("INSERT INTO users (id,password_hash,created_at,updated_at) "
+                              "VALUES ('owner','test','now','now')"))
+            conn.execute(text("INSERT INTO history_deletion_audit "
+                              "(id,user_id,object_type,object_id,session_count,device_cleanup_json,deleted_at) "
+                              "VALUES ('audit','owner','session','disposable',1,:plan,'now')"), {"plan": plan})
+        upgrade_database(db_url=url, revision="v2_77")
+        with engine.connect() as conn:
+            row = conn.execute(text("SELECT connector_id, phase, operation_id FROM history_cleanup_tasks")).one()
+            assert tuple(row) == ("device", "server_files", "a" * 32)
+            assert conn.execute(text("SELECT device_cleanup_json FROM history_deletion_audit")).scalar_one() == plan
+    finally:
+        engine.dispose()

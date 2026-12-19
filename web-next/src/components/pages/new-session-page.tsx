@@ -27,10 +27,10 @@ import { ApiError } from "@/lib/api/errors"
 
 type Step = 1 | 2 | 3 | 4
 
-type RuntimeInstance = { connectorId: string; runtimeId: string; type: string }
+type RuntimeInstance = { version?: string; connectorId: string; runtimeId: string; type: string }
 type Candidate = { type: string; label: string; count: number; instances: RuntimeInstance[] }
-type Catalog = { models: ProtocolModelItem[]; error: string }
-type AiConfig = { model: string; effort: string; speakMode: SpeakMode }
+type Catalog = { stale?: boolean; source?: string; fetchedAt?: string; models: ProtocolModelItem[]; error: string }
+type AiConfig = { explicit?: boolean; model: string; effort: string; speakMode: SpeakMode }
 
 const MAX_AI = 3
 
@@ -153,7 +153,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
           instances: [],
         }
         if (!current.instances.some((item) => item.connectorId === connector.id && item.runtimeId === runtime.runtimeId)) {
-          current.instances.push({ connectorId: connector.id, runtimeId: runtime.runtimeId, type })
+          current.instances.push({ connectorId: connector.id, runtimeId: runtime.runtimeId, type, version: runtime.updatedAt })
           current.count = new Set(current.instances.map((item) => item.connectorId)).size
         }
         seen.set(type, current)
@@ -230,6 +230,13 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
   const instancesReady = selectedTypes.length > 0 && selectedInstances.length === selectedTypes.length && selectedInstances.every(Boolean)
 
   const [revision, reloadModels] = React.useReducer((n: number) => n + 1, 0)
+  const catalogCache = React.useMemo(() => new Map<string, Catalog>(), [token])
+  React.useEffect(() => {
+    if (!selectedTypes.length) return
+    const timer = window.setInterval(() => { if (!document.hidden) reloadModels() }, 60000)
+    window.addEventListener("online", reloadModels)
+    return () => { window.clearInterval(timer); window.removeEventListener("online", reloadModels) }
+  }, [selectedTypes.length])
   const targets = JSON.stringify(selectedTypes.map(type => {
     const list = (candidates.find(c => c.type === type)?.instances ?? [])
       .filter(i => connectors.some(c => c.id === i.connectorId && c.status === "online"))
@@ -240,8 +247,11 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
     if (!token) return
     const controller = new AbortController()
     for (const { type, instance } of JSON.parse(targets) as { type: string; instance?: RuntimeInstance }[]) {
+      const key = JSON.stringify(instance)
+      const cached = instance && catalogCache.get(key)
+      if (cached) setCatalogs(current => ({ ...current, [type]: { ...cached, stale: true } }))
       const fail = (error: string) => {
-        if (!controller.signal.aborted) setCatalogs(current => ({ ...current, [type]: { models: [], error } }))
+        if (!controller.signal.aborted) setCatalogs(current => ({ ...current, [type]: { models: [], ...cached, stale: true, error } }))
       }
       if (!instance) { fail("设备离线"); continue }
       const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(15000)])
@@ -254,10 +264,19 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
           const models = (catalog?.models ?? []).filter(item =>
             catalogItemEnabled(item) && (item.selectionId || item.reasoningItems?.some(r => catalogItemEnabled(r) && r.selectionId)))
 
-          setCatalogs(current => ({ ...current, [type]: { models, error: "" } }))
+          const info = catalog as typeof catalog & { source?: string; fetchedAt?: string; stale?: boolean; status?: string }
+          const status = info?.status
+          const error = status === "unconfigured" ? "未配置 Provider" : status === "offline" ? "Provider 离线"
+            : status === "failed" ? "部分模型读取失败" : status === "empty" ? "Provider 没有模型"
+            : info?.stale ? "目录已过期，请刷新" : ""
+          const entry = { models, error, source: info?.source, fetchedAt: info?.fetchedAt,
+            stale: Boolean(info?.stale && status !== "failed") }
+          catalogCache.set(key, entry)
+          setCatalogs(current => ({ ...current, [type]: entry }))
           setConfigs(current => {
             const existing = current[type]
             if (existing && selectionIdForModelCatalog({ ...catalog, models }, existing.model, existing.effort)) return current
+            if (existing?.explicit) return current
             return { ...current, [type]: defaultConfig(models, existing) }
           })
         })
@@ -265,7 +284,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
         .finally(() => signal.removeEventListener("abort", timedOut))
     }
     return () => controller.abort()
-  }, [targets, revision, token])
+  }, [targets, revision, token, catalogCache])
 
   const toggleType = (type: string) => {
     defaultPrefilled.current = true
@@ -449,7 +468,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
     try {
       for (const type of selectedTypes) {
         const config = configs[type]
-        if (!config || !catalogs[type] || !selectionIdForModelCatalog(
+        if (!config || !catalogs[type] || catalogs[type].stale || !selectionIdForModelCatalog(
           { models: catalogs[type].models } as never, config.model, config.effort,
         )) throw new Error("请返回第一步刷新并选择可用模型")
       }
@@ -577,6 +596,8 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
                   const candidate = visibleCandidates.find((item) => item.type === type)
                   const catalog = catalogs[type]
                   const config = configs[type]
+                  const invalidChoice = config?.explicit && catalog && !selectionIdForModelCatalog(
+                    { models: catalog.models } as never, config.model, config.effort)
                   const reasoning = catalog && config ? enabledReasoning(catalog.models, config.model) : []
                   return (
                     <div key={type} data-slot="new-session-ai-config" data-ai={type} className="rounded-xl border bg-card px-3 py-2.5">
@@ -585,6 +606,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
                           <SessionAgentIcon runtime={type} runtimeType={type} colored />
                         </span>
                         <b className="min-w-0 truncate text-[13px] font-semibold">{candidate?.label ?? type}</b>
+                        {invalidChoice ? <span className="text-xs text-destructive">已选模型或思考强度不可用，请重新选择</span> : null}
                         {catalog?.error ? <span className="ml-auto text-[11px] text-destructive">{t("catalogFailed")} · {catalog.error}</span> : null}
                         <button type="button" className="ml-auto text-xs text-primary" onClick={reloadModels}>刷新模型</button>
                       </div>
@@ -594,7 +616,9 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
                           data-slot="new-session-model"
                           aria-label={`${candidate?.label ?? type} ${t("modelLabel")}`}
                           className="h-[30px] min-w-[180px] max-w-full rounded-lg border bg-background px-2 text-[13px] outline-none focus:border-[#3b5bdb] disabled:opacity-60"
-                          value={config?.model ?? ""}
+                          onFocus={() => reloadModels()}
+                          title={[catalog?.source, catalog?.fetchedAt, catalog?.stale ? "缓存待确认" : ""].filter(Boolean).join(" · ")}
+                          value={invalidChoice ? "" : config?.model ?? ""}
                           disabled={!catalog || catalog.models.length === 0}
                           onChange={(event) => {
                             const modelId = event.target.value
@@ -602,6 +626,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
                             setConfigs((current) => ({
                               ...current,
                               [type]: {
+                                explicit: true,
                                 model: modelId,
                                 effort: choices.find((item) => item.default)?.id ?? choices[0]?.id ?? "",
                                 speakMode: current[type]?.speakMode ?? "active",
@@ -609,6 +634,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
                             }))
                           }}
                         >
+                          {invalidChoice ? <option disabled value="">请重新选择模型</option> : null}
                           {!catalog ? <option value="">{t("loadingModels")}</option> : null}
                           {catalog && catalog.models.length === 0 ? <option value="">{t("noModels")}</option> : null}
                           {catalog?.models.map((item) => (
@@ -627,7 +653,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
                             ariaLabel={`${candidate?.label ?? type} ${t("effortLabel")}`}
                             onChange={(effort) => setConfigs((current) => ({
                               ...current,
-                              [type]: { ...(current[type] ?? config), effort },
+                              [type]: { ...(current[type] ?? config), effort, explicit: true },
                             }))}
                           />
                         ) : (

@@ -89,6 +89,7 @@ export function SessionComposer({
   interrupting,
   value,
   effectiveCapabilities,
+  onRefreshModels,
   modelCatalog,
   permissionCatalog,
   runtimeCommands = [],
@@ -117,6 +118,7 @@ export function SessionComposer({
   interrupting: boolean
   value: string
   effectiveCapabilities: ProtocolCapabilitySet | null
+  onRefreshModels?: () => void
   modelCatalog: ProtocolModelCatalog | null
   permissionCatalog: ProtocolPermissionCatalog | null
   runtimeCommands: RuntimeCommand[]
@@ -298,6 +300,8 @@ export function SessionComposer({
     selectionId: item.selectionId,
     badge: isDshAutoReviewPermission(permissionCatalog, item.id) ? "EXP" : undefined,
   })) ?? []
+  const catalogInfo = modelCatalog as (typeof modelCatalog & { stale?: boolean; status?: string }) | null
+  const staleModels = catalogInfo?.stale && catalogInfo.status !== "failed"
   const modelItems = modelCatalog?.models.map((item) => ({
     id: item.id,
     label: modelCatalogDisplayName(
@@ -307,8 +311,8 @@ export function SessionComposer({
       tNew("defaultReasoning"),
     ),
     default: item.default,
-    enabled: catalogItemEnabled(item),
-    disabledReason: catalogItemDisabledReason(item),
+    enabled: !staleModels && catalogItemEnabled(item),
+    disabledReason: staleModels ? "模型目录已过期，请刷新" : catalogItemDisabledReason(item),
     selectionId: item.selectionId,
     group: item.group ?? null,
     reasoningItems: item.reasoningItems.map((reasoning) => ({
@@ -884,11 +888,12 @@ export function SessionComposer({
               onPickSkill={insertSkill}
               onOpenAllSkills={() => { setSkillQuery(""); setSkillsOpen(true) }}
             />
+            {staleModels ? <button type="button" className="text-xs text-muted-foreground" onClick={onRefreshModels}>模型目录已过期 · 刷新</button> : null}
             {hasSelectors ? (
               compactSelectors ? (
                 <SelectionSettingsDrawer
                   requestOpenKey={selectorRequest}
-                  onOpenChange={(open) => { if (!open) setSelectorRequest(0) }}
+                  onOpenChange={(open) => { if (!open) setSelectorRequest(0); else onRefreshModels?.() }}
                   disabled={selectorsDisabled}
                   permissionDisabled={permissionSelectorDisabled}
                   modelDisabled={modelSelectorDisabled}
@@ -911,6 +916,7 @@ export function SessionComposer({
                 <>
                 {modelItems.length > 0 ? (
                   <ModelThinkingControl
+                    onRefresh={onRefreshModels}
                     models={effortSelectorDisabled ? modelItems.map(item => ({ ...item, enabled: item.enabled && !item.reasoningItems.length })) : modelItems}
                     modelLabel={modelLabel}
                     effortLabel={effortLabel}
@@ -1101,6 +1107,7 @@ type ModelThinkingOption = {
 }
 
 function ModelThinkingControl({
+  onRefresh,
   models,
   modelLabel,
   effortLabel,
@@ -1111,6 +1118,7 @@ function ModelThinkingControl({
   nextTurnLabel,
   onSelect,
 }: {
+  onRefresh?: () => void
   models: ModelThinkingOption[]
   modelLabel: string
   effortLabel: string
@@ -1143,7 +1151,7 @@ function ModelThinkingControl({
   }
 
   return (
-    <Popover open={open} onOpenChange={(next) => { setOpen(next); if (!next) setView("effort") }}>
+    <Popover open={open} onOpenChange={(next) => { setOpen(next); if (next) onRefresh?.(); else setView("effort") }}>
       <PopoverTrigger asChild>
         <button
           type="button"

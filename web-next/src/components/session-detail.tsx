@@ -384,6 +384,7 @@ export function SessionDetail({
     initialOptimisticState ? remoteStateFromOptimisticState(initialOptimisticState) : null,
   )
   const [loading, setLoading] = React.useState(() => !initialOptimisticState)
+  const [modelRefresh, refreshModels] = React.useReducer((n: number) => n + 1, 0)
   const [preview, setPreview] = React.useState<{ id: string; token: string; items: TimelineItem[] } | null>(null)
   const previewItems = loading && preview?.id === sessionId && preview.token === token ? preview.items : undefined
   // Slow Connector reads must not gate the persisted timeline. Never apply
@@ -680,6 +681,28 @@ export function SessionDetail({
     setTimelineItemOpenById({})
     catalogFetchKeyRef.current = null
   }, [sessionId])
+
+  React.useEffect(() => {
+    if (!canUseModelCatalog || session?.connectorStatus !== "online") return
+    let active = true
+    let reading = false
+    const refresh = () => {
+      if (reading || document.hidden) return
+      reading = true
+      void dashboardApi.getSessionModelCatalog(token, sessionId, AbortSignal.timeout(15000))
+        .then(({ catalog }) => {
+          if (active && catalog) setState(current => current?.session.id === sessionId
+            ? { ...current, catalogs: { ...current.catalogs, model: catalog } } : current)
+        }).catch(() => {
+          if (active) setState(current => current?.session.id === sessionId && current.catalogs.model
+            ? { ...current, catalogs: { ...current.catalogs, model: { ...current.catalogs.model, stale: true } } } : current)
+        }).finally(() => { reading = false })
+    }
+    if (modelRefresh || state?.catalogs.model) refresh()
+    const timer = window.setInterval(refresh, 60000)
+    window.addEventListener("online", refresh)
+    return () => { active = false; window.clearInterval(timer); window.removeEventListener("online", refresh) }
+  }, [sessionId, token, canUseModelCatalog, session?.connectorStatus, modelRefresh])
 
   React.useEffect(() => {
     const runtime = sessionRuntime
@@ -1970,6 +1993,7 @@ export function SessionDetail({
             interrupting={interrupting}
             value={composerDraft}
             effectiveCapabilities={state?.effectiveCapabilities ?? null}
+            onRefreshModels={refreshModels}
             modelCatalog={state?.catalogs.model ?? null}
             permissionCatalog={state?.catalogs.permission ?? null}
             runtimeCommands={runtimeCommands}
