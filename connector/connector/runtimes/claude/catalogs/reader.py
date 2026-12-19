@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from connector.runtime_protocol import (
@@ -55,6 +55,14 @@ class ClaudeCatalogReader:
             custom_models=self.config.values.get("customModels"),
             cli_models=cli_models,
         )
+        if not cli_models:
+            catalog = replace(catalog, models=tuple(
+                replace(item, enabled=False, disabled_reason="Claude CLI 未确认该模型")
+                for item in catalog.models))
+        catalog = replace(catalog, discovery={
+            "source": "claude.cli" if cli_models else "claude.static",
+            "fetchedAt": self.discovery.fetched_at, "stale": self.discovery.stale,
+        })
         return mark_runtime_model(catalog, runtime_model_from_config(self.config.values))
 
     async def resolve_model_selection(

@@ -375,3 +375,14 @@ async def test_project_parent_alias_refused(fixture, monkeypatch):
             "parentPath": str(parent), "name": "child",
         })
     assert not (parent / "child").exists()
+
+
+@pytest.mark.anyio
+async def test_cleanup_refuses_residual_files(fixture, monkeypatch):
+    worker, _, project = fixture
+    body = request(projectPath=str(project))
+    proof = await worker.prepare(body)
+    monkeypatch.setattr("connector.server.history_cleanup.remove_tree", lambda path: None)
+    with pytest.raises(ValueError, match="files_remaining"):
+        await worker.commit({"request": body, "receipt": proof["receipt"]})
+    assert project.exists()

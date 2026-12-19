@@ -141,6 +141,7 @@ class RuntimeModelCatalog:
     revision: int
     models: tuple[RuntimeModelItem, ...]
     runtime_id: str | None = None
+    discovery: Mapping[str, Any] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, slots=True)

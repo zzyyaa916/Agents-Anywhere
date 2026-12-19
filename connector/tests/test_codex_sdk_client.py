@@ -112,6 +112,29 @@ def test_codex_sdk_secret_question_returns_error_without_hanging_reader() -> Non
     asyncio.run(run())
 
 
+@pytest.mark.parametrize("repeat", [True, False])
+def test_model_pages_merge_or_reject_loop(repeat):
+    async def run():
+        native = _FakeLowLevelAsyncCodex()
+        async def first(**kwargs):
+            return {"data": [{"id": "a"}], "nextCursor": "page2"}
+        native.models = first
+        async def next_page(method, params, *, response_model):
+            assert method == "model/list" and params == {"cursor": "page2", "includeHidden": False}
+            return response_model.model_validate({"data": [{"id": "a"}, {"id": "b", "supportedReasoningEfforts": ["high"]}],
+                                                  "nextCursor": "page2" if repeat else None})
+        native.low_level.request = next_page
+        client = CodexSdkClient(native)
+        if repeat:
+            with pytest.raises(Exception, match="pagination"):
+                await client.list_models()
+        else:
+            result = await client.list_models()
+            assert [m["id"] for m in result.models] == ["a", "b"]
+            assert result.models[1]["supportedReasoningEfforts"] == ["high"]
+    asyncio.run(run())
+
+
 def test_codex_sdk_lists_paginated_thread_turns_in_chronological_order() -> None:
     asyncio.run(_test_codex_sdk_lists_paginated_thread_turns_in_chronological_order())
 

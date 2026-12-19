@@ -167,6 +167,8 @@ class CodexRuntime(AgentRuntime):
             config=self.config,
             ensure_started=self.start,
             get_model_list_result=self._get_model_list_result,
+            discovery=lambda: {"source": "codex.model/list", "fetchedAt": self._lifecycle.fetched_at,
+                               "stale": self._lifecycle.stale},
         )
         self._session_reader = CodexSessionReader(
             host=self.host,
@@ -1365,7 +1367,8 @@ class CodexRuntime(AgentRuntime):
         # A failed bootstrap must not pin an empty list for the entire process.
         async with self._catalog_retry_lock:
             result = self._lifecycle.model_list_result
-            if result is None or not result.models:
+            import time
+            if result is None or not result.models or time.monotonic() >= self._lifecycle.refresh_at:
                 await self._lifecycle.bootstrap()
             return self._lifecycle.model_list_result
 

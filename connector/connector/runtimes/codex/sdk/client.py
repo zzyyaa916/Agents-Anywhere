@@ -125,6 +125,12 @@ class TurnStreamState:
     terminal_delivery: asyncio.Task[bool] | None = None
 
 
+class ModelPage(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+    data: list[dict[str, Any]]
+    next_cursor: str | None = Field(default=None, alias="nextCursor")
+
+
 class CodexThreadTurnsListResponse(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
@@ -421,10 +427,30 @@ class CodexSdkClient:
                 raise RuntimeInvalidRequestError(
                     "Codex SDK client does not expose models()"
                 )
-            return await models(include_hidden=False)
+            page = model_list_result(await models(include_hidden=False))
+            seen: set[str] = set()
+            unique = {}
+            while True:
+                for item in page.models:
+                    key = next((item[k] for k in ("id", "model", "modelId", "model_id", "name")
+                                if isinstance(item.get(k), str) and item[k]), None)
+                    if key:
+                        unique[key] = item
+                cursor = page.next_cursor
+                if not cursor:
+                    return CodexModelListResult(models=tuple(unique.values()))
+                if cursor in seen or len(seen) >= 1000:
+                    raise RuntimeInvalidRequestError("Invalid model/list pagination")
+                seen.add(cursor)
+                # The pinned models() helper accepts include_hidden only.
+                request = getattr(getattr(client, "_client", None), "request", None)
+                if not callable(request):
+                    raise RuntimeInvalidRequestError("SDK lacks model/list pagination")
+                page = model_list_result(await request("model/list", {
+                    "cursor": cursor, "includeHidden": False,
+                }, response_model=ModelPage))
 
-        result = await self.call_read_with_recovery("model/list", read_models)
-        return model_list_result(result)
+        return await self.call_read_with_recovery("model/list", read_models)
 
     async def list_threads(
         self,

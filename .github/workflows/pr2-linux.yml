@@ -1,0 +1,23 @@
+name: PR2 Connector Linux
+on:
+  push:
+    branches: [codex/pr2-discovery-cleanup]
+    paths: ['connector/**', '.github/workflows/pr2-linux.yml']
+permissions:
+  contents: read
+jobs:
+  connector:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
+        with:
+          python-version: '3.12'
+      - run: uv sync --project connector
+      - working-directory: connector
+        run: |
+          python --version
+          uv run --no-sync pytest -v -rsf tests/test_history_cleanup.py tests/test_token_cost_usage.py tests/test_runtime_model.py tests/test_codex_ipc_selections.py tests/test_claude_model_catalog.py tests/test_codex_native_activity.py tests/test_codex_runtime.py tests/test_codex_thread_settings.py tests/test_codex_sdk_client.py

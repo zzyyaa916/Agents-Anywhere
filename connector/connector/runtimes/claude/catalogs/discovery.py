@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import datetime, timezone
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
@@ -43,6 +44,8 @@ class ClaudeModelDiscovery:
     clock: Clock = time.monotonic
     _models: tuple[dict[str, Any], ...] | None = field(default=None, init=False)
     _expires_at: float = field(default=0.0, init=False)
+    stale: bool = field(default=True, init=False)
+    fetched_at: str | None = field(default=None, init=False)
     _attempted: bool = field(default=False, init=False)
     _inflight: asyncio.Task[tuple[dict[str, Any], ...] | None] | None = field(
         default=None,
@@ -60,7 +63,7 @@ class ClaudeModelDiscovery:
     async def models(self) -> tuple[dict[str, Any], ...] | None:
         if self._attempted and self.clock() < self._expires_at:
             return self._models
-        if self._inflight is None:
+        if self._inflight is None or self._inflight.done():
             self._inflight = asyncio.create_task(self._refresh())
         inflight = self._inflight
         try:
@@ -83,7 +86,9 @@ class ClaudeModelDiscovery:
             )
             models = None
         self._attempted = True
+        self.stale = not bool(models)
         if models:
+            self.fetched_at = datetime.now(timezone.utc).isoformat()
             self._models = models
             self._expires_at = self.clock() + CLAUDE_MODEL_DISCOVERY_TTL_SECONDS
             logger.info(

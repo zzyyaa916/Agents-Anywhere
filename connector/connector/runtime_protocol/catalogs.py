@@ -10,6 +10,7 @@ from .models import RuntimeModelCatalog
 def model_catalog_payload(catalog: RuntimeModelCatalog) -> dict[str, Any]:
     return {
         "runtime": catalog.runtime,
+        **dict(catalog.discovery),
         **({"runtimeId": catalog.runtime_id} if catalog.runtime_id is not None else {}),
         "revision": catalog.revision,
         "models": [

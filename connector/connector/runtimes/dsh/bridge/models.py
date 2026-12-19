@@ -126,6 +126,12 @@ def model_catalog(value: Any) -> RuntimeModelCatalog:
         runtime=_runtime(data),
         revision=_revision(data.get("revision")),
         models=_grouped_by_provider(models),
+        discovery={
+            "source": "dsh.llm",
+            "fetchedAt": _dict(data.get("metadata")).get("fetchedAt"),
+            "status": _dict(data.get("metadata")).get("status", "unknown"),
+            "stale": _dict(data.get("metadata")).get("status") in ("failed", "offline"),
+        },
     )
 
 

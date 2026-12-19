@@ -32,6 +32,7 @@ class CodexCatalogReader:
     config: RuntimeConfig
     ensure_started: EnsureStarted
     get_model_list_result: GetModelListResult
+    discovery: Callable[[], dict] = dict
 
     async def list_model_catalog(
         self,
@@ -74,6 +75,7 @@ class CodexCatalogReader:
             runtime=catalog.runtime,
             revision=catalog.revision,
             models=models[:limit],
+            discovery=self.discovery(),
         )
 
     async def list_permission_catalog(

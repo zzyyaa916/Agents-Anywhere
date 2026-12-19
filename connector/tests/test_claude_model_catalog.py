@@ -277,7 +277,10 @@ def test_unknown_cli_selection_refreshes_after_discovery_ttl(initial_failure) ->
         clock = [0.0]
         runtime._catalogs.discovery.clock = lambda: clock[0]
         try:
-            await runtime.list_model_catalog()
+            initial = await runtime.list_model_catalog()
+            if initial_failure:
+                assert initial.discovery == {"source": "claude.static", "stale": True, "fetchedAt": None}
+                assert not any(item.enabled for item in initial.models)
             selection = _model_selection("claude-new-entitlement")
             rejected = await runtime.start_turn("new", None, "hello", selections={"model": selection})
             assert not rejected.ok
@@ -290,6 +293,9 @@ def test_unknown_cli_selection_refreshes_after_discovery_ttl(initial_failure) ->
             await asyncio.wait_for(runtime._sessions["new"].active_task, 1)
             assert host.session_turn_ends[-1]["outcome"] == "completed"
             assert client.options.kwargs["model"] == "claude-new-entitlement"
+            refreshed = await runtime.list_model_catalog()
+            assert refreshed.discovery["source"] == "claude.cli"
+            assert refreshed.discovery["fetchedAt"] and not refreshed.discovery["stale"]
             assert discovery.created == 2
             assert all(instance.queries == [] for instance in discovery.instances)
         finally:

@@ -302,6 +302,9 @@ class HistoryCleanup:
             from connector.local.merge_winner import cleanup_winner
             for proof in state.get("worktrees", []):
                 await asyncio.to_thread(cleanup_winner, proof)
+            for item in state["directories"]:
+                if item["identity"] is not None and os.path.lexists(item["path"]):
+                    raise ValueError("cleanup_files_remaining")
             state.update(done=True, directories=[], worktrees=[], nativeDone=[])
             self.kv.set(key, state)
             return {"complete": True}
