@@ -8,7 +8,7 @@ const ignored = new Set(['.venv', '__pycache__', '.pytest_cache', '.ruff_cache',
 await stat(new URL('../../connector/connector/cli.py', import.meta.url))
 await rm(target, { recursive: true, force: true })
 await mkdir(target, { recursive: true })
-for (const entry of ['pyproject.toml', 'README.md', 'connector']) {
+for (const entry of ['pyproject.toml', 'README.md', 'licenses', 'connector']) {
   await cp(`${source}/${entry}`, `${target}/${entry}`, {
     recursive: true,
     filter: (path) => !relative(source, path).split(sep).some(part => ignored.has(part)) && !basename(path).endsWith('.pyc'),

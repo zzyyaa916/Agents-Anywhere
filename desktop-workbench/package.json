@@ -61,6 +61,7 @@
         "filter": [
           "pyproject.toml",
           "README.md",
+          "licenses/**",
           "connector/**",
           "!**/__pycache__/**",
           "!**/_reference/**",
