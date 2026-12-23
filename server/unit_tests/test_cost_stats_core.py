@@ -84,3 +84,15 @@ def test_invalid_cny_rates_are_rejected(monkeypatch, rate):
     )
     with pytest.raises(ValueError):
         price_table()
+
+def test_reference_rates_for_reported_models(monkeypatch):
+    monkeypatch.delenv("AGENT_SERVER_TOKEN_PRICE_TABLE", raising=False)
+    table = price_table()
+    usage = tokens({"inputTokens": 1000000, "outputTokens": 0})
+    for runtime, model, expected in [
+        ("claude", "claude-opus-5-5", "4"),
+        ("claude", "claude-haiku-5-5", "0.10"),
+        ("dsh", "deepseek-flash", "0.30"),
+    ]:
+        assert estimate(usage, runtime, model, table.rates) == Decimal(expected)
+    assert estimate(usage, "claude", "unknown", table.rates) is None

@@ -129,10 +129,33 @@ export const committeesApi = {
   ) => apiClient.patch<Committee>(`${committeePath(id)}/members/${encodeURIComponent(runtimeId)}`, body, { token }),
 }
 
+// The navigation badge and list mount together. Share only same-account reads.
+type GroupList = { groups: ServerGroupEntry[] }
+const pendingLists = new Map<string, Promise<GroupList>>()
+let recentList: { token: string; groups: ServerGroupEntry[]; until: number } | undefined
+
 export const groupsApi = {
-  list: (token: string) => apiClient.get<{ groups: ServerGroupEntry[] }>("/groups", { token }),
+  recent(token: string) {
+    return recentList?.token === token && recentList.until > Date.now() ? recentList.groups : undefined
+  },
+  list(token: string) {
+    const pending = pendingLists.get(token)
+    if (pending) return pending
+    const request = apiClient.get<GroupList>("/groups", { token, signal: AbortSignal.timeout(10000) })
+      .then(result => {
+        if (Array.isArray(result.groups)) {
+          const entry = { token, groups: result.groups, until: Date.now() + 30000 }
+          recentList = entry
+          window.setTimeout(() => { if (recentList === entry) recentList = undefined }, 30000)
+        }
+        return result
+      })
+      .finally(() => pendingLists.delete(token))
+    pendingLists.set(token, request)
+    return request
+  },
   get: (token: string, groupKey: string) =>
-    apiClient.get<ServerGroupEntry>(`/groups/${encodeURIComponent(groupKey)}`, { token }),
+    apiClient.get<ServerGroupEntry>(`/groups/${encodeURIComponent(groupKey)}`, { token, signal: AbortSignal.timeout(10000) }),
   ensureCommittee: (token: string, groupKey: string) =>
     apiClient.post<{ committee: Committee; committeeId: string }>(
       `/groups/${encodeURIComponent(groupKey)}/committee`,

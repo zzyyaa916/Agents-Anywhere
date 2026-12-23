@@ -187,7 +187,7 @@ export class DashboardApi {
   }
 
   deleteSession(token: string, sessionId: string): Promise<void> {
-    return this.client.delete(`/sessions/${encodeURIComponent(sessionId)}/contents`, { token, signal: AbortSignal.timeout(45000) });
+    return this.client.delete(`/sessions/${encodeURIComponent(sessionId)}/contents`, { token, signal: AbortSignal.timeout(165000) });
   }
 
   deleteProject(token: string, projectId: string, expectedSessionCount?: number): Promise<ProjectDeleteResponse> {

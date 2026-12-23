@@ -68,3 +68,10 @@ test('usage refresh respects server backoff and preserves explicit pending statu
   assert.equal(usageRefreshState(null, false, true, 0).label, '稍后重试')
   assert.equal(usageRefreshState(null, false, false, 0).label, '刷新')
 })
+
+test("expired retry and offline status restore the refresh label", () => {
+  for (const status of ["offline", "retry"]) {
+    const data = { serverTime: "2026-01-01T00:00:00Z", refresh: {status, nextAllowedAt: "2026-01-01T00:00:10Z"} }
+    assert.equal(usageRefreshState(data, false, false, 11).label, "刷新")
+  }
+})

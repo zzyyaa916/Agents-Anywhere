@@ -14,7 +14,7 @@ export function usageRefreshState(
   const blocked = ["retry", "offline", "circuit"].includes(status) && deadline > serverNow
   const pending = busy || (status === "running" && (!deadline || deadline > serverNow))
   const retry =
-    failed || ["retry", "offline"].includes(status) || (status === "running" && !pending)
+    failed || (blocked && status !== "circuit")
   const label = pending
     ? "请求中…"
     : status === "circuit" && blocked

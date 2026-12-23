@@ -57,7 +57,12 @@ export function TeamGroupPage({ groupKey }: { groupKey: string }) {
     setError("")
     setGroup(null)
     void groupsApi.get(token, groupKey)
-      .then((result) => { if (!cancelled) setGroup(result) })
+      .then((result) => { if (!cancelled) {
+        setTab(result.committee ? "talk" : "work")
+        setTabError("")
+        setMembersOpen(false)
+        setGroup(result)
+      } })
       .catch((cause) => { if (!cancelled) setError(cause instanceof Error ? cause.message : String(cause)) })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
@@ -72,7 +77,12 @@ export function TeamGroupPage({ groupKey }: { groupKey: string }) {
       else await groupsApi.ensureTaskGroup(token, group.key)
       await reload()
     } catch (cause) {
-      setTabError(cause instanceof Error ? cause.message : String(cause))
+      const message = cause instanceof Error ? cause.message : String(cause)
+      setTabError(message.includes("committee.members")
+        ? "该设备的连接器不支持讨论，请升级连接器。已有任务可在“干活”查看。"
+        : message.includes("distinct runtime instances")
+          ? "讨论需要不同的运行实例，请检查重复成员。已有任务可在“干活”查看。"
+          : message)
     } finally {
       setProvisioning(null)
     }
@@ -91,7 +101,7 @@ export function TeamGroupPage({ groupKey }: { groupKey: string }) {
     void provision("committee")
   }, [committee, group?.taskGroupId, membersOpen, provision, provisioning, tabError])
 
-  // Opening a legacy one-sided group creates its missing face through the
+  // Switching to a missing tab explicitly creates its face through the
   // server link API; no client-side link is fabricated.
   React.useEffect(() => {
     if (loading || !group || provisioning) return

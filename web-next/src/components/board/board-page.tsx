@@ -23,7 +23,7 @@ import {
   type BoardFilter,
 } from "@/features/board/model"
 import { taskGroupsApi, type CandidateDiff } from "@/features/task-groups/api"
-import { apiClient } from "@/lib/api"
+import { readBoardSnapshot } from "@/features/board/snapshot"
 
 function errorText(cause: unknown): string {
   return cause instanceof Error ? cause.message : String(cause)
@@ -348,7 +348,7 @@ export function BoardPage() {
     setLoading(true)
     const read = async () => {
       try {
-        const result = await apiClient.get<BoardApiResponse>("/task-groups/board", { token })
+        const result = await readBoardSnapshot(token)
         if (cancelled) return
         setBoard((previous) => mergeBoardSnapshot(previous, result))
         setError("")

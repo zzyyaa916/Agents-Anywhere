@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { EffortSparks } from "@/components/team/effort-sparks"
 
 import { cn } from "@/lib/utils"
 
@@ -22,7 +23,7 @@ export function TeamEffortSlider({
   const index = Math.max(0, values.findIndex((item) => item.id === value))
   const count = values.length
   const fraction = count > 1 ? index / (count - 1) : 0
-  const isMax = count > 1 && index === count - 1
+  const isMax = count > 1 && (index === count - 1 || values[index]?.id === "xhigh" || values[index]?.label === "极高")
 
   const setFromClientX = React.useCallback((clientX: number) => {
     const track = trackRef.current
@@ -62,7 +63,7 @@ export function TeamEffortSlider({
         aria-disabled={disabled || count <= 1}
         tabIndex={disabled || count <= 1 ? -1 : 0}
         className={cn(
-          "relative h-[22px] flex-1 touch-none select-none rounded-full bg-[#f2f2ef]",
+          "relative h-[22px] flex-1 touch-none select-none rounded-full bg-[#e8e9eb] dark:bg-muted",
           disabled && "cursor-not-allowed opacity-60",
           !disabled && count > 1 && "cursor-pointer",
         )}
@@ -84,18 +85,12 @@ export function TeamEffortSlider({
         <span
           className="absolute inset-y-0 left-0 overflow-hidden rounded-full bg-gradient-to-r from-[#8aa6f5] to-[#3b5bdb]"
           style={{
-            width: `calc(${fraction} * (100% - 22px) + 11px)`,
+            width: index === 0 ? 0 : `calc(${fraction} * (100% - 22px) + 11px)`,
             transition: dragging ? "none" : undefined,
             ...(isMax ? { background: "linear-gradient(90deg, #2f3fd6, #5b4ff0 45%, #9b6cf7 75%, #c9b6fb)" } : {}),
           }}
         >
-          {isMax ? Array.from({ length: 10 }, (_, spark) => (
-            <i
-              key={spark}
-              className="absolute size-[3px] rounded-full bg-white/90 motion-safe:animate-pulse"
-              style={{ left: `${(spark * 37) % 97}%`, top: `${(20 + spark * 53) % 100}%`, animationDelay: `${(spark * 0.23 % 1.6).toFixed(2)}s` }}
-            />
-          )) : null}
+          {isMax && <EffortSparks />}
         </span>
         {values.map((item, dot) => (
           <span

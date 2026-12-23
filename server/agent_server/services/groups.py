@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import hashlib
 from typing import Any
 
@@ -18,13 +19,13 @@ class GroupLinkService:
         self.tasks = TaskGroupService(store, rpc, sessions)
 
     async def list_groups(self, user_id: str) -> list[dict[str, Any]]:
-        committees = {
-            row["id"]: row for row in await self.store.list_committees(user_id)
-        }
-        task_groups = {
-            row["id"]: row for row in await self.store.board_task_groups(user_id=user_id)
-        }
-        links = await self.store.list_group_links(user_id=user_id)
+        committee_rows, task_rows, links = await asyncio.gather(
+            self.store.list_committees(user_id),
+            self.store.board_task_groups(user_id=user_id),
+            self.store.list_group_links(user_id=user_id),
+        )
+        committees = {row["id"]: row for row in committee_rows}
+        task_groups = {row["id"]: row for row in task_rows}
         entries: list[dict[str, Any]] = []
         linked_committees: set[str] = set()
         linked_tasks: set[str] = set()

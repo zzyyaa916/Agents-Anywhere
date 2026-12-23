@@ -2,6 +2,7 @@
 
 import { currentCatalogId } from "./catalog-selection"
 import * as React from "react"
+import { EffortSparks } from "@/components/team/effort-sparks"
 import { useAiPreferences, shouldSteer } from "@/features/ai-preferences"
 import { matchesSkillTarget, stripDeletedSkill, subscribeSkillChanges } from "@/features/skills/changes"
 import { useSessionMessageQueue } from "./use-session-message-queue"
@@ -1142,7 +1143,7 @@ function ModelThinkingControl({
     const fraction = i / Math.max(1, efforts.length - 1)
     return `calc(11px + ${fraction * 100}% - ${fraction * 22}px)`
   }
-  const max = position === efforts.length - 1 && efforts.length > 1
+  const max = efforts.length > 1 && (position === efforts.length - 1 || efforts[position]?.id === "xhigh" || efforts[position]?.label === "极高")
 
   React.useEffect(() => { setPreview(index) }, [index])
 
@@ -1220,7 +1221,7 @@ function ModelThinkingControl({
                     onSelect(model.id, efforts[next]!.id)
                   }
                 }}
-                className="relative mx-1 h-[22px] touch-none select-none rounded-full bg-muted"
+                className="relative mx-1 h-[22px] touch-none select-none rounded-full bg-[#e8e9eb] dark:bg-muted"
                 onPointerDown={(event) => {
                   event.currentTarget.setPointerCapture(event.pointerId)
                   setDrag(true)
@@ -1238,12 +1239,12 @@ function ModelThinkingControl({
                 <div
                   className={`absolute inset-y-0 left-0 rounded-full ${drag ? "" : "transition-[width] duration-200"}`}
                   style={{
-                    width: center(position),
+                    width: position === 0 ? 0 : center(position),
                     background: max ? "linear-gradient(90deg,#2f3fd6,#5b4ff0 45%,#9b6cf7 75%,#c9b6fb)" : "linear-gradient(90deg,#8aa6f5,#3b5bdb)",
                   }}
-                />
+                >{max && <EffortSparks />}</div>
                 {efforts.map((item, position) => (
-                  <span key={item.id} className="pointer-events-none absolute top-1/2 size-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-background/70" style={{ left: center(position) }} />
+                  <span key={item.id} className="pointer-events-none absolute top-1/2 size-1 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ left: center(position), background: position < preview ? "rgb(255 255 255 / .7)" : "#b6b6b6" }} />
                 ))}
                 <span
                   className={`pointer-events-none absolute top-1/2 size-[22px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow ${drag ? "" : "transition-[left] duration-200"}`}

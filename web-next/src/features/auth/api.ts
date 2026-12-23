@@ -289,7 +289,7 @@ export class AuthApi {
   }
 
   createMobileLoginQr(token: string): Promise<MobileLoginQrCreateResponse> {
-    return this.client.post<MobileLoginQrCreateResponse>("/auth/mobile-login/qr", {}, { token });
+    return this.client.post<MobileLoginQrCreateResponse>("/auth/mobile-login/qr", {}, { token, signal: AbortSignal.timeout(10000) });
   }
 
   mobileLoginStatus(token: string, loginToken: string): Promise<MobileLoginStatusResponse> {

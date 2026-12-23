@@ -23,7 +23,7 @@ type Props = {
 export function HistoryDeleteDialog({ open, onOpenChange, id, name, project = false }: Props) {
   const t = useTranslations("dashboard.historyDelete")
   const common = useTranslations("common")
-  const { deleteProject, deleteSession, projectDeletionCount, abandonHistoryCleanup } = useWorkspace()
+  const { connectors = [], sessions = [], deleteProject, deleteSession, projectDeletionCount, abandonHistoryCleanup } = useWorkspace()
   const [count, setCount] = React.useState<number | null>(null)
   const [confirmation, setConfirmation] = React.useState("")
   const [pending, setPending] = React.useState(false)
@@ -54,6 +54,12 @@ export function HistoryDeleteDialog({ open, onOpenChange, id, name, project = fa
 
   const submit = async () => {
     if (submitting.current || (project && (count === null || confirmation !== name))) return
+    const ownerId = sessions.find(row => row.id === id)?.connectorId
+    const device = connectors.find(item => item.id === ownerId)
+    if (!project && device?.status === "offline") {
+      setError(`${device.name} 已离线，请启动该设备的 Connector，待设备在线后重试。`)
+      return
+    }
     background.current = false
     submitting.current = true
     setPending(true)
@@ -62,12 +68,19 @@ export function HistoryDeleteDialog({ open, onOpenChange, id, name, project = fa
       if (project) {
         if (!await deleteProject(id, count!)) return
       } else {
-        await deleteSession(id)
+        const timer = window.setTimeout(() => {
+          if (background.current) return
+          background.current = true
+          onOpenChange(false)
+          toast.info("设备清理仍在进行，结果将在后台通知", { id: `deleting-${id}` })
+        }, 5000)
+        try { await deleteSession(id) } finally { window.clearTimeout(timer) }
+        if (background.current) toast.success("会话已删除", { id: `deleting-${id}` })
       }
       if (!background.current) onOpenChange(false)
     } catch (cause) {
       if (background.current) {
-        toast.error(isApiError(cause) && cause.detail || "删除未确认，请刷新核对后重试")
+        toast.error(isApiError(cause) && cause.status !== 0 && cause.detail || "删除未确认，请核对设备和清理任务后重试", { id: `deleting-${id}` })
         return
       }
       setCleanupFailed(isApiError(cause) && ["device_cleanup_incomplete", "deletion_cleanup_failed"].includes(cause.code ?? ""))
@@ -107,11 +120,11 @@ export function HistoryDeleteDialog({ open, onOpenChange, id, name, project = fa
 
   return (
     <AlertDialog open={open} onOpenChange={(value) => { if (!pending) onOpenChange(value) }}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
+      <AlertDialogContent className="flex max-h-[90dvh] flex-col overflow-y-auto">
+        <AlertDialogHeader className="min-h-0 shrink overflow-y-auto [overflow-wrap:anywhere]">
           <AlertDialogTitle>{project ? t("projectTitle") : t("sessionTitle")}</AlertDialogTitle>
           <AlertDialogDescription>
-            {project ? (count === null ? t("loading") : t("projectDescription", { name, count })) : t("sessionDescription", { name })}
+            {project ? (count === null ? t("loading") : t("projectDescription", { name, count })) : t("sessionDescription", { name: name.length > 120 ? Array.from(name).slice(0, 120).join("") + "…" : name })}
           </AlertDialogDescription>
         </AlertDialogHeader>
         {project && <Input
@@ -124,7 +137,7 @@ export function HistoryDeleteDialog({ open, onOpenChange, id, name, project = fa
         />}
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         {abandonConfirmed && <p role="alert" className="text-sm text-destructive">{t("abandonWarning")}</p>}
-        <AlertDialogFooter>
+        <AlertDialogFooter className="shrink-0 flex-wrap">
           {cleanupFailed && <Button variant="outline" disabled={pending} onClick={() => void abandon()}>{t(abandonConfirmed ? "abandonConfirm" : "abandon")}</Button>}
           {pending && !project ? (
             <Button variant="outline" onClick={() => { background.current = true; onOpenChange(false) }}>后台继续</Button>

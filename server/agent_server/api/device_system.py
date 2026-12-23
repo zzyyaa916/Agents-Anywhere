@@ -1,3 +1,4 @@
+import asyncio
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -54,8 +55,11 @@ async def service_status(
 ):
     store, rpc = conn.app.state.store, conn.app.state.rpc
     connectors = await store.list_connectors(user_id=user.userId)
-    online = sum([await rpc.is_online(c.id) for c in connectors])
-    health = await conn.app.state.readiness()
+    health, statuses = await asyncio.gather(
+        conn.app.state.readiness(),
+        asyncio.gather(*(rpc.is_online(c.id) for c in connectors)),
+    )
+    online = sum(statuses)
     return {
         "version": conn.app.version,
         "health": "ok" if health.status_code == 200 else "error",

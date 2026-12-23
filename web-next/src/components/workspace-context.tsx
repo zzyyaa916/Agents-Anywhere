@@ -510,6 +510,8 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const currentAccessTokenRef = React.useRef(authSession?.accessToken ?? null)
   currentAccessTokenRef.current = authSession?.accessToken ?? null
   const [connectors, setConnectors] = React.useState<ConnectorView[]>([])
+  const cleanupDevices = React.useRef(connectors)
+  React.useEffect(() => { cleanupDevices.current = connectors }, [connectors])
   const [sessions, setSessions] = React.useState<SessionView[]>([])
   const [projects, setProjects] = React.useState<ProjectView[]>([])
   const [runtimes, setRuntimes] = React.useState<DeviceRuntimeView[]>([])
@@ -1233,6 +1235,11 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
           notices.add(key)
           const retry = async () => {
             if (!active || retrying.has(key)) return
+            const device = cleanupDevices.current.find(item => item.id === task.connectorId)
+            if (device?.status === "offline") {
+              toast.error(`${device.name} 已离线，请先启动该设备的 Connector`)
+              return
+            }
             retrying.add(key)
             try {
               if (task.project) await deleteProject(task.id)
@@ -1241,8 +1248,9 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
             finally { retrying.delete(key); notices.delete(key); if (active) void read() }
           }
           const confirmAgain = task.phase === "prepare" && task.project
-          toast.warning(`${task.connectorId} · ${task.id} · ${reasons[task.reason ?? ""] ?? "清理待确认"}`, {
-            id: key, duration: Infinity,
+          const owner = cleanupDevices.current.find(device => device.id === task.connectorId)
+          toast.warning(`${owner?.name || task.connectorId} · ${task.id} · ${reasons[task.reason ?? ""] ?? "清理待确认"}`, {
+            id: key, duration: 12000, closeButton: true,
             description: confirmAgain ? "请在原项目重新确认删除范围" : "设备清理尚未完成",
             action: confirmAgain ? undefined : { label: "重试此设备", onClick: () => void retry() },
           })

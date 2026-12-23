@@ -81,7 +81,7 @@ export function DevicesPage() {
     if (!token) return
     setServiceBusy(true)
     try {
-      setService(await apiClient.get<ServiceStatus>("/service/status", { token }))
+      setService(await apiClient.get<ServiceStatus>("/service/status", { token, signal: AbortSignal.timeout(8000) }))
       setServiceFailed(false)
     } catch {
       setServiceFailed(true)
@@ -92,37 +92,41 @@ export function DevicesPage() {
   React.useEffect(() => {
     void loadService()
   }, [loadService])
+  // Heartbeat updates replace the array even when the online set is unchanged.
+  const onlineKey = JSON.stringify(connectors.filter(d => d.status === "online").map(d => d.id).sort())
+  const [resourceRevision, setResourceRevision] = React.useState(0)
+  const [reading, setReading] = React.useState(false)
   React.useEffect(() => {
     if (!token) return
-    let alive = true
-    void Promise.all(
-      connectors.map(async (connector) => {
-        const [runtime, system] = await Promise.allSettled([
-          apiClient.get<DeviceRuntimeListResponse>(
-            `/connectors/${encodeURIComponent(connector.id)}/runtimes`,
-            { token },
-          ),
-          apiClient.get<DeviceSystem>(`/connectors/${encodeURIComponent(connector.id)}/system`, {
-            token,
-          }),
-        ])
-        if (!alive) return
-        if (runtime.status === "fulfilled")
-          setRuntimes((current) => ({
-            ...current,
-            [connector.id]: (runtime.value.runtimes ?? []).filter((item) => item.present !== false),
+    const controller = new AbortController()
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(10000)])
+    setRuntimes({})
+    for (const id of JSON.parse(onlineKey) as string[]) {
+      void apiClient.get<DeviceRuntimeListResponse>(`/connectors/${encodeURIComponent(id)}/runtimes`, { token, signal })
+        .then(({ runtimes }) => {
+          if (!signal.aborted) setRuntimes(current => ({
+            ...current, [id]: (runtimes ?? []).filter(item => item.present !== false),
           }))
-        if (system.status === "fulfilled")
-          setSystems((current) => ({
-            ...current,
-            [connector.id]: system.value,
-          }))
-      }),
-    )
-    return () => {
-      alive = false
+        }).catch(() => { /* The system panel remains independently available. */ })
     }
-  }, [connectors, token])
+    return () => controller.abort()
+  }, [onlineKey, token])
+  const selectedStatus = connectors.find(item => item.id === selected)?.status
+  React.useEffect(() => {
+    if (!token || !selected) return
+    const controller = new AbortController()
+    setReading(true)
+    void apiClient.get<DeviceSystem>(`/connectors/${encodeURIComponent(selected)}/system`, {
+      token, signal: AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]),
+    }).then(data => {
+      if (!controller.signal.aborted) setSystems(current => ({ ...current, [selected]: data }))
+    }).catch(() => {
+      if (!controller.signal.aborted) setSystems(current => ({
+        ...current, [selected]: { ...current[selected], stale: true, status: current[selected]?.sampledAt ? "cached" : "unavailable" },
+      }))
+    }).finally(() => { if (!controller.signal.aborted) setReading(false) })
+    return () => controller.abort()
+  }, [selected, selectedStatus, token, resourceRevision])
   const list = connectors
     .filter((item) => !removed.includes(item.id))
     .map((item) => ({ ...item, name: names[item.id] ?? item.name }))
@@ -210,7 +214,6 @@ export function DevicesPage() {
     <div className="block5-page mx-auto w-full max-w-[900px] px-6 py-5 pb-20 text-sm">
       <div className="mb-4 flex items-center gap-3">
         <div className="min-w-0 flex-1">
-          <h1 className="text-[15px] font-semibold">设备</h1>
           <div className="text-xs text-muted-foreground">点设备看连接器和资源占用</div>
         </div>
         <button
@@ -270,7 +273,7 @@ export function DevicesPage() {
                   <span className="shrink-0 text-right">
                     <Status online={online} />
                     <span className="block text-[11px] text-muted-foreground">
-                      连接器 {info?.connectorVersion ?? "未知"}
+                      {info?.connectorVersion ? `连接器 ${info.connectorVersion}` : ""}
                     </span>
                   </span>
                 </button>
@@ -417,12 +420,17 @@ export function DevicesPage() {
                 <p className="p-3 text-xs text-muted-foreground">尚未检测到 AI 连接器</p>
               ) : null}
             </div>
-            <h2 className="text-xs text-muted-foreground">资源占用</h2>
+            <div className="flex items-center justify-between">
+              <h2 className="text-xs text-muted-foreground">资源占用</h2>
+              <button type="button" className="text-xs" disabled={reading} onClick={() => setResourceRevision(n => n + 1)}>
+                {reading ? "正在读取资源…" : "刷新资源"}
+              </button>
+            </div>
             {system?.stale ? (
               <p className="text-[11px] text-amber-700">
                 {system.sampledAt
                   ? `上次读取：${new Date(system.sampledAt).toLocaleString("zh-CN")} · 数据已过期`
-                  : "设备未提供实时资源数据"}
+                  : device.status === "online" ? "未取得资源数据，请检查连接器版本和连接状态" : "设备离线，暂无缓存"}
               </p>
             ) : null}
             <div className="divide-y rounded-xl border">

@@ -154,3 +154,24 @@ test('known cleanup failures show the server reason and preserve confirmation', 
   assert.equal(ui.closed(), 0)
   assert.match(document.querySelector('[role="alert"]').textContent, /工作目录重叠/)
 })
+
+test('long session titles leave the irreversible warning and controls visible', async t => {
+  await render(t, { name: '很长的标题'.repeat(500) })
+  assert.ok(document.body.textContent.length < 400)
+  assert.match(document.body.textContent, /此操作无法撤销/)
+  assert.ok(button('删除'))
+  assert.ok(button('取消'))
+})
+
+test('an offline owning device is identified before any deletion starts', async t => {
+  let calls = 0
+  const ui = await render(t, {}, {
+    sessions: [{ id: 'object', connectorId: 'computer' }],
+    connectors: [{ id: 'computer', status: 'offline', name: 'Laptop' }],
+    deleteSession: async () => { calls++ },
+  })
+  await click('删除')
+  assert.equal(calls, 0)
+  assert.equal(ui.closed(), 0)
+  assert.match(document.querySelector('[role="alert"]').textContent, /Laptop 已离线/)
+})

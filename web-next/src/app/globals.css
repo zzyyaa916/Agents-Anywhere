@@ -353,3 +353,20 @@ body:has(.block5-page) [data-slot="mobile-nav"] { background: var(--card); }
 }
 .block5-page nav[aria-label="设置分组"] { row-gap: 1px; }
 .block5-page :is(.divide-y.rounded-xl) > .px-3\.5.py-3 { padding: 13px 16px; gap: 14px; }
+
+.effort-spark {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: white;
+  opacity: .55;
+  box-shadow: 0 0 3px #fff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .effort-spark { animation: effort-twinkle ease-in-out infinite; }
+}
+@keyframes effort-twinkle {
+  0%, 65%, 100% { opacity: 0; transform: scale(.4); }
+  30% { opacity: 1; transform: scale(1.3); }
+}

@@ -114,7 +114,9 @@ export function TeamGroupsPage() {
   const { session } = useAuth()
   const { projects, runtimes, navigate } = useWorkspace()
   const token = session?.accessToken ?? ""
-  const [groups, setGroups] = React.useState<ServerGroupEntry[]>([])
+  const [snapshot, setSnapshot] = React.useState<{ token: string; groups: ServerGroupEntry[] }>()
+  const groups = snapshot?.token === token ? snapshot.groups : groupsApi.recent(token) ?? []
+  const [revision, retry] = React.useReducer((n: number) => n + 1, 0)
   const [loading, setLoading] = React.useState(true)
   const [error, setError] = React.useState("")
   const projectNames = React.useMemo(() => new Map(projects.map((project) => [project.id, project.name])), [projects])
@@ -130,14 +132,14 @@ export function TeamGroupsPage() {
     setError("")
     void groupsApi.list(token)
       .then((result) => {
-        if (!cancelled) setGroups(Array.isArray(result.groups) ? result.groups : [])
+        if (!cancelled) setSnapshot({ token, groups: Array.isArray(result.groups) ? result.groups : [] })
       })
-      .catch((cause) => {
-        if (!cancelled) setError(cause instanceof Error ? cause.message : String(cause))
+      .catch(() => {
+        if (!cancelled) setError("联立讨论加载失败或超时，请重试")
       })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
-  }, [token])
+  }, [token, revision])
 
   const entries = React.useMemo(
     () => teamEntriesFromGroups({
@@ -167,10 +169,10 @@ export function TeamGroupsPage() {
           </button>
         </header>
 
-        {error ? <p role="alert" className="mb-3 rounded-lg border border-[#f3c9c9] bg-[#fdeeee] px-3 py-2 text-xs text-[#b42b2b]">{error}</p> : null}
+        {error ? <p role="alert" className="mb-3 rounded-lg border border-[#f3c9c9] bg-[#fdeeee] px-3 py-2 text-xs text-[#b42b2b]">{error} <button type="button" className="underline" onClick={retry}>重试</button></p> : null}
 
         <div data-slot="team-group-list" className="overflow-hidden rounded-xl border border-[#e6e6e1] bg-white">
-          {loading && entries.length === 0 ? (
+          {error && entries.length === 0 ? null : loading && entries.length === 0 ? (
             <p role="status" className="px-4 py-10 text-center text-xs text-[#85857e]">{t("common.loading")}</p>
           ) : entries.length === 0 ? (
             <p className="px-4 py-10 text-center text-xs text-[#85857e]">{t("list.empty")}</p>

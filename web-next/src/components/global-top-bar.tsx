@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl"
 import { useAuth } from "@/components/auth/auth-context"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { useWorkspace, type AppPage } from "@/components/workspace-context"
-import { apiClient } from "@/lib/api"
+import { readBoardSnapshot } from "@/features/board/snapshot"
 import { collectPendingItems, type PendingBoard, type PendingItem } from "@/components/pending-items"
 import { cn } from "@/lib/utils"
 
@@ -61,8 +61,7 @@ export function GlobalTopBar() {
 
   const readBoard = React.useCallback(() => {
     if (!token) return
-    void apiClient
-      .get<PendingBoard>("/task-groups/board", { token })
+    void readBoardSnapshot(token)
       .then((result) => setBoard(result))
       .catch(() => setBoard(null))
   }, [token])

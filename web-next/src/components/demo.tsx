@@ -122,8 +122,8 @@ function DashboardShell() {
   useSessionNotifications(session?.userId ?? "", sessions)
   // Top-level sections live directly under the main rail; only sessions keep the
   // workspace inventory sidebar.
-  if (["devices", "settings", "admin"].includes(page)) {
-    return <SidebarInset className="block5-shell flex h-svh min-h-0 flex-col overflow-hidden bg-background"><PageTopbar title={page === "devices" ? "设备" : "设置"} /><div className="min-h-0 flex-1 overflow-auto"><WorkspaceMain /></div></SidebarInset>
+  if (["settings", "admin"].includes(page)) {
+    return <SidebarInset className="block5-shell flex h-svh min-h-0 flex-col overflow-hidden bg-background"><PageTopbar title="设置" /><div className="min-h-0 flex-1 overflow-auto"><WorkspaceMain /></div></SidebarInset>
   }
   if (["usage", "board", "tasks", "devices", "new", "home", "session", "joint", "team", "device", "tokens-anywhere", "mobile-connections"].includes(page)) {
     return (

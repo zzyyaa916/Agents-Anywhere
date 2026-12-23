@@ -71,6 +71,20 @@ def price_table() -> PriceTable:
             if any(not v.is_finite() or v < 0 for v in values.values()):
                 raise ValueError("price")
             rates[key] = values
+        # Reference USD per million, standard 5-minute cache writes and
+        # DeepSeek peak rates. An explicit rates map replaces these defaults.
+        # https://platform.claude.com/docs/en/about-claude/pricing
+        # https://api-docs.deepseek.com/quick_start/pricing/
+        if currency == "USD" and "rates" not in table:
+            defaults = {
+                "claude/claude-opus-5-5": ("4", "20", "0.20", "5"),
+                "claude/claude-haiku-5-5": ("0.10", "0.50", "0.01", "0.125"),
+                "dsh/deepseek-flash": ("0.30", "1.20", "0.006", "0.30"),
+            }
+            rates = {
+                key: dict(zip(FIELDS, map(Decimal, values), strict=True))
+                for key, values in defaults.items()
+            }
         raw_rate = table.get("cnyPerUsd")
         cny_per_usd = None
         if raw_rate is not None:

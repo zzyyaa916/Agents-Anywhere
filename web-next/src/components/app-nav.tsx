@@ -7,9 +7,10 @@ import { useTranslations } from "next-intl"
 import { useAuth } from "@/components/auth/auth-context"
 import { useWorkspace, type AppPage } from "@/components/workspace-context"
 import { apiClient } from "@/lib/api"
-import { boardColumnForState, type BoardApiResponse } from "@/features/board/model"
+import { readBoardSnapshot } from "@/features/board/snapshot"
+import { boardColumnForState } from "@/features/board/model"
 import type { ScheduledJob } from "@/features/scheduled-jobs/model"
-import type { ServerGroupEntry } from "@/features/team/api"
+import { groupsApi } from "@/features/team/api"
 
 type NavItem = { page: AppPage; labelKey: string; icon: React.ComponentType<{ className?: string }>; match: AppPage[] }
 
@@ -54,9 +55,9 @@ export function AppNav() {
     }
     let alive = true
     void Promise.allSettled([
-      apiClient.get<BoardApiResponse>("/task-groups/board", { token }),
+      readBoardSnapshot(token),
       apiClient.get<{ jobs: ScheduledJob[] }>("/scheduled-jobs", { token }),
-      apiClient.get<{ groups: ServerGroupEntry[] }>("/groups", { token }),
+      groupsApi.list(token),
     ]).then(([board, tasks, groups]) => {
       if (!alive) return
       const next: NavCounts = {}
