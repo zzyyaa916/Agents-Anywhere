@@ -41,9 +41,11 @@ export function TeamEffortSlider({
     const up = () => setDragging(false)
     window.addEventListener("pointermove", move)
     window.addEventListener("pointerup", up)
+    window.addEventListener("pointercancel", up)
     return () => {
       window.removeEventListener("pointermove", move)
       window.removeEventListener("pointerup", up)
+      window.removeEventListener("pointercancel", up)
     }
   }, [dragging, setFromClientX])
 
@@ -82,7 +84,7 @@ export function TeamEffortSlider({
         <span
           className="absolute inset-y-0 left-0 overflow-hidden rounded-full bg-gradient-to-r from-[#8aa6f5] to-[#3b5bdb]"
           style={{
-            width: `calc(${fraction} * (100% - 22px) + 22px)`,
+            width: `calc(${fraction} * (100% - 22px) + 11px)`,
             transition: dragging ? "none" : undefined,
             ...(isMax ? { background: "linear-gradient(90deg, #2f3fd6, #5b4ff0 45%, #9b6cf7 75%, #c9b6fb)" } : {}),
           }}

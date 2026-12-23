@@ -13,7 +13,7 @@ import time
 
 SERVICE = 'agents-anywhere-fork.service'
 VENV = Path('/home/aa-fork/.venv')
-VERSION = '2.9.0'
+VERSION = '2.9.1'
 # Every published version an installed Connector may come from. Spelling out
 # the list keeps each release that adds a version from dropping the previous
 # one, which a trailing VERSION could never cover.
