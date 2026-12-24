@@ -19,10 +19,11 @@ class GroupLinkService:
         self.tasks = TaskGroupService(store, rpc, sessions)
 
     async def list_groups(self, user_id: str) -> list[dict[str, Any]]:
-        committee_rows, task_rows, links = await asyncio.gather(
+        committee_rows, task_rows, links, deleted = await asyncio.gather(
             self.store.list_committees(user_id),
             self.store.board_task_groups(user_id=user_id),
             self.store.list_group_links(user_id=user_id),
+            self.store.deleted_faces(user_id),
         )
         committees = {row["id"]: row for row in committee_rows}
         task_groups = {row["id"]: row for row in task_rows}
@@ -43,7 +44,20 @@ class GroupLinkService:
         for identifier, task_group in task_groups.items():
             if identifier not in linked_tasks:
                 entries.append(self._entry(None, task_group, key=f"t:{identifier}"))
-        return entries
+        return [entry for entry in entries if not self._faces(entry) & deleted]
+
+    @staticmethod
+    def _faces(entry):
+        return {
+            prefix + entry[field]
+            for prefix, field in (("c:", "committeeId"), ("t:", "taskGroupId"))
+            if entry[field]
+        }
+
+    async def delete_group(self, identifier: str, *, user_id: str):
+        entry = await self.resolve(identifier, user_id=user_id)
+        await self.store.mark_group_deleted(user_id, self._faces(entry))
+        return {"deleted": True}
 
     @staticmethod
     def _activity(committee: dict | None, task_group: dict | None) -> str | None:
@@ -119,7 +133,10 @@ class GroupLinkService:
             if committee
             else f"t:{task_group['id']}"
         )
-        return self._entry(committee, task_group, key=key)
+        entry = self._entry(committee, task_group, key=key)
+        if self._faces(entry) & await self.store.deleted_faces(user_id):
+            raise KeyError(identifier)
+        return entry
 
     async def ensure_committee(self, task_group_id: str, *, user_id: str) -> dict:
         task_group = await self.store.get_task_group(task_group_id, user_id=user_id)

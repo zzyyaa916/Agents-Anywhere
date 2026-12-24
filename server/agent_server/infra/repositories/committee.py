@@ -6,10 +6,24 @@ from sqlalchemy import cast, select, update
 from sqlalchemy.dialects.postgresql import JSONB, insert
 
 from agent_server.core.utc import utc_now
-from agent_server.infra.db.schema import committee_attachments, committees, group_links
+from agent_server.infra.db.schema import committee_attachments, committees, deleted_group_faces, group_links
 
 
 class CommitteeRepositoryMixin:
+    async def deleted_faces(self, user_id):
+        table = deleted_group_faces
+        async with self._engine.connect() as conn:
+            rows = await conn.execute(select(table.c.face).where(table.c.user_id == user_id))
+            return set(rows.scalars())
+
+    async def mark_group_deleted(self, user_id, faces):
+        now = datetime.now(UTC).isoformat()
+        async with self._engine.begin() as conn:
+            await conn.execute(
+                insert(deleted_group_faces).on_conflict_do_nothing(),
+                [dict(user_id=user_id, face=face, deleted_at=now) for face in sorted(faces)],
+            )
+
     async def get_committee(self, identifier, user_id):
         async with self._engine.connect() as conn:
             value = (await conn.execute(select(committees.c.payload).where(

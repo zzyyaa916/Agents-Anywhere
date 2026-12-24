@@ -26,6 +26,7 @@ export function TeamGroupPage({ groupKey }: { groupKey: string }) {
   const { projects, runtimes, navigate, sessions, openSession } = useWorkspace()
   const token = session?.accessToken ?? ""
   const [group, setGroup] = React.useState<ServerGroupEntry | null>(null)
+  const [deleting, setDeleting] = React.useState(false)
   const [loading, setLoading] = React.useState(true)
   const [error, setError] = React.useState("")
   const [tab, setTab] = React.useState<Tab>("talk")
@@ -179,6 +180,20 @@ export function TeamGroupPage({ groupKey }: { groupKey: string }) {
           <h1 className="truncate text-[15px] font-semibold text-[#1c1c1a]" data-slot="team-group-title" title={title}>{title}</h1>
           <p className="truncate text-xs text-[#85857e]" data-slot="team-group-subtitle" title={subtitle}>{subtitle}</p>
         </div>
+        <button type="button" disabled={deleting || !!provisioning}
+          className="shrink-0 rounded-lg px-2 py-1.5 text-xs text-red-600 hover:bg-red-50 disabled:opacity-50"
+          onClick={async () => {
+            if (!window.confirm(`删除联立组「${Array.from(title).slice(0, 60).join("")}」？\n该组将从本账号所有设备的联立列表中移除。保留历史会话和项目文件，运行中的任务会继续执行。`)) return
+            setDeleting(true)
+            try {
+              await groupsApi.remove(token, group.key)
+              navigate("joint")
+            } catch {
+              window.alert("未能确认删除结果，请刷新联立列表后核对。")
+            } finally {
+              setDeleting(false)
+            }
+          }}>{deleting ? "删除中…" : "删除组"}</button>
         <button
           type="button"
           data-slot="team-members-open"

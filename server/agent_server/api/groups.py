@@ -37,6 +37,11 @@ async def list_groups(user: User, svc: Service):
     return {"groups": await svc.list_groups(user)}
 
 
+@router.delete("/{identifier}")
+async def delete_group(identifier: str, user: User, svc: Service):
+    return await invoke(svc.delete_group(identifier, user_id=user))
+
+
 @router.get("/{identifier}")
 async def get_group(identifier: str, user: User, svc: Service):
     return await invoke(svc.resolve(identifier, user_id=user))

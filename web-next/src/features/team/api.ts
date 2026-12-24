@@ -135,6 +135,11 @@ const pendingLists = new Map<string, Promise<GroupList>>()
 let recentList: { token: string; groups: ServerGroupEntry[]; until: number } | undefined
 
 export const groupsApi = {
+  async remove(token: string, groupKey: string) {
+    await apiClient.delete(`/groups/${encodeURIComponent(groupKey)}`, { token, signal: AbortSignal.timeout(12000) })
+    pendingLists.delete(token)
+    if (recentList?.token === token) recentList = undefined
+  },
   recent(token: string) {
     return recentList?.token === token && recentList.until > Date.now() ? recentList.groups : undefined
   },
@@ -143,14 +148,14 @@ export const groupsApi = {
     if (pending) return pending
     const request = apiClient.get<GroupList>("/groups", { token, signal: AbortSignal.timeout(10000) })
       .then(result => {
-        if (Array.isArray(result.groups)) {
+        if (pendingLists.get(token) === request && Array.isArray(result.groups)) {
           const entry = { token, groups: result.groups, until: Date.now() + 30000 }
           recentList = entry
           window.setTimeout(() => { if (recentList === entry) recentList = undefined }, 30000)
         }
         return result
       })
-      .finally(() => pendingLists.delete(token))
+      .finally(() => { if (pendingLists.get(token) === request) pendingLists.delete(token) })
     pendingLists.set(token, request)
     return request
   },

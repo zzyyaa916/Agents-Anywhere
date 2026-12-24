@@ -239,3 +239,34 @@ def test_candidate_test_results_are_recorded_or_rejected(setup):
     )
     assert invalid.status_code == 422
     assert started["candidates"][0]["phase"] == "sent"
+
+
+def test_deleted_group_hides_both_aliases_without_erasing_history(setup):
+    s = setup
+    s.request["candidates"] = [
+        {"runtime": runtime, "runtimeId": runtime} for runtime in ("codex", "claude")
+    ]
+    task = create_task_group(s)
+    committee = asyncio.run(s.groups.ensure_committee(task["id"], user_id=s.user_id))
+    keys = ["t:" + task["id"], "c:" + committee["id"], "g:" + committee["id"]]
+    path = "/api/v2/groups/"
+    with pytest.raises(KeyError):
+        asyncio.run(s.groups.delete_group(keys[0], user_id="unrelated"))
+    response = s.client.delete(path + keys[0], headers=s.headers)
+    assert response.status_code == 200, response.text
+    for key in keys:
+        assert s.client.get(path + key, headers=s.headers).status_code == 404
+    assert not any(row["key"] in keys for row in asyncio.run(s.groups.list_groups(s.user_id)))
+    assert asyncio.run(s.store.get_task_group(task["id"], user_id=s.user_id))
+    assert asyncio.run(s.store.get_committee(committee["id"], s.user_id))
+
+
+def test_delete_work_only_group_needs_no_committee(setup):
+    s = setup
+    task = create_task_group(s)
+    key = "t:" + task["id"]
+    assert any(row["key"] == key for row in asyncio.run(s.groups.list_groups(s.user_id)))
+    response = s.client.delete("/api/v2/groups/" + key, headers=s.headers)
+    assert response.status_code == 200, response.text
+    assert not any(row["key"] == key for row in asyncio.run(s.groups.list_groups(s.user_id)))
+    assert asyncio.run(s.store.get_task_group(task["id"], user_id=s.user_id))

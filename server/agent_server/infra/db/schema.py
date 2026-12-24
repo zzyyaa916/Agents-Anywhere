@@ -100,6 +100,13 @@ task_groups = Table(
 # One logical group can have a discussion face (committees) and a work face
 # (task_groups). The link table is the single source of truth so either side
 # can lazily create and link the other without duplicating ids in JSON.
+deleted_group_faces = Table(
+    "deleted_group_faces", metadata,
+    Column("user_id", Text, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+    Column("face", Text, primary_key=True),
+    Column("deleted_at", Text, nullable=False),
+)
+
 group_links = Table(
     "group_links", metadata,
     Column("committee_id", Text, ForeignKey("committees.id", ondelete="CASCADE"), primary_key=True),

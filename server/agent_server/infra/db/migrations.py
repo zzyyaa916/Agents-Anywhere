@@ -21,7 +21,7 @@ from sqlalchemy.pool import NullPool
 from agent_server.infra.db.engine import resolve_db_url
 
 BASELINE_V2_REVISION = "v2_0"
-CURRENT_SCHEMA_REVISION = "v2_77"
+CURRENT_SCHEMA_REVISION = "v2_78"
 CURRENT_SCHEMA_VERSION = "2.77"
 POSTGRES_MIGRATION_LOCK_ID = 0x414147454E545332
 DEFAULT_MIGRATION_LOCK_TIMEOUT_SECONDS = 120.0
@@ -762,6 +762,12 @@ def _classify_sync(connection) -> UnversionedDatabase:
                         ):
                             return UnversionedDatabase("unknown")
                         revision = "v2_77"
+                        if "deleted_group_faces" in tables:
+                            if not {"user_id", "face", "deleted_at"}.issubset(
+                                _column_names(inspector, "deleted_group_faces")
+                            ):
+                                return UnversionedDatabase("unknown")
+                            revision = "v2_78"
             return UnversionedDatabase("v2", revision)
         if "approvals" in tables:
             if {"presence_instance_id", "presence_connection_id"}.issubset(
