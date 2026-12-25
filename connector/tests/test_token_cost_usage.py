@@ -523,3 +523,26 @@ def test_sol_model_and_effort_round_trip():
         assert await model_selection_from_thread_state(params, catalog) == selection
 
     asyncio.run(go())
+
+
+def test_codex_official_sdk_notification_reaches_cost_outbox_once(tmp_path):
+    from openai_codex.generated.v2_all import ThreadTokenUsageUpdatedNotification
+    from openai_codex.models import Notification
+    from connector.runtimes.codex.sdk.events import CodexSdkEvent
+
+    host, _, projector = cost_projector(tmp_path)
+    counters = dict(inputTokens=100, outputTokens=5, totalTokens=105,
+                    cachedInputTokens=40, reasoningOutputTokens=2)
+    payload = ThreadTokenUsageUpdatedNotification.model_validate({
+        "threadId": "native", "turnId": "t",
+        "tokenUsage": {"total": counters, "last": counters, "modelContextWindow": 1000},
+    })
+    event = CodexSdkEvent.from_value(Notification(method="thread/tokenUsage/updated", payload=payload))
+    assert (event.event_type, event.thread_id, event.turn_id) == ("thread/tokenUsage/updated", "native", "t")
+    assert event.params["tokenUsage"]["modelContextWindow"] == 1000
+    for _ in range(2):
+        asyncio.run(projector._project_event("s", "native", event))
+    host.timeline_item_upsert.assert_awaited_once()
+    item = host.timeline_item_upsert.call_args.args[0]
+    assert item.content["usage"] == dict(inputTokens=100, outputTokens=5,
+                                         cachedInputTokens=40, cacheWriteTokens=0)

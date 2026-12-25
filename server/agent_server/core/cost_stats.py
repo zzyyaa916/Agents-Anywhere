@@ -76,7 +76,14 @@ def price_table() -> PriceTable:
         # https://platform.claude.com/docs/en/about-claude/pricing
         # https://api-docs.deepseek.com/quick_start/pricing/
         if currency == "USD" and "rates" not in table:
+            # OpenAI Standard USD / MTok, 5-minute cache writes.
+            # https://developers.openai.com/api/docs/pricing/
             defaults = {
+                "codex/gpt-6.3-astra": ("8", "40", ".40", "10"),
+                "codex/gpt-6.1-sol": ("2", "10", ".10", "2.50"),
+                "codex/gpt-6.2-sol": ("2", "10", ".10", "2.50"),
+                "codex/gpt-6.1-terra": ("1", "5", ".05", "1.25"),
+                "codex/gpt-6-luna": (".10", ".50", ".01", ".125"),
                 "claude/claude-opus-5-5": ("4", "20", "0.20", "5"),
                 "claude/claude-haiku-5-5": ("0.10", "0.50", "0.01", "0.125"),
                 "dsh/deepseek-flash": ("0.30", "1.20", "0.006", "0.30"),
@@ -85,6 +92,12 @@ def price_table() -> PriceTable:
                 key: dict(zip(FIELDS, map(Decimal, values), strict=True))
                 for key, values in defaults.items()
             }
+            for key, row in list(rates.items()):
+                if key.startswith("codex/"):
+                    rates[key + ":long"] = {
+                        field: value * (Decimal("1.5") if field == "outputTokens" else 2)
+                        for field, value in row.items()
+                    }
         raw_rate = table.get("cnyPerUsd")
         cny_per_usd = None
         if raw_rate is not None:
@@ -115,7 +128,10 @@ def price_table() -> PriceTable:
 
 
 def estimate(usage, runtime, model, rates):
-    rate = rates.get(runtime + "/" + model) or rates.get(runtime + "/*")
+    key = runtime + "/" + model
+    rate = rates.get(key) or rates.get(runtime + "/*")
+    if runtime == "codex" and usage["inputTokens"] > 272000:
+        rate = rates.get(key + ":long", rate)
     if rate is None:
         return None
     return sum(

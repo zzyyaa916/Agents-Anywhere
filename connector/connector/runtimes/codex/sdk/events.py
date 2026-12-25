@@ -36,6 +36,7 @@ from openai_codex.generated.v2_all import (
     SkillUserInput,
     TextUserInput,
     ThreadItem,
+    ThreadTokenUsageUpdatedNotification,
     Turn,
     TurnCompletedNotification,
     TurnStartedNotification,
@@ -55,6 +56,7 @@ DeltaNotificationPayload = (
 
 CodexKnownNotificationPayload = (
     DeltaNotificationPayload
+    | ThreadTokenUsageUpdatedNotification
     | ReasoningSummaryPartAddedNotification
     | FileChangePatchUpdatedNotification
     | ItemStartedNotification
@@ -315,6 +317,26 @@ def _sdk_payload_params(
     payload: CodexKnownNotificationPayload,
 ) -> dict[str, Any] | None:
     common = _sdk_common_params(payload)
+    if isinstance(payload, ThreadTokenUsageUpdatedNotification):
+        usage = payload.token_usage
+
+        def counts(value):
+            return {
+                "inputTokens": value.input_tokens,
+                "outputTokens": value.output_tokens,
+                "cachedInputTokens": value.cached_input_tokens,
+                "cacheWriteInputTokens": getattr(value, "cache_write_input_tokens", None) or 0,
+                "totalTokens": value.total_tokens,
+            }
+
+        return {
+            **common,
+            "tokenUsage": {
+                "last": counts(usage.last),
+                "total": counts(usage.total),
+                "modelContextWindow": usage.model_context_window,
+            },
+        }
     if isinstance(payload, DeltaNotificationPayload):
         return {
             **common,

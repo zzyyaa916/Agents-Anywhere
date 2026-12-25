@@ -96,3 +96,11 @@ def test_reference_rates_for_reported_models(monkeypatch):
     ]:
         assert estimate(usage, runtime, model, table.rates) == Decimal(expected)
     assert estimate(usage, "claude", "unknown", table.rates) is None
+
+
+def test_codex_standard_long_and_cache_rates(monkeypatch):
+    monkeypatch.delenv("AGENT_SERVER_TOKEN_PRICE_TABLE", raising=False)
+    rates = price_table().rates
+    for count, expected in [(272000, "0.54466"), (272001, "1.088824")]:
+        usage = tokens(dict(inputTokens=count, outputTokens=100, cachedInputTokens=200, cacheWriteTokens=80))
+        assert estimate(usage, "codex", "gpt-6.2-sol", rates) == Decimal(expected)
