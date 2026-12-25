@@ -39,7 +39,7 @@ function CountBadge({ value, slot, urgent = false }: { value: number; slot: stri
 }
 
 export function AppNav() {
-  const { page, navigate, openSession, sessions } = useWorkspace()
+  const { page, navigate, sessions } = useWorkspace()
   const { session } = useAuth()
   const token = session?.accessToken
   const t = useTranslations("nav")
@@ -102,7 +102,7 @@ export function AppNav() {
             <button
               key={item.labelKey}
               className={`flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] ${active ? "bg-muted font-semibold text-foreground" : "text-foreground/80 hover:bg-muted hover:text-foreground"}`}
-              onClick={() => item.labelKey === "chat" ? (sessions[0] ? openSession(sessions[0].id) : navigate("new")) : navigate(item.page)}
+              onClick={() => navigate(item.page)}
               aria-current={active ? "page" : undefined}
             >
               <Icon className="size-[17px] text-muted-foreground" />
