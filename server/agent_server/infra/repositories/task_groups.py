@@ -8,7 +8,7 @@ from sqlalchemy.dialects.postgresql import JSONB, insert
 
 from agent_server.core.utc import utc_now
 from agent_server.infra.db.engine import read_connection
-from agent_server.infra.db.schema import projects, task_groups
+from agent_server.infra.db.schema import deleted_group_faces, projects, task_groups
 from agent_server.infra.repositories.projects import _clean_workspace_path
 
 
@@ -125,8 +125,15 @@ class TaskGroupRepositoryMixin:
 
     async def board_task_groups(self, *, user_id: str) -> list[dict]:
         async with read_connection(self._engine) as conn:
-            rows = await conn.execute(select(task_groups).where(task_groups.c.user_id == user_id)
-                                      .order_by(task_groups.c.created_at.desc()))
+            deleted = select(deleted_group_faces.c.face).where(
+                deleted_group_faces.c.user_id == user_id,
+                deleted_group_faces.c.face == "t:" + task_groups.c.id,
+            ).exists()
+            rows = await conn.execute(
+                select(task_groups)
+                .where(task_groups.c.user_id == user_id, ~deleted)
+                .order_by(task_groups.c.created_at.desc())
+            )
             return [decode(row) for row in rows.mappings()]
 
     async def list_task_groups(self, project_id: str, *, user_id: str) -> list[dict]:

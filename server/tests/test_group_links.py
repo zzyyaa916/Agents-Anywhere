@@ -257,6 +257,12 @@ def test_deleted_group_hides_both_aliases_without_erasing_history(setup):
     for key in keys:
         assert s.client.get(path + key, headers=s.headers).status_code == 404
     assert not any(row["key"] in keys for row in asyncio.run(s.groups.list_groups(s.user_id)))
+    board = s.client.get("/api/v2/task-groups/board", headers=s.headers)
+    assert board.status_code == 200, board.text
+    assert all(
+        card["id"] != task["id"]
+        for column in board.json()["columns"] for card in column["cards"]
+    )
     assert asyncio.run(s.store.get_task_group(task["id"], user_id=s.user_id))
     assert asyncio.run(s.store.get_committee(committee["id"], s.user_id))
 
@@ -269,4 +275,10 @@ def test_delete_work_only_group_needs_no_committee(setup):
     response = s.client.delete("/api/v2/groups/" + key, headers=s.headers)
     assert response.status_code == 200, response.text
     assert not any(row["key"] == key for row in asyncio.run(s.groups.list_groups(s.user_id)))
+    board = s.client.get("/api/v2/task-groups/board", headers=s.headers)
+    assert board.status_code == 200, board.text
+    assert all(
+        card["id"] != task["id"]
+        for column in board.json()["columns"] for card in column["cards"]
+    )
     assert asyncio.run(s.store.get_task_group(task["id"], user_id=s.user_id))
