@@ -13,6 +13,7 @@ import { WorkspaceSidebarControl } from "@/components/workspace-sidebar-control"
 import { AppSidebar } from "@/components/app-sidebar"
 import { TeamPortal } from "@/components/team/team-portal"
 import { TaskComposer } from "@/components/task-composer"
+import { SessionListColumn } from "@/components/session/session-list-column"
 import { SessionView } from "@/components/session-view"
 import { SettingsPage } from "@/components/pages/settings-page"
 import { SettingsSidebar } from "@/components/settings/settings-sidebar"
@@ -365,7 +366,12 @@ function WorkspaceMain() {
     page === "board" ? <BoardPage /> :
     page === "tasks" ? <TasksPage /> :
     page === "new" ? <NewSessionPage projectId={newSessionProjectId ?? undefined} fromTeam={newSessionFrom === "team"} /> :
-    <TaskComposer />
+    <div data-slot="session-home" className="flex h-full min-h-0 overflow-hidden bg-background max-[820px]:pb-14">
+      <SessionListColumn />
+      <div data-slot="session-home-composer" className="flex min-w-0 flex-1 flex-col overflow-auto max-[820px]:hidden">
+        <TaskComposer />
+      </div>
+    </div>
   return (
     <>
       {content}
