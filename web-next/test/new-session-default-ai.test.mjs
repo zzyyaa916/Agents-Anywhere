@@ -19,18 +19,21 @@ const hook=registerHooks({load(url,context,next){
 }})
 const {NewSessionPage}=await import('../src/components/pages/new-session-page.tsx')
 const {dashboardApi}=await import('../src/features/dashboard/api.ts')
+const {committeesApi}=await import('../src/features/team/api.ts')
+const {TeamMemberDrawerContent}=await import('../src/components/team/team-member-drawer.tsx')
 hook.deregister();source.deregister()
 const messages=JSON.parse(readFileSync(new URL('../messages/zh-CN.json',import.meta.url),'utf8'))
-async function mount(t,fromTeam=false){
+async function mount(t,fromTeam=false,options={}){
  let resolve
  globalThis.defaultAiRead=()=>new Promise(done=>{resolve=done})
- const runtimes=['codex','claude'].map(runtimeType=>({connectorId:'device',runtimeId:runtimeType,runtimeType,present:true,displayName:runtimeType}))
- globalThis.defaultAiWorkspace={connectors:[{id:'device',status:'online'}],projects:[],runtimes}
- t.mock.method(dashboardApi,'getConnectorRuntimes',async()=>({runtimes}))
- t.mock.method(dashboardApi,'getConnectorRuntimeModelCatalog',async()=>({catalog:{models:[]}}))
+ const connectors=options.connectors ?? [{id:'device',status:'online'}]
+ const runtimes=connectors.flatMap(({id})=>['codex','claude'].map(runtimeType=>({connectorId:id,runtimeId:runtimeType,runtimeType,present:true,displayName:runtimeType})))
+ globalThis.defaultAiWorkspace={connectors,projects:options.projects ?? [],runtimes}
+ t.mock.method(dashboardApi,'getConnectorRuntimes',async(_,id)=>({runtimes:runtimes.filter(row=>row.connectorId===id)}))
+ t.mock.method(dashboardApi,'getConnectorRuntimeModelCatalog',options.catalog ?? (async()=>({catalog:{models:[]}})))
  const host=document.createElement('div');document.body.append(host);const root=createRoot(host)
  t.after(async()=>{await act(async()=>root.unmount());host.remove();delete globalThis.defaultAiRead;delete globalThis.defaultAiWorkspace})
- await act(async()=>root.render(h(NextIntlClientProvider,{locale:'zh-CN',messages,timeZone:'Asia/Shanghai'},h(NewSessionPage,{fromTeam}))))
+ await act(async()=>root.render(h(NextIntlClientProvider,{locale:'zh-CN',messages,timeZone:'Asia/Shanghai'},h(NewSessionPage,{fromTeam,embedded:options.embedded,projectId:options.projectId}))))
  return {host,load:async()=>act(async()=>resolve({defaultRuntime:'codex'})),selected:()=>[...host.querySelectorAll('[data-slot="new-session-ai"][aria-pressed="true"]')].map(x=>x.dataset.ai)}
 }
 test('the global AI default preselects the new multi-select page',async t=>{
@@ -76,4 +79,132 @@ test('empty, disabled, wrong provider, offline and timeout recover through refre
    await act(async()=>[...view.host.querySelectorAll('button')].find(b=>b.textContent==='刷新模型').click())
  }
  assert.equal(view.host.querySelector('select').value,'recovered')
+})
+
+const connectors = [
+  {id: 'first', name: 'First', status: 'online'},
+  {id: 'second', name: 'Second', status: 'online'},
+  {id: 'offline', name: 'Offline', status: 'offline'},
+]
+const project = {id: 'project', name: 'Project', workspacePath: '/work', connectorId: 'second'}
+async function catalog(_, device, runtime) {
+  const model = (id, levels) => ({
+    id, displayName: id, metadata: {}, reasoningItems: levels.map(level => ({
+      id: level, displayName: level, selectionId: [device, id, level].join('/'), metadata: {},
+    })),
+  })
+  const models = [model(runtime, device === 'second' ? ['low', 'high'] : ['low'])]
+  if (device === 'second') models.push(model(runtime + '-new', ['medium', 'max']))
+  return {catalog: {runtime, models}}
+}
+const click = element => act(async () => element.click())
+const button = (host, text) => [...host.querySelectorAll('button')].find(b => b.textContent === text)
+const change = (select, value) => act(async () => {
+  select.value = value
+  select.dispatchEvent(new Event('change', {bubbles: true}))
+})
+const raiseEffort = slider => act(async () => {
+  slider.dispatchEvent(new window.KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true}))
+})
+async function submit(host) {
+  const message = host.querySelector('textarea')
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set.call(message, 'Hello')
+    message.dispatchEvent(new Event('input', {bubbles: true}))
+  })
+  const create = button(host, messages.pages.newSession.create)
+  assert.equal(create.disabled, false)
+  await click(create)
+}
+
+test('home lists every online model and effort, then sends only the selected device ID', async t => {
+  const {host, load} = await mount(t, false, {connectors, catalog, embedded: true})
+  Object.assign(globalThis.defaultAiWorkspace, {
+    resolveProject: async () => project, refreshData: async () => {}, openSession: () => {},
+  })
+  const send = t.mock.method(dashboardApi, 'createAndStartSession', async () => ({session: {id: 'new'}}))
+  t.mock.method(dashboardApi, 'connectorFsList', async () => ({result: {entries: [], path: '/work'}}))
+  await load()
+  assert.equal(button(host, messages.pages.newSession.back), undefined)
+  assert.deepEqual([...host.querySelector('select').options].map(o => o.value), ['codex', 'codex-new'])
+  assert.equal(host.querySelector('[role=slider]').getAttribute('aria-valuemax'), '2')
+  assert.deepEqual(dashboardApi.getConnectorRuntimeModelCatalog.mock.calls.map(c => c.arguments[1]), ['first', 'second'])
+  await raiseEffort(host.querySelector('[role=slider]'))
+  const next = () => button(host, messages.pages.newSession.next)
+  await click(next())
+  await click(host.querySelector('[data-connector=first]'))
+  assert.equal(next().disabled, true)
+  assert.match(host.textContent, /已选模型或思考强度不可用/)
+  await click(host.querySelector('[data-connector=second]'))
+  assert.equal(host.querySelector('[role=slider]').getAttribute('aria-valuetext'), 'high')
+  await click(next())
+  await click(host.querySelector('[data-slot=folder-use-current]'))
+  await click(next())
+  await submit(host)
+  assert.equal(send.mock.calls[0].arguments[1].selections.model, 'second/codex/high')
+})
+
+for (const fromTeam of [false, true]) {
+  test((fromTeam ? 'discussion' : 'linked') + ' project creation sends each member’s model and effort', async t => {
+    const {host, load} = await mount(t, fromTeam, {connectors, catalog, projects: [project], projectId: project.id})
+    Object.assign(globalThis.defaultAiWorkspace, {refreshData: async () => {}, navigate: () => {}})
+    const create = t.mock.method(committeesApi, 'create', async () => ({id:'team'}))
+    await load()
+    if (!fromTeam) await click(host.querySelector('[data-slot=new-session-ai][data-ai=claude]'))
+    assert.ok(dashboardApi.getConnectorRuntimeModelCatalog.mock.calls.every(c => c.arguments[1] === 'second'))
+    for (const runtime of ['codex', 'claude']) {
+      const card = host.querySelector('[data-slot=new-session-ai-config][data-ai=' + runtime + ']')
+      await change(card.querySelector('select'), runtime + '-new')
+      if (runtime === 'codex') await raiseEffort(card.querySelector('[role=slider]'))
+    }
+    await click(button(host, messages.pages.newSession.next))
+    await submit(host)
+    assert.deepEqual(create.mock.calls[0].arguments[1].members.map(m => [m.runtimeId, m.model, m.effort]),
+      [['codex','codex-new','max'], ['claude','claude-new','medium']])
+  })
+}
+
+test('one member finishing does not cancel the others, reopening reloads all models', async t => {
+  const members = ['codex','claude'].map(runtime => ({runtime, runtimeId: runtime, name: runtime, activity:'active'}))
+  const pending = []
+  const requests = t.mock.method(dashboardApi, 'getConnectorRuntimeModelCatalog',
+    (_, device, runtime) => new Promise(resolve => pending.push(async () => resolve(await catalog(_, device, runtime)))))
+  const host = document.createElement('div')
+  const root = createRoot(host)
+  t.after(async () => act(async () => root.unmount()))
+  const render = open => act(async () => root.render(h(NextIntlClientProvider, {locale:'zh-CN', messages, timeZone:'UTC'},
+    h(TeamMemberDrawerContent, {token:'test', open, members, connectorId:'second', title:'Members', onClose:()=>{}}))))
+  await render(true)
+  await act(pending[0])
+  await act(pending[1])
+  assert.deepEqual([...host.querySelectorAll('select')].map(s => s.options.length), [2, 2])
+  await render(false)
+  await render(true)
+  assert.equal(requests.mock.callCount(), 4)
+})
+
+test('a failed first device cannot hide a new model, and a failed refresh cannot authorize sending', async t => {
+  const {host, load} = await mount(t, false, {connectors, catalog: async (...args) => {
+    if (args[1] === 'first') throw new Error('unreachable')
+    return catalog(...args)
+  }})
+  t.mock.method(dashboardApi, 'connectorFsList', async () => ({result: {entries: [], path: '/work'}}))
+  await load()
+  await change(host.querySelector('select'), 'codex-new')
+  await click(button(host, messages.pages.newSession.next))
+  await click(host.querySelector('[data-connector=second]'))
+  const next = () => button(host, messages.pages.newSession.next)
+  const refresh = () => button(host, messages.pages.newSession.refreshModels)
+  assert.equal(next().disabled, false)
+  let reject
+  dashboardApi.getConnectorRuntimeModelCatalog.mock.mockImplementation(() => new Promise((_,fail) => { reject = fail }))
+  await click(refresh())
+  assert.equal(next().disabled, true)
+  await act(async () => reject(new Error('offline')))
+  assert.equal(next().disabled, true)
+  assert.equal(host.querySelector('select').value, 'codex-new')
+  dashboardApi.getConnectorRuntimeModelCatalog.mock.mockImplementation(catalog)
+  await click(refresh())
+  assert.equal(next().disabled, false)
+  assert.equal(host.querySelector('select').value, 'codex-new')
 })

@@ -6,8 +6,7 @@ import { useTranslations } from "next-intl"
 
 import { TeamAvatar } from "@/components/team/team-avatar"
 import { TeamEffortSlider } from "@/components/team/team-effort-slider"
-import { dashboardApi } from "@/features/dashboard/api"
-import type { ProtocolModelItem } from "@/generated/protocol/v1_2/model-catalog-response"
+import { instanceKey, useModelCatalogs } from "@/features/new-session/use-model-catalogs"
 import type { CommitteeMember } from "@/features/team/api"
 import {
   activityToSpeakMode,
@@ -17,8 +16,6 @@ import {
   type SpeakMode,
 } from "@/features/team/model"
 import { cn } from "@/lib/utils"
-
-type Catalog = { models: ProtocolModelItem[]; error: string }
 
 export function TeamMemberDrawerContent({
   token,
@@ -43,10 +40,13 @@ export function TeamMemberDrawerContent({
 }) {
   const t = useTranslations("team")
   const [drafts, setDrafts] = React.useState<CommitteeMember[]>(members)
-  const [catalogs, setCatalogs] = React.useState<Record<string, Catalog>>({})
+  const newSession = useTranslations("pages.newSession")
   const [pending, setPending] = React.useState<Record<string, boolean>>({})
   const [errors, setErrors] = React.useState<Record<string, string>>({})
-  const requested = React.useRef(new Set<string>())
+  const targetFor = (member: CommitteeMember) => ({
+    connectorId: member.connectorId || connectorId, runtimeId: member.runtimeId, type: member.runtime,
+  })
+  const { results, reloadModels } = useModelCatalogs(token, open ? members.map(targetFor).filter(item => item.connectorId) : [])
 
   React.useEffect(() => { setDrafts(members) }, [members])
 
@@ -62,33 +62,6 @@ export function TeamMemberDrawerContent({
     })
     return () => window.cancelAnimationFrame(frame)
   }, [focusRuntimeId, open, drafts.length])
-
-  React.useEffect(() => {
-    if (!open || !token) return
-    let cancelled = false
-    for (const member of members) {
-      const key = member.runtimeId
-      const targetConnector = member.connectorId || connectorId
-      if (catalogs[key] || requested.current.has(`${targetConnector}:${key}`) || !targetConnector) continue
-      requested.current.add(`${targetConnector}:${key}`)
-      void dashboardApi.getConnectorRuntimeModelCatalog(token, targetConnector, member.runtimeId)
-        .then((response) => {
-          if (cancelled) return
-          setCatalogs((current) => ({
-            ...current,
-            [key]: { models: response.catalog?.models ?? [], error: "" },
-          }))
-        })
-        .catch((cause) => {
-          if (cancelled) return
-          setCatalogs((current) => ({
-            ...current,
-            [key]: { models: [], error: cause instanceof Error ? cause.message : String(cause) },
-          }))
-        })
-    }
-    return () => { cancelled = true }
-  }, [catalogs, connectorId, members, open, token])
 
   if (!open) return null
 
@@ -120,6 +93,7 @@ export function TeamMemberDrawerContent({
       <aside className="absolute inset-y-0 right-0 flex w-[440px] max-w-full flex-col bg-white shadow-[-12px_0_40px_rgba(0,0,0,.12)]" role="dialog" aria-modal="true" aria-label={title}>
         <header className="flex items-center gap-2.5 border-b border-[#e6e6e1] px-[18px] py-3.5">
           <h2 className="min-w-0 flex-1 truncate text-[15px] font-semibold text-[#1c1c1a]" title={title}>{title}</h2>
+          {!readOnly && <button type="button" onClick={reloadModels} className="ml-auto text-xs text-[#3b5bdb]">{newSession("refreshModels")}</button>}
           <button type="button" aria-label={t("members.close")} className="inline-flex size-8 items-center justify-center rounded-lg text-[#85857e] hover:bg-[#f2f2ef]" onClick={onClose}>
             <X className="size-4" />
           </button>
@@ -127,11 +101,11 @@ export function TeamMemberDrawerContent({
         <div className="flex-1 overflow-y-auto px-[18px] py-4">
           <p className="mb-3 text-xs text-[#85857e]">{readOnly ? t("members.taskReadOnly") : t("members.description")}</p>
           {drafts.map((member) => {
-            const catalog = catalogs[member.runtimeId]
+            const catalog = results[instanceKey(targetFor(member))]
             const mode = member.speakMode ?? activityToSpeakMode(member.activity)
             const currentModel = member.model || catalog?.models.find((item) => item.default)?.id || catalog?.models[0]?.id || ""
             const modelItem = catalog?.models.find((item) => item.id === currentModel) ?? null
-            const reasoning = (modelItem?.reasoningItems ?? []).filter((item) => item.metadata?.enabled !== false)
+            const reasoning = modelItem?.reasoningItems ?? []
             const currentEffort = member.effort || reasoning.find((item) => item.default)?.id || reasoning[0]?.id || ""
             const busy = pending[member.runtimeId]
             return (
@@ -157,19 +131,20 @@ export function TeamMemberDrawerContent({
                     data-slot="team-member-model"
                     className="h-[30px] min-w-[180px] max-w-full rounded-lg border border-[#d6d6cf] bg-white px-2 text-[13px] text-[#1c1c1a] outline-none focus:border-[#3b5bdb] disabled:opacity-60"
                     value={currentModel}
-                    disabled={readOnly || busy || !catalog || catalog.models.length === 0}
+                    disabled={readOnly || busy || !catalog || catalog.stale || catalog.pending || catalog.models.length === 0}
                     onChange={(event) => {
                       const next = catalog?.models.find((item) => item.id === event.target.value)
-                      const fallbackEffort = next?.reasoningItems.find((item) => item.metadata?.enabled !== false && item.default)?.id
-                        ?? next?.reasoningItems.find((item) => item.metadata?.enabled !== false)?.id
+                      const fallbackEffort = next?.reasoningItems.find((item) => item.default)?.id
+                        ?? next?.reasoningItems[0]?.id
                         ?? null
                       void patchMember(member.runtimeId, { model: event.target.value, effort: fallbackEffort }, { model: event.target.value, effort: fallbackEffort })
                     }}
                   >
                     {!catalog ? <option value={currentModel}>{currentModel || t("members.loadingModels")}</option> : null}
                     {catalog && catalog.models.length === 0 ? <option value={currentModel}>{t("members.noModels")}</option> : null}
+                    {catalog && catalog.models.length > 0 && !modelItem ? <option disabled value={currentModel}>{currentModel} · {newSession("reselectModel")}</option> : null}
                     {catalog?.models.map((item) => (
-                      <option key={item.id} value={item.id} disabled={item.metadata?.enabled === false}>
+                      <option key={item.id} value={item.id}>
                         {item.group?.displayName ? `${item.group.displayName} · ` : ""}{item.displayName || item.id}
                       </option>
                     ))}
@@ -182,7 +157,7 @@ export function TeamMemberDrawerContent({
                     <TeamEffortSlider
                       values={reasoning.map((item) => ({ id: item.id, label: item.displayName || item.id }))}
                       value={currentEffort}
-                      disabled={readOnly || busy}
+                      disabled={readOnly || busy || catalog?.stale || catalog?.pending}
                       ariaLabel={`${member.name || member.runtimeId} ${t("members.effort")}`}
                       onChange={(id) => void patchMember(member.runtimeId, { effort: id }, { effort: id })}
                     />

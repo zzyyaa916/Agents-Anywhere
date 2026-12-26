@@ -113,7 +113,7 @@ export function modelCatalogDisplayName(
 }
 
 export function selectionIdForModelCatalog(
-  catalog: ProtocolModelCatalog | null,
+  catalog: Pick<ProtocolModelCatalog, "models"> | null,
   modelId: string,
   reasoningId: string,
 ): string | null {
