@@ -23,7 +23,7 @@ export function TeamEffortSlider({
   const index = Math.max(0, values.findIndex((item) => item.id === value))
   const count = values.length
   const fraction = count > 1 ? index / (count - 1) : 0
-  const isMax = count > 1 && (index === count - 1 || values[index]?.id === "xhigh" || values[index]?.label === "极高")
+  const isMax = count > 1 && index === count - 1
 
   const setFromClientX = React.useCallback((clientX: number) => {
     const track = trackRef.current

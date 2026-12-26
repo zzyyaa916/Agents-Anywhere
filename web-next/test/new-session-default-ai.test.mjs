@@ -117,6 +117,32 @@ async function submit(host) {
   await click(create)
 }
 
+test('discussion sliders show sparks only at the last available effort and clear them on return', async t => {
+  const levels = {
+    claude: ['low', 'medium', 'high', 'xhigh', 'max'],
+    codex: ['low', 'medium', 'high', 'xhigh', 'max', 'ultra'],
+  }
+  const {host, load} = await mount(t, true, {catalog: async (_, device, runtime) => {
+    const response = sample(runtime)
+    response.catalog.models[0].reasoningItems = levels[runtime].map(id => ({
+      id, displayName: id === 'xhigh' ? 'Extra high' : id, selectionId: runtime + '/' + id, metadata: {},
+    }))
+    return response
+  }})
+  await load()
+  for (const [runtime, efforts] of Object.entries(levels)) {
+    const card = host.querySelector('[data-slot=new-session-ai-config][data-ai=' + runtime + ']')
+    const slider = card.querySelector('[role=slider]')
+    const hasSparks = () => Boolean(slider.querySelector('.effort-spark'))
+    for (const [index, id] of efforts.entries()) {
+      if (index) await raiseEffort(slider)
+      assert.equal(hasSparks(), index === efforts.length - 1, runtime + '/' + id)
+    }
+    await act(async () => slider.dispatchEvent(new window.KeyboardEvent('keydown', {key: 'ArrowLeft', bubbles: true})))
+    assert.equal(hasSparks(), false)
+  }
+})
+
 test('home lists every online model and effort, then sends only the selected device ID', async t => {
   const {host, load} = await mount(t, false, {connectors, catalog, embedded: true})
   Object.assign(globalThis.defaultAiWorkspace, {

@@ -1143,7 +1143,7 @@ function ModelThinkingControl({
     const fraction = i / Math.max(1, efforts.length - 1)
     return `calc(11px + ${fraction * 100}% - ${fraction * 22}px)`
   }
-  const max = efforts.length > 1 && (position === efforts.length - 1 || efforts[position]?.id === "xhigh" || efforts[position]?.label === "极高")
+  const max = efforts.length > 1 && position === efforts.length - 1
 
   React.useEffect(() => { setPreview(index) }, [index])
 
