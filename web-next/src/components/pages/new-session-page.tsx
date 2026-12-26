@@ -216,22 +216,17 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
     )
   }, [candidates, connectors, fixedConnectorId, selectedTypes])
 
-  // Before device selection, show every compatible online device. Once a
-  // device is chosen, validate again against its own runtime and selection IDs.
-  const catalogDevice = fixedConnectorId ?? (step === 1 ? null : connectorId)
-  const onlineTargets = targetConnectors.filter(device =>
-    device.status === "online" && (!catalogDevice || device.id === catalogDevice),
-  )
+  const onlineTargets = targetConnectors.filter(device => device.status === "online")
   const targets = selectedTypes.flatMap(type =>
     (candidates.find(candidate => candidate.type === type)?.instances ?? [])
       .filter(instance => onlineTargets.some(device => device.id === instance.connectorId)),
   )
   const { results, reloadModels } = useModelCatalogs(token, targets)
-  const catalogs: Record<string, ReturnType<typeof previewCatalog>> = Object.fromEntries(selectedTypes.map(type => {
+  const catalogs: Record<string, ReturnType<typeof previewCatalog>> = step !== 1 ? {} : Object.fromEntries(selectedTypes.map(type => {
     const entries = targets.filter(target => target.type === type).map(target => results[instanceKey(target)])
     return [type, entries.length ? previewCatalog(entries) : { models: [], error: t("noDevices"), stale: true }]
   }))
-  const configs = Object.fromEntries(selectedTypes.map(type => {
+  const configs = step !== 1 ? choices : Object.fromEntries(selectedTypes.map(type => {
     const choice = choices[type]
     return [type, choice?.explicit ? choice : defaultConfig(catalogs[type]?.models ?? [], choice)]
   }))
@@ -248,6 +243,14 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
     return match ? [match] : []
   })
   const instancesReady = selectedTypes.length > 0 && selectedInstances.length === selectedTypes.length
+  const compatibleDevices = onlineTargets.filter(device =>
+    selectedTypes.length > 0 && selectedTypes.every(type => matchingInstance(type, device.id)),
+  )
+  const checkingDevice = (id: string) => targets.some(target => {
+    if (target.connectorId !== id) return false
+    const entry = results[instanceKey(target)]
+    return !entry || entry.pending
+  })
 
   const toggleType = (type: string) => {
     defaultPrefilled.current = true
@@ -359,6 +362,9 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
   const goNext = async () => {
     setError(null)
     if (step === 1) {
+      // Keep even untouched defaults exactly as shown when leaving the AI step.
+      setChoices(Object.fromEntries(Object.entries(configs).map(([type, config]) => [type, { ...config, explicit: true }])))
+      if (!instancesReady) setConnectorId(null)
       if (fixedProject) setStep(4)
       else setStep(2)
     } else if (step === 2) setStep(3)
@@ -389,11 +395,12 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
   const changeLocation = () => {
     setRelocated(true)
     setError(null)
-    setStep(selectedTypes.length > 0 ? 2 : 1)
+    setStep(step === 4 ? 2 : 1)
   }
 
   const goBack = () => {
     if (makingFolder) return
+    setError(null)
     if (step === 4) setStep(fixedProject ? 1 : 3)
     else if (step === 3) setStep(2)
     else if (step === 2) setStep(1)
@@ -402,11 +409,11 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
   const canNext = !fixedProjectEntry.canProceed
     ? false
     : step === 1
-    ? selectedTypes.length > 0 && (!fromTeam || selectedTypes.length >= 2) && (fixedProject ? visibleCandidates.length > 0 : true)
+    ? compatibleDevices.length > 0 && (!fromTeam || selectedTypes.length >= 2)
     : step === 2
       ? Boolean(connectorId) && instancesReady
       : step === 3
-        ? Boolean(selectedPath) && !dirLoading && !dirError
+        ? Boolean(selectedPath) && !dirLoading && !dirError && instancesReady
         : Boolean(text.trim()) && !creating && instancesReady
 
   const selectedGit = selectedPath
@@ -543,21 +550,21 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
           <div className="grid gap-2 sm:grid-cols-2">
             {targetConnectors.map((connector) => {
               const online = connector.status === "online"
-              const compatible = online && !catalogDevice && selectedTypes.some(type => configs[type]?.explicit)
-                && selectedTypes.every(type => !configs[type]?.explicit || matchingInstance(type, connector.id))
+              const compatible = compatibleDevices.some(device => device.id === connector.id)
               return (
                 <button
                   key={connector.id}
                   type="button"
                   data-slot="new-session-device"
                   data-connector={connector.id}
-                  disabled={!online}
+                  disabled={!compatible}
                   className={`flex items-center gap-2 rounded-xl border p-3 text-left disabled:cursor-not-allowed disabled:opacity-45 ${connectorId === connector.id ? "border-[#3b5bdb] bg-[#edf1fd] dark:border-[#6d8ef0] dark:bg-[#3b5bdb]/15" : "bg-card"}`}
                   onClick={() => { setConnectorId(connector.id); setSelectedPath(null) }}
                 >
                   <span className={`size-2 rounded-full ${online ? "bg-emerald-600" : "bg-muted-foreground/40"}`} />
                   <span className="min-w-0 flex-1 truncate">{connector.name}</span>
                   {compatible ? <span className="text-xs text-emerald-700 dark:text-emerald-400">{t("supportsChoice")}</span> : null}
+                  {online && !compatible ? <span className="text-xs">{checkingDevice(connector.id) ? t("checkingDevice") : t("unsupportedChoice")}</span> : null}
                   {!online ? <span className="text-[11px] text-muted-foreground">{t("offline")}</span> : null}
                 </button>
               )
@@ -567,7 +574,7 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
         </section>
       ) : null}
 
-      {selectedTypes.length > 0 && (step === 1 || (step === 2 && connectorId) || step === 4) ? (
+      {selectedTypes.length > 0 && step === 1 ? (
         <div className="mt-4" data-slot="new-session-config">
           <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <span>{t("modelAndEffort")}</span>
@@ -796,8 +803,17 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
         </section>
       ) : null}
 
+      {step === 1 && selectedTypes.length > 0 && !fixedProjectIssue && !compatibleDevices.length &&
+        !onlineTargets.some(device => checkingDevice(device.id)) ? (
+          <p role="status" className="mt-3 text-xs text-destructive">{t("noCompatibleDevice")}</p>
+        ) : null}
+      {step >= 3 && !instancesReady && !fixedProjectIssue ? (
+        <p role="status" className="mt-3 text-xs text-muted-foreground">
+          {effectiveConnectorId && checkingDevice(effectiveConnectorId) ? t("checkingDevice") : t("returnToAi")}
+        </p>
+      ) : null}
       <div className="mt-5 flex items-center justify-between">
-        <button className="text-[13px] text-muted-foreground disabled:opacity-40" disabled={stepPosition <= 0 || creating} onClick={goBack} aria-busy={makingFolder}>{t("previous")}</button>
+        <button type="button" className="rounded-lg px-3 py-2 text-[13px] font-medium text-foreground/85 enabled:cursor-pointer enabled:hover:bg-muted enabled:hover:text-foreground disabled:text-muted-foreground disabled:opacity-40" disabled={stepPosition <= 0 || creating || makingFolder} onClick={goBack} aria-busy={makingFolder}>{t("previous")}</button>
         {step < 4 ? (
           <button className="rounded-lg bg-primary px-4 py-2 text-[13px] text-primary-foreground disabled:opacity-40" disabled={!canNext || makingFolder} onClick={goNext}>{t("next")}</button>
         ) : (
