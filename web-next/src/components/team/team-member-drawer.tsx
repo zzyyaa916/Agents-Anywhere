@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl"
 
 import { TeamAvatar } from "@/components/team/team-avatar"
 import { TeamEffortSlider } from "@/components/team/team-effort-slider"
+import { PersistentModeButton } from "@/components/session/persistent-mode"
 import { instanceKey, useModelCatalogs } from "@/features/new-session/use-model-catalogs"
 import type { CommitteeMember } from "@/features/team/api"
 import {
@@ -108,6 +109,8 @@ export function TeamMemberDrawerContent({
             const reasoning = modelItem?.reasoningItems ?? []
             const currentEffort = member.effort || reasoning.find((item) => item.default)?.id || reasoning[0]?.id || ""
             const busy = pending[member.runtimeId]
+            const effortDisabled = readOnly || busy || catalog?.stale || catalog?.pending
+            const setEffort = (id: string) => void patchMember(member.runtimeId, { effort: id }, { effort: id })
             return (
               <section
                 key={member.runtimeId}
@@ -124,12 +127,12 @@ export function TeamMemberDrawerContent({
                   {busy ? <span className="ml-auto text-[11px] text-[#a8a8a0]">{t("members.saving")}</span> : null}
                 </div>
 
-                <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
+                <div className="mt-1.5 flex items-center gap-2.5">
                   <span className="w-[60px] shrink-0 text-xs text-[#85857e]">{t("members.model")}</span>
                   <select
                     aria-label={`${member.name || member.runtimeId} ${t("members.model")}`}
                     data-slot="team-member-model"
-                    className="h-[30px] min-w-[180px] max-w-full rounded-lg border border-[#d6d6cf] bg-white px-2 text-[13px] text-[#1c1c1a] outline-none focus:border-[#3b5bdb] disabled:opacity-60"
+                    className="h-[30px] min-w-[min(180px,calc(100%_-_110px))] rounded-lg border border-[#d6d6cf] bg-white px-2 text-[13px] text-[#1c1c1a] outline-none focus:border-[#3b5bdb] disabled:opacity-60"
                     value={currentModel}
                     disabled={readOnly || busy || !catalog || catalog.stale || catalog.pending || catalog.models.length === 0}
                     onChange={(event) => {
@@ -149,6 +152,8 @@ export function TeamMemberDrawerContent({
                       </option>
                     ))}
                   </select>
+                  <PersistentModeButton key={currentModel} options={reasoning} value={currentEffort}
+                    disabled={effortDisabled} onChange={setEffort} />
                 </div>
 
                 <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
@@ -157,9 +162,9 @@ export function TeamMemberDrawerContent({
                     <TeamEffortSlider
                       values={reasoning.map((item) => ({ id: item.id, label: item.displayName || item.id }))}
                       value={currentEffort}
-                      disabled={readOnly || busy || catalog?.stale || catalog?.pending}
+                      disabled={effortDisabled}
                       ariaLabel={`${member.name || member.runtimeId} ${t("members.effort")}`}
-                      onChange={(id) => void patchMember(member.runtimeId, { effort: id }, { effort: id })}
+                      onChange={setEffort}
                     />
                   ) : (
                     <span className="text-xs text-[#a8a8a0]">{catalog?.error ? t("members.catalogFailed") : t("members.noEffort")}</span>

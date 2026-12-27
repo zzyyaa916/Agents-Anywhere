@@ -8,7 +8,8 @@ const dom = new JSDOM('<!doctype html><html><body></body></html>', { url:'https:
 for (const key of ['localStorage','window','document','navigator','HTMLElement','HTMLTextAreaElement','HTMLFormElement','HTMLInputElement','DocumentFragment','CustomEvent','Element','Node','MutationObserver','getComputedStyle','requestAnimationFrame','cancelAnimationFrame']) {
   Object.defineProperty(globalThis,key,{configurable:true,value:dom.window[key]})
 }
-globalThis.ResizeObserver = class {observe(){} disconnect(){}}
+globalThis.NodeFilter = window.NodeFilter
+globalThis.ResizeObserver = class {observe(){} unobserve(){} disconnect(){}}
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 const hook = registerSource()
 const { createElement:h, act, useState } = await import('react')
@@ -40,6 +41,38 @@ async function mount(t, child) {
   return host
 }
 const textSetter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype,'value').set
+
+test('session popover separates Persistent and restores Ultra after reopening', async t => {
+  const calls = []
+  const effectiveCapabilities = {...capability, capabilities:[...capability.capabilities,
+    ...['catalog.model','catalog.effort'].map(capabilityId=>({...capability.capabilities[0],capabilityId}))]}
+  const modelCatalog = {runtime:'codex',models:[{id:'astra',displayName:'Astra',metadata:{},
+    reasoningItems:['high','ultra','persistent'].map(id=>({id,displayName:id,metadata:{},selectionId:'astra/'+id}))}]}
+  function Host(){
+    const [model,setModel] = useState('astra/ultra')
+    return h(SessionComposer,{token:'test',session,runtimeState:{status:'idle',metadata:{},selections:{model}},
+      pendingInteractionCount:0,sending:false,interrupting:false,takeoverBusy:false,value:'',effectiveCapabilities,modelCatalog,
+      permissionCatalog:null,runtimeCommands:[],onCommandQueryChange(){},onValueChange(){},
+      onSelectionChange:async choice=>{calls.push(choice.model);setModel(choice.model);return true},
+      onSend:async()=>true,onInterrupt(){},onToggleTakeover(){},onCommand:async()=>({ok:false})})
+  }
+  const host = await mount(t,h(Host))
+  const trigger = [...host.querySelectorAll('button')].find(b=>b.textContent.includes('Astra'))
+  const click = element => act(async()=>element.click())
+  await click(trigger)
+  const toggle = () => document.querySelector('[data-slot=persistent-mode]')
+  const slider = () => document.querySelector('[role=slider]')
+  assert.equal(slider().getAttribute('aria-valuemax'),'2')
+  assert.ok(slider().querySelector('.effort-spark'))
+  await click(toggle())
+  assert.equal(slider().querySelector('.effort-spark'),null)
+  await click(trigger)
+  await click(trigger)
+  assert.equal(toggle().getAttribute('aria-pressed'),'true')
+  await click(toggle())
+  assert.ok(slider().querySelector('.effort-spark'))
+  assert.deepEqual(calls,['astra/persistent','astra/ultra'])
+})
 
 async function type(input,value) {await act(async()=>{textSetter.call(input,value);input.dispatchEvent(new window.Event('input',{bubbles:true}))})}
 

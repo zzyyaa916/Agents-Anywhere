@@ -7,6 +7,9 @@ import {registerSource} from './helpers/onboarding-source.mjs'
 const dom=new JSDOM('<!doctype html><body></body>',{url:'https://test.invalid/',pretendToBeVisual:true})
 for(const key of ['window','document','navigator','HTMLElement','Element','Node','Event','MutationObserver','getComputedStyle','CustomEvent']) Object.defineProperty(globalThis,key,{configurable:true,value:dom.window[key]})
 globalThis.IS_REACT_ACT_ENVIRONMENT=true
+globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} }
+globalThis.requestAnimationFrame = window.requestAnimationFrame.bind(window)
+globalThis.cancelAnimationFrame = window.cancelAnimationFrame.bind(window)
 const {createElement:h,act}=await import('react')
 const {createRoot}=await import('react-dom/client')
 const {NextIntlClientProvider}=await import('next-intl')
@@ -177,7 +180,7 @@ test('a fixed project uses device Git status even without a visible .git directo
   assert.equal(status.mock.callCount(), 1)
 })
 function assertNoConfig(host) {
-  assert.equal(host.querySelector('[data-slot=new-session-config], [data-slot=new-session-model], [role=slider], [data-slot=new-session-speak-mode]'), null)
+  assert.equal(host.querySelector('[data-slot=new-session-config], [data-slot=new-session-model], [role=slider], [data-slot=persistent-mode], [data-slot=new-session-speak-mode]'), null)
   assert.equal(button(host, messages.pages.newSession.refreshModels), undefined)
 }
 const change = (select, value) => act(async () => {
@@ -215,17 +218,71 @@ test('discussion sliders show sparks only at the last available effort and clear
     const card = host.querySelector('[data-slot=new-session-ai-config][data-ai=' + runtime + ']')
     const slider = card.querySelector('[role=slider]')
     const hasSparks = () => Boolean(slider.querySelector('.effort-spark'))
-    for (const [index, id] of efforts.entries()) {
+    const regular = efforts.filter(id => id !== 'persistent')
+    assert.equal(slider.getAttribute('aria-valuemax'), String(regular.length))
+    for (const [index, id] of regular.entries()) {
       if (index) await raiseEffort(slider)
-      assert.equal(hasSparks(), index === efforts.length - 1, runtime + '/' + id)
-      if (id === 'persistent') {
-        assert.equal(slider.getAttribute('aria-valuetext'), 'Persistent')
-        assert.match(card.textContent, /Persistent/)
-      }
+      assert.equal(hasSparks(), index === regular.length - 1, runtime + '/' + id)
+    }
+    const toggle = card.querySelector('[data-slot=persistent-mode]')
+    if (runtime === 'codex') {
+      assert.equal(card.querySelector('select').nextElementSibling, toggle)
+      assert.equal(toggle.getAttribute('aria-label'), 'Persistent')
+      await act(async () => toggle.focus())
+      assert.equal(document.querySelector('[role=tooltip]')?.textContent, 'Persistent')
+      await act(async () => toggle.blur())
+      await raiseEffort(slider)
+      assert.equal(slider.getAttribute('aria-valuetext'), 'ultra')
+      assert.equal(hasSparks(), true)
+      await click(toggle)
+      assert.equal(toggle.getAttribute('aria-pressed'), 'true')
+      assert.equal(hasSparks(), false)
+      await click(toggle)
+      assert.equal(slider.getAttribute('aria-valuetext'), 'ultra')
+      assert.equal(hasSparks(), true)
+      await click(toggle)
+      await act(async () => slider.dispatchEvent(new window.KeyboardEvent('keydown', {key: 'End', bubbles: true})))
+      assert.equal(toggle.getAttribute('aria-pressed'), 'false')
+      assert.equal(hasSparks(), true)
+    } else {
+      assert.equal(toggle, null)
     }
     await act(async () => slider.dispatchEvent(new window.KeyboardEvent('keydown', {key: 'ArrowLeft', bubbles: true})))
     assert.equal(hasSparks(), false)
   }
+})
+
+test('Persistent only targets supporting devices and sends the device selection id', async t => {
+  const {host,load} = await mount(t,false,{embedded:true,connectors,catalog:async (...args) => {
+    const response = await catalog(...args)
+    if (args[1] === 'second') response.catalog.models[0].reasoningItems.push({
+      id:'persistent', displayName:'persistent', selectionId:'second/codex/persistent', metadata:{},
+    })
+    return response
+  }})
+  Object.assign(globalThis.defaultAiWorkspace, {
+    resolveProject: async () => project, refreshData: async () => {}, openSession: () => {},
+  })
+  const send = t.mock.method(dashboardApi, 'createAndStartSession', async () => ({session: {id:'new'}}))
+  t.mock.method(dashboardApi, 'connectorFsList', async () => ({result: {entries: [], path: '/work'}}))
+  await load()
+  const toggle = () => host.querySelector('[data-slot=persistent-mode]')
+  await click(toggle())
+  await change(host.querySelector('select'), 'codex-new')
+  assert.equal(toggle(),null)
+  await change(host.querySelector('select'), 'codex')
+  assert.equal(toggle().getAttribute('aria-pressed'),'false')
+  await click(toggle())
+  const next = () => click(button(host, messages.pages.newSession.next))
+  await next()
+  assertNoConfig(host)
+  assert.equal(host.querySelector('[data-connector=first]').disabled,true)
+  await click(host.querySelector('[data-connector=second]'))
+  await next()
+  await click(host.querySelector('[data-slot=folder-use-current]'))
+  await next()
+  await submit(host)
+  assert.equal(send.mock.calls[0].arguments[1].selections.model,'second/codex/persistent')
 })
 
 test('home lists every online model and effort, then sends only the selected device ID', async t => {

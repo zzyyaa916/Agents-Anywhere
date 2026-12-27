@@ -10,6 +10,7 @@ import { useAuth } from "@/components/auth/auth-context"
 import { AiChoiceCard } from "@/components/ai-choice-card"
 import { SessionAgentIcon } from "@/components/sidebar/session-agent-icon"
 import { TeamEffortSlider } from "@/components/team/team-effort-slider"
+import { PersistentModeButton } from "@/components/session/persistent-mode"
 import { newSessionStepList, projectEntryState } from "@/features/new-session/entry"
 import { directoryHint, projectHint, type GitHint } from "@/features/new-session/workspace-git"
 import { findWorkspaceProject } from "@/features/dashboard/project-workspaces"
@@ -624,6 +625,10 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
               const config = configs[type]
               const invalidChoice = config?.explicit && catalog && !selectionIdForModelCatalog(catalog, config.model, config.effort)
               const reasoning = catalog && config && !invalidChoice ? enabledReasoning(catalog.models, config.model) : []
+              const setEffort = (effort: string) => {
+                if (!config) return
+                setChoices(current => ({ ...current, [type]: { ...config, effort, explicit: true } }))
+              }
               return (
                 <div key={type} data-slot="new-session-ai-config" data-ai={type} className="rounded-xl border bg-card px-3 py-2.5">
                   <div className="mb-1.5 flex flex-wrap items-center gap-2">
@@ -635,12 +640,12 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
                     {catalog?.error ? <span className="ml-auto text-[11px] text-destructive">{t("catalogFailed")} · {catalog.error}</span> : null}
                     <button type="button" className="ml-auto text-xs text-primary" onClick={reloadModels} disabled={creating}>{t("refreshModels")}</button>
                   </div>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
+                  <div className="mt-1.5 flex items-center gap-2.5">
                     <span className="w-[60px] shrink-0 text-xs text-muted-foreground">{t("modelLabel")}</span>
                     <select
                       data-slot="new-session-model"
                       aria-label={`${candidate?.label ?? type} ${t("modelLabel")}`}
-                      className="h-[30px] min-w-[180px] max-w-full rounded-lg border bg-background px-2 text-[13px] outline-none focus:border-[#3b5bdb] disabled:opacity-60"
+                      className="h-[30px] min-w-[min(180px,calc(100%_-_110px))] rounded-lg border bg-background px-2 text-[13px] outline-none focus:border-[#3b5bdb] disabled:opacity-60"
                       title={[catalog?.source, catalog?.fetchedAt, catalog?.pending ? t("loadingModels") : ""].filter(Boolean).join(" · ")}
                       value={invalidChoice ? "" : config?.model ?? ""}
                       disabled={creating || !catalog || catalog.models.length === 0 || catalog.stale}
@@ -667,6 +672,8 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
                         </option>
                       ))}
                     </select>
+                    {config && <PersistentModeButton key={config.model} options={reasoning} value={config.effort}
+                      disabled={creating || catalog?.stale} onChange={setEffort} />}
                   </div>
                   <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
                     <span className="w-[60px] shrink-0 text-xs text-muted-foreground">{t("effortLabel")}</span>
@@ -676,10 +683,7 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
                         value={config.effort}
                         disabled={creating || catalog?.stale}
                         ariaLabel={`${candidate?.label ?? type} ${t("effortLabel")}`}
-                        onChange={(effort) => setChoices((current) => ({
-                          ...current,
-                          [type]: { ...config, effort, explicit: true },
-                        }))}
+                        onChange={setEffort}
                       />
                     ) : (
                       <span className="text-xs text-muted-foreground">{catalog?.models.length ? t("noEffort") : "—"}</span>
