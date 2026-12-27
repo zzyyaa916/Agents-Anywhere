@@ -11,6 +11,9 @@ import { AiChoiceCard } from "@/components/ai-choice-card"
 import { SessionAgentIcon } from "@/components/sidebar/session-agent-icon"
 import { TeamEffortSlider } from "@/components/team/team-effort-slider"
 import { newSessionStepList, projectEntryState } from "@/features/new-session/entry"
+import { directoryHint, projectHint, type GitHint } from "@/features/new-session/workspace-git"
+import { findWorkspaceProject } from "@/features/dashboard/project-workspaces"
+import { projectGitApi } from "@/features/dashboard/project-git"
 import { useWorkspace } from "@/components/workspace-context"
 import { dashboardApi } from "@/features/dashboard/api"
 import type { DeviceRuntimeView, FsEntry } from "@/features/dashboard/types"
@@ -97,8 +100,7 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
   const [selectedPath, setSelectedPath] = React.useState<string | null>(null)
   const [dirLoading, setDirLoading] = React.useState(true)
   const [dirError, setDirError] = React.useState<string | null>(null)
-  const [gitDirs, setGitDirs] = React.useState<Record<string, boolean>>({})
-  const [currentIsGit, setCurrentIsGit] = React.useState(false)
+  const [gitDirs, setGitDirs] = React.useState<Record<string, GitHint>>({})
 
   // 「换位置」drops the project shortcut and returns to the full four-step flow.
   const [relocated, setRelocated] = React.useState(false)
@@ -269,10 +271,10 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
   // Reuse the same request for device prefetch, Git badges and navigation.
   const readDir = React.useMemo(() => {
     const cache = new Map<string, { until: number; request: ReturnType<typeof dashboardApi.connectorFsList> }>()
-    return (device: string, root: string) => {
+    return (device: string, root: string, refresh = false) => {
       const key = JSON.stringify([device, root])
       const prior = cache.get(key)
-      if (prior && prior.until > Date.now()) return prior.request
+      if (!refresh && prior && prior.until > Date.now()) return prior.request
       const request = dashboardApi.connectorFsList(token, device, { root, path: "." })
       cache.set(key, { until: Date.now() + 10000, request })
       if (cache.size > 48) cache.delete(cache.keys().next().value!)
@@ -284,19 +286,6 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
     if (step === 2 && token && effectiveConnectorId) void readDir(effectiveConnectorId, "~").catch(() => undefined)
   }, [step, token, effectiveConnectorId, readDir])
   const dirVersion = React.useRef(0)
-  const gitChecks = React.useRef(new Set<string>())
-  const checkGit = React.useCallback(async (entry: FsEntry) => {
-    if (!token || !effectiveConnectorId || gitChecks.current.has(entry.path)) return
-    gitChecks.current.add(entry.path)
-    try {
-      const response = await readDir(effectiveConnectorId, entry.path)
-      if (dirConnector.current !== effectiveConnectorId) return
-      const git = (response.result.entries ?? []).some((child) => child.name === ".git" && child.type === "directory")
-      setGitDirs((current) => ({ ...current, [entry.path]: git }))
-    } catch {
-      gitChecks.current.delete(entry.path)
-    }
-  }, [effectiveConnectorId, token, readDir])
 
   const loadedKey = React.useRef("")
   const loadDir = React.useCallback(async (target: string) => {
@@ -311,13 +300,18 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
       const list = Array.isArray(response.result.entries) ? response.result.entries : []
       setBrowsePath(resolved)
       setEntries(list)
-      const git = list.some((entry) => entry.name === ".git" && entry.type === "directory")
-      setCurrentIsGit(git)
-      setGitDirs((current) => ({ ...current, [resolved]: git }))
+      setGitDirs({})
       loadedKey.current = `${effectiveConnectorId}:${resolved}`
       const pending = list.filter(item => item.type === "directory" && !item.name.startsWith(".")).slice(0, 30)
       const scan = async () => {
-        while (pending.length && version === dirVersion.current) await checkGit(pending.shift()!)
+        while (pending.length && version === dirVersion.current) {
+          const entry = pending.shift()!
+          try {
+            const child = await readDir(effectiveConnectorId, entry.path)
+            if (version !== dirVersion.current) return
+            setGitDirs(current => ({ ...current, [entry.path]: directoryHint(child.result) }))
+          } catch { /* Selection retries independently of the optional badge scan. */ }
+        }
       }
       for (let i = 0; i < 3; i++) void scan()
     } catch (cause) {
@@ -327,7 +321,7 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
     } finally {
       if (version === dirVersion.current) setDirLoading(false)
     }
-  }, [checkGit, effectiveConnectorId, readDir, t, token])
+  }, [effectiveConnectorId, readDir, t, token])
 
   const dirConnector = React.useRef<string | null>(null)
   React.useEffect(() => {
@@ -342,8 +336,6 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
       setBrowsePath("")
       setEntries([])
       setSelectedPath(null)
-      setCurrentIsGit(false)
-      gitChecks.current.clear()
       setGitDirs({})
       void loadDir("~")
       return
@@ -416,9 +408,53 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
         ? Boolean(selectedPath) && !dirLoading && !dirError && instancesReady
         : Boolean(text.trim()) && !creating && instancesReady
 
-  const selectedGit = selectedPath
-    ? gitDirs[selectedPath] ?? (selectedPath === browsePath ? currentIsGit : false)
-    : currentIsGit
+  const gitPath = step >= 3 && !folderName.trim() ? fixedProject?.workspacePath ?? selectedPath : null
+  const deviceOs = activeConnector?.deviceOs
+  const gitProjectId = gitPath && effectiveConnectorId
+    ? (fixedProject ?? findWorkspaceProject(createdFolder ? [createdFolder, ...projects] : projects, effectiveConnectorId, gitPath, deviceOs))?.id
+    : undefined
+  const [gitRevision, retryGit] = React.useReducer(n => n + 1, 0)
+  const gitKey = JSON.stringify([effectiveConnectorId, gitPath, gitProjectId, gitRevision])
+  const [gitResult, setGitResult] = React.useState<{ key: string; hint: GitHint } | null>(null)
+  const selectedGit: GitHint = gitResult?.key === gitKey ? gitResult.hint : { kind: "checking" }
+
+  // Never create a project just to inspect it, or wait for this hint to send a message.
+  React.useEffect(() => {
+    if (!token || !effectiveConnectorId || !gitPath) return
+    const controller = new AbortController()
+    const timer = window.setTimeout(() => {
+      controller.abort()
+      setGitResult({ key: gitKey, hint: { kind: "unknown" } })
+    }, 5000)
+    const inspect = async (): Promise<GitHint> => {
+      if (gitProjectId) {
+        const status = await projectGitApi.status(token, gitProjectId, controller.signal)
+        return projectHint(status, gitPath, deviceOs)
+      }
+      return directoryHint((await readDir(effectiveConnectorId, gitPath, gitRevision > 0)).result)
+    }
+    setGitResult(null)
+    void inspect().catch((): GitHint => ({ kind: "unknown" })).then(hint => {
+      window.clearTimeout(timer)
+      if (!controller.signal.aborted) setGitResult({ key: gitKey, hint })
+    })
+    return () => { controller.abort(); window.clearTimeout(timer) }
+  }, [token, effectiveConnectorId, gitPath, gitProjectId, deviceOs, gitKey, gitRevision, readDir])
+
+  const gitNote = gitPath ? (
+    <span role="status" data-slot="workspace-git-status" data-kind={selectedGit.kind}>
+      {selectedGit.kind === "subdirectory" ? t("gitSubdirectory", { root: selectedGit.root })
+        : selectedGit.kind === "repository" ? t("gitRoot")
+        : selectedGit.kind === "folder" ? t("gitFolder")
+        : selectedGit.kind === "checking" ? t("gitChecking")
+        : selectedGit.kind === "marker" ? t("gitMarkerNote")
+        : selectedGit.kind === "unverified" ? t("gitUnverified")
+        : t("gitUnknown")}
+      {selectedGit.kind === "unknown" && (
+        <button type="button" className="ml-2 text-primary underline" onClick={retryGit}>{t("retryGit")}</button>
+      )}
+    </span>
+  ) : null
 
   const create = async () => {
     if (fixedProjectIssue) {
@@ -720,7 +756,8 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
             ) : (
               <>
                 {entries.filter((entry) => entry.type === "directory" && !entry.name.startsWith(".")).map((entry) => {
-                  const git = gitDirs[entry.path] === true
+                  const kind = entry.path === gitPath ? selectedGit.kind : gitDirs[entry.path]?.kind
+                  const git = kind === "repository" || kind === "marker"
                   return (
                     <button
                       key={entry.path}
@@ -734,7 +771,7 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
                     >
                       {git ? <FolderGit2 className="size-4 shrink-0 text-[#e8590c]" aria-hidden="true" /> : <Folder className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
                       <span className="min-w-0 flex-1 truncate">{entry.name}</span>
-                      {git ? <span className="text-[11px] text-[#e8590c]">{t("gitRepo")}</span> : null}
+                      {git ? <span className="text-[11px] text-[#e8590c]">{t(kind === "marker" ? "gitMarker" : "gitRepo")}</span> : null}
                     </button>
                   )
                 })}
@@ -759,11 +796,7 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
           </label>
           {error ? <p role="alert" className="text-xs text-destructive">{error}</p> : null}
           <p className="mt-1.5 text-[11px] text-muted-foreground" data-slot="folder-note">
-            {!selectedPath
-              ? t("folderClickHint")
-              : selectedGit
-                ? selectedTypes.length > 1 ? t("gitGroupNote") : t("gitSingleNote")
-                : selectedTypes.length > 1 ? t("plainGroupNote") : t("plainSingleNote")}
+            {!selectedPath ? t("folderClickHint") : folderName.trim() ? t("gitAfterCreate") : gitNote}
           </p>
           {selectedPath ? <p className="mt-0.5 text-[11px] text-muted-foreground">{selectedPath}</p> : null}
         </section>
@@ -798,6 +831,7 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
           <div className="rounded-xl border bg-card px-3 py-2 text-xs text-muted-foreground" data-slot="new-session-summary">
             {selectedTypes.map((type) => visibleCandidates.find((candidate) => candidate.type === type)?.label ?? type).join(" + ")}
             {fixedProject ? ` · ${fixedProject.name}` : selectedPath ? ` · ${selectedPath}` : ""}
+            {gitNote && <div className="mt-1 break-all">{gitNote}</div>}
           </div>
           {error ? <p className="text-xs text-destructive">{error}</p> : null}
         </section>

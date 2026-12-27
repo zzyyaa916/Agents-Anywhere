@@ -19,6 +19,8 @@ const hook=registerHooks({load(url,context,next){
 }})
 const {NewSessionPage}=await import('../src/components/pages/new-session-page.tsx')
 const {dashboardApi}=await import('../src/features/dashboard/api.ts')
+const {projectGitApi}=await import('../src/features/dashboard/project-git.ts')
+const {directoryHint,projectHint}=await import('../src/features/new-session/workspace-git.ts')
 const {committeesApi}=await import('../src/features/team/api.ts')
 const {TeamMemberDrawerContent}=await import('../src/components/team/team-member-drawer.tsx')
 hook.deregister();source.deregister()
@@ -99,6 +101,81 @@ async function catalog(_, device, runtime) {
 }
 const click = element => act(async () => element.click())
 const button = (host, text) => [...host.querySelectorAll('button')].find(b => b.textContent === text)
+const gitKind = host => host.querySelector('[data-slot=workspace-git-status]')?.dataset.kind
+
+test('directory hints never certify a repository or treat missing metadata as a plain folder', () => {
+  for (const type of ['directory', 'file']) {
+    assert.equal(directoryHint({entries:[{name:'.git', type}]}).kind, 'marker')
+  }
+  assert.equal(directoryHint({entries:[{name:'.git', type:'symlink'}]}).kind, 'unknown')
+  assert.equal(directoryHint({entries:[], truncated:true}).kind, 'unknown')
+  assert.equal(directoryHint({entries:[{name:'.github', type:'directory'}]}).kind, 'unverified')
+  assert.equal(projectHint({kind:'repository',root:'C:\\Work'}, 'c:/work/').kind, 'repository')
+  assert.equal(projectHint({kind:'repository',root:'/work'}, '/work-dir').kind, 'unknown')
+  assert.equal(projectHint({kind:'folder',root:'/work',reason:'git_check_failed'}, '/work').kind, 'unknown')
+})
+
+async function openFolders(t, projects, list) {
+  const {host, load} = await mount(t, false, {connectors, catalog, projects})
+  t.mock.method(dashboardApi, 'connectorFsList', async (_,device,{root}) => ({result:await list(root)}))
+  await load()
+  await click(button(host, messages.pages.newSession.next))
+  await click(host.querySelector('[data-connector=second]'))
+  await click(button(host, messages.pages.newSession.next))
+  return host
+}
+
+test('selection checks the 31st folder immediately without registering a project', async t => {
+  const entries = Array.from({length:31}, (_, i) => ({name:String(i),path:'/work/'+i,type:'directory'}))
+  const host = await openFolders(t, [], root => {
+    if (root === '~') return {path:'/work',entries}
+    return {path:root,entries:root === '/work/30' ? [{type:'directory',name:'.git'}] : []}
+  })
+  await click(host.querySelector('[data-path="/work/30"]'))
+  assert.equal(gitKind(host), 'marker')
+  assert.equal(host.querySelector('[data-path="/work/30"]').dataset.git, 'true')
+  await click(host.querySelector('[data-path="/work/0"]'))
+  assert.equal(gitKind(host), 'unverified')
+})
+
+test('the device verifies registered paths, ignores late results and offers retry on failure', async t => {
+  const other = {...project,id:'nested',workspacePath:'/work/src'}
+  const entries = [{name:'src',path:'/work/src',type:'directory'}]
+  const host = await openFolders(t, [other, project], root => ({path:root === '~' ? '/work' : root,entries:root === '~' ? entries : []}))
+  let finish
+  const status = t.mock.method(projectGitApi, 'status', async (_,id) => {
+    if (id === project.id) return new Promise(resolve => {finish=resolve})
+    throw Error('offline')
+  })
+  await click(host.querySelector('[data-slot=folder-use-current]'))
+  assert.equal(gitKind(host), 'checking')
+  assert.equal(button(host, messages.pages.newSession.next).disabled, false)
+  await click(host.querySelector('[data-path="/work/src"]'))
+  assert.equal(gitKind(host), 'unknown')
+  await act(async () => finish({kind:'folder',root:'/work'}))
+  assert.equal(gitKind(host), 'unknown')
+  status.mock.mockImplementation(async () => ({kind:'repository',root:'/work'}))
+  await click(button(host, messages.pages.newSession.retryGit))
+  assert.equal(gitKind(host), 'subdirectory')
+  assert.match(host.querySelector('[data-slot=workspace-git-status]').textContent, /\/work/)
+  await click(button(host, messages.pages.newSession.next))
+  assert.equal(gitKind(host), 'subdirectory')
+  assert.deepEqual(status.mock.calls.map(c => c.arguments[1]), ['project','nested','nested'])
+})
+
+test('a fixed project uses device Git status even without a visible .git directory, and typing never polls', async t => {
+  const status = t.mock.method(projectGitApi,'status',async () => ({kind:'repository',root:'/work'}))
+  const {host,load} = await mount(t,false,{connectors,catalog,projects:[project],projectId:project.id})
+  await load()
+  await click(button(host, messages.pages.newSession.next))
+  assert.equal(gitKind(host), 'repository')
+  const message = host.querySelector('textarea')
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype,'value').set.call(message,'Hello')
+    message.dispatchEvent(new Event('input',{bubbles:true}))
+  })
+  assert.equal(status.mock.callCount(), 1)
+})
 function assertNoConfig(host) {
   assert.equal(host.querySelector('[data-slot=new-session-config], [data-slot=new-session-model], [role=slider], [data-slot=new-session-speak-mode]'), null)
   assert.equal(button(host, messages.pages.newSession.refreshModels), undefined)
