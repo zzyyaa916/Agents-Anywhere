@@ -605,6 +605,22 @@ def test_offline_device_never_turns_full_deletion_into_record_only_deletion(api,
     native.delete_session_history.assert_not_awaited()
 
 
+def test_cleanup_notification_claim_keeps_task_and_does_not_repeat(api, tmp_path, monkeypatch):
+    client, headers, project, _, directory, native, request, _ = device_cleanup(api, tmp_path, monkeypatch)
+    request.side_effect = ConnectorOfflineError("device offline")
+    assert client.delete(f"/projects/{project}/contents?expectedSessionCount=1", headers=headers).status_code == 503
+    pending = client.get("/sessions/cleanup/tasks", headers=headers).json()
+    before = client.get("/preferences/ai", headers=headers).json()
+    for expected in (True, False):
+        response = client.post("/notifications/cleanup/claim", headers=headers)
+        assert response.status_code == 200
+        assert [(task["id"], task["notify"]) for task in response.json()["tasks"]] == [(project, expected)]
+    assert client.get("/sessions/cleanup/tasks", headers=headers).json() == pending
+    assert client.get("/preferences/ai", headers=headers).json() == before
+    assert directory.exists()
+    native.delete_session_history.assert_not_awaited()
+
+
 def test_interrupted_device_cleanup_is_durable_and_retry_removes_the_project_directory(api, tmp_path, monkeypatch):
     client, headers, project, sid, directory, native, request, rpc = device_cleanup(api, tmp_path, monkeypatch)
     store = client.app.state.store

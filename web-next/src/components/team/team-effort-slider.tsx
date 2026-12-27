@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { EffortSparks } from "@/components/team/effort-sparks"
-import { sliderEfforts } from "@/components/session/persistent-mode"
+import { PersistentTrack, sliderEfforts } from "@/components/session/persistent-mode"
 
 import { cn } from "@/lib/utils"
 
@@ -98,7 +98,8 @@ export function TeamEffortSlider({
         >
           {isMax && <EffortSparks />}
         </span>
-        {values.map((item, dot) => (
+        {persistent && <PersistentTrack />}
+        {!persistent && values.map((item, dot) => (
           <span
             key={item.id}
             aria-hidden="true"
@@ -118,7 +119,7 @@ export function TeamEffortSlider({
           }}
         />}
       </div>
-      <b className={cn("min-w-[34px] text-[13px] font-normal text-[#3b5bdb]", isMax && "text-[#8b5cf6]")}>{label}</b>
+      <b className={cn("min-w-[34px] text-[13px] font-normal text-[#3b5bdb]", isMax && "text-[#8b5cf6]", persistent && "font-medium text-[#542790] dark:text-[#c5a7ff]")}>{label}</b>
     </div>
   )
 }

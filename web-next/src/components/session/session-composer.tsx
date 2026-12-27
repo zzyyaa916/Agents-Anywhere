@@ -3,7 +3,7 @@
 import { currentCatalogId } from "./catalog-selection"
 import * as React from "react"
 import { EffortSparks } from "@/components/team/effort-sparks"
-import { PersistentModeButton, sliderEfforts } from "./persistent-mode"
+import { PersistentModeButton, PersistentTrack, sliderEfforts } from "./persistent-mode"
 import { useAiPreferences, shouldSteer } from "@/features/ai-preferences"
 import { matchesSkillTarget, stripDeletedSkill, subscribeSkillChanges } from "@/features/skills/changes"
 import { useSessionMessageQueue } from "./use-session-message-queue"
@@ -1175,7 +1175,7 @@ function ModelThinkingControl({
           <span className="min-w-0 max-w-40 truncate">{modelLabel}</span>
           {selectedReasoning && options.some(e => e.id === selectedReasoning) ? <>
             <span className="text-[#a8a8a0]">·</span>
-            <b className="shrink-0 font-semibold" style={{ color: max ? "#8b5cf6" : undefined }}>{label}</b>
+            <b className={cn("shrink-0 font-semibold", showPersistent && "text-[#542790] dark:text-[#c5a7ff]", max && "text-[#8b5cf6]")}>{label}</b>
           </> : null}
           {pending ? <Badge variant="secondary">{nextTurnLabel}</Badge> : null}
           <span aria-hidden="true" className="text-[#a8a8a0]">▾</span>
@@ -1205,11 +1205,11 @@ function ModelThinkingControl({
           </div>
         ) : (
           <div className="px-1 pb-1 pt-1 text-center">
-            <div className="h-6 text-[15px] font-semibold" style={{ color: max ? "#8b5cf6" : undefined }}>
+            <div className={cn("h-6 text-[15px] font-semibold", showPersistent && "text-[#542790] dark:text-[#c5a7ff]", max && "text-[#8b5cf6]")}>
               {!model ? "请选择模型" : !options.length ? "此模型不支持思考强度" : label}
             </div>
             <button type="button" className="mb-2 text-xs text-muted-foreground hover:text-foreground" onClick={() => setView("models")}>{modelLabel} ›</button>
-            <div className="flex items-center gap-1.5">
+            <div className="relative flex min-h-[30px] items-center gap-1.5">
               {efforts.length > 0 ? (
                 <div
                   ref={trackRef}
@@ -1253,7 +1253,8 @@ function ModelThinkingControl({
                       background: max ? "linear-gradient(90deg,#2f3fd6,#5b4ff0 45%,#9b6cf7 75%,#c9b6fb)" : "linear-gradient(90deg,#8aa6f5,#3b5bdb)",
                     }}
                   >{max && <EffortSparks />}</div>
-                  {efforts.map((item, position) => (
+                  {showPersistent && <PersistentTrack thumb={false} />}
+                  {!showPersistent && efforts.map((item, position) => (
                     <span key={item.id} className="pointer-events-none absolute top-1/2 size-1 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ left: center(position), background: position < preview ? "rgb(255 255 255 / .7)" : "#b6b6b6" }} />
                   ))}
                   {!showPersistent && <span
@@ -1262,7 +1263,7 @@ function ModelThinkingControl({
                   />}
                 </div>
               ) : null}
-              {model && <PersistentModeButton previousLevel={previousLevel} options={options} value={selectedReasoning}
+              {model && <PersistentModeButton inline previousLevel={previousLevel} options={options} value={selectedReasoning}
                 disabled={disabled || !model.enabled} onChange={id => onSelect(model.id, id)} />}
             </div>
           </div>

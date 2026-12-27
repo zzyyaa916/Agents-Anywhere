@@ -181,8 +181,8 @@ export class DashboardApi {
   }
 
   cleanupTasks(token: string) {
-    return this.client.get<{ tasks: Array<{ id: string; project: boolean; connectorId: string; phase: string; reason: string | null }> }>(
-      "/sessions/cleanup/tasks", { token, signal: AbortSignal.timeout(10000) },
+    return this.client.post<{ tasks: Array<{ id: string; project: boolean; connectorId: string; phase: string; reason: string | null; notify: boolean }> }>(
+      "/notifications/cleanup/claim", {}, { token, signal: AbortSignal.timeout(10000) },
     )
   }
 

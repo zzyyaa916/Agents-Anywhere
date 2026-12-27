@@ -97,6 +97,23 @@ test('cleanup notifications show once across reloads, reconnects and retries, sc
   await view.reload()
   assert.equal(warnings.mock.callCount(), 9)
 })
+test('clearing browser storage cannot replay a server-delivered cleanup notice', async t => {
+  const old = {id:'old',connectorId:'conn',project:true,phase:'prepare',reason:'offline',notify:false}
+  let tasks = [old]
+  t.mock.method(dashboardApi, 'cleanupTasks', async () => ({tasks}))
+  const warnings = t.mock.method(toast, 'warning', () => {})
+  t.mock.method(toast, 'dismiss', () => {})
+  const view = await render(t)
+  assert.equal(warnings.mock.callCount(),0)
+  tasks = [old, {...old,id:'new',notify:true}]
+  window.localStorage.clear()
+  await view.reload()
+  assert.equal(warnings.mock.callCount(),1)
+  tasks[1].notify = false
+  window.localStorage.clear()
+  await view.reload()
+  assert.equal(warnings.mock.callCount(),1)
+})
 test('the cleanup close button and 15s timeout dismiss without deleting or replaying on reload', async t => {
   const tasks = ['manual','auto'].map(id => ({id, connectorId:'conn', project:false, phase:'commit', reason:'timeout'}))
   t.mock.method(dashboardApi, 'cleanupTasks', async () => ({tasks}))

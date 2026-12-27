@@ -9,6 +9,53 @@ from agent_server.infra.db import schema as db
 
 
 class UiSettingsRepositoryMixin:
+    async def claim_cleanup_notices(self, user_id: str):
+        """Deliver pending cleanup warnings once per account, without touching cleanup."""
+        tasks = db.history_cleanup_tasks
+        devices = db.connectors
+        settings = db.ui_user_settings
+        pending = (
+            select(tasks)
+            .join(devices, devices.c.id == tasks.c.connector_id)
+            .where(
+                tasks.c.user_id == user_id,
+                devices.c.user_id == user_id,
+                devices.c.revoked == 0,
+                tasks.c.phase.not_in(["complete", "abandoned", "cancelled"]),
+            )
+            .order_by(tasks.c.updated_at.desc())
+        )
+        async with self._engine.begin() as conn:
+            if not (await conn.execute(pending.limit(1))).first():
+                return []
+            # Serialize tabs and devices with the existing preferences writer.
+            await conn.execute(
+                insert(settings).values(user_id=user_id, payload="{}").on_conflict_do_nothing()
+            )
+            payload = json.loads((await conn.execute(
+                select(settings.c.payload).where(settings.c.user_id == user_id).with_for_update()
+            )).scalar_one())
+            rows = (await conn.execute(pending)).mappings().all()
+            delivered = set(payload.get("_cleanupNotices", []))
+            current = {row["operation_id"] for row in rows}
+            if current != delivered:
+                payload["_cleanupNotices"] = sorted(current)
+                await conn.execute(
+                    update(settings).where(settings.c.user_id == user_id)
+                    .values(payload=json.dumps(payload))
+                )
+        return [
+            {
+                "id": row["object_id"],
+                "project": row["object_type"] == "project",
+                "connectorId": row["connector_id"],
+                "phase": row["phase"],
+                "reason": row["reason"],
+                "notify": row["operation_id"] not in delivered,
+            }
+            for row in rows
+        ]
+
     async def begin_forward(self, user_id, operation_id, fingerprint):
         table = db.session_forwards
         async with self._engine.begin() as conn:
@@ -60,6 +107,8 @@ class UiSettingsRepositoryMixin:
                     )
                 )
             ).scalar_one_or_none()
+        preferences = json.loads(payload) if payload else {}
+        preferences.pop("_cleanupNotices", None)
         return {
             "autoConsumeResetCredit": False,
             "autoResetWeeklyRemainingPercent": 1,
@@ -69,7 +118,7 @@ class UiSettingsRepositoryMixin:
             "enterMode": "queue",
             "committeeMaxRounds": 10,
             "reviewLoopDefault": False,
-            **(json.loads(payload) if payload else {}),
+            **preferences,
         }
 
     async def set_ai_preferences(self, user_id, values):

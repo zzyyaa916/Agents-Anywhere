@@ -3,8 +3,21 @@
 import { useRef, type RefObject } from "react"
 import { Infinity as InfinityIcon } from "lucide-react"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { EffortSparks } from "@/components/team/effort-sparks"
 
 type Option = { id: string; default?: boolean }
+
+export function PersistentTrack({ thumb = true }: { thumb?: boolean }) {
+  return (
+    <span aria-hidden="true" data-slot="persistent-track"
+      className="pointer-events-none absolute inset-0 flex items-center justify-end rounded-full bg-[linear-gradient(100deg,#402568,#673ca0_52%,#4d2a79)] shadow-inner">
+      <EffortSparks />
+      {thumb && <span className="relative grid size-[26px] place-items-center rounded-full border border-black/10 bg-white text-[#542790] shadow-sm">
+        <InfinityIcon className="size-4" strokeWidth={1.8} />
+      </span>}
+    </span>
+  )
+}
 
 // Persistent uses the same protocol field as a level, but has no slider position.
 export function sliderEfforts<T extends Option>(options: readonly T[]) {
@@ -14,12 +27,13 @@ export function sliderEfforts<T extends Option>(options: readonly T[]) {
   return levels
 }
 
-export function PersistentModeButton({ options, value, disabled, onChange, previousLevel }: {
+export function PersistentModeButton({ options, value, disabled, onChange, previousLevel, inline = false }: {
   options: readonly Option[]
   value: string
   disabled?: boolean
   onChange: (id: string) => void
   previousLevel?: RefObject<string | null>
+  inline?: boolean
 }) {
   const localLevel = useRef<string | null>(null)
   const previous = previousLevel ?? localLevel
@@ -37,7 +51,9 @@ export function PersistentModeButton({ options, value, disabled, onChange, previ
             aria-label="Persistent"
             aria-pressed={active}
             disabled={disabled || (active && !levels.length)}
-            className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:border-[#3b5bdb] hover:text-[#3b5bdb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b5bdb] aria-pressed:border-[#3b5bdb] aria-pressed:bg-[#3b5bdb] aria-pressed:text-white disabled:cursor-not-allowed disabled:opacity-50"
+            className={`inline-flex size-[30px] shrink-0 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:border-[#60349b] hover:text-[#60349b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60349b] disabled:cursor-not-allowed disabled:opacity-50 ${inline && active
+              ? "absolute right-0 border-black/10 bg-white text-[#542790] shadow-sm"
+              : "aria-pressed:border-[#542790] aria-pressed:bg-[#542790] aria-pressed:text-white"}`}
             onClick={() => {
               if (active) {
                 const restore = levels.find(item => item.id === previous.current) ?? levels.find(item => item.default) ?? levels[0]

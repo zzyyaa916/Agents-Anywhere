@@ -1225,6 +1225,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     }
     let generation = 0
     const read = async () => {
+      if (document.hidden) return
       const seq = ++generation
       try {
         const { tasks } = await dashboardApi.cleanupTasks(token)
@@ -1244,7 +1245,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
           seen.add(key)
           if (notices.has(key)) continue
           notices.add(key)
-          if (delivered.has(key)) continue
+          if (task.notify === false || delivered.has(key)) continue
           const retry = async () => {
             if (!active || retrying.has(key)) return
             const device = cleanupDevices.current.find(item => item.id === task.connectorId)
@@ -1279,10 +1280,12 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     void read()
     const timer = window.setInterval(() => { if (!document.hidden) void read() }, 30000)
     window.addEventListener("online", read)
+    document.addEventListener("visibilitychange", read)
     return () => {
       active = false
       window.clearInterval(timer)
       window.removeEventListener("online", read)
+      document.removeEventListener("visibilitychange", read)
       for (const id of notices) toast.dismiss(id)
     }
   }, [authSession?.accessToken, authSession?.userId, deleteSession, deleteProject])

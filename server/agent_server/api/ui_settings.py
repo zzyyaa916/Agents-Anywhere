@@ -97,6 +97,11 @@ async def notifications(conn: HTTPConnection, user: User):
     return {"notifications": await conn.app.state.store.notifications(user)}
 
 
+@router.post("/notifications/cleanup/claim")
+async def claim_cleanup_notices(conn: HTTPConnection, user: User):
+    return {"tasks": await conn.app.state.store.claim_cleanup_notices(user)}
+
+
 @router.get("/quota/codex/reset-credits")
 async def reset_credits(conn: HTTPConnection, user: User):
     preferences = await conn.app.state.store.ai_preferences(user)
