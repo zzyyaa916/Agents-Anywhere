@@ -201,7 +201,7 @@ async function submit(host) {
 test('discussion sliders show sparks only at the last available effort and clear them on return', async t => {
   const levels = {
     claude: ['low', 'medium', 'high', 'xhigh', 'max'],
-    codex: ['low', 'medium', 'high', 'xhigh', 'max', 'ultra'],
+    codex: ['low', 'medium', 'high', 'xhigh', 'max', 'ultra', 'persistent'],
   }
   const {host, load} = await mount(t, true, {catalog: async (_, device, runtime) => {
     const response = sample(runtime)
@@ -218,6 +218,10 @@ test('discussion sliders show sparks only at the last available effort and clear
     for (const [index, id] of efforts.entries()) {
       if (index) await raiseEffort(slider)
       assert.equal(hasSparks(), index === efforts.length - 1, runtime + '/' + id)
+      if (id === 'persistent') {
+        assert.equal(slider.getAttribute('aria-valuetext'), 'Persistent')
+        assert.match(card.textContent, /Persistent/)
+      }
     }
     await act(async () => slider.dispatchEvent(new window.KeyboardEvent('keydown', {key: 'ArrowLeft', bubbles: true})))
     assert.equal(hasSparks(), false)

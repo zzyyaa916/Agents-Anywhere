@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { EffortSparks } from "@/components/team/effort-sparks"
+import { effortDisplayName } from "@/components/session/catalog-selection"
 
 import { cn } from "@/lib/utils"
 
@@ -21,6 +22,7 @@ export function TeamEffortSlider({
   const trackRef = React.useRef<HTMLDivElement | null>(null)
   const [dragging, setDragging] = React.useState(false)
   const index = Math.max(0, values.findIndex((item) => item.id === value))
+  const label = effortDisplayName(values[index]?.id ?? value, values[index]?.label ?? value)
   const count = values.length
   const fraction = count > 1 ? index / (count - 1) : 0
   const isMax = count > 1 && index === count - 1
@@ -59,7 +61,7 @@ export function TeamEffortSlider({
         aria-valuemin={1}
         aria-valuemax={Math.max(1, count)}
         aria-valuenow={index + 1}
-        aria-valuetext={values[index]?.label ?? value}
+        aria-valuetext={label}
         aria-disabled={disabled || count <= 1}
         tabIndex={disabled || count <= 1 ? -1 : 0}
         className={cn(
@@ -112,7 +114,7 @@ export function TeamEffortSlider({
           }}
         />
       </div>
-      <b className={cn("min-w-[34px] text-[13px] font-normal text-[#3b5bdb]", isMax && "text-[#8b5cf6]")}>{values[index]?.label ?? value}</b>
+      <b className={cn("min-w-[34px] text-[13px] font-normal text-[#3b5bdb]", isMax && "text-[#8b5cf6]")}>{label}</b>
     </div>
   )
 }

@@ -1209,7 +1209,9 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     const token = authSession?.accessToken
-    if (!token) return
+    const userId = authSession?.userId
+    if (!token || !userId) return
+    const storageKey = `aa.cleanup-notices.v1:${userId}`
     let active = true
     const notices = new Set<string>()
     const retrying = new Set<string>()
@@ -1227,12 +1229,22 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       try {
         const { tasks } = await dashboardApi.cleanupTasks(token)
         if (!active || seq !== generation || !Array.isArray(tasks)) return
+        // Remember delivery, including reloads before the close animation or timer ends.
+        // Only an authoritative task list can retire a notice and allow a future one.
+        let stored: string | null = null
+        const delivered = new Set<string>()
+        try {
+          stored = window.localStorage.getItem(storageKey)
+          const ids: unknown = stored && JSON.parse(stored)
+          if (Array.isArray(ids)) for (const id of ids) if (typeof id === "string") delivered.add(id)
+        } catch { /* Storage may be disabled. Keep deduplicating in this tab. */ }
         const seen = new Set<string>()
         for (const task of tasks) {
-          const key = JSON.stringify([task.connectorId, task.project, task.id])
+          const key = JSON.stringify(["cleanup", userId, task.connectorId, task.project, task.id])
           seen.add(key)
           if (notices.has(key)) continue
           notices.add(key)
+          if (delivered.has(key)) continue
           const retry = async () => {
             if (!active || retrying.has(key)) return
             const device = cleanupDevices.current.find(item => item.id === task.connectorId)
@@ -1245,17 +1257,23 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
               if (task.project) await deleteProject(task.id)
               else await deleteSession(task.id)
             } catch { if (active) toast.error("清理仍未完成，请核对设备状态") }
-            finally { retrying.delete(key); notices.delete(key); if (active) void read() }
+            finally { retrying.delete(key); if (active) void read() }
           }
           const confirmAgain = task.phase === "prepare" && task.project
           const owner = cleanupDevices.current.find(device => device.id === task.connectorId)
           toast.warning(`${owner?.name || task.connectorId} · ${task.id} · ${reasons[task.reason ?? ""] ?? "清理待确认"}`, {
-            id: key, duration: 12000, closeButton: true,
+            id: key, duration: 15000, closeButton: true,
+            className: "data-[removed=true]:hidden!",
             description: confirmAgain ? "请在原项目重新确认删除范围" : "设备清理尚未完成",
             action: confirmAgain ? undefined : { label: "重试此设备", onClick: () => void retry() },
           })
         }
         for (const id of notices) if (!seen.has(id)) { toast.dismiss(id); notices.delete(id) }
+        try {
+          const next = JSON.stringify([...notices])
+          if (!notices.size && stored !== null) window.localStorage.removeItem(storageKey)
+          else if (notices.size && next !== stored) window.localStorage.setItem(storageKey, next)
+        } catch { /* Quota or private browser restrictions. */ }
       } catch { /* Keep the existing notices until the server confirms their removal. */ }
     }
     void read()
@@ -1267,7 +1285,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       window.removeEventListener("online", read)
       for (const id of notices) toast.dismiss(id)
     }
-  }, [authSession?.accessToken, deleteSession, deleteProject])
+  }, [authSession?.accessToken, authSession?.userId, deleteSession, deleteProject])
 
   const archiveProjectSessions = React.useCallback(async (projectId: string): Promise<boolean> => {
     const token = authSession?.accessToken

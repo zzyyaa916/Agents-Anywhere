@@ -21,6 +21,7 @@ class Socket {
 globalThis.WebSocket = Socket
 const { createElement: h, act } = await import('react')
 const { createRoot } = await import('react-dom/client')
+const { toast, Toaster } = await import('sonner')
 const { NextIntlClientProvider } = await import('next-intl')
 const hooks = registerSource()
 const authHooks = registerHooks({ load(url, context, nextLoad) {
@@ -57,10 +58,79 @@ async function render(t, { sidebar = false, archives = false } = {}) {
   }
   const container = document.createElement('div'); document.body.append(container)
   const root = createRoot(container)
-  await act(async () => root.render(h(NextIntlClientProvider, { locale: 'zh-CN', messages, timeZone: 'Asia/Shanghai' }, h(WorkspaceProvider, null, h(Probe), sidebar ? h(SidebarProvider, null, h(AppSidebar)) : null))))
+  let mount = 0
+  const reload = () => act(async () => root.render(h(NextIntlClientProvider, { locale: 'zh-CN', messages, timeZone: 'Asia/Shanghai' }, h(WorkspaceProvider, {key: ++mount}, h(Probe), sidebar ? h(SidebarProvider, null, h(AppSidebar)) : null))))
+  await reload()
   t.after(async () => { await act(async () => root.unmount()); container.remove() })
-  return { calls, container, get state() { return state }, async emit(value) { await act(async () => { Socket.instances.at(-1).emit(value); await delay(30) }) } }
+  return { calls, container, reload, get state() { return state }, async emit(value) { await act(async () => { Socket.instances.at(-1).emit(value); await delay(30) }) } }
 }
+test('cleanup notifications show once across reloads, reconnects and retries, scoped by user and pending task', async t => {
+  const original = ['one','two','three'].map(id => ({id, connectorId:'conn', project:false, phase:'commit', reason:'timeout'}))
+  let tasks = original
+  t.mock.method(dashboardApi, 'cleanupTasks', async () => ({tasks}))
+  const remove = t.mock.method(dashboardApi, 'deleteSession', async () => { throw Error('still pending') })
+  const warnings = t.mock.method(toast, 'warning', () => {})
+  t.mock.method(toast, 'error', () => {})
+  t.mock.method(toast, 'dismiss', () => {})
+  const view = await render(t)
+  assert.equal(warnings.mock.callCount(), 3)
+  for (const {arguments:[,options]} of warnings.mock.calls) {
+    assert.equal(options.duration, 15000)
+    assert.equal(options.closeButton, true)
+  }
+  await view.reload()
+  await act(async () => window.dispatchEvent(new Event('online')))
+  assert.equal(warnings.mock.callCount(), 3)
+  assert.equal(remove.mock.callCount(), 0)
+  tasks = [...original, {...original[0],connectorId:'other'}]
+  await view.reload()
+  assert.equal(warnings.mock.callCount(), 4)
+  await act(async () => warnings.mock.calls.at(-1).arguments[1].action.onClick())
+  assert.equal(remove.mock.callCount(), 1)
+  assert.equal(warnings.mock.callCount(), 4)
+  tasks = original
+  await view.reload()
+  tasks = [...original, {...original[0],connectorId:'other'}]
+  await view.reload()
+  assert.equal(warnings.mock.callCount(), 5)
+  globalThis.inventoryAuth.session = {userId:'another',accessToken:'different-token'}
+  await view.reload()
+  assert.equal(warnings.mock.callCount(), 9)
+})
+test('the cleanup close button and 15s timeout dismiss without deleting or replaying on reload', async t => {
+  const tasks = ['manual','auto'].map(id => ({id, connectorId:'conn', project:false, phase:'commit', reason:'timeout'}))
+  t.mock.method(dashboardApi, 'cleanupTasks', async () => ({tasks}))
+  const remove = t.mock.method(dashboardApi, 'deleteSession', async () => {})
+  const host = document.createElement('div')
+  document.body.append(host)
+  const toaster = createRoot(host)
+  t.after(async () => { await act(async () => toaster.unmount()); host.remove() })
+  await act(async () => toaster.render(h(Toaster)))
+  const timers = new Set()
+  const {setTimeout: start, clearTimeout: cancel} = globalThis
+  t.mock.method(globalThis, 'setTimeout', (fn, ms, ...args) => {
+    if (ms !== 15000) return start(fn, ms, ...args)
+    timers.add(fn)
+    return fn
+  })
+  t.mock.method(globalThis, 'clearTimeout', id => { if (!timers.delete(id)) cancel(id) })
+  const view = await render(t)
+  await act(async () => delay(50))
+  const active = () => [...host.querySelectorAll('[data-sonner-toast]:not([data-removed="true"])')]
+  assert.equal(active().length, 2)
+  await act(async () => active()[0].querySelector('[data-close-button]').click())
+  assert.equal(active().length, 1)
+  // Sonner unmounts a dismissed toast after its animation cleanup.
+  await act(async () => delay(260))
+  assert.equal(timers.size, 1)
+  await act(async () => { for (const expire of [...timers]) expire() })
+  assert.equal(active().length, 0)
+  await act(async () => delay(260))
+  await view.reload()
+  await act(async () => delay(50))
+  assert.equal(active().length, 0)
+  assert.equal(remove.mock.callCount(), 0)
+})
 function projectButton(container, name) {
   const button = [...container.querySelectorAll('button[aria-expanded]')].find(button => button.textContent.includes(name))
   assert.ok(button, `Missing project ${name}`)
