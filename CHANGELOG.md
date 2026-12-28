@@ -87,6 +87,11 @@
 
 - 新增 UI 2.9 后端接口说明与讨论成员配置接口说明。
 
+## 2.9.3（2026-12-28）· Windows 与 Android Fork
+
+- Windows 和 Android 默认使用与生产网页相同的工作台，保留客户端更新和本机功能入口。
+- Android 根据可用窗口避让挖孔、系统栏和软键盘，针对 Mate 80 屏幕比例优化，横屏下更新对话框可滚动。
+
 ## 2.9.2（2026-12-28）· Windows Fork
 
 - Windows 桌面端可通过应用内更新安装新版，内置 Connector 支持从 Codex SDK 的用量通知中提取 Token 数据。详见[发布说明](docs/releases/2.9.2-fork.md)。

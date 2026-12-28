@@ -6,7 +6,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -44,11 +48,14 @@ fun AppUpdatePromptDialog(
     ) {
         Column(
             modifier = Modifier
-                .padding(horizontal = 22.dp)
+                .safeDrawingPadding()
+                .padding(horizontal = 18.dp, vertical = 10.dp)
+                .widthIn(max = 520.dp)
                 .fillMaxWidth()
                 .clip(shape)
                 .background(colors.dialogSurface)
                 .border(1.dp, colors.border, shape)
+                .verticalScroll(rememberScrollState())
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
@@ -189,7 +196,8 @@ private fun UpdateDialogButton(
     val shape = RoundedCornerShape(14.dp)
     androidx.compose.foundation.layout.Box(
         modifier = modifier
-            .height(46.dp)
+            .heightIn(min = 48.dp)
+            .padding(vertical = 3.dp)
             .clip(shape)
             .background(if (primary) colors.primaryAction.copy(alpha = if (enabled) 1f else 0.42f) else colors.secondaryActionSurface)
             .noRippleClickable(enabled = enabled, onClick = onClick),

@@ -10,6 +10,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -74,6 +75,16 @@ class MainActivity : ComponentActivity() {
         oauthCallbackUri.value = intent?.data
         setContent {
             AgentsAnywhereTheme(appearanceMode = appearanceMode) {
+                var localMode by rememberSaveable { mutableStateOf(false) }
+                if (!localMode) {
+                    WebWorkspace(
+                        updates = appUpdateViewModel,
+                        install = ::requestUpdateInstall,
+                        openLocal = { localMode = true },
+                        minimize = { moveTaskToBack(true) },
+                    )
+                    return@AgentsAnywhereTheme
+                }
                 AgentsAnywhereApp(
                     appearanceMode = appearanceMode,
                     languageMode = languageMode,

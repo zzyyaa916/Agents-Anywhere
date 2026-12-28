@@ -104,7 +104,19 @@ class AppUpdateViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    // The web workspace owns its browser session. Public release checks need no AA credentials.
+    private var webWorkspace = false
+
+    fun useWebWorkspace() {
+        if (!webWorkspace) {
+            resetSession()
+            webWorkspace = true
+            checkForUpdate(showPrompt = true)
+        }
+    }
+
     fun syncSession(allowed: Boolean) {
+        webWorkspace = false
         sessionActive = allowed
         val serverUrl = authenticatedServer()
         if (serverUrl == null) {
@@ -117,6 +129,7 @@ class AppUpdateViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     private fun authenticatedServer(): String? {
+        if (webWorkspace) return BuildConfig.OFFICIAL_SERVER_URL
         if (!sessionActive || !authSessionStore.hasAuthSession()) return null
         return authSessionStore.readServerUrl().takeIf(String::isNotBlank)
     }
