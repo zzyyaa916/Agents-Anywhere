@@ -34,6 +34,7 @@ import {
   desktopOnboardingRoute,
   type DesktopOnboardingEntry,
 } from "./desktop-onboarding";
+import { createWebWorkspace } from "./web-workspace";
 import { DesktopUpdateService } from "./desktop-updates";
 import { validateTitleBarColors } from "./title-bar";
 import type { BackendInit } from "./backend/protocol";
@@ -469,18 +470,67 @@ function showMainWindow(): void {
   window.focus();
 }
 
+let webWindow: BrowserWindow | null = null;
+let webUpdateBusy = false;
+function webMode(): boolean {
+  return process.platform === "win32" && app.isPackaged && !process.env.WORKBENCH_WEB_URL;
+}
+
+async function checkWebUpdate(manual = true): Promise<void> {
+  if (!updates || webUpdateBusy || isQuitting) return;
+  webUpdateBusy = true;
+  try {
+    const result = await updates.check(activeDesktopServer());
+    if (isQuitting) return;
+    if (!result.available) {
+      if (manual) await dialog.showMessageBox({ message: result.error ? "检查失败，请稍后重试" : "当前已是最新版本" });
+      return;
+    }
+    if (!manual && result.ignored) return;
+    const choice = await dialog.showMessageBox({
+      message: "发现新版本 " + result.latestVersion,
+      detail: "请先结束本机任务。下载并校验安装包后将退出应用并启动安装程序。",
+      buttons: ["下载并退出安装", "稍后", "忽略此版本"], defaultId: 1, cancelId: 1,
+    });
+    if (choice.response === 2) updates.ignoreVersion();
+    if (choice.response !== 0 || isQuitting) return;
+    const installed = await updates.download();
+    if (installed.error && !isQuitting) await dialog.showMessageBox({ message: "更新未完成，请从托盘菜单重试。" });
+  } finally {
+    webUpdateBusy = false;
+    webWindow?.setProgressBar(-1);
+  }
+}
+
+function showWorkspace(): void {
+  if (isQuitting) return;
+  if (!webMode()) return showMainWindow();
+  if (!webWindow || webWindow.isDestroyed()) {
+    webWindow = createWebWorkspace({
+      icon: appWindowIcon(), local: showMainWindow, update: () => void checkWebUpdate(), quitting: () => isQuitting,
+    });
+    webWindow.on("closed", () => { webWindow = null; });
+    void checkWebUpdate(false);
+  }
+  if (webWindow.isMinimized()) webWindow.restore();
+  webWindow.show();
+  webWindow.focus();
+}
+
 function createWindowsTray(): void {
   if (process.platform !== "win32" || tray) return;
   const iconPath = path.join(app.isPackaged ? process.resourcesPath : app.getAppPath(), "build", "icon.ico");
   tray = new Tray(iconPath);
   tray.setToolTip(APP_NAME);
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: "打开 Agents Anywhere", click: () => showMainWindow() },
+    { label: "打开 Agents Anywhere", click: showWorkspace },
+    { label: "本机工具与 Connector", click: showMainWindow },
+    { label: "检查客户端更新", click: () => void checkWebUpdate() },
     ...nativeLoginMenu(),
     { type: "separator" },
     { label: "退出", click: () => { void requestQuit({ confirm: true }); } },
   ]));
-  tray.on("click", () => showMainWindow());
+  tray.on("click", showWorkspace);
 }
 
 function hideDockIfIdle(): void {
@@ -632,6 +682,7 @@ function appendMainLog(entry: string | Partial<ConnectorLogEntry>): void {
 }
 
 function syncDesktopUpdateSession(serverUrl: unknown) {
+  if (webUpdateBusy) return updates?.getState() ?? null;
   const saved = serverStore?.getSaved();
   let connection: DesktopServerConnection | null = null;
   if (saved && typeof serverUrl === "string" && serverUrl.trim()) {
@@ -1044,6 +1095,7 @@ async function requestQuit({ confirm = false }: { confirm?: boolean } = {}): Pro
 }
 
 function quiesceRendererForShutdown(): void {
+  webWindow?.destroy();
   const window = mainWindow;
   if (!window || window.isDestroyed()) return;
   window.destroy();
@@ -1092,7 +1144,12 @@ if (hasSingleInstanceLock) {
         // The update button authorizes quitting; use normal Connector cleanup.
         setImmediate(() => { void requestQuit(); });
       },
-      onState: (state) => sendToRenderer("workbench:updates:state", state),
+      onState: (state) => {
+        if (webUpdateBusy && webWindow && state.phase === "downloading") {
+          webWindow.setProgressBar(state.totalBytes ? state.downloadedBytes / state.totalBytes : 2);
+        }
+        sendToRenderer("workbench:updates:state", state);
+      },
     });
     createWindowsTray();
     // A silent login-item launch must not flash a window when this machine
@@ -1105,7 +1162,11 @@ if (hasSingleInstanceLock) {
       await waitForOwnership(10_000);
       showOnLaunch = ownership.status !== "owned";
     }
-    createMainWindow(showOnLaunch, await resolveLaunchRoute(silentLoginLaunch));
+    if (webMode() && !initialOnboarding && pendingDesktopOAuthCallbacks.length === 0) {
+      if (showOnLaunch) showWorkspace();
+    } else {
+      createMainWindow(showOnLaunch, await resolveLaunchRoute(silentLoginLaunch));
+    }
     if (app.isPackaged && ownership.status === "owned") await drainDesktopOAuthCallbacks();
     if (process.platform === "darwin" && app.dock) app.dock.setIcon(appWindowIcon());
     if (!showOnLaunch) hideDockIfIdle();
@@ -1117,7 +1178,7 @@ if (hasSingleInstanceLock) {
     void requestQuit();
   });
 
-  app.on("activate", () => showMainWindow());
+  app.on("activate", showWorkspace);
   app.on("second-instance", (_event, argv) => {
     const onboarding = desktopOnboardingFromArgv(argv);
     if (onboarding) queueDesktopOnboarding(onboarding);
@@ -1125,7 +1186,8 @@ if (hasSingleInstanceLock) {
       const rawUrl = desktopOAuthUrlFromArgv(argv);
       if (rawUrl) queueDesktopOAuthCallback(rawUrl);
     }
-    showMainWindow();
+    if (onboarding || desktopOAuthUrlFromArgv(argv)) showMainWindow();
+    else showWorkspace();
   });
   app.on("window-all-closed", () => {
     // Connector cleanup is handled by the explicit quit flow.

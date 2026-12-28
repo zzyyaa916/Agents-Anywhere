@@ -85,6 +85,7 @@ class MainActivity : ComponentActivity() {
                     )
                     return@AgentsAnywhereTheme
                 }
+                androidx.activity.compose.BackHandler { localMode = false }
                 AgentsAnywhereApp(
                     appearanceMode = appearanceMode,
                     languageMode = languageMode,

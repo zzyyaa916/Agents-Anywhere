@@ -29,6 +29,7 @@ function quitFixture(options: { confirm?: boolean; shutdown?: () => Promise<void
   const globals = {
     isQuitting: false,
     shutdownComplete: false,
+    webWindow: null,
     shutdownPromise: null,
     tray: null as { destroy: () => void } | null,
     confirmQuit: async () => { calls.push("confirm"); return options.confirm ?? true; },
@@ -164,7 +165,9 @@ test("Windows tray opens the app, cancels exit, and shuts down only after confir
       APP_NAME: "Agents Anywhere",
       Tray: TestTray,
       Menu: { buildFromTemplate: (items: TrayItem[]) => items },
-      showMainWindow: () => fixture.calls.push("show"),
+      showWorkspace: () => fixture.calls.push("show"),
+      showMainWindow: () => fixture.calls.push("local"),
+      checkWebUpdate: () => fixture.calls.push("update"),
       confirmQuit: async () => { fixture.calls.push("confirm"); return confirm; },
       requestQuit: fixture.requestQuit,
       openNativeLogin: async (runtime: string) => { fixture.calls.push(`login-${runtime}`); },
@@ -177,7 +180,9 @@ test("Windows tray opens the app, cancels exit, and shuts down only after confir
     assert.equal(globals.tray, tray, "initialization must retain a single tray instance");
     tray.emit("click");
     tray.menu.find((item) => item.label === "打开 Agents Anywhere")!.click!();
-    assert.deepEqual(fixture.calls, ["show", "show"]);
+    tray.menu.find(item => item.label === "本机工具与 Connector")!.click!();
+    tray.menu.find(item => item.label === "检查客户端更新")!.click!();
+    assert.deepEqual(fixture.calls, ["show", "show", "local", "update"]);
     fixture.calls.length = 0;
     tray.menu.find(item => item.label === "登录独立 Codex 账号")!.click!();
     tray.menu.find(item => item.label === "登录独立 Claude Code 账号")!.click!();
@@ -246,6 +251,7 @@ test("updates require an authenticated server matching a saved server and never 
   let saved: DesktopServerConnection | null = null;
   const calls: Array<DesktopServerConnection | null> = [];
   const { syncDesktopUpdateSession } = loadFunctions(["syncDesktopUpdateSession"], {
+    webUpdateBusy: false,
     serverStore: { getSaved: () => saved, get: () => assert.fail("Update checks must not use fallback settings") },
     normalizeServerOrigin,
     updates: { check: (connection: DesktopServerConnection | null) => { calls.push(connection); } },
@@ -315,4 +321,24 @@ test("a backend that stops after ready opens the gate, and its recheck starts a 
   const failed = await restartDesktopBackend();
   assert.equal(failed.status, "error");
   assert.deepEqual(plain(published.at(-1)?.recovery), { kind: "backendStopped" }, "a failed restart can be retried");
+});
+
+test("Windows launches one web workspace and keeps local tools on a separate action", () => {
+  const calls: string[] = [];
+  let tools: (() => void) | undefined;
+  const { showWorkspace } = loadFunctions(["showWorkspace", "webMode"], {
+    process: { platform: "win32", env: {} }, app: { isPackaged: true }, isQuitting: false,
+    webWindow: null, appWindowIcon: () => "icon", showMainWindow: () => calls.push("tools"),
+    checkWebUpdate: (manual: boolean) => calls.push("update-" + manual),
+    createWebWorkspace: (options: { local: () => void }) => {
+      tools = options.local;
+      calls.push("create");
+      return { on: () => {}, isDestroyed: () => false, isMinimized: () => false,
+        show: () => calls.push("show"), focus: () => calls.push("focus") };
+    },
+  });
+  showWorkspace();
+  showWorkspace();
+  tools!();
+  assert.deepEqual(calls, ["create", "update-false", "show", "focus", "show", "focus", "tools"]);
 });

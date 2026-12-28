@@ -139,3 +139,10 @@ dependencies {
 tasks.named("check") {
     dependsOn(rootProject.tasks.named("checkLegacyRoutes"))
 }
+
+// GitHub runners can be rate limited by repo1 when Robolectric fetches its Android runtime.
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+    if (System.getenv("GITHUB_ACTIONS") == "true") {
+        systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
+    }
+}
