@@ -11,6 +11,7 @@ class SupportedSourceTests(unittest.TestCase):
     def test_deployed_versions_are_supported(self):
         self.assertTrue({'2.6.5', '2.6.6', '2.6.7', '2.7.0', module['VERSION']} <= set(module['SUPPORTED_SOURCE_VERSIONS']))
         self.assertIn('2.8.0', module['SUPPORTED_SOURCE_VERSIONS'])
+        self.assertIn('2.9.1', module['SUPPORTED_SOURCE_VERSIONS'])
         self.assertNotIn('2.10.0', module['SUPPORTED_SOURCE_VERSIONS'])
 
 
