@@ -9,7 +9,7 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Base64
 import java.util.concurrent.atomic.AtomicBoolean
-import org.json.JSONObject
+
 
 class WebLoginSession internal constructor(
     val serverUrl: String,
@@ -103,87 +103,6 @@ internal fun parseWebLoginCallback(
 internal fun pkceChallenge(codeVerifier: String): String {
     val digest = MessageDigest.getInstance("SHA-256").digest(codeVerifier.toByteArray(Charsets.UTF_8))
     return Base64.getUrlEncoder().withoutPadding().encodeToString(digest)
-}
-
-internal fun webLoginApiOriginBridgeScript(webOrigin: String): String {
-    val origin = requireNotNull(normalizeServerOrigin(webOrigin)) {
-        "Web login URL must be an HTTP(S) origin."
-    }
-    // Web requests use the login site's API proxy; native requests use serverUrl.
-    val legacyApiRoute = usesLegacyApiRoute(origin)
-    return """
-         (() => {
-           const webOrigin = ${JSONObject.quote(origin)};
-           const apiNamespace = "/api/v2";
-           const legacyApiRoute = $legacyApiRoute;
-           const viewportHeightProperty = "--agents-anywhere-android-viewport-height";
-           const installViewportHeightFix = () => {
-             const root = document.documentElement;
-             if (!root) {
-               window.setTimeout(installViewportHeightFix, 0);
-               return;
-             }
-
-             const style = document.createElement("style");
-             // Viewport units can resolve to zero in WebView even when innerHeight is valid.
-             // Cover the login form and OAuth/loading containers as well as the document.
-             style.textContent = `
-               html, body {
-                 height: var(${'$'}{viewportHeightProperty}) !important;
-                 min-height: var(${'$'}{viewportHeightProperty}) !important;
-               }
-               .h-dvh {
-                 height: var(${'$'}{viewportHeightProperty}) !important;
-               }
-               .min-h-screen {
-                 min-height: var(${'$'}{viewportHeightProperty}) !important;
-               }
-             `;
-             root.appendChild(style);
-
-             const updateViewportHeight = () => {
-               const height = window.visualViewport?.height || window.innerHeight;
-               if (height > 0) {
-                 root.style.setProperty(viewportHeightProperty, `${'$'}{Math.round(height)}px`);
-               }
-             };
-             updateViewportHeight();
-             window.addEventListener("resize", updateViewportHeight);
-             window.visualViewport?.addEventListener("resize", updateViewportHeight);
-           };
-           installViewportHeightFix();
-
-           const rewriteApiUrl = (value) => {
-            try {
-              const url = new URL(String(value), window.location.href);
-              if (url.pathname !== apiNamespace && !url.pathname.startsWith(apiNamespace + "/")) return value;
-              const pathname = legacyApiRoute
-                ? (url.pathname.substring(apiNamespace.length) || "/")
-                : url.pathname;
-              return webOrigin + pathname + url.search + url.hash;
-            } catch (_) {
-              return value;
-            }
-          };
-
-          const nativeFetch = window.fetch.bind(window);
-          window.fetch = (input, init) => {
-            if (typeof input === "string" || input instanceof URL) {
-              return nativeFetch(rewriteApiUrl(input), init);
-            }
-            if (input instanceof Request) {
-              const rewritten = rewriteApiUrl(input.url);
-              if (rewritten !== input.url) return nativeFetch(new Request(rewritten, input), init);
-            }
-            return nativeFetch(input, init);
-          };
-
-          const nativeOpen = XMLHttpRequest.prototype.open;
-          XMLHttpRequest.prototype.open = function(method, url, ...rest) {
-            return nativeOpen.call(this, method, rewriteApiUrl(url), ...rest);
-          };
-        })();
-    """.trimIndent()
 }
 
 private fun randomUrlSafeString(byteCount: Int): String {

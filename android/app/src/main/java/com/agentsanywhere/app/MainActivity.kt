@@ -8,13 +8,10 @@ import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.*
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -22,14 +19,12 @@ import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.disk.DiskCache
 import coil3.memory.MemoryCache
-import com.agentsanywhere.app.app.AgentsAnywhereApp
 import com.agentsanywhere.app.feature.auth.WebLoginViewModel
 import com.agentsanywhere.app.feature.update.AppUpdateInstaller
 import com.agentsanywhere.app.feature.update.AppUpdateViewModel
 import com.agentsanywhere.app.ui.designsystem.AAAppearanceMode
 import com.agentsanywhere.app.ui.designsystem.AALanguageMode
 import com.agentsanywhere.app.ui.designsystem.AgentsAnywhereTheme
-import com.agentsanywhere.app.ui.screens.home.HomeSidebarViewMode
 import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
@@ -37,7 +32,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okio.Path.Companion.toOkioPath
 
-internal val LocalOpenWebWorkspace = staticCompositionLocalOf<() -> Unit> { {} }
 
 class MainActivity : ComponentActivity() {
     private val oauthCallbackUri = mutableStateOf<Uri?>(null)
@@ -45,7 +39,6 @@ class MainActivity : ComponentActivity() {
     private val appUpdateViewModel by viewModels<AppUpdateViewModel>()
     private var appearanceMode by mutableStateOf(AAAppearanceMode.System)
     private var languageMode by mutableStateOf(AALanguageMode.System)
-    private var sidebarViewMode by mutableStateOf(HomeSidebarViewMode.Project)
     private var pendingUpdateApk: File? = null
     private var installingUpdate = false
 
@@ -75,51 +68,17 @@ class MainActivity : ComponentActivity() {
             ?: AAAppearanceMode.System
         languageMode = preferences.getString(KEY_LANGUAGE_MODE, AALanguageMode.System)
             ?: AALanguageMode.System
-        sidebarViewMode = HomeSidebarViewMode.normalize(
-            preferences.getString(KEY_SIDEBAR_VIEW_MODE, HomeSidebarViewMode.Project),
-        )
         oauthCallbackUri.value = intent?.data
         setContent {
             AgentsAnywhereTheme(appearanceMode = appearanceMode) {
-                var web by rememberSaveable { mutableStateOf(true) }
-                if (web) {
-                    WebWorkspace(
-                        updates = appUpdateViewModel,
-                        install = ::requestUpdateInstall,
-                        openLocal = { web = false },
-                    )
-                } else {
-                    CompositionLocalProvider(LocalOpenWebWorkspace provides { web = true }) {
-                        // Descendants consume only the remaining IME inset. Do not add it twice.
-                        Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))) {
-                            AgentsAnywhereApp(
-                                appearanceMode = appearanceMode,
-                                languageMode = languageMode,
-                                sidebarViewMode = sidebarViewMode,
-                                onAppearanceModeChange = { mode ->
-                                    appearanceMode = mode
-                                    preferences.edit().putString(KEY_APPEARANCE_MODE, mode).apply()
-                                },
-                                onLanguageModeChange = { mode ->
-                                    preferences.edit().putString(KEY_LANGUAGE_MODE, mode).apply()
-                                    if (mode != languageMode) {
-                                        languageMode = mode
-                                        recreate()
-                                    }
-                                },
-                                onSidebarViewModeChange = { mode ->
-                                    sidebarViewMode = HomeSidebarViewMode.normalize(mode)
-                                    preferences.edit().putString(KEY_SIDEBAR_VIEW_MODE, sidebarViewMode).apply()
-                                },
-                                oauthCallbackUri = oauthCallbackUri.value,
-                                onOAuthCallbackConsumed = { oauthCallbackUri.value = null },
-                                webLoginViewModel = webLoginViewModel,
-                                appUpdateViewModel = appUpdateViewModel,
-                                onInstallUpdate = ::requestUpdateInstall,
-                            )
-                        }
-                    }
-                }
+                com.agentsanywhere.app.nativeui.Workspace(
+                    webLoginViewModel, appUpdateViewModel, ::requestUpdateInstall,
+                    oauthCallbackUri.value, { oauthCallbackUri.value = null },
+                    appearanceMode, {
+                        appearanceMode = it
+                        preferences.edit().putString(KEY_APPEARANCE_MODE, it).apply()
+                    },
+                )
             }
         }
     }
@@ -189,6 +148,5 @@ class MainActivity : ComponentActivity() {
         private const val UI_PREFERENCES_NAME = "agents_anywhere_ui"
         private const val KEY_APPEARANCE_MODE = "appearance_mode"
         private const val KEY_LANGUAGE_MODE = "language_mode"
-        private const val KEY_SIDEBAR_VIEW_MODE = "sidebar_view_mode"
     }
 }

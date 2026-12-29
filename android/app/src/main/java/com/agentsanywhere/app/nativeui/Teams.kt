@@ -1,0 +1,210 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+package com.agentsanywhere.app.nativeui
+
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.agentsanywhere.app.R
+import com.agentsanywhere.app.api.*
+import kotlinx.coroutines.*
+import org.json.JSONArray
+import org.json.JSONObject
+
+@Composable internal fun Speak(mode:String,select:(String)->Unit) {
+    val ids=listOf("active","mention_only","silent")
+    Segments(listOf("主动发言","@ 才发言","静默"),ids.indexOf(mode)){select(ids[it])}
+}
+@Composable internal fun Teams(nav:Navigation) {
+    val list=load("/groups",15000)
+    Page {
+        Note("同一组 AI 的两面：讨论是开会，干活是联立现场")
+        Wrap {
+            Act("＋ 新建组",true){nav.create(true)}
+            Act("刷新"){list.refresh()}
+        }
+        Status(list)
+        val groups=list.data?.rows("groups").orEmpty()
+        if(list.data!=null && groups.isEmpty()) Panel { Note("暂无联立组") }
+        groups.forEach { g ->
+            val team=g.optJSONObject("committee")
+            val work=g.optJSONObject("taskGroup")
+            Panel(Modifier.clickable {nav.team(g.s("key"))}) {
+                Heading(team?.s("topic") ?: g.s("name"))
+                Wrap {
+                    (team?.rows("members") ?: work?.optJSONObject("request")?.rows("candidates")).orEmpty().forEach { Mark(it.runtime) }
+                    Note(if(team!=null) when(team.s("status")){"finished"->"讨论已结束";"running"->"讨论中";else->"执行结果待核查"}
+                        else if(work?.s("phase")=="ready")"任务组就绪" else "等待启动")
+                }
+                Note(g.s("lastActivityAt").localTime())
+            }
+        }
+    }
+}
+@Composable internal fun Group(key:String,nav:Navigation) {
+    val path="/groups/"+key.enc()
+    val group=load(path)
+    var tab by rememberSaveable(key){mutableIntStateOf(-1)}
+    val a=actions()
+    var remove by remember {mutableStateOf(false)}
+    Page {
+        Status(group)
+        group.data?.let { g ->
+            val committee=g.s("committeeId")
+            val work=g.s("taskGroupId")
+            val current=if(tab!=-1)tab else if(committee!="")0 else 1
+            Heading(g.s("name"),size=18)
+            Wrap {
+                Segments(listOf("讨论","干活"),current){tab=it}
+                Act("删除组",danger=true){remove=true}
+            }
+            Feedback(a)
+            if(current==0 && committee!="") Discussion(committee)
+            else if(current==1 && work!="") Work(work,nav)
+            else Panel {
+                Heading(if(current==0)"还没建立讨论" else "还没建立任务组")
+                Act(if(a.error!="")"重试关联" else "建立关联",true,!a.busy) {
+                    a.run { call(path+if(current==0)"/committee" else "/task-group","POST",J());group.refresh() }
+                }
+            }
+        }
+    }
+    if(remove) Confirm("删除联立组","该组将从本账号所有设备的联立列表中移除。保留历史会话和项目文件，运行中的任务会继续执行。",{remove=false}){
+        a.run { call(path,"DELETE",J());nav.home(3) }
+    }
+}
+@Composable private fun Discussion(id:String) {
+    val path="/committees/"+id.enc()
+    val r=load(path,6000)
+    val a=actions()
+    var message by rememberSaveable {mutableStateOf("")}
+    var goal by rememberSaveable {mutableStateOf("")}
+    var plan by rememberSaveable {mutableStateOf(false)}
+    var members by remember {mutableStateOf(false)}
+    var conclude by remember {mutableStateOf(false)}
+    val op=rememberSaveable(message,goal,plan){operation()}
+    Status(r)
+    val team=r.data ?: return
+    val list=team.rows("members")
+    Wrap {
+        Act("成员设置"){members=true}
+        if(team.s("status")=="running") Act("结束讨论"){conclude=true}
+    }
+    if(members) Sheet("成员设置",{members=false}) {
+        Feedback(a)
+        list.forEach { member ->
+            val cid=member.s("connectorId").ifBlank {team.cid}
+            val endpoint=path+"/members/"+member.rid.enc()
+            val catalog=load("/connectors/"+cid.enc()+"/runtimes/"+member.rid.enc()+"/catalogs/model")
+            val models=catalog.data?.optJSONObject("catalog")?.options().orEmpty()
+            var choice by remember(member.rid){ mutableStateOf<Selection?>(null) }
+            var mode by remember(member.rid){mutableStateOf(member.s("speakMode","activity").ifBlank{"active"})}
+            Panel {
+                Mark(member.runtime)
+                Heading(member.s("name","runtime"))
+                Speak(mode){mode=it}
+                Status(catalog)
+                val initial=models.find { it.id==member.s("model") }?.pick(member.s("effort"))
+                ModelChoice(models,choice ?: initial){choice=it}
+                Act("保存",enabled=!a.busy) {
+                    a.run {
+                        val body=obj("speakMode" to mode)
+                        choice?.let { body.put("model",it.model).put("effort",it.effort.ifBlank {null}) }
+                        call(endpoint,"PATCH",body);r.refresh();members=false
+                    }
+                }
+            }
+        }
+    }
+    team.rows("messages").forEach { row ->
+        Panel {
+            Wrap {Mark(row.s("senderRuntime"));Heading(row.s("senderName","sender"))}
+            Text(row.s("content"))
+            row.rows("attachments").forEach {Note(it.s("name"))}
+            Note(row.s("createdAt").localTime())
+        }
+    }
+    team.optJSONObject("summary")?.let { summary ->
+        Panel {
+            Heading("讨论总结")
+            Text(summary.s("text"))
+            summary.strings("consensus").forEach {Note("共识 · "+it,green)}
+            summary.rows("disagreements").forEach {Note(it.s("sender")+" · "+it.s("content"))}
+            summary.rows("views").forEach {Note(it.s("name")+" · "+it.s("content"))}
+        }
+    }
+    Feedback(a)
+    if(team.s("status")=="running") {
+        Panel {
+            Wrap {list.forEach {m->Act("@"+m.s("name")){message+="@"+m.s("name")+" "}}}
+            Field("发言",message,3){message=it}
+            Act("计划模式",plan){plan=!plan}
+            Field("目标（可选）",goal){goal=it}
+            Act("发送",true,!a.busy && message.isNotBlank()) {
+                a.run {
+                    call("$path/messages","POST",obj("operationId" to op,"content" to message,"planMode" to plan,"goal" to goal.ifBlank{null}))
+                    message="";r.refresh()
+                }
+            }
+        }
+    }
+    if(conclude) Confirm("结束讨论","结束本次讨论并生成总结？",{conclude=false}){
+        a.run {call("$path/conclude","POST",J());r.refresh()}
+    }
+}
+@Composable internal fun Work(id:String,nav:Navigation) {
+    val path="/task-groups/"+id.enc()
+    val state=load(path,8000)
+    val a=actions()
+    var diff by remember {mutableIntStateOf(-1)}
+    var merge by remember {mutableStateOf(false)}
+    Status(state)
+    val task=state.data ?: return
+    val targets=task.optJSONObject("request")?.rows("candidates").orEmpty()
+    val selected=task.optInt("selected",-1)
+    Feedback(a)
+    task.rows("candidates").forEachIndexed { slot,c ->
+        Panel(selected=selected==slot) {
+            val ai=targets.getOrNull(slot)?.runtime.orEmpty()
+            Wrap {Mark(ai);Heading(aiName(ai)+" · 候选 "+(slot+1))}
+            Note(when(c.s("phase")){"pending"->"等待启动";"dispatching"->"正在派发";"unknown"->"执行结果待核查";"discarded"->"已放弃";else->c.s("status","phase")})
+            c.optJSONObject("tests")?.let {Note(it.s("summary","status"))}
+            Wrap {
+                if(c.s("phase")=="pending") Act("启动",enabled=!a.busy){a.run {call("$path/candidates/$slot/start","POST",J());state.refresh()}}
+                if(c.s("sessionId")!="") {
+                    Act("查看会话"){nav.chat(c.s("sessionId"))}
+                    Act("查看差异"){diff=slot}
+                    if(c.s("phase")=="sent" && c.s("status") !in listOf("running","stopping"))
+                        Act(if(selected==slot)"已选择" else "选择此候选",enabled=!a.busy && selected!=slot){
+                            a.run {call("$path/select","POST",obj("slot" to slot));state.refresh()}
+                        }
+                }
+            }
+        }
+    }
+    if(selected>=0 && task.s("phase")=="ready") Act("合并",true,!a.busy){merge=true}
+    if(merge) Confirm("合并","将候选 "+(selected+1)+" 的变更合并到项目？",{merge=false}){
+        a.run {call("$path/merge","POST",obj("operationId" to operation()));state.refresh()}
+    }
+    if(diff>=0) Sheet("查看差异",{diff=-1}) {
+        val r=load("$path/candidates/$diff/diff")
+        Status(r)
+        r.data?.let { Note(it.s("stat"));Text(it.s("diff").ifBlank{"暂无差异"}) }
+    }
+}
+

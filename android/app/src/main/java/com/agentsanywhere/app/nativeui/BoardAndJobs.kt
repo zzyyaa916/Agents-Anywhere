@@ -1,0 +1,202 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+package com.agentsanywhere.app.nativeui
+
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.agentsanywhere.app.R
+import com.agentsanywhere.app.api.*
+import kotlinx.coroutines.*
+import org.json.JSONArray
+import org.json.JSONObject
+
+import java.time.*
+
+internal fun column(state:String)=when(state){
+    "pending_review","reviewing","needs_changes","decision_required","conflict","merge_blocked"->2
+    "merged"->3
+    "running","stopping","waiting_approval","error","limited","blocked","merging"->1
+    else->0
+}
+private val fuse=setOf("decision_required","merge_blocked","conflict")
+internal fun J.strings(name:String):List<String> {
+    val items=optJSONArray(name) ?: return emptyList()
+    return (0 until items.length()).map { items.optString(it) }
+}
+@Composable internal fun Board(nav:Navigation,decisions:Boolean) {
+    val r=load("/task-groups/board",15000)
+    var filter by rememberSaveable { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var detail by remember { mutableStateOf<J?>(null) }
+    val labels=listOf("全部","Claude","Codex","DeepSeek Harness")
+    val columns=listOf("待办","进行中","待审核","已完成")
+    Page {
+        val types=inventory().associate { it.runtime.rid to it.kind }
+        if(!decisions) {
+            Note("状态随真实业务进度自动更新 · 点卡片看详情")
+            Segments(labels,filter){filter=it}
+        }
+        Wrap {
+            Act("＋ 新建",true){nav.create()}
+            Act("刷新"){r.refresh()}
+        }
+        Status(r)
+        val cards=r.data?.rows("columns").orEmpty().flatMap { block ->
+            block.rows("cards").map { J(it.toString()).put("state",block.s("state")).put("stateLabel",block.s("label")) }
+        }.filter { c ->
+            if(decisions) c.s("state") in fuse || c.s("state")=="waiting_approval"
+            else filter==0 || c.strings("runtimes").any { (types[it] ?: aiName(it)).startsWith(labels[filter]) }
+        }
+        if(!decisions) Segments(columns.mapIndexed { i,label -> label+" "+cards.count { column(it.s("state"))==i } },tab){tab=it}
+        val show=cards.filter { decisions || column(it.s("state"))==tab }
+        if(show.isEmpty() && r.data!=null) Panel { Note(if(decisions)"暂无待拍板事项" else "暂无任务") }
+        show.forEach { c ->
+            Panel(Modifier.clickable { detail=c }) {
+                Heading(c.s("title"),size=15)
+                Wrap {
+                    c.strings("runtimes").forEach { Mark(types[it] ?: it,19) }
+                    Note(c.s("project"))
+                    if(c.s("state") in fuse) Note("熔断待拍板",red)
+                }
+            }
+        }
+    }
+    detail?.let { c ->
+        Sheet(c.s("title"),{detail=null}) {
+            Note(c.s("project")+" · "+c.s("stateLabel","state")+" · "+c.s("lastActivityAt").localTime())
+            if(c.s("kind")=="groups") {
+                val groups=load("/groups")
+                Status(groups)
+                val group=groups.data?.rows("groups")?.find { it.s("taskGroupId")==c.id }
+                if(group!=null) Act("打开联立组",true){nav.team(group.s("key"))}
+                Work(c.id,nav)
+            } else Act("打开会话",true){nav.chat(c.id)}
+        }
+    }
+}
+
+internal val presets=listOf("每天 09:00","每天 23:30","每周一 10:00","每 2 小时","每小时")
+internal fun schedule(i:Int,zone:ZoneId,now:Instant=Instant.now()):J {
+    require(i in presets.indices)
+    val local=now.atZone(zone)
+    if(i>=3) return obj("kind" to "interval","timezone" to zone.id,"startsAt" to now.toString(),"intervalSeconds" to if(i==3)7200 else 3600)
+    val time=listOf(LocalTime.of(9,0),LocalTime.of(23,30),LocalTime.of(10,0))[i]
+    var next=local.toLocalDate().atTime(time).atZone(zone)
+    while(!next.isAfter(local) || (i==2 && next.dayOfWeek!=DayOfWeek.MONDAY)) next=next.plusDays(1)
+    return obj("kind" to if(i==2)"weekly" else "daily","timezone" to zone.id,
+        "startsAt" to next.toInstant().toString(),"weekday" to if(i==2)0 else null)
+}
+@Composable internal fun Jobs(nav:Navigation) {
+    val jobs=load("/scheduled-jobs",20000)
+    var editing by remember { mutableStateOf<J?>(null) }
+    var confirm by remember { mutableStateOf<Pair<String,J>?>(null) }
+    val a=actions()
+    Page {
+        Wrap {
+            Act("＋ 新建定时任务",true){editing=J()}
+            Act("刷新"){jobs.refresh()}
+        }
+        Feedback(a);Status(jobs)
+        val rows=jobs.data?.rows("jobs").orEmpty()
+        if(jobs.data!=null && rows.isEmpty()) Panel { Note("暂无定时任务") }
+        rows.forEach { j ->
+            val enabled=j.optBoolean("enabled")
+            Panel {
+                Row(verticalAlignment=Alignment.CenterVertically) {
+                    Mark(j.runtime)
+                    Heading(j.s("name","content"),Modifier.weight(1f).padding(horizontal=8.dp))
+                    Switch(enabled,{ next->a.run {
+                        call("/scheduled-jobs/"+j.id.enc(),"PATCH",obj("enabled" to next))
+                        jobs.refresh()
+                    } },enabled=!a.busy)
+                }
+                Text(j.s("content"),maxLines=4,overflow=TextOverflow.Ellipsis)
+                val plan=j.optJSONObject("schedule") ?: J()
+                Note(when(plan.s("kind")){"daily"->"每天";"weekly"->"每周";"interval"->"每 "+plan.s("intervalSeconds")+" 秒";else->"一次性"}+" · "+plan.s("timezone"))
+                Note(if(enabled)"下次触发 "+j.s("nextRunAt").localTime() else "已停用",if(enabled)green else dim)
+                Wrap {
+                    Act("立即运行",enabled=!a.busy){confirm="立即运行" to j}
+                    Act("编辑"){editing=j}
+                    Act("删除",danger=true){confirm="删除" to j}
+                    if(j.s("sessionId")!="") Act("查看会话"){nav.chat(j.s("sessionId"))}
+                }
+                j.rows("occurrences").forEach { occ ->
+                    Note(occ.s("scheduledAt").localTime()+" · "+occ.s("status","state"))
+                    if(occ.s("status","state")=="result_unknown")
+                        Act("手动决定重试"){confirm="重试" to obj("id" to j.id,"occurrenceId" to occ.id)}
+                }
+            }
+        }
+    }
+    editing?.let { job -> Sheet(if(job.id.isEmpty())"新建定时任务" else "编辑定时任务",{editing=null}) {
+        JobForm(job){editing=null;jobs.refresh()}
+    } }
+    confirm?.let { (label,j) -> Confirm(label,if(label=="重试")"执行结果尚未确认，重试可能重复执行。" else j.s("name","content"),{confirm=null}) {
+        a.run {
+            val path="/scheduled-jobs/"+j.id.enc()
+            when(label) {
+                "删除"->call(path,"DELETE",J())
+                "重试"->call("$path/occurrences/"+j.s("occurrenceId").enc()+"/retry","POST",J())
+                else->call("$path/run","POST",J())
+            }
+            jobs.refresh()
+        }
+    } }
+}
+@Composable private fun JobForm(job:J,done:()->Unit) {
+    val a=actions()
+    val old=job.optJSONObject("schedule")
+    var name by rememberSaveable { mutableStateOf(job.s("name")) }
+    var content by rememberSaveable { mutableStateOf(job.s("content")) }
+    var preset by rememberSaveable { mutableIntStateOf(if(old==null)0 else -1) }
+    var project by rememberSaveable { mutableStateOf(job.s("projectId")) }
+    var runtime by rememberSaveable { mutableStateOf(job.s("runtimeId")) }
+    val bound=job.s("sessionId")!=""
+    Field("任务名称",name){name=it}
+    Field("指令",content,4){content=it}
+    val projects=load("/projects")
+    Status(projects)
+    val devices=inventory()
+    val list=projects.data?.rows("projects").orEmpty()
+    val matches=devices.filter { d->d.device.id==list.find { it.id==project }?.cid }
+    if(!bound) {
+        Heading("项目")
+        Wrap { list.forEach { p -> Act(p.s("name"),project==p.id){project=p.id; runtime=""} } }
+        Heading("选择 AI")
+        Wrap { matches.forEach { r -> Act(r.runtime.s("displayName","runtimeType"),r.runtime.rid==runtime){runtime=r.runtime.rid} } }
+    } else Note("已有会话 · "+job.s("sessionId"))
+    val zone=old?.s("timezone")?.let { runCatching {ZoneId.of(it)}.getOrNull() } ?: ZoneId.systemDefault()
+    Heading("计划")
+    Note(zone.id)
+    Wrap {
+        if(old!=null) Act("保持当前计划",preset==-1){preset=-1}
+        presets.forEachIndexed { i,label -> Act(label,preset==i){preset=i} }
+    }
+    Feedback(a)
+    Act("保存",true,!a.busy && name.isNotBlank() && content.isNotBlank() && (bound || matches.any { it.runtime.rid==runtime })) {
+        a.run {
+            val body=if(bound)obj("sessionId" to job.s("sessionId")) else obj("projectId" to project,"runtimeId" to runtime,
+                "selections" to if(runtime==job.s("runtimeId"))job.optJSONObject("selections") ?: J() else J())
+            body.put("content",content.trim()).put("name",name.trim()).put("schedule",if(preset<0) old else schedule(preset,zone))
+            if(job.id.isEmpty()) call("/scheduled-jobs","POST",body) else call("/scheduled-jobs/"+job.id.enc(),"PUT",body)
+            done()
+        }
+    }
+}
+

@@ -19,34 +19,7 @@ fun String.asBuildConfigString(): String = "\"" + replace("\\", "\\\\")
     .replace("\n", "\\n")
     .replace("\r", "\\r") + "\""
 
-// AAPT skips underscore-prefixed directories (notably Next's _next). Prefix
-// every segment in the generated asset tree. WorkspaceAssets reverses the mapping.
-val uiExport = rootProject.file("../web-next/out")
-val bundleWorkspace by tasks.registering(Sync::class) {
-    from(uiExport)
-    into(layout.buildDirectory.dir("generated/workspaceAssets"))
-    includeEmptyDirs = false
-    eachFile { path = "workspace/" + path.split('/').joinToString("/") { "p-$it" } }
-}
-
-tasks.configureEach {
-    // Lint also reads main.assets directly, independently of mergeReleaseAssets.
-    if (name == "preBuild" || name.endsWith("Assets") || name.contains("Lint")) {
-        dependsOn(bundleWorkspace)
-    }
-    if (name == "mergeReleaseAssets") {
-        val entry = uiExport.resolve("index.html")
-        inputs.file(entry)
-        doFirst {
-            check(entry.readText().contains("data-aa-android")) {
-                "Build web-next with NEXT_OUTPUT=export and NEXT_PUBLIC_AA_ANDROID=1 before signing"
-            }
-        }
-    }
-}
-
 android {
-    sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/workspaceAssets"))
     namespace = "com.agentsanywhere.app"
     compileSdk = 36
 

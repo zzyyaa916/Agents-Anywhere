@@ -1,0 +1,271 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+package com.agentsanywhere.app.nativeui
+
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.agentsanywhere.app.R
+import com.agentsanywhere.app.api.*
+import kotlinx.coroutines.*
+import org.json.JSONArray
+import org.json.JSONObject
+
+import androidx.compose.animation.core.*
+import androidx.compose.ui.graphics.Brush
+import java.util.UUID
+import kotlin.math.roundToInt
+
+internal fun operation()=UUID.randomUUID().toString()
+internal data class Selection(val model:String,val effort:String,val id:String)
+internal fun J.options()=rows("models").filter { it.optBoolean("enabled",true) }
+internal fun J.efforts()=rows("reasoningItems").filter { it.optBoolean("enabled",true) }
+private fun List<J>.preferred()=find { it.optBoolean("default") } ?: firstOrNull()
+internal fun J.pick(effort:String=""):Selection {
+    val chosen=efforts().find { it.id==effort } ?: efforts().preferred()
+    return Selection(id,chosen?.id.orEmpty(),chosen?.s("selectionId") ?: s("selectionId"))
+}
+@Composable internal fun ModelChoice(models:List<J>,choice:Selection?,change:(Selection)->Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    val m=models.find { it.id==choice?.model } ?: models.preferred()
+    if(m==null){Note("暂无可用模型",red);return}
+    val current=m.pick(choice?.effort.orEmpty())
+    LaunchedEffect(current,choice) { if(choice==null)change(current) }
+    Note("模型")
+    Act(m.s("displayName","id")+"  ▾"){expanded=true}
+    if(expanded) {
+        models.forEach { candidate ->
+            Row(Modifier.fillMaxWidth().clickable { change(candidate.pick());expanded=false }.padding(vertical=11.dp)) {
+                Text(candidate.s("displayName","id"),Modifier.weight(1f))
+                if(m.id==candidate.id) Note("✓",blue)
+            }
+        }
+    }
+    val efforts=m.efforts()
+    if(efforts.isNotEmpty()) {
+        val index=efforts.indexOfFirst { it.id==current.effort }.coerceAtLeast(0)
+        Row {
+            Text("思考强度",Modifier.weight(1f))
+            Note(efforts[index].s("displayName","id"),blue)
+        }
+        if(efforts.size>1) Effort(index,efforts.size){change(m.pick(efforts[it].id))}
+    }
+}
+@Composable internal fun Effort(index:Int,count:Int,update:(Int)->Unit) {
+    val last=count-1
+    val max=index==last
+    val fraction=index.toFloat()/last
+    val color=line
+    val pulse=if(max) rememberInfiniteTransition(label="spark").animateFloat(
+        0f,1f,infiniteRepeatable(tween(1300,easing=LinearEasing)),label="light").value else 0f
+    Box(Modifier.fillMaxWidth().height(48.dp),contentAlignment=Alignment.Center) {
+        Canvas(Modifier.fillMaxWidth().padding(horizontal=2.dp).height(22.dp).clip(RoundedCornerShape(12.dp))) {
+            drawRect(color)
+            val start=10.dp.toPx()
+            val span=size.width-2*start
+            if(index>0) drawRect(Brush.horizontalGradient(listOf(blue,Color(0xffa177ff))),
+                size=androidx.compose.ui.geometry.Size(start+span*fraction,size.height))
+            for(i in 0..last) drawCircle(if(i<=index)Color.White else Color.Gray,2.dp.toPx(),
+                androidx.compose.ui.geometry.Offset(start+span*i/last,size.height/2))
+            if(max) repeat(24){n->
+                drawCircle(Color.White.copy(alpha=kotlin.math.abs(kotlin.math.sin((pulse+n/12f)*Math.PI)).toFloat()),1.4.dp.toPx(),
+                    androidx.compose.ui.geometry.Offset((n*37%101)/101f*size.width,(n*17%23)/23f*size.height))
+            }
+        }
+        Slider(value=index.toFloat(),onValueChange={update(it.roundToInt())},valueRange=0f..last.toFloat(),steps=last-1,
+            modifier=Modifier.fillMaxWidth(),thumb={Surface(Modifier.size(24.dp),shape=RoundedCornerShape(50),color=Color.White,shadowElevation=2.dp){}},
+            track={Spacer(Modifier.fillMaxWidth())})
+    }
+}
+@Composable internal fun Wizard(nav:Navigation) {
+    val a=actions()
+    var step by rememberSaveable {mutableIntStateOf(0)}
+    var device by rememberSaveable {mutableStateOf("")}
+    var project by remember {mutableStateOf<J?>(null)}
+    var draft by rememberSaveable {mutableStateOf("")}
+    var selected by remember { mutableStateOf(listOf<String>()) }
+    val choices=remember { mutableStateMapOf<String,Selection>() }
+    val modes=remember { mutableStateMapOf<String,String>() }
+    val op=rememberSaveable(draft,device,project?.id){operation()}
+    BackHandler(step>0 && !a.busy){step--}
+    Column {
+        Box(Modifier.weight(1f)) {
+            Page {
+                val instances=inventory()
+                val kinds=instances.map { it.kind }.distinct()
+                LaunchedEffect(kinds) { if(nav.multi && step==0 && selected.isEmpty())selected=kinds.take(3) }
+                val catalogs=mutableMapOf<String,Resource>()
+                instances.filter { it.kind in selected }.forEach { i ->
+                    key(i.key){catalogs[i.key]=load(i.path+"/catalogs/model")}
+                }
+                fun models(i:Instance)=catalogs[i.key]?.data?.optJSONObject("catalog")?.options().orEmpty()
+                fun resolved(i:Instance):Selection? {
+                    val choice=choices[i.kind] ?: return null
+                    val m=models(i).find { it.id==choice.model } ?: return null
+                    return m.pick(choice.effort).takeIf { it.effort==choice.effort && it.id!="" }
+                }
+                val compatible=instances.map { it.device }.distinctBy { it.id }.mapNotNull { d ->
+                    val matches=selected.mapNotNull { ai -> instances.find { it.device.id==d.id && it.kind==ai && resolved(it)!=null } }
+                    if(matches.size==selected.size && selected.isNotEmpty()) d to matches else null
+                }
+                val picked=compatible.find { it.first.id==device }?.second.orEmpty()
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
+                    listOf("选 AI","选设备","选文件夹","第一条消息").forEachIndexed { i,text ->
+                        Text(text,Modifier.clickable(enabled=i<step && !a.busy){step=i}.padding(vertical=10.dp),
+                            fontSize=13.sp,color=if(i==step)blue else dim,fontWeight=FontWeight.Bold)
+                    }
+                }
+                when(step) {
+                    0 -> {
+                        Heading("用谁来做？",size=20)
+                        Note(if(selected.size>1)"联立组 · "+selected.size+" 个 AI，同一任务各自干活，最后由你挑出" else "选择 AI，支持多选")
+                        Row(horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                            kinds.take(3).forEach { kind ->
+                                val on=kind in selected
+                                Surface(Modifier.weight(1f).clickable {selected=if(on)selected-kind else selected+kind;device="";project=null},
+                                    color=if(on)blue.copy(alpha=.09f) else paper,border=BorderStroke(1.dp,if(on)blue else line),shape=RoundedCornerShape(16.dp)) {
+                                    Column(Modifier.padding(vertical=14.dp,horizontal=3.dp),horizontalAlignment=Alignment.CenterHorizontally,
+                                        verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                                        Mark(kind,34)
+                                        Text(if(kind=="Claude Code")"Claude" else kind,fontSize=12.sp,fontWeight=FontWeight.Bold)
+                                        Note((if(on)"✓ " else "")+instances.filter { it.kind==kind }.distinctBy {it.device.id}.size+" 台设备",if(on)blue else dim)
+                                    }
+                                }
+                            }
+                        }
+                        Heading("模型与思考强度")
+                        selected.forEach { kind ->
+                            key(kind) {
+                                val matches=instances.filter { it.kind==kind }
+                                val list=matches.flatMap(::models).distinctBy { it.id }
+                                Panel {
+                                    Wrap {
+                                        Mark(kind);Heading(kind)
+                                        Act("刷新模型"){matches.forEach { catalogs[it.key]?.refresh() }}
+                                    }
+                                    if(list.isEmpty()) matches.forEach { catalogs[it.key]?.let { r->Status(r) } }
+                                    ModelChoice(list,choices[kind]){choices[kind]=it}
+                                    if(selected.size>1) Speak(modes[kind] ?: "active"){modes[kind]=it}
+                                }
+                            }
+                        }
+                        if(selected.isNotEmpty() && compatible.isEmpty()) Note("请选择支持所选模型与思考强度的在线设备")
+                    }
+                    1 -> {
+                        Heading("选设备")
+                        compatible.forEach { (d,items) ->
+                            Panel(Modifier.clickable { if(device!=d.id)project=null;device=d.id },device==d.id) {
+                                Heading(d.s("name"))
+                                Note("在线 · "+d.s("deviceOs"),green)
+                                Wrap { items.forEach {Mark(it.kind)} }
+                            }
+                        }
+                    }
+                    2 -> Folder(device,project){project=it}
+                    else -> {
+                        Heading("第一条消息")
+                        Panel {
+                            Wrap { picked.forEach {Mark(it.kind)} }
+                            Note(project?.s("workspacePath").orEmpty())
+                            Field("给 AI 发消息",draft,5){draft=it}
+                        }
+                    }
+                }
+                Feedback(a)
+                val ready=when(step) {
+                    0 -> compatible.isNotEmpty() && (!nav.multi || selected.size>=2)
+                    1 -> picked.isNotEmpty()
+                    2 -> project?.cid==device && picked.isNotEmpty()
+                    else -> picked.isNotEmpty() && draft.isNotBlank() && project?.cid==device && (picked.size==1 || draft.trim().length<=8000)
+                }
+                if(step==3 && picked.size>1 && draft.trim().length>8000) Note("讨论主题最多 8000 字",red)
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
+                    Act("上一步",enabled=step>0 && !a.busy){step--}
+                    Act(if(step<3)"下一步" else if(picked.size>1)"新建组" else "开始会话",true,ready && !a.busy) {
+                        if(step<3) step++ else a.run {
+                            val p=checkNotNull(project)
+                            if(picked.size>1) {
+                                val members=picked.map { i ->
+                                    val choice=checkNotNull(resolved(i))
+                                    obj("connectorId" to device,"runtimeId" to i.runtime.rid,"speakMode" to (modes[i.kind] ?: "active"),
+                                        "model" to choice.model,"effort" to choice.effort.ifBlank { null })
+                                }
+                                val result=call("/committees","POST",obj("connectorId" to device,"projectId" to p.id,"topic" to draft.trim(),"members" to JSONArray(members)))
+                                nav.team("c:"+result.getString("id"))
+                            } else {
+                                val i=picked.single()
+                                val result=call("/sessions/create-and-start","POST",obj("connectorId" to device,"projectId" to p.id,
+                                    "runtime" to i.runtime.runtime,"runtimeId" to i.runtime.rid,"cwd" to p.s("workspacePath"),
+                                    "title" to draft.trim().take(40),"content" to draft.trim(),"clientMessageId" to op,
+                                    "selections" to obj("model" to checkNotNull(resolved(i)).id)))
+                                nav.chat(result.getJSONObject("session").getString("id"))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+@Composable private fun Folder(device:String,selected:J?,select:(J?)->Unit) {
+    val projects=load("/projects")
+    val a=actions()
+    var path by rememberSaveable(device) { mutableStateOf("~") }
+    var folder by rememberSaveable(device) { mutableStateOf("") }
+    var result by remember { mutableStateOf<J?>(null) }
+    val api=Server.current
+    var error by remember {mutableStateOf("")}
+    var refresh by remember {mutableIntStateOf(0)}
+    LaunchedEffect(device,path,refresh) {
+        result=null;error=""
+        try { result=api.call("/connectors/"+device.enc()+"/fs/list","POST",obj("root" to path,"path" to ".")).getJSONObject("result") }
+        catch(e:Exception){error=e.hint()}
+    }
+    Heading("选文件夹")
+    Status(projects)
+    val list=projects.data?.rows("projects").orEmpty().filter {it.cid==device}
+    Wrap { list.forEach { p -> Act(p.s("name"),selected?.id==p.id){select(p)} } }
+    selected?.let { Note("✓ "+it.s("workspacePath"),green) }
+    val root=result?.s("path").orEmpty()
+    if(error!="") {Note(error,red);Act("重试"){refresh++}}
+    else if(result==null) Note("加载中…")
+    else Panel {
+        Note(root)
+        Field("新建文件夹名称（可选）",folder){folder=it;select(null)}
+        Note("留空使用所选目录")
+        Wrap {
+            Act("主目录"){path="~";select(null)}
+            Act("上一级"){path=root.replace('\\','/').substringBeforeLast('/').ifEmpty {"/"};select(null)}
+            Act("选择此目录",true,!a.busy && root!=""){
+                a.run {
+                    val name=folder.trim()
+                    require(name !in listOf(".","..") && name.none {it=='/' || it=='\\'}){"请输入单个文件夹名称"}
+                    val known=list.find { it.s("workspacePath")==root && name=="" }
+                    val p=known ?: call("/projects","POST",obj("connectorId" to device,"workspacePath" to root,
+                        "name" to name.ifEmpty {root.replace('\\','/').substringAfterLast('/').ifBlank{"项目"}},"manuallyCreated" to name.isNotBlank())).getJSONObject("project")
+                    select(p);projects.refresh();folder=""
+                }
+            }
+        }
+        Feedback(a)
+        result?.rows("entries")?.filter {it.s("type")=="directory" && !it.s("name").startsWith(".")}?.forEach { d ->
+            Text("▸  "+d.s("name"),Modifier.fillMaxWidth().clickable {path=d.s("path");select(null)}.padding(vertical=12.dp))
+        }
+    }
+}
+

@@ -1,7 +1,6 @@
 package com.agentsanywhere.app.feature.auth
 
 import android.app.Application
-import android.os.Bundle
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.compose.runtime.getValue
@@ -35,7 +34,6 @@ class WebLoginViewModel(application: Application) : AndroidViewModel(application
         sessionStore = AuthSessionStore(application),
     )
     private var operation: Job? = null
-    private var savedWebViewState: Bundle? = null
     private var hostChoice = hostChoiceState()
 
     var state: WebLoginState by mutableStateOf(hostChoice)
@@ -55,7 +53,6 @@ class WebLoginViewModel(application: Application) : AndroidViewModel(application
 
     fun returnToHostChoice() {
         operation?.cancel()
-        savedWebViewState = null
         showHostChoice(hostChoiceState())
     }
 
@@ -73,7 +70,6 @@ class WebLoginViewModel(application: Application) : AndroidViewModel(application
         val current = state as? WebLoginState.HostChoice ?: return
         if (current.isBusy) return
         operation?.cancel()
-        savedWebViewState = null
         hostChoice = current.copy(errorMessage = null).let { form ->
             if (official) form else form.copy(serverUrl = serverUrl, selfHostExpanded = true)
         }
@@ -90,7 +86,6 @@ class WebLoginViewModel(application: Application) : AndroidViewModel(application
 
     fun returnFromWebLogin() {
         operation?.cancel()
-        savedWebViewState = null
         showHostChoice(hostChoice.copy(errorMessage = null))
     }
 
@@ -115,15 +110,6 @@ class WebLoginViewModel(application: Application) : AndroidViewModel(application
         returnToHostChoice()
     }
 
-    fun takeWebViewState(session: WebLoginSession): Bundle? {
-        if (activeSession() !== session) return null
-        return savedWebViewState.also { savedWebViewState = null }
-    }
-
-    fun saveWebViewState(session: WebLoginSession, webState: Bundle) {
-        if (activeSession() === session) savedWebViewState = webState
-    }
-
     private fun exchange(session: WebLoginSession, code: String) {
         operation?.cancel()
         state = WebLoginState.Exchanging(session)
@@ -140,7 +126,6 @@ class WebLoginViewModel(application: Application) : AndroidViewModel(application
     private fun fail(message: String) {
         operation?.cancel()
         operation = null
-        savedWebViewState = null
         showHostChoice(hostChoice.copy(errorMessage = message))
     }
 
