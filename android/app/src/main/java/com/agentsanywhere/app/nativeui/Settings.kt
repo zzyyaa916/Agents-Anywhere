@@ -65,6 +65,9 @@ import com.agentsanywhere.app.feature.update.AppUpdateViewModel
                 "概览","使用量","设备与 AI","运行质量" -> if(api.store.readRole()=="admin")Report(tab)
                 "AI 行为" -> Preferences()
                 "模型配置" -> Profiles()
+                "Tokens Anywhere" -> TokenLink(api.host)
+                "用户" -> if(api.store.readRole()=="admin")UserManagement(api.owner)
+                "邮件","OAuth","Tokens Anywhere 服务" -> if(api.store.readRole()=="admin")AdminConfig(tab)
                 "MCP" -> Mcp()
                 "技能管理" -> Skills()
                 else -> if(api.store.readRole()=="admin")Admin(tab)
@@ -74,8 +77,8 @@ import com.agentsanywhere.app.feature.update.AppUpdateViewModel
 }
 internal val TextSizePreference=staticCompositionLocalOf { mutableStateOf(false) }
 @Composable internal fun SettingsBar(admin:Boolean,tab:String,select:(String)->Unit) {
-    val sections=listOf("账号","外观","启动与通知","已归档会话","日志","AI 行为","模型配置","MCP","技能管理","此设备","版本与更新")+
-        if(admin)listOf("概览","用户","使用量","设备与 AI","运行质量","公告","服务信息","常规") else emptyList()
+    val sections=listOf("账号","外观","启动与通知","已归档会话","日志","AI 行为","模型配置","Tokens Anywhere","MCP","技能管理","此设备","版本与更新")+
+        if(admin)listOf("概览","用户","使用量","设备与 AI","运行质量","公告","服务信息","常规","邮件","OAuth","Tokens Anywhere 服务") else emptyList()
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(10.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
         sections.forEach { name->Act(name,tab==name){select(name)} }
     }
@@ -99,7 +102,7 @@ internal val TextSizePreference=staticCompositionLocalOf { mutableStateOf(false)
         }
     }
 }
-@Composable private fun Secret(label:String,value:String,change:(String)->Unit) {
+@Composable internal fun Secret(label:String,value:String,change:(String)->Unit) {
     OutlinedTextField(value,change,Modifier.fillMaxWidth(),label={Text(label)},singleLine=true,visualTransformation=PasswordVisualTransformation())
 }
 @Composable private fun Account(api:NativeApi,logout:()->Unit) {
@@ -162,10 +165,17 @@ internal val TextSizePreference=staticCompositionLocalOf { mutableStateOf(false)
     val a=actions()
     Status(r);Feedback(a)
     var remove by remember {mutableStateOf<J?>(null)}
+    var editing by remember {mutableStateOf<J?>(null)}
+    Act("刷新"){r.refresh()}
+    r.data?.let {Channels(it.rows("profiles"))}
+    editing?.let {ProfileEditor(it){editing=null;r.refresh()}}
     r.data?.rows("profiles")?.forEach { p ->
         Panel {
-            Heading(p.s("name"));Note(p.s("provider"))
-            Act("删除",danger=true){remove=p}
+            Heading(p.s("name"));Note(p.s("originHost","provider"))
+            Wrap {
+                Act("编辑"){editing=p}
+                if(p.s("source")!="tokens")Act("删除",danger=true){remove=p}
+            }
         }
     }
     remove?.let { p -> Confirm("删除",p.s("name"),{remove=null}){a.run {call("/model-profiles/"+p.id.enc(),"DELETE",J());r.refresh()}} }
@@ -186,30 +196,7 @@ internal val TextSizePreference=staticCompositionLocalOf { mutableStateOf(false)
     val r=load(path)
     val a=actions()
     Status(r);Feedback(a)
-    r.data?.rows("servers")?.forEach { s ->
-        Panel {
-            Heading(s.s("id","key"))
-            Switch(s.optBoolean("enabled",true),{ on ->
-                a.run {call(path+"/"+s.s("key").enc(),"PATCH",obj("enabled" to on));r.refresh()}
-            })
-        }
-    }
-    val devices=load("/connectors")
-    var cid by remember {mutableStateOf("")}
-    var name by remember {mutableStateOf("")}
-    var value by remember {mutableStateOf("")}
-    var kind by remember {mutableIntStateOf(0)}
-    Panel {
-        Heading("添加 MCP 服务")
-        Status(devices)
-        Wrap {devices.data?.rows("connectors")?.forEach { d->Act(d.s("name"),cid==d.id){cid=d.id} }}
-        Field("名称",name){name=it}
-        Segments(listOf("stdio","HTTP"),kind){kind=it;value=""}
-        Field(if(kind==0)"命令" else "URL",value){value=it}
-        Act("添加",true,!a.busy && name.isNotBlank() && value.isNotBlank() && cid!=""){
-            a.run {call(path,"POST",obj("id" to name,"connectorId" to cid,(if(kind==0)"commandText" else "url") to value));value="";r.refresh()}
-        }
-    }
+    McpEditor(r,a,path)
 }
 @Composable private fun Skills() {
     val choices=inventory()
@@ -224,6 +211,7 @@ internal val TextSizePreference=staticCompositionLocalOf { mutableStateOf(false)
     Status(skills);Feedback(a)
     var remove by remember {mutableStateOf<String?>(null)}
     fun body()=obj("connectorId" to target.device.id,"runtimeId" to target.runtime.rid)
+    ImportSkill(target,skills)
     skills.data?.rows("skills")?.forEach { item ->
         val name=item.s("name")
         Panel {
@@ -250,14 +238,13 @@ internal val TextSizePreference=staticCompositionLocalOf { mutableStateOf(false)
     }
 }
 @Composable private fun Admin(tab:String) {
-    val path=when(tab){"用户"->"users";"公告"->"announcement";"常规"->"settings";else->"service"}
-    val r=load("/admin/$path")
+    val path=when(tab){"公告"->"announcement";"常规"->"settings";else->"service"}
+    val r=load(if(path=="service")"/service" else "/admin/$path")
     val a=actions()
     Status(r);Feedback(a)
     Act("刷新"){r.refresh()}
     r.data?.let { data ->
-        if(path=="users") data.rows("users").forEach { user->Panel {Heading(user.s("displayName","email"));Note(user.s("role"))} }
-        else if(path=="announcement") {
+        if(path=="announcement") {
             var markdown by remember(data){mutableStateOf(data.s("markdown"))}
             var enabled by remember(data){mutableStateOf(data.optBoolean("enabled"))}
             Field("公告内容",markdown,6){markdown=it}
@@ -266,9 +253,9 @@ internal val TextSizePreference=staticCompositionLocalOf { mutableStateOf(false)
         } else Panel {
             for(k in listOf("version","serverTime","endpoint","database","startedAt","uptimeSeconds"))
                 if(data.s(k)!="") Text(data.s(k))
-            if(path=="settings") for(k in listOf("registrationOpen","oauthRegistrationOpen")) if(data.has(k)) {
+            if(path=="settings") for(k in listOf("registrationOpen","oauthRegistrationOpen","passwordResetEnabled")) if(data.has(k)) {
                 Row {
-                    Text(if(k=="registrationOpen")"开放注册" else "开放 OAuth 注册",Modifier.weight(1f))
+                    Text(when(k){"registrationOpen"->"开放注册";"passwordResetEnabled"->"允许重置密码";else->"开放 OAuth 注册"},Modifier.weight(1f))
                     Switch(data.optBoolean(k),{ on->a.run {call("/admin/settings","PATCH",obj(k to on));r.refresh()}})
                 }
             }
