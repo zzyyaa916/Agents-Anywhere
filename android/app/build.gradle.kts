@@ -30,10 +30,15 @@ val bundleWorkspace by tasks.registering(Sync::class) {
 }
 
 tasks.configureEach {
-    if (name == "mergeDebugAssets" || name == "mergeReleaseAssets") dependsOn(bundleWorkspace)
+    // Lint also reads main.assets directly, independently of mergeReleaseAssets.
+    if (name == "preBuild" || name.endsWith("Assets") || name.contains("Lint")) {
+        dependsOn(bundleWorkspace)
+    }
     if (name == "mergeReleaseAssets") {
+        val entry = uiExport.resolve("index.html")
+        inputs.file(entry)
         doFirst {
-            check(uiExport.resolve("index.html").readText().contains("data-aa-android")) {
+            check(entry.readText().contains("data-aa-android")) {
                 "Build web-next with NEXT_OUTPUT=export and NEXT_PUBLIC_AA_ANDROID=1 before signing"
             }
         }
