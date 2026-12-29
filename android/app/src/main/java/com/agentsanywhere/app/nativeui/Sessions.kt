@@ -198,7 +198,9 @@ internal fun stateLabel(s:String)=when(s) {
                             val displayed=remember(text,assistant) {
                                 if(assistant && text!="")replyText(text) else androidx.compose.ui.text.AnnotatedString(text.ifEmpty {item.s("type")})
                             }
-                            SelectionContainer { Text(displayed,maxLines=if(open) Int.MAX_VALUE else 16,overflow=TextOverflow.Ellipsis,onTextLayout={if(!open)clipped=it.hasVisualOverflow}) }
+                            val chunks=remember(text,assistant){if(assistant)parts(text) else emptyList()}
+                            if(chunks.isNotEmpty()) RichReply(chunks)
+                            else SelectionContainer { Text(displayed,maxLines=if(open) Int.MAX_VALUE else 16,overflow=TextOverflow.Ellipsis,onTextLayout={if(!open)clipped=it.hasVisualOverflow}) }
                             if(open || clipped) Act(if(open)uiText("收起") else uiText("展开")){open=!open}
                             content.rows("attachments").forEach {AttachmentCard(path,it)}
                             if(assistant && text!="") Wrap {
@@ -348,7 +350,8 @@ internal fun stateLabel(s:String)=when(s) {
     val path="/sessions/"+session.id.enc()+"/review-loop"
     val state=load(if(review)path else "")
     val a=actions()
-    val instances=inventory().filter {it.device.id==session.cid && it.runtime.rid!=session.rid}
+    val eligible=state.data?.rows("reviewers").orEmpty().map {it.rid}.toSet()
+    val instances=inventory().filter {it.device.id==session.cid && it.runtime.rid!=session.rid && (!review || it.runtime.rid in eligible)}
     var selected by remember {mutableStateOf("")}
     val target=instances.find {it.key==selected}
     var instruction by rememberSaveable {mutableStateOf("")}
@@ -366,19 +369,64 @@ internal fun stateLabel(s:String)=when(s) {
     }
     if(review) {
         val loop=state.data?.optJSONObject("loop")
-        Note(loop?.s("state") ?: uiText("未开启"))
-        Field(uiText("测试命令"),instruction){instruction=it}
-        val tests=JSONArray(listOf(obj("command" to instruction,"timeoutSeconds" to 300)))
-        Act(uiText("开启自动审核"),true,reviewer!=null && instruction.isNotBlank() && !a.busy) {
-            a.run {call(path,"POST",obj("operationId" to op,"authorization" to "button","tests" to tests,"maxRounds" to 3,"maxExchanges" to 3,"reviewer" to reviewer));state.refresh()}
+        val enabled=loop?.optBoolean("enabled")==true
+        val start=loop==null || loop.s("outcome")=="pass" || loop.s("pauseReason")=="interruption_cancelled"
+        var rounds by rememberSaveable {mutableStateOf("3")}
+        var exchanges by rememberSaveable {mutableStateOf("3")}
+        var timeout by rememberSaveable {mutableStateOf("300")}
+        var decision by rememberSaveable {mutableStateOf("")}
+        val validated=instruction.isNotBlank() && instruction.length<=2000 && (timeout.toIntOrNull() ?: 0) in 1..600
+        val tests=JSONArray(listOf(obj("command" to instruction,"timeoutSeconds" to timeout.toIntOrNull())))
+        val batch=rememberSaveable(op,model?.id,rounds,exchanges,timeout,decision,loop?.s("stage"),loop?.s("state")){operation()}
+        Note(if(loop?.s("outcome")=="pass")bilingual("通过（未合并）","Passed (not merged)")
+            else state.data?.optJSONObject("states")?.s(loop?.s("state").orEmpty()).orEmpty().ifBlank{uiText("未开启")})
+        if(start || loop?.s("stage")=="awaiting_tests"){
+            Field(uiText("测试命令"),instruction){instruction=it}
+            Field(bilingual("超时秒数（1–600）","Timeout (1–600 s)"),timeout){timeout=it}
         }
-        if(loop!=null) Wrap {
-            listOf("stop" to uiText("停止自动审核"),"resume" to uiText("明确继续本次审核"),"replace" to uiText("从当前轮换人继续"),"confirm_tests" to uiText("确认测试并开始")).forEach { (type,label) ->
-                Act(label,enabled=!a.busy && (type!="replace" || reviewer!=null) && (type!="confirm_tests" || instruction.isNotBlank())){
-                    a.run {call("$path/control","POST",obj("operationId" to operation(),"action" to type,
-                        "reviewer" to reviewer.takeIf { type=="replace" },"tests" to tests.takeIf {type=="confirm_tests"}));state.refresh()}
+        if(start){
+            Field(bilingual("最大轮数（1–10）","Rounds (1–10)"),rounds){rounds=it}
+            Field(bilingual("连续自动往返上限（1–10）","Exchanges (1–10)"),exchanges){exchanges=it}
+            Act(uiText("开启自动审核"),true,reviewer!=null && validated && !a.busy &&
+                (rounds.toIntOrNull() ?: 0) in 1..10 && (exchanges.toIntOrNull() ?: 0) in 1..10) {
+                a.run {call(path,"POST",obj("operationId" to batch,"authorization" to "button","tests" to tests,
+                    "maxRounds" to rounds.toInt(),"maxExchanges" to exchanges.toInt(),"reviewer" to reviewer));state.refresh()}
+            }
+        }
+        if(loop!=null) {
+            if(!enabled && !start){
+                Text(loop.s("question"))
+                Field(bilingual("争议裁决","Decision"),decision,3){decision=it}
+            }
+            val controls=buildList {
+                if(enabled) add("stop" to uiText("停止自动审核"))
+                if(enabled && loop.s("stage")=="awaiting_tests")add("confirm_tests" to uiText("确认测试并开始"))
+                if(!enabled && !start){
+                    add("resume" to uiText("明确继续本次审核"))
+                    add("decide" to bilingual("提交裁决并继续","Submit decision and resume"))
+                    if(loop.optJSONObject("reviewer")?.s("runtime")=="dsh")add("upgrade" to bilingual("换更强一家继续","Upgrade reviewer"))
+                }
+                if(loop.optJSONObject("interruption")!=null)add("replace" to uiText("从当前轮换人继续"))
+            }
+            Wrap {
+                controls.forEach { (type,label) ->
+                    val switch=type=="upgrade" || type=="replace"
+                    val controlId=rememberSaveable(batch,type){operation()}
+                    Act(label,enabled=!a.busy && (!switch || reviewer!=null) && (type!="upgrade" || reviewer?.runtime!="dsh") &&
+                        (type!="decide" || decision.isNotBlank() && decision.length<=8000) && (type!="confirm_tests" || validated)){
+                        a.run {call("$path/control","POST",obj("operationId" to controlId,"action" to type,
+                            "decision" to decision.takeIf {type=="decide"},"reviewer" to reviewer.takeIf {switch},
+                            "tests" to tests.takeIf {type=="confirm_tests"}));state.refresh()}
+                    }
                 }
             }
+            loop.rows("history").forEach {row->Panel {
+                Heading("#"+row.s("round")+" · "+row.optJSONObject("report")?.s("verdict").orEmpty())
+                Text(row.s("summary"))
+                row.optJSONObject("report")?.rows("findings")?.forEach {item->
+                    Note(item.s("file")+":"+item.s("line"));Text(item.s("summary"))
+                }
+            }}
         }
     } else {
         var transfer by rememberSaveable {mutableIntStateOf(0)}

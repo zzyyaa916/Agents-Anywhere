@@ -57,6 +57,23 @@ internal fun J.strings(name:String):List<String> {
     val items=optJSONArray(name) ?: return emptyList()
     return (0 until items.length()).map { items.optString(it) }
 }
+internal fun forDecision(s:J):String? {
+    if(s.optBoolean("archived"))return null
+    return when{
+        s.s("reviewState") in setOf("decision_required","pending_review")->s.s("reviewState")
+        s.s("status")=="waiting_approval"->"waiting_approval"
+        s.optJSONObject("quotaLimit")?.s("state")=="limited"->"limited"
+        else->null
+    }
+}
+internal fun pendingCards(sessions:List<J>,board:List<J>):List<J>{
+    val pending=sessions.mapNotNull {s->forDecision(s)?.let {reason->
+        obj("kind" to "sessions","id" to s.id,"title" to s.s("title","id"),"state" to reason,"runtimes" to JSONArray(listOf(s.runtime)))
+    }}
+    return (pending+board.filter {c->c.s("state") in fuse || c.s("state") in setOf("waiting_approval","pending_review")})
+        .distinctBy {it.s("kind") to it.s("sessionId","id")}
+}
+
 @Composable internal fun Board(nav:Navigation,decisions:Boolean) {
     val r=load("/task-groups/board",15000)
     var filter by rememberSaveable { mutableIntStateOf(0) }
@@ -79,9 +96,22 @@ internal fun J.strings(name:String):List<String> {
         Status(r)
         var latest by remember(r){mutableStateOf(emptyList<J>())}
         LaunchedEffect(r.data){r.data?.let {latest=boardCards(latest,it)}}
-        val cards=latest.filter { c ->
-            if(decisions) c.s("state") in fuse || c.s("state")=="waiting_approval"
-            else filter==0 || c.strings("runtimes").any { (types[it] ?: aiName(it)).startsWith(labels[filter]) }
+        val cards=if(decisions) {
+            val sessions=load("/sessions?archived=false&limit=100",15000)
+            Status(sessions)
+            val a=actions()
+            Feedback(a)
+            var older by remember(sessions.data) {mutableStateOf(listOf<J>())}
+            var cursor by remember(sessions.data){mutableStateOf(sessions.data?.s("nextCursor").orEmpty())}
+            if(cursor!="")Act(uiText("加载更多"),enabled=!a.busy){
+                a.run {
+                    val page=call("/sessions?archived=false&limit=100&cursor="+cursor.enc(),"GET",J())
+                    older=older+page.rows("sessions");cursor=page.s("nextCursor")
+                }
+            }
+            pendingCards(sessions.data?.rows("sessions").orEmpty()+older,latest)
+        } else latest.filter { c ->
+            filter==0 || c.strings("runtimes").any { (types[it] ?: aiName(it)).startsWith(labels[filter]) }
         }
         if(!decisions) Segments(columns.mapIndexed { i,label -> label+" "+cards.count { it.boardColumn()==i } },tab){tab=it}
         val show=cards.filter { decisions || it.boardColumn()==tab }
@@ -93,6 +123,7 @@ internal fun J.strings(name:String):List<String> {
                     c.strings("runtimes").forEach { Mark(types[it] ?: it,19) }
                     Note(c.s("project"))
                     if(c.s("state") in fuse) Note(uiText("熔断待拍板"),red)
+                    else if(decisions)Note(if(c.s("state")=="pending_review")uiText("待审核") else stateLabel(c.s("state")),red)
                 }
             }
         }

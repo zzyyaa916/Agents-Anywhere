@@ -73,6 +73,20 @@ class NativeLogicTest {
         kotlinx.coroutines.runBlocking {server.deliverComments("/sessions/test",batch)}
         assertEquals(listOf("/sessions/test/inline-comments/prepare","/sessions/test/review-feedback"),paths)
     }
+    @Test fun reviewAndQuotaItems() {
+        val review=obj("id" to "a","reviewState" to "pending_review")
+        val quota=obj("id" to "b","quotaLimit" to obj("state" to "limited"))
+        val hidden=obj("id" to "c","archived" to true,"status" to "waiting_approval")
+        val pending=pendingCards(listOf(review,quota,hidden),listOf(obj("kind" to "sessions","id" to "a","state" to "pending_review")))
+        assertEquals(listOf("a","b"),pending.map {it.id})
+    }
+    @Test fun nativeTablesAndFormula() {
+        val chunks=parts("| 项目 | 数量 |\n|---|---|\n| A | 5 |\n\n\$\$x^2\$\$")
+        val table=chunks.filterIsInstance<ReplyPart.Grid>().single()
+        assertEquals(2,table.rows.size)
+        assertEquals("A",table.rows[1][0].text)
+        assertEquals("x^2",chunks.filterIsInstance<ReplyPart.Formula>().single().value)
+    }
     @Test fun weeklyBoundary() {
         val monday=Instant.parse("2026-12-28T02:00:00Z")
         val plan=schedule(2,ZoneId.of("Asia/Shanghai"),monday)
@@ -215,7 +229,9 @@ class NativeTest {
         try {
             englishUI=true
             show()
-            c.onNodeWithText("Sessions").assertExists()
+            c.onAllNodesWithText("Sessions").assertCountEquals(2)
+            c.onNodeWithText("Search sessions").assertIsDisplayed()
+            capture("english")
             c.onNodeWithText("示例会话").performClick()
             c.onNodeWithText("Message AI").assertExists()
             c.onNodeWithText("Back").performClick()

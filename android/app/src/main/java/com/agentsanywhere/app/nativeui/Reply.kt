@@ -49,7 +49,7 @@ internal fun coloredDiff(text:String)=buildAnnotatedString {
     }
 }
 private val markdown=Parser.builder().build()
-private fun AnnotatedString.Builder.render(node:Node) {
+internal fun AnnotatedString.Builder.render(node:Node) {
     fun children() {
         var child=node.firstChild
         while(child!=null){
