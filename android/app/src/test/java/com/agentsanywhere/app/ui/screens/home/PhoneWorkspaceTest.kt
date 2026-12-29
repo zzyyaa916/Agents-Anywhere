@@ -55,4 +55,26 @@ class PhoneWorkspaceTest {
                 .assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp)
         }
     }
+
+    @Test fun longDraftWithShortKeyboardViewportKeepsSendAndAttachmentReachable() {
+        var sent = false
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, 1.5f)) {
+                Box(Modifier.requiredSize(320.dp, 126.dp)) {
+                    com.agentsanywhere.app.ui.screens.sessiondetail.MessageComposer(
+                        darkMode = false, draft = "长消息".repeat(300), onDraftChange = {},
+                        takeoverEnabled = false, takeoverBusy = false, inputEnabled = true,
+                        attachmentsEnabled = true, canSend = true, sending = false,
+                        showInterrupt = false, interrupting = false, placeholder = "", attachments = emptyList(),
+                        onToggleTakeover = {}, onPickPhoto = {}, onPickFile = {}, onOpenCamera = {},
+                        onRemoveAttachment = {}, onRetryAttachment = {}, onPreviewAttachment = {},
+                        onReadOnlyClick = {}, onSend = { sent = true }, onInterrupt = {},
+                    )
+                }
+            }
+        }
+        compose.onNodeWithContentDescription("添加附件").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+        compose.onNodeWithContentDescription("发送消息").assertIsDisplayed().assertHeightIsAtLeast(48.dp).performClick()
+        compose.runOnIdle { check(sent) }
+    }
 }

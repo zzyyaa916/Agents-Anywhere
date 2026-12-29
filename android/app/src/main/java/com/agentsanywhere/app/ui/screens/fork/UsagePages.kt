@@ -7,6 +7,8 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -52,10 +54,10 @@ internal fun costCsv(data: JSONObject): String {
 }
 
 @Composable
-internal fun UsagePages(controller: ForkController, first: @Composable () -> Unit) {
+internal fun UsagePages(controller: ForkController, quotaRefresh: @Composable () -> Unit, first: @Composable () -> Unit) {
     val pager = rememberPagerState(pageCount = { 2 })
     val scope = rememberCoroutineScope()
-    var range by remember { mutableStateOf("7d") }
+    var range by rememberSaveable { mutableStateOf("7d") }
     var data by remember(controller.scopeKey, range) { mutableStateOf<JSONObject?>(null) }
     var loading by remember(controller.scopeKey, range) { mutableStateOf(true) }
     var balances by remember(controller.scopeKey) { mutableStateOf<JSONObject?>(null) }
@@ -82,6 +84,7 @@ internal fun UsagePages(controller: ForkController, first: @Composable () -> Uni
         HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().weight(1f)) { page ->
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if(page == 0) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { quotaRefresh() }
                     first()
                     Text("DeepSeek Harness 余额")
                     val rows = balances?.optJSONArray("balances")
@@ -96,7 +99,11 @@ internal fun UsagePages(controller: ForkController, first: @Composable () -> Uni
                         })
                     }
                 } else {
-                    Row { for((key,label) in listOf("today" to "今天", "7d" to "近 7 天", "month" to "本月")) TextButton(onClick = { range = key }) { Text(label) } }
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        for ((key, label) in listOf("today" to "今天", "7d" to "近 7 天", "30d" to "近 30 天", "month" to "本月")) {
+                            FilterChip(selected = range == key, onClick = { range = key }, label = { Text(label) })
+                        }
+                    }
                     Text("按价目表估算，非官方账单")
                     costLines(data, loading).forEach { Text(it) }
                     TextButton(enabled = data != null, onClick = { exporting = "\uFEFF" + costCsv(data!!); export.launch("aa-estimated-costs.csv") }) { Text("导出 CSV") }

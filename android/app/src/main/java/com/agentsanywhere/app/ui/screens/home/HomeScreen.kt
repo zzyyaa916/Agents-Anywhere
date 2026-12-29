@@ -204,6 +204,12 @@ fun HomeScreen(
 
     var section by rememberSaveable(serverUrl, userId) { mutableStateOf(PhoneSection.Chats) }
     var more by remember { mutableStateOf(false) }
+    var searching by rememberSaveable(serverUrl, userId) { mutableStateOf(false) }
+    if (searching) SessionSearch(
+        sessions = loadedSessions.filterNot { it.id in deletedSessionIds || it.projectId in deletedProjectIds },
+        projects = visibleState.projects.associate { it.id to it.name },
+        close = { searching = false }, open = onOpenSession,
+    )
     val savedTabs = rememberSaveableStateHolder()
     BackHandler(enabled = section != PhoneSection.Chats && !profileOpen) { section = PhoneSection.Chats }
     var scheduled by remember { mutableStateOf(false) }
@@ -272,7 +278,7 @@ fun HomeScreen(
                             onLoadMore = onLoadMore,
                             onTabSelected = onTabSelected,
                             onProfile = { onProfileOpenChange(true) },
-                            onSearch = { showToast(context.getString(R.string.home_search_coming_soon)) },
+                            onSearch = { searching = true },
                             onSessionLongPress = { session, bounds ->
                                 actionMenu = HomeSessionActionMenu(
                                     session = session,
@@ -717,7 +723,7 @@ private fun HomeHeader(onProfile: () -> Unit, onSearch: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(46.dp),
+            .height(48.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -833,7 +839,7 @@ private fun RoundLucideButton(
 ) {
     Box(
         modifier = Modifier
-            .size(42.dp)
+            .size(48.dp)
             .clip(CircleShape)
             .background(surface)
             .border(1.dp, border, CircleShape)
@@ -844,7 +850,7 @@ private fun RoundLucideButton(
             ),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = null, tint = iconColor, modifier = Modifier.size(if (icon == Lucide.Search) 24.dp else 21.dp))
+        Icon(icon, contentDescription = if (icon == Lucide.Search) "搜索会话" else "设置", tint = iconColor, modifier = Modifier.size(if (icon == Lucide.Search) 24.dp else 21.dp))
     }
 }
 

@@ -69,9 +69,10 @@ internal fun ForkUsageScreen(controller: ForkController) {
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Text("用量统计", modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
-            TextButton(onClick = { load(true) }, enabled = !pending && !blocked) { Text(label) }
         }
-        UsagePages(controller) {
+        UsagePages(controller, quotaRefresh = {
+            TextButton(onClick = { load(true) }, enabled = !pending && !blocked) { Text(label) }
+        }) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (usage?.refresh?.errorCode == "auth_expired") Text("登录令牌已过期")
             if (usage?.refresh?.errorCode == "parse_error") Text("用量数据解析失败")
@@ -110,8 +111,8 @@ fun ForkDeleteDialog(controller: ForkController, id: String, title: String, proj
     suspend fun preview() { controller.deletionCount(id).onSuccess { count = it }.onFailure { error = it } }
     LaunchedEffect(id) { if (project) preview() }
     AlertDialog(onDismissRequest = { if (!busy) onDismiss() }, title = { Text(stringResource(if (project) R.string.fork_delete_project else R.string.fork_delete_session)) }, text = {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(title)
+        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(title, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             if (project) {
                 if (count == null) Text(stringResource(R.string.fork_loading))
                 else Text(stringResource(R.string.fork_delete_project_body, count!!))
