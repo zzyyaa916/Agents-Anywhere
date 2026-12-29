@@ -41,7 +41,7 @@ internal fun JointConversations(
         }
     }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Surface(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
+        Surface(Modifier.fillMaxSize().safeDrawingPadding().imePadding()) {
             Column(Modifier.fillMaxSize()) {
                 Row { TextButton(onClick = onClose) { Text("返回") }; TextButton(onClick = { displaying = !displaying }) { Text(if (displaying) "选择会话" else "联立显示") } }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -56,16 +56,20 @@ internal fun JointConversations(
                         Checkbox(checked = checked, enabled = checked || (selected.size < 2 && selected.none { it.runtimeType == item.runtimeType }), onCheckedChange = {
                             update(state.copy(sessions = if (checked) selected.map { it.id } - item.id else selected.map { it.id } + item.id, excluded = emptySet(), hidden = emptySet()))
                         })
-                        Text("${item.runtimeLabel} · ${item.title}")
+                        Text("${item.runtimeLabel} · ${item.title}", maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     } }
                     Button(enabled = validSelection, onClick = { displaying = true }) { Text(stringResource(R.string.fork_joint_show)) }
                 } else {
-                    Row { selected.forEach { session ->
+                    Row(Modifier.horizontalScroll(rememberScrollState())) { selected.forEach { session ->
                         TextButton(onClick = { update(state.copy(hidden = if (session.id in state.hidden) state.hidden - session.id else state.hidden + session.id)) }) { Text(if (session.id in state.hidden) "显示 ${session.runtimeLabel}" else "收起 ${session.runtimeLabel}") }
                     } }
                     BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-                        val paneWidth = if (maxWidth > 800.dp) maxWidth / 2 else maxWidth
-                        Row(Modifier.fillMaxSize().horizontalScroll(rememberScrollState())) {
+                        // Keep hidden queues mounted so collapsing a pane never changes recipients.
+                        val visible = selected.count { it.id !in state.hidden }
+                        val paneWidth = if (maxWidth >= 760.dp && visible > 1) maxWidth / 2 else maxWidth
+                        val scroll = rememberScrollState()
+                        LaunchedEffect(paneWidth, state.hidden) { scroll.scrollTo(0) }
+                        Row(Modifier.fillMaxSize().horizontalScroll(scroll)) {
                             selected.forEach { session -> key(session.id) {
                                 Column(Modifier.width(if (session.id in state.hidden) 0.dp else paneWidth).fillMaxHeight()) {
                                     Row {

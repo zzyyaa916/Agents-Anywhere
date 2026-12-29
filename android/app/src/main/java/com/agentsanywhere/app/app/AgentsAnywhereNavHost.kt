@@ -319,6 +319,10 @@ internal fun AgentsAnywhereNavHost(
                 AppDestination.Sessions -> HomeScreen(
                     onBoardSession = onBoardSession,
                     onOpenJoint = { jointOpen = true },
+                    onBoardGroup = { projectId, groupId ->
+                        collaborationGroupId = groupId
+                        collaborationProjectId = projectId
+                    },
                     forkController = forkController,
                     navigate = navigate,
                     state = sessionsState,

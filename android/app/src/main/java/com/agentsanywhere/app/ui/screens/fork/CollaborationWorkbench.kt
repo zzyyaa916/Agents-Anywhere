@@ -1,6 +1,8 @@
 package com.agentsanywhere.app.ui.screens.fork
 
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PageSize
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
@@ -43,7 +45,7 @@ fun CollaborationWorkbench(
     val visibleIds = remember(groups, rootId) { taskGroupChain(groups, rootId) }
     val panes = visibleIds.mapNotNull { id -> groups.firstOrNull { it.id == id } }.flatMap { group -> group.candidates.filter { it.phase != "discarded" }.map { group to it } }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Surface(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
+        Surface(Modifier.fillMaxSize().safeDrawingPadding().imePadding()) {
             Column(Modifier.fillMaxSize()) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     TextButton(onClick = onClose) { Text("返回") }
@@ -59,9 +61,13 @@ fun CollaborationWorkbench(
                     }
                     Row { Text("横向滑动查看各 AI", modifier = Modifier.padding(top = 12.dp)) }
                     BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-                        val paneWidth = if (maxWidth > 800.dp) maxWidth / 2 else maxWidth
-                        Row(Modifier.fillMaxSize().horizontalScroll(rememberScrollState())) {
-                            panes.forEach { (group, candidate) -> key(group.id, candidate.slot) {
+                        val paneWidth = if (maxWidth >= 760.dp && panes.size > 1) maxWidth / 2 else maxWidth
+                        val pager = rememberPagerState { panes.size }
+                        HorizontalPager(state = pager, pageSize = PageSize.Fixed(paneWidth),
+                            beyondViewportPageCount = (panes.size - 1).coerceAtLeast(0),
+                            modifier = Modifier.fillMaxSize()) { index ->
+                            val (group, candidate) = panes[index]
+                            key(group.id, candidate.slot) {
                                 val session = candidate.sessionId
                                 Column(Modifier.width(paneWidth).fillMaxHeight()) {
                                     Row {
@@ -86,7 +92,7 @@ fun CollaborationWorkbench(
                                         }
                                     }
                                 }
-                            } }
+                            }
                         }
                     }
                     Row(Modifier.padding(8.dp)) {

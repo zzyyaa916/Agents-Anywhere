@@ -1,6 +1,9 @@
 package com.agentsanywhere.app.ui.screens.home
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -94,6 +97,7 @@ fun HomeScreen(
     onBoardSession: (String) -> Unit,
     forkController: com.agentsanywhere.app.feature.fork.ForkController? = null,
     onOpenJoint: () -> Unit = {},
+    onBoardGroup: (String, String) -> Unit = { _, _ -> },
     navigate: (AppDestination) -> Unit,
     state: SessionsState,
     selectedTab: HomeTab,
@@ -198,10 +202,10 @@ fun HomeScreen(
         }
     }
 
-    var board by remember { mutableStateOf(false) }
-    if (board && forkController != null) {
-        TaskBoard(forkController, { board = false }, onBoardSession)
-    }
+    var section by rememberSaveable(serverUrl, userId) { mutableStateOf(PhoneSection.Chats) }
+    var more by remember { mutableStateOf(false) }
+    val savedTabs = rememberSaveableStateHolder()
+    BackHandler(enabled = section != PhoneSection.Chats && !profileOpen) { section = PhoneSection.Chats }
     var scheduled by remember { mutableStateOf(false) }
     if (scheduled && forkController != null) {
         ScheduledJobsScreen(forkController, visibleState, { scheduled = false }, onOpenSession)
@@ -211,178 +215,199 @@ fun HomeScreen(
     if(committee&&forkController!=null){CommitteeScreen(forkController,visibleState){committee=false};return}
     var extensions by remember { mutableStateOf(false) }
     if(extensions&&forkController!=null){ExtensionsScreen(forkController,visibleState){extensions=false};return}
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        containerColor = Color.Transparent,
-        contentWindowInsets = WindowInsets(0),
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .background(LocalAAColors.current.canvas),
-        ) {
-            HomeContent(
-                gitTools = { id -> forkController?.taskGroups?.projectGit?.let { com.agentsanywhere.app.ui.screens.fork.ProjectGitControls(id, it) } },
-                onBoard = { board = true },
-                onScheduled = { scheduled = true },
-                onCommittee={committee=true},
-                onExtensions={extensions=true},
-                onOpenJoint = onOpenJoint,                navigate = navigate,
-                state = visibleState,
-                selectedTab = selectedTab,
-                sidebarViewMode = sidebarViewMode,
-                isRefreshing = isRefreshing,
-                projectSessionsById = projectSessionsById.filterKeys { it !in deletedProjectIds }.mapValues { (_, sessions) -> sessions.filterNot { it.id in deletedSessionIds } },
-                loadingProjectIds = loadingProjectIds,
-                expandedProjectIds = expandedProjectIds,
-                projectPreferences = projectPreferences,
-                projectSessionStatus = projectSessionStatus,
-                onProjectSessionStatusChange = projectPreferences::selectSessionStatus,
-                projectErrors = projectErrors,
-                onRetryProject = { onLoadProjectSessions(it, projectSessionStatus) },
-                onCreateProject = {
-                    if (!projectPreferences.projectsExpanded) projectPreferences.toggleSection()
-                    navigate(AppDestination.NewProject)
-                },
-                onRefresh = onRefresh,
-                onLoadMore = onLoadMore,
-                onTabSelected = onTabSelected,
-                onProfile = { onProfileOpenChange(true) },
-                onSearch = { showToast(context.getString(R.string.home_search_coming_soon)) },
-                onSessionLongPress = { session, bounds ->
-                    actionMenu = HomeSessionActionMenu(
-                        session = session,
-                        rowBounds = bounds,
-                        projectView = sidebarViewMode == HomeSidebarViewMode.Project,
-                        contextLabel = session.sidebarContextLabel(
-                            projectName = state.projects.firstOrNull { it.id == session.projectId }?.name,
-                            deviceName = state.devices.firstOrNull { it.id == session.connectorId }?.name,
-                        ),
-                    )
-                },
-                onProjectMenu = { projectActionMenu = it },
-                onProjectExpandedChange = { project, expanded ->
-                    projectPreferences.setProjectExpanded(project.id, expanded)
-                    if (expanded) onLoadProjectSessions(project.id, projectSessionStatus)
-                },
-                onNewSessionInProject = onNewSessionInProject,
-                onOpenSession = onOpenSession,
-                onOpenDevice = onOpenDevice,
-                deviceAgentPreviews = deviceAgentPreviews,
-                onPairDevice = onPairDevice,
-            )
-            forkController?.let { fork ->
-                com.agentsanywhere.app.ui.screens.fork.ForkUsageButton(fork, Modifier.align(Alignment.BottomStart).padding(start = 16.dp, bottom = 24.dp))
-                deletingSession?.let { target -> com.agentsanywhere.app.ui.screens.fork.ForkDeleteDialog(fork, target.id, target.title, false, { deletingSession = null }, { deletedSessionIds = deletedSessionIds + target.id; deletingSession = null; onRefresh() }) }
-                deletingProject?.let { target -> com.agentsanywhere.app.ui.screens.fork.ForkDeleteDialog(fork, target.id, target.name, true, { deletingProject = null }, { deletedProjectIds = deletedProjectIds + target.id; deletingProject = null; onRefresh() }) }
+    if (more) WorkspaceMoreSheet(
+        close = { more = false }, navigate = navigate,
+        settings = { section = PhoneSection.Chats; onProfileOpenChange(true) },
+        scheduled = { scheduled = true }, committee = { committee = true }, extensions = { extensions = true },
+        web = com.agentsanywhere.app.LocalOpenWebWorkspace.current,
+    )
+    PhoneWorkspace(
+        selected = section,
+        showNavigation = !profileOpen,
+        onSelect = { item ->
+            when (item) {
+                PhoneSection.More -> more = true
+                PhoneSection.Joint -> onOpenJoint()
+                else -> section = item
             }
-            actionMenu?.let { menu ->
-                HomeSessionActionOverlay(
-                    menu = menu,
-                    onDelete = if (forkController == null) null else ({ deletingSession = menu.session; actionMenu = null }),
-                    onDismiss = { actionMenu = null },
-                    onRename = {
-                        actionMenu = null
-                        renameErrorMessage = null
-                        renamingSession = menu.session
-                    },
-                    onTogglePinned = {
-                        val session = menu.session
-                        actionMenu = null
-                        scope.launch {
-                            onSetSessionPinned(session.id, !session.pinned)
-                                .onSuccess { showToast(context.getString(if (it.pinned) R.string.home_session_pinned else R.string.home_session_unpinned)) }
-                                .onFailure { showToast(it.message ?: context.getString(R.string.home_pin_update_failed), isError = true) }
+        },
+    ) {
+        savedTabs.SaveableStateProvider(section.name) {
+            if (section == PhoneSection.Board && forkController != null) {
+                TaskBoard(forkController, { section = PhoneSection.Chats }, onBoardSession, onBoardGroup)
+            } else if (section == PhoneSection.Usage && forkController != null) {
+                com.agentsanywhere.app.ui.screens.fork.ForkUsageScreen(forkController)
+            } else {
+                Scaffold(
+                    modifier = Modifier.fillMaxSize(),
+                    containerColor = Color.Transparent,
+                    contentWindowInsets = WindowInsets(0),
+                ) { innerPadding ->
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
+                            .background(LocalAAColors.current.canvas),
+                    ) {
+                        HomeContent(
+                            gitTools = { id -> forkController?.taskGroups?.projectGit?.let { com.agentsanywhere.app.ui.screens.fork.ProjectGitControls(id, it) } },
+                            navigate = navigate,
+                            state = visibleState,
+                            selectedTab = selectedTab,
+                            sidebarViewMode = sidebarViewMode,
+                            isRefreshing = isRefreshing,
+                            projectSessionsById = projectSessionsById.filterKeys { it !in deletedProjectIds }.mapValues { (_, sessions) -> sessions.filterNot { it.id in deletedSessionIds } },
+                            loadingProjectIds = loadingProjectIds,
+                            expandedProjectIds = expandedProjectIds,
+                            projectPreferences = projectPreferences,
+                            projectSessionStatus = projectSessionStatus,
+                            onProjectSessionStatusChange = projectPreferences::selectSessionStatus,
+                            projectErrors = projectErrors,
+                            onRetryProject = { onLoadProjectSessions(it, projectSessionStatus) },
+                            onCreateProject = {
+                                if (!projectPreferences.projectsExpanded) projectPreferences.toggleSection()
+                                navigate(AppDestination.NewProject)
+                            },
+                            onRefresh = onRefresh,
+                            onLoadMore = onLoadMore,
+                            onTabSelected = onTabSelected,
+                            onProfile = { onProfileOpenChange(true) },
+                            onSearch = { showToast(context.getString(R.string.home_search_coming_soon)) },
+                            onSessionLongPress = { session, bounds ->
+                                actionMenu = HomeSessionActionMenu(
+                                    session = session,
+                                    rowBounds = bounds,
+                                    projectView = sidebarViewMode == HomeSidebarViewMode.Project,
+                                    contextLabel = session.sidebarContextLabel(
+                                        projectName = state.projects.firstOrNull { it.id == session.projectId }?.name,
+                                        deviceName = state.devices.firstOrNull { it.id == session.connectorId }?.name,
+                                    ),
+                                )
+                            },
+                            onProjectMenu = { projectActionMenu = it },
+                            onProjectExpandedChange = { project, expanded ->
+                                projectPreferences.setProjectExpanded(project.id, expanded)
+                                if (expanded) onLoadProjectSessions(project.id, projectSessionStatus)
+                            },
+                            onNewSessionInProject = onNewSessionInProject,
+                            onOpenSession = onOpenSession,
+                            onOpenDevice = onOpenDevice,
+                            deviceAgentPreviews = deviceAgentPreviews,
+                            onPairDevice = onPairDevice,
+                        )
+                        forkController?.let { fork ->
+                            deletingSession?.let { target -> com.agentsanywhere.app.ui.screens.fork.ForkDeleteDialog(fork, target.id, target.title, false, { deletingSession = null }, { deletedSessionIds = deletedSessionIds + target.id; deletingSession = null; onRefresh() }) }
+                            deletingProject?.let { target -> com.agentsanywhere.app.ui.screens.fork.ForkDeleteDialog(fork, target.id, target.name, true, { deletingProject = null }, { deletedProjectIds = deletedProjectIds + target.id; deletingProject = null; onRefresh() }) }
                         }
-                    },
-                    onToggleArchived = {
-                        val session = menu.session
-                        actionMenu = null
-                        scope.launch {
-                            onSetSessionArchived(session.id, !session.archived)
-                                .onSuccess {
-                                    showToast(context.getString(if (it.archived) R.string.home_session_archived else R.string.home_session_restored))
-                                }
-                                .onFailure {
-                                    showToast(
-                                        it.message ?: context.getString(if (session.archived) R.string.home_restore_failed else R.string.home_archive_failed),
-                                        isError = true,
-                                    )
-                                }
+                        actionMenu?.let { menu ->
+                            HomeSessionActionOverlay(
+                                menu = menu,
+                                onDelete = if (forkController == null) null else ({ deletingSession = menu.session; actionMenu = null }),
+                                onDismiss = { actionMenu = null },
+                                onRename = {
+                                    actionMenu = null
+                                    renameErrorMessage = null
+                                    renamingSession = menu.session
+                                },
+                                onTogglePinned = {
+                                    val session = menu.session
+                                    actionMenu = null
+                                    scope.launch {
+                                        onSetSessionPinned(session.id, !session.pinned)
+                                            .onSuccess { showToast(context.getString(if (it.pinned) R.string.home_session_pinned else R.string.home_session_unpinned)) }
+                                            .onFailure { showToast(it.message ?: context.getString(R.string.home_pin_update_failed), isError = true) }
+                                    }
+                                },
+                                onToggleArchived = {
+                                    val session = menu.session
+                                    actionMenu = null
+                                    scope.launch {
+                                        onSetSessionArchived(session.id, !session.archived)
+                                            .onSuccess {
+                                                showToast(context.getString(if (it.archived) R.string.home_session_archived else R.string.home_session_restored))
+                                            }
+                                            .onFailure {
+                                                showToast(
+                                                    it.message ?: context.getString(if (session.archived) R.string.home_restore_failed else R.string.home_archive_failed),
+                                                    isError = true,
+                                                )
+                                            }
+                                    }
+                                },
+                            )
                         }
-                    },
-                )
+                        projectActionMenu?.let { menu ->
+                            HomeProjectActionOverlay(
+                                menu = menu,
+                                onDelete = if (forkController == null) null else ({ deletingProject = menu.project; projectActionMenu = null }),
+                                onDismiss = { projectActionMenu = null },
+                                onEdit = {
+                                    projectActionMenu = null
+                                    projectEditError = null
+                                    projectEditName = menu.project.name
+                                    editingProject = menu.project
+                                },
+                                onTogglePinned = {
+                                    val project = menu.project
+                                    projectActionMenu = null
+                                    scope.launch {
+                                        onUpdateProject(project.id, null, !project.pinned)
+                                            .onSuccess {
+                                                showToast(
+                                                    context.getString(
+                                                        if (it.pinned) R.string.home_project_pinned else R.string.home_project_unpinned,
+                                                    ),
+                                                )
+                                            }
+                                            .onFailure {
+                                                showToast(
+                                                    it.message ?: context.getString(R.string.home_project_update_failed),
+                                                    isError = true,
+                                                )
+                                            }
+                                    }
+                                },
+                                onArchive = {
+                                    projectActionMenu = null
+                                    projectToArchive = menu.project
+                                },
+                            )
+                        }
+                        ProfileSettingsDrawer(
+                            open = profileOpen,
+                            userId = userId,
+                            role = role,
+                            serverUrl = serverUrl,
+                            appearanceMode = appearanceMode,
+                            languageMode = languageMode,
+                            sidebarViewMode = sidebarViewMode,
+                            appUpdateViewModel = appUpdateViewModel,
+                            onAppearanceModeChange = onAppearanceModeChange,
+                            onLanguageModeChange = onLanguageModeChange,
+                            onSidebarViewModeChange = onSidebarViewModeChange,
+                            onLoadAccount = onLoadAccount,
+                            onLoadAccountAuthConfig = onLoadAccountAuthConfig,
+                            onUpdateDisplayName = onUpdateDisplayName,
+                            onSendEmailCode = onSendEmailCode,
+                            onBindEmail = onBindEmail,
+                            onUpdateAvatar = onUpdateAvatar,
+                            onClearAvatar = onClearAvatar,
+                            onChangePassword = onChangePassword,
+                            onOpenArchivedSessions = onOpenArchivedSessions,
+                            onOpenModelConfig = onOpenModelConfig,
+                            onSignOut = onSignOut,
+                            onClose = { onProfileOpenChange(false) },
+                            onNotice = ::showToast,
+                        )
+                        AAToastHost(
+                            hostState = snackbarHostState,
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .padding(top = 86.dp, start = 22.dp, end = 22.dp),
+                        )
+                    }
+                }
             }
-            projectActionMenu?.let { menu ->
-                HomeProjectActionOverlay(
-                    menu = menu,
-                    onDelete = if (forkController == null) null else ({ deletingProject = menu.project; projectActionMenu = null }),
-                    onDismiss = { projectActionMenu = null },
-                    onEdit = {
-                        projectActionMenu = null
-                        projectEditError = null
-                        projectEditName = menu.project.name
-                        editingProject = menu.project
-                    },
-                    onTogglePinned = {
-                        val project = menu.project
-                        projectActionMenu = null
-                        scope.launch {
-                            onUpdateProject(project.id, null, !project.pinned)
-                                .onSuccess {
-                                    showToast(
-                                        context.getString(
-                                            if (it.pinned) R.string.home_project_pinned else R.string.home_project_unpinned,
-                                        ),
-                                    )
-                                }
-                                .onFailure {
-                                    showToast(
-                                        it.message ?: context.getString(R.string.home_project_update_failed),
-                                        isError = true,
-                                    )
-                                }
-                        }
-                    },
-                    onArchive = {
-                        projectActionMenu = null
-                        projectToArchive = menu.project
-                    },
-                )
-            }
-            ProfileSettingsDrawer(
-                open = profileOpen,
-                userId = userId,
-                role = role,
-                serverUrl = serverUrl,
-                appearanceMode = appearanceMode,
-                languageMode = languageMode,
-                sidebarViewMode = sidebarViewMode,
-                appUpdateViewModel = appUpdateViewModel,
-                onAppearanceModeChange = onAppearanceModeChange,
-                onLanguageModeChange = onLanguageModeChange,
-                onSidebarViewModeChange = onSidebarViewModeChange,
-                onLoadAccount = onLoadAccount,
-                onLoadAccountAuthConfig = onLoadAccountAuthConfig,
-                onUpdateDisplayName = onUpdateDisplayName,
-                onSendEmailCode = onSendEmailCode,
-                onBindEmail = onBindEmail,
-                onUpdateAvatar = onUpdateAvatar,
-                onClearAvatar = onClearAvatar,
-                onChangePassword = onChangePassword,
-                onOpenArchivedSessions = onOpenArchivedSessions,
-                onOpenModelConfig = onOpenModelConfig,
-                onSignOut = onSignOut,
-                onClose = { onProfileOpenChange(false) },
-                onNotice = ::showToast,
-            )
-            AAToastHost(
-                hostState = snackbarHostState,
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 86.dp, start = 22.dp, end = 22.dp),
-            )
         }
     }
 
@@ -496,11 +521,7 @@ fun HomeScreen(
 @Composable
 private fun HomeContent(
     gitTools: @Composable (String) -> Unit,
-    onBoard: () -> Unit,
-    onScheduled: () -> Unit,
-    onCommittee:()->Unit,
-    onExtensions:()->Unit,
-    onOpenJoint: () -> Unit,    navigate: (AppDestination) -> Unit,
+    navigate: (AppDestination) -> Unit,
     state: SessionsState,
     selectedTab: HomeTab,
     sidebarViewMode: String,
@@ -542,16 +563,6 @@ private fun HomeContent(
         verticalArrangement = Arrangement.spacedBy(15.dp),
     ) {
         HomeHeader(onProfile = onProfile, onSearch = onSearch)
-        androidx.compose.material3.TextButton(onClick = onOpenJoint) { Text(stringResource(R.string.fork_joint_entry)) }
-        androidx.compose.material3.TextButton(onClick = onBoard) { Text("任务看板") }
-        androidx.compose.material3.TextButton(onClick = onScheduled) { Text("定时任务与运行时") }
-        androidx.compose.material3.TextButton(onClick=onCommittee){Text("临时委员会")}
-        androidx.compose.material3.TextButton(onClick=onExtensions){Text("MCP 与扩展")}
-        QuickEntries(
-            onDevicesClick = { navigate(AppDestination.Devices) },
-            onTerminalClick = { navigate(AppDestination.Terminal) },
-            onFilesClick = { navigate(AppDestination.Files) },
-        )
         PullToRefreshBox(
             isRefreshing = isRefreshing,
             state = refreshState,
@@ -612,7 +623,7 @@ private fun HomeContent(
     ) {
         FloatingHomeButton(
             onClick = { navigate(AppDestination.NewSession) },
-            modifier = Modifier.padding(end = 18.dp, bottom = 32.dp),
+            modifier = Modifier.padding(end = 18.dp, bottom = 14.dp),
         )
     }
 }
@@ -725,8 +736,8 @@ private fun HomeHeader(onProfile: () -> Unit, onSearch: () -> Unit) {
         ) {
             AAWordmark(
                 color = colors.ink,
-                fontSize = 31.sp,
-                lineHeight = 40.sp,
+                fontSize = 24.sp,
+                lineHeight = 30.sp,
             )
         }
         RoundLucideButton(
@@ -735,93 +746,6 @@ private fun HomeHeader(onProfile: () -> Unit, onSearch: () -> Unit) {
             surface = Color.Transparent,
             border = Color.Transparent,
             onClick = onSearch,
-        )
-    }
-}
-
-@Composable
-private fun QuickEntries(
-    onDevicesClick: () -> Unit,
-    onTerminalClick: () -> Unit,
-    onFilesClick: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(76.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        QuickEntryCard(
-            title = stringResource(R.string.devices_title),
-            icon = Lucide.Monitor,
-            modifier = Modifier.weight(1f),
-            onClick = onDevicesClick,
-        )
-        QuickEntryCard(
-            title = stringResource(R.string.common_terminal),
-            icon = Lucide.Terminal,
-            modifier = Modifier.weight(1f),
-            onClick = onTerminalClick,
-        )
-        QuickEntryCard(
-            title = stringResource(R.string.common_files),
-            icon = Lucide.Folder,
-            modifier = Modifier.weight(1f),
-            onClick = onFilesClick,
-        )
-    }
-}
-
-@Composable
-private fun QuickEntryCard(
-    title: String,
-    icon: ImageVector,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit = {},
-) {
-    val colors = LocalAAColors.current
-    val darkMode = colors.canvas == Color(0xFF09090B)
-    val haptic = LocalHapticFeedback.current
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.975f else 1f, label = "quick-entry-scale")
-    val shape = RoundedCornerShape(18.dp)
-    val surface = colors.raisedSurface
-    val border = if (darkMode) Color.Transparent else Color(0xFFE7E6E2)
-
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .clip(shape)
-            .background(surface)
-            .border(1.dp, border, shape)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-            ) {
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                onClick()
-            }
-            .padding(horizontal = 12.dp, vertical = 13.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = if (darkMode) Color(0xFF9A9A9A) else Color(0xFF8E8E8E),
-            modifier = Modifier.size(22.dp),
-        )
-        Text(
-            text = title,
-            color = colors.ink,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-            lineHeight = 17.sp,
-            maxLines = 1,
         )
     }
 }

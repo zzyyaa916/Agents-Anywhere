@@ -687,7 +687,7 @@ export function SessionComposer({
 
   return (
     <div
-      className="shrink-0 px-[18px] pb-4 pt-2.5 max-[820px]:px-2.5 max-[820px]:pb-2.5 max-[820px]:pt-2"
+      className="shrink-0 px-[18px] pb-4 pt-2.5 max-[821px]:px-2.5 max-[821px]:pb-2.5 max-[821px]:pt-2"
       onDragEnter={onDragEnter}
       onDragLeave={onDragLeave}
       onDragOver={onDragOver}
@@ -846,7 +846,7 @@ export function SessionComposer({
             />
           </div>
           <div className="flex flex-wrap items-center gap-1.5 px-1 pb-1 pt-1.5">
-            <div data-slot="composer-controls" className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 max-[820px]:flex-nowrap max-[820px]:gap-1 max-[820px]:overflow-x-auto">
+            <div data-slot="composer-controls" className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 max-[821px]:flex-nowrap max-[821px]:gap-1 max-[821px]:overflow-x-auto">
             <input
               ref={fileInputRef}
               type="file"
@@ -1003,7 +1003,7 @@ export function SessionComposer({
               </span>
             ) : null}
             {defaultSkills.length ? (
-              <div className="flex min-w-0 items-center gap-1 overflow-x-auto max-[820px]:hidden">
+              <div className="flex min-w-0 items-center gap-1 overflow-x-auto max-[821px]:hidden">
                 {defaultSkills.map((name) => (
                   <span key={name} className="inline-flex h-[26px] max-w-[180px] shrink-0 items-center gap-1 rounded-full bg-[#edf1fd] pl-2.5 pr-1 text-xs text-[#3b5bdb]">
                     <span className="truncate">/{name}</span>
@@ -1020,7 +1020,7 @@ export function SessionComposer({
               </div>
             ) : null}
             </div>
-            <div data-slot="composer-actions" className="flex min-w-0 shrink-0 items-center gap-1.5 max-[820px]:w-full max-[820px]:basis-full max-[820px]:justify-start">
+            <div data-slot="composer-actions" className="flex min-w-0 shrink-0 items-center gap-1.5 max-[821px]:w-full max-[821px]:basis-full max-[821px]:justify-start">
             {contextPercent !== null ? (
               <Popover>
                 <PopoverTrigger asChild>
@@ -1060,7 +1060,7 @@ export function SessionComposer({
               )}
             </Button>
             {defaultSkills.length ? (
-              <div className="hidden min-w-0 items-center gap-1 overflow-x-auto max-[820px]:flex">
+              <div className="hidden min-w-0 items-center gap-1 overflow-x-auto max-[821px]:flex">
                 {defaultSkills.map((name) => (
                   <span key={name} className="inline-flex h-[26px] max-w-[180px] shrink-0 items-center gap-1 rounded-full bg-[#edf1fd] pl-2.5 pr-1 text-xs text-[#3b5bdb]">
                     <span className="truncate">/{name}</span>

@@ -87,7 +87,7 @@ internal fun NewSessionHeader(
         BackIconButton(onClick = onClose)
         if (editing) {
             Column(
-                modifier = Modifier.width(210.dp),
+                modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(3.dp),
             ) {

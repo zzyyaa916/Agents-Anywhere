@@ -24,6 +24,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -62,7 +64,8 @@ fun LoginMethodsScreen(navigate: (AppDestination) -> Unit) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 32.dp)
-                .padding(top = 104.dp, bottom = 30.dp),
+                .verticalScroll(rememberScrollState())
+                .padding(top = 40.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(30.dp),
         ) {
             Column(
@@ -98,6 +101,10 @@ fun LoginMethodsScreen(navigate: (AppDestination) -> Unit) {
                     primary = false,
                     onClick = { navigate(AppDestination.ServerSetup) },
                 )
+                androidx.compose.material3.TextButton(
+                    onClick = com.agentsanywhere.app.LocalOpenWebWorkspace.current,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("打开网页工作台") }
             }
         }
     }

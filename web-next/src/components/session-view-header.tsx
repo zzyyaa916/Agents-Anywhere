@@ -93,7 +93,7 @@ export function SessionViewHeader({
   return (
     <header
       data-slot="session-header"
-      className="flex shrink-0 flex-wrap items-center gap-2.5 border-b border-border bg-card px-[18px] py-[9px] max-[820px]:flex-wrap max-[820px]:gap-x-1 max-[820px]:gap-y-0.5 max-[820px]:px-2"
+      className="flex shrink-0 flex-wrap items-center gap-2.5 border-b border-border bg-card px-[18px] py-[9px] max-[821px]:flex-wrap max-[821px]:gap-x-1 max-[821px]:gap-y-0.5 max-[821px]:px-2"
     >
       {onBack ? (
         <button
@@ -101,14 +101,14 @@ export function SessionViewHeader({
           aria-label={tSession("backToList")}
           title={tSession("backToList")}
           data-slot="session-back"
-          className="hidden size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground max-[820px]:flex"
+          className="hidden size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground max-[821px]:flex"
           onClick={onBack}
         >
           <ArrowLeft className="size-[18px]" aria-hidden="true" />
         </button>
       ) : null}
 
-      <div className="min-w-0 flex-1 max-[820px]:min-w-[44px]">
+      <div className="min-w-0 flex-1 max-[821px]:min-w-[44px]">
         <div
           data-slot="session-title"
           className="truncate text-[15px] font-semibold leading-[1.3]"
@@ -118,13 +118,13 @@ export function SessionViewHeader({
         </div>
         <div
           data-slot="session-meta"
-          className="truncate text-xs leading-[1.3] text-muted-foreground max-[820px]:hidden"
+          className="truncate text-xs leading-[1.3] text-muted-foreground max-[821px]:hidden"
         >
           {meta}
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-1.5 max-[820px]:gap-1">
+      <div className="flex shrink-0 items-center gap-1.5 max-[821px]:gap-1">
         <span
           data-slot="session-status"
           className={cn(
@@ -142,7 +142,7 @@ export function SessionViewHeader({
         {autoResume}
         {review}
         {forwardControl}
-        <span aria-hidden="true" className="mx-0.5 h-5 w-px shrink-0 bg-border max-[820px]:hidden" />
+        <span aria-hidden="true" className="mx-0.5 h-5 w-px shrink-0 bg-border max-[821px]:hidden" />
         {checkpoints}
         <button
           type="button"
@@ -164,7 +164,7 @@ export function SessionViewHeader({
 
       <div
         data-slot="session-meta-mobile"
-        className="hidden w-full min-w-0 whitespace-nowrap text-xs leading-[1.3] text-muted-foreground max-[820px]:block"
+        className="hidden w-full min-w-0 whitespace-nowrap text-xs leading-[1.3] text-muted-foreground max-[821px]:block"
       >
         {meta}
       </div>

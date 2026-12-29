@@ -7,6 +7,10 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
@@ -32,6 +36,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okio.Path.Companion.toOkioPath
+
+internal val LocalOpenWebWorkspace = staticCompositionLocalOf<() -> Unit> { {} }
 
 class MainActivity : ComponentActivity() {
     private val oauthCallbackUri = mutableStateOf<Uri?>(null)
@@ -75,42 +81,45 @@ class MainActivity : ComponentActivity() {
         oauthCallbackUri.value = intent?.data
         setContent {
             AgentsAnywhereTheme(appearanceMode = appearanceMode) {
-                var localMode by rememberSaveable { mutableStateOf(false) }
-                if (!localMode) {
+                var web by rememberSaveable { mutableStateOf(false) }
+                if (web) {
                     WebWorkspace(
                         updates = appUpdateViewModel,
                         install = ::requestUpdateInstall,
-                        openLocal = { localMode = true },
-                        minimize = { moveTaskToBack(true) },
+                        openLocal = { web = false },
                     )
-                    return@AgentsAnywhereTheme
-                }
-                androidx.activity.compose.BackHandler { localMode = false }
-                AgentsAnywhereApp(
-                    appearanceMode = appearanceMode,
-                    languageMode = languageMode,
-                    sidebarViewMode = sidebarViewMode,
-                    onAppearanceModeChange = { mode ->
-                        appearanceMode = mode
-                        preferences.edit().putString(KEY_APPEARANCE_MODE, mode).apply()
-                    },
-                    onLanguageModeChange = { mode ->
-                        preferences.edit().putString(KEY_LANGUAGE_MODE, mode).apply()
-                        if (mode != languageMode) {
-                            languageMode = mode
-                            recreate()
+                } else {
+                    CompositionLocalProvider(LocalOpenWebWorkspace provides { web = true }) {
+                        // Descendants consume only the remaining IME inset. Do not add it twice.
+                        Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))) {
+                            AgentsAnywhereApp(
+                                appearanceMode = appearanceMode,
+                                languageMode = languageMode,
+                                sidebarViewMode = sidebarViewMode,
+                                onAppearanceModeChange = { mode ->
+                                    appearanceMode = mode
+                                    preferences.edit().putString(KEY_APPEARANCE_MODE, mode).apply()
+                                },
+                                onLanguageModeChange = { mode ->
+                                    preferences.edit().putString(KEY_LANGUAGE_MODE, mode).apply()
+                                    if (mode != languageMode) {
+                                        languageMode = mode
+                                        recreate()
+                                    }
+                                },
+                                onSidebarViewModeChange = { mode ->
+                                    sidebarViewMode = HomeSidebarViewMode.normalize(mode)
+                                    preferences.edit().putString(KEY_SIDEBAR_VIEW_MODE, sidebarViewMode).apply()
+                                },
+                                oauthCallbackUri = oauthCallbackUri.value,
+                                onOAuthCallbackConsumed = { oauthCallbackUri.value = null },
+                                webLoginViewModel = webLoginViewModel,
+                                appUpdateViewModel = appUpdateViewModel,
+                                onInstallUpdate = ::requestUpdateInstall,
+                            )
                         }
-                    },
-                    onSidebarViewModeChange = { mode ->
-                        sidebarViewMode = HomeSidebarViewMode.normalize(mode)
-                        preferences.edit().putString(KEY_SIDEBAR_VIEW_MODE, sidebarViewMode).apply()
-                    },
-                    oauthCallbackUri = oauthCallbackUri.value,
-                    onOAuthCallbackConsumed = { oauthCallbackUri.value = null },
-                    webLoginViewModel = webLoginViewModel,
-                    appUpdateViewModel = appUpdateViewModel,
-                    onInstallUpdate = ::requestUpdateInstall,
-                )
+                    }
+                }
             }
         }
     }

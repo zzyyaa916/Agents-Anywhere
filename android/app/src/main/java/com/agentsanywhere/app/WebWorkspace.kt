@@ -30,7 +30,6 @@ internal fun WebWorkspace(
     updates: AppUpdateViewModel,
     install: (File) -> Unit,
     openLocal: () -> Unit,
-    minimize: () -> Unit,
 ) {
     val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
@@ -159,11 +158,10 @@ internal fun WebWorkspace(
                         })
                     }
                     TextButton(onClick = { menu = false; browser?.reload() }) { Text("刷新网页") }
-                    TextButton(onClick = openLocal) { Text("打开原生工具") }
+                    TextButton(onClick = openLocal) { Text("返回安卓工作台") }
                 }
             },
             confirmButton = { TextButton(onClick = { menu = false }) { Text("继续使用") } },
-            dismissButton = { TextButton(onClick = { menu = false; minimize() }) { Text("返回桌面") } },
         )
     }
     AppUpdatePromptDialog(state, updates::downloadUpdate, updates::ignoreVersion)

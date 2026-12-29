@@ -21,7 +21,6 @@ import { SidebarSwitch } from "@/components/sidebar-switch"
 import { AdminSidebar } from "@/components/admin/admin-sidebar"
 import { DevicePage } from "@/components/pages/device-page"
 import { UsagePage } from "@/components/pages/usage-page"
-import { PageTopbar } from "@/components/pages/page-topbar"
 import { DevicesPage } from "@/components/pages/devices-page"
 import { BoardPage, TasksPage } from "@/components/pages/board-page"
 import { NewSessionPage } from "@/components/pages/new-session-page"
@@ -124,7 +123,11 @@ function DashboardShell() {
   // Top-level sections live directly under the main rail; only sessions keep the
   // workspace inventory sidebar.
   if (["settings", "admin"].includes(page)) {
-    return <SidebarInset className="block5-shell flex h-svh min-h-0 flex-col overflow-hidden bg-background"><PageTopbar title="设置" /><div className="min-h-0 flex-1 overflow-auto"><WorkspaceMain /></div></SidebarInset>
+    return (
+      <SidebarInset className="h-full min-h-0 overflow-y-auto bg-background max-[821px]:pb-14">
+        <WorkspaceMain />
+      </SidebarInset>
+    )
   }
   if (["usage", "board", "tasks", "devices", "new", "home", "session", "joint", "team", "device", "tokens-anywhere", "mobile-connections"].includes(page)) {
     return (
@@ -367,9 +370,9 @@ function WorkspaceMain() {
     page === "board" ? <BoardPage /> :
     page === "tasks" ? <TasksPage /> :
     page === "new" ? <NewSessionPage key={JSON.stringify([newSessionProjectId, newSessionFrom])} projectId={newSessionProjectId ?? undefined} fromTeam={newSessionFrom === "team"} /> :
-    <div data-slot="session-home" className="flex h-full min-h-0 overflow-hidden bg-background max-[820px]:pb-14">
+    <div data-slot="session-home" className="flex h-full min-h-0 overflow-hidden bg-background max-[821px]:pb-14">
       <SessionListColumn />
-      <div data-slot="session-home-composer" className="flex min-w-0 flex-1 flex-col overflow-auto max-[820px]:hidden">
+      <div data-slot="session-home-composer" className="flex min-w-0 flex-1 flex-col overflow-auto max-[821px]:hidden">
         {creationEditorDraft ? <TaskComposer /> : <NewSessionPage embedded />}
       </div>
     </div>

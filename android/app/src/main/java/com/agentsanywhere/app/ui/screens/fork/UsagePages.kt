@@ -72,9 +72,15 @@ internal fun UsagePages(controller: ForkController, first: @Composable () -> Uni
             delay(60000)
         }
     }
-    Column {
-        HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().height(360.dp)) { page ->
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxSize()) {
+        TabRow(selectedTabIndex = pager.currentPage) {
+            listOf("额度与余额", "成本").forEachIndexed { index, label ->
+                Tab(selected = pager.currentPage == index,
+                    onClick = { scope.launch { pager.animateScrollToPage(index) } }, text = { Text(label) })
+            }
+        }
+        HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().weight(1f)) { page ->
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if(page == 0) {
                     first()
                     Text("DeepSeek Harness 余额")
@@ -97,9 +103,6 @@ internal fun UsagePages(controller: ForkController, first: @Composable () -> Uni
                     if(error.isNotEmpty()) Text(error)
                 }
             }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-            for(page in 0..1) TextButton(onClick = { scope.launch { pager.animateScrollToPage(page) } }) { Text((if(pager.currentPage == page) "● " else "○ ") + (page+1)) }
         }
     }
 }

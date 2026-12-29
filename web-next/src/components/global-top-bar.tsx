@@ -86,9 +86,9 @@ export function GlobalTopBar() {
       data-slot="global-top-bar"
       className="flex h-[50px] shrink-0 items-center gap-2.5 border-b border-border bg-card px-[18px] max-[820px]:px-3"
     >
-      <span data-slot="global-page-name" className="text-[15px] font-semibold">
+      <h1 data-slot="global-page-name" className="text-[15px] font-semibold">
         {pageLabel}
-      </span>
+      </h1>
       <span className="flex-1" />
 
       <Popover open={open} onOpenChange={handleOpenChange}>

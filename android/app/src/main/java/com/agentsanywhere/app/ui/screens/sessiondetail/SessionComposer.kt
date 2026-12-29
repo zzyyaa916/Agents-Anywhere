@@ -18,6 +18,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -123,7 +127,7 @@ internal fun MessageComposer(
     var showAttachMenu by remember { mutableStateOf(false) }
     var keepAttachMenuMounted by remember { mutableStateOf(false) }
     val menuOffset = with(LocalDensity.current) { IntOffset(14.dp.roundToPx(), (-34).dp.roundToPx()) }
-    val textFieldMaxHeight = if (attachments.isEmpty()) 92.dp else 40.dp
+
     LaunchedEffect(showAttachMenu) {
         if (showAttachMenu) {
             keepAttachMenuMounted = true
@@ -132,24 +136,24 @@ internal fun MessageComposer(
             keepAttachMenuMounted = false
         }
     }
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(start = 14.dp, end = 14.dp, bottom = 24.dp),
-    ) {
+    BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp)) {
+        val compact = maxHeight < 320.dp
+        val textFieldMaxHeight = if (compact) 44.dp else if (attachments.isEmpty()) 100.dp else 64.dp
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 104.dp, max = 218.dp)
+                .heightIn(max = 260.dp)
                 .shadow(28.dp, RoundedCornerShape(22.dp), ambientColor = Color(0x12000000), spotColor = Color(0x12000000))
                 .clip(RoundedCornerShape(22.dp))
                 .background(surface)
                 .border(1.dp, border, RoundedCornerShape(22.dp))
                 .then(if (inputEnabled) Modifier else Modifier.noRippleClickable(onClick = onReadOnlyClick))
-                .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+                .padding(horizontal = 12.dp, vertical = if (compact) 4.dp else 10.dp),
+            verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 6.dp),
         ) {
             if (attachments.isNotEmpty()) {
+                // Reserve space for text and actions when the IME leaves a short window.
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 PendingAttachmentStrip(
                     attachments = attachments,
                     darkMode = darkMode,
@@ -157,6 +161,7 @@ internal fun MessageComposer(
                     onRetryAttachment = onRetryAttachment,
                     onPreviewAttachment = onPreviewAttachment,
                 )
+                }
             }
             BasicTextField(
                 value = draft,
@@ -512,19 +517,19 @@ private fun ComposerActions(
     }
 
     val plusModifier = if (darkMode) {
-        Modifier.size(30.dp)
+        Modifier.size(48.dp)
     } else {
         Modifier
-            .size(30.dp)
+            .size(48.dp)
             .clip(CircleShape)
             .background(surface)
             .border(1.dp, border, CircleShape)
     }
     val takeoverModifier = if (darkMode) {
-        Modifier.height(28.dp)
+        Modifier.height(48.dp)
     } else {
         Modifier
-            .height(28.dp)
+            .height(48.dp)
             .clip(CircleShape)
             .background(surface)
             .border(1.dp, border, CircleShape)
@@ -534,16 +539,17 @@ private fun ComposerActions(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(34.dp),
+            .height(48.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(9.dp),
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
-                modifier = plusModifier.then(
+                modifier = plusModifier.semantics { contentDescription = "添加附件" }.then(
                     if (attachmentsEnabled) Modifier.noRippleClickable(onClick = onOpenAttachMenu) else Modifier,
                 ),
                 contentAlignment = Alignment.Center,
@@ -569,7 +575,8 @@ private fun ComposerActions(
         }
         Box(
             modifier = Modifier
-                .size(34.dp)
+                .size(48.dp)
+                .semantics { contentDescription = if (showInterrupt) "停止生成" else "发送消息" }
                 .clip(CircleShape)
                 .background(primaryActionSurface)
                 .then(

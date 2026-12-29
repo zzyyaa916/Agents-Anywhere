@@ -176,7 +176,11 @@ test('settings categories navigate within the frozen settings layout', async (t)
 
   t.mock.method(authApi, 'me', async () => globalThis.adminAuth.me)
   const page = await render(t, h(SettingsPage), { tab: 'appearance' })
-  assert.equal(page.querySelector('h1').textContent, '设置')
+  // The global header owns the page title and pending approvals.
+  assert.equal(page.querySelector('h1, [data-slot="pending-pill"]'), null)
+  const shell = readFileSync(new URL('../src/components/demo.tsx', import.meta.url), 'utf8')
+  assert.equal((shell.match(/<GlobalTopBar\s*\/>/g) ?? []).length, 1)
+  assert.doesNotMatch(shell, /<PageTopbar\b/)
   assert.ok(buttonNamed(page, '浅色'))
   assert.equal(page.querySelector('nav[aria-label="设置分组"] [aria-current="page"]').textContent, '外观')
 })

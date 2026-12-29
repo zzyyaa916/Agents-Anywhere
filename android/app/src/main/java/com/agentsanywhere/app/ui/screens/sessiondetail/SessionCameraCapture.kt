@@ -13,7 +13,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -72,14 +72,11 @@ internal fun SessionCameraCapture(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black),
+                .background(Color.Black).safeDrawingPadding(),
         ) {
             AndroidView(
                 modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 174.dp)
-                    .fillMaxWidth()
-                    .height(458.dp),
+                    .fillMaxSize(),
                 factory = { viewContext ->
                     PreviewView(viewContext).apply {
                         scaleType = PreviewView.ScaleType.FILL_CENTER
@@ -97,7 +94,7 @@ internal fun SessionCameraCapture(
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .padding(start = 32.dp, bottom = 50.dp)
+                    .padding(start = 32.dp, bottom = 18.dp)
                     .size(52.dp)
                     .noRippleClickable {
                         lensFacing = if (lensFacing == CameraSelector.LENS_FACING_BACK) {
@@ -117,7 +114,7 @@ internal fun SessionCameraCapture(
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 50.dp)
+                    .padding(bottom = 18.dp)
                     .size(70.dp)
                     .clip(CircleShape)
                     .background(Color.White)
@@ -166,7 +163,7 @@ internal fun SessionCameraCapture(
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(end = 6.dp, bottom = 50.dp)
+                    .padding(end = 6.dp, bottom = 18.dp)
                     .size(52.dp)
                     .noRippleClickable(onClick = onDismiss),
                 contentAlignment = Alignment.Center,

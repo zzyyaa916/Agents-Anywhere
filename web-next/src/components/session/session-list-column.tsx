@@ -269,7 +269,7 @@ export function SessionListColumn({
     <aside
       data-slot="session-list-column"
       aria-label={t("label")}
-      className={cn("flex w-[288px] shrink-0 flex-col border-r border-border bg-card max-[820px]:w-full max-[820px]:border-r-0", className)}
+      className={cn("flex w-[288px] shrink-0 flex-col border-r border-border bg-card max-[821px]:w-full max-[821px]:border-r-0", className)}
     >
       <div className="flex gap-1.5 px-2 pb-2 pt-2.5">
         <label className="flex h-8 min-w-0 flex-1 items-center gap-1.5 rounded-lg bg-secondary px-2.5 text-[#a8a8a0]">
@@ -285,7 +285,7 @@ export function SessionListColumn({
         <button
           type="button"
           onClick={() => navigate("new")}
-          className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-[#d6d6cf] bg-card px-[13px] text-[13px] whitespace-nowrap hover:bg-secondary max-[820px]:px-2.5"
+          className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-[#d6d6cf] bg-card px-[13px] text-[13px] whitespace-nowrap hover:bg-secondary max-[821px]:px-2.5"
         >
           <Plus className="size-3.5" aria-hidden="true" />
           {t("new")}

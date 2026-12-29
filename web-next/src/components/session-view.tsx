@@ -179,7 +179,7 @@ export function SessionView() {
   const listColumn = (
     <SessionListColumn
       onOpenSession={() => setMobileChatOpen(true)}
-      className={session && mobileChatOpen ? "max-[820px]:hidden" : undefined}
+      className={session && mobileChatOpen ? "max-[821px]:hidden" : undefined}
     />
   )
 
@@ -188,7 +188,7 @@ export function SessionView() {
     return (
       <div className="flex h-full min-h-0 overflow-hidden bg-background">
         {listColumn}
-        <div className="flex min-w-0 flex-1 items-center justify-center overflow-hidden bg-background text-sm text-muted-foreground max-[820px]:hidden">
+        <div className="flex min-w-0 flex-1 items-center justify-center overflow-hidden bg-background text-sm text-muted-foreground max-[821px]:hidden">
           {t("noSelected")}
         </div>
       </div>
@@ -203,7 +203,7 @@ export function SessionView() {
         aria-hidden={toolSidebarExpanded || undefined}
         inert={toolSidebarExpanded || undefined}
         className={cn(
-          "flex h-full min-h-0 overflow-hidden overscroll-none bg-background max-[820px]:pb-14",
+          "flex h-full min-h-0 overflow-hidden overscroll-none bg-background max-[821px]:pb-14",
           toolSidebarMotionEnabled
             ? "transition-[padding-right] duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
             : "transition-none",
@@ -219,7 +219,7 @@ export function SessionView() {
           data-slot="session-chat"
           className={cn(
             "flex min-w-0 flex-1 flex-col overflow-hidden",
-            !mobileChatOpen && "max-[820px]:hidden",
+            !mobileChatOpen && "max-[821px]:hidden",
           )}
         >
           <SessionViewHeader

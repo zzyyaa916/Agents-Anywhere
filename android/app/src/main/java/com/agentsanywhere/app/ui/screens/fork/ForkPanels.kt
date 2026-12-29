@@ -31,16 +31,15 @@ internal fun claudeUpdate(windows: List<UsageWindow>): String {
 }
 
 @Composable
-fun ForkUsageButton(controller: ForkController, modifier: Modifier = Modifier) {
-    var open by remember(controller.scopeKey) { mutableStateOf(false) }
+internal fun ForkUsageScreen(controller: ForkController) {
     var usage by remember(controller.scopeKey) { mutableStateOf<UsageCache?>(null) }
     var busy by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     var loadedAt by remember { mutableStateOf(android.os.SystemClock.elapsedRealtime()) }
     var elapsed by remember { mutableStateOf(0.0) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(open) {
-        while (open) {
+    LaunchedEffect(controller.scopeKey) {
+        while (true) {
             elapsed = (android.os.SystemClock.elapsedRealtime() - loadedAt).coerceAtLeast(0) / 1000.0
             kotlinx.coroutines.delay(1000)
         }
@@ -55,14 +54,7 @@ fun ForkUsageButton(controller: ForkController, modifier: Modifier = Modifier) {
             busy = false
         }
     }
-    val usageDescription = stringResource(R.string.fork_usage)
-    val remaining = usage?.accounts?.flatMap { it.windows }?.minOfOrNull { it.remaining }
-    FilledTonalIconButton(onClick = { open = true; load(false) }, modifier = modifier.size(46.dp).semantics { contentDescription = usageDescription }) {
-        Box {
-            CircularProgressIndicator(progress = { ((remaining ?: 0.0) / 100).toFloat() }, modifier = Modifier.size(28.dp), strokeWidth = 3.dp)
-            Text("◉", modifier = Modifier.padding(6.dp), style = MaterialTheme.typography.labelSmall)
-        }
-    }
+    LaunchedEffect(controller.scopeKey) { load(false) }
     val status = usage?.refresh?.status ?: "idle"
     val serverNow = usage?.serverTime?.let { runCatching { Instant.parse(it).toEpochMilli() / 1000.0 + elapsed }.getOrNull() } ?: 0.0
     val deadline = usage?.refresh?.nextAllowedAt?.let { runCatching { Instant.parse(it).toEpochMilli() / 1000.0 }.getOrNull() } ?: 0.0
@@ -71,10 +63,14 @@ fun ForkUsageButton(controller: ForkController, modifier: Modifier = Modifier) {
     val label = when {
         pending -> "请求中…"
         status == "circuit" && blocked -> "今日探针已熔断，明日恢复"
-        failed || status in setOf("retry", "offline") || (status == "running" && !pending) -> "稍后重试"
+        blocked -> "稍后重试"
         else -> "刷新"
     }
-    if (open) AlertDialog(onDismissRequest = { open = false }, title = { Text(stringResource(R.string.fork_usage)) }, text = {
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Text("用量统计", modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+            TextButton(onClick = { load(true) }, enabled = !pending && !blocked) { Text(label) }
+        }
         UsagePages(controller) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (usage?.refresh?.errorCode == "auth_expired") Text("登录令牌已过期")
@@ -100,8 +96,7 @@ fun ForkUsageButton(controller: ForkController, modifier: Modifier = Modifier) {
             if (usage?.accounts.isNullOrEmpty()) Text("暂无数据")
         }
         }
-    }, confirmButton = { TextButton(onClick = { load(true) }, enabled = !pending && !blocked) { Text(label) } },
-        dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.fork_close)) } })
+    }
 }
 
 @Composable
