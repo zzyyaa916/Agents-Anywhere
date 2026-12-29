@@ -46,19 +46,7 @@ import com.agentsanywhere.app.feature.update.AppUpdateViewModel
     }
     Page {
         if(tab=="") {
-            val groups=linkedMapOf("个人" to listOf("账号","外观","通知","此设备","归档会话","日志","版本与更新"),
-                "AI" to listOf("AI 行为","模型配置","MCP","技能管理"))
-            if(api.store.readRole()=="admin")groups["管理 · 仅管理员"]=listOf("用户","公告","服务信息","常规")
-            groups.forEach { (title,items) ->
-                Heading(title)
-                Panel {
-                    items.forEach { name ->
-                        Row(Modifier.fillMaxWidth().clickable {tab=name}.padding(vertical=12.dp)) {
-                            Text(name,Modifier.weight(1f));Note("›")
-                        }
-                    }
-                }
-            }
+            SettingsIndex(api.store.readRole()=="admin"){tab=it}
         } else {
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Heading(tab,Modifier.weight(1f),19);Act("返回设置"){tab=""}
@@ -96,6 +84,21 @@ import com.agentsanywhere.app.feature.update.AppUpdateViewModel
                 "MCP" -> Mcp()
                 "技能管理" -> Skills()
                 else -> if(api.store.readRole()=="admin")Admin(tab)
+            }
+        }
+    }
+}
+@Composable internal fun SettingsIndex(admin:Boolean,select:(String)->Unit) {
+    val groups=linkedMapOf("个人" to listOf("账号","外观","通知","此设备","归档会话","日志","版本与更新"),
+        "AI" to listOf("AI 行为","模型配置","MCP","技能管理"))
+    if(admin)groups["管理 · 仅管理员"]=listOf("概览","用户","使用量","设备与 AI","运行质量","公告","服务信息","常规")
+    groups.forEach { (title,items) ->
+        Heading(title)
+        Panel {
+            items.forEach { name ->
+                Row(Modifier.fillMaxWidth().clickable {select(name)}.padding(vertical=12.dp)) {
+                    Text(name,Modifier.weight(1f));Note("›")
+                }
             }
         }
     }
@@ -269,4 +272,3 @@ import com.agentsanywhere.app.feature.update.AppUpdateViewModel
         }
     }
 }
-

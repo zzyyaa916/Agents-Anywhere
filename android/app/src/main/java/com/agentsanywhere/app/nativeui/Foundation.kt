@@ -236,4 +236,3 @@ internal fun aiName(id:String) = when {
         Box(Modifier.fillMaxHeight().fillMaxWidth(value.coerceIn(0f,1f)).background(color,RoundedCornerShape(9.dp)))
     }
 }
-

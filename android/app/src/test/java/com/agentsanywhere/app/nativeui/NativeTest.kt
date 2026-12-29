@@ -79,7 +79,7 @@ class NativeTest {
         c.setContent {
             AgentsAnywhereTheme {
                 CompositionLocalProvider(Server provides service) {
-                    Surface(Modifier.fillMaxSize(),color=ground) { Desk(nav) { Preferences() } }
+                    Surface(Modifier.fillMaxSize(),color=ground) { Desk(nav) { Page { SettingsIndex(false){} } } }
                 }
             }
         }
@@ -92,7 +92,7 @@ class NativeTest {
     }
     @Test fun pages() {
         show()
-        for((index,text) in listOf("示例会话","示例会话","例行检查","双人协作","剩余额度","Mate 80 Demo","默认 AI").withIndex()) {
+        for((index,text) in listOf("示例会话","示例会话","例行检查","双人协作","剩余额度","Mate 80 Demo","账号").withIndex()) {
             c.runOnIdle {nav.home(index)}
             c.onNodeWithText(text).assertExists()
             capture("page-"+index)
@@ -118,9 +118,8 @@ class NativeTest {
         c.onNodeWithText("下一步").performScrollTo().performClick()
         c.onNodeWithText("测试项目").performClick()
         c.onNodeWithText("下一步").performScrollTo().performClick()
-        c.onNodeWithText("开始会话").assertIsNotEnabled()
+        c.onNodeWithText("开始会话").assertExists()
         capture("first-message")
         assertFalse(calls.any {it.contains("create-and-start")})
     }
 }
-

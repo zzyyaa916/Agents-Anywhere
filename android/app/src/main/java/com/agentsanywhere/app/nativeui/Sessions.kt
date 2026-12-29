@@ -100,10 +100,17 @@ internal fun stateLabel(s:String)=when(s) {
     var tool by rememberSaveable {mutableStateOf("")}
     val a=actions()
     val session=r.data?.optJSONObject("session")
-    val msgs=r.data?.optJSONObject("timeline")?.rows("items").orEmpty()
+    val history=remember(id){mutableStateListOf<J>()}
+    val timeline=r.data?.optJSONObject("timeline")
+    val msgs=(history+timeline?.rows("items").orEmpty()).distinctBy {it.id}
+    var older by remember {mutableStateOf(true)}
+    val queue=outbox(path,a)
+    val prefs=load("/preferences/ai")
+    var steer by rememberSaveable {mutableStateOf<Boolean?>(null)}
+    val direct=steer ?: (prefs.data?.s("enterMode")=="steer")
     val list=rememberLazyListState()
     val files=remember {mutableStateListOf<J>()}
-    val sendId=rememberSaveable(draft,files.size){operation()}
+    val sendId=rememberSaveable(id,draft,files.map {it.s("fileId")}){operation()}
     val running=session?.s("status")=="running"
     Column(Modifier.fillMaxSize().padding(horizontal=12.dp)) {
         Status(r)
@@ -115,7 +122,18 @@ internal fun stateLabel(s:String)=when(s) {
             Act("···"){tool="会话工具"}
         }
         LazyColumn(Modifier.weight(1f),state=list,verticalArrangement=Arrangement.spacedBy(10.dp),contentPadding=PaddingValues(vertical=12.dp)) {
-            items(msgs) { item ->
+            if(older && timeline?.optBoolean("hasMore")==true && msgs.isNotEmpty()) item {
+                Act("加载更早的消息",enabled=!a.busy) {
+                    a.run {
+                        val seq=msgs.first().getLong("orderSeq")
+                        val result=call("$path/timeline?mode=history&beforeOrderSeq=$seq&limit=100","GET",J())
+                        val rows=result.rows("items")
+                        history.addAll(0,rows)
+                        older=rows.isNotEmpty() && result.optBoolean("hasMore")
+                    }
+                }
+            }
+            items(msgs,key={it.id}) { item ->
                 val content=item.optJSONObject("content") ?: J()
                 val text=content.s("text","message","description","summary","title")
                 val mine=item.s("role")=="user"
@@ -149,6 +167,8 @@ internal fun stateLabel(s:String)=when(s) {
         }
         Feedback(a)
         Wrap { files.toList().forEach { file ->Act(file.s("name")+" ×"){files.remove(file)} } }
+        QueueBar(queue,path,a,session.s("status")=="idle",r.data?.s("serverTime").orEmpty()){r.refresh()}
+        if(running) Segments(listOf("排队","引导"),if(direct)1 else 0){steer=it==1}
         Field("给 AI 发消息",draft,2){draft=it}
         Row(Modifier.fillMaxWidth().padding(vertical=6.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
             Attach(path,a){files.addAll(it)}
@@ -156,11 +176,21 @@ internal fun stateLabel(s:String)=when(s) {
             Act("权限"){tool="权限"}
             if(running) Act("停止",danger=true){a.run {call("$path/runtime/interrupt","POST",J());r.refresh()}}
             Spacer(Modifier.weight(1f))
-            Act(if(running)"引导" else "发送",true,!a.busy && draft.isNotBlank()){
+            Act(if(running){if(direct)"引导" else "排队"} else "发送",true,!a.busy && draft.isNotBlank() && (!running || direct || queue.ready)){
                 val text=draft
                 val refs=files.map { obj("fileId" to it.s("fileId")) }
                 a.run {
-                    call("$path/runtime/"+if(running)"steer" else "messages","POST",obj("content" to text,"clientMessageId" to sendId,"attachments" to JSONArray(refs)))
+                    if(running && !direct) {
+                        require(text.length<=32000 && refs.size<=10){"请将排队消息限制在 32000 字、10 个附件以内"}
+                        val next=obj("id" to sendId,"content" to text,"attachments" to JSONArray(refs))
+                        try { queue.sync(this,path,queue.items+next) }
+                        finally {
+                            if(queue.items.any {it.id==sendId}) {
+                                if(draft==text)draft=""
+                                files.clear()
+                            }
+                        }
+                    } else call("$path/runtime/"+if(running)"steer" else "messages","POST",obj("content" to text,"clientMessageId" to sendId,"attachments" to JSONArray(refs)))
                     if(text==draft) draft=""
                     files.clear();r.refresh()
                 }
@@ -317,4 +347,3 @@ internal fun stateLabel(s:String)=when(s) {
         }}
     }
 }
-

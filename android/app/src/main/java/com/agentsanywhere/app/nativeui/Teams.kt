@@ -207,4 +207,3 @@ import org.json.JSONObject
         r.data?.let { Note(it.s("stat"));Text(it.s("diff").ifBlank{"暂无差异"}) }
     }
 }
-

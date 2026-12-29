@@ -268,4 +268,3 @@ internal fun J.pick(effort:String=""):Selection {
         }
     }
 }
-
