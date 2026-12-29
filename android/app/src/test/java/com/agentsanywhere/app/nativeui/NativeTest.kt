@@ -87,6 +87,13 @@ class NativeLogicTest {
         assertEquals("A",table.rows[1][0].text)
         assertEquals("x^2",chunks.filterIsInstance<ReplyPart.Formula>().single().value)
     }
+    @Test fun timelineReplacesStreamingRowsAndRetainsEarlierMessages() {
+        val old=listOf(obj("id" to "1","orderSeq" to 1),obj("id" to "2","orderSeq" to 2))
+        val next=listOf(obj("id" to "2","orderSeq" to 2,"text" to "complete"),obj("id" to "3","orderSeq" to 3))
+        val merged=mergeTimeline(old,next)
+        assertEquals(listOf("1","2","3"),merged.map {it.id})
+        assertEquals("complete",merged[1].s("text"))
+    }
     @Test fun weeklyBoundary() {
         val monday=Instant.parse("2026-12-28T02:00:00Z")
         val plan=schedule(2,ZoneId.of("Asia/Shanghai"),monday)
@@ -168,6 +175,10 @@ class NativeTest {
         if(path.startsWith("/sessions?")) require(path.contains("limit=100"))
         when {
             path.startsWith("/cost-stats") -> J("""{"currency":"CNY","priceCurrency":"USD","exchangeRate":"6.67","totals":{"tokens":1040847160,"cost":"2246.03"},"byAI":[{"key":"claude_code","cost":"2245.64","tokens":1038085744},{"key":"dsh","cost":"0.39","tokens":2761416}],"byProject":[{"label":"测试项目","cost":"2246.03","tokens":1040847160}]}""")
+            path=="/admin/settings" -> J("""{"email":{"enabled":false,"fromAddress":"demo@example.org","apiKeyConfigured":true}}""")
+            path=="/model-config/channel" -> J("""{"channel":"native","runtimes":[{"connectorId":"d","runtimeId":"Codex","state":"applied","actual":"native"}]}""")
+            path=="/connectors/d/runtime-types" -> J("""{"runtimeTypes":[{"runtimeType":"codex","displayName":"新 Codex","available":true,"schema":{"type":"object","properties":{"directory":{"title":"工作目录","type":"string"}},"required":["directory"]}}]}""")
+            path=="/sessions/s/inline-comments" -> J("""{"available":true,"deliveryAvailable":true,"diff":{"files":[{"path":"main.kt","rows":[{"text":"-val a = 1"},{"text":"+val a = 2","anchor":{"path":"main.kt","line":3,"side":"new","originalLine":"val a = 2"}}]}]}}""")
             path=="/connectors/d/system" -> J("""{"cpuCount":4,"cpuPercent":19,"connectorVersion":"2.9.5","memory":{"used":1073741824,"total":4294967296,"percent":25}}""")
             path=="/connectors" -> J("""{"connectors":[{"id":"d","name":"Mate 80 Demo","status":"online","deviceOs":"Linux"}]}""")
             path.endsWith("/runtimes") -> J("""{"runtimes":[{"runtimeId":"instance","runtimeType":"codex","status":"running","displayName":"Codex"},{"runtimeId":"c","runtimeType":"claude_code","status":"running","displayName":"Claude"},{"runtimeId":"dsh","runtimeType":"dsh","status":"running","displayName":"DeepSeek Harness"}]}""")
@@ -215,6 +226,49 @@ class NativeTest {
         assertTrue(image.width>0 && image.height>0)
         val dir=File("build/reports/native").apply { mkdirs() }
         File(dir,name+".png").outputStream().use {assertTrue(image.compress(Bitmap.CompressFormat.PNG,95,it))}
+    }
+    private fun preview(content:@Composable ()->Unit) {
+        c.setContent {
+            root=LocalView.current
+            AgentsAnywhereTheme { CompositionLocalProvider(Server provides service) {
+                Surface(Modifier.requiredSize(400.dp,885.dp),color=ground){Page { content() }}
+            }}
+        }
+    }
+    @Test fun configurationFormsKeepSecretsAndRequireConfirmation() {
+        preview {AdminConfig("邮件")}
+        c.onNodeWithText("demo@example.org").assertExists()
+        c.onNodeWithText("保存").performClick()
+        c.onNodeWithText("取消").performClick()
+        capture("email")
+        assertTrue(calls.all {it.startsWith("GET ")})
+    }
+    @Test fun runtimeSchemaChecksRequiredValues() {
+        preview {RuntimeManager("/connectors/d",load("/connectors/d/runtimes"),true)}
+        c.onNodeWithText("管理运行实例").performClick()
+        c.onNodeWithText("新 Codex").performClick()
+        c.onNodeWithText("保存配置").assertIsNotEnabled()
+        c.onNodeWithText("工作目录 *").performTextInput("/example")
+        c.onNodeWithText("保存配置").assertIsEnabled()
+        c.onNodeWithText("关闭").performClick()
+        capture("instances")
+        assertTrue(calls.all {it.startsWith("GET ")})
+    }
+    @Test fun channelConfirmationKeepsRuntime() {
+        preview {Channels(listOf(obj("id" to "manual","state" to "active","name" to "开发通道")))}
+        c.onAllNodesWithText("开发通道")[0].performClick()
+        c.onNodeWithText("取消").performClick()
+        capture("channels")
+        assertTrue(calls.all {it.startsWith("GET ")})
+    }
+    @Test fun inlineDraftDoesNotSend() {
+        preview {InlineComments("/sessions/s"){}}
+        c.onNodeWithText("new:3 · 评论").performClick()
+        c.onNodeWithText("评论正文").performTextInput("请确认边界条件")
+        c.onNodeWithText("加入待发送").performClick()
+        c.onNodeWithText("全部发送").assertIsEnabled()
+        capture("inline")
+        assertTrue(calls.all {it.startsWith("GET ")})
     }
     @Test fun pages() {
         show()

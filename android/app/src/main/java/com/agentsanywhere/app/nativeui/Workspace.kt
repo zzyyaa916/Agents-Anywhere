@@ -100,7 +100,8 @@ internal class Navigation {
                 val api=remember { NativeApi(client,store) }
                 val density=androidx.compose.ui.platform.LocalDensity.current
                 val large=remember {mutableStateOf(context.getSharedPreferences("agents_anywhere_ui",0).getBoolean("large_type",false))}
-                CompositionLocalProvider(Server provides api,TextSizePreference provides large,
+                val updatesBus=remember(api){LiveUpdates()}
+                CompositionLocalProvider(LocalUpdates provides updatesBus,Server provides api,TextSizePreference provides large,
                     androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density,density.fontScale*if(large.value)1.15f else 1f)) {
                     DashboardAlerts(api)
                     Desk {
@@ -143,7 +144,8 @@ internal class Navigation {
             verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
             if(detail) Act(uiText("返回")){back()}
             Heading(when {nav.creating -> if(nav.multi)uiText("新建组") else uiText("新建会话"); nav.decisions->uiText("待拍板");else->pages[nav.tab]},Modifier.weight(1f),18)
-            if(!nav.decisions) Act(uiText("待拍板")){nav.decisions=true}
+            val count=LocalUpdates.current?.decisions ?: 0
+            if(!nav.decisions) Act(uiText("待拍板")+if(count>0)" · "+count else ""){nav.decisions=true}
         }
         HorizontalDivider(color=line)
         Box(Modifier.weight(1f).fillMaxWidth()) {

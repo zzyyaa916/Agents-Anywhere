@@ -68,6 +68,7 @@ internal fun alertKind(before:RemoteSession,after:RemoteSession):String? {
 }
 @Composable internal fun DashboardAlerts(api:NativeApi) {
     val ctx=LocalContext.current.applicationContext
+    val changes=LocalUpdates.current
     LaunchedEffect(api) {
         val prefs=ctx.preferences()
         val manager=ctx.getSystemService(NotificationManager::class.java) ?: return@LaunchedEffect
@@ -91,7 +92,11 @@ internal fun alertKind(before:RemoteSession,after:RemoteSession):String? {
                         .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).build()
                     try {manager.notify(row.id.hashCode(),alert)}catch(_:SecurityException){ /* permission revoked */ }
                 }
-                previous=snapshot.sessions.associateBy {it.id}
+                val current=snapshot.sessions.associateBy {it.id}
+                if(current!=previous)changes?.events?.tryEmit(Unit)
+                if(changes!=null)changes.decisions=current.values.count {!it.archived &&
+                    (it.reviewState=="decision_required" || it.reviewState=="pending_review" || it.status=="waiting_approval" || it.status=="limited")}
+                previous=current
             }
         }).join()
     }

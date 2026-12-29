@@ -1,6 +1,11 @@
 name: Fork Android APK
 on:
   workflow_dispatch:
+    inputs:
+      baseline_run:
+        description: "Optional signed baseline run ID for emulator upgrade test"
+        required: false
+        type: string
   push:
     branches: ['feat/**', 'chore/release-2.8.0-integration']
     paths:
@@ -75,5 +80,44 @@ jobs:
         with:
           name: fork-android-test-results
           path: android/app/build/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+  upgrade-smoke:
+    if: github.event_name == 'workflow_dispatch' && inputs.baseline_run != ''
+    needs: apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: fork-android-signed
+          path: baseline
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.baseline_run }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: fork-android-signed
+          path: candidate
+      - name: Enable KVM on hosted runner
+        run: sudo chown "$USER" /dev/kvm
+      - name: Check upgrade on a disposable emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          disable-animations: true
+          script: bash scripts/android/upgrade-smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: upgrade-report
+          path: upgrade-report
           if-no-files-found: ignore
           retention-days: 7

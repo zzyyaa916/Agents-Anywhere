@@ -32,6 +32,7 @@ import org.json.JSONObject
 }
 @Composable internal fun Teams(nav:Navigation) {
     val list=load("/groups",15000)
+    WatchList(list)
     Page {
         Note(uiText("同一组 AI 的两面：讨论是开会，干活是联立现场"))
         Wrap {

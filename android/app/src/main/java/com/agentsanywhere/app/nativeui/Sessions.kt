@@ -39,6 +39,7 @@ internal fun stateLabel(s:String)=when(s) {
 @Composable internal fun Sessions(nav:Navigation,archived:Boolean=false) {
     val endpoint="/sessions?archived=$archived&limit=100"
     val sessions=load(endpoint,20000)
+    WatchList(sessions)
     var extra by remember(archived){mutableStateOf(listOf<J>())}
     var next by remember(archived){mutableStateOf<String?>(null)}
     fun reload(){ extra=emptyList();next=null;sessions.refresh() }
@@ -153,7 +154,10 @@ internal fun stateLabel(s:String)=when(s) {
     val session=r.data?.optJSONObject("session")
     val history=remember(id){mutableStateListOf<J>()}
     val timeline=r.data?.optJSONObject("timeline")
-    val msgs=(history+timeline?.rows("items").orEmpty()).distinctBy {it.id}
+    var recent by remember(id){mutableStateOf(emptyList<J>())}
+    val currentItems=remember(timeline){mergeTimeline(recent,timeline?.rows("items").orEmpty())}
+    LaunchedEffect(currentItems){recent=currentItems.takeLast(500)}
+    val msgs=(history+currentItems).distinctBy {it.id}
     var older by remember {mutableStateOf(true)}
     val queue=outbox(path,a)
     val prefs=load("/preferences/ai")
@@ -166,6 +170,7 @@ internal fun stateLabel(s:String)=when(s) {
     Column(Modifier.fillMaxSize().padding(horizontal=12.dp)) {
         Status(r)
         if(session==null)return@Column
+        WatchChat(id,r)
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             Mark(session.runtime)
             Heading(session.s("title").ifBlank{uiText("新会话")},Modifier.weight(1f))

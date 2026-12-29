@@ -76,6 +76,7 @@ internal fun pendingCards(sessions:List<J>,board:List<J>):List<J>{
 
 @Composable internal fun Board(nav:Navigation,decisions:Boolean) {
     val r=load("/task-groups/board",15000)
+    WatchList(r)
     var filter by rememberSaveable { mutableIntStateOf(0) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var detail by remember { mutableStateOf<J?>(null) }
