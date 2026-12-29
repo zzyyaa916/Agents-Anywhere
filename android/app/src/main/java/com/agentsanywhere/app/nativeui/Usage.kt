@@ -63,12 +63,13 @@ internal fun costCsv(report:J):String = buildString {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var range by rememberSaveable { mutableIntStateOf(1) }
     Page {
-        Segments(listOf("额度","成本"),tab){tab=it}
+        Row(verticalAlignment=Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)){Note(if(tab==0)"各 AI 当前剩余额度" else "按价目表估算，非官方账单")}
+            Segments(listOf("额度","成本"),tab){tab=it}
+        }
         if(tab==0) {
-            Note("各 AI 当前剩余额度")
             Quota()
         } else {
-            Note("按价目表估算，非官方账单")
             val stats=load("/cost-stats?range="+if(range==0)"7d" else "30d")
             val ctx=LocalContext.current
             var snapshot by remember { mutableStateOf<String?>(null) }
@@ -80,7 +81,7 @@ internal fun costCsv(report:J):String = buildString {
                 } }
                 snapshot=null
             }
-            Wrap {
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
                 Segments(listOf("近 7 天","近 30 天"),range){range=it}
                 Act("导出 CSV",enabled=stats.data!=null) {
                     snapshot=costCsv(stats.data!!)
@@ -109,11 +110,11 @@ internal fun costCsv(report:J):String = buildString {
     }
     Panel {
         Note("Token 总量")
-        Heading(total.optLong("tokens").counted(),size=24)
+        Heading(total.optLong("tokens").counted(),size=20)
         if(total.optLong("unpricedTokens")>0) Note("部分 Token 价格未配置",red)
     }
     if(report.s("exchangeRate").isNotBlank() && report.s("priceCurrency")!=unit)
-        Note("汇率：1 "+report.s("priceCurrency")+" = ¥"+report.s("exchangeRate")+" · "+report.s("exchangeRateSource"))
+        Note("汇率：1 "+report.s("priceCurrency")+" = ¥"+report.s("exchangeRate")+" · "+report.s("exchangeRateSource").ifBlank{"服务端配置的汇率"})
     for ((index,title) in listOf("按 AI","按项目","按 AI 的 token 用量").withIndex()) {
         val rows=report.rows(if(index==1)"byProject" else "byAI")
         fun value(r:J)=if(index==2) r.optLong("tokens").toDouble() else r.amount()?.toDouble() ?: 0.0
@@ -144,10 +145,25 @@ internal fun costCsv(report:J):String = buildString {
     LaunchedEffect(cooldown) {
         if(cooldown>0) { delay((cooldown-System.currentTimeMillis()).coerceAtLeast(1));cooldown=0 }
     }
+    val status=cache?.refresh?.status
+    val delayMs=remember(quota.data){
+        runCatching { Instant.parse(cache?.refresh?.nextAllowedAt).toEpochMilli()-Instant.parse(cache?.serverTime).toEpochMilli() }.getOrDefault(0L)
+    }
+    var blocked by remember(quota.data){mutableStateOf(status in setOf("offline","retry","circuit") && delayMs>0)}
+    LaunchedEffect(quota.data) {
+        if(blocked){delay(delayMs);blocked=false}
+        if(status=="running"){delay(4000);quota.refresh()}
+    }
+    val label=when {
+        action.busy || status=="running" -> "请求中…"
+        blocked && status=="circuit" -> "今日探针已熔断，明日恢复"
+        blocked || cooldown>0 -> "稍后重试"
+        else -> "刷新"
+    }
     Panel {
         Row(verticalAlignment=Alignment.CenterVertically) {
             Heading("剩余额度",Modifier.weight(1f))
-            Act(if(action.busy)"刷新中" else if(cooldown>0)"稍后重试" else "刷新",enabled=!action.busy && cooldown==0L) {
+            Act(label,enabled=label=="刷新") {
                 action.run {
                     try { call("/account-usage/refresh","POST",J()); quota.refresh() }
                     catch(e:ApiException) { if(e.statusCode==429) cooldown=System.currentTimeMillis()+30000;throw e }
@@ -227,7 +243,14 @@ internal fun costCsv(report:J):String = buildString {
     chosen?.let { body -> Confirm("使用重置卡","将消耗一张 Codex 重置卡，是否继续？",{chosen=null}){
         a.run {
             val response=call("$path/consume","POST",body)
-            result=if(response.s("outcome")=="consumed") "已使用" else "请核对最新额度和重置卡状态"
+            result=when(response.s("outcome")){
+                "reset"->"额度已重置"
+                "nothing_to_reset"->"当前无需重置"
+                "already_used"->"该重置卡已使用"
+                "no_credit"->"暂无可用重置卡"
+                "unavailable"->"重置卡暂不可用"
+                else->"结果待核查，请核对最新额度和重置卡状态"
+            }
             cards.refresh();quota.refresh()
         }
     } }

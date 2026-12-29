@@ -41,36 +41,72 @@ internal fun stateLabel(s:String)=when(s) {
     val projects=load("/projects")
     var query by rememberSaveable {mutableStateOf("")}
     var edit by remember {mutableStateOf<J?>(null)}
-    var folder by rememberSaveable {mutableStateOf("")}
+    val collapsed=remember {mutableStateListOf<String>()}
+    var editingProject by remember {mutableStateOf<J?>(null)}
     val names=projects.data?.rows("projects").orEmpty().associate { it.id to it.s("name") }
     val rows=sessions.data?.rows("sessions").orEmpty().filter {
-        (folder.isBlank() || folder==it.s("projectId")) &&
-            (it.s("title")+" "+names[it.s("projectId")].orEmpty()+" "+aiName(it.runtime)).contains(query,true)
+        (it.s("title")+" "+names[it.s("projectId")].orEmpty()+" "+aiName(it.runtime)).contains(query,true)
     }.sortedByDescending { it.optBoolean("pinned") }
     val a=actions()
-    LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(13.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize().background(paper),contentPadding=PaddingValues(11.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         item {
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 Box(Modifier.weight(1f)){Field("搜索会话",query){query=it}}
-                if(!archived) Act("＋ 新建",true){nav.create()}
+                if(!archived) Act("＋ 新建"){nav.create()}
             }
         }
         item {
-            Segments(listOf("全部")+names.values,(names.keys.indexOf(folder)+1)){folder=names.keys.elementAtOrNull(it-1).orEmpty()}
-            Status(sessions);Feedback(a)
+            Status(sessions);Status(projects);Feedback(a)
             if(rows.isEmpty() && sessions.data!=null) Note("暂无会话")
         }
-        items(rows,key={it.id}) { r ->
-            Panel(Modifier.clickable {if(archived)edit=r else nav.chat(r.id)}) {
-                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-                    Mark(r.runtime)
-                    Column(Modifier.weight(1f)) {
-                        Heading((if(r.optBoolean("pinned"))"置顶 · " else "")+r.s("title").ifBlank{"新会话"},size=15)
-                        Note(listOf(names[r.s("projectId")].orEmpty(),stateLabel(r.s("status")),r.s("lastActivityAt").localTime()).filter(String::isNotEmpty).joinToString(" · "))
+        val grouped=rows.groupBy {it.s("projectId")}
+        val ids=(grouped.keys+if(!archived && query.isBlank()) names.keys else emptySet<String>())
+        for(pid in ids) {
+            val group=grouped[pid].orEmpty()
+            val project=projects.data?.rows("projects")?.find {it.id==pid}
+            item(key="folder:$pid"){
+                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                    Symbol(9)
+                    Text(names[pid] ?: "未分组",Modifier.weight(1f).clickable {
+                        if(pid in collapsed)collapsed.remove(pid) else collapsed.add(pid)
+                    }.padding(vertical=12.dp),fontWeight=FontWeight.SemiBold)
+                    Note(group.size.toString())
+                    if(!archived && project!=null) {
+                        IconButton(onClick={nav.create(project=project)}){Text("＋",fontSize=21.sp)}
+                        IconButton(onClick={editingProject=project}){Symbol(-1,label="项目设置")}
                     }
-                    Act("···"){edit=r}
                 }
             }
+            if(pid !in collapsed) items(group,key={it.id}) { r ->
+                val pinned=r.optBoolean("pinned")
+                fun patch(change:J){a.run {call("/sessions/"+r.id.enc()+"/meta","PATCH",change);sessions.refresh()}}
+                Row(Modifier.fillMaxWidth().padding(start=8.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Row(Modifier.weight(1f).clickable {if(archived)edit=r else nav.chat(r.id)}.padding(vertical=6.dp),
+                        verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                        Mark(r.runtime,21)
+                        Column {
+                            Text(r.s("title").ifBlank{"新会话"},fontSize=14.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                            Note(stateLabel(r.s("status"))+" · "+r.s("lastActivityAt").localTime().ifBlank{"现在"})
+                        }
+                    }
+                    IconButton(enabled=!a.busy,onClick={patch(obj("pinned" to !pinned))}){Symbol(7,if(pinned)blue else dim,if(pinned)"取消置顶" else "置顶")}
+                    IconButton(enabled=!a.busy,onClick={patch(obj("archived" to !archived))}){Symbol(8,label=if(archived)"取消归档" else "归档")}
+                    IconButton(onClick={edit=r}){Symbol(-1,label="会话设置")}
+                }
+            }
+        }
+    }
+    editingProject?.let { p->
+        var name by remember {mutableStateOf(p.s("name"))}
+        Sheet("项目设置",{editingProject=null}) {
+            Feedback(a);Note(p.s("workspacePath"))
+            Field("项目名称",name){name=it}
+            fun change(body:J) {a.run {call("/projects/"+p.id.enc(),"PATCH",body);projects.refresh();editingProject=null}}
+            Wrap {
+                Act("重命名",enabled=name.isNotBlank() && !a.busy){change(obj("name" to name.trim()))}
+                Act(if(p.optBoolean("pinned"))"取消置顶" else "置顶"){change(obj("pinned" to !p.optBoolean("pinned")))}
+            }
+            Git(p.id)
         }
     }
     edit?.let { s ->
@@ -201,7 +237,7 @@ internal fun stateLabel(s:String)=when(s) {
         Feedback(a)
         when(tool) {
             "会话工具" -> {
-                Wrap { listOf("审核","转发","项目文件","自动续跑","检查点").forEach { label->Act(label){tool=label} } }
+                Wrap { listOf("审核","转发","项目文件","自动续跑","检查点","目标","计划","终端","项目 Git","分享会话").forEach { label->Act(label){tool=label} } }
                 Note(session.s("cwd"))
             }
             "自动续跑" -> {
@@ -213,6 +249,19 @@ internal fun stateLabel(s:String)=when(s) {
                 }
             }
             "项目文件" -> Files(session)
+            "终端" -> Terminal(session)
+            "项目 Git" -> Git(session.s("projectId"))
+            "目标","计划" -> Plan(path,tool=="目标")
+            "分享会话" -> {
+                val ctx=LocalContext.current
+                Note("持有链接的人可查看会话内容。请确认不含敏感信息。")
+                Act("创建分享链接",enabled=!a.busy){a.run {
+                    val result=call("$path/shares","POST",obj("scope" to "session","itemIds" to JSONArray()))
+                    val send=android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
+                        .putExtra(android.content.Intent.EXTRA_TEXT,result.getString("shareUrl"))
+                    ctx.startActivity(android.content.Intent.createChooser(send,"分享会话"))
+                }}
+            }
             "检查点" -> Checkpoints(path)
             "审核","转发" -> Review(session,tool=="审核",nav)
             else -> {
@@ -337,8 +386,29 @@ internal fun stateLabel(s:String)=when(s) {
     val a=actions()
     var chosen by remember {mutableStateOf("")}
     Status(r);Feedback(a)
+    var name by remember {mutableStateOf("")}
+    var deleting by remember {mutableStateOf<J?>(null)}
+    Field("检查点名称",name){name=it}
+    Act("创建检查点",true,!a.busy){a.run {
+        call("$path/checkpoints","POST",obj("name" to name.trim().ifBlank {null},"operationId" to operation()))
+        name="";r.refresh()
+    }}
+    deleting?.let { c->Confirm("删除检查点",c.s("name","createdAt"),{deleting=null}){a.run {
+        call("$path/checkpoints/"+c.id.enc(),"DELETE",J());r.refresh()
+    }} }
     r.data?.rows("checkpoints")?.forEach { c ->
-        Panel {Note(c.s("title","createdAt"));Act("恢复"){chosen=c.s("id","checkpointId")}}
+        Panel {
+            var label by remember(c.id){mutableStateOf(c.s("name"))}
+            Field("名称",label){label=it}
+            Note(c.s("createdAt").localTime()+" · "+c.s("bytes")+" B")
+            Wrap {
+                Act("重命名",enabled=!a.busy && label.isNotBlank() && label!=c.s("name")){
+                    a.run {call("$path/checkpoints/"+c.id.enc(),"PATCH",obj("name" to label.trim()));r.refresh()}
+                }
+                Act("恢复",enabled=!a.busy){chosen=c.id}
+                Act("删除",danger=true,enabled=!a.busy){deleting=c}
+            }
+        }
     }
     if(chosen!="") {
         val id=chosen

@@ -56,13 +56,14 @@ class NativeLogicTest {
 class NativeTest {
     @get:Rule val c=createComposeRule()
     private val nav=Navigation()
+    private var size by mutableStateOf(400 to 885)
     private val calls=mutableListOf<String>()
     private val service=Service { path,method,_ ->
         calls.add(method+" "+path)
         when {
             path.startsWith("/cost-stats") -> J("""{"currency":"CNY","priceCurrency":"USD","exchangeRate":"6.67","totals":{"tokens":1040847160,"cost":"2246.03"},"byAI":[{"key":"claude_code","cost":"2245.64","tokens":1038085744},{"key":"dsh","cost":"0.39","tokens":2761416}],"byProject":[{"label":"测试项目","cost":"2246.03","tokens":1040847160}]}""")
             path=="/connectors" -> J("""{"connectors":[{"id":"d","name":"Mate 80 Demo","status":"online","deviceOs":"Linux"}]}""")
-            path.endsWith("/runtimes") -> J("""{"runtimes":[{"runtimeId":"instance","runtimeType":"codex","status":"running","displayName":"Codex"}]}""")
+            path.endsWith("/runtimes") -> J("""{"runtimes":[{"runtimeId":"instance","runtimeType":"codex","status":"running","displayName":"Codex"},{"runtimeId":"c","runtimeType":"claude_code","status":"running","displayName":"Claude"},{"runtimeId":"dsh","runtimeType":"dsh","status":"running","displayName":"DeepSeek Harness"}]}""")
             path.endsWith("/catalogs/model") -> J("""{"catalog":{"models":[{"id":"m","displayName":"Example Model","reasoningItems":[{"id":"low","displayName":"Low","selectionId":"L"},{"id":"high","displayName":"High","selectionId":"H"}]}]}}""")
             path=="/groups" -> J("""{"groups":[{"key":"t:1","name":"双人协作","taskGroupId":"1"}]}""")
             path=="/groups/t%3A1" || path=="/groups/t:1" -> J("""{"name":"双人协作","taskGroupId":"1"}""")
@@ -74,6 +75,8 @@ class NativeTest {
             path.endsWith("/fs/list") -> J("""{"result":{"path":"/demo","entries":[]}}""")
             path.startsWith("/sessions?") -> J("""{"sessions":[{"id":"s","title":"示例会话","runtime":"codex","projectId":"p","status":"idle"}]}""")
             path=="/task-groups/board" -> J("""{"columns":[{"state":"idle","cards":[{"title":"示例会话","project":"测试项目","kind":"sessions","id":"s","runtimes":["instance"]}]}]}""")
+            path=="/service/status" -> J("""{"version":"2.9.5","online":1,"total":1,"health":"ok"}""")
+            path.startsWith("/sessions/s/snapshot") -> J("""{"session":{"id":"s","title":"示例会话","connectorId":"d","runtime":"codex","status":"idle"},"timeline":{"items":[{"id":"msg","type":"message","role":"user","content":{"text":"检查任务进度"}},{"id":"reply","type":"message","role":"assistant","content":{"text":"测试完成。"}}]}}""")
             path=="/scheduled-jobs" -> J("""{"jobs":[{"id":"j","name":"例行检查","content":"检查项目进度","runtime":"codex","enabled":true,"schedule":{"kind":"daily","timezone":"Asia/Shanghai"}}]}""")
             else -> J()
         }
@@ -84,7 +87,7 @@ class NativeTest {
             root=LocalView.current
             AgentsAnywhereTheme {
                 CompositionLocalProvider(Server provides service) {
-                    Surface(Modifier.fillMaxSize(),color=ground) { Desk(nav) { Page { SettingsIndex(false){} } } }
+                    Surface(Modifier.requiredSize(size.first.dp,size.second.dp),color=ground) { Desk(nav) { Page { SettingsIndex(false){} } } }
                 }
             }
         }
@@ -108,6 +111,22 @@ class NativeTest {
             capture("page-"+index)
         }
         assertTrue(calls.all {it.startsWith("GET ")})
+    }
+    @Test fun nativeChatAndReturn() {
+        show()
+        c.onNodeWithText("示例会话").performClick()
+        c.onNodeWithText("检查任务进度").assertExists()
+        c.onNodeWithText("给 AI 发消息").assertExists()
+        capture("chat")
+        c.onNodeWithText("返回").performClick()
+        c.onNodeWithText("搜索会话").assertExists()
+    }
+    @Test fun smallWindowAndKeyboard() {
+        nav.create();show()
+        c.onNodeWithText("Codex").performClick()
+        c.runOnIdle {size=320 to 320}
+        c.onNodeWithText("下一步").performScrollTo().assertIsDisplayed().performClick()
+        c.onNodeWithText("Mate 80 Demo").performScrollTo().assertIsDisplayed()
     }
     @Test fun cost() {
         nav.home(4);show()
@@ -141,8 +160,10 @@ class NativeTest {
         c.onNodeWithText("Low").assertExists()
         capture("models")
         c.onNodeWithText("下一步").performScrollTo().performClick()
+        capture("choose-device")
         c.onNodeWithText("Mate 80 Demo").performClick()
         c.onNodeWithText("下一步").performScrollTo().performClick()
+        capture("choose-folder")
         c.onNodeWithText("测试项目").performClick()
         c.onNodeWithText("下一步").performScrollTo().performClick()
         c.onNodeWithText("开始会话").assertIsNotEnabled()

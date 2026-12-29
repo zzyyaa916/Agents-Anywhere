@@ -47,8 +47,10 @@ internal fun J.pick(effort:String=""):Selection {
     if(m==null){Note("暂无可用模型",red);return}
     val current=m.pick(choice?.effort.orEmpty())
     LaunchedEffect(current,choice) { if(choice==null)change(current) }
-    Note("模型")
-    Act(m.s("displayName","id")+"  ▾"){expanded=true}
+    Row(verticalAlignment=Alignment.CenterVertically){
+        Box(Modifier.width(65.dp)){Note("模型")}
+        Act(m.s("displayName","id")+"  ▾"){expanded=!expanded}
+    }
     if(expanded) {
         models.forEach { candidate ->
             Row(Modifier.fillMaxWidth().clickable { change(candidate.pick());expanded=false }.padding(vertical=11.dp)) {
@@ -60,11 +62,13 @@ internal fun J.pick(effort:String=""):Selection {
     val efforts=m.efforts()
     if(efforts.isNotEmpty()) {
         val index=efforts.indexOfFirst { it.id==current.effort }.coerceAtLeast(0)
-        Row {
-            Text("思考强度",Modifier.weight(1f))
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+            Note("思考强度")
+            Box(Modifier.weight(1f)){
+                if(efforts.size>1) Effort(index,efforts.size){change(m.pick(efforts[it].id))}
+            }
             Note(efforts[index].s("displayName","id"),blue)
         }
-        if(efforts.size>1) Effort(index,efforts.size){change(m.pick(efforts[it].id))}
     }
 }
 @Composable internal fun Effort(index:Int,count:Int,update:(Int)->Unit) {
@@ -96,18 +100,19 @@ internal fun J.pick(effort:String=""):Selection {
 @Composable internal fun Wizard(nav:Navigation) {
     val a=actions()
     var step by rememberSaveable {mutableIntStateOf(0)}
-    var device by rememberSaveable {mutableStateOf("")}
-    var project by remember {mutableStateOf<J?>(null)}
+    var device by rememberSaveable {mutableStateOf(nav.fixed?.cid.orEmpty())}
+    var project by remember {mutableStateOf<J?>(nav.fixed)}
     var draft by rememberSaveable {mutableStateOf("")}
     var selected by remember { mutableStateOf(listOf<String>()) }
     val choices=remember { mutableStateMapOf<String,Selection>() }
     val modes=remember { mutableStateMapOf<String,String>() }
     val op=rememberSaveable(draft,device,project?.id){operation()}
-    BackHandler(step>0 && !a.busy){step--}
+    fun previous(){step=if(nav.fixed!=null && step==3)0 else step-1}
+    BackHandler(step>0 && !a.busy){previous()}
     Column {
         Box(Modifier.weight(1f)) {
             Page {
-                val instances=inventory()
+                val instances=inventory().filter { nav.fixed==null || it.device.id==nav.fixed?.cid }
                 val kinds=instances.map { it.kind }.distinct()
                 LaunchedEffect(kinds) { if(nav.multi && step==0 && selected.isEmpty())selected=kinds.take(3) }
                 val catalogs=mutableMapOf<String,Resource>()
@@ -127,8 +132,13 @@ internal fun J.pick(effort:String=""):Selection {
                 val picked=compatible.find { it.first.id==device }?.second.orEmpty()
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
                     listOf("选 AI","选设备","选文件夹","第一条消息").forEachIndexed { i,text ->
-                        Text(text,Modifier.clickable(enabled=i<step && !a.busy){step=i}.padding(vertical=10.dp),
-                            fontSize=13.sp,color=if(i==step)blue else dim,fontWeight=FontWeight.Bold)
+                        Column(Modifier.weight(1f).clickable(enabled=i<step && !a.busy && (nav.fixed==null || i==0)){step=i}.padding(vertical=6.dp),
+                            horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                            Box(Modifier.size(22.dp).background(if(i<=step)ink else line,RoundedCornerShape(50)),contentAlignment=Alignment.Center){
+                                Text((i+1).toString(),fontSize=12.sp,color=if(i<=step)paper else dim)
+                            }
+                            Text(text,fontSize=12.sp,color=if(i==step)ink else dim)
+                        }
                     }
                 }
                 when(step) {
@@ -136,9 +146,9 @@ internal fun J.pick(effort:String=""):Selection {
                         Heading("用谁来做？",size=20)
                         Note(if(selected.size>1)"联立组 · "+selected.size+" 个 AI，同一任务各自干活，最后由你挑出" else "选择 AI，支持多选")
                         Row(horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                            kinds.take(3).forEach { kind ->
+                            kinds.forEach { kind ->
                                 val on=kind in selected
-                                Surface(Modifier.weight(1f).clickable {selected=if(on)selected-kind else selected+kind;device="";project=null},
+                                Surface(Modifier.weight(1f).clickable {selected=if(on)selected-kind else if(selected.size<3)selected+kind else selected;device=nav.fixed?.cid.orEmpty();project=nav.fixed},
                                     color=if(on)blue.copy(alpha=.09f) else paper,border=BorderStroke(1.dp,if(on)blue else line),shape=RoundedCornerShape(16.dp)) {
                                     Column(Modifier.padding(vertical=14.dp,horizontal=3.dp),horizontalAlignment=Alignment.CenterHorizontally,
                                         verticalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -155,8 +165,8 @@ internal fun J.pick(effort:String=""):Selection {
                                 val matches=instances.filter { it.kind==kind }
                                 val list=matches.flatMap(::models).distinctBy { it.id }
                                 Panel {
-                                    Wrap {
-                                        Mark(kind);Heading(kind)
+                                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                                        Mark(kind);Heading(kind,Modifier.weight(1f),14)
                                         Act("刷新模型"){matches.forEach { catalogs[it.key]?.refresh() }}
                                     }
                                     if(list.isEmpty()) matches.forEach { catalogs[it.key]?.let { r->Status(r) } }
@@ -179,7 +189,10 @@ internal fun J.pick(effort:String=""):Selection {
                     }
                     2 -> Folder(device,project){project=it}
                     else -> {
-                        Heading("第一条消息")
+                        Wrap {
+                            Heading("第一条消息")
+                            if(nav.fixed!=null) Act("换位置"){nav.fixed=null;project=null;step=1}
+                        }
                         Panel {
                             Wrap { picked.forEach {Mark(it.kind)} }
                             Note(project?.s("workspacePath").orEmpty())
@@ -196,9 +209,9 @@ internal fun J.pick(effort:String=""):Selection {
                 }
                 if(step==3 && picked.size>1 && draft.trim().length>8000) Note("讨论主题最多 8000 字",red)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
-                    Act("上一步",enabled=step>0 && !a.busy){step--}
+                    Act("上一步",enabled=step>0 && !a.busy){previous()}
                     Act(if(step<3)"下一步" else if(picked.size>1)"新建组" else "开始会话",true,ready && !a.busy) {
-                        if(step<3) step++ else a.run {
+                        if(step<3) { if(nav.fixed!=null && step==0)step=3 else step++ } else a.run {
                             val p=checkNotNull(project)
                             if(picked.size>1) {
                                 val members=picked.map { i ->

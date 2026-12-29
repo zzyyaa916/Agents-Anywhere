@@ -38,6 +38,7 @@ internal class Navigation {
     var session by mutableStateOf("")
     var group by mutableStateOf("")
     var creating by mutableStateOf(false)
+    var fixed by mutableStateOf<J?>(null)
     var multi by mutableStateOf(false)
     var decisions by mutableStateOf(false)
     fun home(index:Int=0) {
@@ -45,7 +46,7 @@ internal class Navigation {
     }
     fun chat(id:String) { home();session=id }
     fun team(id:String) { home(3);group=id }
-    fun create(team:Boolean=false) { creating=true;multi=team }
+    fun create(team:Boolean=false,project:J?=null) { creating=true;multi=team;fixed=project }
 }
 @Composable internal fun Workspace(login: WebLoginViewModel, updates: AppUpdateViewModel, install:(File)->Unit,
     callback: Uri?, clear:()->Unit, mode:String, setMode:(String)->Unit) {
@@ -134,9 +135,9 @@ internal class Navigation {
     }
     BackHandler(detail || nav.tab!=0) {back()}
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().background(paper).padding(horizontal=12.dp,vertical=7.dp),
+        Row(Modifier.fillMaxWidth().background(paper).padding(horizontal=12.dp,vertical=3.dp),
             verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-            Act(if(detail)"返回" else "菜单"){if(detail)back() else menu=true}
+            if(detail) Act("返回"){back()}
             Heading(when {nav.creating -> if(nav.multi)"新建组" else "新建会话"; nav.decisions->"待拍板";else->pages[nav.tab]},Modifier.weight(1f),18)
             if(!nav.decisions) Act("待拍板"){nav.decisions=true}
         }
@@ -156,12 +157,15 @@ internal class Navigation {
                 else -> settings()
             }
         }
-        if(!detail) Row(Modifier.fillMaxWidth().background(paper)) {
+        if(!detail || nav.creating) Row(Modifier.fillMaxWidth().background(ground)) {
             listOf(0,1,3,4,-1).forEach { i ->
                 val label=when(i){3->"联立";4->"用量";-1->"更多";else->pages[i]}
                 val selected=if(i<0) nav.tab in listOf(2,5,6) else i==nav.tab
-                Box(Modifier.weight(1f).clickable { if(i<0)menu=true else nav.home(i) }.padding(vertical=16.dp),contentAlignment=Alignment.Center) {
-                    Text(label,fontWeight=FontWeight.Bold,color=if(selected)blue else dim)
+                Box(Modifier.weight(1f).clickable { if(i<0)menu=true else nav.home(i) }.padding(vertical=7.dp),contentAlignment=Alignment.Center) {
+                    Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                        Symbol(i,if(selected)ink else dim)
+                        Text(label,fontSize=12.sp,lineHeight=17.sp,fontWeight=if(selected)FontWeight.Bold else FontWeight.Normal,color=if(selected)ink else dim)
+                    }
                 }
             }
         }

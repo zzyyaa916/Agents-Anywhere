@@ -97,7 +97,8 @@ import org.json.JSONObject
     var plan by rememberSaveable {mutableStateOf(false)}
     var members by remember {mutableStateOf(false)}
     var conclude by remember {mutableStateOf(false)}
-    val op=rememberSaveable(message,goal,plan){operation()}
+    val files=remember {mutableStateListOf<J>()}
+    val op=rememberSaveable(message,goal,plan,files.map {it.s("fileId")}){operation()}
     Status(r)
     val team=r.data ?: return
     val list=team.rows("members")
@@ -153,11 +154,14 @@ import org.json.JSONObject
         Panel {
             Wrap {list.forEach {m->Act("@"+m.s("name")){message+="@"+m.s("name")+" "}}}
             Field("发言",message,3){message=it}
+            Attach(path,a){files.addAll(it)}
+            Wrap {files.toList().forEach {file->Act(file.s("name")+" ×"){files.remove(file)}}}
             Act("计划模式",plan){plan=!plan}
             Field("目标（可选）",goal){goal=it}
             Act("发送",true,!a.busy && message.isNotBlank()) {
                 a.run {
-                    call("$path/messages","POST",obj("operationId" to op,"content" to message,"planMode" to plan,"goal" to goal.ifBlank{null}))
+                    call("$path/messages","POST",obj("operationId" to op,"content" to message,"planMode" to plan,"goal" to goal.ifBlank{null},"attachments" to JSONArray(files.map {obj("fileId" to it.s("fileId"))})))
+                    files.clear()
                     message="";r.refresh()
                 }
             }

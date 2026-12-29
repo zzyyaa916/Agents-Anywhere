@@ -158,25 +158,25 @@ internal val blue = Color(0xff405be3)
 internal val green = Color(0xff169564)
 internal val red = Color(0xffdc4747)
 internal val dim @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
-internal val paper @Composable get() = MaterialTheme.colorScheme.surface
+internal val paper @Composable get() = if(ink.red<.5f) Color.White else MaterialTheme.colorScheme.surface
 internal val ink @Composable get() = MaterialTheme.colorScheme.onSurface
 internal val line @Composable get() = ink.copy(alpha=.12f)
 internal val ground @Composable get() = if (ink.red < .5f) Color(0xfff7f7f5) else Color(0xff141416)
 @Composable internal fun Page(content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
         verticalArrangement=Arrangement.spacedBy(12.dp), content=content)
 }
 @Composable internal fun Panel(mod: Modifier = Modifier, selected: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     Surface(mod.fillMaxWidth(), color=if(selected) blue.copy(alpha=.08f) else paper,
         shape=RoundedCornerShape(17.dp), border=BorderStroke(1.dp, if(selected) blue else line)) {
-        Column(Modifier.padding(14.dp), verticalArrangement=Arrangement.spacedBy(9.dp),content=content)
+        Column(Modifier.padding(12.dp), verticalArrangement=Arrangement.spacedBy(6.dp),content=content)
     }
 }
 @Composable internal fun Heading(name: String, mod: Modifier = Modifier, size: Int = 16) {
     Text(name,mod,fontWeight=FontWeight.SemiBold,fontSize=size.sp,lineHeight=(size+6).sp,color=ink,maxLines=3,overflow=TextOverflow.Ellipsis)
 }
 @Composable internal fun Note(label: String, color: Color = dim) {
-    Text(label,color=color,fontSize=13.sp,lineHeight=19.sp)
+    Text(label,color=color,fontSize=12.sp,lineHeight=17.sp)
 }
 @Composable internal fun Wrap(content: @Composable FlowRowScope.()->Unit) {
     FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp), verticalArrangement=Arrangement.spacedBy(4.dp),content=content)
@@ -195,7 +195,7 @@ internal val ground @Composable get() = if (ink.red < .5f) Color(0xfff7f7f5) els
         labels.forEachIndexed { i,label ->
             Surface(onClick={change(i)},color=if(current==i) paper else Color.Transparent,shape=RoundedCornerShape(10.dp),
                 shadowElevation=if(current==i) 1.dp else 0.dp) {
-                Text(label,Modifier.padding(horizontal=12.dp,vertical=11.dp),fontSize=14.sp,color=if(current==i) ink else dim,
+                Text(label,Modifier.padding(horizontal=11.dp,vertical=10.dp),fontSize=13.sp,color=if(current==i) ink else dim,
                     fontWeight=if(current==i) FontWeight.Bold else FontWeight.Normal)
             }
         }
@@ -233,10 +233,15 @@ internal fun aiName(id:String) = when {
         "DeepSeek Harness" -> R.drawable.ic_session_agent_deepseek
         else -> null
     }
-    if(drawable!=null) Image(painterResource(drawable),aiName(id),Modifier.size(size.dp))
+    if(drawable!=null) Icon(painterResource(drawable),aiName(id),Modifier.size(size.dp),tint=when(aiName(id)){
+        "Claude Code"->Color(0xffda7756)
+        "DeepSeek Harness"->Color(0xff4868fc)
+        else->ink
+    })
 }
 @Composable internal fun Meter(value: Float, color:Color=blue) {
     Box(Modifier.fillMaxWidth().height(9.dp).clip(RoundedCornerShape(9.dp)).background(line)) {
-        Box(Modifier.fillMaxHeight().fillMaxWidth(value.coerceIn(0f,1f)).background(color,RoundedCornerShape(9.dp)))
+        if(value>0)Box(Modifier.fillMaxHeight().widthIn(min=6.dp).fillMaxWidth(value.coerceIn(0f,1f))
+            .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(color.copy(alpha=.55f),color)),RoundedCornerShape(9.dp)))
     }
 }
