@@ -75,49 +75,49 @@ internal fun linkPayload(host:String,owner:String,ticket:J):String {
         Surface(shape=RoundedCornerShape(20.dp),color=paper) {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(18.dp),
                 horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                Heading("手机连接")
+                Heading(uiText("手机连接"))
                 Feedback(a)
-                if(failed)Note("连接暂时中断，正在重试",red)
+                if(failed)Note(uiText("连接暂时中断，正在重试"),red)
                 val qr=ticket
-                if(qr==null && a.error.isEmpty()) Note("正在生成二维码…")
+                if(qr==null && a.error.isEmpty()) Note(uiText("正在生成二维码…"))
                 if(qr!=null) when(status) {
                     null,"pending_scan" -> {
-                        Note("打开 Agents Anywhere，用另一台手机扫码连接")
+                        Note(uiText("打开 Agents Anywhere，用另一台手机扫码连接"))
                         val matrix=remember(qr) {runCatching {
                             QRCodeWriter().encode(linkPayload(host,owner,qr),BarcodeFormat.QR_CODE,0,0)
                         }.getOrNull()}
-                        if(matrix==null)Note("二维码生成失败",red)
+                        if(matrix==null)Note(uiText("二维码生成失败"),red)
                         else Canvas(Modifier.fillMaxWidth().aspectRatio(1f).background(Color.White)){
                             val step=kotlin.math.floor(size.minDimension/matrix.width)
                             val start=(size.minDimension-step*matrix.width).toInt()/2
                             for(y in 0 until matrix.height)for(x in 0 until matrix.width) if(matrix[x,y])
                                 drawRect(Color.Black,Offset(start+x*step,start+y*step),Size(step,step))
                         }
-                        Note(qr.s("expiresAt").localTime()+" 到期")
+                        Note(qr.s("expiresAt").localTime()+uiText(" 到期"))
                     }
                     "pending_web_confirm" -> {
-                        Heading(state?.s("deviceName").orEmpty().ifBlank{"未知设备"})
-                        Note("确认允许这台设备登录你的账号？")
+                        Heading(state?.s("deviceName").orEmpty().ifBlank{uiText("未知设备")})
+                        Note(uiText("确认允许这台设备登录你的账号？"))
                         fun decide(ok:Boolean) {
                             a.run {
                                 state=call(path+"confirm","POST",obj("loginToken" to qr.s("loginToken"),"approved" to ok))
                             }
                         }
                         Wrap {
-                            Act("拒绝",enabled=!a.busy,danger=true){decide(false)}
-                            Act("确认登录",true,!a.busy){decide(true)}
+                            Act(uiText("拒绝"),enabled=!a.busy,danger=true){decide(false)}
+                            Act(uiText("确认登录"),true,!a.busy){decide(true)}
                         }
                     }
-                    "approved" -> Note("已确认，等待手机连接")
-                    "consumed" -> Note("手机已连接",green)
-                    "expired" -> Note("二维码已过期")
-                    "rejected" -> Note("已拒绝登录")
-                    else -> Note("无法确认连接状态",red)
+                    "approved" -> Note(uiText("已确认，等待手机连接"))
+                    "consumed" -> Note(uiText("手机已连接"),green)
+                    "expired" -> Note(uiText("二维码已过期"))
+                    "rejected" -> Note(uiText("已拒绝登录"))
+                    else -> Note(uiText("无法确认连接状态"),red)
                 }
                 Wrap {
                     if(status !in listOf("approved","pending_web_confirm","consumed"))
-                        Act("刷新二维码",enabled=!a.busy && (qr!=null || a.error!="")){a.error="";cycle++}
-                    Act("关闭",enabled=!a.busy,click=close)
+                        Act(uiText("刷新二维码"),enabled=!a.busy && (qr!=null || a.error!="")){a.error="";cycle++}
+                    Act(uiText("关闭"),enabled=!a.busy,click=close)
                 }
             }
         }

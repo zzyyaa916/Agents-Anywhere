@@ -57,6 +57,22 @@ class NativeLogicTest {
         assertEquals(3L,typedValue(field,"3"))
         assertEquals("+ab\n-cd",coloredDiff("+ab\n-cd").text)
     }
+    @Test fun commentDeliveryReusesBatch() {
+        val row=obj("id" to "c","anchor" to obj("line" to 1),"body" to "example")
+        assertTrue(runCatching {commentBatch(listOf(row,row))}.isFailure)
+        val batch=commentBatch(listOf(row))
+        val op=batch.s("operationId")
+        val paths=mutableListOf<String>()
+        val server=Service { address,method,data->
+            assertEquals("POST",method)
+            assertEquals(op,data.s("operationId"))
+            paths+=address
+            if(address.endsWith("/prepare"))obj("feedback" to obj("operationId" to op,"source" to "inline"))
+            else obj("status" to "sent")
+        }
+        kotlinx.coroutines.runBlocking {server.deliverComments("/sessions/test",batch)}
+        assertEquals(listOf("/sessions/test/inline-comments/prepare","/sessions/test/review-feedback"),paths)
+    }
     @Test fun weeklyBoundary() {
         val monday=Instant.parse("2026-12-28T02:00:00Z")
         val plan=schedule(2,ZoneId.of("Asia/Shanghai"),monday)
@@ -194,6 +210,17 @@ class NativeTest {
             capture("page-"+index)
         }
         assertTrue(calls.all {it.startsWith("GET ")})
+    }
+    @Test fun englishNavigationKeepsUserText() {
+        try {
+            englishUI=true
+            show()
+            c.onNodeWithText("Sessions").assertExists()
+            c.onNodeWithText("示例会话").performClick()
+            c.onNodeWithText("Message AI").assertExists()
+            c.onNodeWithText("Back").performClick()
+            c.onNodeWithText("示例会话").assertExists()
+        } finally { c.runOnIdle {englishUI=false} }
     }
     @Test fun nativeChatAndReturn() {
         show()

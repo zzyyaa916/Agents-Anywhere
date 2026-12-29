@@ -68,6 +68,8 @@ class MainActivity : ComponentActivity() {
             ?: AAAppearanceMode.System
         languageMode = preferences.getString(KEY_LANGUAGE_MODE, AALanguageMode.System)
             ?: AALanguageMode.System
+        com.agentsanywhere.app.nativeui.englishUI = languageMode == AALanguageMode.English ||
+            (languageMode == AALanguageMode.System && resources.configuration.locales[0].language=="en")
         oauthCallbackUri.value = intent?.data
         setContent {
             AgentsAnywhereTheme(appearanceMode = appearanceMode) {

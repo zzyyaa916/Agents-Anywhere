@@ -28,19 +28,19 @@ import org.json.JSONObject
 
 @Composable internal fun Speak(mode:String,select:(String)->Unit) {
     val ids=listOf("active","mention_only","silent")
-    Segments(listOf("主动发言","@ 才发言","静默"),ids.indexOf(mode)){select(ids[it])}
+    Segments(listOf(uiText("主动发言"),uiText("@ 才发言"),uiText("静默")),ids.indexOf(mode)){select(ids[it])}
 }
 @Composable internal fun Teams(nav:Navigation) {
     val list=load("/groups",15000)
     Page {
-        Note("同一组 AI 的两面：讨论是开会，干活是联立现场")
+        Note(uiText("同一组 AI 的两面：讨论是开会，干活是联立现场"))
         Wrap {
-            Act("＋ 新建组",true){nav.create(true)}
-            Act("刷新"){list.refresh()}
+            Act(uiText("＋ 新建组"),true){nav.create(true)}
+            Act(uiText("刷新")){list.refresh()}
         }
         Status(list)
         val groups=list.data?.rows("groups").orEmpty()
-        if(list.data!=null && groups.isEmpty()) Panel { Note("暂无联立组") }
+        if(list.data!=null && groups.isEmpty()) Panel { Note(uiText("暂无联立组")) }
         groups.forEach { g ->
             val team=g.optJSONObject("committee")
             val work=g.optJSONObject("taskGroup")
@@ -48,8 +48,8 @@ import org.json.JSONObject
                 Heading(team?.s("topic") ?: g.s("name"))
                 Wrap {
                     (team?.rows("members") ?: work?.optJSONObject("request")?.rows("candidates")).orEmpty().forEach { Mark(it.runtime) }
-                    Note(if(team!=null) when(team.s("status")){"finished"->"讨论已结束";"running"->"讨论中";else->"执行结果待核查"}
-                        else if(work?.s("phase")=="ready")"任务组就绪" else "等待启动")
+                    Note(if(team!=null) when(team.s("status")){"finished"->uiText("讨论已结束");"running"->uiText("讨论中");else->uiText("执行结果待核查")}
+                        else if(work?.s("phase")=="ready")uiText("任务组就绪") else uiText("等待启动"))
                 }
                 Note(g.s("lastActivityAt").localTime())
             }
@@ -70,21 +70,21 @@ import org.json.JSONObject
             val current=if(tab!=-1)tab else if(committee!="")0 else 1
             Heading(g.s("name"),size=18)
             Wrap {
-                Segments(listOf("讨论","干活"),current){tab=it}
-                Act("删除组",danger=true){remove=true}
+                Segments(listOf(uiText("讨论"),uiText("干活")),current){tab=it}
+                Act(uiText("删除组"),danger=true){remove=true}
             }
             Feedback(a)
             if(current==0 && committee!="") Discussion(committee){tab=1}
             else if(current==1 && work!="") Work(work,nav)
             else Panel {
-                Heading(if(current==0)"还没建立讨论" else "还没建立任务组")
-                Act(if(a.error!="")"重试关联" else "建立关联",true,!a.busy) {
+                Heading(if(current==0)uiText("还没建立讨论") else uiText("还没建立任务组"))
+                Act(if(a.error!="")uiText("重试关联") else uiText("建立关联"),true,!a.busy) {
                     a.run { call(path+if(current==0)"/committee" else "/task-group","POST",J());group.refresh() }
                 }
             }
         }
     }
-    if(remove) Confirm("删除联立组","该组将从本账号所有设备的联立列表中移除。保留历史会话和项目文件，运行中的任务会继续执行。",{remove=false}){
+    if(remove) Confirm(uiText("删除联立组"),uiText("该组将从本账号所有设备的联立列表中移除。保留历史会话和项目文件，运行中的任务会继续执行。"),{remove=false}){
         a.run { call(path,"DELETE",J());nav.home(3) }
     }
 }
@@ -104,10 +104,10 @@ import org.json.JSONObject
     val team=r.data ?: return
     val list=team.rows("members")
     Wrap {
-        Act("成员设置"){members=true}
-        Act("结束讨论",enabled=!a.busy){conclude=true}
+        Act(uiText("成员设置")){members=true}
+        Act(uiText("结束讨论"),enabled=!a.busy){conclude=true}
     }
-    if(members) Sheet("成员设置",{members=false}) {
+    if(members) Sheet(uiText("成员设置"),{members=false}) {
         Feedback(a)
         list.forEach { member ->
             val cid=member.s("connectorId").ifBlank {team.cid}
@@ -123,7 +123,7 @@ import org.json.JSONObject
                 Status(catalog)
                 val initial=models.find { it.id==member.s("model") }?.pick(member.s("effort"))
                 ModelChoice(models,choice ?: initial){choice=it}
-                Act("保存",enabled=!a.busy) {
+                Act(uiText("保存"),enabled=!a.busy) {
                     a.run {
                         val body=obj("speakMode" to mode)
                         choice?.let { body.put("model",it.model).put("effort",it.effort.ifBlank {null}) }
@@ -135,13 +135,13 @@ import org.json.JSONObject
     }
     val running=team.s("status")=="running"
     Note(when(team.s("status")){
-        "running"->"讨论中"
-        "finished"->"讨论已结束"
-        else->"执行结果待核查"
+        "running"->uiText("讨论中")
+        "finished"->uiText("讨论已结束")
+        else->uiText("执行结果待核查")
     })
     team.rows("messages").forEach { row ->
         if(row.s("sender")=="user") Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.End) {
-            Note(listOf("我",row.s("createdAt").localTime()).filter {it!=""}.joinToString(" · "))
+            Note(listOf(uiText("我"),row.s("createdAt").localTime()).filter {it!=""}.joinToString(" · "))
             Surface(shape=RoundedCornerShape(12.dp),color=blue.copy(alpha=.12f)) {
                 Column(Modifier.padding(12.dp)) {
                     Text(row.s("content"))
@@ -158,16 +158,16 @@ import org.json.JSONObject
     }
     team.optJSONObject("summary")?.let { summary ->
         Panel {
-            Heading("结论")
+            Heading(uiText("结论"))
             Wrap {
-                Act("转成任务",click=work)
-                Act("复制"){
+                Act(uiText("转成任务"),click=work)
+                Act(uiText("复制")){
                     ctx.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(
-                        android.content.ClipData.newPlainText("讨论结论",summary.s("text")))
+                        android.content.ClipData.newPlainText(uiText("讨论结论"),summary.s("text")))
                 }
             }
             Text(summary.s("text"))
-            summary.strings("consensus").forEach {Note("共识 · "+it,green)}
+            summary.strings("consensus").forEach {Note(uiText("共识 · ")+it,green)}
             summary.rows("disagreements").forEach {Note(it.s("sender")+" · "+it.s("content"))}
             summary.rows("views").forEach {Note(it.s("name")+" · "+it.s("content"))}
         }
@@ -175,15 +175,15 @@ import org.json.JSONObject
     Feedback(a)
     Panel {
         Wrap { list.forEach {m->Act("@"+m.s("name")){message+="@"+m.s("name")+" "}} }
-        Field("发言",message,3){message=it}
+        Field(uiText("发言"),message,3){message=it}
         val lead=list.firstOrNull()
         val skill=SkillShortcut(lead?.cid.orEmpty().ifBlank {team.cid},lead?.rid.orEmpty(),message){message=it}
         Attach(path,a){files.addAll(it)}
         Wrap {files.toList().forEach {file->Act(file.s("name")+" ×"){files.remove(file)}}}
         Wrap {
-            Act("计划模式",plan){plan=!plan}
-            Act("目标模式",goal){goal=!goal}
-            Act("发送",true,!running && !a.busy && files.size<=10 && message.length<=8000 && (message.isNotBlank() || (!goal && files.isNotEmpty()))) {
+            Act(uiText("计划模式"),plan){plan=!plan}
+            Act(uiText("目标模式"),goal){goal=!goal}
+            Act(uiText("发送"),true,!running && !a.busy && files.size<=10 && message.length<=8000 && (message.isNotBlank() || (!goal && files.isNotEmpty()))) {
                 val text=message.trim()
                 val sent=files.toList()
                 val body=obj("operationId" to op,"content" to text)
@@ -201,7 +201,7 @@ import org.json.JSONObject
             }
         }
     }
-    if(conclude) Confirm("结束讨论","结束本次讨论并生成总结？",{conclude=false}){
+    if(conclude) Confirm(uiText("结束讨论"),uiText("结束本次讨论并生成总结？"),{conclude=false}){
         a.run {call("$path/conclude","POST",J());r.refresh()}
     }
 }
@@ -223,59 +223,59 @@ import org.json.JSONObject
     val idle=task.rows("candidates").all {c->c.s("phase")=="pending" ||
         (c.s("phase")=="sent" && c.s("status") in setOf("idle","error","limited"))}
     val base=task.s("baseBranch")
-    if(base!="") Note("每个 AI 独立 worktree · 目标分支 "+base)
+    if(base!="") Note(uiText("每个 AI 独立 worktree · 目标分支 ")+base)
     if(outcome!=null) Panel {
-        Heading(when(outcome.s("status")){"merged"->"已合并";"blocked"->"合并受阻";else->"合并冲突"})
+        Heading(when(outcome.s("status")){"merged"->uiText("已合并");"blocked"->uiText("合并受阻");else->uiText("合并冲突")})
         Note(outcome.s("message"))
         outcome.strings("conflicts").forEach {Note(it,red)}
-        if(outcome.optBoolean("cleanupPending")) Note("工作区待清理")
+        if(outcome.optBoolean("cleanupPending")) Note(uiText("工作区待清理"))
     }
     Feedback(a)
     task.rows("candidates").forEachIndexed { slot,c ->
         Panel(selected=selected==slot) {
             val ai=targets.getOrNull(slot)?.runtime.orEmpty()
-            Wrap {Mark(ai);Heading(aiName(ai).ifBlank{"AI"}+" · 候选 "+(slot+1))}
-            Note(if(slot==0)"主写" else "对照")
+            Wrap {Mark(ai);Heading(aiName(ai).ifBlank{"AI"}+uiText(" · 候选 ")+(slot+1))}
+            Note(if(slot==0)uiText("主写") else uiText("对照"))
             task.strings("paths").getOrNull(slot)?.let {Note(it)}
-            Note(when(c.s("phase")){"pending"->"等待启动";"dispatching"->"正在派发";"unknown"->"执行结果待核查";"discarded"->"已放弃";else->stateLabel(c.s("status")).ifBlank{"结果待核查"}})
+            Note(when(c.s("phase")){"pending"->uiText("等待启动");"dispatching"->uiText("正在派发");"unknown"->uiText("执行结果待核查");"discarded"->uiText("已放弃");else->stateLabel(c.s("status")).ifBlank{uiText("结果待核查")}})
             c.optJSONObject("tests")?.let {Note(it.s("summary","status"))}
             Wrap {
-                if(c.s("phase")=="pending") Act("启动",enabled=!a.busy){a.run {call("$path/candidates/$slot/start","POST",J());state.refresh()}}
+                if(c.s("phase")=="pending") Act(uiText("启动"),enabled=!a.busy){a.run {call("$path/candidates/$slot/start","POST",J());state.refresh()}}
                 if(c.s("sessionId")!="") {
-                    Act("查看会话"){nav.chat(c.s("sessionId"))}
+                    Act(uiText("查看会话")){nav.chat(c.s("sessionId"))}
                     val stopped=c.s("phase")=="sent" && c.s("status") in setOf("idle","error","limited")
-                    Act("看 diff",enabled=stopped){diff=slot}
-                    Act(if(selected==slot)"已胜出" else "选为胜出",enabled=stopped && task.s("phase")=="ready" && !a.busy && !merged && selected!=slot){
+                    Act(uiText("看 diff"),enabled=stopped){diff=slot}
+                    Act(if(selected==slot)uiText("已胜出") else uiText("选为胜出"),enabled=stopped && task.s("phase")=="ready" && !a.busy && !merged && selected!=slot){
                             a.run {call("$path/select","POST",obj("slot" to slot));state.refresh()}
                         }
                 }
             }
         }
     }
-    val label=when {cleanup->"重试清理工作区";inflight->"核对合并结果";else->"确认合并"}
+    val label=when {cleanup->uiText("重试清理工作区");inflight->uiText("核对合并结果");else->uiText("确认合并")}
     if(!merged || cleanup) Act(label,true,selected>=0 && base!="" && !a.busy &&
         (if(inflight)pendingId!="" else cleanup || (idle && task.s("phase")=="ready"))){merge=true}
     if(merge) Confirm(label,when{
-        cleanup->"合并已完成，确认重新请求清理该组的候选工作区？"
-        inflight->"使用原操作编号查询并继续处理此次合并？"
-        else->"将候选 "+(selected+1)+" 的变更合并到 "+base+"？"
+        cleanup->uiText("合并已完成，确认重新请求清理该组的候选工作区？")
+        inflight->uiText("使用原操作编号查询并继续处理此次合并？")
+        else->uiText("将候选 ")+(selected+1)+uiText(" 的变更合并到 ")+base+"？"
     },{merge=false}){
         a.run {
             val op=if(inflight)pendingId else operation()
             try {call("$path/merge","POST",obj("operationId" to op))} finally {state.refresh()}
         }
     }
-    if(diff>=0) Sheet("查看差异",{diff=-1}) {
+    if(diff>=0) Sheet(uiText("查看差异"),{diff=-1}) {
         val r=load("$path/candidates/$diff/diff")
         Status(r)
         r.data?.let {
             Note(it.s("stat"))
             val diffText=it.s("diff")
-            if(diffText=="")Note("暂无差异")
+            if(diffText=="")Note(uiText("暂无差异"))
             else androidx.compose.foundation.text.selection.SelectionContainer {
                 Text(remember(diffText){coloredDiff(diffText)},fontFamily=androidx.compose.ui.text.font.FontFamily.Monospace,fontSize=12.sp)
             }
-            if(it.optBoolean("truncated")) Note("差异过长，当前为部分内容")
+            if(it.optBoolean("truncated")) Note(uiText("差异过长，当前为部分内容"))
         }
     }
 }

@@ -56,12 +56,12 @@ import androidx.compose.foundation.text.selection.SelectionContainer
         }
     }
     logs.data?.let { data ->
-        Segments(listOf("信息","调试","警告"),levels.indexOf(data.s("level"))){ i ->
+        Segments(listOf(uiText("信息"),uiText("调试"),uiText("警告")),levels.indexOf(data.s("level"))){ i ->
             a.run {call(path,"PATCH",obj("level" to levels[i]));logs.refresh()}
         }
         Wrap {
-            Act("刷新"){logs.refresh()}
-            Act("下载日志"){download.launch("connector-logs.txt")}
+            Act(uiText("刷新")){logs.refresh()}
+            Act(uiText("下载日志")){download.launch("connector-logs.txt")}
         }
         data.rows("items").forEach { log->
             Panel {
@@ -75,47 +75,47 @@ import androidx.compose.foundation.text.selection.SelectionContainer
     val report=load("/admin/usage/report")
     val live=load("/admin/usage/live",30000)
     Status(report)
-    Act("刷新"){report.refresh();live.refresh()}
+    Act(uiText("刷新")){report.refresh();live.refresh()}
     report.data?.let { r->
         when(tab) {
-            "概览" -> {
+            uiText("概览") -> {
                 Status(live)
                 Panel {
-                    Heading("实时")
+                    Heading(uiText("实时"))
                     live.data?.let { data ->
-                        Text("在线连接器 "+data.s("onlineConnectors")+" / "+data.s("totalConnectors"))
-                        Text("运行中 "+data.s("runningTurns")+" · 15 分钟活跃用户 "+data.s("activeUsers15m"))
+                        Text(uiText("在线连接器 ")+data.s("onlineConnectors")+" / "+data.s("totalConnectors"))
+                        Text(uiText("运行中 ")+data.s("runningTurns")+uiText(" · 15 分钟活跃用户 ")+data.s("activeUsers15m"))
                     }
                 }
                 r.optJSONObject("summary")?.let { data->
-                    for((label,field) in listOf("活跃用户" to "activeUsers","新增用户" to "newUsers","消息" to "messages","会话" to "sessions","运行轮次" to "turns"))
+                    for((label,field) in listOf(uiText("活跃用户") to "activeUsers",uiText("新增用户") to "newUsers",uiText("消息") to "messages",uiText("会话") to "sessions",uiText("运行轮次") to "turns"))
                         Panel {Note(label);Heading(data.s(field),size=24)}
                 }
             }
-            "使用量" -> {
+            uiText("使用量") -> {
                 val rows=r.rows("daily")
                 val largest=rows.maxOfOrNull {it.optInt("messages")}?.coerceAtLeast(1) ?: 1
                 Panel {
-                    Heading("每日消息")
+                    Heading(uiText("每日消息"))
                     rows.forEach {d->Note(d.s("date")+" · "+d.s("messages"));Meter(d.optInt("messages").toFloat()/largest)}
                 }
                 r.rows("runtimes").forEach { d-> Panel {
                     Mark(d.runtime);Heading(d.s("displayName"))
-                    Note("消息 "+d.s("messages")+" · 会话 "+d.s("sessions")+" · 活跃用户 "+d.s("activeUsers"))
+                    Note(uiText("消息 ")+d.s("messages")+uiText(" · 会话 ")+d.s("sessions")+uiText(" · 活跃用户 ")+d.s("activeUsers"))
                 }}
             }
-            "设备与 AI" -> {
+            uiText("设备与 AI") -> {
                 r.optJSONObject("devices")?.rows("byOs")?.forEach { row ->
-                    Panel {Heading(row.s("os"));Note("在线 "+row.s("connectorsOnline")+" / "+row.s("connectors"))}
+                    Panel {Heading(row.s("os"));Note(uiText("在线 ")+row.s("connectorsOnline")+" / "+row.s("connectors"))}
                 }
                 r.rows("runtimes").forEach { d -> Panel {
                     Mark(d.runtime);Heading(d.s("displayName"))
-                    Note("已配置 "+d.s("configuredConnectors")+" · 已发现 "+d.s("discoveredConnectors"))
+                    Note(uiText("已配置 ")+d.s("configuredConnectors")+uiText(" · 已发现 ")+d.s("discoveredConnectors"))
                 }}
             }
-            "运行质量" -> r.optJSONObject("quality")?.let { data->
-                Note("运行时错误 "+data.s("runtimeErrors"))
-                for((key,title) in listOf("turnOutcomes" to "运行结果","approvalOutcomes" to "审批结果"))Panel {
+            uiText("运行质量") -> r.optJSONObject("quality")?.let { data->
+                Note(uiText("运行时错误 ")+data.s("runtimeErrors"))
+                for((key,title) in listOf("turnOutcomes" to uiText("运行结果"),"approvalOutcomes" to uiText("审批结果")))Panel {
                     Heading(title)
                     data.rows(key).forEach {Text(it.s("outcome")+" · "+it.s("count"))}
                 }
@@ -137,17 +137,17 @@ import androidx.compose.foundation.text.selection.SelectionContainer
         }}
         Panel {
             Row(verticalAlignment=Alignment.CenterVertically) {
-                Heading("自动使用 Codex 重置卡",Modifier.weight(1f))
+                Heading(uiText("自动使用 Codex 重置卡"),Modifier.weight(1f))
                 Switch(enabled,{ save(toggle,it) },enabled=!a.busy)
             }
             Feedback(a)
-            if(data.s("autoConsumeRestriction")!="") Note("当前无法确认实际执行账号，自动使用已受限",red)
+            if(data.s("autoConsumeRestriction")!="") Note(uiText("当前无法确认实际执行账号，自动使用已受限"),red)
             for(field in listOf(weekly,hours)) {
                 val isPercent=field==weekly
                 val max=if(isPercent)10 else 120
                 val initial=data.optInt(field,-1).takeIf {it in 0..max} ?: if(isPercent)1 else 48
                 var current by remember(field,data,a.error){mutableIntStateOf(initial)}
-                Note(if(isPercent)"周剩余额度不超过 $current%" else "距离周重置至少 $current 小时")
+                Note(if(isPercent)bilingual("周剩余额度不超过 $current%","Weekly balance at or below $current%") else bilingual("距离周重置至少 $current 小时","At least $current hours until weekly reset"))
                 Slider(value=current.toFloat(),onValueChange={current=it.toInt()},enabled=enabled && !a.busy,
                     valueRange=0f..max.toFloat(),steps=max-1,onValueChangeFinished={if(current!=initial)save(field,current)})
             }

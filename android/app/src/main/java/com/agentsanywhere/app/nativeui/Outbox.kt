@@ -52,7 +52,7 @@ internal class Outbox(private val file:java.io.File) {
     }
     suspend fun sync(api:Service,path:String,next:List<J>) {
         check(ready)
-        require(next.size<=100){"请先处理排队中的消息"}
+        require(next.size<=100){uiText("请先处理排队中的消息")}
         synced=false
         val body=obj("origin" to origin,"revision" to ++rev,"items" to JSONArray(next))
         val bytes=body.toString().toByteArray()
@@ -100,17 +100,17 @@ internal class Outbox(private val file:java.io.File) {
         }
     }
     if(!queue.synced && queue.ready && !a.busy) {
-        Note("队列未同步，自动投递暂停，等待同步恢复。",red)
-        Act("重试"){a.run {queue.sync(this,path,queue.items)}}
+        Note(uiText("队列未同步，自动投递暂停，等待同步恢复。"),red)
+        Act(uiText("重试")){a.run {queue.sync(this,path,queue.items)}}
     }
     if(first!=null) {
-        Act("排队中 · "+queue.items.size){expand=true}
-        if(expand) Sheet("消息队列",{expand=false}) {
+        Act(uiText("排队中 · ")+queue.items.size){expand=true}
+        if(expand) Sheet(uiText("消息队列"),{expand=false}) {
             Feedback(a)
             queue.items.forEach {item ->
                 Panel {
                     Text(item.s("content"),maxLines=5,overflow=TextOverflow.Ellipsis)
-                    Act("移出队列",enabled=!a.busy){a.run {queue.sync(this,path,queue.items-item)}}
+                    Act(uiText("移出队列"),enabled=!a.busy){a.run {queue.sync(this,path,queue.items-item)}}
                 }
             }
         }

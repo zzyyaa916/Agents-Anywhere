@@ -33,8 +33,8 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import android.provider.OpenableColumns
 
 internal fun stateLabel(s:String)=when(s) {
-    "idle"->"空闲";"running"->"正在工作";"pending"->"等待中";"stopping"->"停止中";"waiting_approval"->"等待批准"
-    "error"->"出错";"limited"->"额度受限";"blocked"->"已阻塞";"stalled"->"疑似卡住";else->s
+    "idle"->uiText("空闲");"running"->uiText("正在工作");"pending"->uiText("等待中");"stopping"->uiText("停止中");"waiting_approval"->uiText("等待批准")
+    "error"->uiText("出错");"limited"->uiText("额度受限");"blocked"->uiText("已阻塞");"stalled"->uiText("疑似卡住");else->s
 }
 @Composable internal fun Sessions(nav:Navigation,archived:Boolean=false) {
     val endpoint="/sessions?archived=$archived&limit=100"
@@ -56,13 +56,13 @@ internal fun stateLabel(s:String)=when(s) {
     LazyColumn(Modifier.fillMaxSize().background(paper),contentPadding=PaddingValues(11.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         item {
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.weight(1f)){Field("搜索会话",query){query=it}}
-                if(!archived) Act("＋ 新建"){nav.create()}
+                Box(Modifier.weight(1f)){Field(uiText("搜索会话"),query){query=it}}
+                if(!archived) Act(uiText("＋ 新建")){nav.create()}
             }
         }
         item {
             Status(sessions);Status(projects);Feedback(a)
-            if(rows.isEmpty() && sessions.data!=null) Note("暂无会话")
+            if(rows.isEmpty() && sessions.data!=null) Note(uiText("暂无会话"))
         }
         val grouped=rows.groupBy {it.s("projectId")}
         val ids=(grouped.keys+if(!archived && query.isBlank()) names.keys else emptySet<String>())
@@ -72,13 +72,13 @@ internal fun stateLabel(s:String)=when(s) {
             item(key="folder:$pid"){
                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                     Symbol(9)
-                    Text(names[pid] ?: "未分组",Modifier.weight(1f).clickable {
+                    Text(names[pid] ?: uiText("未分组"),Modifier.weight(1f).clickable {
                         if(pid in collapsed)collapsed.remove(pid) else collapsed.add(pid)
                     }.padding(vertical=12.dp),fontWeight=FontWeight.SemiBold)
                     Note(group.size.toString())
-                    if(!archived && project!=null) {
-                        IconButton(onClick={nav.create(project=project)}){Text("＋",fontSize=21.sp)}
-                        IconButton(onClick={editingProject=project}){Symbol(-1,label="项目设置")}
+                    if(project!=null) {
+                        if(!archived)IconButton(onClick={nav.create(project=project)}){Text("＋",fontSize=21.sp)}
+                        IconButton(onClick={editingProject=project}){Symbol(-1,label=uiText("项目设置"))}
                     }
                 }
             }
@@ -90,18 +90,18 @@ internal fun stateLabel(s:String)=when(s) {
                         verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
                         Mark(r.runtime,21)
                         Column {
-                            Text(r.s("title").ifBlank{"新会话"},fontSize=14.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-                            Note(stateLabel(r.s("status"))+" · "+r.s("lastActivityAt").localTime().ifBlank{"现在"})
+                            Text(r.s("title").ifBlank{uiText("新会话")},fontSize=14.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                            Note(stateLabel(r.s("status"))+" · "+r.s("lastActivityAt").localTime().ifBlank{uiText("现在")})
                         }
                     }
-                    IconButton(enabled=!a.busy,onClick={patch(obj("pinned" to !pinned))}){Symbol(7,if(pinned)blue else dim,if(pinned)"取消置顶" else "置顶")}
-                    IconButton(enabled=!a.busy,onClick={patch(obj("archived" to !archived))}){Symbol(8,label=if(archived)"取消归档" else "归档")}
-                    IconButton(onClick={edit=r}){Symbol(-1,label="会话设置")}
+                    IconButton(enabled=!a.busy,onClick={patch(obj("pinned" to !pinned))}){Symbol(7,if(pinned)blue else dim,if(pinned)uiText("取消置顶") else uiText("置顶"))}
+                    IconButton(enabled=!a.busy,onClick={patch(obj("archived" to !archived))}){Symbol(8,label=if(archived)uiText("取消归档") else uiText("归档"))}
+                    IconButton(onClick={edit=r}){Symbol(-1,label=uiText("会话设置"))}
                 }
             }
         }
         if(cursor.isNotEmpty()) item{
-            Act("加载更多",enabled=!a.busy){a.run {
+            Act(uiText("加载更多"),enabled=!a.busy){a.run {
                 val result=call(endpoint+"&cursor="+cursor.enc(),"GET",J())
                 extra=extra+result.rows("sessions")
                 next=result.s("nextCursor")
@@ -110,14 +110,15 @@ internal fun stateLabel(s:String)=when(s) {
     }
     editingProject?.let { p->
         var name by remember {mutableStateOf(p.s("name"))}
-        Sheet("项目设置",{editingProject=null}) {
+        Sheet(uiText("项目设置"),{editingProject=null}) {
             Feedback(a);Note(p.s("workspacePath"))
-            Field("项目名称",name){name=it}
+            Field(uiText("项目名称"),name){name=it}
             fun change(body:J) {a.run {call("/projects/"+p.id.enc(),"PATCH",body);projects.refresh();editingProject=null}}
             Wrap {
-                Act("重命名",enabled=name.isNotBlank() && !a.busy){change(obj("name" to name.trim()))}
-                Act(if(p.optBoolean("pinned"))"取消置顶" else "置顶"){change(obj("pinned" to !p.optBoolean("pinned")))}
+                Act(uiText("重命名"),enabled=name.isNotBlank() && !a.busy){change(obj("name" to name.trim()))}
+                Act(if(p.optBoolean("pinned"))uiText("取消置顶") else uiText("置顶")){change(obj("pinned" to !p.optBoolean("pinned")))}
             }
+            ProjectActions(p,archived,a){projects.refresh();reload();editingProject=null}
             Git(p.id)
         }
     }
@@ -126,17 +127,17 @@ internal fun stateLabel(s:String)=when(s) {
         var title by remember {mutableStateOf(s.s("title"))}
         var confirm by remember {mutableStateOf(false)}
         fun change(body:J) {a.run {call("$path/meta","PATCH",body);edit=null;reload()}}
-        Sheet("会话设置",{edit=null}) {
+        Sheet(uiText("会话设置"),{edit=null}) {
             Feedback(a)
-            Field("会话名称",title){title=it}
+            Field(uiText("会话名称"),title){title=it}
             Wrap {
-                Act("重命名",enabled=!a.busy && title.isNotBlank()){change(obj("title" to title))}
-                Act(if(s.optBoolean("pinned"))"取消置顶" else "置顶"){change(obj("pinned" to !s.optBoolean("pinned")))}
-                Act(if(archived)"取消归档" else "归档"){change(obj("archived" to !archived))}
-                Act("删除会话",enabled=!a.busy,danger=true){confirm=true}
+                Act(uiText("重命名"),enabled=!a.busy && title.isNotBlank()){change(obj("title" to title))}
+                Act(if(s.optBoolean("pinned"))uiText("取消置顶") else uiText("置顶")){change(obj("pinned" to !s.optBoolean("pinned")))}
+                Act(if(archived)uiText("取消归档") else uiText("归档")){change(obj("archived" to !archived))}
+                Act(uiText("删除会话"),enabled=!a.busy,danger=true){confirm=true}
             }
         }
-        if(confirm) Confirm("删除会话","将永久删除「"+s.s("title").take(80)+"」在服务端和设备上的会话数据、原生聊天历史、上传附件及专属文件。共享项目文件夹保留，此操作无法撤销。",{confirm=false}) {
+        if(confirm) Confirm(uiText("删除会话"),uiText("将永久删除「")+s.s("title").take(80)+uiText("」在服务端和设备上的会话数据、原生聊天历史、上传附件及专属文件。共享项目文件夹保留，此操作无法撤销。"),{confirm=false}) {
             a.run {call("$path/contents","DELETE",J());edit=null;reload()}
         }
     }
@@ -167,13 +168,13 @@ internal fun stateLabel(s:String)=when(s) {
         if(session==null)return@Column
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             Mark(session.runtime)
-            Heading(session.s("title").ifBlank{"新会话"},Modifier.weight(1f))
+            Heading(session.s("title").ifBlank{uiText("新会话")},Modifier.weight(1f))
             Note(stateLabel(session.s("status")))
-            Act("···"){tool="会话工具"}
+            Act("···"){tool=uiText("会话工具")}
         }
         LazyColumn(Modifier.weight(1f),state=list,verticalArrangement=Arrangement.spacedBy(10.dp),contentPadding=PaddingValues(vertical=12.dp)) {
             if(older && timeline?.optBoolean("hasMore")==true && msgs.isNotEmpty()) item {
-                Act("加载更早的消息",enabled=!a.busy) {
+                Act(uiText("加载更早的消息"),enabled=!a.busy) {
                     a.run {
                         val seq=msgs.first().getLong("orderSeq")
                         val result=call("$path/timeline?mode=history&beforeOrderSeq=$seq&limit=100","GET",J())
@@ -198,14 +199,14 @@ internal fun stateLabel(s:String)=when(s) {
                                 if(assistant && text!="")replyText(text) else androidx.compose.ui.text.AnnotatedString(text.ifEmpty {item.s("type")})
                             }
                             SelectionContainer { Text(displayed,maxLines=if(open) Int.MAX_VALUE else 16,overflow=TextOverflow.Ellipsis,onTextLayout={if(!open)clipped=it.hasVisualOverflow}) }
-                            if(open || clipped) Act(if(open)"收起" else "展开"){open=!open}
+                            if(open || clipped) Act(if(open)uiText("收起") else uiText("展开")){open=!open}
                             content.rows("attachments").forEach {AttachmentCard(path,it)}
                             if(assistant && text!="") Wrap {
                                 TextButton(onClick={
                                     context.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(
-                                        android.content.ClipData.newPlainText("回复",text))
-                                }){Text("复制")}
-                                TextButton(onClick={replyId=item.id;tool="分享回复"}){Text("分享回复")}
+                                        android.content.ClipData.newPlainText(uiText("回复"),text))
+                                }){Text(uiText("复制"))}
+                                TextButton(onClick={replyId=item.id;tool=uiText("分享回复")}){Text(uiText("分享回复"))}
                             }
                         }
                     }
@@ -226,20 +227,20 @@ internal fun stateLabel(s:String)=when(s) {
         Feedback(a)
         Wrap { files.toList().forEach { file ->Act(file.s("name")+" ×"){files.remove(file)} } }
         QueueBar(queue,path,a,session.s("status")=="idle",r.data?.s("serverTime").orEmpty()){r.refresh()}
-        if(running) Segments(listOf("排队","引导"),if(direct)1 else 0){steer=it==1}
-        Field("给 AI 发消息",draft,2){draft=it}
+        if(running) Segments(listOf(uiText("排队"),uiText("引导")),if(direct)1 else 0){steer=it==1}
+        Field(uiText("给 AI 发消息"),draft,2){draft=it}
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical=6.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
             Attach(path,a){files.addAll(it)}
-            Act("模型"){tool="模型与思考强度"}
-            Act("权限"){tool="权限"}
-            if(running) Act("停止",danger=true){a.run {call("$path/runtime/interrupt","POST",J());r.refresh()}}
+            Act(uiText("模型")){tool=uiText("模型与思考强度")}
+            Act(uiText("权限")){tool=uiText("权限")}
+            if(running) Act(uiText("停止"),danger=true){a.run {call("$path/runtime/interrupt","POST",J());r.refresh()}}
             Spacer(Modifier.width(3.dp))
-            Act(if(running){if(direct)"引导" else "排队"} else "发送",true,!a.busy && draft.isNotBlank() && (!running || direct || (queue.ready && queue.synced))){
+            Act(if(running){if(direct)uiText("引导") else uiText("排队")} else uiText("发送"),true,!a.busy && draft.isNotBlank() && (!running || direct || (queue.ready && queue.synced))){
                 val text=draft
                 val refs=files.map { obj("fileId" to it.s("fileId")) }
                 a.run {
                     if(running && !direct) {
-                        require(text.length<=32000 && refs.size<=10){"请将排队消息限制在 32000 字、10 个附件以内"}
+                        require(text.length<=32000 && refs.size<=10){uiText("请将排队消息限制在 32000 字、10 个附件以内")}
                         val next=obj("id" to sendId,"content" to text,"attachments" to JSONArray(refs))
                         try { queue.sync(this,path,queue.items+next) }
                         finally {
@@ -257,43 +258,44 @@ internal fun stateLabel(s:String)=when(s) {
     }
     var dirty by remember {mutableStateOf(false)}
     var discard by remember {mutableStateOf(false)}
-    if(discard)Confirm("放弃更改","编辑内容尚未保存。",{discard=false}){dirty=false;tool=""}
+    if(discard)Confirm(uiText("放弃更改"),uiText("编辑内容尚未保存。"),{discard=false}){dirty=false;tool=""}
     if(tool!="" && session!=null) Sheet(tool,{if(dirty)discard=true else tool=""},guarded=dirty) {
         Feedback(a)
         when(tool) {
-            "会话工具" -> {
-                Wrap { listOf("审核","转发","项目文件","自动续跑","检查点","目标","计划","终端","项目 Git","分享会话").forEach { label->Act(label){tool=label} } }
+            uiText("会话工具") -> {
+                Wrap { listOf(uiText("审核"),uiText("转发"),uiText("项目文件"),uiText("自动续跑"),uiText("检查点"),uiText("目标"),uiText("计划"),uiText("终端"),uiText("项目 Git"),uiText("查看 diff / 行内评论"),uiText("分享会话")).forEach { label->Act(label){tool=label} } }
                 Note(session.s("cwd"))
             }
-            "自动续跑" -> {
+            uiText("自动续跑") -> {
                 val state=load("$path/auto-resume")
                 Status(state)
                 state.data?.let { data ->
                     val enabled=data.optBoolean("enabled")
-                    Act(if(enabled)"关闭自动续跑" else "开启自动续跑"){a.run {call("$path/auto-resume","PATCH",obj("enabled" to !enabled));state.refresh()}}
+                    Act(if(enabled)uiText("关闭自动续跑") else uiText("开启自动续跑")){a.run {call("$path/auto-resume","PATCH",obj("enabled" to !enabled));state.refresh()}}
                 }
             }
-            "项目文件" -> Files(session){dirty=it}
-            "终端" -> Terminal(session)
-            "项目 Git" -> Git(session.s("projectId"))
-            "目标","计划" -> Plan(path,tool=="目标")
-            "分享会话","分享回复" -> {
-                val partial=tool=="分享回复"
+            uiText("项目文件") -> Files(session){dirty=it}
+            uiText("终端") -> Terminal(session)
+            uiText("项目 Git") -> Git(session.s("projectId"))
+            uiText("查看 diff / 行内评论") -> InlineComments(path){dirty=it}
+            uiText("目标"),uiText("计划") -> Plan(path,tool==uiText("目标"))
+            uiText("分享会话"),uiText("分享回复") -> {
+                val partial=tool==uiText("分享回复")
                 val reply=if(partial)replyId else null
                 if(partial && reply.isNullOrBlank())return@Sheet
                 val ctx=LocalContext.current
-                Note(if(partial)"仅分享这条 AI 回复和会话基本信息，请确认不含敏感信息。" else "持有链接的人可查看整个会话。请确认不含敏感信息。")
-                Act("创建分享链接",enabled=!a.busy){a.run {
+                Note(if(partial)uiText("仅分享这条 AI 回复和会话基本信息，请确认不含敏感信息。") else uiText("持有链接的人可查看整个会话。请确认不含敏感信息。"))
+                Act(uiText("创建分享链接"),enabled=!a.busy){a.run {
                     val result=call("$path/shares","POST",shareBody(reply))
                     val send=android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
                         .putExtra(android.content.Intent.EXTRA_TEXT,result.getString("shareUrl"))
-                    ctx.startActivity(android.content.Intent.createChooser(send,"分享会话"))
+                    ctx.startActivity(android.content.Intent.createChooser(send,uiText("分享会话")))
                 }}
             }
-            "检查点" -> Checkpoints(path)
-            "审核","转发" -> Review(session,tool=="审核",nav)
+            uiText("检查点") -> Checkpoints(path)
+            uiText("审核"),uiText("转发") -> Review(session,tool==uiText("审核"),nav)
             else -> {
-                val model=tool!="权限"
+                val model=tool!=uiText("权限")
                 val scope=if(model)"model" else "permission"
                 val catalog=load("$path/runtime/catalogs/$scope")
                 Status(catalog)
@@ -301,12 +303,12 @@ internal fun stateLabel(s:String)=when(s) {
                     call("$path/runtime/selections","PATCH",obj("selections" to obj(scope to selection)))
                     tool="";r.refresh()
                 }}
-                Act("刷新"){catalog.refresh()}
+                Act(uiText("刷新")){catalog.refresh()}
                 catalog.data?.optJSONObject("catalog")?.let { data ->
                     if(model) {
                         var selected by remember {mutableStateOf<Selection?>(null)}
                         ModelChoice(data.options(),selected){selected=it}
-                        Act("保存",true,selected?.id?.isNotBlank()==true && !a.busy){save(selected!!.id)}
+                        Act(uiText("保存"),true,selected?.id?.isNotBlank()==true && !a.busy){save(selected!!.id)}
                     } else data.rows("permissions").forEach { p ->
                         Act(p.s("displayName","id"),enabled=p.optBoolean("enabled",true)){save(p.s("selectionId"))}
                     }
@@ -330,7 +332,7 @@ internal fun stateLabel(s:String)=when(s) {
                     while(true) {
                         val read=input.read(block)
                         if(read<0)break
-                        require(buffer.size()+read<=16*1024*1024){"请选择 16 MB 以内的附件"}
+                        require(buffer.size()+read<=16*1024*1024){uiText("请选择 16 MB 以内的附件")}
                         buffer.write(block,0,read)
                     }
                     buffer.toByteArray()
@@ -364,14 +366,14 @@ internal fun stateLabel(s:String)=when(s) {
     }
     if(review) {
         val loop=state.data?.optJSONObject("loop")
-        Note(loop?.s("state") ?: "未开启")
-        Field("测试命令",instruction){instruction=it}
+        Note(loop?.s("state") ?: uiText("未开启"))
+        Field(uiText("测试命令"),instruction){instruction=it}
         val tests=JSONArray(listOf(obj("command" to instruction,"timeoutSeconds" to 300)))
-        Act("开启自动审核",true,reviewer!=null && instruction.isNotBlank() && !a.busy) {
+        Act(uiText("开启自动审核"),true,reviewer!=null && instruction.isNotBlank() && !a.busy) {
             a.run {call(path,"POST",obj("operationId" to op,"authorization" to "button","tests" to tests,"maxRounds" to 3,"maxExchanges" to 3,"reviewer" to reviewer));state.refresh()}
         }
         if(loop!=null) Wrap {
-            listOf("stop" to "停止自动审核","resume" to "明确继续本次审核","replace" to "从当前轮换人继续","confirm_tests" to "确认测试并开始").forEach { (type,label) ->
+            listOf("stop" to uiText("停止自动审核"),"resume" to uiText("明确继续本次审核"),"replace" to uiText("从当前轮换人继续"),"confirm_tests" to uiText("确认测试并开始")).forEach { (type,label) ->
                 Act(label,enabled=!a.busy && (type!="replace" || reviewer!=null) && (type!="confirm_tests" || instruction.isNotBlank())){
                     a.run {call("$path/control","POST",obj("operationId" to operation(),"action" to type,
                         "reviewer" to reviewer.takeIf { type=="replace" },"tests" to tests.takeIf {type=="confirm_tests"}));state.refresh()}
@@ -382,11 +384,11 @@ internal fun stateLabel(s:String)=when(s) {
         var transfer by rememberSaveable {mutableIntStateOf(0)}
         val files=remember {mutableStateListOf<J>()}
         val transferId=rememberSaveable(op,transfer,model?.id,files.map {it.s("fileId")}){operation()}
-        Segments(listOf("继续执行","审核"),transfer){transfer=it}
-        Field("转发说明",instruction,3){instruction=it}
+        Segments(listOf(uiText("继续执行"),uiText("审核")),transfer){transfer=it}
+        Field(uiText("转发说明"),instruction,3){instruction=it}
         Attach("/sessions/"+session.id.enc(),a){files.addAll(it)}
         files.toList().forEach {file->Act(file.s("name")+" ×"){files.remove(file)}}
-        Act("转发",true,reviewer!=null && !a.busy && files.size<=10 && instruction.length<=8000){
+        Act(uiText("转发"),true,reviewer!=null && !a.busy && files.size<=10 && instruction.length<=8000){
             a.run {
                 call("/task-groups/from-session/"+session.id.enc()+"/handoffs","POST",obj("operationId" to transferId,"slot" to 0,"mode" to if(transfer==0)"continue" else "review","target" to reviewer,"instructions" to instruction,"attachments" to JSONArray(files.map {obj("fileId" to it.s("fileId"))})))
                 nav.home(3)
@@ -401,31 +403,31 @@ internal fun stateLabel(s:String)=when(s) {
     Status(r);Feedback(a)
     var name by remember {mutableStateOf("")}
     var deleting by remember {mutableStateOf<J?>(null)}
-    Field("检查点名称",name){name=it}
-    Act("创建检查点",true,!a.busy){a.run {
+    Field(uiText("检查点名称"),name){name=it}
+    Act(uiText("创建检查点"),true,!a.busy){a.run {
         call("$path/checkpoints","POST",obj("name" to name.trim().ifBlank {null},"operationId" to operation()))
         name="";r.refresh()
     }}
-    deleting?.let { c->Confirm("删除检查点",c.s("name","createdAt"),{deleting=null}){a.run {
+    deleting?.let { c->Confirm(uiText("删除检查点"),c.s("name","createdAt"),{deleting=null}){a.run {
         call("$path/checkpoints/"+c.id.enc(),"DELETE",J());r.refresh()
     }} }
     r.data?.rows("checkpoints")?.forEach { c ->
         Panel {
             var label by remember(c.id){mutableStateOf(c.s("name"))}
-            Field("名称",label){label=it}
+            Field(uiText("名称"),label){label=it}
             Note(c.s("createdAt").localTime()+" · "+c.s("bytes")+" B")
             Wrap {
-                Act("重命名",enabled=!a.busy && label.isNotBlank() && label!=c.s("name")){
+                Act(uiText("重命名"),enabled=!a.busy && label.isNotBlank() && label!=c.s("name")){
                     a.run {call("$path/checkpoints/"+c.id.enc(),"PATCH",obj("name" to label.trim()));r.refresh()}
                 }
-                Act("恢复",enabled=!a.busy){chosen=c.id}
-                Act("删除",danger=true,enabled=!a.busy){deleting=c}
+                Act(uiText("恢复"),enabled=!a.busy){chosen=c.id}
+                Act(uiText("删除"),danger=true,enabled=!a.busy){deleting=c}
             }
         }
     }
     if(chosen!="") {
         val id=chosen
-        Confirm("恢复检查点","会更改项目工作区，确认继续？",{chosen=""}){a.run {
+        Confirm(uiText("恢复检查点"),uiText("会更改项目工作区，确认继续？"),{chosen=""}){a.run {
             call("$path/checkpoints/"+id.enc()+"/restore","POST",obj("operationId" to operation()));r.refresh()
         }}
     }

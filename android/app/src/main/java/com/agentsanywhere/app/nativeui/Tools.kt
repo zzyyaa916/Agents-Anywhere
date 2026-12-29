@@ -49,7 +49,7 @@ import com.agentsanywhere.app.feature.terminal.*
     LaunchedEffect(lines){scroll.scrollTo(scroll.maxValue)}
     Note(model.cwd.orEmpty())
     val connected=state.status==RemoteTerminalStatus.Open
-    if(!connected) Act(if(state.status==RemoteTerminalStatus.Connecting)"连接中…" else "连接终端",true,state.status!=RemoteTerminalStatus.Connecting){
+    if(!connected) Act(if(state.status==RemoteTerminalStatus.Connecting)uiText("连接中…") else uiText("连接终端"),true,state.status!=RemoteTerminalStatus.Connecting){
         scope.launch {terminal.ensureStarted(model)}
     }
     Box(Modifier.fillMaxWidth().height(270.dp).background(Color(0xff151519)).verticalScroll(scroll).horizontalScroll(rememberScrollState()).padding(8.dp)) {
@@ -61,15 +61,15 @@ import com.agentsanywhere.app.feature.terminal.*
                 Act(key.label){terminal.sendShortcut(key)}
             Act("Ctrl+C"){terminal.sendRawText("\u0003")}
         }
-        Field("终端输入",text){text=it}
+        Field(uiText("终端输入"),text){text=it}
         Wrap {
-            Act("发送",true){terminal.sendRawText(text+"\r");text=""}
-            Act("断开连接"){terminal.detach()}
+            Act(uiText("发送"),true){terminal.sendRawText(text+"\r");text=""}
+            Act(uiText("断开连接")){terminal.detach()}
         }
     }
 }
 @Composable internal fun Git(project:String) {
-    if(project==""){Note("未关联项目");return}
+    if(project==""){Note(uiText("未关联项目"));return}
     val path="/projects/"+project.enc()+"/git"
     val repo=load(path)
     val a=actions()
@@ -78,24 +78,24 @@ import com.agentsanywhere.app.feature.terminal.*
     val enabled=data.optBoolean("enabled")
     var preview by remember {mutableStateOf<ProjectGitPreview?>(null)}
     var action by remember {mutableStateOf("")}
-    Heading(if(data.s("kind")=="folder")"普通文件夹" else "Git 仓库")
-    if(data.s("kind")=="folder") Act("初始化 Git",enabled=data.optBoolean("eligible") && !a.busy){action="initialize"}
+    Heading(if(data.s("kind")=="folder")uiText("普通文件夹") else uiText("Git 仓库"))
+    if(data.s("kind")=="folder") Act(uiText("初始化 Git"),enabled=data.optBoolean("eligible") && !a.busy){action="initialize"}
     else if(data.optBoolean("managed")) {
-        Act(if(enabled)"停用" else "启用",enabled=!a.busy){action="settings"}
+        Act(if(enabled)uiText("停用") else uiText("启用"),enabled=!a.busy){action="settings"}
         val purpose=if(data.optBoolean("needsBaseline"))"baseline" else "accepted"
-        Act("预览变更",enabled=!a.busy){a.run {
+        Act(uiText("预览变更"),enabled=!a.busy){a.run {
             preview=ProjectGitPreview.parse(call("$path/preview","POST",obj("purpose" to purpose)))
         }}
         preview?.let { p ->
-            Heading("将归档 "+p.files.size+" 个文件")
+            Heading(uiText("将归档 ")+p.files.size+uiText(" 个文件"))
             p.files.forEach {Note(it)}
-            p.excluded.forEach {Note("已排除 · "+it)}
-            Act("归档",enabled=!a.busy && p.files.isNotEmpty()){action="archive"}
+            p.excluded.forEach {Note(uiText("已排除 · ")+it)}
+            Act(uiText("归档"),enabled=!a.busy && p.files.isNotEmpty()){action="archive"}
         }
     }
     if(action.isNotEmpty()) {
         val kind=action
-        Confirm(when(kind){"archive"->"归档";"initialize"->"初始化 Git";else->"保存设置"},"将修改当前项目，确认继续？",{action=""}){
+        Confirm(when(kind){"archive"->uiText("归档");"initialize"->uiText("初始化 Git");else->uiText("保存设置")},uiText("将修改当前项目，确认继续？"),{action=""}){
             a.run {
                 val body=when(kind) {
                     "settings"->obj("enabled" to !enabled)
@@ -114,7 +114,7 @@ import com.agentsanywhere.app.feature.terminal.*
     var content by remember {mutableStateOf("")}
     var pending by remember {mutableStateOf("")}
     Status(state);Feedback(a)
-    Act("刷新"){state.refresh()}
+    Act(uiText("刷新")){state.refresh()}
     val data=state.data ?: return
     val allowed=data.optJSONObject("capabilities")?.strings("actions").orEmpty()
     val proposal=data.optJSONObject("proposal")
@@ -122,11 +122,11 @@ import com.agentsanywhere.app.feature.terminal.*
     val objective=data.optJSONObject("goal")?.s("objective").orEmpty()
     if(objective!="")Panel {Text(objective)}
     proposal?.let {Panel {Heading(it.s("title"));SelectionContainer {Text(it.s("markdown"))}}}
-    if(data.s("freshness")!="fresh" || allowed.isEmpty()){Note("暂无可用操作");return}
-    val names=if(goal)mapOf("set" to "设置目标","edit" to "修改目标","pause" to "暂停","resume" to "继续","clear" to "清除目标")
-        else mapOf("enter_plan" to "进入计划模式","exit_plan" to "退出计划模式","submit_task" to "提交任务",
-            "approve_and_execute" to "批准并执行","request_revision" to "请求修改","dismiss_review" to "暂不处理")
-    Field(if(goal)"目标" else "任务或修改意见",content,3){content=it}
+    if(data.s("freshness")!="fresh" || allowed.isEmpty()){Note(uiText("暂无可用操作"));return}
+    val names=if(goal)mapOf("set" to uiText("设置目标"),"edit" to uiText("修改目标"),"pause" to uiText("暂停"),"resume" to uiText("继续"),"clear" to uiText("清除目标"))
+        else mapOf("enter_plan" to uiText("进入计划模式"),"exit_plan" to uiText("退出计划模式"),"submit_task" to uiText("提交任务"),
+            "approve_and_execute" to uiText("批准并执行"),"request_revision" to uiText("请求修改"),"dismiss_review" to uiText("暂不处理"))
+    Field(if(goal)uiText("目标") else uiText("任务或修改意见"),content,3){content=it}
     Wrap {
         allowed.forEach { id ->
             names[id]?.let { label->
@@ -136,7 +136,7 @@ import com.agentsanywhere.app.feature.terminal.*
     }
     if(pending in allowed && pending in names) {
         val command=pending
-        Confirm(names.getValue(command),content.ifBlank {"确认执行当前操作？"},{pending=""}){
+        Confirm(names.getValue(command),content.ifBlank {uiText("确认执行当前操作？")},{pending=""}){
             a.run {
                 val body=obj("operationId" to operation(),"expectedRevision" to data.opt("revision"))
                 if(goal) {

@@ -29,7 +29,7 @@ import org.json.JSONObject
 internal fun keyValues(entries:List<Pair<String,String>>):J=J().apply {
     for((k,v) in entries) {
         val key=k.trim()
-        require(key.isNotBlank() && !has(key) && !key.contains('\n') && !v.contains('\n')){"请检查空白或重复的名称"}
+        require(key.isNotBlank() && !has(key) && !key.contains('\n') && !v.contains('\n')){uiText("请检查空白或重复的名称")}
         put(key,v)
     }
 }
@@ -47,42 +47,42 @@ internal fun keyValues(entries:List<Pair<String,String>>):J=J().apply {
     servers.forEach {s->
         Panel {
             Heading(s.s("id","key"))
-            Note((devices.data?.rows("connectors")?.find {it.id==s.cid}?.s("name") ?: s.cid)+" · "+s.s("runtimeId").ifBlank{"全部实例"})
+            Note((devices.data?.rows("connectors")?.find {it.id==s.cid}?.s("name") ?: s.cid)+" · "+s.s("runtimeId").ifBlank{uiText("全部实例")})
             Note(if(s.optBoolean("commandConfigured"))"stdio" else "HTTP")
-            Toggle("启用",s.optBoolean("enabled",true),!a.busy){on->
+            Toggle(uiText("启用"),s.optBoolean("enabled",true),!a.busy){on->
                 a.run {call(path+"/"+s.s("key").enc(),"PATCH",obj("enabled" to on));r.refresh()}
             }
-            Act("删除",danger=true){remove=s}
+            Act(uiText("删除"),danger=true){remove=s}
         }
     }
-    remove?.let {s->Confirm("移除 MCP 服务",s.id,{remove=null}){a.run {call(path+"/"+s.s("key").enc(),"DELETE",J());r.refresh()}}}
+    remove?.let {s->Confirm(uiText("移除 MCP 服务"),s.id,{remove=null}){a.run {call(path+"/"+s.s("key").enc(),"DELETE",J());r.refresh()}}}
     Panel {
-        Heading("添加 MCP 服务")
+        Heading(uiText("添加 MCP 服务"))
         Status(devices)
         Wrap {devices.data?.rows("connectors")?.forEach { d->Act(d.s("name"),cid==d.id){cid=d.id;rid=""} }}
         if(cid!="") {
             val instances=load("/connectors/"+cid.enc()+"/runtimes")
             Status(instances)
             Wrap {
-                Act("全部实例",rid==""){rid=""}
+                Act(uiText("全部实例"),rid==""){rid=""}
                 instances.data?.rows("runtimes")?.filter {it.optJSONObject("capabilities")?.optBoolean("mcpManagement")==true}?.forEach {run->
                     Act(run.s("name","displayName","runtimeType"),rid==run.rid){rid=run.rid}
                 }
             }
         }
-        Field("名称",name){name=it}
+        Field(uiText("名称"),name){name=it}
         Segments(listOf("stdio","HTTP"),kind){if(kind!=it){kind=it;value="";rows.clear()}}
-        Field(if(kind==0)"命令" else "HTTPS 地址",value){value=it}
+        Field(if(kind==0)uiText("命令") else uiText("HTTPS 地址"),value){value=it}
         rows.toList().forEachIndexed { i,row->
-            Field("名称 "+(i+1),row.first){rows[i]=it to row.second}
-            Secret("值 "+(i+1),row.second){rows[i]=row.first to it}
-            Act("移除"){rows.removeAt(i)}
+            Field(uiText("名称 ")+(i+1),row.first){rows[i]=it to row.second}
+            Secret(uiText("值 ")+(i+1),row.second){rows[i]=row.first to it}
+            Act(uiText("移除")){rows.removeAt(i)}
         }
-        Act(if(kind==0)"添加环境变量" else "添加请求头",enabled=rows.size<50){rows.add("" to "")}
+        Act(if(kind==0)uiText("添加环境变量") else uiText("添加请求头"),enabled=rows.size<50){rows.add("" to "")}
         val exists=servers.any {it.id==name && it.cid==cid && it.s("runtimeId")==rid}
-        Act(if(exists)"替换" else "添加",true,!a.busy && name.isNotBlank() && value.isNotBlank() && cid!="" && r.data!=null){
+        Act(if(exists)uiText("替换") else uiText("添加"),true,!a.busy && name.isNotBlank() && value.isNotBlank() && cid!="" && r.data!=null){
             a.run {
-                require(kind==0 || value.trim().startsWith("https://")){"请填写 HTTPS 地址"}
+                require(kind==0 || value.trim().startsWith("https://")){uiText("请填写 HTTPS 地址")}
                 val body=obj("id" to name,"connectorId" to cid,"runtimeId" to rid.ifBlank{null})
                 body.put(if(kind==0)"commandText" else "url",value.trim())
                 body.put(if(kind==0)"env" else "headers",keyValues(rows))
@@ -90,7 +90,7 @@ internal fun keyValues(entries:List<Pair<String,String>>):J=J().apply {
             }
         }
         pending?.let { body->
-            Confirm("确认配置 MCP 服务",if(exists)"将替换已有配置，包括原有环境变量和请求头。" else "确认信任该服务并将其添加到所选设备？",{pending=null}){
+            Confirm(uiText("确认配置 MCP 服务"),if(exists)uiText("将替换已有配置，包括原有环境变量和请求头。") else uiText("确认信任该服务并将其添加到所选设备？"),{pending=null}){
                 a.run {call(path,"POST",body);value="";rows.clear();name="";r.refresh()}
             }
         }
@@ -106,29 +106,29 @@ internal fun keyValues(entries:List<Pair<String,String>>):J=J().apply {
         a.run {
             val result=call("/skills/resolve","POST",obj("text" to text.trim()))
             if(result.s("kind")=="search"){page=1;query=text.trim()}
-            else pick=requireNotNull(result.rows("candidates").singleOrNull()){"请检查技能仓库地址或安装指令"}
+            else pick=requireNotNull(result.rows("candidates").singleOrNull()){uiText("请检查技能仓库地址或安装指令")}
         }
     }
     Panel {
-        Heading("导入技能")
-        Field("技能名称、GitHub 地址或安装指令",input,2){input=it}
-        Act("搜索或解析",true,!a.busy && input.isNotBlank()){resolve(input)}
+        Heading(uiText("导入技能"))
+        Field(uiText("技能名称、GitHub 地址或安装指令"),input,2){input=it}
+        Act(uiText("搜索或解析"),true,!a.busy && input.isNotBlank()){resolve(input)}
         Feedback(a)
         if(query!="") {
             val s=load("/skills/search?q="+query.enc()+"&page=$page&limit=10")
             Status(s)
             s.data?.rows("skills")?.forEach { row->
                 Heading(row.s("name"));Note(row.s("description"))
-                Act("选择",enabled=row.s("githubUrl")!="" && !a.busy){resolve(row.s("githubUrl"))}
+                Act(uiText("选择"),enabled=row.s("githubUrl")!="" && !a.busy){resolve(row.s("githubUrl"))}
             }
             Wrap {
-                Act("上一页",enabled=page>1){page--}
-                Act("下一页",enabled=s.data?.optJSONObject("pagination")?.optBoolean("hasNext")==true){page++}
+                Act(uiText("上一页"),enabled=page>1){page--}
+                Act(uiText("下一页"),enabled=s.data?.optJSONObject("pagination")?.optBoolean("hasNext")==true){page++}
             }
         }
     }
     pick?.let { found->
-        Confirm("确认安装技能",listOf(found.s("source"),found.s("directory","skill"),target.device.s("name"),target.kind).filter {it!=""}.joinToString(" · "),{pick=null}){
+        Confirm(uiText("确认安装技能"),listOf(found.s("source"),found.s("directory","skill"),target.device.s("name"),target.kind).filter {it!=""}.joinToString(" · "),{pick=null}){
             a.run {
                 val body=obj("connectorId" to target.device.id,"runtimeId" to target.runtime.rid)
                 for(k in listOf("source","skill","ref","directory"))if(!found.isNull(k))body.put(k,found.get(k))

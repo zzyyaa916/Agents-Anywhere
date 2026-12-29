@@ -44,7 +44,7 @@ internal fun creationExtras(op:String,mode:Int,files:List<J>):J {
     val resolver=LocalContext.current.contentResolver
     val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()){uris->
         if(uris.isNotEmpty())a.run {
-            require(files.size+uris.size<=10){"请最多选择 10 个附件"}
+            require(files.size+uris.size<=10){uiText("请最多选择 10 个附件")}
             val used=files.sumOf {it.optInt("size")}
             val result=withContext(Dispatchers.IO){
                 var total=used
@@ -59,12 +59,12 @@ internal fun creationExtras(op:String,mode:Int,files:List<J>):J {
                             val n=input.read(buf)
                             if(n<0)break
                             total+=n
-                            require(total<=16*1024*1024){"请将首条消息附件总量控制在 16 MB 内"}
+                            require(total<=16*1024*1024){uiText("请将首条消息附件总量控制在 16 MB 内")}
                             out.write(buf,0,n)
                         }
                         out.toByteArray()
                     }
-                    require(bytes.isNotEmpty()){"请选择非空附件"}
+                    require(bytes.isNotEmpty()){uiText("请选择非空附件")}
                     obj("fileId" to "inline_"+operation(),"name" to name,"size" to bytes.size,
                         "mediaType" to (resolver.getType(uri) ?: "application/octet-stream"),"contentBase64" to Base64.encodeToString(bytes,Base64.NO_WRAP))
                 }
@@ -73,7 +73,7 @@ internal fun creationExtras(op:String,mode:Int,files:List<J>):J {
         }
     }
     Wrap {
-        Act("添加附件",enabled=!a.busy && files.size<10){picker.launch(arrayOf("*/*"))}
+        Act(uiText("添加附件"),enabled=!a.busy && files.size<10){picker.launch(arrayOf("*/*"))}
         files.toList().forEach { file->Act(file.s("name")+" ×",enabled=!a.busy){files.remove(file)} }
     }
 }
@@ -86,10 +86,10 @@ internal fun creationExtras(op:String,mode:Int,files:List<J>):J {
     val r=load(if(expanded || slash)endpoint else "")
     val names=r.data?.rows("skills").orEmpty().map {it.s("name")}.filter {it!=""}
     val prefix=if(slash)draft.substringBefore(' ').drop(1) else ""
-    Act("/ 技能",expanded){expanded=!expanded}
+    Act(uiText("/ 技能"),expanded){expanded=!expanded}
     if(expanded || (slash && !draft.contains(" "))){
         Status(r)
-        if(r.data!=null && names.isEmpty())Note("暂无已安装技能")
+        if(r.data!=null && names.isEmpty())Note(uiText("暂无已安装技能"))
         Wrap {names.filter {it.contains(prefix,true)}.forEach {name->
             Act("/"+name){set("/"+name+" "+if(slash)draft.substringAfter(' ',"") else draft);expanded=false}
         }}
@@ -98,7 +98,7 @@ internal fun creationExtras(op:String,mode:Int,files:List<J>):J {
 }
 
 @Composable internal fun AttachmentCard(path:String,file:J) {
-    val name=file.s("name").ifBlank{"附件"}
+    val name=file.s("name").ifBlank{uiText("附件")}
     val id=file.s("fileId","id")
     var preview by remember(id){mutableStateOf(false)}
     Act(name,enabled=id!=""){preview=true}
@@ -137,9 +137,9 @@ internal fun creationExtras(op:String,mode:Int,files:List<J>):J {
                 image?.let {Image(it.asImageBitmap(),name,Modifier.fillMaxWidth())}
             }else if(media.startsWith("text/") || media=="application/json") {
                 SelectionContainer {Text(String(data,0,minOf(data.size,65536),Charsets.UTF_8))}
-                if(data.size>65536)Note("仅显示前 64 KB，下载可查看完整内容")
-            }else Note("下载后在系统应用中查看")
-            Act("下载",true,!a.busy){save.launch(name.substringAfterLast('/'))}
-        }else if(!a.busy)Act("重试"){fetch()}
+                if(data.size>65536)Note(uiText("仅显示前 64 KB，下载可查看完整内容"))
+            }else Note(uiText("下载后在系统应用中查看"))
+            Act(uiText("下载"),true,!a.busy){save.launch(name.substringAfterLast('/'))}
+        }else if(!a.busy)Act(uiText("重试")){fetch()}
     }
 }

@@ -74,7 +74,7 @@ private fun AnnotatedString.Builder.render(node:Node) {
             withStyle(SpanStyle(textDecoration=TextDecoration.Underline)){children()}
             append(" ("+node.destination+")")
         }
-        is org.commonmark.node.Image -> {append("[图片] ");children()}
+        is org.commonmark.node.Image -> {append(uiText("[图片] "));children()}
         is BlockQuote -> {append("│ ");children()}
         is org.commonmark.node.ListItem -> {
             val list=node.parent

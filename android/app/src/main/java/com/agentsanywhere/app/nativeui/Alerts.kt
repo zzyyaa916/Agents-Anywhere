@@ -43,7 +43,7 @@ private fun Context.permitted()=Build.VERSION.SDK_INT<33 || ContextCompat.checkS
 @Composable internal fun AlertPreferences(api:NativeApi) {
     val ctx=LocalContext.current
     val prefs=ctx.preferences()
-    for((key,label) in listOf("complete" to "AI 完成时通知","decision" to "需要拍板时通知","sound" to "通知声音")) {
+    for((key,label) in listOf("complete" to uiText("AI 完成时通知"),"decision" to uiText("需要拍板时通知"),"sound" to uiText("通知声音"))) {
         var enabled by remember {mutableStateOf(prefs.getBoolean(api.pref(key),false))}
         fun save(on:Boolean){prefs.edit().putBoolean(api.pref(key),on).apply();enabled=on}
         val request=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){save(it)}
@@ -55,7 +55,7 @@ private fun Context.permitted()=Build.VERSION.SDK_INT<33 || ContextCompat.checkS
             })
         }
     }
-    Note("应用连接中枢时接收提醒。后台运行受系统电池策略限制。")
+    Note(uiText("应用连接中枢时接收提醒。后台运行受系统电池策略限制。"))
 }
 internal fun alertKind(before:RemoteSession,after:RemoteSession):String? {
     val decisions=setOf("waiting_approval","limited","decision_required","pending_review","merge_blocked","conflict")
@@ -81,13 +81,13 @@ internal fun alertKind(before:RemoteSession,after:RemoteSession):String? {
                     if(!prefs.getBoolean(api.pref(kind),false) || !ctx.permitted())continue
                     val sound=prefs.getBoolean(api.pref("sound"),false)
                     val channel=if(sound)"events" else "quiet"
-                    manager.createNotificationChannel(NotificationChannel(channel,if(sound)"会话通知" else "静默提醒",
+                    manager.createNotificationChannel(NotificationChannel(channel,if(sound)uiText("会话通知") else uiText("静默提醒"),
                         if(sound)NotificationManager.IMPORTANCE_DEFAULT else NotificationManager.IMPORTANCE_LOW).apply {
                         if(!sound)setSound(null,null)
                     })
                     val alert=NotificationCompat.Builder(ctx,channel).setSmallIcon(R.drawable.ic_session_agent_codex)
                         .setContentTitle("Agents Anywhere").setAutoCancel(true)
-                        .setContentText(if(kind=="decision")"需要拍板" else "AI 已完成本轮工作")
+                        .setContentText(if(kind=="decision")uiText("需要拍板") else uiText("AI 已完成本轮工作"))
                         .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).build()
                     try {manager.notify(row.id.hashCode(),alert)}catch(_:SecurityException){ /* permission revoked */ }
                 }

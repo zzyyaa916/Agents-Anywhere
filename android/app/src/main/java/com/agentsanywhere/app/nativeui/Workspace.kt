@@ -32,7 +32,7 @@ import com.agentsanywhere.app.feature.auth.*
 import com.agentsanywhere.app.feature.update.AppUpdateViewModel
 import java.io.File
 
-internal val pages=listOf("会话","看板","定时任务","联立/讨论","用量统计","设备","设置")
+internal val pages get()=listOf(uiText("会话"),uiText("看板"),uiText("定时任务"),uiText("联立/讨论"),uiText("用量统计"),uiText("设备"),uiText("设置"))
 internal class Navigation {
     var tab by mutableIntStateOf(0)
     var session by mutableStateOf("")
@@ -76,10 +76,10 @@ internal class Navigation {
                     Note("Fork · Android")
                     when(val state=login.state) {
                         is WebLoginState.HostChoice -> Panel {
-                            Heading("登录")
-                            Act("连接中枢服务",true,!state.isBusy) { login.startOfficialLogin() }
-                            Field("自托管服务器",state.serverUrl,change=login::updateServerUrl)
-                            Act("登录自托管服务器",enabled=!state.isBusy && state.serverUrl.isNotBlank()) {login.start(state.serverUrl)}
+                            Heading(uiText("登录"))
+                            Act(uiText("连接中枢服务"),true,!state.isBusy) { login.startOfficialLogin() }
+                            Field(uiText("自托管服务器"),state.serverUrl,change=login::updateServerUrl)
+                            Act(uiText("登录自托管服务器"),enabled=!state.isBusy && state.serverUrl.isNotBlank()) {login.start(state.serverUrl)}
                             if(state.isBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
                             else ScanLogin(store,state.serverUrl){signedIn=store.hasAuthSession()}
                             state.errorMessage?.let { Note(it,red) }
@@ -87,13 +87,13 @@ internal class Navigation {
                         is WebLoginState.WebLogin -> {
                             LaunchedEffect(state.session) {
                                 try { CustomTabsIntent.Builder().build().launchUrl(context, Uri.parse(state.session.authorizeUrl)) }
-                                catch(e:android.content.ActivityNotFoundException) {login.reportWebError("未找到系统浏览器")}
+                                catch(e:android.content.ActivityNotFoundException) {login.reportWebError(uiText("未找到系统浏览器"))}
                             }
-                            Note("请在系统浏览器完成账号授权")
-                            Act("返回",click=login::returnFromWebLogin)
+                            Note(uiText("请在系统浏览器完成账号授权"))
+                            Act(uiText("返回"),click=login::returnFromWebLogin)
                         }
                         WebLoginState.Success -> LaunchedEffect(Unit) { signedIn=store.hasAuthSession() }
-                        is WebLoginState.Exchanging -> Note("登录中…")
+                        is WebLoginState.Exchanging -> Note(uiText("登录中…"))
                     }
                 }
             } else {
@@ -115,14 +115,14 @@ internal class Navigation {
         }
     }
     if(update.promptVisible && update.release!=null) {
-        Sheet("发现新版本 "+update.release.versionName,{updates.ignoreVersion()}) {
-            if(update.downloadFailed || update.downloadUnavailable) Note("下载失败，请重试",red)
+        Sheet(uiText("发现新版本 ")+update.release.versionName,{updates.ignoreVersion()}) {
+            if(update.downloadFailed || update.downloadUnavailable) Note(uiText("下载失败，请重试"),red)
             if(update.downloading) {
                 Meter(update.downloadedBytes.toFloat()/update.release.size.coerceAtLeast(1))
-                Act("取消下载",click=updates::cancelDownload)
+                Act(uiText("取消下载"),click=updates::cancelDownload)
             } else Wrap {
-                Act("忽略此版本",click=updates::ignoreVersion)
-                Act("立即更新",true,click=updates::downloadUpdate)
+                Act(uiText("忽略此版本"),click=updates::ignoreVersion)
+                Act(uiText("立即更新"),true,click=updates::downloadUpdate)
             }
         }
     }
@@ -141,9 +141,9 @@ internal class Navigation {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().background(paper).padding(horizontal=12.dp,vertical=3.dp),
             verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-            if(detail) Act("返回"){back()}
-            Heading(when {nav.creating -> if(nav.multi)"新建组" else "新建会话"; nav.decisions->"待拍板";else->pages[nav.tab]},Modifier.weight(1f),18)
-            if(!nav.decisions) Act("待拍板"){nav.decisions=true}
+            if(detail) Act(uiText("返回")){back()}
+            Heading(when {nav.creating -> if(nav.multi)uiText("新建组") else uiText("新建会话"); nav.decisions->uiText("待拍板");else->pages[nav.tab]},Modifier.weight(1f),18)
+            if(!nav.decisions) Act(uiText("待拍板")){nav.decisions=true}
         }
         HorizontalDivider(color=line)
         Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -163,7 +163,7 @@ internal class Navigation {
         }
         if(!detail || nav.creating || nav.group!="") Row(Modifier.fillMaxWidth().background(ground)) {
             listOf(0,1,3,4,-1).forEach { i ->
-                val label=when(i){3->"联立";4->"用量";-1->"更多";else->pages[i]}
+                val label=when(i){3->uiText("联立");4->uiText("用量");-1->uiText("更多");else->pages[i]}
                 val selected=if(i<0) nav.tab in listOf(2,5,6) else i==nav.tab
                 Box(Modifier.weight(1f).clickable { if(i<0)menu=true else nav.home(i) }.padding(vertical=7.dp),contentAlignment=Alignment.Center) {
                     Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {

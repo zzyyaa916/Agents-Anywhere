@@ -49,17 +49,17 @@ internal fun String.localTime() = runCatching {
 internal fun Throwable.hint(): String {
     if (this is CancellationException) throw this
     return when ((this as? ApiException)?.statusCode) {
-        401 -> "登录已过期，请重新登录"
-        403 -> "没有操作权限"
-        404 -> "记录不存在或已被移除"
-        409 -> "状态已变化，请刷新后重试"
-        429 -> "稍后重试"
+        401 -> uiText("登录已过期，请重新登录")
+        403 -> uiText("没有操作权限")
+        404 -> uiText("记录不存在或已被移除")
+        409 -> uiText("状态已变化，请刷新后重试")
+        429 -> uiText("稍后重试")
         else -> when {
-            message?.contains("committee.members") == true -> "该设备的连接器不支持讨论，请升级连接器。已有任务可在「干活」查看。"
-            message?.contains("distinct runtime") == true -> "讨论需要不同的运行实例，请检查重复成员。"
-            message?.contains("无工具模型") == true -> "请为讨论成员配置可用的无工具模型连接"
-            this is IllegalArgumentException && message?.startsWith("请") == true -> message.orEmpty()
-            else -> "请求未能确认，请检查连接并刷新核对"
+            message?.contains("committee.members") == true -> uiText("该设备的连接器不支持讨论，请升级连接器。已有任务可在「干活」查看。")
+            message?.contains("distinct runtime") == true -> uiText("讨论需要不同的运行实例，请检查重复成员。")
+            message?.contains("无工具模型") == true -> uiText("请为讨论成员配置可用的无工具模型连接")
+            this is IllegalArgumentException && message?.startsWith(uiText("请")) == true -> message.orEmpty()
+            else -> uiText("请求未能确认，请检查连接并刷新核对")
         }
     }
 }
@@ -114,7 +114,7 @@ internal class Actions(private val api: Service, private val scope: CoroutineSco
     if (a.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
     if (a.error.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically) {
         Text(a.error, Modifier.weight(1f),color = red)
-        Act("关闭") { a.error = "" }
+        Act(uiText("关闭")) { a.error = "" }
     }
 }
 internal class Resource {
@@ -147,10 +147,10 @@ internal class Resource {
 @Composable internal fun Status(r: Resource) {
     if (r.error.isNotEmpty()) Row(verticalAlignment=Alignment.CenterVertically) {
         Text(r.error,Modifier.weight(1f),color=red)
-        Act("重试") { r.refresh() }
+        Act(uiText("重试")) { r.refresh() }
     } else if (r.data == null && r.waiting) {
         LinearProgressIndicator(Modifier.fillMaxWidth())
-        Note("加载中…")
+        Note(uiText("加载中…"))
     }
 }
 
@@ -214,7 +214,7 @@ internal val ground @Composable get() = if (ink.red < .5f) Color(0xfff7f7f5) els
     ModalBottomSheet(onDismissRequest=close,sheetState=sheet,containerColor=paper) {
         Row(Modifier.padding(horizontal=16.dp),verticalAlignment=Alignment.CenterVertically) {
             Heading(title,Modifier.weight(1f),18)
-            Act("关闭",click=close)
+            Act(uiText("关闭"),click=close)
         }
         Column(Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement=Arrangement.spacedBy(12.dp),content=content)
@@ -223,7 +223,7 @@ internal val ground @Composable get() = if (ink.red < .5f) Color(0xfff7f7f5) els
 @Composable internal fun Confirm(title:String,body:String,close:()->Unit,approve:()->Unit) {
     AlertDialog(onDismissRequest=close,title={Heading(title)},text={
         Text(body,Modifier.heightIn(max=240.dp).verticalScroll(rememberScrollState()))
-    },dismissButton={Act("取消",click=close)},confirmButton={Act(title,danger=true){ close();approve() }})
+    },dismissButton={Act(uiText("取消"),click=close)},confirmButton={Act(title,danger=true){ close();approve() }})
 }
 internal fun aiName(id:String) = when {
     id.contains("codex",true) -> "Codex"

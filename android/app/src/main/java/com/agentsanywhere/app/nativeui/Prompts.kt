@@ -56,7 +56,7 @@ internal fun noticeBody(n:J,id:String,response:J?,op:String):J {
             }
             if(o.s("description")!="")Note(o.s("description"))
         }
-        if(q.optBoolean("allowCustom",true))Field("其他",custom){
+        if(q.optBoolean("allowCustom",true))Field(uiText("其他"),custom){
             if(!multiple && it.isNotBlank())picks.clear()
             custom=it
         }
@@ -79,21 +79,21 @@ internal fun noticeBody(n:J,id:String,response:J?,op:String):J {
             var confirmed by remember {mutableStateOf(false)}
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Checkbox(confirmed,{confirmed=it})
-                Text("确认")
+                Text(uiText("确认"))
             }
             result.put("value",confirmed)
         }
         "input","editor" -> {
             var text by remember {mutableStateOf(ui.s("initialValue"))}
-            Field("回复",text,if(kind=="editor")5 else 1){text=it}
+            Field(uiText("回复"),text,if(kind=="editor")5 else 1){text=it}
             result.put("text",text)
         }
         "form" -> {
             val schema=meta?.optJSONObject("formSchema") ?: ui.optJSONObject("formSchema")
-            if(schema==null){Note("缺少表单定义",red);null}
+            if(schema==null){Note(uiText("缺少表单定义"),red);null}
             else SchemaFields(schema)?.let {obj("kind" to "form","values" to it)}
         }
-        else -> {Note("无法识别该操作，请更新客户端",red);null}
+        else -> {Note(uiText("无法识别该操作，请更新客户端"),red);null}
     }
 }
 
@@ -126,6 +126,6 @@ internal fun noticeBody(n:J,id:String,response:J?,op:String):J {
                 }
             }
         }
-        if(sent)Note("已提交，等待同步")
+        if(sent)Note(uiText("已提交，等待同步"))
     }
 }

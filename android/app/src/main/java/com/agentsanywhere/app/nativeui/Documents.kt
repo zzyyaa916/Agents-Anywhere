@@ -61,25 +61,25 @@ internal fun J.updateText(content:String):J {
             }
         }
     }
-    Act("文件访问授权",enabled=!locked){access=!access}
+    Act(uiText("文件访问授权"),enabled=!locked){access=!access}
     if(access || root=="") Panel {
         if(!work && cwd!="") {
             Note(cwd)
-            Act("授权工作目录",enabled=!a.busy){grant(obj("kind" to "workdir","root" to cwd))}
+            Act(uiText("授权工作目录"),enabled=!a.busy){grant(obj("kind" to "workdir","root" to cwd))}
         }
         grants.forEach { g->
             Row(verticalAlignment=Alignment.CenterVertically){
                 Text(g.s("root"),Modifier.weight(1f))
-                Act("撤销",danger=true,enabled=!a.busy){revoke=g}
+                Act(uiText("撤销"),danger=true,enabled=!a.busy){revoke=g}
             }
         }
-        Field("额外目录",draft){draft=it}
-        Act("添加授权",true,!a.busy && draft.isNotBlank()){grant(obj("kind" to "extra","root" to draft.trim()))}
+        Field(uiText("额外目录"),draft){draft=it}
+        Act(uiText("添加授权"),true,!a.busy && draft.isNotBlank()){grant(obj("kind" to "extra","root" to draft.trim()))}
     }
-    pending?.let { body->Confirm("确认授权","授权范围较大。请确认允许本会话访问 "+body.s("root"),{pending=null}){
+    pending?.let { body->Confirm(uiText("确认授权"),uiText("授权范围较大。请确认允许本会话访问 ")+body.s("root"),{pending=null}){
         grant(body.put("confirmBroad",true))
     }}
-    revoke?.let { g-> Confirm("撤销授权",g.s("root"),{revoke=null}){
+    revoke?.let { g-> Confirm(uiText("撤销授权"),g.s("root"),{revoke=null}){
         a.run {call(path+"/"+g.id.enc(),"DELETE",J());selected="";r.data=null;r.refresh()}
     }}
     if(root!="") {
@@ -117,7 +117,7 @@ internal fun J.updateText(content:String):J {
                     checkNotNull(ctx.contentResolver.openOutputStream(uri)).use {out->temp.inputStream().use {it.copyTo(out)}}
                 } finally {temp.delete()}
             }
-            message="下载完成"
+            message=uiText("下载完成")
         }
         download=null
     }
@@ -134,39 +134,39 @@ internal fun J.updateText(content:String):J {
         Heading(file.s("name"))
         val editable=!file.optBoolean("binary") && !file.optBoolean("truncated") && file.s("sha256")!=""
         if(editing) {
-            Field("文件内容",draft,8){draft=it;dirty(it!=file.optString("content"))}
+            Field(uiText("文件内容"),draft,8){draft=it;dirty(it!=file.optString("content"))}
             Wrap {
-                Act("取消",enabled=!a.busy){editing=false;dirty(false)}
-                Act("保存",true,!a.busy && draft!=file.optString("content")){save=true}
+                Act(uiText("取消"),enabled=!a.busy){editing=false;dirty(false)}
+                Act(uiText("保存"),true,!a.busy && draft!=file.optString("content")){save=true}
             }
-            if(save) Confirm("保存文件",file.s("path"),{save=false}) {
+            if(save) Confirm(uiText("保存文件"),file.s("path"),{save=false}) {
                 val value=draft
                 a.run {
                     try {
                         val result=call(base+"write"+query,"POST",file.updateText(value)).getJSONObject("result")
                         document=J(file.toString()).put("content",value).put("sha256",result.getString("sha256"))
-                        editing=value!=draft;dirty(editing);message="已保存"
+                        editing=value!=draft;dirty(editing);message=uiText("已保存")
                     } catch(e:ApiException) {
-                        if(e.statusCode==409 || e.statusCode==412)message="远端文件已更改。已保留编辑内容，请复制后重新读取。"
+                        if(e.statusCode==409 || e.statusCode==412)message=uiText("远端文件已更改。已保留编辑内容，请复制后重新读取。")
                         else throw e
                     }
                 }
             }
         } else {
             Wrap {
-                Act("返回文件列表"){document=null}
-                if(editable) Act("编辑"){draft=file.optString("content");editing=true}
+                Act(uiText("返回文件列表")){document=null}
+                if(editable) Act(uiText("编辑")){draft=file.optString("content");editing=true}
             }
-            if(file.optBoolean("truncated"))Note("文件过大，仅预览部分内容")
-            if(file.optBoolean("binary"))Note("二进制文件，请下载查看")
+            if(file.optBoolean("truncated"))Note(uiText("文件过大，仅预览部分内容"))
+            if(file.optBoolean("binary"))Note(uiText("二进制文件，请下载查看"))
             else SelectionContainer {Text(file.optString("content"),fontFamily=FontFamily.Monospace,fontSize=13.sp)}
         }
     } else {
         Wrap {
-            if(stack.size>1) Act("上一级",enabled=!a.busy){stack.removeAt(stack.lastIndex)}
-            Act("刷新",enabled=!a.busy){refresh++}
+            if(stack.size>1) Act(uiText("上一级"),enabled=!a.busy){stack.removeAt(stack.lastIndex)}
+            Act(uiText("刷新"),enabled=!a.busy){refresh++}
         }
-        if(listing==null && a.error=="")Note("加载中…")
+        if(listing==null && a.error=="")Note(uiText("加载中…"))
         listing?.rows("entries")?.forEach { row->
             val dir=row.s("type")=="directory"
             Row(verticalAlignment=Alignment.CenterVertically) {
@@ -175,7 +175,7 @@ internal fun J.updateText(content:String):J {
                     if(dir)stack.add(row.s("path"))
                     else a.run {document=call(base+"readText"+query,"POST",obj("path" to row.s("path"),"maxBytes" to 1048576))}
                 }.padding(12.dp))
-                if(!dir)Act("下载",enabled=!a.busy){download=row;target.launch(row.s("name"))}
+                if(!dir)Act(uiText("下载"),enabled=!a.busy){download=row;target.launch(row.s("name"))}
             }
         }
     }

@@ -44,11 +44,11 @@ internal fun J.pick(effort:String=""):Selection {
 @Composable internal fun ModelChoice(models:List<J>,choice:Selection?,change:(Selection)->Unit) {
     var expanded by remember { mutableStateOf(false) }
     val m=models.find { it.id==choice?.model } ?: models.preferred()
-    if(m==null){Note("暂无可用模型",red);return}
+    if(m==null){Note(uiText("暂无可用模型"),red);return}
     val current=m.pick(choice?.effort.orEmpty())
     LaunchedEffect(current,choice) { if(choice==null)change(current) }
     Row(verticalAlignment=Alignment.CenterVertically){
-        Box(Modifier.width(65.dp)){Note("模型")}
+        Box(Modifier.width(65.dp)){Note(uiText("模型"))}
         Act(m.s("displayName","id")+"  ▾"){expanded=!expanded}
     }
     if(expanded) {
@@ -63,7 +63,7 @@ internal fun J.pick(effort:String=""):Selection {
     if(efforts.isNotEmpty()) {
         val index=efforts.indexOfFirst { it.id==current.effort }.coerceAtLeast(0)
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
-            Note("思考强度")
+            Note(uiText("思考强度"))
             Box(Modifier.weight(1f)){
                 if(efforts.size>1) Effort(index,efforts.size){change(m.pick(efforts[it].id))}
             }
@@ -143,9 +143,9 @@ internal fun J.pick(effort:String=""):Selection {
                     if(matches.size==selected.size && selected.isNotEmpty()) d to matches else null
                 }
                 val picked=compatible.find { it.first.id==device }?.second.orEmpty()
-                var skill:String?=null
+                var skill by remember {mutableStateOf<String?>(null)}
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
-                    listOf("选 AI","选设备","选文件夹","第一条消息").forEachIndexed { i,text ->
+                    listOf(uiText("选 AI"),uiText("选设备"),uiText("选文件夹"),uiText("第一条消息")).forEachIndexed { i,text ->
                         Column(Modifier.weight(1f).clickable(enabled=i<step && !a.busy && (nav.fixed==null || i==0)){step=i}.padding(vertical=6.dp),
                             horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)) {
                             Box(Modifier.size(22.dp).background(if(i<=step)ink else line,RoundedCornerShape(50)),contentAlignment=Alignment.Center){
@@ -157,8 +157,8 @@ internal fun J.pick(effort:String=""):Selection {
                 }
                 when(step) {
                     0 -> {
-                        Heading("用谁来做？",size=20)
-                        Note(if(selected.size>1)"联立组 · "+selected.size+" 个 AI，同一任务各自干活，最后由你挑出" else "选择 AI，支持多选")
+                        Heading(uiText("用谁来做？"),size=20)
+                        Note(if(selected.size>1)uiText("联立组 · ")+selected.size+uiText(" 个 AI，同一任务各自干活，最后由你挑出") else uiText("选择 AI，支持多选"))
                         Row(horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                             kinds.forEach { kind ->
                                 val on=kind in selected
@@ -168,12 +168,12 @@ internal fun J.pick(effort:String=""):Selection {
                                         verticalArrangement=Arrangement.spacedBy(8.dp)) {
                                         Mark(kind,34)
                                         Text(if(kind=="Claude Code")"Claude" else kind,fontSize=12.sp,fontWeight=FontWeight.Bold)
-                                        Note((if(on)"✓ " else "")+instances.filter { it.kind==kind }.distinctBy {it.device.id}.size+" 台设备",if(on)blue else dim)
+                                        Note((if(on)"✓ " else "")+instances.filter { it.kind==kind }.distinctBy {it.device.id}.size+uiText(" 台设备"),if(on)blue else dim)
                                     }
                                 }
                             }
                         }
-                        Heading("模型与思考强度")
+                        Heading(uiText("模型与思考强度"))
                         selected.forEach { kind ->
                             key(kind) {
                                 val matches=instances.filter { it.kind==kind }
@@ -181,7 +181,7 @@ internal fun J.pick(effort:String=""):Selection {
                                 Panel {
                                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                                         Mark(kind);Heading(kind,Modifier.weight(1f),14)
-                                        Act("刷新模型"){matches.forEach { catalogs[it.key]?.refresh() }}
+                                        Act(uiText("刷新模型")){matches.forEach { catalogs[it.key]?.refresh() }}
                                     }
                                     if(list.isEmpty()) matches.forEach { catalogs[it.key]?.let { r->Status(r) } }
                                     ModelChoice(list,choices[kind]){choices[kind]=it}
@@ -189,14 +189,14 @@ internal fun J.pick(effort:String=""):Selection {
                                 }
                             }
                         }
-                        if(selected.isNotEmpty() && compatible.isEmpty()) Note("请选择支持所选模型与思考强度的在线设备")
+                        if(selected.isNotEmpty() && compatible.isEmpty()) Note(uiText("请选择支持所选模型与思考强度的在线设备"))
                     }
                     1 -> {
-                        Heading("选设备")
+                        Heading(uiText("选设备"))
                         compatible.forEach { (d,items) ->
                             Panel(Modifier.clickable { if(device!=d.id)project=null;device=d.id },device==d.id) {
                                 Heading(d.s("name"))
-                                Note("在线 · "+d.s("deviceOs"),green)
+                                Note(uiText("在线 · ")+d.s("deviceOs"),green)
                                 Wrap { items.forEach {Mark(it.kind)} }
                             }
                         }
@@ -204,21 +204,22 @@ internal fun J.pick(effort:String=""):Selection {
                     2 -> Folder(device,project){project=it}
                     else -> {
                         Wrap {
-                            Heading("第一条消息")
-                            if(nav.fixed!=null) Act("换位置"){nav.fixed=null;project=null;step=1}
+                            Heading(uiText("第一条消息"))
+                            if(nav.fixed!=null) Act(uiText("换位置")){nav.fixed=null;project=null;step=1}
                         }
                         Panel {
                             Wrap { picked.forEach {Mark(it.kind)} }
                             Note(project?.s("workspacePath").orEmpty())
-                            Field("给 AI 发消息",draft,5){draft=it}
+                            Field(uiText("给 AI 发消息"),draft,5){draft=it}
                             if(picked.size==1) {
-                                Segments(listOf("普通","计划模式","目标模式"),mode){mode=it}
+                                Segments(listOf(uiText("普通"),uiText("计划模式"),uiText("目标模式")),mode){mode=it}
                                 PickFirstFiles(files,a)
                             }else if(files.isNotEmpty()) {
-                                Note("讨论组首条消息不支持附件，请先移除附件，建组后再发送。",red)
+                                Note(uiText("讨论组首条消息不支持附件，请先移除附件，建组后再发送。"),red)
                                 files.toList().forEach {file->Act(file.s("name")+" ×"){files.remove(file)}}
                             }
-                            skill=SkillShortcut(device,picked.firstOrNull()?.runtime?.rid.orEmpty(),draft){draft=it}
+                            val match=SkillShortcut(device,picked.firstOrNull()?.runtime?.rid.orEmpty(),draft){draft=it}
+                            SideEffect {skill=match}
                         }
                     }
                 }
@@ -229,10 +230,10 @@ internal fun J.pick(effort:String=""):Selection {
                     2 -> project?.cid==device && picked.isNotEmpty()
                     else -> picked.isNotEmpty() && draft.isNotBlank() && project?.cid==device && (picked.size==1 || (files.isEmpty() && draft.trim().length<=8000))
                 }
-                if(step==3 && picked.size>1 && draft.trim().length>8000) Note("讨论主题最多 8000 字",red)
+                if(step==3 && picked.size>1 && draft.trim().length>8000) Note(uiText("讨论主题最多 8000 字"),red)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
-                    Act("上一步",enabled=step>0 && !a.busy){previous()}
-                    Act(if(step<3)"下一步" else if(picked.size>1)"新建组" else "开始会话",true,ready && !a.busy) {
+                    Act(uiText("上一步"),enabled=step>0 && !a.busy){previous()}
+                    Act(if(step<3)uiText("下一步") else if(picked.size>1)uiText("新建组") else uiText("开始会话"),true,ready && !a.busy) {
                         if(step<3) { if(nav.fixed!=null && step==0)step=3 else step++ } else a.run {
                             val p=checkNotNull(project)
                             if(picked.size>1) {
@@ -275,28 +276,28 @@ internal fun J.pick(effort:String=""):Selection {
         try { result=api.call("/connectors/"+device.enc()+"/fs/list","POST",obj("root" to path,"path" to ".")).getJSONObject("result") }
         catch(e:Exception){error=e.hint()}
     }
-    Heading("选文件夹")
+    Heading(uiText("选文件夹"))
     Status(projects)
     val list=projects.data?.rows("projects").orEmpty().filter {it.cid==device}
     Wrap { list.forEach { p -> Act(p.s("name"),selected?.id==p.id){select(p)} } }
     selected?.let { Note("✓ "+it.s("workspacePath"),green) }
     val root=result?.s("path").orEmpty()
-    if(error!="") {Note(error,red);Act("重试"){refresh++}}
-    else if(result==null) Note("加载中…")
+    if(error!="") {Note(error,red);Act(uiText("重试")){refresh++}}
+    else if(result==null) Note(uiText("加载中…"))
     else Panel {
         Note(root)
-        Field("新建文件夹名称（可选）",folder){folder=it;select(null)}
-        Note("留空使用所选目录")
+        Field(uiText("新建文件夹名称（可选）"),folder){folder=it;select(null)}
+        Note(uiText("留空使用所选目录"))
         Wrap {
-            Act("主目录"){path="~";select(null)}
-            Act("上一级"){path=root.replace('\\','/').substringBeforeLast('/').ifEmpty {"/"};select(null)}
-            Act("选择此目录",true,!a.busy && root!=""){
+            Act(uiText("主目录")){path="~";select(null)}
+            Act(uiText("上一级")){path=root.replace('\\','/').substringBeforeLast('/').ifEmpty {"/"};select(null)}
+            Act(uiText("选择此目录"),true,!a.busy && root!=""){
                 a.run {
                     val name=folder.trim()
-                    require(name !in listOf(".","..") && name.none {it=='/' || it=='\\'}){"请输入单个文件夹名称"}
+                    require(name !in listOf(".","..") && name.none {it=='/' || it=='\\'}){uiText("请输入单个文件夹名称")}
                     val known=list.find { it.s("workspacePath")==root && name=="" }
                     val p=known ?: call("/projects","POST",obj("connectorId" to device,"workspacePath" to root,
-                        "name" to name.ifEmpty {root.replace('\\','/').substringAfterLast('/').ifBlank{"项目"}},"manuallyCreated" to name.isNotBlank())).getJSONObject("project")
+                        "name" to name.ifEmpty {root.replace('\\','/').substringAfterLast('/').ifBlank{uiText("项目")}},"manuallyCreated" to name.isNotBlank())).getJSONObject("project")
                     select(p);projects.refresh();folder=""
                 }
             }

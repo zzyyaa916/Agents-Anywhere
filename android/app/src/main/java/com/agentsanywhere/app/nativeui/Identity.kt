@@ -39,10 +39,10 @@ import com.google.mlkit.vision.common.InputImage
 private fun Context.thumbnail(uri:Uri,max:Int):Bitmap {
     val bounds=BitmapFactory.Options().apply { inJustDecodeBounds=true }
     contentResolver.openInputStream(uri)?.use {BitmapFactory.decodeStream(it,null,bounds)}
-    require(bounds.outWidth>0 && bounds.outHeight>0){"请选择有效图片"}
+    require(bounds.outWidth>0 && bounds.outHeight>0){uiText("请选择有效图片")}
     val options=BitmapFactory.Options()
     while(maxOf(bounds.outWidth,bounds.outHeight)/options.inSampleSize>max)options.inSampleSize*=2
-    return requireNotNull(contentResolver.openInputStream(uri)?.use {BitmapFactory.decodeStream(it,null,options)}){"请选择有效图片"}
+    return requireNotNull(contentResolver.openInputStream(uri)?.use {BitmapFactory.decodeStream(it,null,options)}){uiText("请选择有效图片")}
 }
 @Composable internal fun Avatar(auth:AuthController,a:Actions,user:J,reload:()->Unit) {
     val ctx=LocalContext.current
@@ -60,10 +60,10 @@ private fun Context.thumbnail(uri:Uri,max:Int):Bitmap {
         }
     }
     val image=user.s("avatar")
-    if(image.startsWith("data:image/")) coil3.compose.AsyncImage(image,"头像",Modifier.size(64.dp).clip(RoundedCornerShape(50)))
+    if(image.startsWith("data:image/")) coil3.compose.AsyncImage(image,uiText("头像"),Modifier.size(64.dp).clip(RoundedCornerShape(50)))
     Wrap {
-        Act("修改头像",enabled=!a.busy){picker.launch("image/*")}
-        if(image!="") Act("移除头像",enabled=!a.busy){a.run {auth.clearAvatar().getOrThrow();reload()}}
+        Act(uiText("修改头像"),enabled=!a.busy){picker.launch("image/*")}
+        if(image!="") Act(uiText("移除头像"),enabled=!a.busy){a.run {auth.clearAvatar().getOrThrow();reload()}}
     }
 }
 @Composable internal fun ScanLogin(store:AuthSessionStore,expected:String,done:()->Unit) {
@@ -81,13 +81,13 @@ private fun Context.thumbnail(uri:Uri,max:Int):Bitmap {
             val target=normalizeServerOrigin(json?.s("serverUrl","webUrl").orEmpty())
             val host=normalizeServerOrigin(expected.ifBlank {BuildConfig.OFFICIAL_SERVER_URL})
             if(host==null || target!=host || json?.s("type")!="agents-anywhere.mobile-login") {
-                message="请使用所选服务器的手机连接二维码"
+                message=uiText("请使用所选服务器的手机连接二维码")
             } else ticket=value
-        }.addOnFailureListener {message="未识别到二维码"}.addOnCompleteListener {scanner.close()}
+        }.addOnFailureListener {message=uiText("未识别到二维码")}.addOnCompleteListener {scanner.close()}
     }
     val photo=rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()){ bitmap ->bitmap?.let(::decode)}
     val permission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){ allowed ->
-        if(allowed)photo.launch(null) else message="未授权相机，可从相册选择二维码"
+        if(allowed)photo.launch(null) else message=uiText("未授权相机，可从相册选择二维码")
     }
     val album=rememberLauncherForActivityResult(ActivityResultContracts.GetContent()){ uri->
         if(uri!=null)scope.launch {
@@ -102,21 +102,21 @@ private fun Context.thumbnail(uri:Uri,max:Int):Bitmap {
                 repeat(90) {
                     when(auth.mobileLoginStatus(payload).getOrThrow().status) {
                         "approved"->{auth.exchangeMobileLogin(payload).getOrThrow();done();return@LaunchedEffect}
-                        "rejected","expired","consumed"->{message="已拒绝或二维码已失效";waiting=false;return@LaunchedEffect}
+                        "rejected","expired","consumed"->{message=uiText("已拒绝或二维码已失效");waiting=false;return@LaunchedEffect}
                     }
                     delay(2000)
                 }
-                message="等待确认超时，请重新扫码"
+                message=uiText("等待确认超时，请重新扫码")
             } catch(e:Exception){message=e.hint()}
             finally {waiting=false;ticket=""}
         }
-        Note("等待电脑端确认登录")
-        Act("取消"){waiting=false}
+        Note(uiText("等待电脑端确认登录"))
+        Act(uiText("取消")){waiting=false}
     } else Wrap {
-        Act("扫码登录"){permission.launch(android.Manifest.permission.CAMERA)}
-        Act("从相册选择二维码"){album.launch("image/*")}
+        Act(uiText("扫码登录")){permission.launch(android.Manifest.permission.CAMERA)}
+        Act(uiText("从相册选择二维码")){album.launch("image/*")}
     }
     if(message!="")Note(message,red)
-    if(ticket!="" && !waiting) AlertDialog(onDismissRequest={ticket=""},title={Heading("确认登录")},
-        text={Note(expected.ifBlank {BuildConfig.OFFICIAL_SERVER_URL})},confirmButton={Act("连接",true){waiting=true}},dismissButton={Act("取消"){ticket=""}})
+    if(ticket!="" && !waiting) AlertDialog(onDismissRequest={ticket=""},title={Heading(uiText("确认登录"))},
+        text={Note(expected.ifBlank {BuildConfig.OFFICIAL_SERVER_URL})},confirmButton={Act(uiText("连接"),true){waiting=true}},dismissButton={Act(uiText("取消")){ticket=""}})
 }
