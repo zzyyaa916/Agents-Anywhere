@@ -141,7 +141,7 @@ import org.json.JSONObject
     })
     team.rows("messages").forEach { row ->
         if(row.s("sender")=="user") Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.End) {
-            Note("我 · "+row.s("createdAt").localTime())
+            Note(listOf("我",row.s("createdAt").localTime()).filter {it!=""}.joinToString(" · "))
             Surface(shape=RoundedCornerShape(12.dp),color=blue.copy(alpha=.12f)) {
                 Column(Modifier.padding(12.dp)) {
                     Text(row.s("content"))
@@ -226,7 +226,7 @@ import org.json.JSONObject
     task.rows("candidates").forEachIndexed { slot,c ->
         Panel(selected=selected==slot) {
             val ai=targets.getOrNull(slot)?.runtime.orEmpty()
-            Wrap {Mark(ai);Heading(aiName(ai)+" · 候选 "+(slot+1))}
+            Wrap {Mark(ai);Heading(aiName(ai).ifBlank{"AI"}+" · 候选 "+(slot+1))}
             Note(if(slot==0)"主写" else "对照")
             task.strings("paths").getOrNull(slot)?.let {Note(it)}
             Note(when(c.s("phase")){"pending"->"等待启动";"dispatching"->"正在派发";"unknown"->"执行结果待核查";"discarded"->"已放弃";else->stateLabel(c.s("status")).ifBlank{"结果待核查"}})

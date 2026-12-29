@@ -44,6 +44,22 @@ class NativeLogicTest {
             assertTrue(runCatching {J(original.toString()).put(flag,true).updateText("draft")}.isFailure)
         }
     }
+    @Test fun selectiveShareAndApproval() {
+        assertEquals("message",shareBody("a").s("scope"))
+        assertEquals(listOf("a"),shareBody("a").strings("itemIds"))
+        assertTrue(shareBody(null).strings("itemIds").isEmpty())
+        assertTrue(runCatching {shareBody("")}.isFailure)
+        val n=obj("metadata" to obj("ownerGeneration" to "owner","requestRevision" to 2))
+        val input=noticeBody(n,"submit",obj("kind" to "select"),"op").getJSONObject("input")
+        assertEquals(2,input.getInt("requestRevision"))
+        assertEquals("select",input.getJSONObject("response").s("kind"))
+        assertEquals("op",input.s("responseOperationId"))
+    }
+    @Test fun markdownAndCode() {
+        val data=replyText("**标题** 和 `code`")
+        assertEquals("标题 和 code",data.text)
+        assertTrue(data.spanStyles.size>=2)
+    }
     @Test fun groupedCosts() {
         fun wallet(unit:String)=obj("accountKey" to unit,"balances" to JSONArray(listOf(obj("currency" to unit,"total" to "13.57"))))
         assertEquals("13.57",balance(listOf(wallet("CNY"),wallet("CNY"),wallet("USD"))).toString())
@@ -94,6 +110,7 @@ class NativeTest {
         if(path.startsWith("/sessions?")) require(path.contains("limit=100"))
         when {
             path.startsWith("/cost-stats") -> J("""{"currency":"CNY","priceCurrency":"USD","exchangeRate":"6.67","totals":{"tokens":1040847160,"cost":"2246.03"},"byAI":[{"key":"claude_code","cost":"2245.64","tokens":1038085744},{"key":"dsh","cost":"0.39","tokens":2761416}],"byProject":[{"label":"测试项目","cost":"2246.03","tokens":1040847160}]}""")
+            path=="/connectors/d/system" -> J("""{"cpuCount":4,"cpuPercent":19,"connectorVersion":"2.9.5","memory":{"used":1073741824,"total":4294967296,"percent":25}}""")
             path=="/connectors" -> J("""{"connectors":[{"id":"d","name":"Mate 80 Demo","status":"online","deviceOs":"Linux"}]}""")
             path.endsWith("/runtimes") -> J("""{"runtimes":[{"runtimeId":"instance","runtimeType":"codex","status":"running","displayName":"Codex"},{"runtimeId":"c","runtimeType":"claude_code","status":"running","displayName":"Claude"},{"runtimeId":"dsh","runtimeType":"dsh","status":"running","displayName":"DeepSeek Harness"}]}""")
             path.endsWith("/catalogs/model") -> J("""{"catalog":{"models":[{"id":"m","displayName":"Example Model","reasoningItems":[{"id":"low","displayName":"Low","selectionId":"L"},{"id":"high","displayName":"High","selectionId":"H"}]}]}}""")
@@ -156,6 +173,10 @@ class NativeTest {
         c.onNodeWithText("检查任务进度").assertExists()
         c.onNodeWithText("给 AI 发消息").assertExists()
         capture("chat")
+        c.onNodeWithText("分享回复").performClick()
+        c.onNodeWithText("创建分享链接").assertExists()
+        c.onNodeWithText("关闭").performClick()
+        assertFalse(calls.any {it.contains("/shares")})
         c.onNodeWithText("返回").performClick()
         c.onNodeWithText("搜索会话").assertExists()
     }
@@ -174,6 +195,19 @@ class NativeTest {
         c.waitForIdle()
         assertTrue(calls.contains("GET /cost-stats?range=7d"))
         capture("cost")
+    }
+    @Test fun approvalRequiresAnswerAndSendsOnce() {
+        val n=J("""{"noticeId":"n","actions":[{"actionId":"submit","label":"提交","input":{"required":true,"uiSchema":{"component":"inputRequest","version":1,"questions":[{"id":"q","prompt":"选择范围","options":[{"id":"test","label":"仅测试"}]}]}}}]}""")
+        c.setContent {
+            AgentsAnywhereTheme { CompositionLocalProvider(Server provides service) {
+                Column {Respond(n,"/sessions/s",actions()){}}
+            } }
+        }
+        c.onNodeWithText("提交").assertIsNotEnabled()
+        c.onNodeWithText("仅测试").performClick()
+        c.onNodeWithText("提交").assertIsEnabled().performClick()
+        c.onNodeWithText("提交").assertIsNotEnabled()
+        assertEquals(listOf("POST /sessions/s/runtime/notices/n/respond"),calls)
     }
     @Test fun discussionSendsOnlyBetweenRounds() {
         nav.team("c:2");show()
@@ -219,6 +253,8 @@ class NativeTest {
         c.runOnIdle {nav.home(5)}
         c.onNodeWithText("Mate 80 Demo").performClick()
         c.onNodeWithText("刷新资源").assertExists()
+        c.onNodeWithText("19%").assertExists()
+        c.onNodeWithText("1.0 GB / 4.0 GB").assertExists()
         c.onNodeWithText("重命名").performClick()
         c.onNodeWithText("设备名称").assertExists()
         assertTrue(calls.all {it.startsWith("GET ")})

@@ -145,7 +145,9 @@ internal fun stateLabel(s:String)=when(s) {
     val path="/sessions/"+id.enc()
     val r=load("$path/snapshot?limit=100",5000)
     var draft by rememberSaveable(id){mutableStateOf("")}
-    var tool by rememberSaveable {mutableStateOf("")}
+    var tool by rememberSaveable(id) {mutableStateOf("")}
+    var replyId by rememberSaveable(id) {mutableStateOf<String?>(null)}
+    val context=LocalContext.current
     val a=actions()
     val session=r.data?.optJSONObject("session")
     val history=remember(id){mutableStateListOf<J>()}
@@ -191,9 +193,20 @@ internal fun stateLabel(s:String)=when(s) {
                     if(!mine) Wrap {Mark(session.runtime,19);Note(aiName(session.runtime))}
                     Surface(color=if(mine)blue.copy(alpha=.09f) else Color.Transparent,shape=RoundedCornerShape(16.dp)) {
                         Column(Modifier.padding(if(mine)12.dp else 4.dp)) {
-                            SelectionContainer { Text(text.ifEmpty {item.s("type")},maxLines=if(open) Int.MAX_VALUE else 16,overflow=TextOverflow.Ellipsis,onTextLayout={if(!open)clipped=it.hasVisualOverflow}) }
+                            val assistant=item.s("type")=="message" && item.s("role")=="assistant"
+                            val displayed=remember(text,assistant) {
+                                if(assistant && text!="")replyText(text) else androidx.compose.ui.text.AnnotatedString(text.ifEmpty {item.s("type")})
+                            }
+                            SelectionContainer { Text(displayed,maxLines=if(open) Int.MAX_VALUE else 16,overflow=TextOverflow.Ellipsis,onTextLayout={if(!open)clipped=it.hasVisualOverflow}) }
                             if(open || clipped) Act(if(open)"收起" else "展开"){open=!open}
                             content.rows("attachments").forEach {Note(it.s("name"))}
+                            if(assistant && text!="") Wrap {
+                                TextButton(onClick={
+                                    context.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(
+                                        android.content.ClipData.newPlainText("回复",text))
+                                }){Text("复制")}
+                                TextButton(onClick={replyId=item.id;tool="分享回复"}){Text("分享回复")}
+                            }
                         }
                     }
                 }
@@ -202,11 +215,7 @@ internal fun stateLabel(s:String)=when(s) {
                 item {
                     Panel {
                         Heading(n.s("title"));Text(n.s("message"))
-                        Wrap { n.rows("actions").forEach { choice ->
-                            Act(choice.s("label"),enabled=!a.busy && choice.optJSONObject("input")?.optBoolean("required")!=true) {
-                                a.run {call("$path/runtime/notices/"+n.s("noticeId").enc()+"/respond","POST",obj("actionId" to choice.s("actionId")));r.refresh()}
-                            }
-                        } }
+                        Respond(n,path,a,r::refresh)
                     }
                 }
             }
@@ -268,11 +277,14 @@ internal fun stateLabel(s:String)=when(s) {
             "终端" -> Terminal(session)
             "项目 Git" -> Git(session.s("projectId"))
             "目标","计划" -> Plan(path,tool=="目标")
-            "分享会话" -> {
+            "分享会话","分享回复" -> {
+                val partial=tool=="分享回复"
+                val reply=if(partial)replyId else null
+                if(partial && reply.isNullOrBlank())return@Sheet
                 val ctx=LocalContext.current
-                Note("持有链接的人可查看会话内容。请确认不含敏感信息。")
+                Note(if(partial)"仅分享这条 AI 回复和会话基本信息，请确认不含敏感信息。" else "持有链接的人可查看整个会话。请确认不含敏感信息。")
                 Act("创建分享链接",enabled=!a.busy){a.run {
-                    val result=call("$path/shares","POST",obj("scope" to "session","itemIds" to JSONArray()))
+                    val result=call("$path/shares","POST",shareBody(reply))
                     val send=android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
                         .putExtra(android.content.Intent.EXTRA_TEXT,result.getString("shareUrl"))
                     ctx.startActivity(android.content.Intent.createChooser(send,"分享会话"))
