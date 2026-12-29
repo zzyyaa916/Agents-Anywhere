@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
@@ -65,8 +65,11 @@ class NativeTest {
             path.endsWith("/runtimes") -> J("""{"runtimes":[{"runtimeId":"instance","runtimeType":"codex","status":"running","displayName":"Codex"}]}""")
             path.endsWith("/catalogs/model") -> J("""{"catalog":{"models":[{"id":"m","displayName":"Example Model","reasoningItems":[{"id":"low","displayName":"Low","selectionId":"L"},{"id":"high","displayName":"High","selectionId":"H"}]}]}}""")
             path=="/groups" -> J("""{"groups":[{"key":"t:1","name":"双人协作","taskGroupId":"1"}]}""")
-            path=="/groups/t%3A1" -> J("""{"name":"双人协作","taskGroupId":"1"}""")
+            path=="/groups/t%3A1" || path=="/groups/t:1" -> J("""{"name":"双人协作","taskGroupId":"1"}""")
             path=="/task-groups/1" -> J("""{"candidates":[{"phase":"sent","sessionId":"s"}]}""")
+            path=="/preferences/ai" -> obj("autoResume" to true,"enterMode" to "queue")
+            path=="/account-usage" -> J("""{"snapshots":[{"runtime":"codex","windows":[{"kind":"five_hour","remainingPercent":75}]}]}""")
+            path=="/dsh-balances" -> J("""{"balances":[{"status":"normal","balances":[{"currency":"CNY","total":"20.85"}]}]}""")
             path=="/projects" -> J("""{"projects":[{"connectorId":"d","id":"p","name":"测试项目","workspacePath":"/demo"}]}""")
             path.endsWith("/fs/list") -> J("""{"result":{"path":"/demo","entries":[]}}""")
             path.startsWith("/sessions?") -> J("""{"sessions":[{"id":"s","title":"示例会话","runtime":"codex","projectId":"p","status":"idle"}]}""")
@@ -75,8 +78,10 @@ class NativeTest {
             else -> J()
         }
     }
+    private lateinit var root:android.view.View
     private fun show() {
         c.setContent {
+            root=LocalView.current
             AgentsAnywhereTheme {
                 CompositionLocalProvider(Server provides service) {
                     Surface(Modifier.fillMaxSize(),color=ground) { Desk(nav) { Page { SettingsIndex(false){} } } }
@@ -86,7 +91,12 @@ class NativeTest {
     }
     private fun capture(name:String) {
         c.waitForIdle()
-        val image=c.onRoot().captureToImage().asAndroidBitmap()
+        val image=c.runOnIdle {
+            Bitmap.createBitmap(root.width,root.height,Bitmap.Config.ARGB_8888).also {
+                root.draw(android.graphics.Canvas(it))
+            }
+        }
+        assertTrue(image.width>0 && image.height>0)
         val dir=File("build/reports/native").apply { mkdirs() }
         File(dir,name+".png").outputStream().use {assertTrue(image.compress(Bitmap.CompressFormat.PNG,95,it))}
     }
@@ -108,6 +118,23 @@ class NativeTest {
         assertTrue(calls.contains("GET /cost-stats?range=7d"))
         capture("cost")
     }
+    @Test fun switchingGroupSidesDoesNotCreateOrDelete() {
+        nav.team("t:1");show()
+        c.onNodeWithText("查看会话").assertExists()
+        c.onNodeWithText("讨论").performClick()
+        c.onNodeWithText("建立关联").assertExists()
+        c.onNodeWithText("删除组").performClick()
+        c.onNodeWithText("取消").performClick()
+        assertTrue(calls.all {it.startsWith("GET ")})
+    }
+    @Test fun boardAndChatHome() {
+        nav.home(1);show()
+        c.onNodeWithText("Codex").performClick()
+        c.onNodeWithText("示例会话").assertExists()
+        c.onNodeWithText("会话").performClick()
+        c.onNodeWithText("搜索会话").assertExists()
+        assertTrue(calls.none { it.contains("snapshot") })
+    }
     @Test fun newSession() {
         nav.create();show()
         c.onNodeWithText("Codex").performClick()
@@ -118,7 +145,9 @@ class NativeTest {
         c.onNodeWithText("下一步").performScrollTo().performClick()
         c.onNodeWithText("测试项目").performClick()
         c.onNodeWithText("下一步").performScrollTo().performClick()
-        c.onNodeWithText("开始会话").assertExists()
+        c.onNodeWithText("开始会话").assertIsNotEnabled()
+        c.onNode(hasSetTextAction()).performTextInput("检查接口")
+        c.onNodeWithText("开始会话").assertIsEnabled()
         capture("first-message")
         assertFalse(calls.any {it.contains("create-and-start")})
     }

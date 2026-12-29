@@ -33,8 +33,9 @@ import kotlin.math.roundToInt
 
 internal fun operation()=UUID.randomUUID().toString()
 internal data class Selection(val model:String,val effort:String,val id:String)
-internal fun J.options()=rows("models").filter { it.optBoolean("enabled",true) }
-internal fun J.efforts()=rows("reasoningItems").filter { it.optBoolean("enabled",true) }
+internal fun J.available()=optBoolean("enabled",optJSONObject("metadata")?.optBoolean("enabled",true) ?: true)
+internal fun J.options()=rows("models").filter { it.available() }
+internal fun J.efforts()=rows("reasoningItems").filter { it.available() }
 private fun List<J>.preferred()=find { it.optBoolean("default") } ?: firstOrNull()
 internal fun J.pick(effort:String=""):Selection {
     val chosen=efforts().find { it.id==effort } ?: efforts().preferred()

@@ -80,6 +80,7 @@ internal class Navigation {
                             Field("自托管服务器",state.serverUrl,change=login::updateServerUrl)
                             Act("登录自托管服务器",enabled=!state.isBusy && state.serverUrl.isNotBlank()) {login.start(state.serverUrl)}
                             if(state.isBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                            else ScanLogin(store,state.serverUrl){signedIn=store.hasAuthSession()}
                             state.errorMessage?.let { Note(it,red) }
                         }
                         is WebLoginState.WebLogin -> {

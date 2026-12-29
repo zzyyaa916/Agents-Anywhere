@@ -78,7 +78,11 @@ internal class NativeApi(val client: ApiClient, val store: AuthSessionStore): Se
         val auth = token()
         when(method) {
             "GET" -> client.getJson(host,path,auth)
-            "POST" -> client.postJson(host,path,data,auth)
+            "POST" -> client.postJson(host,path,data,auth,readTimeoutSeconds=when {
+                path.endsWith("/merge") || path.contains("/checkpoints") || path.contains("/review-loop") -> 190L
+                path=="/account-usage/refresh" || path=="/sessions/create-and-start" -> 90L
+                else -> null
+            })
             "PATCH" -> client.patchJson(host,path,data,auth)
             "PUT" -> client.putJson(host,path,data,auth)
             "DELETE" -> client.deleteJson(host,path,auth)

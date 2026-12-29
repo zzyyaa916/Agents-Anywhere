@@ -199,6 +199,7 @@ internal fun costCsv(report:J):String = buildString {
         Feedback(force)
     }
     ResetCards(quota)
+    AutoReset()
 }
 @Composable private fun ResetCards(quota:Resource) {
     val path="/quota/codex/reset-credits"

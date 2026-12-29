@@ -73,12 +73,8 @@ import com.agentsanywhere.app.feature.update.AppUpdateViewModel
                 "通知" -> Panel {
                     Act("通知设置"){ctx.startActivity(Intent(SystemSettings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(SystemSettings.EXTRA_APP_PACKAGE,ctx.packageName))}
                 }
-                "日志" -> {
-                    val r=load("/runtime-health")
-                    Status(r)
-                    Act("刷新"){r.refresh()}
-                    r.data?.rows("connectors")?.forEach { d->Panel {Heading(d.s("name","connectorId"));Note(d.s("lastSeenAt","lastHeartbeatAt").localTime())} }
-                }
+                "日志" -> Logs()
+                "概览","使用量","设备与 AI","运行质量" -> if(api.store.readRole()=="admin")Report(tab)
                 "AI 行为" -> Preferences()
                 "模型配置" -> Profiles()
                 "MCP" -> Mcp()
@@ -119,6 +115,7 @@ import com.agentsanywhere.app.feature.update.AppUpdateViewModel
     profile.data?.let { user ->
         var name by remember(user){mutableStateOf(user.s("displayName"))}
         Panel {
+            Avatar(auth,a,user,profile::refresh)
             Note(user.s("email"))
             Field("显示名称",name){name=it}
             Act("保存",true,!a.busy && name.isNotBlank()){a.run {auth.updateDisplayName(name).getOrThrow();profile.refresh()}}
@@ -260,8 +257,14 @@ import com.agentsanywhere.app.feature.update.AppUpdateViewModel
     Act("刷新"){r.refresh()}
     r.data?.let { data ->
         if(path=="users") data.rows("users").forEach { user->Panel {Heading(user.s("displayName","email"));Note(user.s("role"))} }
-        else Panel {
-            for(k in listOf("version","serverTime","title","content","serviceName","name","instanceName","publicUrl"))
+        else if(path=="announcement") {
+            var markdown by remember(data){mutableStateOf(data.s("markdown"))}
+            var enabled by remember(data){mutableStateOf(data.optBoolean("enabled"))}
+            Field("公告内容",markdown,6){markdown=it}
+            Act(if(enabled)"已启用" else "已停用",enabled){enabled=!enabled}
+            Act("保存",true,!a.busy){a.run {call("/admin/announcement","PUT",obj("enabled" to enabled,"markdown" to markdown));r.refresh()}}
+        } else Panel {
+            for(k in listOf("version","serverTime","endpoint","database","startedAt","uptimeSeconds"))
                 if(data.s(k)!="") Text(data.s(k))
             if(path=="settings") for(k in listOf("registrationOpen","oauthRegistrationOpen")) if(data.has(k)) {
                 Row {

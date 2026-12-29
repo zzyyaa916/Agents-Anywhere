@@ -1,0 +1,156 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+package com.agentsanywhere.app.nativeui
+
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.agentsanywhere.app.R
+import com.agentsanywhere.app.api.*
+import kotlinx.coroutines.*
+import org.json.JSONArray
+import org.json.JSONObject
+
+import androidx.compose.foundation.text.selection.SelectionContainer
+
+@Composable internal fun Logs() {
+    val devices=load("/connectors")
+    var device by remember {mutableStateOf("")}
+    val a=actions()
+    Status(devices);Feedback(a)
+    val choices=devices.data?.rows("connectors").orEmpty()
+    val target=device.ifBlank { choices.firstOrNull {it.online}?.id ?: choices.firstOrNull()?.id.orEmpty() }
+    Wrap {choices.forEach { d->Act(d.s("name"),target==d.id){device=d.id} }}
+    if(target=="")return
+    val path="/connectors/"+target.enc()+"/logs"
+    val logs=load(path)
+    Status(logs)
+    val levels=listOf("INFO","DEBUG","WARNING")
+    val ctx=LocalContext.current
+    val download=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) {uri->
+        if(uri!=null)a.run {
+            val rows=call("$path?limit=1000","GET",J()).rows("items")
+            withContext(Dispatchers.IO) {
+                checkNotNull(ctx.contentResolver.openOutputStream(uri)).bufferedWriter().use { writer ->
+                    rows.forEach { row->
+                        writer.write(listOf("time","level","name","message","exception").joinToString(" "){row.s(it)})
+                        writer.newLine()
+                    }
+                }
+            }
+        }
+    }
+    logs.data?.let { data ->
+        Segments(listOf("信息","调试","警告"),levels.indexOf(data.s("level"))){ i ->
+            a.run {call(path,"PATCH",obj("level" to levels[i]));logs.refresh()}
+        }
+        Wrap {
+            Act("刷新"){logs.refresh()}
+            Act("下载日志"){download.launch("connector-logs.txt")}
+        }
+        data.rows("items").forEach { log->
+            Panel {
+                Note(log.s("time").localTime()+" · "+log.s("level")+" · "+log.s("name"))
+                SelectionContainer {Text(log.s("message"))}
+            }
+        }
+    }
+}
+@Composable internal fun Report(tab:String) {
+    val report=load("/admin/usage/report")
+    val live=load("/admin/usage/live",30000)
+    Status(report)
+    Act("刷新"){report.refresh();live.refresh()}
+    report.data?.let { r->
+        when(tab) {
+            "概览" -> {
+                Status(live)
+                Panel {
+                    Heading("实时")
+                    live.data?.let { data ->
+                        Text("在线连接器 "+data.s("onlineConnectors")+" / "+data.s("totalConnectors"))
+                        Text("运行中 "+data.s("runningTurns")+" · 15 分钟活跃用户 "+data.s("activeUsers15m"))
+                    }
+                }
+                r.optJSONObject("summary")?.let { data->
+                    for((label,field) in listOf("活跃用户" to "activeUsers","新增用户" to "newUsers","消息" to "messages","会话" to "sessions","运行轮次" to "turns"))
+                        Panel {Note(label);Heading(data.s(field),size=24)}
+                }
+            }
+            "使用量" -> {
+                val rows=r.rows("daily")
+                val largest=rows.maxOfOrNull {it.optInt("messages")}?.coerceAtLeast(1) ?: 1
+                Panel {
+                    Heading("每日消息")
+                    rows.forEach {d->Note(d.s("date")+" · "+d.s("messages"));Meter(d.optInt("messages").toFloat()/largest)}
+                }
+                r.rows("runtimes").forEach { d-> Panel {
+                    Mark(d.runtime);Heading(d.s("displayName"))
+                    Note("消息 "+d.s("messages")+" · 会话 "+d.s("sessions")+" · 活跃用户 "+d.s("activeUsers"))
+                }}
+            }
+            "设备与 AI" -> {
+                r.optJSONObject("devices")?.rows("byOs")?.forEach { row ->
+                    Panel {Heading(row.s("os"));Note("在线 "+row.s("connectorsOnline")+" / "+row.s("connectors"))}
+                }
+                r.rows("runtimes").forEach { d -> Panel {
+                    Mark(d.runtime);Heading(d.s("displayName"))
+                    Note("已配置 "+d.s("configuredConnectors")+" · 已发现 "+d.s("discoveredConnectors"))
+                }}
+            }
+            "运行质量" -> r.optJSONObject("quality")?.let { data->
+                Note("运行时错误 "+data.s("runtimeErrors"))
+                for((key,title) in listOf("turnOutcomes" to "运行结果","approvalOutcomes" to "审批结果"))Panel {
+                    Heading(title)
+                    data.rows(key).forEach {Text(it.s("outcome")+" · "+it.s("count"))}
+                }
+            }
+        }
+    }
+}
+@Composable internal fun AutoReset() {
+    val state=load("/preferences/ai")
+    val a=actions()
+    Status(state)
+    state.data?.let { data->
+        val toggle="autoConsumeResetCredit"
+        val weekly="autoResetWeeklyRemainingPercent"
+        val hours="autoResetMinHoursUntilWeeklyReset"
+        val enabled=data.optBoolean(toggle)
+        fun save(key:String,value:Any) { a.run {
+            state.data=call("/preferences/ai","PATCH",obj(key to value))
+        }}
+        Panel {
+            Row(verticalAlignment=Alignment.CenterVertically) {
+                Heading("自动使用 Codex 重置卡",Modifier.weight(1f))
+                Switch(enabled,{ save(toggle,it) },enabled=!a.busy)
+            }
+            Feedback(a)
+            if(data.s("autoConsumeRestriction")!="") Note("当前无法确认实际执行账号，自动使用已受限",red)
+            for(field in listOf(weekly,hours)) {
+                val isPercent=field==weekly
+                val max=if(isPercent)10 else 120
+                val initial=data.optInt(field,-1).takeIf {it in 0..max} ?: if(isPercent)1 else 48
+                var current by remember(field,data,a.error){mutableIntStateOf(initial)}
+                Note(if(isPercent)"周剩余额度不超过 $current%" else "距离周重置至少 $current 小时")
+                Slider(value=current.toFloat(),onValueChange={current=it.toInt()},enabled=enabled && !a.busy,
+                    valueRange=0f..max.toFloat(),steps=max-1,onValueChangeFinished={if(current!=initial)save(field,current)})
+            }
+        }
+    }
+}

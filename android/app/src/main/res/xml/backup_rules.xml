@@ -3,4 +3,5 @@
     <exclude
         domain="sharedpref"
         path="auth.xml" />
+    <exclude domain="sharedpref" path="agents_anywhere_auth.xml" />
 </full-backup-content>
