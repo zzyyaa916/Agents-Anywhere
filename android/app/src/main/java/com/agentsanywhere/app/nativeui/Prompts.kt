@@ -66,7 +66,7 @@ internal fun noticeBody(n:J,id:String,response:J?,op:String):J {
     return if(complete)obj("answers" to answers) else null
 }
 
-@Composable private fun RuntimeDialog(ui:J):J? {
+@Composable private fun RuntimeDialog(ui:J,meta:J?):J? {
     val kind=ui.s("kind")
     val result=obj("kind" to kind,"status" to "submitted")
     return when(kind) {
@@ -88,7 +88,12 @@ internal fun noticeBody(n:J,id:String,response:J?,op:String):J {
             Field("回复",text,if(kind=="editor")5 else 1){text=it}
             result.put("text",text)
         }
-        else -> {Note("当前表单暂不支持提交",red);null}
+        "form" -> {
+            val schema=meta?.optJSONObject("formSchema") ?: ui.optJSONObject("formSchema")
+            if(schema==null){Note("缺少表单定义",red);null}
+            else SchemaFields(schema)?.let {obj("kind" to "form","values" to it)}
+        }
+        else -> {Note("无法识别该操作，请更新客户端",red);null}
     }
 }
 
@@ -99,7 +104,7 @@ internal fun noticeBody(n:J,id:String,response:J?,op:String):J {
         .find {it.s("component")=="runtimeDialog"} ?: if(meta?.s("kind")=="form")meta else null
     key(n.s("noticeId"),n.optInt("revision"),meta?.s("ownerGeneration"),meta?.s("requestRevision")) {
         var sent by remember {mutableStateOf(false)}
-        val dialog=form?.let {RuntimeDialog(it)}
+        val dialog=form?.let {RuntimeDialog(it,meta)}
         for(choice in choices) key(choice.s("actionId")) {
             val id=choice.s("actionId")
             val input=choice.optJSONObject("input")

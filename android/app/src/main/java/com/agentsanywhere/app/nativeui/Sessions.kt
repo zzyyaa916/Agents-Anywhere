@@ -199,7 +199,7 @@ internal fun stateLabel(s:String)=when(s) {
                             }
                             SelectionContainer { Text(displayed,maxLines=if(open) Int.MAX_VALUE else 16,overflow=TextOverflow.Ellipsis,onTextLayout={if(!open)clipped=it.hasVisualOverflow}) }
                             if(open || clipped) Act(if(open)"收起" else "展开"){open=!open}
-                            content.rows("attachments").forEach {Note(it.s("name"))}
+                            content.rows("attachments").forEach {AttachmentCard(path,it)}
                             if(assistant && text!="") Wrap {
                                 TextButton(onClick={
                                     context.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(
@@ -351,11 +351,17 @@ internal fun stateLabel(s:String)=when(s) {
     val target=instances.find {it.key==selected}
     var instruction by rememberSaveable {mutableStateOf("")}
     val op=rememberSaveable(selected,instruction){operation()}
-    val reviewer=target?.let {obj("runtime" to it.runtime.runtime,"runtimeId" to it.runtime.rid,"selections" to J())}
+    var model by remember(selected){mutableStateOf<Selection?>(null)}
+    val reviewer=target?.let {obj("runtime" to it.runtime.runtime,"runtimeId" to it.runtime.rid,"selections" to obj("model" to model?.id))}
     Status(state);Feedback(a)
     instances.forEach {i->Panel(Modifier.clickable {selected=i.key},i.key==selected){
         Wrap {Mark(i.kind);Heading(i.runtime.s("displayName","runtimeType"))}
     }}
+    target?.let {i->
+        val catalog=load(i.path+"/catalogs/model")
+        Status(catalog)
+        catalog.data?.optJSONObject("catalog")?.let {ModelChoice(it.options(),model){v->model=v}}
+    }
     if(review) {
         val loop=state.data?.optJSONObject("loop")
         Note(loop?.s("state") ?: "未开启")
@@ -373,10 +379,16 @@ internal fun stateLabel(s:String)=when(s) {
             }
         }
     } else {
+        var transfer by rememberSaveable {mutableIntStateOf(0)}
+        val files=remember {mutableStateListOf<J>()}
+        val transferId=rememberSaveable(op,transfer,model?.id,files.map {it.s("fileId")}){operation()}
+        Segments(listOf("继续执行","审核"),transfer){transfer=it}
         Field("转发说明",instruction,3){instruction=it}
-        Act("转发",true,reviewer!=null && !a.busy){
+        Attach("/sessions/"+session.id.enc(),a){files.addAll(it)}
+        files.toList().forEach {file->Act(file.s("name")+" ×"){files.remove(file)}}
+        Act("转发",true,reviewer!=null && !a.busy && files.size<=10 && instruction.length<=8000){
             a.run {
-                call("/task-groups/from-session/"+session.id.enc()+"/handoffs","POST",obj("operationId" to op,"slot" to 0,"mode" to "continue","target" to reviewer,"instructions" to instruction))
+                call("/task-groups/from-session/"+session.id.enc()+"/handoffs","POST",obj("operationId" to transferId,"slot" to 0,"mode" to if(transfer==0)"continue" else "review","target" to reviewer,"instructions" to instruction,"attachments" to JSONArray(files.map {obj("fileId" to it.s("fileId"))})))
                 nav.home(3)
             }
         }

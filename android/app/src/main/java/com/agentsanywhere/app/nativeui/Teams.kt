@@ -145,14 +145,14 @@ import org.json.JSONObject
             Surface(shape=RoundedCornerShape(12.dp),color=blue.copy(alpha=.12f)) {
                 Column(Modifier.padding(12.dp)) {
                     Text(row.s("content"))
-                    row.rows("attachments").forEach {Note(it.s("name"))}
+                    row.rows("attachments").forEach {AttachmentCard(path,it)}
                 }
             }
         } else
         Panel {
             Wrap {Mark(row.s("senderRuntime"));Heading(row.s("senderName","sender"))}
             Text(row.s("content"))
-            row.rows("attachments").forEach {Note(it.s("name"))}
+            row.rows("attachments").forEach {AttachmentCard(path,it)}
             Note(row.s("createdAt").localTime())
         }
     }
@@ -176,15 +176,18 @@ import org.json.JSONObject
     Panel {
         Wrap { list.forEach {m->Act("@"+m.s("name")){message+="@"+m.s("name")+" "}} }
         Field("发言",message,3){message=it}
+        val lead=list.firstOrNull()
+        val skill=SkillShortcut(lead?.cid.orEmpty().ifBlank {team.cid},lead?.rid.orEmpty(),message){message=it}
         Attach(path,a){files.addAll(it)}
         Wrap {files.toList().forEach {file->Act(file.s("name")+" ×"){files.remove(file)}}}
         Wrap {
             Act("计划模式",plan){plan=!plan}
             Act("目标模式",goal){goal=!goal}
-            Act("发送",true,!running && !a.busy && (message.isNotBlank() || (!goal && files.isNotEmpty()))) {
+            Act("发送",true,!running && !a.busy && files.size<=10 && message.length<=8000 && (message.isNotBlank() || (!goal && files.isNotEmpty()))) {
                 val text=message.trim()
                 val sent=files.toList()
                 val body=obj("operationId" to op,"content" to text)
+                if(skill!=null)body.put("skills",JSONArray(listOf(skill)))
                 if(goal) body.put("goal",text)
                 if(plan) body.put("planMode",true)
                 if(sent.isNotEmpty()) body.put("attachments",JSONArray(sent.map {obj("fileId" to it.s("fileId"))}))
@@ -214,6 +217,11 @@ import org.json.JSONObject
     val selected=task.optInt("selected",-1)
     val outcome=task.optJSONObject("merge")
     val merged=outcome?.s("status")=="merged"
+    val cleanup=merged && outcome?.optBoolean("cleanupPending")==true
+    val inflight=task.s("phase")=="merging"
+    val pendingId=task.s("mergeOperationId")
+    val idle=task.rows("candidates").all {c->c.s("phase")=="pending" ||
+        (c.s("phase")=="sent" && c.s("status") in setOf("idle","error","limited"))}
     val base=task.s("baseBranch")
     if(base!="") Note("每个 AI 独立 worktree · 目标分支 "+base)
     if(outcome!=null) Panel {
@@ -235,22 +243,39 @@ import org.json.JSONObject
                 if(c.s("phase")=="pending") Act("启动",enabled=!a.busy){a.run {call("$path/candidates/$slot/start","POST",J());state.refresh()}}
                 if(c.s("sessionId")!="") {
                     Act("查看会话"){nav.chat(c.s("sessionId"))}
-                    Act("看 diff"){diff=slot}
                     val stopped=c.s("phase")=="sent" && c.s("status") in setOf("idle","error","limited")
-                    Act(if(selected==slot)"已胜出" else "选为胜出",enabled=stopped && !a.busy && !merged && selected!=slot){
+                    Act("看 diff",enabled=stopped){diff=slot}
+                    Act(if(selected==slot)"已胜出" else "选为胜出",enabled=stopped && task.s("phase")=="ready" && !a.busy && !merged && selected!=slot){
                             a.run {call("$path/select","POST",obj("slot" to slot));state.refresh()}
                         }
                 }
             }
         }
     }
-    if(!merged) Act("确认合并",true,selected>=0 && task.s("phase")=="ready" && base!="" && !a.busy){merge=true}
-    if(merge) Confirm("合并","将候选 "+(selected+1)+" 的变更合并到 "+base+"？",{merge=false}){
-        a.run {call("$path/merge","POST",obj("operationId" to operation()));state.refresh()}
+    val label=when {cleanup->"重试清理工作区";inflight->"核对合并结果";else->"确认合并"}
+    if(!merged || cleanup) Act(label,true,selected>=0 && base!="" && !a.busy &&
+        (if(inflight)pendingId!="" else cleanup || (idle && task.s("phase")=="ready"))){merge=true}
+    if(merge) Confirm(label,when{
+        cleanup->"合并已完成，确认重新请求清理该组的候选工作区？"
+        inflight->"使用原操作编号查询并继续处理此次合并？"
+        else->"将候选 "+(selected+1)+" 的变更合并到 "+base+"？"
+    },{merge=false}){
+        a.run {
+            val op=if(inflight)pendingId else operation()
+            try {call("$path/merge","POST",obj("operationId" to op))} finally {state.refresh()}
+        }
     }
     if(diff>=0) Sheet("查看差异",{diff=-1}) {
         val r=load("$path/candidates/$diff/diff")
         Status(r)
-        r.data?.let { Note(it.s("stat"));Text(it.s("diff").ifBlank{"暂无差异"}) }
+        r.data?.let {
+            Note(it.s("stat"))
+            val diffText=it.s("diff")
+            if(diffText=="")Note("暂无差异")
+            else androidx.compose.foundation.text.selection.SelectionContainer {
+                Text(remember(diffText){coloredDiff(diffText)},fontFamily=androidx.compose.ui.text.font.FontFamily.Monospace,fontSize=12.sp)
+            }
+            if(it.optBoolean("truncated")) Note("差异过长，当前为部分内容")
+        }
     }
 }

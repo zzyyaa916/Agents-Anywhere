@@ -106,7 +106,9 @@ internal fun J.pick(effort:String=""):Selection {
     var selected by remember { mutableStateOf(listOf<String>()) }
     val choices=remember { mutableStateMapOf<String,Selection>() }
     val modes=remember { mutableStateMapOf<String,String>() }
-    val op=rememberSaveable(draft,device,project?.id,selected,choices.toMap()){operation()}
+    var mode by rememberSaveable {mutableIntStateOf(0)}
+    val files=remember {mutableStateListOf<J>()}
+    val op=rememberSaveable(draft,device,project?.id,selected,choices.toMap(),mode,files.map {it.s("fileId")}){operation()}
     val prefs=load("/preferences/ai")
     var chose by remember {mutableStateOf(false)}
     fun previous(){step=if(nav.fixed!=null && step==3)0 else step-1}
@@ -141,6 +143,7 @@ internal fun J.pick(effort:String=""):Selection {
                     if(matches.size==selected.size && selected.isNotEmpty()) d to matches else null
                 }
                 val picked=compatible.find { it.first.id==device }?.second.orEmpty()
+                var skill:String?=null
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
                     listOf("选 AI","选设备","选文件夹","第一条消息").forEachIndexed { i,text ->
                         Column(Modifier.weight(1f).clickable(enabled=i<step && !a.busy && (nav.fixed==null || i==0)){step=i}.padding(vertical=6.dp),
@@ -208,6 +211,14 @@ internal fun J.pick(effort:String=""):Selection {
                             Wrap { picked.forEach {Mark(it.kind)} }
                             Note(project?.s("workspacePath").orEmpty())
                             Field("给 AI 发消息",draft,5){draft=it}
+                            if(picked.size==1) {
+                                Segments(listOf("普通","计划模式","目标模式"),mode){mode=it}
+                                PickFirstFiles(files,a)
+                            }else if(files.isNotEmpty()) {
+                                Note("讨论组首条消息不支持附件，请先移除附件，建组后再发送。",red)
+                                files.toList().forEach {file->Act(file.s("name")+" ×"){files.remove(file)}}
+                            }
+                            skill=SkillShortcut(device,picked.firstOrNull()?.runtime?.rid.orEmpty(),draft){draft=it}
                         }
                     }
                 }
@@ -216,7 +227,7 @@ internal fun J.pick(effort:String=""):Selection {
                     0 -> compatible.isNotEmpty() && (!nav.multi || selected.size>=2)
                     1 -> picked.isNotEmpty()
                     2 -> project?.cid==device && picked.isNotEmpty()
-                    else -> picked.isNotEmpty() && draft.isNotBlank() && project?.cid==device && (picked.size==1 || draft.trim().length<=8000)
+                    else -> picked.isNotEmpty() && draft.isNotBlank() && project?.cid==device && (picked.size==1 || (files.isEmpty() && draft.trim().length<=8000))
                 }
                 if(step==3 && picked.size>1 && draft.trim().length>8000) Note("讨论主题最多 8000 字",red)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
@@ -230,14 +241,17 @@ internal fun J.pick(effort:String=""):Selection {
                                     obj("connectorId" to device,"runtimeId" to i.runtime.rid,"speakMode" to (modes[i.kind] ?: "active"),
                                         "model" to choice.model,"effort" to choice.effort.ifBlank { null })
                                 }
-                                val result=call("/committees","POST",obj("connectorId" to device,"projectId" to p.id,"topic" to draft.trim(),"members" to JSONArray(members)))
+                                val result=call("/committees","POST",obj("connectorId" to device,"projectId" to p.id,"topic" to draft.trim(),"members" to JSONArray(members),"skills" to JSONArray(listOfNotNull(skill)),"maxRounds" to (prefs.data?.optInt("committeeMaxRounds",2) ?: 2).coerceIn(1,20)))
                                 nav.team("c:"+result.getString("id"))
                             } else {
                                 val i=picked.single()
-                                val result=call("/sessions/create-and-start","POST",obj("connectorId" to device,"projectId" to p.id,
-                                    "runtime" to i.runtime.runtime,"runtimeId" to i.runtime.rid,"cwd" to p.s("workspacePath"),
-                                    "title" to draft.trim().take(40),"content" to draft.trim(),"clientMessageId" to op,
-                                    "selections" to obj("model" to checkNotNull(resolved(i)).id)))
+                                val body=creationExtras(op,mode,files.toList())
+                                    .put("connectorId",device).put("projectId",p.id)
+                                    .put("runtime",i.runtime.runtime).put("runtimeId",i.runtime.rid).put("cwd",p.s("workspacePath"))
+                                    .put("title",draft.trim().take(40)).put("content",draft.trim()).put("clientMessageId",op)
+                                    .put("skills",JSONArray(listOfNotNull(skill)))
+                                    .put("selections",obj("model" to checkNotNull(resolved(i)).id))
+                                val result=call("/sessions/create-and-start","POST",body)
                                 nav.chat(result.getJSONObject("session").getString("id"))
                             }
                         }

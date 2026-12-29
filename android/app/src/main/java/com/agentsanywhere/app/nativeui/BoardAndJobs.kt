@@ -65,7 +65,9 @@ internal fun J.strings(name:String):List<String> {
     val labels=listOf("全部","Claude","Codex","DeepSeek Harness")
     val columns=listOf("待办","进行中","待审核","已完成")
     Page {
-        val types=inventory().associate { it.runtime.rid to it.kind }
+        val health=load("/runtime-health",30000)
+        val types=health.data?.rows("runtimes").orEmpty().associate {it.rid to aiName(it.runtime)}+
+            inventory().associate { it.runtime.rid to it.kind }
         if(!decisions) {
             Note("状态随真实业务进度自动更新 · 点卡片看详情")
             Segments(labels,filter){filter=it}
@@ -120,7 +122,15 @@ internal fun schedule(i:Int,zone:ZoneId,now:Instant=Instant.now()):J {
     return obj("kind" to if(i==2)"weekly" else "daily","timezone" to zone.id,
         "startsAt" to next.toInstant().toString(),"weekday" to if(i==2)0 else null)
 }
+internal fun retryableOccurrence(state:String)=state in setOf("outcome_unknown","result_unknown")
+internal fun occurrenceLabel(state:String)=when(state) {
+    "pending"->"等待执行";"waiting_runtime"->"等待运行时";"waiting_recovery"->"等待恢复确认"
+    "dispatching"->"正在派发";"succeeded"->"已派发";"skipped"->"已跳过";"failed"->"失败"
+    "skip_notice_pending"->"已跳过，正在记录";else->if(retryableOccurrence(state))"执行结果待核查" else state
+}
 @Composable internal fun Jobs(nav:Navigation) {
+    val health=load("/runtime-health",30000)
+    var showHealth by rememberSaveable {mutableStateOf(false)}
     val jobs=load("/scheduled-jobs",20000)
     var editing by remember { mutableStateOf<J?>(null) }
     var confirm by remember { mutableStateOf<Pair<String,J>?>(null) }
@@ -128,7 +138,24 @@ internal fun schedule(i:Int,zone:ZoneId,now:Instant=Instant.now()):J {
     Page {
         Wrap {
             Act("＋ 新建定时任务",true){editing=J()}
-            Act("刷新"){jobs.refresh()}
+            Act("刷新"){jobs.refresh();health.refresh()}
+            Act("运行状态",showHealth){showHealth=!showHealth}
+        }
+        if(showHealth){
+            Status(health)
+            health.data?.let { h->
+                h.rows("connectors").forEach {d->Panel {
+                    Heading(d.s("name"))
+                    Note(if(d.optBoolean("online"))"在线" else "离线")
+                    Note("上次心跳 "+d.s("lastHeartbeatAt").localTime().ifBlank{"—"})
+                    h.rows("runtimes").filter {it.cid==d.cid}.forEach {rt->
+                        Note(rt.s("name","displayName","runtimeType")+" · "+if(rt.optBoolean("online"))"在线" else "离线")
+                    }
+                }}
+                h.rows("sessions").filter {it.optBoolean("suspectedStuck")}.forEach {s->
+                    Act("疑似卡住 · "+s.s("sessionId")){nav.chat(s.s("sessionId"))}
+                }
+            }
         }
         Feedback(a);Status(jobs)
         val rows=jobs.data?.rows("jobs").orEmpty()
@@ -155,9 +182,11 @@ internal fun schedule(i:Int,zone:ZoneId,now:Instant=Instant.now()):J {
                     if(j.s("sessionId")!="") Act("查看会话"){nav.chat(j.s("sessionId"))}
                 }
                 j.rows("occurrences").forEach { occ ->
-                    Note(occ.s("scheduledAt").localTime()+" · "+occ.s("status","state"))
+                    val state=occ.s("state","status")
+                    Note(occ.s("scheduledAt").localTime()+" · "+occurrenceLabel(state))
+                    if(occ.s("error")!="")Note(occ.s("error"),red)
                     if(occ.s("sessionId").isNotEmpty()) Act("打开执行会话"){nav.chat(occ.s("sessionId"))}
-                    if(occ.s("status","state")=="result_unknown")
+                    if(retryableOccurrence(state))
                         Act("手动决定重试"){confirm="重试" to obj("id" to j.id,"occurrenceId" to occ.id)}
                 }
             }

@@ -29,6 +29,34 @@ class NativeLogicTest {
         assertEquals("https://example.org",data.s("webUrl"))
         assertEquals(1,data.getInt("version"))
     }
+    @Test fun configSecretsAreWriteOnly() {
+        val keep=providerUpdate(mapOf("clientId" to "test","clientSecret" to "excluded"),true,"")
+        assertFalse(keep.has("clientSecret"))
+        assertTrue(keep.getBoolean("enabled"))
+        assertFalse(channelChange("native",false).has("confirmNativeGlobal"))
+        assertTrue(channelChange(null,true).isNull("channel"))
+        assertTrue(runCatching {channelChange(null,false)}.isFailure)
+        assertTrue(runCatching {keyValues(listOf("dup" to "a","dup" to "b"))}.isFailure)
+    }
+    @Test fun enrollmentAndRetry() {
+        assertNull(enrollmentCommand("abc",true,"user","host; echo"))
+        assertNull(enrollmentCommand("abc",true,"-option","host"))
+        assertEquals("abc",enrollmentCommand("abc",false,"",""))
+        assertTrue(retryableOccurrence("outcome_unknown"))
+        assertFalse(retryableOccurrence("succeeded"))
+        assertEquals("执行结果待核查",occurrenceLabel("outcome_unknown"))
+    }
+    @Test fun creationAndForms() {
+        val data=creationExtras("testop",2,listOf(obj("fileId" to "demo")))
+        assertFalse(data.has("planningIntent"))
+        assertEquals("testop",data.getJSONObject("goalIntent").s("operationId"))
+        assertEquals("demo",data.rows("attachments").single().s("fileId"))
+        val field=obj("type" to "integer","minimum" to 2)
+        assertNull(typedValue(field,"1.3"))
+        assertFalse(fits(field,1))
+        assertEquals(3L,typedValue(field,"3"))
+        assertEquals("+ab\n-cd",coloredDiff("+ab\n-cd").text)
+    }
     @Test fun weeklyBoundary() {
         val monday=Instant.parse("2026-12-28T02:00:00Z")
         val plan=schedule(2,ZoneId.of("Asia/Shanghai"),monday)
@@ -209,6 +237,18 @@ class NativeTest {
         c.onNodeWithText("提交").assertIsNotEnabled()
         assertEquals(listOf("POST /sessions/s/runtime/notices/n/respond"),calls)
     }
+    @Test fun dynamicApprovalForm() {
+        val n=J("""{"noticeId":"n","metadata":{"kind":"form","formSchema":{"type":"object","required":["task"],"properties":{"task":{"title":"任务","type":"string"},"count":{"title":"次数","type":"integer","default":3}}}},"actions":[{"actionId":"submit","label":"提交","input":{"required":true}}]}""")
+        c.setContent {
+            AgentsAnywhereTheme {CompositionLocalProvider(Server provides service) {
+                Column {Respond(n,"/sessions/s",actions()){}}
+            }}
+        }
+        c.onNodeWithText("提交").assertIsNotEnabled()
+        c.onNodeWithText("任务 *").performTextInput("验证")
+        c.onNodeWithText("提交").assertIsEnabled().performClick()
+        assertEquals(listOf("POST /sessions/s/runtime/notices/n/respond"),calls)
+    }
     @Test fun discussionSendsOnlyBetweenRounds() {
         nav.team("c:2");show()
         c.onNodeWithText("今天先做什么？").assertExists()
@@ -271,6 +311,8 @@ class NativeTest {
         capture("choose-folder")
         c.onNodeWithText("测试项目").performClick()
         c.onNodeWithText("下一步").performScrollTo().performClick()
+        c.onNodeWithText("添加附件").assertExists()
+        c.onNodeWithText("计划模式").performScrollTo().performClick()
         c.onNodeWithText("开始会话").assertIsNotEnabled()
         c.onNode(hasSetTextAction()).performTextInput("检查接口")
         c.onNodeWithText("开始会话").assertIsEnabled()

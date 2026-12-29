@@ -36,6 +36,18 @@ import androidx.compose.ui.text.style.TextDecoration
 import org.commonmark.parser.Parser
 import org.commonmark.node.*
 
+internal fun coloredDiff(text:String)=buildAnnotatedString {
+    text.lineSequence().forEachIndexed {i,line->
+        if(i!=0)append("\n")
+        val color=when {
+            line.startsWith("@@")->Color(0xff6681dc)
+            line.startsWith("+")->Color(0xff159869)
+            line.startsWith("-")->Color(0xffd94d47)
+            else->Color.Unspecified
+        }
+        withStyle(SpanStyle(color=color)){append(line)}
+    }
+}
 private val markdown=Parser.builder().build()
 private fun AnnotatedString.Builder.render(node:Node) {
     fun children() {

@@ -116,7 +116,16 @@ internal data class Instance(val device:J,val runtime:J) {
     var ticket by remember { mutableStateOf<J?>(null) }
     val a=actions()
     Sheet("添加设备",close) {
-        Note("在目标设备执行一次性安装命令。请勿将命令分享给他人。")
+        var fromPc by remember {mutableStateOf(false)}
+        var host by remember {mutableStateOf("")}
+        var user by remember {mutableStateOf("")}
+        Segments(listOf("服务器终端","从电脑连接"),if(fromPc)1 else 0){fromPc=it==1}
+        if(fromPc){
+            Field("服务器地址",host){host=it}
+            Field("SSH 用户名",user){user=it}
+            Note("使用已配置 SSH 的 Windows PowerShell 或 macOS 终端连接目标 Linux 设备。")
+        }else Note("在目标 Linux 设备的终端中粘贴安装命令。")
+        Note("安装命令仅限一次使用，请勿分享。")
         val path="/connectors/enrollment-tokens"
         Act("生成安装命令",true,!a.busy) {a.run {ticket=call(path,"POST",J())}}
         Feedback(a)
@@ -128,8 +137,9 @@ internal data class Instance(val device:J,val runtime:J) {
                 "expired" -> Note("已过期，请重新生成",red)
                 else -> {
                     Note("等待设备连接 · "+t.s("expiresAt").localTime()+" 到期")
-                    Act("复制安装命令"){
-                        val clip=ClipData.newPlainText("AA",t.s("installCommand"))
+                    val cmd=enrollmentCommand(t.s("installCommand"),fromPc,user,host)
+                    Act("复制安装命令",enabled=cmd!=null){
+                        val clip=ClipData.newPlainText("AA",cmd)
                         if(android.os.Build.VERSION.SDK_INT>=33)
                             clip.description.extras=android.os.PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE",true) }
                         ctx.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(clip)
@@ -138,6 +148,13 @@ internal data class Instance(val device:J,val runtime:J) {
             }
         }
     }
+}
+internal fun enrollmentCommand(command:String,fromPc:Boolean,user:String,host:String):String? {
+    if(command.isBlank() || command.any {it=='\n' || it=='\r'})return null
+    if(!fromPc)return command
+    if(!user.matches(Regex("[A-Za-z_][A-Za-z0-9_.-]*")) || !host.matches(Regex("[A-Za-z0-9][A-Za-z0-9.:\\[\\]-]*")))return null
+    if(command.any { it=='"' || it=='$' || it=='\\' || it.code==96 })return null
+    return "ssh $user@$host \"$command\""
 }
 private fun gb(n:Long)=String.format(Locale.US,"%.1f GB",n/1073741824.0)
 @Composable private fun DeviceSheet(device:J,close:()->Unit) {
@@ -155,6 +172,7 @@ private fun gb(n:Long)=String.format(Locale.US,"%.1f GB",n/1073741824.0)
             Act("保存",true,!a.busy && name.isNotBlank()){a.run {call(path,"PATCH",obj("name" to name.trim()));close()}}
         } else Act("重命名"){rename=true}
         Heading("连接器")
+        RuntimeManager(path,runs,device.online)
         Status(runs)
         Panel {
             runs.data?.rows("runtimes")?.forEach { r ->
