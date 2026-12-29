@@ -67,6 +67,10 @@ export function permissionCatalogI18nText(
   )
 }
 
+export function effortDisplayName(id: string, label: string): string {
+  return id === "persistent" ? "Persistent" : label
+}
+
 export function catalogI18nText(
   translate: (key: string) => string,
   metadata: Record<string, unknown> | null | undefined,
@@ -80,7 +84,9 @@ export function catalogI18nText(
     ?? (field === "labelKey" && typeof preset === "string" ? dshPermissionLabelKeys[preset] : undefined)
   const reasoningKeys: Record<string, string> = { none: "none", minimal: "minimal", low: "low", medium: "medium", high: "high", xhigh: "xhigh", max: "max", ultra: "ultra" }
   if (!rawKey && field === "labelKey" && reasoningId && reasoningKeys[reasoningId]) return translate(`reasoningModes.${reasoningKeys[reasoningId]}`)
-  if (typeof rawKey !== "string" || !rawKey) return fallback ?? ""
+  if (typeof rawKey !== "string" || !rawKey) {
+    return field === "labelKey" && reasoningId ? effortDisplayName(reasoningId, fallback ?? "") : fallback ?? ""
+  }
   const key = rawKey.startsWith("dashboard.new.")
     ? rawKey.slice("dashboard.new.".length)
     : rawKey
@@ -113,7 +119,7 @@ export function modelCatalogDisplayName(
 }
 
 export function selectionIdForModelCatalog(
-  catalog: ProtocolModelCatalog | null,
+  catalog: Pick<ProtocolModelCatalog, "models"> | null,
   modelId: string,
   reasoningId: string,
 ): string | null {

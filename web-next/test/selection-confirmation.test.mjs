@@ -10,6 +10,14 @@ const models = { runtime: 'claude', models: [{ id: 'fable', displayName: 'Fable 
 const permissions = { runtime: 'claude', permissions: [{ id: 'default', displayName: 'Ask permissions', metadata: {}, selectionId: 'ask' }] }
 const confirmed = (requested, selections, metadata = {selection_effect: 'applied'}, modelCatalog = models) => selectionConfirmation('s', requested, { sessionId: 's', selections, metadata }, modelCatalog, permissions, translate)
 
+test('Persistent is capitalized without changing the selection token', () => {
+  const catalog = {runtime:'codex', models:[{id:'astra', displayName:'Astra', metadata:{}, reasoningItems:[
+    {id:'persistent', displayName:'persistent', metadata:{}, selectionId:'codex-persistent'}
+  ]}]}
+  const selection = {model:'codex-persistent'}
+  assert.deepEqual(confirmed(selection, selection, undefined, catalog), {label:'Astra · Persistent',pending:false})
+})
+
 test('confirmation includes the acknowledged model and exact effort', () => {
   assert.deepEqual(confirmed({model: 'fable-low'}, {model: 'fable-low'}), {label: 'Fable 5.2 · 低', pending: false})
 })

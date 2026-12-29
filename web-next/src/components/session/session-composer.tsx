@@ -3,6 +3,7 @@
 import { currentCatalogId } from "./catalog-selection"
 import * as React from "react"
 import { EffortSparks } from "@/components/team/effort-sparks"
+import { PersistentModeButton, PersistentTrack, sliderEfforts } from "./persistent-mode"
 import { useAiPreferences, shouldSteer } from "@/features/ai-preferences"
 import { matchesSkillTarget, stripDeletedSkill, subscribeSkillChanges } from "@/features/skills/changes"
 import { useSessionMessageQueue } from "./use-session-message-queue"
@@ -1132,10 +1133,14 @@ function ModelThinkingControl({
 }) {
   const [open, setOpen] = React.useState(false)
   const [view, setView] = React.useState<"effort" | "models">("effort")
+  const previousLevel = React.useRef<string | null>(null)
+  React.useEffect(() => { previousLevel.current = null }, [selectedModel])
   const [drag, setDrag] = React.useState(false)
   const trackRef = React.useRef<HTMLDivElement>(null)
   const model = models.find((item) => item.id === selectedModel)
-  const efforts = model?.reasoningItems.filter(item => item.enabled) ?? []
+  const options = model?.reasoningItems.filter(item => item.enabled) ?? []
+  const efforts = sliderEfforts(options)
+  const persistent = selectedReasoning === "persistent" && options.some(item => item.id === selectedReasoning)
   const index = Math.max(0, efforts.findIndex((item) => item.id === selectedReasoning))
   const [preview, setPreview] = React.useState(index)
   const position = Math.min(preview, Math.max(0, efforts.length - 1))
@@ -1143,9 +1148,11 @@ function ModelThinkingControl({
     const fraction = i / Math.max(1, efforts.length - 1)
     return `calc(11px + ${fraction * 100}% - ${fraction * 22}px)`
   }
-  const max = efforts.length > 1 && (position === efforts.length - 1 || efforts[position]?.id === "xhigh" || efforts[position]?.label === "极高")
+  const showPersistent = persistent && !drag
+  const label = showPersistent ? "Persistent" : efforts[position]?.label ?? effortLabel
+  const max = !showPersistent && efforts.length > 1 && position === efforts.length - 1
 
-  React.useEffect(() => { setPreview(index) }, [index])
+  React.useEffect(() => { setPreview(index) }, [index, selectedModel, selectedReasoning])
 
   const paint = (clientX: number) => {
     const rect = trackRef.current?.getBoundingClientRect()
@@ -1166,8 +1173,10 @@ function ModelThinkingControl({
         >
           <Zap className="size-3.5 shrink-0" aria-hidden="true" />
           <span className="min-w-0 max-w-40 truncate">{modelLabel}</span>
-          {selectedReasoning && efforts.some(e => e.id === selectedReasoning) ? <span className="text-[#a8a8a0]">·</span> : null}
-          {selectedReasoning && efforts.some(e => e.id === selectedReasoning) ? <b className="shrink-0 font-semibold" style={{ color: max ? "#8b5cf6" : undefined }}>{efforts[Math.min(preview, efforts.length - 1)]?.label ?? effortLabel}</b> : null}
+          {selectedReasoning && options.some(e => e.id === selectedReasoning) ? <>
+            <span className="text-[#a8a8a0]">·</span>
+            <b className={cn("shrink-0 font-semibold", showPersistent && "text-[#542790] dark:text-[#c5a7ff]", max && "text-[#8b5cf6]")}>{label}</b>
+          </> : null}
           {pending ? <Badge variant="secondary">{nextTurnLabel}</Badge> : null}
           <span aria-hidden="true" className="text-[#a8a8a0]">▾</span>
         </button>
@@ -1196,62 +1205,67 @@ function ModelThinkingControl({
           </div>
         ) : (
           <div className="px-1 pb-1 pt-1 text-center">
-            <div className="h-6 text-[15px] font-semibold" style={{ color: max ? "#8b5cf6" : undefined }}>
-              {!model ? "请选择模型" : !efforts.length ? "此模型不支持思考强度" : efforts[Math.min(preview, efforts.length - 1)]?.label ?? effortLabel}
+            <div className={cn("h-6 text-[15px] font-semibold", showPersistent && "text-[#542790] dark:text-[#c5a7ff]", max && "text-[#8b5cf6]")}>
+              {!model ? "请选择模型" : !options.length ? "此模型不支持思考强度" : label}
             </div>
             <button type="button" className="mb-2 text-xs text-muted-foreground hover:text-foreground" onClick={() => setView("models")}>{modelLabel} ›</button>
-            {efforts.length > 0 ? (
-              <div
-                ref={trackRef}
-                role="slider"
-                aria-label="思考强度"
-                aria-valuemin={1}
-                aria-valuemax={efforts.length}
-                aria-valuenow={position + 1}
-                aria-valuetext={efforts[position]?.label}
-                tabIndex={0}
-                onKeyDown={(event) => {
-                  const step = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[event.key]
-                  if (!step && event.key !== "Home" && event.key !== "End") return
-                  event.preventDefault()
-                  const next = event.key === "Home" ? 0 : event.key === "End" ? efforts.length - 1
-                    : Math.max(0, Math.min(efforts.length - 1, position + (step ?? 0)))
-                  if (model && next !== position) {
-                    setPreview(next)
-                    onSelect(model.id, efforts[next]!.id)
-                  }
-                }}
-                className="relative mx-1 h-[22px] touch-none select-none rounded-full bg-[#e8e9eb] dark:bg-muted"
-                onPointerDown={(event) => {
-                  event.currentTarget.setPointerCapture(event.pointerId)
-                  setDrag(true)
-                  paint(event.clientX)
-                }}
-                onPointerMove={(event) => { if (drag) paint(event.clientX) }}
-                onPointerUp={(event) => {
-                  const next = paint(event.clientX)
-                  setDrag(false)
-                  const option = efforts[next]
-                  if (option && option.enabled && model) onSelect(model.id, option.id)
-                }}
-                onPointerCancel={() => { setDrag(false); setPreview(index) }}
-              >
+            <div className="relative flex min-h-[30px] items-center gap-1.5">
+              {efforts.length > 0 ? (
                 <div
-                  className={`absolute inset-y-0 left-0 rounded-full ${drag ? "" : "transition-[width] duration-200"}`}
-                  style={{
-                    width: position === 0 ? 0 : center(position),
-                    background: max ? "linear-gradient(90deg,#2f3fd6,#5b4ff0 45%,#9b6cf7 75%,#c9b6fb)" : "linear-gradient(90deg,#8aa6f5,#3b5bdb)",
+                  ref={trackRef}
+                  role="slider"
+                  aria-label="思考强度"
+                  aria-valuemin={1}
+                  aria-valuemax={efforts.length}
+                  aria-valuenow={position + 1}
+                  aria-valuetext={label}
+                  tabIndex={0}
+                  onKeyDown={(event) => {
+                    const step = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[event.key]
+                    if (!step && event.key !== "Home" && event.key !== "End") return
+                    event.preventDefault()
+                    const next = event.key === "Home" ? 0 : event.key === "End" ? efforts.length - 1
+                      : Math.max(0, Math.min(efforts.length - 1, position + (step ?? 0)))
+                    if (model && (persistent || next !== position)) {
+                      setPreview(next)
+                      onSelect(model.id, efforts[next]!.id)
+                    }
                   }}
-                >{max && <EffortSparks />}</div>
-                {efforts.map((item, position) => (
-                  <span key={item.id} className="pointer-events-none absolute top-1/2 size-1 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ left: center(position), background: position < preview ? "rgb(255 255 255 / .7)" : "#b6b6b6" }} />
-                ))}
-                <span
-                  className={`pointer-events-none absolute top-1/2 size-[22px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow ${drag ? "" : "transition-[left] duration-200"}`}
-                  style={{ left: center(position) }}
-                />
-              </div>
-            ) : null}
+                  className="relative mx-1 h-[22px] flex-1 touch-none select-none rounded-full bg-[#e8e9eb] dark:bg-muted"
+                  onPointerDown={(event) => {
+                    event.currentTarget.setPointerCapture(event.pointerId)
+                    setDrag(true)
+                    paint(event.clientX)
+                  }}
+                  onPointerMove={(event) => { if (drag) paint(event.clientX) }}
+                  onPointerUp={(event) => {
+                    const next = paint(event.clientX)
+                    setDrag(false)
+                    const option = efforts[next]
+                    if (option && option.enabled && model) onSelect(model.id, option.id)
+                  }}
+                  onPointerCancel={() => { setDrag(false); setPreview(index) }}
+                >
+                  <div
+                    className={`absolute inset-y-0 left-0 rounded-full ${drag ? "" : "transition-[width] duration-200"}`}
+                    style={{
+                      width: position === 0 ? 0 : center(position),
+                      background: max ? "linear-gradient(90deg,#2f3fd6,#5b4ff0 45%,#9b6cf7 75%,#c9b6fb)" : "linear-gradient(90deg,#8aa6f5,#3b5bdb)",
+                    }}
+                  >{max && <EffortSparks />}</div>
+                  {showPersistent && <PersistentTrack thumb={false} />}
+                  {!showPersistent && efforts.map((item, position) => (
+                    <span key={item.id} className="pointer-events-none absolute top-1/2 size-1 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ left: center(position), background: position < preview ? "rgb(255 255 255 / .7)" : "#b6b6b6" }} />
+                  ))}
+                  {!showPersistent && <span
+                    className={`pointer-events-none absolute top-1/2 size-[22px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow ${drag ? "" : "transition-[left] duration-200"}`}
+                    style={{ left: center(position) }}
+                  />}
+                </div>
+              ) : null}
+              {model && <PersistentModeButton inline previousLevel={previousLevel} options={options} value={selectedReasoning}
+                disabled={disabled || !model.enabled} onChange={id => onSelect(model.id, id)} />}
+            </div>
           </div>
         )}
       </PopoverContent>

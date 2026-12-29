@@ -10,12 +10,17 @@ import { useAuth } from "@/components/auth/auth-context"
 import { AiChoiceCard } from "@/components/ai-choice-card"
 import { SessionAgentIcon } from "@/components/sidebar/session-agent-icon"
 import { TeamEffortSlider } from "@/components/team/team-effort-slider"
+import { PersistentModeButton } from "@/components/session/persistent-mode"
 import { newSessionStepList, projectEntryState } from "@/features/new-session/entry"
+import { directoryHint, projectHint, type GitHint } from "@/features/new-session/workspace-git"
+import { findWorkspaceProject } from "@/features/dashboard/project-workspaces"
+import { projectGitApi } from "@/features/dashboard/project-git"
 import { useWorkspace } from "@/components/workspace-context"
 import { dashboardApi } from "@/features/dashboard/api"
 import type { DeviceRuntimeView, FsEntry } from "@/features/dashboard/types"
 import type { ProtocolModelItem } from "@/generated/protocol/v1_2/model-catalog-response"
-import { catalogItemEnabled, selectionIdForModelCatalog } from "@/components/session/catalog-selection"
+import { selectionIdForModelCatalog } from "@/components/session/catalog-selection"
+import { instanceKey, previewCatalog, selectionFor, useModelCatalogs, type RuntimeInstance } from "@/features/new-session/use-model-catalogs"
 import { committeesApi } from "@/features/team/api"
 import {
   SPEAK_MODES,
@@ -27,9 +32,7 @@ import { ApiError } from "@/lib/api/errors"
 
 type Step = 1 | 2 | 3 | 4
 
-type RuntimeInstance = { version?: string; connectorId: string; runtimeId: string; type: string }
 type Candidate = { type: string; label: string; count: number; instances: RuntimeInstance[] }
-type Catalog = { stale?: boolean; source?: string; fetchedAt?: string; models: ProtocolModelItem[]; error: string }
 type AiConfig = { explicit?: boolean; model: string; effort: string; speakMode: SpeakMode }
 
 const MAX_AI = 3
@@ -63,7 +66,7 @@ function parentPath(path: string, windows: boolean): string | null {
 
 function enabledReasoning(models: ProtocolModelItem[], modelId: string) {
   const model = models.find((item) => item.id === modelId)
-  return (model?.reasoningItems ?? []).filter((item) => catalogItemEnabled(item) && item.selectionId)
+  return model?.reasoningItems ?? []
 }
 
 function defaultConfig(models: ProtocolModelItem[], current?: AiConfig): AiConfig {
@@ -76,7 +79,7 @@ function defaultConfig(models: ProtocolModelItem[], current?: AiConfig): AiConfi
   }
 }
 
-export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: string; fromTeam?: boolean }) {
+export function NewSessionPage({ projectId, fromTeam = false, embedded = false }: { projectId?: string; fromTeam?: boolean; embedded?: boolean }) {
   const t = useTranslations("pages.newSession")
   const tTeam = useTranslations("team")
   const { connectors, projects, runtimes, openSession, refreshData, navigate, createProject, resolveProject } = useWorkspace()
@@ -87,8 +90,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
   const [step, setStep] = React.useState<Step>(1)
   const [selectedTypes, setSelectedTypes] = React.useState<string[]>([])
   const [connectorId, setConnectorId] = React.useState<string | null>(null)
-  const [catalogs, setCatalogs] = React.useState<Record<string, Catalog>>({})
-  const [configs, setConfigs] = React.useState<Record<string, AiConfig>>({})
+  const [choices, setChoices] = React.useState<Record<string, AiConfig>>({})
   const [inventory, setInventory] = React.useState<DeviceRuntimeView[]>([])
   const [text, setText] = React.useState("")
   const [creating, setCreating] = React.useState(false)
@@ -99,8 +101,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
   const [selectedPath, setSelectedPath] = React.useState<string | null>(null)
   const [dirLoading, setDirLoading] = React.useState(true)
   const [dirError, setDirError] = React.useState<string | null>(null)
-  const [gitDirs, setGitDirs] = React.useState<Record<string, boolean>>({})
-  const [currentIsGit, setCurrentIsGit] = React.useState(false)
+  const [gitDirs, setGitDirs] = React.useState<Record<string, GitHint>>({})
 
   // 「换位置」drops the project shortcut and returns to the full four-step flow.
   const [relocated, setRelocated] = React.useState(false)
@@ -145,7 +146,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
     for (const connector of connectors) {
       for (const runtime of allRuntimes.filter((item) => item.connectorId === connector.id)) {
         const type = runtime.runtimeType || runtime.runtimeId
-        if (!type) continue
+        if (!type || runtime.present === false) continue
         const current: Candidate = seen.get(type) ?? {
           type,
           label: runtime.typeDisplayName || runtime.displayName || type,
@@ -218,73 +219,41 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
     )
   }, [candidates, connectors, fixedConnectorId, selectedTypes])
 
-  const selectedInstances = React.useMemo(() => {
-    if (!effectiveConnectorId) return []
-    return selectedTypes.map((type) => {
-      const instance = candidates
-        .find((candidate) => candidate.type === type)
-        ?.instances.find((item) => item.connectorId === effectiveConnectorId)
-      return instance ? { type, instance } : null
-    })
-  }, [candidates, effectiveConnectorId, selectedTypes])
-  const instancesReady = selectedTypes.length > 0 && selectedInstances.length === selectedTypes.length && selectedInstances.every(Boolean)
-
-  const [revision, reloadModels] = React.useReducer((n: number) => n + 1, 0)
-  const catalogCache = React.useMemo(() => new Map<string, Catalog>(), [token])
-  React.useEffect(() => {
-    if (!selectedTypes.length) return
-    const timer = window.setInterval(() => { if (!document.hidden) reloadModels() }, 60000)
-    window.addEventListener("online", reloadModels)
-    return () => { window.clearInterval(timer); window.removeEventListener("online", reloadModels) }
-  }, [selectedTypes.length])
-  const targets = JSON.stringify(selectedTypes.map(type => {
-    const list = (candidates.find(c => c.type === type)?.instances ?? [])
-      .filter(i => connectors.some(c => c.id === i.connectorId && c.status === "online"))
-    return { type, instance: effectiveConnectorId ? list.find(i => i.connectorId === effectiveConnectorId) : list[0] }
+  const onlineTargets = targetConnectors.filter(device => device.status === "online")
+  const targets = selectedTypes.flatMap(type =>
+    (candidates.find(candidate => candidate.type === type)?.instances ?? [])
+      .filter(instance => onlineTargets.some(device => device.id === instance.connectorId)),
+  )
+  const { results, reloadModels } = useModelCatalogs(token, targets)
+  const catalogs: Record<string, ReturnType<typeof previewCatalog>> = step !== 1 ? {} : Object.fromEntries(selectedTypes.map(type => {
+    const entries = targets.filter(target => target.type === type).map(target => results[instanceKey(target)])
+    return [type, entries.length ? previewCatalog(entries) : { models: [], error: t("noDevices"), stale: true }]
   }))
-  React.useEffect(() => {
-    setCatalogs({})
-    if (!token) return
-    const controller = new AbortController()
-    for (const { type, instance } of JSON.parse(targets) as { type: string; instance?: RuntimeInstance }[]) {
-      const key = JSON.stringify(instance)
-      const cached = instance && catalogCache.get(key)
-      if (cached) setCatalogs(current => ({ ...current, [type]: { ...cached, stale: true } }))
-      const fail = (error: string) => {
-        if (!controller.signal.aborted) setCatalogs(current => ({ ...current, [type]: { models: [], ...cached, stale: true, error } }))
-      }
-      if (!instance) { fail("设备离线"); continue }
-      const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(15000)])
-      const timedOut = () => fail("读取超时")
-      signal.addEventListener("abort", timedOut, { once: true })
-      void dashboardApi.getConnectorRuntimeModelCatalog(token, instance.connectorId, instance.runtimeId, signal)
-        .then(({ catalog }) => {
-          if (signal.aborted) return fail("读取超时")
-          if (catalog?.runtime && catalog.runtime !== type) return fail("模型目录与 AI 不匹配")
-          const models = (catalog?.models ?? []).filter(item =>
-            catalogItemEnabled(item) && (item.selectionId || item.reasoningItems?.some(r => catalogItemEnabled(r) && r.selectionId)))
-
-          const info = catalog as typeof catalog & { source?: string; fetchedAt?: string; stale?: boolean; status?: string }
-          const status = info?.status
-          const error = status === "unconfigured" ? "未配置 Provider" : status === "offline" ? "Provider 离线"
-            : status === "failed" ? "部分模型读取失败" : status === "empty" ? "Provider 没有模型"
-            : info?.stale ? "目录已过期，请刷新" : ""
-          const entry = { models, error, source: info?.source, fetchedAt: info?.fetchedAt,
-            stale: Boolean(info?.stale && status !== "failed") }
-          catalogCache.set(key, entry)
-          setCatalogs(current => ({ ...current, [type]: entry }))
-          setConfigs(current => {
-            const existing = current[type]
-            if (existing && selectionIdForModelCatalog({ ...catalog, models }, existing.model, existing.effort)) return current
-            if (existing?.explicit) return current
-            return { ...current, [type]: defaultConfig(models, existing) }
-          })
-        })
-        .catch(cause => fail(signal.aborted ? "读取超时" : cause instanceof Error ? cause.message : "读取失败"))
-        .finally(() => signal.removeEventListener("abort", timedOut))
+  const configs = step !== 1 ? choices : Object.fromEntries(selectedTypes.map(type => {
+    const choice = choices[type]
+    return [type, choice?.explicit ? choice : defaultConfig(catalogs[type]?.models ?? [], choice)]
+  }))
+  const matchingInstance = (type: string, device: string) => {
+    for (const instance of targets) {
+      if (instance.type !== type || instance.connectorId !== device) continue
+      const selectionId = selectionFor(results[instanceKey(instance)], configs[type])
+      if (selectionId) return { type, instance, selectionId }
     }
-    return () => controller.abort()
-  }, [targets, revision, token, catalogCache])
+    return null
+  }
+  const selectedInstances = selectedTypes.flatMap(type => {
+    const match = effectiveConnectorId && matchingInstance(type, effectiveConnectorId)
+    return match ? [match] : []
+  })
+  const instancesReady = selectedTypes.length > 0 && selectedInstances.length === selectedTypes.length
+  const compatibleDevices = onlineTargets.filter(device =>
+    selectedTypes.length > 0 && selectedTypes.every(type => matchingInstance(type, device.id)),
+  )
+  const checkingDevice = (id: string) => targets.some(target => {
+    if (target.connectorId !== id) return false
+    const entry = results[instanceKey(target)]
+    return !entry || entry.pending
+  })
 
   const toggleType = (type: string) => {
     defaultPrefilled.current = true
@@ -303,10 +272,10 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
   // Reuse the same request for device prefetch, Git badges and navigation.
   const readDir = React.useMemo(() => {
     const cache = new Map<string, { until: number; request: ReturnType<typeof dashboardApi.connectorFsList> }>()
-    return (device: string, root: string) => {
+    return (device: string, root: string, refresh = false) => {
       const key = JSON.stringify([device, root])
       const prior = cache.get(key)
-      if (prior && prior.until > Date.now()) return prior.request
+      if (!refresh && prior && prior.until > Date.now()) return prior.request
       const request = dashboardApi.connectorFsList(token, device, { root, path: "." })
       cache.set(key, { until: Date.now() + 10000, request })
       if (cache.size > 48) cache.delete(cache.keys().next().value!)
@@ -318,19 +287,6 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
     if (step === 2 && token && effectiveConnectorId) void readDir(effectiveConnectorId, "~").catch(() => undefined)
   }, [step, token, effectiveConnectorId, readDir])
   const dirVersion = React.useRef(0)
-  const gitChecks = React.useRef(new Set<string>())
-  const checkGit = React.useCallback(async (entry: FsEntry) => {
-    if (!token || !effectiveConnectorId || gitChecks.current.has(entry.path)) return
-    gitChecks.current.add(entry.path)
-    try {
-      const response = await readDir(effectiveConnectorId, entry.path)
-      if (dirConnector.current !== effectiveConnectorId) return
-      const git = (response.result.entries ?? []).some((child) => child.name === ".git" && child.type === "directory")
-      setGitDirs((current) => ({ ...current, [entry.path]: git }))
-    } catch {
-      gitChecks.current.delete(entry.path)
-    }
-  }, [effectiveConnectorId, token, readDir])
 
   const loadedKey = React.useRef("")
   const loadDir = React.useCallback(async (target: string) => {
@@ -345,13 +301,18 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
       const list = Array.isArray(response.result.entries) ? response.result.entries : []
       setBrowsePath(resolved)
       setEntries(list)
-      const git = list.some((entry) => entry.name === ".git" && entry.type === "directory")
-      setCurrentIsGit(git)
-      setGitDirs((current) => ({ ...current, [resolved]: git }))
+      setGitDirs({})
       loadedKey.current = `${effectiveConnectorId}:${resolved}`
       const pending = list.filter(item => item.type === "directory" && !item.name.startsWith(".")).slice(0, 30)
       const scan = async () => {
-        while (pending.length && version === dirVersion.current) await checkGit(pending.shift()!)
+        while (pending.length && version === dirVersion.current) {
+          const entry = pending.shift()!
+          try {
+            const child = await readDir(effectiveConnectorId, entry.path)
+            if (version !== dirVersion.current) return
+            setGitDirs(current => ({ ...current, [entry.path]: directoryHint(child.result) }))
+          } catch { /* Selection retries independently of the optional badge scan. */ }
+        }
       }
       for (let i = 0; i < 3; i++) void scan()
     } catch (cause) {
@@ -361,7 +322,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
     } finally {
       if (version === dirVersion.current) setDirLoading(false)
     }
-  }, [checkGit, effectiveConnectorId, readDir, t, token])
+  }, [effectiveConnectorId, readDir, t, token])
 
   const dirConnector = React.useRef<string | null>(null)
   React.useEffect(() => {
@@ -376,8 +337,6 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
       setBrowsePath("")
       setEntries([])
       setSelectedPath(null)
-      setCurrentIsGit(false)
-      gitChecks.current.clear()
       setGitDirs({})
       void loadDir("~")
       return
@@ -396,6 +355,9 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
   const goNext = async () => {
     setError(null)
     if (step === 1) {
+      // Keep even untouched defaults exactly as shown when leaving the AI step.
+      setChoices(Object.fromEntries(Object.entries(configs).map(([type, config]) => [type, { ...config, explicit: true }])))
+      if (!instancesReady) setConnectorId(null)
       if (fixedProject) setStep(4)
       else setStep(2)
     } else if (step === 2) setStep(3)
@@ -426,11 +388,12 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
   const changeLocation = () => {
     setRelocated(true)
     setError(null)
-    setStep(selectedTypes.length > 0 ? 2 : 1)
+    setStep(step === 4 ? 2 : 1)
   }
 
   const goBack = () => {
     if (makingFolder) return
+    setError(null)
     if (step === 4) setStep(fixedProject ? 1 : 3)
     else if (step === 3) setStep(2)
     else if (step === 2) setStep(1)
@@ -439,16 +402,60 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
   const canNext = !fixedProjectEntry.canProceed
     ? false
     : step === 1
-    ? selectedTypes.length > 0 && (!fromTeam || selectedTypes.length >= 2) && (fixedProject ? visibleCandidates.length > 0 : true)
+    ? compatibleDevices.length > 0 && (!fromTeam || selectedTypes.length >= 2)
     : step === 2
       ? Boolean(connectorId) && instancesReady
       : step === 3
-        ? Boolean(selectedPath) && !dirLoading && !dirError
-        : Boolean(text.trim()) && !creating
+        ? Boolean(selectedPath) && !dirLoading && !dirError && instancesReady
+        : Boolean(text.trim()) && !creating && instancesReady
 
-  const selectedGit = selectedPath
-    ? gitDirs[selectedPath] ?? (selectedPath === browsePath ? currentIsGit : false)
-    : currentIsGit
+  const gitPath = step >= 3 && !folderName.trim() ? fixedProject?.workspacePath ?? selectedPath : null
+  const deviceOs = activeConnector?.deviceOs
+  const gitProjectId = gitPath && effectiveConnectorId
+    ? (fixedProject ?? findWorkspaceProject(createdFolder ? [createdFolder, ...projects] : projects, effectiveConnectorId, gitPath, deviceOs))?.id
+    : undefined
+  const [gitRevision, retryGit] = React.useReducer(n => n + 1, 0)
+  const gitKey = JSON.stringify([effectiveConnectorId, gitPath, gitProjectId, gitRevision])
+  const [gitResult, setGitResult] = React.useState<{ key: string; hint: GitHint } | null>(null)
+  const selectedGit: GitHint = gitResult?.key === gitKey ? gitResult.hint : { kind: "checking" }
+
+  // Never create a project just to inspect it, or wait for this hint to send a message.
+  React.useEffect(() => {
+    if (!token || !effectiveConnectorId || !gitPath) return
+    const controller = new AbortController()
+    const timer = window.setTimeout(() => {
+      controller.abort()
+      setGitResult({ key: gitKey, hint: { kind: "unknown" } })
+    }, 5000)
+    const inspect = async (): Promise<GitHint> => {
+      if (gitProjectId) {
+        const status = await projectGitApi.status(token, gitProjectId, controller.signal)
+        return projectHint(status, gitPath, deviceOs)
+      }
+      return directoryHint((await readDir(effectiveConnectorId, gitPath, gitRevision > 0)).result)
+    }
+    setGitResult(null)
+    void inspect().catch((): GitHint => ({ kind: "unknown" })).then(hint => {
+      window.clearTimeout(timer)
+      if (!controller.signal.aborted) setGitResult({ key: gitKey, hint })
+    })
+    return () => { controller.abort(); window.clearTimeout(timer) }
+  }, [token, effectiveConnectorId, gitPath, gitProjectId, deviceOs, gitKey, gitRevision, readDir])
+
+  const gitNote = gitPath ? (
+    <span role="status" data-slot="workspace-git-status" data-kind={selectedGit.kind}>
+      {selectedGit.kind === "subdirectory" ? t("gitSubdirectory", { root: selectedGit.root })
+        : selectedGit.kind === "repository" ? t("gitRoot")
+        : selectedGit.kind === "folder" ? t("gitFolder")
+        : selectedGit.kind === "checking" ? t("gitChecking")
+        : selectedGit.kind === "marker" ? t("gitMarkerNote")
+        : selectedGit.kind === "unverified" ? t("gitUnverified")
+        : t("gitUnknown")}
+      {selectedGit.kind === "unknown" && (
+        <button type="button" className="ml-2 text-primary underline" onClick={retryGit}>{t("retryGit")}</button>
+      )}
+    </span>
+  ) : null
 
   const create = async () => {
     if (fixedProjectIssue) {
@@ -466,25 +473,16 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
     setCreating(true)
     setError(null)
     try {
-      for (const type of selectedTypes) {
-        const config = configs[type]
-        if (!config || !catalogs[type] || catalogs[type].stale || !selectionIdForModelCatalog(
-          { models: catalogs[type].models } as never, config.model, config.effort,
-        )) throw new Error("请返回第一步刷新并选择可用模型")
-      }
       const project = fixedProject ?? (createdFolder && createdFolder.connectorId === effectiveConnectorId && createdFolder.workspacePath === selectedPath ? createdFolder : null) ?? await resolveProject({
         connectorId: effectiveConnectorId ?? "",
         workspacePath: selectedPath ?? "",
       })
-      const instances = selectedInstances.filter((item): item is { type: string; instance: RuntimeInstance } => Boolean(item))
-      if (instances.length !== selectedTypes.length || instances.length === 0) throw new Error(t("aiUnavailable"))
-
-      if (instances.length > 1) {
+      if (selectedInstances.length > 1) {
         const committee = await committeesApi.create(token, {
           connectorId: project.connectorId,
           projectId: project.id,
           topic: text.trim().slice(0, 8000),
-          members: instances.map(({ type, instance }) => ({
+          members: selectedInstances.map(({ type, instance }) => ({
             connectorId: project.connectorId,
             runtimeId: instance.runtimeId,
             speakMode: configs[type]?.speakMode ?? "active",
@@ -498,12 +496,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
         return
       }
 
-      const { type, instance } = instances[0]!
-      const config = configs[type]
-      const catalog = catalogs[type]
-      const selectionId = catalog && config
-        ? selectionIdForModelCatalog({ models: catalog.models } as never, config.model, config.effort) : null
-      if (!selectionId) throw new Error("请返回第一步刷新并选择可用模型")
+      const { instance, selectionId } = selectedInstances[0]!
       const created = await dashboardApi.createAndStartSession(token, {
         connectorId: project.connectorId,
         projectId: project.id,
@@ -513,7 +506,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
         cwd: project.workspacePath,
         content: text.trim(),
         clientMessageId: crypto.randomUUID(),
-        ...(selectionId ? { selections: { model: selectionId } } : {}),
+        selections: { model: selectionId },
       })
       await refreshData()
       openSession(created.session.id)
@@ -536,7 +529,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
   return (
     <div className="mx-auto w-full max-w-[760px] px-6 py-5 pb-20">
       <div className="mb-4 flex items-center gap-2">
-        <button className="text-sm text-muted-foreground hover:text-foreground" onClick={() => navigate("home")}>{t("back")}</button>
+        {!embedded && <button className="text-sm text-muted-foreground hover:text-foreground" onClick={() => navigate("home")}>{t("back")}</button>}
         <h1 className="text-[15px] font-semibold">{fromTeam ? t("titleDiscussion") : t("title")}</h1>
       </div>
 
@@ -573,7 +566,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
                   ? t("normalSelected", { name: visibleCandidates.find((candidate) => candidate.type === selectedTypes[0])?.label ?? selectedTypes[0] ?? "" })
                   : t("groupSelected", { count: selectedTypes.length })}
           </p>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(145px,100%),1fr))] gap-3">
             {visibleCandidates.map((candidate) => {
               const selected = selectedTypes.includes(candidate.type)
               return (
@@ -584,116 +577,6 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
             })}
           </div>
           {visibleCandidates.length === 0 && !fixedProjectIssue ? <p className="text-xs text-muted-foreground">{fixedProject ? t("noAgentsForProject") : t("noAgents")}</p> : null}
-
-          {selectedTypes.length > 0 ? (
-            <div className="mt-4" data-slot="new-session-config">
-              <div className="mb-1.5 flex items-center gap-2 text-xs text-muted-foreground">
-                <span>{t("modelAndEffort")}</span>
-                {fromTeam ? <span className="text-[11px]">{t("modelAndEffortDiscussion")}</span> : null}
-              </div>
-              <div className="space-y-2">
-                {selectedTypes.map((type) => {
-                  const candidate = visibleCandidates.find((item) => item.type === type)
-                  const catalog = catalogs[type]
-                  const config = configs[type]
-                  const invalidChoice = config?.explicit && catalog && !selectionIdForModelCatalog(
-                    { models: catalog.models } as never, config.model, config.effort)
-                  const reasoning = catalog && config ? enabledReasoning(catalog.models, config.model) : []
-                  return (
-                    <div key={type} data-slot="new-session-ai-config" data-ai={type} className="rounded-xl border bg-card px-3 py-2.5">
-                      <div className="mb-1.5 flex items-center gap-2">
-                        <span className="flex size-6 items-center justify-center [&>svg]:size-5">
-                          <SessionAgentIcon runtime={type} runtimeType={type} colored />
-                        </span>
-                        <b className="min-w-0 truncate text-[13px] font-semibold">{candidate?.label ?? type}</b>
-                        {invalidChoice ? <span className="text-xs text-destructive">已选模型或思考强度不可用，请重新选择</span> : null}
-                        {catalog?.error ? <span className="ml-auto text-[11px] text-destructive">{t("catalogFailed")} · {catalog.error}</span> : null}
-                        <button type="button" className="ml-auto text-xs text-primary" onClick={reloadModels}>刷新模型</button>
-                      </div>
-                      <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
-                        <span className="w-[60px] shrink-0 text-xs text-muted-foreground">{t("modelLabel")}</span>
-                        <select
-                          data-slot="new-session-model"
-                          aria-label={`${candidate?.label ?? type} ${t("modelLabel")}`}
-                          className="h-[30px] min-w-[180px] max-w-full rounded-lg border bg-background px-2 text-[13px] outline-none focus:border-[#3b5bdb] disabled:opacity-60"
-                          onFocus={() => reloadModels()}
-                          title={[catalog?.source, catalog?.fetchedAt, catalog?.stale ? "缓存待确认" : ""].filter(Boolean).join(" · ")}
-                          value={invalidChoice ? "" : config?.model ?? ""}
-                          disabled={!catalog || catalog.models.length === 0}
-                          onChange={(event) => {
-                            const modelId = event.target.value
-                            const choices = enabledReasoning(catalog?.models ?? [], modelId)
-                            setConfigs((current) => ({
-                              ...current,
-                              [type]: {
-                                explicit: true,
-                                model: modelId,
-                                effort: choices.find((item) => item.default)?.id ?? choices[0]?.id ?? "",
-                                speakMode: current[type]?.speakMode ?? "active",
-                              },
-                            }))
-                          }}
-                        >
-                          {invalidChoice ? <option disabled value="">请重新选择模型</option> : null}
-                          {!catalog ? <option value="">{t("loadingModels")}</option> : null}
-                          {catalog && catalog.models.length === 0 ? <option value="">{t("noModels")}</option> : null}
-                          {catalog?.models.map((item) => (
-                            <option key={item.id} value={item.id} disabled={item.metadata?.enabled === false}>
-                              {item.group?.displayName ? `${item.group.displayName} · ` : ""}{item.displayName || item.id}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
-                        <span className="w-[60px] shrink-0 text-xs text-muted-foreground">{t("effortLabel")}</span>
-                        {reasoning.length > 0 && config ? (
-                          <TeamEffortSlider
-                            values={reasoning.map((item) => ({ id: item.id, label: item.displayName || item.id }))}
-                            value={config.effort}
-                            ariaLabel={`${candidate?.label ?? type} ${t("effortLabel")}`}
-                            onChange={(effort) => setConfigs((current) => ({
-                              ...current,
-                              [type]: { ...(current[type] ?? config), effort, explicit: true },
-                            }))}
-                          />
-                        ) : (
-                          <span className="text-xs text-muted-foreground">{catalog?.models.length ? t("noEffort") : "—"}</span>
-                        )}
-                      </div>
-                      {fromTeam ? (
-                        <div className="mt-1.5">
-                          <div className="flex flex-wrap items-center gap-2.5">
-                            <span className="w-[60px] shrink-0 text-xs text-muted-foreground">{t("speakModeLabel")}</span>
-                            <div className="inline-flex rounded-lg bg-muted p-[3px]">
-                              {SPEAK_MODES.map((mode) => (
-                                <button
-                                  key={mode}
-                                  type="button"
-                                  data-slot="new-session-speak-mode"
-                                  data-mode={mode}
-                                  title={tTeam(speakModeDescriptionKey(mode) as never)}
-                                  className={`rounded-md px-2.5 py-[3px] text-xs ${config?.speakMode === mode ? "bg-background font-semibold text-foreground shadow-sm" : "text-muted-foreground"}`}
-                                  onClick={() => setConfigs((current) => ({
-                                    ...current,
-                                    [type]: { ...(current[type] ?? defaultConfig(catalog?.models ?? [])), speakMode: mode },
-                                  }))}
-                                >
-                                  {speakModeLabel(mode, (key) => tTeam(key as never))}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                          <p className="mt-1 pl-[70px] text-xs text-muted-foreground">
-                            {tTeam(speakModeDescriptionKey(config?.speakMode ?? "active") as never)}
-                          </p>
-                        </div>
-                      ) : null}
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
-          ) : null}
         </section>
       ) : null}
 
@@ -704,18 +587,21 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
           <div className="grid gap-2 sm:grid-cols-2">
             {targetConnectors.map((connector) => {
               const online = connector.status === "online"
+              const compatible = compatibleDevices.some(device => device.id === connector.id)
               return (
                 <button
                   key={connector.id}
                   type="button"
                   data-slot="new-session-device"
                   data-connector={connector.id}
-                  disabled={!online}
+                  disabled={!compatible}
                   className={`flex items-center gap-2 rounded-xl border p-3 text-left disabled:cursor-not-allowed disabled:opacity-45 ${connectorId === connector.id ? "border-[#3b5bdb] bg-[#edf1fd] dark:border-[#6d8ef0] dark:bg-[#3b5bdb]/15" : "bg-card"}`}
                   onClick={() => { setConnectorId(connector.id); setSelectedPath(null) }}
                 >
                   <span className={`size-2 rounded-full ${online ? "bg-emerald-600" : "bg-muted-foreground/40"}`} />
                   <span className="min-w-0 flex-1 truncate">{connector.name}</span>
+                  {compatible ? <span className="text-xs text-emerald-700 dark:text-emerald-400">{t("supportsChoice")}</span> : null}
+                  {online && !compatible ? <span className="text-xs">{checkingDevice(connector.id) ? t("checkingDevice") : t("unsupportedChoice")}</span> : null}
                   {!online ? <span className="text-[11px] text-muted-foreground">{t("offline")}</span> : null}
                 </button>
               )
@@ -723,6 +609,120 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
           </div>
           {targetConnectors.length === 0 ? <p className="text-xs text-muted-foreground">{t("noDevices")}</p> : null}
         </section>
+      ) : null}
+
+      {selectedTypes.length > 0 && step === 1 ? (
+        <div className="mt-4" data-slot="new-session-config">
+          <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <span>{t("modelAndEffort")}</span>
+            {onlineTargets.length > 1 && <span>{t("allDevices")}</span>}
+            {fromTeam ? <span className="text-[11px]">{t("modelAndEffortDiscussion")}</span> : null}
+          </div>
+          <div className="space-y-2">
+            {selectedTypes.map((type) => {
+              const candidate = visibleCandidates.find((item) => item.type === type)
+              const catalog = catalogs[type]
+              const config = configs[type]
+              const invalidChoice = config?.explicit && catalog && !selectionIdForModelCatalog(catalog, config.model, config.effort)
+              const reasoning = catalog && config && !invalidChoice ? enabledReasoning(catalog.models, config.model) : []
+              const setEffort = (effort: string) => {
+                if (!config) return
+                setChoices(current => ({ ...current, [type]: { ...config, effort, explicit: true } }))
+              }
+              return (
+                <div key={type} data-slot="new-session-ai-config" data-ai={type} className="rounded-xl border bg-card px-3 py-2.5">
+                  <div className="mb-1.5 flex flex-wrap items-center gap-2">
+                    <span className="flex size-6 items-center justify-center [&>svg]:size-5">
+                      <SessionAgentIcon runtime={type} runtimeType={type} colored />
+                    </span>
+                    <b className="min-w-0 truncate text-[13px] font-semibold">{candidate?.label ?? type}</b>
+                    {catalog?.pending ? <span role="status" className="text-xs text-muted-foreground">{t("loadingModels")}</span> : invalidChoice ? <span className="text-xs text-destructive">{t("invalidChoice")}</span> : null}
+                    {catalog?.error ? <span className="ml-auto text-[11px] text-destructive">{t("catalogFailed")} · {catalog.error}</span> : null}
+                    <button type="button" className="ml-auto text-xs text-primary" onClick={reloadModels} disabled={creating}>{t("refreshModels")}</button>
+                  </div>
+                  <div className="mt-1.5 flex items-center gap-2.5">
+                    <span className="w-[60px] shrink-0 text-xs text-muted-foreground">{t("modelLabel")}</span>
+                    <select
+                      data-slot="new-session-model"
+                      aria-label={`${candidate?.label ?? type} ${t("modelLabel")}`}
+                      className="h-[30px] min-w-[min(180px,calc(100%_-_110px))] rounded-lg border bg-background px-2 text-[13px] outline-none focus:border-[#3b5bdb] disabled:opacity-60"
+                      title={[catalog?.source, catalog?.fetchedAt, catalog?.pending ? t("loadingModels") : ""].filter(Boolean).join(" · ")}
+                      value={invalidChoice ? "" : config?.model ?? ""}
+                      disabled={creating || !catalog || catalog.models.length === 0 || catalog.stale}
+                      onChange={(event) => {
+                        const modelId = event.target.value
+                        const efforts = enabledReasoning(catalog?.models ?? [], modelId)
+                        setChoices((current) => ({
+                          ...current,
+                          [type]: {
+                            explicit: true,
+                            model: modelId,
+                            effort: efforts.find((item) => item.default)?.id ?? efforts[0]?.id ?? "",
+                            speakMode: current[type]?.speakMode ?? "active",
+                          },
+                        }))
+                      }}
+                    >
+                      {invalidChoice ? <option disabled value="">{t("reselectModel")}</option> : null}
+                      {!catalog ? <option value="">{t("loadingModels")}</option> : null}
+                      {catalog && catalog.models.length === 0 ? <option value="">{t("noModels")}</option> : null}
+                      {catalog?.models.map((item) => (
+                        <option key={item.id} value={item.id} disabled={item.metadata?.enabled === false}>
+                          {item.group?.displayName ? `${item.group.displayName} · ` : ""}{item.displayName || item.id}
+                        </option>
+                      ))}
+                    </select>
+                    {config && <PersistentModeButton key={config.model} options={reasoning} value={config.effort}
+                      disabled={creating || catalog?.stale} onChange={setEffort} />}
+                  </div>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
+                    <span className="w-[60px] shrink-0 text-xs text-muted-foreground">{t("effortLabel")}</span>
+                    {reasoning.length > 0 && config ? (
+                      <TeamEffortSlider
+                        values={reasoning.map((item) => ({ id: item.id, label: item.displayName || item.id }))}
+                        value={config.effort}
+                        disabled={creating || catalog?.stale}
+                        ariaLabel={`${candidate?.label ?? type} ${t("effortLabel")}`}
+                        onChange={setEffort}
+                      />
+                    ) : (
+                      <span className="text-xs text-muted-foreground">{catalog?.models.length ? t("noEffort") : "—"}</span>
+                    )}
+                  </div>
+                  {fromTeam ? (
+                    <div className="mt-1.5">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <span className="w-[60px] shrink-0 text-xs text-muted-foreground">{t("speakModeLabel")}</span>
+                        <div className="inline-flex rounded-lg bg-muted p-[3px]">
+                          {SPEAK_MODES.map((mode) => (
+                            <button
+                              key={mode}
+                              type="button"
+                              disabled={creating}
+                              data-slot="new-session-speak-mode"
+                              data-mode={mode}
+                              title={tTeam(speakModeDescriptionKey(mode) as never)}
+                              className={`rounded-md px-2.5 py-[3px] text-xs ${config?.speakMode === mode ? "bg-background font-semibold text-foreground shadow-sm" : "text-muted-foreground"}`}
+                              onClick={() => setChoices((current) => ({
+                                ...current,
+                                [type]: { ...(current[type] ?? defaultConfig(catalog?.models ?? [])), speakMode: mode },
+                              }))}
+                            >
+                              {speakModeLabel(mode, (key) => tTeam(key as never))}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <p className="mt-1 pl-[70px] text-xs text-muted-foreground">
+                        {tTeam(speakModeDescriptionKey(config?.speakMode ?? "active") as never)}
+                      </p>
+                    </div>
+                  ) : null}
+                </div>
+              )
+            })}
+          </div>
+        </div>
       ) : null}
 
       {step === 3 ? (
@@ -760,7 +760,8 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
             ) : (
               <>
                 {entries.filter((entry) => entry.type === "directory" && !entry.name.startsWith(".")).map((entry) => {
-                  const git = gitDirs[entry.path] === true
+                  const kind = entry.path === gitPath ? selectedGit.kind : gitDirs[entry.path]?.kind
+                  const git = kind === "repository" || kind === "marker"
                   return (
                     <button
                       key={entry.path}
@@ -774,7 +775,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
                     >
                       {git ? <FolderGit2 className="size-4 shrink-0 text-[#e8590c]" aria-hidden="true" /> : <Folder className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
                       <span className="min-w-0 flex-1 truncate">{entry.name}</span>
-                      {git ? <span className="text-[11px] text-[#e8590c]">{t("gitRepo")}</span> : null}
+                      {git ? <span className="text-[11px] text-[#e8590c]">{t(kind === "marker" ? "gitMarker" : "gitRepo")}</span> : null}
                     </button>
                   )
                 })}
@@ -799,11 +800,7 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
           </label>
           {error ? <p role="alert" className="text-xs text-destructive">{error}</p> : null}
           <p className="mt-1.5 text-[11px] text-muted-foreground" data-slot="folder-note">
-            {!selectedPath
-              ? t("folderClickHint")
-              : selectedGit
-                ? selectedTypes.length > 1 ? t("gitGroupNote") : t("gitSingleNote")
-                : selectedTypes.length > 1 ? t("plainGroupNote") : t("plainSingleNote")}
+            {!selectedPath ? t("folderClickHint") : folderName.trim() ? t("gitAfterCreate") : gitNote}
           </p>
           {selectedPath ? <p className="mt-0.5 text-[11px] text-muted-foreground">{selectedPath}</p> : null}
         </section>
@@ -838,13 +835,23 @@ export function NewSessionPage({ projectId, fromTeam = false }: { projectId?: st
           <div className="rounded-xl border bg-card px-3 py-2 text-xs text-muted-foreground" data-slot="new-session-summary">
             {selectedTypes.map((type) => visibleCandidates.find((candidate) => candidate.type === type)?.label ?? type).join(" + ")}
             {fixedProject ? ` · ${fixedProject.name}` : selectedPath ? ` · ${selectedPath}` : ""}
+            {gitNote && <div className="mt-1 break-all">{gitNote}</div>}
           </div>
           {error ? <p className="text-xs text-destructive">{error}</p> : null}
         </section>
       ) : null}
 
+      {step === 1 && selectedTypes.length > 0 && !fixedProjectIssue && !compatibleDevices.length &&
+        !onlineTargets.some(device => checkingDevice(device.id)) ? (
+          <p role="status" className="mt-3 text-xs text-destructive">{t("noCompatibleDevice")}</p>
+        ) : null}
+      {step >= 3 && !instancesReady && !fixedProjectIssue ? (
+        <p role="status" className="mt-3 text-xs text-muted-foreground">
+          {effectiveConnectorId && checkingDevice(effectiveConnectorId) ? t("checkingDevice") : t("returnToAi")}
+        </p>
+      ) : null}
       <div className="mt-5 flex items-center justify-between">
-        <button className="text-[13px] text-muted-foreground disabled:opacity-40" disabled={stepPosition <= 0 || creating} onClick={goBack} aria-busy={makingFolder}>{t("previous")}</button>
+        <button type="button" className="rounded-lg px-3 py-2 text-[13px] font-medium text-foreground/85 enabled:cursor-pointer enabled:hover:bg-muted enabled:hover:text-foreground disabled:text-muted-foreground disabled:opacity-40" disabled={stepPosition <= 0 || creating || makingFolder} onClick={goBack} aria-busy={makingFolder}>{t("previous")}</button>
         {step < 4 ? (
           <button className="rounded-lg bg-primary px-4 py-2 text-[13px] text-primary-foreground disabled:opacity-40" disabled={!canNext || makingFolder} onClick={goNext}>{t("next")}</button>
         ) : (

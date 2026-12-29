@@ -330,6 +330,7 @@ function WorkspaceMain() {
     page,
     newSessionProjectId,
     newSessionFrom,
+    creationEditorDraft,
     isLoading,
     routeReady,
     firstDevicePromptOpen,
@@ -365,11 +366,11 @@ function WorkspaceMain() {
     page === "devices" ? <DevicesPage /> :
     page === "board" ? <BoardPage /> :
     page === "tasks" ? <TasksPage /> :
-    page === "new" ? <NewSessionPage projectId={newSessionProjectId ?? undefined} fromTeam={newSessionFrom === "team"} /> :
+    page === "new" ? <NewSessionPage key={JSON.stringify([newSessionProjectId, newSessionFrom])} projectId={newSessionProjectId ?? undefined} fromTeam={newSessionFrom === "team"} /> :
     <div data-slot="session-home" className="flex h-full min-h-0 overflow-hidden bg-background max-[820px]:pb-14">
       <SessionListColumn />
       <div data-slot="session-home-composer" className="flex min-w-0 flex-1 flex-col overflow-auto max-[820px]:hidden">
-        <TaskComposer />
+        {creationEditorDraft ? <TaskComposer /> : <NewSessionPage embedded />}
       </div>
     </div>
   return (

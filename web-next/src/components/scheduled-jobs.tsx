@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/dialog";
 import { apiClient } from "@/lib/api";
 import { useWorkspace } from "@/components/workspace-context";
+import { effortDisplayName } from "@/components/session/catalog-selection";
 
 type Occurrence = {
   id: string;
@@ -92,6 +93,7 @@ export function ScheduledJobs({
               selectionId: string | null;
               displayName: string;
               reasoningItems: {
+                id: string;
                 selectionId: string | null;
                 displayName: string;
               }[];
@@ -115,7 +117,7 @@ export function ScheduledJobs({
                         ? [
                             {
                               id: e.selectionId,
-                              label: m.displayName + " · " + e.displayName,
+                              label: m.displayName + " · " + effortDisplayName(e.id, e.displayName),
                             },
                           ]
                         : [],
