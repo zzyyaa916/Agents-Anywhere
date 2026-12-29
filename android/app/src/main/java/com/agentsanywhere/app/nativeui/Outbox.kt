@@ -87,7 +87,7 @@ internal class Outbox(private val file:java.io.File) {
 @Composable internal fun QueueBar(queue:Outbox,path:String,a:Actions,idle:Boolean,version:String,refresh:()->Unit) {
     var expand by remember {mutableStateOf(false)}
     val first=queue.items.firstOrNull()
-    var sent by remember {mutableStateOf("")}
+    var sent by remember {mutableStateOf<String?>(null)}
     LaunchedEffect(idle,first?.id,queue.synced,version) {
         if(idle && queue.synced && first!=null && !a.busy && sent!=version) {
             sent=version

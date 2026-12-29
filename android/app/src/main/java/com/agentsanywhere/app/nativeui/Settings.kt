@@ -71,6 +71,7 @@ import com.agentsanywhere.app.feature.update.AppUpdateViewModel
                     Act("设备详情"){ctx.startActivity(Intent(SystemSettings.ACTION_APPLICATION_DETAILS_SETTINGS,android.net.Uri.parse("package:"+ctx.packageName)))}
                 }
                 "通知" -> Panel {
+                    AlertPreferences(api)
                     Act("通知设置"){ctx.startActivity(Intent(SystemSettings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(SystemSettings.EXTRA_APP_PACKAGE,ctx.packageName))}
                 }
                 "日志" -> Logs()

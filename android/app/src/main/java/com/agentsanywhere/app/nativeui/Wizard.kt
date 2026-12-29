@@ -106,7 +106,9 @@ internal fun J.pick(effort:String=""):Selection {
     var selected by remember { mutableStateOf(listOf<String>()) }
     val choices=remember { mutableStateMapOf<String,Selection>() }
     val modes=remember { mutableStateMapOf<String,String>() }
-    val op=rememberSaveable(draft,device,project?.id){operation()}
+    val op=rememberSaveable(draft,device,project?.id,selected,choices.toMap()){operation()}
+    val prefs=load("/preferences/ai")
+    var chose by remember {mutableStateOf(false)}
     fun previous(){step=if(nav.fixed!=null && step==3)0 else step-1}
     BackHandler(step>0 && !a.busy){previous()}
     Column {
@@ -114,7 +116,16 @@ internal fun J.pick(effort:String=""):Selection {
             Page {
                 val instances=inventory().filter { nav.fixed==null || it.device.id==nav.fixed?.cid }
                 val kinds=instances.map { it.kind }.distinct()
-                LaunchedEffect(kinds) { if(nav.multi && step==0 && selected.isEmpty())selected=kinds.take(3) }
+                LaunchedEffect(kinds,prefs.data) {
+                    if(!chose && step==0) {
+                        val default=aiName(prefs.data?.s("defaultRuntime").orEmpty())
+                        selected=when {
+                            nav.multi -> kinds.take(3)
+                            default in kinds -> listOf(default)
+                            else -> emptyList()
+                        }
+                    }
+                }
                 val catalogs=mutableMapOf<String,Resource>()
                 instances.filter { it.kind in selected }.forEach { i ->
                     key(i.key){catalogs[i.key]=load(i.path+"/catalogs/model")}
@@ -148,7 +159,7 @@ internal fun J.pick(effort:String=""):Selection {
                         Row(horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                             kinds.forEach { kind ->
                                 val on=kind in selected
-                                Surface(Modifier.weight(1f).clickable {selected=if(on)selected-kind else if(selected.size<3)selected+kind else selected;device=nav.fixed?.cid.orEmpty();project=nav.fixed},
+                                Surface(Modifier.weight(1f).clickable {chose=true;selected=if(on)selected-kind else if(selected.size<3)selected+kind else selected;device=nav.fixed?.cid.orEmpty();project=nav.fixed},
                                     color=if(on)blue.copy(alpha=.09f) else paper,border=BorderStroke(1.dp,if(on)blue else line),shape=RoundedCornerShape(16.dp)) {
                                     Column(Modifier.padding(vertical=14.dp,horizontal=3.dp),horizontalAlignment=Alignment.CenterHorizontally,
                                         verticalArrangement=Arrangement.spacedBy(8.dp)) {

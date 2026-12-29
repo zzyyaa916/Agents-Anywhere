@@ -28,6 +28,14 @@ class NativeLogicTest {
         assertEquals(0,plan.optInt("weekday"))
         assertEquals(7200,schedule(3,ZoneOffset.UTC,monday).getInt("intervalSeconds"))
     }
+    @Test fun conditionalSaveRejectsPartialFiles() {
+        val original=obj("path" to "example","content" to "old","sha256" to "v1")
+        assertEquals("v1",original.updateText("draft").s("ifMatch"))
+        assertEquals("old",original.s("content"))
+        for(flag in listOf("binary","truncated")){
+            assertTrue(runCatching {J(original.toString()).put(flag,true).updateText("draft")}.isFailure)
+        }
+    }
     @Test fun groupedCosts() {
         fun wallet(unit:String)=obj("accountKey" to unit,"balances" to JSONArray(listOf(obj("currency" to unit,"total" to "13.57"))))
         assertEquals("13.57",balance(listOf(wallet("CNY"),wallet("CNY"),wallet("USD"))).toString())
@@ -60,6 +68,7 @@ class NativeTest {
     private val calls=mutableListOf<String>()
     private val service=Service { path,method,_ ->
         calls.add(method+" "+path)
+        if(path.startsWith("/sessions?")) require(path.contains("limit=100"))
         when {
             path.startsWith("/cost-stats") -> J("""{"currency":"CNY","priceCurrency":"USD","exchangeRate":"6.67","totals":{"tokens":1040847160,"cost":"2246.03"},"byAI":[{"key":"claude_code","cost":"2245.64","tokens":1038085744},{"key":"dsh","cost":"0.39","tokens":2761416}],"byProject":[{"label":"测试项目","cost":"2246.03","tokens":1040847160}]}""")
             path=="/connectors" -> J("""{"connectors":[{"id":"d","name":"Mate 80 Demo","status":"online","deviceOs":"Linux"}]}""")
@@ -153,6 +162,18 @@ class NativeTest {
         c.onNodeWithText("会话").performClick()
         c.onNodeWithText("搜索会话").assertExists()
         assertTrue(calls.none { it.contains("snapshot") })
+    }
+    @Test fun jobEditorAndDeviceResources() {
+        nav.home(2);show()
+        c.onNodeWithText("编辑").performClick()
+        c.onNodeWithText("每天 09:00").assertExists()
+        c.onNodeWithText("关闭").performClick()
+        c.runOnIdle {nav.home(5)}
+        c.onNodeWithText("Mate 80 Demo").performClick()
+        c.onNodeWithText("刷新资源").assertExists()
+        c.onNodeWithText("重命名").performClick()
+        c.onNodeWithText("设备名称").assertExists()
+        assertTrue(calls.all {it.startsWith("GET ")})
     }
     @Test fun newSession() {
         nav.create();show()

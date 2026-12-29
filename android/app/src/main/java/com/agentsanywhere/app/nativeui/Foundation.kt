@@ -205,8 +205,13 @@ internal val ground @Composable get() = if (ink.red < .5f) Color(0xfff7f7f5) els
     OutlinedTextField(value,change,Modifier.fillMaxWidth(),label={Text(label)},shape=RoundedCornerShape(14.dp),
         minLines=lines,singleLine=lines==1,maxLines=if(lines==1) 1 else 10)
 }
-@Composable internal fun Sheet(title:String,close:()->Unit,content:@Composable ColumnScope.()->Unit) {
-    ModalBottomSheet(onDismissRequest=close,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true),containerColor=paper) {
+@Composable internal fun Sheet(title:String,close:()->Unit,guarded:Boolean=false,content:@Composable ColumnScope.()->Unit) {
+    val guard by rememberUpdatedState(guarded)
+    val attempt by rememberUpdatedState(close)
+    val sheet=rememberModalBottomSheetState(skipPartiallyExpanded=true,confirmValueChange={ value ->
+        if(value==SheetValue.Hidden && guard){attempt();false} else true
+    })
+    ModalBottomSheet(onDismissRequest=close,sheetState=sheet,containerColor=paper) {
         Row(Modifier.padding(horizontal=16.dp),verticalAlignment=Alignment.CenterVertically) {
             Heading(title,Modifier.weight(1f),18)
             Act("关闭",click=close)

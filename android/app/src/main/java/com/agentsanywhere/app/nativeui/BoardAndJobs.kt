@@ -129,7 +129,7 @@ internal fun schedule(i:Int,zone:ZoneId,now:Instant=Instant.now()):J {
                 Text(j.s("content"),maxLines=4,overflow=TextOverflow.Ellipsis)
                 val plan=j.optJSONObject("schedule") ?: J()
                 Note(when(plan.s("kind")){"daily"->"每天";"weekly"->"每周";"interval"->"每 "+plan.s("intervalSeconds")+" 秒";else->"一次性"}+" · "+plan.s("timezone"))
-                Note(if(enabled)"下次触发 "+j.s("nextRunAt").localTime() else "已停用",if(enabled)green else dim)
+                Note(if(enabled)"下次触发 "+j.s("nextRunAt").localTime().ifBlank{"—"} else "已停用",if(enabled)green else dim)
                 Wrap {
                     Act("立即运行",enabled=!a.busy){confirm="立即运行" to j}
                     Act("编辑"){editing=j}
@@ -168,6 +168,7 @@ internal fun schedule(i:Int,zone:ZoneId,now:Instant=Instant.now()):J {
     var project by rememberSaveable { mutableStateOf(job.s("projectId")) }
     var runtime by rememberSaveable { mutableStateOf(job.s("runtimeId")) }
     val bound=job.s("sessionId")!=""
+    if(name.length>120 || content.length>32000)Note("名称最多 120 字，指令最多 32000 字",red)
     Field("任务名称",name){name=it}
     Field("指令",content,4){content=it}
     val projects=load("/projects")
@@ -189,7 +190,7 @@ internal fun schedule(i:Int,zone:ZoneId,now:Instant=Instant.now()):J {
         presets.forEachIndexed { i,label -> Act(label,preset==i){preset=i} }
     }
     Feedback(a)
-    Act("保存",true,!a.busy && name.isNotBlank() && content.isNotBlank() && (bound || matches.any { it.runtime.rid==runtime })) {
+    Act("保存",true,!a.busy && name.isNotBlank() && name.length<=120 && content.isNotBlank() && content.length<=32000 && (bound || matches.any { it.runtime.rid==runtime })) {
         a.run {
             val body=if(bound)obj("sessionId" to job.s("sessionId")) else obj("projectId" to project,"runtimeId" to runtime,
                 "selections" to if(runtime==job.s("runtimeId"))job.optJSONObject("selections") ?: J() else J())

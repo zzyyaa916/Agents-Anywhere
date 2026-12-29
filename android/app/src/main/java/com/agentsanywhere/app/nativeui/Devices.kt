@@ -89,8 +89,8 @@ internal data class Instance(val device:J,val runtime:J) {
             Heading("中枢服务")
             Status(service)
             service.data?.let { s ->
-                Note("版本 "+s.s("version")+" · 健康检查 "+if(s.s("health")=="error")"异常" else "正常")
-                Note("在线连接器 "+s.s("online")+" / "+s.s("total"))
+                Note("版本 "+s.s("version").ifBlank{"—"}+" · 健康检查 "+when(s.s("health")){"error"->"异常";""->"读取失败";else->"正常"})
+                Note("在线连接器 "+s.s("online").ifBlank{"—"}+" / "+s.s("total").ifBlank{"—"})
                 Note("上次备份 "+s.s("lastBackup").localTime().ifBlank{"暂无记录"})
                 if(s.optBoolean("canBackup")) Act("立即备份",enabled=!a.busy){backup=true}
             }

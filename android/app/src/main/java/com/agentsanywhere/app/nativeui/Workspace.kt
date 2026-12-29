@@ -99,6 +99,7 @@ internal class Navigation {
             } else {
                 val api=remember { NativeApi(client,store) }
                 CompositionLocalProvider(Server provides api) {
+                    DashboardAlerts(api)
                     Desk {
                         Settings(api,mode,setMode,updates) {
                             store.clearAuthSession()

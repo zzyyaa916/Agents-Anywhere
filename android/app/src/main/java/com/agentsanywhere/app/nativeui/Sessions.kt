@@ -37,14 +37,19 @@ internal fun stateLabel(s:String)=when(s) {
     "error"->"出错";"limited"->"额度受限";"blocked"->"已阻塞";"stalled"->"疑似卡住";else->s
 }
 @Composable internal fun Sessions(nav:Navigation,archived:Boolean=false) {
-    val sessions=load("/sessions?archived=$archived&limit=200",20000)
+    val endpoint="/sessions?archived=$archived&limit=100"
+    val sessions=load(endpoint,20000)
+    var extra by remember(archived){mutableStateOf(listOf<J>())}
+    var next by remember(archived){mutableStateOf<String?>(null)}
+    fun reload(){ extra=emptyList();next=null;sessions.refresh() }
+    val cursor=next ?: sessions.data?.s("nextCursor").orEmpty()
     val projects=load("/projects")
     var query by rememberSaveable {mutableStateOf("")}
     var edit by remember {mutableStateOf<J?>(null)}
     val collapsed=remember {mutableStateListOf<String>()}
     var editingProject by remember {mutableStateOf<J?>(null)}
     val names=projects.data?.rows("projects").orEmpty().associate { it.id to it.s("name") }
-    val rows=sessions.data?.rows("sessions").orEmpty().filter {
+    val rows=(sessions.data?.rows("sessions").orEmpty()+extra).distinctBy {it.id}.filter {
         (it.s("title")+" "+names[it.s("projectId")].orEmpty()+" "+aiName(it.runtime)).contains(query,true)
     }.sortedByDescending { it.optBoolean("pinned") }
     val a=actions()
@@ -79,7 +84,7 @@ internal fun stateLabel(s:String)=when(s) {
             }
             if(pid !in collapsed) items(group,key={it.id}) { r ->
                 val pinned=r.optBoolean("pinned")
-                fun patch(change:J){a.run {call("/sessions/"+r.id.enc()+"/meta","PATCH",change);sessions.refresh()}}
+                fun patch(change:J){a.run {call("/sessions/"+r.id.enc()+"/meta","PATCH",change);reload()}}
                 Row(Modifier.fillMaxWidth().padding(start=8.dp),verticalAlignment=Alignment.CenterVertically) {
                     Row(Modifier.weight(1f).clickable {if(archived)edit=r else nav.chat(r.id)}.padding(vertical=6.dp),
                         verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
@@ -94,6 +99,13 @@ internal fun stateLabel(s:String)=when(s) {
                     IconButton(onClick={edit=r}){Symbol(-1,label="会话设置")}
                 }
             }
+        }
+        if(cursor.isNotEmpty()) item{
+            Act("加载更多",enabled=!a.busy){a.run {
+                val result=call(endpoint+"&cursor="+cursor.enc(),"GET",J())
+                extra=extra+result.rows("sessions")
+                next=result.s("nextCursor")
+            }}
         }
     }
     editingProject?.let { p->
@@ -113,7 +125,7 @@ internal fun stateLabel(s:String)=when(s) {
         val path="/sessions/"+s.id.enc()
         var title by remember {mutableStateOf(s.s("title"))}
         var confirm by remember {mutableStateOf(false)}
-        fun change(body:J) {a.run {call("$path/meta","PATCH",body);edit=null;sessions.refresh()}}
+        fun change(body:J) {a.run {call("$path/meta","PATCH",body);edit=null;reload()}}
         Sheet("会话设置",{edit=null}) {
             Feedback(a)
             Field("会话名称",title){title=it}
@@ -125,7 +137,7 @@ internal fun stateLabel(s:String)=when(s) {
             }
         }
         if(confirm) Confirm("删除会话","将永久删除「"+s.s("title").take(80)+"」在服务端和设备上的会话数据、原生聊天历史、上传附件及专属文件。共享项目文件夹保留，此操作无法撤销。",{confirm=false}) {
-            a.run {call("$path/contents","DELETE",J());edit=null;sessions.refresh()}
+            a.run {call("$path/contents","DELETE",J());edit=null;reload()}
         }
     }
 }
@@ -206,13 +218,13 @@ internal fun stateLabel(s:String)=when(s) {
         QueueBar(queue,path,a,session.s("status")=="idle",r.data?.s("serverTime").orEmpty()){r.refresh()}
         if(running) Segments(listOf("排队","引导"),if(direct)1 else 0){steer=it==1}
         Field("给 AI 发消息",draft,2){draft=it}
-        Row(Modifier.fillMaxWidth().padding(vertical=6.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical=6.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
             Attach(path,a){files.addAll(it)}
             Act("模型"){tool="模型与思考强度"}
             Act("权限"){tool="权限"}
             if(running) Act("停止",danger=true){a.run {call("$path/runtime/interrupt","POST",J());r.refresh()}}
-            Spacer(Modifier.weight(1f))
-            Act(if(running){if(direct)"引导" else "排队"} else "发送",true,!a.busy && draft.isNotBlank() && (!running || direct || queue.ready)){
+            Spacer(Modifier.width(3.dp))
+            Act(if(running){if(direct)"引导" else "排队"} else "发送",true,!a.busy && draft.isNotBlank() && (!running || direct || (queue.ready && queue.synced))){
                 val text=draft
                 val refs=files.map { obj("fileId" to it.s("fileId")) }
                 a.run {
@@ -233,7 +245,10 @@ internal fun stateLabel(s:String)=when(s) {
             }
         }
     }
-    if(tool!="" && session!=null) Sheet(tool,{tool=""}) {
+    var dirty by remember {mutableStateOf(false)}
+    var discard by remember {mutableStateOf(false)}
+    if(discard)Confirm("放弃更改","编辑内容尚未保存。",{discard=false}){dirty=false;tool=""}
+    if(tool!="" && session!=null) Sheet(tool,{if(dirty)discard=true else tool=""},guarded=dirty) {
         Feedback(a)
         when(tool) {
             "会话工具" -> {
@@ -248,7 +263,7 @@ internal fun stateLabel(s:String)=when(s) {
                     Act(if(enabled)"关闭自动续跑" else "开启自动续跑"){a.run {call("$path/auto-resume","PATCH",obj("enabled" to !enabled));state.refresh()}}
                 }
             }
-            "项目文件" -> Files(session)
+            "项目文件" -> Files(session){dirty=it}
             "终端" -> Terminal(session)
             "项目 Git" -> Git(session.s("projectId"))
             "目标","计划" -> Plan(path,tool=="目标")
@@ -350,33 +365,6 @@ internal fun stateLabel(s:String)=when(s) {
             a.run {
                 call("/task-groups/from-session/"+session.id.enc()+"/handoffs","POST",obj("operationId" to op,"slot" to 0,"mode" to "continue","target" to reviewer,"instructions" to instruction))
                 nav.home(3)
-            }
-        }
-    }
-}
-@Composable private fun Files(session:J) {
-    val api=Server.current
-    val base="/connectors/"+session.cid.enc()+"/fs/"
-    var path by remember {mutableStateOf(".")}
-    val root=session.s("cwd")
-    var result by remember {mutableStateOf<J?>(null)}
-    var text by remember {mutableStateOf("")}
-    val a=actions()
-    LaunchedEffect(path) {
-        result=null;text=""
-        try {result=api.call(base+"list?sessionId="+session.id.enc(),"POST",obj("root" to root,"path" to path)).getJSONObject("result")}
-        catch(e:Exception){a.error=e.hint()}
-    }
-    Feedback(a)
-    Note(root+" / "+path)
-    if(path!=".") Act("返回根目录"){path="."}
-    if(text.isNotEmpty()) { Act("返回文件列表"){text=""};SelectionContainer {Text(text)} }
-    else result?.rows("entries")?.forEach { file ->
-        val dir=file.s("type")=="directory"
-        Act((if(dir)"▸ " else "")+file.s("name")){
-            if(dir)path=file.s("path") else a.run {
-                text=call(base+"readText?root="+root.enc()+"&sessionId="+session.id.enc(),"POST",
-                    obj("path" to file.s("path"),"maxBytes" to 1048576)).s("content").ifBlank{"文件为空或无法预览"}
             }
         }
     }
