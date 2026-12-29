@@ -42,14 +42,18 @@ function exportDocument(event: Event) {
 }
 
 const query = (slot: string) => document.querySelector<HTMLElement>(`[data-slot="${slot}"]`)
-function handleBack() {
+export function handleBack() {
   if (query("section-menu")) {
     query("mobile-nav")?.querySelector<HTMLButtonElement>("button[aria-expanded=true]")?.click()
     return true
   }
-  const modal = document.querySelector('[role=dialog], [role=alertdialog], [role=menu], [data-slot=popover-content], [role=listbox]')
+  // Header panels stay mounted between uses. Only the top visible overlay
+  // owns Back. A closed review panel must not swallow navigation forever.
+  const modal = Array.from(document.querySelectorAll<HTMLElement>(
+    '[role=dialog], [role=alertdialog], [role=menu], [data-slot=popover-content], [role=listbox]',
+  )).reverse().find(element => !element.closest('[inert],[aria-hidden=true]') && element.getClientRects().length)
   if (modal) {
-    const close = modal.querySelector<HTMLElement>('[data-slot=board-detail-close],[data-slot=task-dialog-cancel],[data-slot=dialog-close]')
+    const close = modal.querySelector<HTMLElement>('[data-slot=board-detail-close],[data-slot=task-dialog-cancel],[data-slot=session-dialog-cancel],[data-slot=dialog-close],[aria-label="关闭"]')
     if (close) close.click()
     else (document.activeElement || document).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true, cancelable: true }))
     return true

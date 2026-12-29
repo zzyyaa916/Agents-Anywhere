@@ -819,7 +819,7 @@ function ListDialog({
         <DialogBody state={state} />
         {children}
         <div className="mt-[18px] flex justify-end gap-2">
-          <button type="button" className={DIALOG_BUTTON} onClick={onClose}>
+          <button type="button" data-slot="session-dialog-cancel" className={DIALOG_BUTTON} onClick={onClose}>
             {state.kind === "archived" ? tCommon("close") : tCommon("cancel")}
           </button>
           {state.kind === "archived" ? null : (
