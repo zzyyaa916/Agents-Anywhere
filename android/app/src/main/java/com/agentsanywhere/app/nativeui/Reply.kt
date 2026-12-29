@@ -88,4 +88,3 @@ internal fun shareBody(reply:String?):J {
     require(reply==null || reply.isNotBlank())
     return obj("scope" to if(reply==null)"session" else "message","itemIds" to JSONArray(listOfNotNull(reply)))
 }
-

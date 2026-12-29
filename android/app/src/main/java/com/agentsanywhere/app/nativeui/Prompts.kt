@@ -124,4 +124,3 @@ internal fun noticeBody(n:J,id:String,response:J?,op:String):J {
         if(sent)Note("已提交，等待同步")
     }
 }
-
