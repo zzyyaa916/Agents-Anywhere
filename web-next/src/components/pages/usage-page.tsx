@@ -1,5 +1,6 @@
 "use client"
 
+import { downloadBlob } from "@/lib/download"
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
@@ -77,7 +78,7 @@ function Bars({ rows, empty, showLogo = false }: { rows: BarRow[]; empty: string
   return (
     <div className="space-y-2">
       {sorted.map((row, index) => (
-        <div key={row.key} className="grid grid-cols-[minmax(0,1fr)_2fr_auto] items-center gap-3 text-[13px]">
+        <div key={row.key} data-slot="cost-bar" className="grid grid-cols-[minmax(0,1fr)_2fr_auto] items-center gap-3 text-[13px]">
           <span className="flex min-w-0 items-center gap-1.5" title={row.label}>
             {showLogo && row.runtime ? (
               <span className="flex size-5 shrink-0 items-center justify-center rounded-full border bg-background [&>svg]:size-3.5">
@@ -179,12 +180,7 @@ export function UsagePage() {
 
   const download = () => {
     if (!cost) return
-    const url = URL.createObjectURL(new Blob(["\ufeff" + costCsv(cost)], { type: "text/csv;charset=utf-8" }))
-    const anchor = document.createElement("a")
-    anchor.href = url
-    anchor.download = "aa-estimated-costs.csv"
-    anchor.click()
-    setTimeout(() => URL.revokeObjectURL(url), 0)
+    downloadBlob(new Blob(["\ufeff" + costCsv(cost)], { type: "text/csv;charset=utf-8" }), "aa-estimated-costs.csv")
   }
 
   const review = cost?.categories.find((row) => row.key === "review")
@@ -215,7 +211,7 @@ export function UsagePage() {
   }))
 
   return (
-    <div className="mx-auto w-full max-w-[1080px] px-6 py-5 pb-20">
+    <div data-slot="usage-page" className="mx-auto w-full max-w-[1080px] px-6 py-5 pb-20">
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <div className="flex-1">
           <h1 className="text-[15px] font-semibold">{t("title")}</h1>
@@ -338,7 +334,7 @@ export function UsagePage() {
 
           {costFailed ? <p className="rounded-xl border bg-card p-4 text-xs text-destructive">{t("costFailed")}</p> : !cost ? <p className="rounded-xl border bg-card p-4 text-xs text-muted-foreground">{t("loading")}</p> : (
             <>
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div data-slot="cost-totals" className="grid gap-3 sm:grid-cols-3">
                 <div className="rounded-xl border bg-card p-4"><div className="text-xs text-muted-foreground">{estimatedLabel}</div><div className="mt-1 text-2xl font-semibold tabular-nums">{cost.totals.cost === null ? "不可估算" : formatCost(cost.totals.cost, currency)}</div></div>
                 <div className="rounded-xl border bg-card p-4"><div className="text-xs text-muted-foreground">{t("review")}</div><div className="mt-1 text-2xl font-semibold tabular-nums">{formatCost(review?.cost, currency)}</div></div>
                 <div className="rounded-xl border bg-card p-4"><div className="text-xs text-muted-foreground">{t("tokens")}</div><div className="mt-1 text-2xl font-semibold tabular-nums">{formatTokens(cost.totals.tokens)}</div></div>

@@ -81,7 +81,7 @@ class MainActivity : ComponentActivity() {
         oauthCallbackUri.value = intent?.data
         setContent {
             AgentsAnywhereTheme(appearanceMode = appearanceMode) {
-                var web by rememberSaveable { mutableStateOf(false) }
+                var web by rememberSaveable { mutableStateOf(true) }
                 if (web) {
                     WebWorkspace(
                         updates = appUpdateViewModel,

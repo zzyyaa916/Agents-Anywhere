@@ -44,6 +44,10 @@ export function openNativeFilePreviewWindow({
   onBlocked?: () => void
   sessionId?: string | null
 }) {
+  if (process.env.NEXT_PUBLIC_AA_ANDROID === "1") {
+    window.location.assign(nativeFilePreviewUrl({ connectorId, root, file, sessionId }))
+    return
+  }
   const child = window.open(
     nativeFilePreviewUrl({ connectorId, root, file, sessionId }),
     "_blank",

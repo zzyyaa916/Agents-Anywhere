@@ -4,12 +4,15 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
-import android.os.Bundle
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import android.webkit.*
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -20,7 +23,7 @@ import com.agentsanywhere.app.feature.update.AppUpdateViewModel
 import com.agentsanywhere.app.ui.screens.update.AppUpdatePromptDialog
 import java.io.File
 
-// Only the official HTTPS origin may stay in the app. No JS bridge, injected CSS or shared native login.
+// Bundled UI and remote API share one origin. Native account storage stays separate.
 internal fun isWorkspaceOrigin(url: Uri): Boolean =
     url.scheme == "https" && url.encodedAuthority == Uri.parse(BuildConfig.OFFICIAL_SERVER_URL).encodedAuthority
 
@@ -38,6 +41,17 @@ internal fun WebWorkspace(
     var browser by remember { mutableStateOf<WebView?>(null) }
     var chooser by remember { mutableStateOf<ValueCallback<Array<Uri>>?>(null) }
     var permission by remember { mutableStateOf<PermissionRequest?>(null) }
+    val scope = rememberCoroutineScope()
+    val document = remember { mutableStateOf<WorkspaceDocument?>(null) }
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("*/*")) {
+        document.value?.selected(it)
+    }
+    val writer = remember { WorkspaceDocument(context.contentResolver, scope) { save.launch(it) } }
+    SideEffect { document.value = writer }
+    val single = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        chooser?.onReceiveValue(uri?.takeIf { it.scheme == "content" }?.let { arrayOf(it) })
+        chooser = null
+    }
     val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         chooser?.onReceiveValue(uris.filter { it.scheme == "content" }.toTypedArray().takeIf { it.isNotEmpty() })
         chooser = null
@@ -59,12 +73,18 @@ internal fun WebWorkspace(
     LaunchedEffect(state.installFile) { state.installFile?.let(install) }
     BackHandler {
         val view = browser
-        if (view != null && view.canGoBack() && !failed) view.goBack() else menu = true
+        if (view == null || failed) menu = true
+        else view.evaluateJavascript("window.aaBack?.() === true") { handled ->
+            if (handled != "true") {
+                if (view.canGoBack()) view.goBack() else menu = true
+            }
+        }
     }
     DisposableEffect(Unit) {
         onDispose {
             chooser?.onReceiveValue(null)
             permission?.deny()
+            writer.reset()
             browser?.destroy()
         }
     }
@@ -87,13 +107,35 @@ internal fun WebWorkspace(
                         builtInZoomControls = true
                         displayZoomControls = false
                     }
+                    if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+                        WebViewCompat.addWebMessageListener(
+                            this, "aaClientMenu", setOf(BuildConfig.OFFICIAL_SERVER_URL)
+                        ) { _, message, origin, mainFrame, _ ->
+                            if (mainFrame && isWorkspaceOrigin(origin) &&
+                                message.type == androidx.webkit.WebMessageCompat.TYPE_STRING && message.data == "menu") {
+                                menu = true
+                            }
+                        }
+                        WebViewCompat.addWebMessageListener(
+                            this, "aaDocument", setOf(BuildConfig.OFFICIAL_SERVER_URL)
+                        ) { _, message, origin, mainFrame, reply ->
+                            if (mainFrame && isWorkspaceOrigin(origin) &&
+                                message.type == androidx.webkit.WebMessageCompat.TYPE_STRING) {
+                                message.data?.let { writer.receive(reply, it) }
+                            }
+                        }
+                    }
                     webViewClient = object : WebViewClient() {
+                        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+                            ctx.assets.workspaceResponse(request.url, request.method)
+
                         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                             if (!request.isForMainFrame || isWorkspaceOrigin(request.url)) return false
                             if (request.hasGesture()) external(request.url)
                             return true
                         }
                         override fun onPageStarted(view: WebView, url: String, icon: android.graphics.Bitmap?) {
+                            writer.reset()
                             loading = true
                             failed = false
                         }
@@ -110,7 +152,10 @@ internal fun WebWorkspace(
                             if (!isWorkspaceOrigin(Uri.parse(view.url.orEmpty())) || chooser != null) return false
                             chooser = callback
                             val types = params.acceptTypes.filter { it.contains('/') }.ifEmpty { listOf("*/*") }
-                            runCatching { files.launch(types.toTypedArray()) }.onFailure {
+                            runCatching {
+                                if (params.mode == FileChooserParams.MODE_OPEN_MULTIPLE) files.launch(types.toTypedArray())
+                                else single.launch(types.toTypedArray())
+                            }.onFailure {
                                 chooser = null
                                 callback.onReceiveValue(null)
                             }
@@ -148,7 +193,7 @@ internal fun WebWorkspace(
             onDismissRequest = { menu = false },
             title = { Text("Agents Anywhere Fork " + BuildConfig.VERSION_NAME) },
             text = {
-                Column {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
                     TextButton(onClick = { updates.showUpdatePrompt() }, enabled = !state.checking) {
                         Text(when {
                             state.checking -> "正在检查更新…"
@@ -157,8 +202,8 @@ internal fun WebWorkspace(
                             else -> "检查更新"
                         })
                     }
-                    TextButton(onClick = { menu = false; browser?.reload() }) { Text("刷新网页") }
-                    TextButton(onClick = openLocal) { Text("返回安卓工作台") }
+                    TextButton(onClick = { menu = false; browser?.reload() }) { Text("重新载入工作台") }
+                    TextButton(onClick = openLocal) { Text("旧版工具与自定义服务器") }
                 }
             },
             confirmButton = { TextButton(onClick = { menu = false }) { Text("继续使用") } },

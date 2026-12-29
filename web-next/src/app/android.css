@@ -1,0 +1,136 @@
+/* Android supplies the system/IME insets. Keep the shared workbench components,
+   palette, modal semantics and commands. Adapt the space inside each screen. */
+html[data-aa-android] {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  & :where(button, [role=button], [role=tab], select, input, textarea) { touch-action: manipulation; }
+  & :is(input,textarea,[contenteditable=true]) { scroll-margin-block: 12px 70px; }
+  & :is([role=alertdialog],[role=dialog],[data-slot=dropdown-menu-content],[data-slot=popover-content]) {
+    max-height: 96dvh;
+    max-width: 100vw;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+  }
+  & :is([data-slot=task-dialog],[data-slot=task-delete-dialog],[data-slot=dialog-content],[data-slot=alert-dialog-content]) {
+    max-height: calc(100dvh - 28px);
+    max-width: calc(100vw - 24px);
+  }
+  & :is([data-slot=task-dialog], [data-slot=task-delete-dialog]) > div:last-child {
+    position: sticky; bottom: -20px; background: inherit; padding-block: 8px 16px;
+  }
+  & :is([data-slot=task-dialog],[data-slot=board-detail],[data-slot=team-work-card]) :is(select, input, button) {
+    min-height: 42px; max-width: 100%;
+  }
+  & [data-slot=creation-wizard] { overflow-wrap: anywhere; }
+  & [data-slot=creation-actions] {
+    position: sticky; bottom: 0; z-index: 4;
+    padding: 10px 0; background: var(--background); border-top: 1px solid var(--border);
+  }
+  & [data-slot=creation-actions] button { min-height: 46px; min-width: 94px; }
+  & [data-slot=team-effort-slider] { min-width: min(100%,190px); min-height: 44px; }
+  & [role=slider]::after { content: ""; position: absolute; inset: -10px 0; }
+  & :is([data-slot=new-session-model],[data-slot=folder-list] button,[data-slot=creation-wizard] input) { min-height: 44px; }
+  & [data-slot=new-session-model] { flex: 1; min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+  & [data-slot=folder-breadcrumb] button { min-height: 36px; overflow-wrap: anywhere; }
+  & [data-slot=folder-breadcrumb] + [data-slot=folder-list] { max-height: 43dvh; overflow-y: auto; }
+  & [data-slot=board-columns] { scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
+  & [data-slot=board-column] { scroll-snap-align: start; }
+  & :is([data-slot=board-filter],[data-slot=board-new],[data-slot=tasks-new],[data-slot=task-run],
+    [data-slot=task-menu],[data-slot=team-new-group],[data-slot=team-members-open],[data-slot=team-tabs] button,
+    [data-slot=usage-page] button,[data-slot=devices-page] button,[data-slot=section-menu] button) { min-height: 42px; }
+  & :is([data-slot=session-back],[data-slot=session-files-toggle],[data-slot=team-group-back],
+    [data-slot=task-menu],[data-session-entry] button) { min-width: 38px; min-height: 40px; }
+  & [data-session-entry] { user-select: none; min-height: 56px; align-items: center; }
+  & [data-slot=session-list-column] > div:first-child :is(button,input) { min-height: 42px; }
+  & [data-slot=task-row] { min-width: 0; }
+  & [data-slot=team-work-cards] { grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); }
+  & [data-slot=team-composer] textarea { max-height: 24dvh; }
+  & [data-slot=usage-page] :is(section,[data-slot=cost-totals] > div) { min-width: 0; overflow-wrap: anywhere; }
+  & [data-slot=cost-bar] { grid-template-columns: minmax(0,1fr) minmax(0,1.45fr); gap: 6px; }
+  & [data-slot=cost-bar] > :nth-child(2) { grid-area: 2 / 1 / auto / -1; }
+  & [data-slot=cost-bar] > :last-child { min-width: 0; text-align: right; font-size: 12px; }
+  & [data-slot=cost-bar] > :first-child > :last-child { white-space: normal; overflow-wrap: anywhere; }
+  & [data-slot=cost-totals] .text-2xl { font-size: clamp(18px, 4.9vw, 24px); }
+
+  @media (max-width: 820px) {
+    & [data-slot=mobile-nav] button { font-size: 12px; gap: 3px; }
+    & [data-slot=section-menu] { width: min(248px, 90vw); }
+    & :is([data-slot=devices-page], [data-slot=usage-page], [data-slot=creation-wizard]) {
+      padding: 12px 12px 76px;
+    }
+    & [data-slot=creation-actions] { bottom: 56px; }
+    & [data-slot=new-session-steps] { gap: 4px; margin-bottom: 14px; }
+    & [data-slot=new-session-steps] > span:not(.h-px) { flex-direction: column; min-width: 0; flex: 1; gap: 4px; text-align: center; }
+    & [data-slot=new-session-steps] > span > span:last-child { display: inline; }
+    & [data-slot=new-session-steps] > .h-px { width: 8px; }
+    & [data-slot=creation-choices] { grid-template-columns: repeat(auto-fit,minmax(min(100%,94px),1fr)); gap: 7px; }
+    & [data-slot=new-session-ai] { padding: 12px 4px; gap: 4px; }
+    & [data-slot=new-session-ai] > :first-child { width: 16px; height: 16px; right: 4px; top: 4px; }
+    & [data-slot=new-session-ai] > :nth-child(2) { height: 44px; }
+    & [data-slot=new-session-ai] > :nth-child(2) svg { width: 34px; height: 34px; }
+    & [data-slot=new-session-ai] > :nth-child(3) { font-size: 13px; line-height: 17px; }
+    & [data-slot=new-session-ai-config] > div:first-child button { min-height: 36px; }
+    & [data-slot=team-group-header] { flex-wrap: wrap; gap: 5px; padding-block: 5px; }
+    & [data-slot=team-group-header] > div:nth-child(2) { flex-basis: calc(100% - 56px); }
+    & [data-slot=team-tabs] { margin-left: auto; }
+    & [data-slot=board-page] header:has([data-slot=board-new]) { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; }
+    & [data-slot=board-page] header > div:has([data-slot=board-filter]) { grid-row: 2; grid-column: 1 / -1; min-width: 0; }
+    & [data-slot=board-columns] { grid-template-columns: repeat(4, min(86vw, 360px)); scroll-snap-type: x mandatory; }
+    & [data-slot=board-column] { scroll-snap-stop: always; }
+    & [data-slot=board-detail] { width: min(100%, 520px); }
+    & [data-slot=session-header] { gap: 4px; padding-inline: 8px; }
+    & [data-slot=composer-controls] { scroll-snap-type: x proximity; }
+    & [data-slot=composer-controls] > * { scroll-snap-align: start; }
+    & [data-slot=composer-actions] button { min-height: 36px; min-width: 36px; }
+    & [data-slot=global-top-bar] [data-slot=pending-pill] { min-height: 38px; }
+    & :is([data-slot=usage-page],[data-slot=board-page],[data-slot=team-groups-page],[data-slot=tasks-page]) h1 { display: none; }
+    & [data-slot=composer-actions] { justify-content: flex-end; width: auto; flex-basis: auto; max-width: 100%; flex-wrap: wrap; }
+    & [data-slot=composer-controls] { min-width: 126px; }
+    & [data-slot=session-header] > div:has([data-slot=session-title]) { min-width: calc(100% - 52px); }
+    & [data-slot=session-header] > div:has([data-slot=session-status]) { width: 100%; }
+    & [data-slot=task-row] { flex-wrap: wrap; }
+    & [data-slot=task-row] > div:has([data-slot=task-name]) { min-width: min(100%, 130px); }
+    & [data-sonner-toaster] { bottom: 68px; }
+    & [data-slot=usage-page] > div:first-child { align-items: center; }
+    & [data-slot=usage-page] [data-slot=usage-window] > div:first-child { grid-template-columns: minmax(60px, .9fr) 1.5fr auto; }
+    & [data-slot=usage-window] > div:last-child { padding-left: 0; display: flex; flex-wrap: wrap; column-gap: 8px; margin-top: 4px; }
+    & [data-slot=cost-totals] { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+    & [data-slot=cost-totals] > div { padding: 12px; }
+    & [data-slot=cost-totals] > div:last-child { grid-column: 1 / -1; }
+    & [data-slot=usage-page] section { padding: 12px; }
+    & [data-slot=devices-page] button:has(> span > b) { padding-inline: 10px; gap: 7px; flex-wrap: wrap; }
+    & [data-slot=devices-page] button > span:has(b) { min-width: 116px; }
+    & [aria-label="设置分组"] button { min-height: 44px; }
+    & .block5-page :is(input:not([type=checkbox]), select) { max-width: 100%; min-width: 0; }
+    & .block5-page { overflow-wrap: anywhere; }
+  }
+  & [data-slot=session-header] > div:has([data-slot=session-status]) { max-width: 100%; overflow-x: auto; }
+  & [data-slot=session-header] > div:has([data-slot=session-status]) > * { flex-shrink: 0; }
+  & .block5-drawer { max-height: 100dvh; }
+  & .block5-drawer button:not([role=switch]) { min-height: 38px; }
+  & .block5-drawer > div:first-child button { min-width: 40px; }
+  @media (min-width: 821px) and (max-width: 1100px) {
+    & [data-slot=app-nav] { width: 128px; overflow-y: auto; }
+    & [data-slot=app-nav] > div:first-child { display: none; }
+    & [data-slot=app-nav] button { padding-inline: 6px; gap: 5px; min-height: 42px; }
+    & [data-slot=session-list-column] { width: 230px; }
+    & [data-slot=session-header] { padding-inline: 10px; }
+    & [data-slot=session-header] > div:has([data-slot=session-title]) { min-width: 110px; }
+    & [data-slot=board-columns] { grid-template-columns: repeat(4, min(40vw, 330px)); }
+  }
+  @media (max-height: 480px) {
+    & [data-slot=global-top-bar]:has(+ div :is([data-slot=session-chat],[data-slot=team-group-page])) { display: none; }
+    & [data-slot=session-meta-mobile] { display: none; }
+    & [data-slot=creation-wizard] textarea { min-height: 72px; }
+    & [data-slot=team-group-header] > div:nth-child(2) { flex-basis: auto; }
+    & [data-slot=team-group-header] { flex-wrap: wrap; }
+  }
+  @media (max-width: 820px) and (max-height: 520px) {
+    &:has(:is(textarea,input,[contenteditable=true]):focus) {
+      & [data-slot=mobile-nav] { display: none; }
+      & :is([data-slot=session-view],[data-slot=team-group-page]) { padding-bottom: 0; }
+      & [data-slot=creation-actions] { bottom: 0; }
+    }
+  }
+}

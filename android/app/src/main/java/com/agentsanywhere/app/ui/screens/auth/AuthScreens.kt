@@ -104,7 +104,7 @@ fun LoginMethodsScreen(navigate: (AppDestination) -> Unit) {
                 androidx.compose.material3.TextButton(
                     onClick = com.agentsanywhere.app.LocalOpenWebWorkspace.current,
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("打开网页工作台") }
+                ) { Text("打开新版工作台") }
             }
         }
     }

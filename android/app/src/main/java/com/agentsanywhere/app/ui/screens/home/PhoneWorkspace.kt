@@ -124,7 +124,7 @@ internal fun WorkspaceMoreSheet(
             HorizontalDivider(color = colors.border)
             Entry("临时委员会", Lucide.Users, committee)
             Entry("MCP 与扩展", Lucide.Braces, extensions)
-            Entry("网页工作台", Lucide.Globe, web)
+            Entry("新版工作台", Lucide.Globe, web)
             Entry("设置与更新", Lucide.SlidersHorizontal, settings)
         }
     }

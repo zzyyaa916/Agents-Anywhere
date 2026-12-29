@@ -18,12 +18,19 @@ export function MobileNav() {
   const t = useTranslations("nav")
   const [more, setMore] = React.useState(false)
 
+  React.useEffect(() => {
+    if (!more) return
+    const dismiss = () => setMore(false)
+    window.addEventListener("hashchange", dismiss)
+    return () => window.removeEventListener("hashchange", dismiss)
+  }, [more])
+
   return (
     <>
       {more ? (
         <>
           <button className="fixed inset-0 z-40 bg-black/20 min-[821px]:hidden" aria-label={t("closeMore")} onClick={() => setMore(false)} />
-          <div className="fixed bottom-14 right-2 z-50 w-44 rounded-xl border bg-background p-1 shadow-lg min-[821px]:hidden">
+          <div data-slot="section-menu" className="fixed bottom-14 right-2 z-50 w-44 rounded-xl border bg-background p-1 shadow-lg min-[821px]:hidden">
             <button className="flex h-9 w-full items-center rounded-lg px-3 text-left text-[13px] hover:bg-muted" onClick={() => { setMore(false); navigate("tasks") }}>{t("tasks")}</button>
             <button className="flex h-9 w-full items-center rounded-lg px-3 text-left text-[13px] hover:bg-muted" onClick={() => { setMore(false); navigate("devices") }}>{t("devices")}</button>
             <button className="flex h-9 w-full items-center rounded-lg px-3 text-left text-[13px] hover:bg-muted" onClick={() => { setMore(false); navigate("settings") }}>{t("settings")}</button>

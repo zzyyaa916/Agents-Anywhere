@@ -1,5 +1,6 @@
 "use client"
 
+import { downloadBlob } from "@/lib/download"
 import * as React from 'react'
 import { useTranslations } from 'next-intl'
 import { FileText, Download, Copy, RefreshCw, X, Check, Loader2, ListChecks, ChevronDown, PencilLine, Send, RotateCcw, TriangleAlert } from 'lucide-react'
@@ -40,9 +41,7 @@ export function usePlanReader(sessionId: string) {
 }
 
 function download(document: PlanDocument) {
-  const url = URL.createObjectURL(new Blob([document.markdown], { type: 'text/markdown;charset=utf-8' }))
-  const anchor = window.document.createElement('a'); anchor.href = url; anchor.download = 'PLAN.md'; anchor.click()
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  downloadBlob(new Blob([document.markdown], { type: 'text/markdown;charset=utf-8' }), 'PLAN.md')
 }
 
 /** Planning status and the live draft; finished plan versions are placed in the timeline. */

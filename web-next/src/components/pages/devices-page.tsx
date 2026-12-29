@@ -211,7 +211,7 @@ export function DevicesPage() {
     }
   }
   return (
-    <div className="block5-page mx-auto w-full max-w-[900px] px-6 py-5 pb-20 text-sm">
+    <div data-slot="devices-page" className="block5-page mx-auto w-full max-w-[900px] px-6 py-5 pb-20 text-sm">
       <div className="mb-4 flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <div className="text-xs text-muted-foreground">点设备看连接器和资源占用</div>

@@ -1,5 +1,6 @@
 "use client"
 
+import { downloadBlob } from "@/lib/download"
 import { FileAccessSessionProvider, useFileAccessSessionId } from "@/features/files/file-access-session"
 import * as React from "react"
 import { toast } from "sonner"
@@ -898,17 +899,6 @@ function CenteredStatus({ label }: { label: string }) {
       {label}
     </div>
   )
-}
-
-function downloadBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob)
-  const anchor = document.createElement("a")
-  anchor.href = url
-  anchor.download = filename || "download"
-  document.body.appendChild(anchor)
-  anchor.click()
-  anchor.remove()
-  window.setTimeout(() => URL.revokeObjectURL(url), 0)
 }
 
 function canBrowserPreview(mediaType: string, name: string) {

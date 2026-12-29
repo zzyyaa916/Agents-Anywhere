@@ -84,6 +84,12 @@ function AccountTab({
       <button className="shrink-0 rounded-lg border px-2.5 py-1 text-xs" onClick={() => setPasswordOpen(true)}>修改密码</button>
     </div>
     <div className="flex items-center gap-3 rounded-xl border bg-card px-3.5 py-3"><div className="flex-1 text-[13px]">退出登录<p className="text-[11px] text-muted-foreground">退出当前设备上的登录</p></div><button className="rounded-lg border px-2.5 py-1 text-xs text-destructive" onClick={signOut}>退出</button></div>
+    {process.env.NEXT_PUBLIC_AA_ANDROID === "1" && (
+      <button type="button" data-slot="android-options" className="flex min-h-12 w-full items-center justify-between rounded-xl border bg-card px-3.5 text-[13px]"
+        onClick={() => window.aaClientMenu?.postMessage("menu")}>
+        Android 客户端<span className="text-muted-foreground">版本与更新 ›</span>
+      </button>
+    )}
     <Dialog open={profileOpen} onOpenChange={setProfileOpen}><DialogContent><DialogTitle>账号资料</DialogTitle><DialogDescription className="sr-only">修改账号显示名称及头像</DialogDescription><AccountProfileCard me={me} token={token} onMeChange={onMeChange} />{me.avatar ? <button disabled={clearingAvatar} onClick={() => void clearAvatar()} className="text-xs text-destructive">移除头像</button> : null}</DialogContent></Dialog>
     <ResetPasswordDialog open={passwordOpen} token={token} onOpenChange={setPasswordOpen} />
     <AvatarCropDialog open={avatarOpen} token={token} userId={accountDisplayName(me)} onMeChange={onMeChange} onOpenChange={setAvatarOpen} />

@@ -527,7 +527,7 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
   }
 
   return (
-    <div className="mx-auto w-full max-w-[760px] px-6 py-5 pb-20">
+    <div data-slot="creation-wizard" data-step={step} className="mx-auto w-full max-w-[760px] px-6 py-5 pb-20">
       <div className="mb-4 flex items-center gap-2">
         {!embedded && <button className="text-sm text-muted-foreground hover:text-foreground" onClick={() => navigate("home")}>{t("back")}</button>}
         <h1 className="text-[15px] font-semibold">{fromTeam ? t("titleDiscussion") : t("title")}</h1>
@@ -536,7 +536,7 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
       <div className="mb-5 flex items-center justify-center gap-1.5 text-xs text-muted-foreground" data-slot="new-session-steps">
         {visibleSteps.map((item, index) => (
           <React.Fragment key={item}>
-            <span className={`flex items-center gap-1.5 ${step === item ? "text-foreground" : step > item ? "text-emerald-700 dark:text-emerald-400" : ""}`}>
+            <span aria-current={step === item ? "step" : undefined} className={`flex items-center gap-1.5 ${step === item ? "text-foreground" : step > item ? "text-emerald-700 dark:text-emerald-400" : ""}`}>
               <span className={`flex size-5 items-center justify-center rounded-full ${step === item ? "bg-foreground text-background" : step > item ? "bg-emerald-600 text-white" : "bg-muted"}`}>{step > item ? "✓" : index + 1}</span>
               <span className="hidden sm:inline">{t(`step${item}`)}</span>
             </span>
@@ -566,7 +566,7 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
                   ? t("normalSelected", { name: visibleCandidates.find((candidate) => candidate.type === selectedTypes[0])?.label ?? selectedTypes[0] ?? "" })
                   : t("groupSelected", { count: selectedTypes.length })}
           </p>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(145px,100%),1fr))] gap-3">
+          <div data-slot="creation-choices" className="grid grid-cols-[repeat(auto-fit,minmax(min(145px,100%),1fr))] gap-3">
             {visibleCandidates.map((candidate) => {
               const selected = selectedTypes.includes(candidate.type)
               return (
@@ -850,7 +850,7 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
           {effectiveConnectorId && checkingDevice(effectiveConnectorId) ? t("checkingDevice") : t("returnToAi")}
         </p>
       ) : null}
-      <div className="mt-5 flex items-center justify-between">
+      <div data-slot="creation-actions" className="mt-5 flex items-center justify-between">
         <button type="button" className="rounded-lg px-3 py-2 text-[13px] font-medium text-foreground/85 enabled:cursor-pointer enabled:hover:bg-muted enabled:hover:text-foreground disabled:text-muted-foreground disabled:opacity-40" disabled={stepPosition <= 0 || creating || makingFolder} onClick={goBack} aria-busy={makingFolder}>{t("previous")}</button>
         {step < 4 ? (
           <button className="rounded-lg bg-primary px-4 py-2 text-[13px] text-primary-foreground disabled:opacity-40" disabled={!canNext || makingFolder} onClick={goNext}>{t("next")}</button>

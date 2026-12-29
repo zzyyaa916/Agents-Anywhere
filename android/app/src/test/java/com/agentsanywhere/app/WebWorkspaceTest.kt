@@ -10,6 +10,18 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class WebWorkspaceTest {
+    @Test fun packageMapsStaticUiOnlyAndNeverShadowsApiRequests() {
+        val base = BuildConfig.OFFICIAL_SERVER_URL
+        fun path(value: String, method: String = "GET") = workspacePath(Uri.parse(base + value), method)
+        assertEquals("workspace/p-index.html", path("/#/usage"))
+        assertEquals("workspace/p-login/p-index.html", path("/login/?return=/"))
+        assertEquals("workspace/p-_next/p-static/p-chunks/p-screen.js", path("/_next/static/chunks/screen.js?x=1"))
+        assertNull(path("/api/v2/files/preview.html"))
+        assertNull(path("/_next/%2e%2e/index.html"))
+        assertNull(path("/index.html", "POST"))
+        assertNull(workspacePath(Uri.parse("https://example.org/index.html"), "GET"))
+    }
+
     @Test fun onlyOfficialHttpsOriginIsInternal() {
         val base = BuildConfig.OFFICIAL_SERVER_URL
         assertTrue(isWorkspaceOrigin(Uri.parse("$base/login?next=/")))

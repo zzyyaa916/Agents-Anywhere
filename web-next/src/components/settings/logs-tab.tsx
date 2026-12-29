@@ -1,4 +1,5 @@
 "use client"
+import { downloadBlob } from "@/lib/download"
 import * as React from "react"
 import { apiClient } from "@/lib/api"
 type LogRecord = { time: string; level: string; name: string; message: string; exception?: string }
@@ -65,14 +66,7 @@ export function LogsTab({
         token,
         query: { limit: 1000 },
       })
-      const url = URL.createObjectURL(
-          new Blob([format(data.items)], { type: "text/plain;charset=utf-8" }),
-        ),
-        anchor = document.createElement("a")
-      anchor.href = url
-      anchor.download = "connector-logs.txt"
-      anchor.click()
-      setTimeout(() => URL.revokeObjectURL(url), 0)
+      downloadBlob(new Blob([format(data.items)], { type: "text/plain;charset=utf-8" }), "connector-logs.txt")
     } catch {
       setError("日志下载失败，请重试")
     } finally {

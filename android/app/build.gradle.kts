@@ -19,7 +19,29 @@ fun String.asBuildConfigString(): String = "\"" + replace("\\", "\\\\")
     .replace("\n", "\\n")
     .replace("\r", "\\r") + "\""
 
+// AAPT skips underscore-prefixed directories (notably Next's _next). Prefix
+// every segment in the generated asset tree. WorkspaceAssets reverses the mapping.
+val uiExport = rootProject.file("../web-next/out")
+val bundleWorkspace by tasks.registering(Sync::class) {
+    from(uiExport)
+    into(layout.buildDirectory.dir("generated/workspaceAssets"))
+    includeEmptyDirs = false
+    eachFile { path = "workspace/" + path.split('/').joinToString("/") { "p-$it" } }
+}
+
+tasks.configureEach {
+    if (name == "mergeDebugAssets" || name == "mergeReleaseAssets") dependsOn(bundleWorkspace)
+    if (name == "mergeReleaseAssets") {
+        doFirst {
+            check(uiExport.resolve("index.html").readText().contains("data-aa-android")) {
+                "Build web-next with NEXT_OUTPUT=export and NEXT_PUBLIC_AA_ANDROID=1 before signing"
+            }
+        }
+    }
+}
+
 android {
+    sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/workspaceAssets"))
     namespace = "com.agentsanywhere.app"
     compileSdk = 36
 
@@ -27,8 +49,8 @@ android {
         applicationId = "com.agentsanywhere.fork"
         minSdk = 26
         targetSdk = 36
-        versionCode = 36
-        versionName = "2.9.4"
+        versionCode = 37
+        versionName = "2.9.5"
         buildConfigField("String", "OFFICIAL_SERVER_URL", officialServerUrl.asBuildConfigString())
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

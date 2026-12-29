@@ -2,6 +2,8 @@ import { Caveat, Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import type { Metadata, Viewport } from "next";
 import "katex/dist/katex.min.css";
 import "./globals.css";
+import "./android.css";
+import { AndroidInteractions } from "@/components/android-interactions";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ToasterProvider } from "@/components/toaster-provider";
 import { I18nProvider } from "@/i18n/client-provider";
@@ -79,7 +81,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
+  maximumScale: process.env.NEXT_PUBLIC_AA_ANDROID === "1" ? 3 : 1,
   colorScheme: "dark light",
   themeColor: [
     { media: "(prefers-color-scheme: dark)", color: "#0a0a0b" },
@@ -93,12 +95,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-aa-android={process.env.NEXT_PUBLIC_AA_ANDROID === "1" ? "true" : undefined} suppressHydrationWarning>
       <body className={`${sans.variable} ${mono.variable} ${serif.variable} ${brand.variable} antialiased`}>
         <I18nProvider>
           <ThemeProvider defaultTheme="light">
             {children}
             <ToasterProvider />
+            {process.env.NEXT_PUBLIC_AA_ANDROID === "1" && <AndroidInteractions />}
           </ThemeProvider>
         </I18nProvider>
       </body>
