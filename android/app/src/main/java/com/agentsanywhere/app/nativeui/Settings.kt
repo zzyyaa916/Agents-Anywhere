@@ -34,30 +34,17 @@ import com.agentsanywhere.app.feature.auth.AuthController
 import com.agentsanywhere.app.feature.update.AppUpdateViewModel
 
 @Composable internal fun Settings(api:NativeApi,mode:String,setMode:(String)->Unit,updates:AppUpdateViewModel,logout:()->Unit) {
-    var tab by rememberSaveable {mutableStateOf("")}
+    var tab by rememberSaveable {mutableStateOf("账号")}
     val ctx=LocalContext.current
-    BackHandler(tab!=""){tab=""}
-    if(tab=="归档会话") {
-        Column {
-            Act("返回设置"){tab=""}
+    BackHandler(tab!="账号"){tab="账号"}
+    Column(Modifier.fillMaxSize()) {
+        SettingsBar(api.store.readRole()=="admin",tab){tab=it}
+        if(tab=="已归档会话") {
             Sessions(remember { Navigation() },true)
-        }
-        return
-    }
-    Page {
-        if(tab=="") {
-            SettingsIndex(api.store.readRole()=="admin"){tab=it}
-        } else {
-            Row(verticalAlignment=Alignment.CenterVertically) {
-                Heading(tab,Modifier.weight(1f),19);Act("返回设置"){tab=""}
-            }
+        } else key(tab){Page {
             when(tab) {
                 "账号" -> Account(api,logout)
-                "外观" -> Panel {
-                    Heading("主题")
-                    val modes=listOf("light","dark","system")
-                    Segments(listOf("浅色","深色","跟随系统"),modes.indexOf(mode)){setMode(modes[it])}
-                }
+                "外观" -> Appearance(mode,setMode)
                 "版本与更新" -> Panel {
                     Heading("Agents Anywhere Fork · "+BuildConfig.VERSION_NAME)
                     val s=updates.state
@@ -70,7 +57,7 @@ import com.agentsanywhere.app.feature.update.AppUpdateViewModel
                     Note(api.host)
                     Act("设备详情"){ctx.startActivity(Intent(SystemSettings.ACTION_APPLICATION_DETAILS_SETTINGS,android.net.Uri.parse("package:"+ctx.packageName)))}
                 }
-                "通知" -> Panel {
+                "启动与通知" -> Panel {
                     AlertPreferences(api)
                     Act("通知设置"){ctx.startActivity(Intent(SystemSettings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(SystemSettings.EXTRA_APP_PACKAGE,ctx.packageName))}
                 }
@@ -82,20 +69,32 @@ import com.agentsanywhere.app.feature.update.AppUpdateViewModel
                 "技能管理" -> Skills()
                 else -> if(api.store.readRole()=="admin")Admin(tab)
             }
-        }
+        }}
     }
 }
-@Composable internal fun SettingsIndex(admin:Boolean,select:(String)->Unit) {
-    val groups=linkedMapOf("个人" to listOf("账号","外观","通知","此设备","归档会话","日志","版本与更新"),
-        "AI" to listOf("AI 行为","模型配置","MCP","技能管理"))
-    if(admin)groups["管理 · 仅管理员"]=listOf("概览","用户","使用量","设备与 AI","运行质量","公告","服务信息","常规")
-    groups.forEach { (title,items) ->
-        Heading(title)
-        Panel {
-            items.forEach { name ->
-                Row(Modifier.fillMaxWidth().clickable {select(name)}.padding(vertical=12.dp)) {
-                    Text(name,Modifier.weight(1f));Note("›")
-                }
+internal val TextSizePreference=staticCompositionLocalOf { mutableStateOf(false) }
+@Composable internal fun SettingsBar(admin:Boolean,tab:String,select:(String)->Unit) {
+    val sections=listOf("账号","外观","启动与通知","已归档会话","日志","AI 行为","模型配置","MCP","技能管理","此设备","版本与更新")+
+        if(admin)listOf("概览","用户","使用量","设备与 AI","运行质量","公告","服务信息","常规") else emptyList()
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(10.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+        sections.forEach { name->Act(name,tab==name){select(name)} }
+    }
+}
+@Composable internal fun Appearance(mode:String,setMode:(String)->Unit) {
+    val ctx=LocalContext.current
+    val large=TextSizePreference.current
+    Panel {
+        Row(verticalAlignment=Alignment.CenterVertically) {
+            Text("主题",Modifier.weight(1f))
+            val modes=listOf("light","dark","system")
+            Segments(listOf("浅色","深色","跟随系统"),modes.indexOf(mode)){setMode(modes[it])}
+        }
+        HorizontalDivider(color=line)
+        Row(verticalAlignment=Alignment.CenterVertically) {
+            Text("字号",Modifier.weight(1f))
+            Segments(listOf("标准","大"),if(large.value)1 else 0){
+                large.value=it==1
+                ctx.getSharedPreferences("agents_anywhere_ui",0).edit().putBoolean("large_type",large.value).apply()
             }
         }
     }

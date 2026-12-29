@@ -186,12 +186,13 @@ internal fun stateLabel(s:String)=when(s) {
                 val text=content.s("text","message","description","summary","title")
                 val mine=item.s("role")=="user"
                 var open by remember(item.id) {mutableStateOf(false)}
+                var clipped by remember(item.id,text) {mutableStateOf(false)}
                 Column(Modifier.fillMaxWidth(),horizontalAlignment=if(mine)Alignment.End else Alignment.Start) {
                     if(!mine) Wrap {Mark(session.runtime,19);Note(aiName(session.runtime))}
                     Surface(color=if(mine)blue.copy(alpha=.09f) else Color.Transparent,shape=RoundedCornerShape(16.dp)) {
                         Column(Modifier.padding(if(mine)12.dp else 4.dp)) {
-                            SelectionContainer { Text(text.ifEmpty {item.s("type")},maxLines=if(open) Int.MAX_VALUE else 16,overflow=TextOverflow.Ellipsis) }
-                            if(text.length>280 || text.count {it=='\n'}>=15) Act(if(open)"收起" else "展开"){open=!open}
+                            SelectionContainer { Text(text.ifEmpty {item.s("type")},maxLines=if(open) Int.MAX_VALUE else 16,overflow=TextOverflow.Ellipsis,onTextLayout={if(!open)clipped=it.hasVisualOverflow}) }
+                            if(open || clipped) Act(if(open)"收起" else "展开"){open=!open}
                             content.rows("attachments").forEach {Note(it.s("name"))}
                         }
                     }

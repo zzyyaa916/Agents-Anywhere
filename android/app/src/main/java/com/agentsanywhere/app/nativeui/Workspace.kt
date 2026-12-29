@@ -98,7 +98,10 @@ internal class Navigation {
                 }
             } else {
                 val api=remember { NativeApi(client,store) }
-                CompositionLocalProvider(Server provides api) {
+                val density=androidx.compose.ui.platform.LocalDensity.current
+                val large=remember {mutableStateOf(context.getSharedPreferences("agents_anywhere_ui",0).getBoolean("large_type",false))}
+                CompositionLocalProvider(Server provides api,TextSizePreference provides large,
+                    androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density,density.fontScale*if(large.value)1.15f else 1f)) {
                     DashboardAlerts(api)
                     Desk {
                         Settings(api,mode,setMode,updates) {
@@ -158,7 +161,7 @@ internal class Navigation {
                 else -> settings()
             }
         }
-        if(!detail || nav.creating) Row(Modifier.fillMaxWidth().background(ground)) {
+        if(!detail || nav.creating || nav.group!="") Row(Modifier.fillMaxWidth().background(ground)) {
             listOf(0,1,3,4,-1).forEach { i ->
                 val label=when(i){3->"联立";4->"用量";-1->"更多";else->pages[i]}
                 val selected=if(i<0) nav.tab in listOf(2,5,6) else i==nav.tab

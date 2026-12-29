@@ -86,7 +86,7 @@ internal fun J.strings(name:String):List<String> {
                 val group=groups.data?.rows("groups")?.find { it.s("taskGroupId")==c.id }
                 if(group!=null) Act("打开联立组",true){nav.team(group.s("key"))}
                 Work(c.id,nav)
-            } else Act("打开会话",true){nav.chat(c.id)}
+            } else Act("打开会话",true){nav.chat(c.s("sessionId","id"))}
         }
     }
 }

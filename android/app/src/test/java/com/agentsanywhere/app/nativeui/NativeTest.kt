@@ -66,7 +66,8 @@ class NativeTest {
     private val nav=Navigation()
     private var size by mutableStateOf(400 to 885)
     private val calls=mutableListOf<String>()
-    private val service=Service { path,method,_ ->
+    private var posted:J?=null
+    private val service=Service { path,method,body ->
         calls.add(method+" "+path)
         if(path.startsWith("/sessions?")) require(path.contains("limit=100"))
         when {
@@ -74,6 +75,9 @@ class NativeTest {
             path=="/connectors" -> J("""{"connectors":[{"id":"d","name":"Mate 80 Demo","status":"online","deviceOs":"Linux"}]}""")
             path.endsWith("/runtimes") -> J("""{"runtimes":[{"runtimeId":"instance","runtimeType":"codex","status":"running","displayName":"Codex"},{"runtimeId":"c","runtimeType":"claude_code","status":"running","displayName":"Claude"},{"runtimeId":"dsh","runtimeType":"dsh","status":"running","displayName":"DeepSeek Harness"}]}""")
             path.endsWith("/catalogs/model") -> J("""{"catalog":{"models":[{"id":"m","displayName":"Example Model","reasoningItems":[{"id":"low","displayName":"Low","selectionId":"L"},{"id":"high","displayName":"High","selectionId":"H"}]}]}}""")
+            path=="/groups/c%3A2" || path=="/groups/c:2" -> obj("name" to "讨论示例","committeeId" to "2")
+            path=="/committees/2/messages" -> { posted=body; obj("status" to "running") }
+            path=="/committees/2" -> J("""{"members":[{"name":"Codex"},{"name":"Claude"}],"messages":[{"sender":"user","content":"今天先做什么？"},{"sender":"ai","senderName":"Codex","senderRuntime":"codex","content":"先确认验收清单。"}]}""").put("status",if(posted==null)"finished" else "running")
             path=="/groups" -> J("""{"groups":[{"key":"t:1","name":"双人协作","taskGroupId":"1"}]}""")
             path=="/groups/t%3A1" || path=="/groups/t:1" -> J("""{"name":"双人协作","taskGroupId":"1"}""")
             path=="/task-groups/1" -> J("""{"candidates":[{"phase":"sent","sessionId":"s"}]}""")
@@ -96,7 +100,10 @@ class NativeTest {
             root=LocalView.current
             AgentsAnywhereTheme {
                 CompositionLocalProvider(Server provides service) {
-                    Surface(Modifier.requiredSize(size.first.dp,size.second.dp),color=ground) { Desk(nav) { Page { SettingsIndex(false){} } } }
+                    Surface(Modifier.requiredSize(size.first.dp,size.second.dp),color=ground) { Desk(nav) { Column {
+                        SettingsBar(false,"外观"){}
+                        Page { Appearance("light"){} }
+                    } } }
                 }
             }
         }
@@ -146,9 +153,24 @@ class NativeTest {
         assertTrue(calls.contains("GET /cost-stats?range=7d"))
         capture("cost")
     }
+    @Test fun discussionSendsOnlyBetweenRounds() {
+        nav.team("c:2");show()
+        c.onNodeWithText("今天先做什么？").assertExists()
+        c.onNodeWithText("目标模式").performScrollTo().performClick()
+        c.onNodeWithText("发送").assertIsNotEnabled()
+        c.onNode(hasSetTextAction()).performTextInput("确认验收清单")
+        capture("discussion")
+        c.onNodeWithText("发送").performScrollTo().assertIsEnabled().performClick()
+        c.onNodeWithText("讨论中").assertExists()
+        c.onNode(hasSetTextAction()).performTextInput("下一条")
+        c.onNodeWithText("发送").assertIsNotEnabled()
+        assertEquals("确认验收清单",posted?.s("goal"))
+        assertEquals(1,calls.count {it=="POST /committees/2/messages"})
+    }
     @Test fun switchingGroupSidesDoesNotCreateOrDelete() {
         nav.team("t:1");show()
         c.onNodeWithText("查看会话").assertExists()
+        capture("work")
         c.onNodeWithText("讨论").performClick()
         c.onNodeWithText("建立关联").assertExists()
         c.onNodeWithText("删除组").performClick()

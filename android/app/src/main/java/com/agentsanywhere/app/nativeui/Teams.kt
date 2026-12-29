@@ -74,7 +74,7 @@ import org.json.JSONObject
                 Act("删除组",danger=true){remove=true}
             }
             Feedback(a)
-            if(current==0 && committee!="") Discussion(committee)
+            if(current==0 && committee!="") Discussion(committee){tab=1}
             else if(current==1 && work!="") Work(work,nav)
             else Panel {
                 Heading(if(current==0)"还没建立讨论" else "还没建立任务组")
@@ -88,12 +88,13 @@ import org.json.JSONObject
         a.run { call(path,"DELETE",J());nav.home(3) }
     }
 }
-@Composable private fun Discussion(id:String) {
+@Composable private fun Discussion(id:String,work:()->Unit) {
+    val ctx=LocalContext.current
     val path="/committees/"+id.enc()
     val r=load(path,6000)
     val a=actions()
     var message by rememberSaveable {mutableStateOf("")}
-    var goal by rememberSaveable {mutableStateOf("")}
+    var goal by rememberSaveable {mutableStateOf(false)}
     var plan by rememberSaveable {mutableStateOf(false)}
     var members by remember {mutableStateOf(false)}
     var conclude by remember {mutableStateOf(false)}
@@ -104,7 +105,7 @@ import org.json.JSONObject
     val list=team.rows("members")
     Wrap {
         Act("成员设置"){members=true}
-        if(team.s("status")=="running") Act("结束讨论"){conclude=true}
+        Act("结束讨论",enabled=!a.busy){conclude=true}
     }
     if(members) Sheet("成员设置",{members=false}) {
         Feedback(a)
@@ -132,7 +133,22 @@ import org.json.JSONObject
             }
         }
     }
+    val running=team.s("status")=="running"
+    Note(when(team.s("status")){
+        "running"->"讨论中"
+        "finished"->"讨论已结束"
+        else->"执行结果待核查"
+    })
     team.rows("messages").forEach { row ->
+        if(row.s("sender")=="user") Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.End) {
+            Note("我 · "+row.s("createdAt").localTime())
+            Surface(shape=RoundedCornerShape(12.dp),color=blue.copy(alpha=.12f)) {
+                Column(Modifier.padding(12.dp)) {
+                    Text(row.s("content"))
+                    row.rows("attachments").forEach {Note(it.s("name"))}
+                }
+            }
+        } else
         Panel {
             Wrap {Mark(row.s("senderRuntime"));Heading(row.s("senderName","sender"))}
             Text(row.s("content"))
@@ -142,7 +158,14 @@ import org.json.JSONObject
     }
     team.optJSONObject("summary")?.let { summary ->
         Panel {
-            Heading("讨论总结")
+            Heading("结论")
+            Wrap {
+                Act("转成任务",click=work)
+                Act("复制"){
+                    ctx.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(
+                        android.content.ClipData.newPlainText("讨论结论",summary.s("text")))
+                }
+            }
             Text(summary.s("text"))
             summary.strings("consensus").forEach {Note("共识 · "+it,green)}
             summary.rows("disagreements").forEach {Note(it.s("sender")+" · "+it.s("content"))}
@@ -150,19 +173,27 @@ import org.json.JSONObject
         }
     }
     Feedback(a)
-    if(team.s("status")=="running") {
-        Panel {
-            Wrap {list.forEach {m->Act("@"+m.s("name")){message+="@"+m.s("name")+" "}}}
-            Field("发言",message,3){message=it}
-            Attach(path,a){files.addAll(it)}
-            Wrap {files.toList().forEach {file->Act(file.s("name")+" ×"){files.remove(file)}}}
+    Panel {
+        Wrap { list.forEach {m->Act("@"+m.s("name")){message+="@"+m.s("name")+" "}} }
+        Field("发言",message,3){message=it}
+        Attach(path,a){files.addAll(it)}
+        Wrap {files.toList().forEach {file->Act(file.s("name")+" ×"){files.remove(file)}}}
+        Wrap {
             Act("计划模式",plan){plan=!plan}
-            Field("目标（可选）",goal){goal=it}
-            Act("发送",true,!a.busy && message.isNotBlank()) {
+            Act("目标模式",goal){goal=!goal}
+            Act("发送",true,!running && !a.busy && (message.isNotBlank() || (!goal && files.isNotEmpty()))) {
+                val text=message.trim()
+                val sent=files.toList()
+                val body=obj("operationId" to op,"content" to text)
+                if(goal) body.put("goal",text)
+                if(plan) body.put("planMode",true)
+                if(sent.isNotEmpty()) body.put("attachments",JSONArray(sent.map {obj("fileId" to it.s("fileId"))}))
                 a.run {
-                    call("$path/messages","POST",obj("operationId" to op,"content" to message,"planMode" to plan,"goal" to goal.ifBlank{null},"attachments" to JSONArray(files.map {obj("fileId" to it.s("fileId"))})))
-                    files.clear()
-                    message="";r.refresh()
+                    val result=call("$path/messages","POST",body)
+                    if(result.has("status")) r.data=result
+                    files.removeAll(sent.toSet())
+                    if(message.trim()==text) { message="";goal=false;plan=false }
+                    r.refresh()
                 }
             }
         }
@@ -181,28 +212,40 @@ import org.json.JSONObject
     val task=state.data ?: return
     val targets=task.optJSONObject("request")?.rows("candidates").orEmpty()
     val selected=task.optInt("selected",-1)
+    val outcome=task.optJSONObject("merge")
+    val merged=outcome?.s("status")=="merged"
+    val base=task.s("baseBranch")
+    if(base!="") Note("每个 AI 独立 worktree · 目标分支 "+base)
+    if(outcome!=null) Panel {
+        Heading(when(outcome.s("status")){"merged"->"已合并";"blocked"->"合并受阻";else->"合并冲突"})
+        Note(outcome.s("message"))
+        outcome.strings("conflicts").forEach {Note(it,red)}
+        if(outcome.optBoolean("cleanupPending")) Note("工作区待清理")
+    }
     Feedback(a)
     task.rows("candidates").forEachIndexed { slot,c ->
         Panel(selected=selected==slot) {
             val ai=targets.getOrNull(slot)?.runtime.orEmpty()
             Wrap {Mark(ai);Heading(aiName(ai)+" · 候选 "+(slot+1))}
-            Note(when(c.s("phase")){"pending"->"等待启动";"dispatching"->"正在派发";"unknown"->"执行结果待核查";"discarded"->"已放弃";else->c.s("status","phase")})
+            Note(if(slot==0)"主写" else "对照")
+            task.strings("paths").getOrNull(slot)?.let {Note(it)}
+            Note(when(c.s("phase")){"pending"->"等待启动";"dispatching"->"正在派发";"unknown"->"执行结果待核查";"discarded"->"已放弃";else->stateLabel(c.s("status")).ifBlank{"结果待核查"}})
             c.optJSONObject("tests")?.let {Note(it.s("summary","status"))}
             Wrap {
                 if(c.s("phase")=="pending") Act("启动",enabled=!a.busy){a.run {call("$path/candidates/$slot/start","POST",J());state.refresh()}}
                 if(c.s("sessionId")!="") {
                     Act("查看会话"){nav.chat(c.s("sessionId"))}
-                    Act("查看差异"){diff=slot}
-                    if(c.s("phase")=="sent" && c.s("status") !in listOf("running","stopping"))
-                        Act(if(selected==slot)"已选择" else "选择此候选",enabled=!a.busy && selected!=slot){
+                    Act("看 diff"){diff=slot}
+                    val stopped=c.s("phase")=="sent" && c.s("status") in setOf("idle","error","limited")
+                    Act(if(selected==slot)"已胜出" else "选为胜出",enabled=stopped && !a.busy && !merged && selected!=slot){
                             a.run {call("$path/select","POST",obj("slot" to slot));state.refresh()}
                         }
                 }
             }
         }
     }
-    if(selected>=0 && task.s("phase")=="ready") Act("合并",true,!a.busy){merge=true}
-    if(merge) Confirm("合并","将候选 "+(selected+1)+" 的变更合并到项目？",{merge=false}){
+    if(!merged) Act("确认合并",true,selected>=0 && task.s("phase")=="ready" && base!="" && !a.busy){merge=true}
+    if(merge) Confirm("合并","将候选 "+(selected+1)+" 的变更合并到 "+base+"？",{merge=false}){
         a.run {call("$path/merge","POST",obj("operationId" to operation()));state.refresh()}
     }
     if(diff>=0) Sheet("查看差异",{diff=-1}) {

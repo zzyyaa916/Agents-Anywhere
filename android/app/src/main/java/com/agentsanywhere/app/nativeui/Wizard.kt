@@ -93,7 +93,7 @@ internal fun J.pick(effort:String=""):Selection {
             }
         }
         Slider(value=index.toFloat(),onValueChange={update(it.roundToInt())},valueRange=0f..last.toFloat(),steps=last-1,
-            modifier=Modifier.fillMaxWidth(),thumb={Surface(Modifier.size(24.dp),shape=RoundedCornerShape(50),color=Color.White,shadowElevation=2.dp){}},
+            modifier=Modifier.fillMaxWidth(),thumb={Surface(Modifier.size(24.dp),shape=RoundedCornerShape(50),color=Color.White,border=BorderStroke(1.dp,Color(0xffdededb)),shadowElevation=2.dp){}},
             track={Spacer(Modifier.fillMaxWidth())})
     }
 }
