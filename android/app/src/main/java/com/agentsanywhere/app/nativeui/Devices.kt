@@ -58,6 +58,8 @@ internal data class Instance(val device:J,val runtime:J) {
     val devices=load("/connectors",30000)
     val service=load("/service/status")
     var selected by remember { mutableStateOf<J?>(null) }
+    val api=Server.current as? NativeApi
+    var linking by remember {mutableStateOf(false)}
     var adding by rememberSaveable { mutableStateOf(false) }
     var backup by remember { mutableStateOf(false) }
     val a=actions()
@@ -96,7 +98,13 @@ internal data class Instance(val device:J,val runtime:J) {
             }
             Feedback(a)
         }
+        if(api!=null) Panel {
+            Heading("手机连接")
+            Note("打开 Agents Anywhere，用另一台手机扫码连接")
+            Act("显示二维码"){linking=true}
+        }
     }
+    if(linking && api!=null) MobileLink(api.host,api.owner){linking=false}
     if(backup) Confirm("立即备份","确认在中枢服务创建备份？",{backup=false}) {
         a.run { call("/service/backups","POST",J());service.refresh() }
     }

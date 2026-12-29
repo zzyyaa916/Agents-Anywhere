@@ -34,6 +34,24 @@ internal fun column(state:String)=when(state){
     "running","stopping","waiting_approval","error","limited","blocked","merging"->1
     else->0
 }
+internal fun J.boardColumn()=when(s("automaticColumn")){
+    "todo"->0
+    "doing"->1
+    "review"->2
+    "done"->3
+    else->column(s("state"))
+}
+internal fun boardCards(previous:List<J>,snapshot:J):List<J> {
+    val known=previous.associateBy {it.s("kind") to it.id}
+    return snapshot.rows("columns").flatMap { block ->
+        block.rows("cards").map { item ->
+            val before=known[item.s("kind") to item.id]
+            if(before!=null && item.opt("workRevision") is Number && before.opt("workRevision") is Number &&
+                item.getLong("workRevision")<before.getLong("workRevision")) before
+            else J(item.toString()).put("state",block.s("state")).put("stateLabel",block.s("label"))
+        }
+    }
+}
 private val fuse=setOf("decision_required","merge_blocked","conflict")
 internal fun J.strings(name:String):List<String> {
     val items=optJSONArray(name) ?: return emptyList()
@@ -57,14 +75,14 @@ internal fun J.strings(name:String):List<String> {
             Act("刷新"){r.refresh()}
         }
         Status(r)
-        val cards=r.data?.rows("columns").orEmpty().flatMap { block ->
-            block.rows("cards").map { J(it.toString()).put("state",block.s("state")).put("stateLabel",block.s("label")) }
-        }.filter { c ->
+        var latest by remember(r){mutableStateOf(emptyList<J>())}
+        LaunchedEffect(r.data){r.data?.let {latest=boardCards(latest,it)}}
+        val cards=latest.filter { c ->
             if(decisions) c.s("state") in fuse || c.s("state")=="waiting_approval"
             else filter==0 || c.strings("runtimes").any { (types[it] ?: aiName(it)).startsWith(labels[filter]) }
         }
-        if(!decisions) Segments(columns.mapIndexed { i,label -> label+" "+cards.count { column(it.s("state"))==i } },tab){tab=it}
-        val show=cards.filter { decisions || column(it.s("state"))==tab }
+        if(!decisions) Segments(columns.mapIndexed { i,label -> label+" "+cards.count { it.boardColumn()==i } },tab){tab=it}
+        val show=cards.filter { decisions || it.boardColumn()==tab }
         if(show.isEmpty() && r.data!=null) Panel { Note(if(decisions)"暂无待拍板事项" else "暂无任务") }
         show.forEach { c ->
             Panel(Modifier.clickable { detail=c }) {
@@ -138,6 +156,7 @@ internal fun schedule(i:Int,zone:ZoneId,now:Instant=Instant.now()):J {
                 }
                 j.rows("occurrences").forEach { occ ->
                     Note(occ.s("scheduledAt").localTime()+" · "+occ.s("status","state"))
+                    if(occ.s("sessionId").isNotEmpty()) Act("打开执行会话"){nav.chat(occ.s("sessionId"))}
                     if(occ.s("status","state")=="result_unknown")
                         Act("手动决定重试"){confirm="重试" to obj("id" to j.id,"occurrenceId" to occ.id)}
                 }
@@ -159,6 +178,47 @@ internal fun schedule(i:Int,zone:ZoneId,now:Instant=Instant.now()):J {
         }
     } }
 }
+internal fun customPlan(kind:String,day:String,time:String,zone:String,interval:String):J {
+    require(kind in listOf("once","daily","weekly","interval"))
+    val local=LocalDate.parse(day).atTime(LocalTime.parse(time))
+    val tz=ZoneId.of(zone)
+    require(tz.id in ZoneId.getAvailableZoneIds())
+    val start=local.atZone(tz)
+    require(start.toLocalDateTime()==local)
+    return obj("kind" to kind,"timezone" to zone,"startsAt" to start.toInstant().toString(),
+        "weekday" to if(kind=="weekly")local.dayOfWeek.value-1 else null,
+        "intervalSeconds" to if(kind=="interval")interval.toInt().also {require(it>0)} else null)
+}
+
+@Composable private fun SessionTarget(selected:String,select:(String)->Unit) {
+    val path="/sessions?archived=false&limit=100"
+    val data=load(path)
+    val a=actions()
+    var query by rememberSaveable {mutableStateOf("")}
+    var next by remember {mutableStateOf<String?>(null)}
+    val extra=remember {mutableStateListOf<J>()}
+    val cursor=next ?: data.data?.s("nextCursor").orEmpty()
+    Field("搜索会话",query){query=it}
+    Status(data);Feedback(a)
+    val rows=(data.data?.rows("sessions").orEmpty()+extra).distinctBy {it.id}
+    val current=rows.find {it.id==selected}
+    if(selected!="") Note("已选 · "+(current?.s("title")?.ifBlank{selected} ?: selected))
+    Column(Modifier.fillMaxWidth().heightIn(max=200.dp).verticalScroll(rememberScrollState())) {
+        rows.filter {it.s("title","id").contains(query,true)}.forEach { s->
+            Row(Modifier.fillMaxWidth().clickable {select(s.id)}.padding(vertical=10.dp),
+                verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                Mark(s.runtime,18)
+                Text(s.s("title","id"),color=if(selected==s.id)blue else ink,maxLines=2,overflow=TextOverflow.Ellipsis)
+            }
+        }
+        if(cursor!="") Act("加载更多",enabled=!a.busy) {
+            a.run {
+                val result=call(path+"&cursor="+cursor.enc(),"GET",J())
+                extra.addAll(result.rows("sessions"));next=result.s("nextCursor")
+            }
+        }
+    }
+}
 @Composable private fun JobForm(job:J,done:()->Unit) {
     val a=actions()
     val old=job.optJSONObject("schedule")
@@ -167,7 +227,10 @@ internal fun schedule(i:Int,zone:ZoneId,now:Instant=Instant.now()):J {
     var preset by rememberSaveable { mutableIntStateOf(if(old==null)0 else -1) }
     var project by rememberSaveable { mutableStateOf(job.s("projectId")) }
     var runtime by rememberSaveable { mutableStateOf(job.s("runtimeId")) }
-    val bound=job.s("sessionId")!=""
+    var bound by rememberSaveable {mutableStateOf(job.s("sessionId")!="")}
+    var target by rememberSaveable {mutableStateOf(job.s("sessionId"))}
+    var model by remember(runtime,project){mutableStateOf<Selection?>(null)}
+    var customize by remember(runtime,project){mutableStateOf(false)}
     if(name.length>120 || content.length>32000)Note("名称最多 120 字，指令最多 32000 字",red)
     Field("任务名称",name){name=it}
     Field("指令",content,4){content=it}
@@ -176,25 +239,62 @@ internal fun schedule(i:Int,zone:ZoneId,now:Instant=Instant.now()):J {
     val devices=inventory()
     val list=projects.data?.rows("projects").orEmpty()
     val matches=devices.filter { d->d.device.id==list.find { it.id==project }?.cid }
+    Segments(listOf("项目与 AI","已有会话"),if(bound)1 else 0){bound=it==1}
     if(!bound) {
         Heading("项目")
         Wrap { list.forEach { p -> Act(p.s("name"),project==p.id){project=p.id; runtime=""} } }
         Heading("选择 AI")
         Wrap { matches.forEach { r -> Act(r.runtime.s("displayName","runtimeType"),r.runtime.rid==runtime){runtime=r.runtime.rid} } }
-    } else Note("已有会话 · "+job.s("sessionId"))
+        matches.find {it.runtime.rid==runtime}?.let { selected ->
+            Act("选择模型",customize){customize=!customize}
+            if(customize) {
+                val r=load(selected.path+"/catalogs/model")
+                Status(r)
+                r.data?.optJSONObject("catalog")?.let {ModelChoice(it.options(),model){choice->model=choice}}
+            } else if(job.s("runtimeId")==runtime && job.optJSONObject("selections")?.has("model")==true) Note("保留原模型")
+        }
+    } else SessionTarget(target){target=it}
     val zone=old?.s("timezone")?.let { runCatching {ZoneId.of(it)}.getOrNull() } ?: ZoneId.systemDefault()
+    val ctx=LocalContext.current
+    val start=remember { runCatching {Instant.parse(old?.s("startsAt")).atZone(zone)}.getOrNull() ?: ZonedDateTime.now(zone).plusHours(1) }
+    var day by rememberSaveable {mutableStateOf(start.toLocalDate().toString())}
+    var time by rememberSaveable {mutableStateOf(start.toLocalTime().withNano(0).withSecond(0).toString())}
+    var tz by rememberSaveable {mutableStateOf(zone.id)}
+    var interval by rememberSaveable {mutableStateOf(old?.s("intervalSeconds").orEmpty().ifBlank{"3600"})}
+    val kinds=listOf("once","daily","weekly","interval")
+    var kind by rememberSaveable {mutableStateOf(old?.s("kind").orEmpty().ifBlank{"once"})}
     Heading("计划")
     Note(zone.id)
     Wrap {
         if(old!=null) Act("保持当前计划",preset==-1){preset=-1}
         presets.forEachIndexed { i,label -> Act(label,preset==i){preset=i} }
+        Act("自定义",preset==-2){preset=-2}
     }
     Feedback(a)
-    Act("保存",true,!a.busy && name.isNotBlank() && name.length<=120 && content.isNotBlank() && content.length<=32000 && (bound || matches.any { it.runtime.rid==runtime })) {
+    val custom=if(preset==-2)runCatching {customPlan(kind,day,time,tz,interval)}.getOrNull() else null
+    if(preset==-2) {
+        Segments(listOf("一次性","每天","每周","间隔"),kinds.indexOf(kind)){kind=kinds[it]}
+        Wrap {
+            Act(day){
+                val date=LocalDate.parse(day)
+                android.app.DatePickerDialog(ctx,{_,y,m,d->day=LocalDate.of(y,m+1,d).toString()},date.year,date.monthValue-1,date.dayOfMonth).show()
+            }
+            Act(time){
+                val at=LocalTime.parse(time)
+                android.app.TimePickerDialog(ctx,{_,h,m->time=LocalTime.of(h,m).toString()},at.hour,at.minute,true).show()
+            }
+        }
+        if(kind=="weekly")Note("每周"+"一二三四五六日"[LocalDate.parse(day).dayOfWeek.value-1])
+        Field("时区",tz){tz=it.trim()}
+        if(kind=="interval")Field("间隔秒数",interval){interval=it}
+        if(custom==null) Note("请检查时区、开始时间和间隔",red)
+    }
+    val valid=if(bound)target!="" else matches.any {it.runtime.rid==runtime} && (!customize || !model?.id.isNullOrBlank())
+    Act("保存",true,!a.busy && name.length<=120 && content.isNotBlank() && content.length<=32000 && valid && (preset!=-2 || custom!=null)) {
         a.run {
-            val body=if(bound)obj("sessionId" to job.s("sessionId")) else obj("projectId" to project,"runtimeId" to runtime,
-                "selections" to if(runtime==job.s("runtimeId"))job.optJSONObject("selections") ?: J() else J())
-            body.put("content",content.trim()).put("name",name.trim()).put("schedule",if(preset<0) old else schedule(preset,zone))
+            val body=if(bound)obj("sessionId" to target) else obj("projectId" to project,"runtimeId" to runtime,
+                "selections" to if(customize)obj("model" to model?.id) else if(runtime==job.s("runtimeId"))job.optJSONObject("selections") ?: J() else J())
+            body.put("content",content.trim()).put("name",name.trim()).put("schedule",when(preset){-2->custom;-1->old;else->schedule(preset,zone)})
             if(job.id.isEmpty()) call("/scheduled-jobs","POST",body) else call("/scheduled-jobs/"+job.id.enc(),"PUT",body)
             done()
         }

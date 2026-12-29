@@ -115,6 +115,7 @@ dependencies {
     implementation(libs.androidx.webkit)
     implementation(libs.lucide.icons)
     implementation(libs.mlkit.barcode.scanning)
+    implementation("com.google.zxing:core:3.5.3")
     implementation(libs.okhttp)
     implementation(libs.sora.editor)
     implementation(libs.sora.language.textmate)

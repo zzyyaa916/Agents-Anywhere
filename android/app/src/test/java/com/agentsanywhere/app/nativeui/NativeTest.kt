@@ -21,6 +21,14 @@ import java.io.File
 import java.time.*
 
 class NativeLogicTest {
+    @Test fun mobileLinkRejectsAnotherAccount() {
+        val ticket=obj("userId" to "a","loginToken" to "test-only","expiresAt" to "2027-01-01T00:00:00Z")
+        assertTrue(runCatching { linkPayload("https://example.org","b",ticket) }.isFailure)
+        val data=J(linkPayload("https://example.org","a",ticket))
+        assertEquals("agents-anywhere.mobile-login",data.s("type"))
+        assertEquals("https://example.org",data.s("webUrl"))
+        assertEquals(1,data.getInt("version"))
+    }
     @Test fun weeklyBoundary() {
         val monday=Instant.parse("2026-12-28T02:00:00Z")
         val plan=schedule(2,ZoneId.of("Asia/Shanghai"),monday)
@@ -43,6 +51,20 @@ class NativeLogicTest {
         val csv=costCsv(obj("byProject" to JSONArray(listOf(obj("label" to "=1,2","tokens" to 4000000000L)))))
         assertTrue(csv.contains("'=1,2"))
         assertTrue(csv.contains("4000000000"))
+    }
+    @Test fun revisionsAndRemovedGroups() {
+        fun snap(n:Int)=J("""{"columns":[{"state":"idle","cards":[{"id":"1","kind":"groups","workRevision":$n,"automaticColumn":"done"}]}]}""")
+        val previous=boardCards(emptyList(),snap(4))
+        assertEquals(3,previous.single().boardColumn())
+        assertEquals(4,boardCards(previous,snap(2)).single().getInt("workRevision"))
+        assertTrue(boardCards(previous,J("""{"columns":[]}""")).isEmpty())
+    }
+    @Test fun customScheduleValidation() {
+        val p=customPlan("weekly","2027-01-03","09:00","Asia/Shanghai","")
+        assertEquals(6,p.getInt("weekday"))
+        assertEquals("2027-01-03T01:00:00Z",p.s("startsAt"))
+        assertTrue(runCatching {customPlan("interval","2027-01-03","09:00","Asia/Shanghai","0")}.isFailure)
+        assertTrue(runCatching {customPlan("once","2027-03-14","02:30","America/New_York","")}.isFailure)
     }
     @Test fun reviewColumn() {
         assertEquals(2,column("decision_required"))
@@ -189,6 +211,10 @@ class NativeTest {
         nav.home(2);show()
         c.onNodeWithText("编辑").performClick()
         c.onNodeWithText("每天 09:00").assertExists()
+        c.onNodeWithText("自定义").performScrollTo().performClick()
+        c.onNodeWithText("时区").assertExists()
+        c.onNodeWithText("已有会话").performScrollTo().performClick()
+        c.onNodeWithText("搜索会话").assertExists()
         c.onNodeWithText("关闭").performClick()
         c.runOnIdle {nav.home(5)}
         c.onNodeWithText("Mate 80 Demo").performClick()
