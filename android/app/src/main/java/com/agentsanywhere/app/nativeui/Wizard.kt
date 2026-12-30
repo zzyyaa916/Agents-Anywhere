@@ -36,6 +36,7 @@ internal data class Selection(val model:String,val effort:String,val id:String)
 internal fun J.available()=optBoolean("enabled",optJSONObject("metadata")?.optBoolean("enabled",true) ?: true)
 internal fun J.options()=rows("models").filter { it.available() }
 internal fun J.efforts()=rows("reasoningItems").filter { it.available() }
+internal fun J.sliderEfforts() = efforts().filterNot { it.id=="persistent" }.sortedBy { it.id=="ultra" }
 private fun List<J>.preferred()=find { it.optBoolean("default") } ?: firstOrNull()
 internal fun J.pick(effort:String=""):Selection {
     val chosen=efforts().find { it.id==effort } ?: efforts().preferred()
@@ -59,8 +60,42 @@ internal fun J.pick(effort:String=""):Selection {
             }
         }
     }
-    val efforts=m.efforts()
-    if(efforts.isNotEmpty()) {
+    val efforts=m.sliderEfforts()
+    val active=current.effort=="persistent"
+    var prior by rememberSaveable(m.id) { mutableStateOf("") }
+    if(m.efforts().any {it.id=="persistent"}) {
+        Row(verticalAlignment=Alignment.CenterVertically) {
+            Text("∞  Persistent",Modifier.weight(1f))
+            Switch(checked=active,enabled=!active || efforts.isNotEmpty(),onCheckedChange={ enabled ->
+                if(enabled) {
+                    prior=current.effort
+                    change(m.pick("persistent"))
+                } else {
+                    val restore=efforts.find {it.id==prior} ?: efforts.preferred()
+                    restore?.let { change(m.pick(it.id)) }
+                }
+            })
+        }
+    }
+    if(active) {
+        val pulse=rememberInfiniteTransition(label="persistent").animateFloat(
+            0f,1f,infiniteRepeatable(tween(1500,easing=LinearEasing)),label="spark")
+        Box(Modifier.fillMaxWidth().height(28.dp).clip(RoundedCornerShape(14.dp))
+            .background(Brush.horizontalGradient(listOf(Color(0xff402568),Color(0xff673ca0),Color(0xff4d2a79)))),
+            contentAlignment=Alignment.CenterEnd){
+            Canvas(Modifier.fillMaxSize()){
+                repeat(24){n->
+                    val alpha=kotlin.math.abs(kotlin.math.sin((pulse.value+n/12f)*Math.PI)).toFloat()
+                    drawCircle(Color.White.copy(alpha=alpha),1.4.dp.toPx(),androidx.compose.ui.geometry.Offset(
+                        (n*37%101)/101f*size.width,(n*17%29)/29f*size.height))
+                }
+            }
+            Box(Modifier.size(26.dp).background(Color.White,RoundedCornerShape(50)),contentAlignment=Alignment.Center){
+                Text("∞",color=Color(0xff542790))
+            }
+        }
+    }
+    if(!active && efforts.isNotEmpty()) {
         val index=efforts.indexOfFirst { it.id==current.effort }.coerceAtLeast(0)
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
             Note(uiText("思考强度"))
@@ -111,7 +146,8 @@ internal fun J.pick(effort:String=""):Selection {
     val op=rememberSaveable(draft,device,project?.id,selected,choices.toMap(),mode,files.map {it.s("fileId")}){operation()}
     val prefs=load("/preferences/ai")
     var chose by remember {mutableStateOf(false)}
-    fun previous(){step=if(nav.fixed!=null && step==3)0 else step-1}
+    var creating by rememberSaveable {mutableStateOf("")}
+    fun previous(){if(creating.isNotEmpty())return;step=if(nav.fixed!=null && step==3)0 else step-1}
     BackHandler(step>0 && !a.busy){previous()}
     Column {
         Box(Modifier.weight(1f)) {
@@ -128,10 +164,15 @@ internal fun J.pick(effort:String=""):Selection {
                         }
                     }
                 }
+                val capabilities=mutableMapOf<String,Resource>()
                 val catalogs=mutableMapOf<String,Resource>()
                 instances.filter { it.kind in selected }.forEach { i ->
-                    key(i.key){catalogs[i.key]=load(i.path+"/catalogs/model")}
+                    key(i.key){
+                        if(selected.size==1) capabilities[i.key]=load(i.path+"/capabilities")
+                        catalogs[i.key]=load(i.path+"/catalogs/model")
+                    }
                 }
+                fun needsPreparation(i:Instance)=capabilities[i.key]?.data?.capability("runtime.workspace.prepare")?.optBoolean("supported")==true
                 fun models(i:Instance)=catalogs[i.key]?.data?.optJSONObject("catalog")?.options().orEmpty()
                 fun resolved(i:Instance):Selection? {
                     val choice=choices[i.kind] ?: return null
@@ -139,14 +180,18 @@ internal fun J.pick(effort:String=""):Selection {
                     return m.pick(choice.effort).takeIf { it.effort==choice.effort && it.id!="" }
                 }
                 val compatible=instances.map { it.device }.distinctBy { it.id }.mapNotNull { d ->
-                    val matches=selected.mapNotNull { ai -> instances.find { it.device.id==d.id && it.kind==ai && resolved(it)!=null } }
+                    val matches=selected.mapNotNull { ai -> instances.find { it.device.id==d.id && it.kind==ai && (needsPreparation(it) || resolved(it)!=null) } }
                     if(matches.size==selected.size && selected.isNotEmpty()) d to matches else null
                 }
                 val picked=compatible.find { it.first.id==device }?.second.orEmpty()
+                val preparing=picked.singleOrNull()?.let {needsPreparation(it)}==true || creating.isNotEmpty()
+                var preparedBody by remember(device,project?.id,step,creating,picked.singleOrNull()?.key){
+                    mutableStateOf<String?>(null)
+                }
                 var skill by remember {mutableStateOf<String?>(null)}
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
                     listOf(uiText("选 AI"),uiText("选设备"),uiText("选文件夹"),uiText("第一条消息")).forEachIndexed { i,text ->
-                        Column(Modifier.weight(1f).clickable(enabled=i<step && !a.busy && (nav.fixed==null || i==0)){step=i}.padding(vertical=6.dp),
+                        Column(Modifier.weight(1f).clickable(enabled=i<step && creating.isEmpty() && !a.busy && (nav.fixed==null || i==0)){step=i}.padding(vertical=6.dp),
                             horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)) {
                             Box(Modifier.size(22.dp).background(if(i<=step)ink else line,RoundedCornerShape(50)),contentAlignment=Alignment.Center){
                                 Text((i+1).toString(),fontSize=12.sp,color=if(i<=step)paper else dim)
@@ -184,7 +229,10 @@ internal fun J.pick(effort:String=""):Selection {
                                         Act(uiText("刷新模型")){matches.forEach { catalogs[it.key]?.refresh() }}
                                     }
                                     if(list.isEmpty()) matches.forEach { catalogs[it.key]?.let { r->Status(r) } }
-                                    ModelChoice(list,choices[kind]){choices[kind]=it}
+                                    if(list.isNotEmpty() || matches.none(::needsPreparation))
+                                        ModelChoice(list,choices[kind]){choices[kind]=it}
+                                    if(matches.any(::needsPreparation))
+                                        Note(bilingual("部分运行实例需要选定项目后配置模型","Some runtimes configure the model after project selection."))
                                     if(selected.size>1) Speak(modes[kind] ?: "active"){modes[kind]=it}
                                 }
                             }
@@ -205,20 +253,28 @@ internal fun J.pick(effort:String=""):Selection {
                     else -> {
                         Wrap {
                             Heading(uiText("第一条消息"))
-                            if(nav.fixed!=null) Act(uiText("换位置")){nav.fixed=null;project=null;step=1}
+                            if(nav.fixed!=null && creating.isEmpty()) Act(uiText("换位置")){nav.fixed=null;project=null;step=1}
                         }
                         Panel {
                             Wrap { picked.forEach {Mark(it.kind)} }
                             Note(project?.s("workspacePath").orEmpty())
-                            Field(uiText("给 AI 发消息"),draft,5){draft=it}
+                            if(preparing && picked.size==1 && project!=null) {
+                                val instance=picked.single()
+                                val prepared=key(instance.key,project?.id){
+                                    PreparedWorkspace(instance,checkNotNull(project).id,choices[instance.kind],
+                                        creating,{nav.chat(it)},{creating=""})
+                                }
+                                SideEffect { preparedBody=prepared?.toString() }
+                            }
+                            if(creating.isEmpty()) Field(uiText("给 AI 发消息"),draft,5){draft=it}
                             if(picked.size==1) {
-                                Segments(listOf(uiText("普通"),uiText("计划模式"),uiText("目标模式")),mode){mode=it}
-                                PickFirstFiles(files,a)
+                                if(!preparing) Segments(listOf(uiText("普通"),uiText("计划模式"),uiText("目标模式")),mode){mode=it}
+                                if(creating.isEmpty()) PickFirstFiles(files,a)
                             }else if(files.isNotEmpty()) {
                                 Note(uiText("讨论组首条消息不支持附件，请先移除附件，建组后再发送。"),red)
                                 files.toList().forEach {file->Act(file.s("name")+" ×"){files.remove(file)}}
                             }
-                            val match=SkillShortcut(device,picked.firstOrNull()?.runtime?.rid.orEmpty(),draft){draft=it}
+                            val match=if(preparing)null else SkillShortcut(device,picked.firstOrNull()?.runtime?.rid.orEmpty(),draft){draft=it}
                             SideEffect {skill=match}
                         }
                     }
@@ -228,15 +284,28 @@ internal fun J.pick(effort:String=""):Selection {
                     0 -> compatible.isNotEmpty() && (!nav.multi || selected.size>=2)
                     1 -> picked.isNotEmpty()
                     2 -> project?.cid==device && picked.isNotEmpty()
-                    else -> picked.isNotEmpty() && draft.isNotBlank() && project?.cid==device && (picked.size==1 || (files.isEmpty() && draft.trim().length<=8000))
+                    else -> creating.isEmpty() && (!preparing || preparedBody!=null) && picked.isNotEmpty() && draft.isNotBlank() && project?.cid==device && (picked.size==1 || (files.isEmpty() && draft.trim().length<=8000))
                 }
                 if(step==3 && picked.size>1 && draft.trim().length>8000) Note(uiText("讨论主题最多 8000 字"),red)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
-                    Act(uiText("上一步"),enabled=step>0 && !a.busy){previous()}
+                    Act(uiText("上一步"),enabled=step>0 && creating.isEmpty() && !a.busy){previous()}
                     Act(if(step<3)uiText("下一步") else if(picked.size>1)uiText("新建组") else uiText("开始会话"),true,ready && !a.busy) {
                         if(step<3) { if(nav.fixed!=null && step==0)step=3 else step++ } else a.run {
                             val p=checkNotNull(project)
-                            if(picked.size>1) {
+                            if(preparing) {
+                                val body=J(checkNotNull(preparedBody))
+                                val createId=operation()
+                                body.put("clientMessageId",op).put("createOperationId",createId)
+                                    .put("content",draft.trim()).put("title",draft.trim().take(40))
+                                    .put("attachments",JSONArray(files.toList()))
+                                try {
+                                    val result=call("/runtime-workflows/creations","POST",body)
+                                    creating=result.id.ifBlank {createId}
+                                } catch(e:Exception){
+                                    if(e !is ApiException || (e.statusCode ?: 0) !in 400..499)creating=createId
+                                    throw e
+                                }
+                            } else if(picked.size>1) {
                                 val members=picked.map { i ->
                                     val choice=checkNotNull(resolved(i))
                                     obj("connectorId" to device,"runtimeId" to i.runtime.rid,"speakMode" to (modes[i.kind] ?: "active"),

@@ -31,6 +31,7 @@ open_app() {
   grep -q "package=\"$pkg\"" "$RUNNER_TEMP/$1.xml"
   grep -q 'Agents Anywhere' "$RUNNER_TEMP/$1.xml"
   adb exec-out screencap -p > "upgrade-report/$1.png"
+  python3 -c 'import struct,sys; assert struct.unpack(">II",open(sys.argv[1],"rb").read(24)[16:])==(1280,2832)' "upgrade-report/$1.png"
 }
 adb install "${before[0]}"
 old=$(version)

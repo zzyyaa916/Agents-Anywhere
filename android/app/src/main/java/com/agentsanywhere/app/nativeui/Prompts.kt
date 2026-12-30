@@ -66,7 +66,7 @@ internal fun noticeBody(n:J,id:String,response:J?,op:String):J {
     return if(complete)obj("answers" to answers) else null
 }
 
-@Composable private fun RuntimeDialog(ui:J,meta:J?):J? {
+@Composable internal fun RuntimeDialog(ui:J,meta:J?):J? {
     val kind=ui.s("kind")
     val result=obj("kind" to kind,"status" to "submitted")
     return when(kind) {

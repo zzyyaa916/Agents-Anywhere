@@ -51,7 +51,9 @@ import com.agentsanywhere.app.feature.update.AppUpdateViewModel
                     Heading("Agents Anywhere Fork · "+BuildConfig.VERSION_NAME)
                     val s=updates.state
                     Note(when {s.checking->uiText("检查中…");s.checkFailed->uiText("检查更新失败");s.release!=null->uiText("新版本 ")+s.release.versionName;s.checked->uiText("已是最新版本");else->"GitHub"})
-                    Act(uiText("检查更新"),true,!s.checking){updates.checkForUpdate(true,true)}
+                    val preview=com.agentsanywhere.app.BuildConfig.BUILD_TYPE=="preview"
+                    if(preview)Note(bilingual("独立预览版，请从同一预览渠道获取更新。","Get updates from the same preview channel."))
+                    Act(uiText("检查更新"),true,!preview && !s.checking){updates.checkForUpdate(true,true)}
                 }
                 uiText("此设备") -> Panel {
                     Heading(android.os.Build.MODEL)

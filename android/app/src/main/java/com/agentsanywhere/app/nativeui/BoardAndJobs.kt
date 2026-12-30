@@ -102,15 +102,16 @@ internal fun pendingCards(sessions:List<J>,board:List<J>):List<J>{
             Status(sessions)
             val a=actions()
             Feedback(a)
-            var older by remember(sessions.data) {mutableStateOf(listOf<J>())}
-            var cursor by remember(sessions.data){mutableStateOf(sessions.data?.s("nextCursor").orEmpty())}
+            var older by remember(sessions) {mutableStateOf(listOf<J>())}
+            var nextCursor by remember(sessions){mutableStateOf<String?>(null)}
+            val cursor=nextCursor ?: sessions.data?.s("nextCursor").orEmpty()
             if(cursor!="")Act(uiText("加载更多"),enabled=!a.busy){
                 a.run {
                     val page=call("/sessions?archived=false&limit=100&cursor="+cursor.enc(),"GET",J())
-                    older=older+page.rows("sessions");cursor=page.s("nextCursor")
+                    older=(older+page.rows("sessions")).distinctBy {it.id};nextCursor=page.s("nextCursor")
                 }
             }
-            pendingCards(sessions.data?.rows("sessions").orEmpty()+older,latest)
+            pendingCards((sessions.data?.rows("sessions").orEmpty()+older).distinctBy {it.id},latest)
         } else latest.filter { c ->
             filter==0 || c.strings("runtimes").any { (types[it] ?: aiName(it)).startsWith(labels[filter]) }
         }

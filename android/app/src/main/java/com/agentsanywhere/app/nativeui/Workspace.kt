@@ -63,7 +63,7 @@ internal class Navigation {
     LaunchedEffect(callback) { callback?.let { login.handleCallback(it.toString());clear() } }
     LaunchedEffect(signedIn) {
         updates.syncSession(signedIn)
-        if(signedIn) updates.checkForUpdate(showPrompt=true)
+        if(signedIn && com.agentsanywhere.app.BuildConfig.BUILD_TYPE!="preview") updates.checkForUpdate(showPrompt=true)
     }
     val update=updates.state
     LaunchedEffect(update.installFile) { update.installFile?.let(install) }

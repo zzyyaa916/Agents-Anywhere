@@ -171,6 +171,7 @@ internal fun stateLabel(s:String)=when(s) {
         Status(r)
         if(session==null)return@Column
         WatchChat(id,r)
+        val browsing=HistoryHandoff(session,r.data,r::refresh)
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             Mark(session.runtime)
             Heading(session.s("title").ifBlank{uiText("新会话")},Modifier.weight(1f))
@@ -233,7 +234,7 @@ internal fun stateLabel(s:String)=when(s) {
         }
         Feedback(a)
         Wrap { files.toList().forEach { file ->Act(file.s("name")+" ×"){files.remove(file)} } }
-        QueueBar(queue,path,a,session.s("status")=="idle",r.data?.s("serverTime").orEmpty()){r.refresh()}
+        if(!browsing) QueueBar(queue,path,a,session.s("status")=="idle",r.data?.s("serverTime").orEmpty()){r.refresh()}
         if(running) Segments(listOf(uiText("排队"),uiText("引导")),if(direct)1 else 0){steer=it==1}
         Field(uiText("给 AI 发消息"),draft,2){draft=it}
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical=6.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
@@ -242,7 +243,7 @@ internal fun stateLabel(s:String)=when(s) {
             Act(uiText("权限")){tool=uiText("权限")}
             if(running) Act(uiText("停止"),danger=true){a.run {call("$path/runtime/interrupt","POST",J());r.refresh()}}
             Spacer(Modifier.width(3.dp))
-            Act(if(running){if(direct)uiText("引导") else uiText("排队")} else uiText("发送"),true,!a.busy && draft.isNotBlank() && (!running || direct || (queue.ready && queue.synced))){
+            Act(if(running){if(direct)uiText("引导") else uiText("排队")} else uiText("发送"),true,!browsing && !a.busy && draft.isNotBlank() && (!running || direct || (queue.ready && queue.synced))){
                 val text=draft
                 val refs=files.map { obj("fileId" to it.s("fileId")) }
                 a.run {

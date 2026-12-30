@@ -113,6 +113,7 @@ jobs:
           arch: x86_64
           target: default
           disable-animations: true
+          emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -skin 1280x2832
           script: bash scripts/android/upgrade-smoke.sh
       - uses: actions/upload-artifact@v4
         if: always()
@@ -152,6 +153,7 @@ jobs:
           arch: x86_64
           target: default
           disable-animations: true
+          emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -skin 1280x2832
           script: bash scripts/android/native-flow.sh
       - uses: actions/upload-artifact@v4
         if: always()

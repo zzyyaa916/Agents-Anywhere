@@ -21,6 +21,43 @@ import java.io.File
 import java.time.*
 
 class NativeLogicTest {
+    @Test fun persistentOutsideSlider() {
+        val model=J("""{"id":"m","reasoningItems":[{"id":"ultra","selectionId":"u"},{"id":"persistent","selectionId":"p"},{"id":"low","selectionId":"l"}]}""")
+        assertEquals(listOf("low","ultra"),model.sliderEfforts().map {it.id})
+        assertEquals("p",model.pick("persistent").id)
+    }
+    @Test fun nativeHistoryConfirmationIsBoundToOriginalGeneration() {
+        val policy=obj("supported" to true,"allowed" to false,"available" to true,"unavailableReason" to "session_not_taken_over")
+        assertTrue(policy.usable(true))
+        assertFalse(policy.usable())
+        val meta=obj("ownerGeneration" to "old","sourceRevision" to "r3")
+        val request=recoveryBody(obj("ownerGeneration" to "current"),meta,"original")
+        assertEquals("original",request.s("operationId"))
+        assertEquals("current",request.s("expectedGeneration"))
+        assertEquals("r3",request.s("sourceRevision"))
+        assertTrue(request.getBoolean("cliExited"))
+    }
+    @Test fun preparedModelAndDialogUseServerRevisions() {
+        val view=J("""{"kind":"preparation","id":"prep","state":{"phase":"ready","revision":5,"catalogRevision":4}}""")
+        val request=preparationRequest(view,"server-selected",null)
+        assertEquals(5,request.getInt("expectedRevision"))
+        assertEquals(4,request.getInt("catalogRevision"))
+        assertEquals("server-selected",request.getJSONObject("selections").s("model"))
+        view.getJSONObject("state").put("phase","expired")
+        assertTrue(runCatching {preparationRequest(view,"x",null)}.isFailure)
+        val q=obj("requestRevision" to 3,"interactionId" to "i","ownerGeneration" to "g")
+        val accepted=workflowAnswer(q,"accept",obj("value" to true),"retry-id")
+        assertEquals("retry-id",accepted.s("responseOperationId"))
+        assertEquals(3,accepted.getInt("requestRevision"))
+        assertFalse(workflowAnswer(q,"reject",obj("value" to true),"reject-id").has("input"))
+    }
+    @Test fun configurationKeepsAgentOptionsSeparateFromSelections() {
+        val config=J("""{"options":[{"id":"ignored","category":"effort"},{"configId":"style","type":"select","options":[{"options":[{"value":"s","name":"Short"}]}]},{"id":"allowed","type":"boolean","currentValue":false}]}""")
+        val props=preparationSchema(config).getJSONObject("properties")
+        assertFalse(props.has("ignored"))
+        assertEquals(listOf("s"),props.getJSONObject("style").strings("enum"))
+        assertFalse(props.getJSONObject("allowed").getBoolean("default"))
+    }
     @Test fun mobileLinkRejectsAnotherAccount() {
         val ticket=obj("userId" to "a","loginToken" to "test-only","expiresAt" to "2027-01-01T00:00:00Z")
         assertTrue(runCatching { linkPayload("https://example.org","b",ticket) }.isFailure)
@@ -204,6 +241,65 @@ class NativeTest {
                 Surface(Modifier.requiredSize(400.dp,885.dp),color=ground){Page { content() }}
             }}
         }
+    }
+    @Test fun recoveryRequiresExplicitExitAndKeepsOperationOnRetry() {
+        val requests=mutableListOf<String>()
+        val api=Service { path,_,body ->
+            when(path) {
+                "/sessions/s/runtime/capabilities" -> J("""{"capabilitySet":{"capabilities":[{"capabilityId":"session.recover","supported":true,"available":true,"allowed":true,"metadata":{"nativeHistory":true}}]}}""")
+                "/runtime-workflows/sessions/s/recover" -> {
+                    requests.add(body.s("operationId"))
+                    obj("phase" to "outcome_unknown")
+                }
+                else -> error("unexpected operation")
+            }
+        }
+        val session=obj("id" to "s","connectorStatus" to "online","takeover" to true)
+        preview {
+            CompositionLocalProvider(Server provides api) { HistoryHandoff(session,null){} }
+        }
+        c.onNodeWithText("继续任务").performClick()
+        c.onAllNodesWithText("继续任务").filter(hasClickAction()).onLast().assertIsNotEnabled()
+        assertTrue(requests.isEmpty())
+        c.onNode(isToggleable()).performClick()
+        c.onAllNodesWithText("继续任务").filter(hasClickAction()).onLast().performClick()
+        c.onNodeWithText("检查结果").performClick()
+        c.waitForIdle()
+        assertEquals(2,requests.size)
+        assertTrue(requests.first().isNotEmpty())
+        assertEquals(requests.first(),requests.last())
+    }
+    @Test fun preparationAsksBeforeContinuing() {
+        val device=Instance(obj("id" to "d"),obj("runtimeId" to "i"))
+        val requests=mutableListOf<J>()
+        val api=Service { path,_,body ->
+            when(path) {
+                "/runtime-workflows/preparations" -> J("""{"kind":"preparation","id":"prep","projectId":"p","runtimeId":"i","connectorId":"d","state":{"phase":"waiting","interactions":[{"status":"open","title":"确认继续","requestRevision":2,"ownerGeneration":"g","interactionId":"i","kind":"select","metadata":{"options":[{"id":"ok","label":"选择 A"}]},"actions":[{"label":"提交答案","actionId":"submit"}]}]}}""")
+                "/runtime-workflows/preparation/prep/responses" -> {requests.add(body);J()}
+                "/runtime-workflows/preparation/prep" -> J("""{"kind":"preparation","id":"prep","projectId":"p","runtimeId":"i","connectorId":"d","state":{"phase":"ready","revision":3,"catalogRevision":2}}""")
+                else -> error("unexpected operation")
+            }
+        }
+        preview {
+            CompositionLocalProvider(Server provides api) {
+                PreparedWorkspace(device,"p",null,"",{}, {})
+            }
+        }
+        c.onNodeWithText("提交答案").assertIsNotEnabled()
+        c.onNodeWithText("选择 A").performClick()
+        c.onNodeWithText("提交答案").performClick()
+        c.onNodeWithText("工作区已就绪").assertExists()
+        assertEquals("ok",requests.single().getJSONObject("input").s("optionId"))
+    }
+    @Test fun restorePriorEffort() {
+        val model=J("""{"id":"m","reasoningItems":[{"id":"low","selectionId":"l"},{"id":"high","selectionId":"h"},{"id":"persistent","selectionId":"p"}]}""")
+        var state by mutableStateOf(model.pick("high"))
+        preview { ModelChoice(listOf(model),state){state=it} }
+        c.onNode(isToggleable()).performClick()
+        c.runOnIdle {assertEquals("p",state.id)}
+        capture("persistent")
+        c.onNode(isToggleable()).performClick()
+        c.runOnIdle {assertEquals("h",state.id)}
     }
     @Test fun configurationFormsKeepSecretsAndRequireConfirmation() {
         preview {AdminConfig("邮件")}
