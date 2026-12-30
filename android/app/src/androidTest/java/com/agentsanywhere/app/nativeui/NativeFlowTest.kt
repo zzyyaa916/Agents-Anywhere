@@ -44,6 +44,10 @@ class NativeFlowTest {
         c.onNodeWithText(label).assertIsDisplayed()
         c.waitForIdle()
         val inst = InstrumentationRegistry.getInstrumentation()
+        // A sheet can already have semantics while its separate window is still being drawn.
+        inst.waitForIdleSync()
+        android.os.SystemClock.sleep(650)
+        c.onNodeWithText(label).assertIsDisplayed()
         val image = checkNotNull(inst.uiAutomation.takeScreenshot())
         File(inst.targetContext.filesDir, "flow-$name.png").outputStream().use {
             check(image.compress(Bitmap.CompressFormat.PNG, 100, it))
