@@ -22,6 +22,7 @@ fun String.asBuildConfigString(): String = "\"" + replace("\\", "\\\\")
 android {
     namespace = "com.agentsanywhere.app"
     compileSdk = 36
+    listOf("test", "androidTest").forEach { sourceSets.getByName(it).java.srcDir("src/sharedTest/java") }
 
     defaultConfig {
         applicationId = "com.agentsanywhere.fork"
