@@ -57,12 +57,20 @@ class NativeFlowTest {
 
     @Test fun chat() {
         click("示例会话")
-        capture("chat", "检查任务进度")
-        click("返回")
+        capture("chat", "Codex · 用时 01:14")
+        val model = c.onNodeWithText("Runtime 默认值", substring = true).fetchSemanticsNode().boundsInRoot
+        val send = c.onNodeWithContentDescription("发送").fetchSemanticsNode().boundsInRoot
+        Assert.assertTrue(model.right <= send.left)
+        Assert.assertEquals(model.center.y, send.center.y, 2f)
+        c.onNodeWithText("Codex · 用时 00:08").assertIsDisplayed()
+        c.onNodeWithText("本轮用时").assertDoesNotExist()
+        c.onNodeWithContentDescription("返回").performClick()
         c.onNodeWithText("搜索会话").assertIsDisplayed()
         click("＋ 新建")
         click("Codex")
         capture("wizard", "Low")
+        click("Claude")
+        c.onNodeWithText("普通会话 · Claude Code").assertExists()
         c.onNodeWithText("下一步").performScrollTo().performClick()
         c.onNodeWithText("Mate 80 Demo").performScrollTo().assertIsDisplayed()
     }

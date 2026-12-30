@@ -245,7 +245,8 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
     const match = effectiveConnectorId && matchingInstance(type, effectiveConnectorId)
     return match ? [match] : []
   })
-  const instancesReady = selectedTypes.length > 0 && selectedInstances.length === selectedTypes.length
+  const validSelection = fromTeam ? selectedTypes.length >= 2 && selectedTypes.length <= MAX_AI : selectedTypes.length === 1
+  const instancesReady = validSelection && selectedInstances.length === selectedTypes.length
   const compatibleDevices = onlineTargets.filter(device =>
     selectedTypes.length > 0 && selectedTypes.every(type => matchingInstance(type, device.id)),
   )
@@ -259,6 +260,7 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
     defaultPrefilled.current = true
     setSelectedTypes((current) => {
       if (current.includes(type)) return current.filter((item) => item !== type)
+      if (!fromTeam) return [type]
       if (current.length >= MAX_AI) return current
       return [...current, type]
     })
@@ -402,7 +404,7 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
   const canNext = !fixedProjectEntry.canProceed
     ? false
     : step === 1
-    ? compatibleDevices.length > 0 && (!fromTeam || selectedTypes.length >= 2)
+    ? compatibleDevices.length > 0 && validSelection
     : step === 2
       ? Boolean(connectorId) && instancesReady
       : step === 3
@@ -477,7 +479,7 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
         connectorId: effectiveConnectorId ?? "",
         workspacePath: selectedPath ?? "",
       })
-      if (selectedInstances.length > 1) {
+      if (fromTeam) {
         const committee = await committeesApi.create(token, {
           connectorId: project.connectorId,
           projectId: project.id,
@@ -562,9 +564,7 @@ export function NewSessionPage({ projectId, fromTeam = false, embedded = false }
                 : t("discussionSelected", { count: selectedTypes.length })
               : selectedTypes.length === 0
                 ? t("chooseAiHint")
-                : selectedTypes.length === 1
-                  ? t("normalSelected", { name: visibleCandidates.find((candidate) => candidate.type === selectedTypes[0])?.label ?? selectedTypes[0] ?? "" })
-                  : t("groupSelected", { count: selectedTypes.length })}
+                : t("normalSelected", { name: visibleCandidates.find((candidate) => candidate.type === selectedTypes[0])?.label ?? selectedTypes[0] ?? "" })}
           </p>
           <div data-slot="creation-choices" className="grid grid-cols-[repeat(auto-fit,minmax(min(145px,100%),1fr))] gap-3">
             {visibleCandidates.map((candidate) => {

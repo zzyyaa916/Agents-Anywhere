@@ -17,6 +17,9 @@ export function messageText(item: TimelineItem): string {
 }
 
 export function isVisibleTimelineItem(item: TimelineItem): boolean {
+  if (item.type === "marker" && item.status === "done" &&
+      (!item.content.kind || item.content.kind === "marker") &&
+      !Object.keys(item.content).some(key => key !== "kind" && item.content[key] != null && item.content[key] !== "")) return false
   if (item.type !== "message" || textOf(item.source.runtime) !== "claude") return true
   const text = messageText(item).trim()
   if (item.role === "user" && CLAUDE_INTERRUPTED_REQUEST_MARKERS.has(text)) return false

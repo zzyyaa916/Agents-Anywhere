@@ -16,6 +16,8 @@ import {
 } from "@/components/ui/context-menu"
 import { Marker, MarkerContent, MarkerIcon } from "@/components/ui/marker"
 import { JsonBlock, TimelineStatusBadge, ToolCard } from "@/components/session/session-tool-cards"
+import { formatToolDuration } from "./tool-run-summary"
+import { isTiming, type TurnTime } from "./turn-timing"
 import { SessionAgentIcon } from "@/components/sidebar/session-agent-icon"
 import { runtimeLabel } from "@/components/session/session-utils"
 import { sessionRuntimeType } from "@/features/dashboard/runtime-instances"
@@ -36,6 +38,7 @@ export function TimelineEntry({
   token,
   session,
   item,
+  turnTime,
   interaction,
   resolvingNoticeId,
   resolvingActionId,
@@ -49,6 +52,7 @@ export function TimelineEntry({
   token: string
   session: SessionView
   item: TimelineItem
+  turnTime?: TurnTime
   interaction?: Notice
   resolvingNoticeId: string | null
   resolvingActionId: string | null
@@ -59,9 +63,10 @@ export function TimelineEntry({
   onToolOpenChange?: (open: boolean) => void
   onRespondInteraction: (noticeId: string, actionId: string, input?: Record<string, unknown>) => void
 }) {
+  if (isTiming(item)) return null
   let entry: React.ReactNode
   if (item.type === "message") {
-    entry = <MessageCard token={token} session={session} item={item} readOnly={readOnly} attachmentUrl={attachmentUrl} />
+    entry = <MessageCard turnTime={turnTime} token={token} session={session} item={item} readOnly={readOnly} attachmentUrl={attachmentUrl} />
     return <TimelineEntryContextMenu item={item}>{entry}</TimelineEntryContextMenu>
   }
   if (item.type === "tool" || isFileChangeArtifact(item)) {
@@ -170,7 +175,22 @@ function timelineItemCopyText(item: TimelineItem): string {
   )?.trim() ?? ""
 }
 
+function ReplyTime({ time }: { time: TurnTime }) {
+  const t = useTranslations("dashboard.session")
+  const [now, setNow] = React.useState(Date.now)
+  React.useEffect(() => {
+    if (time.end !== null) return
+    setNow(Date.now())
+    const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [time.start, time.end])
+  return <span className="shrink-0 whitespace-nowrap tabular-nums" data-slot="reply-time">
+    · {t("replyDuration", { duration: formatToolDuration((time.end ?? now) - time.start) })}
+  </span>
+}
+
 function MessageCard({
+  turnTime,
   token,
   session,
   item,
@@ -180,6 +200,7 @@ function MessageCard({
   token: string
   session: SessionView
   item: TimelineItem
+  turnTime?: TurnTime
   readOnly: boolean
   attachmentUrl?: (fileId: string) => string
 }) {
@@ -233,8 +254,9 @@ function MessageCard({
         isAssistant && "min-w-0 flex-1",
       )}>
         {isAssistant ? (
-          <div data-slot="assistant-name" className="text-xs leading-[1.3] text-muted-foreground">
-            {assistantName}
+          <div data-slot="assistant-name" className="flex min-w-0 flex-wrap items-baseline gap-x-1 text-xs leading-[1.3] text-muted-foreground">
+            <span className="min-w-0 [overflow-wrap:anywhere]">{assistantName}</span>
+            {turnTime && <ReplyTime time={turnTime} />}
           </div>
         ) : null}
         {isUser ? attachmentList : null}

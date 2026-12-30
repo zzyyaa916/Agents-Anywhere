@@ -30,7 +30,15 @@ internal class NativeFixtures {
             path.startsWith("/sessions?") -> J("""{"sessions":[{"id":"s","title":"示例会话","runtime":"codex","projectId":"p","status":"idle"}]}""")
             path=="/task-groups/board" -> J("""{"columns":[{"state":"idle","cards":[{"title":"示例会话","project":"测试项目","kind":"sessions","id":"s","runtimes":["instance"]}]}]}""")
             path=="/service/status" -> J("""{"version":"2.9.5","online":1,"total":1,"health":"ok"}""")
-            path.startsWith("/sessions/s/snapshot") -> J("""{"session":{"id":"s","title":"示例会话","connectorId":"d","runtime":"codex","status":"idle"},"timeline":{"items":[{"id":"msg","type":"message","role":"user","content":{"text":"检查任务进度"}},{"id":"reply","type":"message","role":"assistant","content":{"text":"测试完成。"}}]}}""")
+            path.startsWith("/sessions/s/snapshot") -> J("""{"session":{"id":"s","title":"项目进度确认","connectorId":"d","projectId":"p","runtime":"codex","status":"idle"},"timeline":{"items":[
+                {"type":"marker","role":"system","status":"done","content":{"kind":"marker"},"id":"row0"},
+                {"type":"message","role":"user","content":{"text":"你好"},"id":"row1"},
+                {"type":"system","role":"system","content":{"kind":"turn_timing","text":"本轮用时","startedAt":1000,"completedAt":9000},"id":"row2"},
+                {"type":"message","role":"assistant","content":{"text":"你好，总指挥。我在，之前的项目进度和缺陷记录都已保留。"},"id":"row3"},
+                {"type":"message","role":"user","content":{"text":"你好"},"id":"row4"},
+                {"type":"message","role":"assistant","content":{"text":"你好，总指挥。我在，随时可以继续项目工作。"},"id":"row5"},
+                {"type":"system","role":"system","content":{"kind":"turn_timing","text":"本轮用时","startedAt":1000,"completedAt":75000},"id":"row6"}
+            ]}}""")
             path=="/scheduled-jobs" -> J("""{"jobs":[{"id":"j","name":"例行检查","content":"检查项目进度","runtime":"codex","enabled":true,"schedule":{"kind":"daily","timezone":"Asia/Shanghai"}}]}""")
             else -> J()
         }

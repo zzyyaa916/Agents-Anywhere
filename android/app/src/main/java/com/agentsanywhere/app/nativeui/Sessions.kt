@@ -29,7 +29,8 @@ import org.json.JSONObject
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.text.TextStyle
 import android.provider.OpenableColumns
 
 internal fun stateLabel(s:String)=when(s) {
@@ -54,11 +55,24 @@ internal fun stateLabel(s:String)=when(s) {
         (it.s("title")+" "+names[it.s("projectId")].orEmpty()+" "+aiName(it.runtime)).contains(query,true)
     }.sortedByDescending { it.optBoolean("pinned") }
     val a=actions()
-    LazyColumn(Modifier.fillMaxSize().background(paper),contentPadding=PaddingValues(11.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize().background(paper),contentPadding=PaddingValues(horizontal=8.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(2.dp)) {
         item {
-            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.weight(1f)){Field(uiText("搜索会话"),query){query=it}}
-                if(!archived) Act(uiText("＋ 新建")){nav.create()}
+            Row(Modifier.padding(bottom=7.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                val shape=RoundedCornerShape(12.dp)
+                BasicTextField(query,{query=it},Modifier.weight(1f).background(chatSecondary,shape).heightIn(min=32.dp),
+                    textStyle=TextStyle(color=ink,fontSize=13.sp,lineHeight=18.sp),singleLine=true,decorationBox={field->
+                        Row(Modifier.padding(horizontal=9.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                            ChatIcon(ChatGlyph.Search)
+                            Box(Modifier.weight(1f)){
+                                if(query.isEmpty())Text(uiText("搜索会话"),fontSize=13.sp,lineHeight=18.sp,color=chatMuted)
+                                field()
+                            }
+                        }
+                    })
+                if(!archived) Box(Modifier.border(1.dp,line,shape).clickable {nav.create()}.heightIn(min=32.dp)
+                    .padding(horizontal=10.dp),contentAlignment=Alignment.Center) {
+                    Text(uiText("＋ 新建"),fontSize=13.sp,lineHeight=18.sp,color=ink)
+                }
             }
         }
         item {
@@ -71,33 +85,37 @@ internal fun stateLabel(s:String)=when(s) {
             val group=grouped[pid].orEmpty()
             val project=projects.data?.rows("projects")?.find {it.id==pid}
             item(key="folder:$pid"){
-                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                    Symbol(9)
+                Row(Modifier.padding(start=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                    ChatIcon(ChatGlyph.Folder)
                     Text(names[pid] ?: uiText("未分组"),Modifier.weight(1f).clickable {
                         if(pid in collapsed)collapsed.remove(pid) else collapsed.add(pid)
-                    }.padding(vertical=12.dp),fontWeight=FontWeight.SemiBold)
-                    Note(group.size.toString())
+                    }.padding(vertical=8.dp),fontSize=13.sp,lineHeight=18.sp,maxLines=1,overflow=TextOverflow.Ellipsis,color=ink)
+                    Text(group.size.toString(),fontSize=12.sp,color=chatMuted)
                     if(project!=null) {
-                        if(!archived)IconButton(onClick={nav.create(project=project)}){Text("＋",fontSize=21.sp)}
-                        IconButton(onClick={editingProject=project}){Symbol(-1,label=uiText("项目设置"))}
+                        if(!archived)ChatButton(ChatGlyph.Plus,uiText("新建会话")){nav.create(project=project)}
+                        IconButton(modifier=Modifier.size(32.dp),onClick={editingProject=project}){Symbol(-1,label=uiText("项目设置"))}
                     }
                 }
             }
             if(pid !in collapsed) items(group,key={it.id}) { r ->
                 val pinned=r.optBoolean("pinned")
                 fun patch(change:J){a.run {call("/sessions/"+r.id.enc()+"/meta","PATCH",change);reload()}}
-                Row(Modifier.fillMaxWidth().padding(start=8.dp),verticalAlignment=Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(start=24.dp),verticalAlignment=Alignment.CenterVertically) {
                     Row(Modifier.weight(1f).clickable {if(archived)edit=r else nav.chat(r.id)}.padding(vertical=6.dp),
-                        verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                        Mark(r.runtime,21)
+                        horizontalArrangement=Arrangement.spacedBy(10.dp)){
+                        Box(Modifier.padding(top=2.dp)){Mark(r.runtime,20)}
                         Column {
-                            Text(r.s("title").ifBlank{uiText("新会话")},fontSize=14.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-                            Note(stateLabel(r.s("status"))+" · "+r.s("lastActivityAt").localTime().ifBlank{uiText("现在")})
+                            Text(r.s("title").ifBlank{uiText("新会话")},fontSize=13.sp,lineHeight=18.sp,color=ink,maxLines=1,overflow=TextOverflow.Ellipsis)
+                            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                                Box(Modifier.size(7.dp).background(when(r.s("status")){"running"->blue;"error"->red;else->chatMuted.copy(.44f)},RoundedCornerShape(50)))
+                                Text(stateLabel(r.s("status"))+" · "+r.s("lastActivityAt").localTime().ifBlank{uiText("现在")},
+                                    fontSize=12.sp,lineHeight=17.sp,maxLines=1,overflow=TextOverflow.Ellipsis,color=chatMuted)
+                            }
                         }
                     }
-                    IconButton(enabled=!a.busy,onClick={patch(obj("pinned" to !pinned))}){Symbol(7,if(pinned)blue else dim,if(pinned)uiText("取消置顶") else uiText("置顶"))}
-                    IconButton(enabled=!a.busy,onClick={patch(obj("archived" to !archived))}){Symbol(8,label=if(archived)uiText("取消归档") else uiText("归档"))}
-                    IconButton(onClick={edit=r}){Symbol(-1,label=uiText("会话设置"))}
+                    IconButton(modifier=Modifier.size(32.dp),enabled=!a.busy,onClick={patch(obj("pinned" to !pinned))}){Symbol(7,if(pinned)blue else dim,if(pinned)uiText("取消置顶") else uiText("置顶"))}
+                    IconButton(modifier=Modifier.size(32.dp),enabled=!a.busy,onClick={patch(obj("archived" to !archived))}){Symbol(8,label=if(archived)uiText("取消归档") else uiText("归档"))}
+                    IconButton(modifier=Modifier.size(32.dp),onClick={edit=r}){Symbol(-1,label=uiText("会话设置"))}
                 }
             }
         }
@@ -148,7 +166,7 @@ internal fun stateLabel(s:String)=when(s) {
     val r=load("$path/snapshot?limit=100",5000)
     var draft by rememberSaveable(id){mutableStateOf("")}
     var tool by rememberSaveable(id) {mutableStateOf("")}
-    var replyId by rememberSaveable(id) {mutableStateOf<String?>(null)}
+    var replyIds by rememberSaveable(id) {mutableStateOf(arrayListOf<String>())}
     val context=LocalContext.current
     val a=actions()
     val session=r.data?.optJSONObject("session")
@@ -157,7 +175,7 @@ internal fun stateLabel(s:String)=when(s) {
     var recent by remember(id){mutableStateOf(emptyList<J>())}
     val currentItems=remember(timeline){mergeTimeline(recent,timeline?.rows("items").orEmpty())}
     LaunchedEffect(currentItems){recent=currentItems.takeLast(500)}
-    val msgs=(history+currentItems).distinctBy {it.id}
+    val raw=(history+currentItems).distinctBy {it.id}
     var older by remember {mutableStateOf(true)}
     val queue=outbox(path,a)
     val prefs=load("/preferences/ai")
@@ -167,22 +185,23 @@ internal fun stateLabel(s:String)=when(s) {
     val files=remember {mutableStateListOf<J>()}
     val sendId=rememberSaveable(id,draft,files.map {it.s("fileId")}){operation()}
     val running=session?.s("status")=="running"
-    Column(Modifier.fillMaxSize().padding(horizontal=12.dp)) {
+    val view=remember(raw,running){chatTimeline(raw,running)}
+    val msgs=view.rows
+    Column(Modifier.fillMaxSize().background(ground)) {
         Status(r)
-        if(session==null)return@Column
+        if(session==null){
+            ChatButton(ChatGlyph.Back,uiText("返回")){nav.home()}
+            return@Column
+        }
+        ChatHeader(session,path,{nav.home()}){tool=it}
         WatchChat(id,r)
         val browsing=HistoryHandoff(session,r.data,r::refresh)
-        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            Mark(session.runtime)
-            Heading(session.s("title").ifBlank{uiText("新会话")},Modifier.weight(1f))
-            Note(stateLabel(session.s("status")))
-            Act("···"){tool=uiText("会话工具")}
-        }
-        LazyColumn(Modifier.weight(1f),state=list,verticalArrangement=Arrangement.spacedBy(10.dp),contentPadding=PaddingValues(vertical=12.dp)) {
-            if(older && timeline?.optBoolean("hasMore")==true && msgs.isNotEmpty()) item {
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(),state=list,verticalArrangement=Arrangement.spacedBy(12.dp),
+            contentPadding=PaddingValues(start=16.dp,end=16.dp,top=20.dp,bottom=32.dp)) {
+            if(older && timeline?.optBoolean("hasMore")==true && raw.isNotEmpty()) item {
                 Act(uiText("加载更早的消息"),enabled=!a.busy) {
                     a.run {
-                        val seq=msgs.first().getLong("orderSeq")
+                        val seq=raw.first().getLong("orderSeq")
                         val result=call("$path/timeline?mode=history&beforeOrderSeq=$seq&limit=100","GET",J())
                         val rows=result.rows("items")
                         history.addAll(0,rows)
@@ -191,30 +210,17 @@ internal fun stateLabel(s:String)=when(s) {
                 }
             }
             items(msgs,key={it.id}) { item ->
-                val content=item.optJSONObject("content") ?: J()
-                val text=content.s("text","message","description","summary","title")
-                val mine=item.s("role")=="user"
-                var open by remember(item.id) {mutableStateOf(false)}
-                var clipped by remember(item.id,text) {mutableStateOf(false)}
-                Column(Modifier.fillMaxWidth(),horizontalAlignment=if(mine)Alignment.End else Alignment.Start) {
-                    if(!mine) Wrap {Mark(session.runtime,19);Note(aiName(session.runtime))}
-                    Surface(color=if(mine)blue.copy(alpha=.09f) else Color.Transparent,shape=RoundedCornerShape(16.dp)) {
-                        Column(Modifier.padding(if(mine)12.dp else 4.dp)) {
-                            val assistant=item.s("type")=="message" && item.s("role")=="assistant"
-                            val displayed=remember(text,assistant) {
-                                if(assistant && text!="")replyText(text) else androidx.compose.ui.text.AnnotatedString(text.ifEmpty {item.s("type")})
+                Column(Modifier.fillMaxWidth()) {
+                    MessageRow(item,session,path,view.times[item.id])
+                    view.actions[item.id]?.let { reply ->
+                        Row(Modifier.padding(top=16.dp)){
+                            ChatButton(ChatGlyph.Copy,uiText("复制"),enabled=reply.text.isNotEmpty()){
+                                context.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(
+                                    android.content.ClipData.newPlainText(uiText("回复"),reply.text))
                             }
-                            val chunks=remember(text,assistant){if(assistant)parts(text) else emptyList()}
-                            if(chunks.isNotEmpty()) RichReply(chunks)
-                            else SelectionContainer { Text(displayed,maxLines=if(open) Int.MAX_VALUE else 16,overflow=TextOverflow.Ellipsis,onTextLayout={if(!open)clipped=it.hasVisualOverflow}) }
-                            if(open || clipped) Act(if(open)uiText("收起") else uiText("展开")){open=!open}
-                            content.rows("attachments").forEach {AttachmentCard(path,it)}
-                            if(assistant && text!="") Wrap {
-                                TextButton(onClick={
-                                    context.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(
-                                        android.content.ClipData.newPlainText(uiText("回复"),text))
-                                }){Text(uiText("复制"))}
-                                TextButton(onClick={replyId=item.id;tool=uiText("分享回复")}){Text(uiText("分享回复"))}
+                            ChatButton(ChatGlyph.Share,uiText("分享回复")){
+                                replyIds=ArrayList(reply.ids)
+                                tool=uiText("分享回复")
                             }
                         }
                     }
@@ -236,14 +242,14 @@ internal fun stateLabel(s:String)=when(s) {
         Wrap { files.toList().forEach { file ->Act(file.s("name")+" ×"){files.remove(file)} } }
         if(!browsing) QueueBar(queue,path,a,session.s("status")=="idle",r.data?.s("serverTime").orEmpty()){r.refresh()}
         if(running) Segments(listOf(uiText("排队"),uiText("引导")),if(direct)1 else 0){steer=it==1}
-        Field(uiText("给 AI 发消息"),draft,2){draft=it}
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical=6.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-            Attach(path,a){files.addAll(it)}
-            Act(uiText("模型")){tool=uiText("模型与思考强度")}
-            Act(uiText("权限")){tool=uiText("权限")}
-            if(running) Act(uiText("停止"),danger=true){a.run {call("$path/runtime/interrupt","POST",J());r.refresh()}}
-            Spacer(Modifier.width(3.dp))
-            Act(if(running){if(direct)uiText("引导") else uiText("排队")} else uiText("发送"),true,!browsing && !a.busy && draft.isNotBlank() && (!running || direct || (queue.ready && queue.synced))){
+        val state=r.data?.optJSONObject("state")
+        val selection=state?.optJSONObject("selections")?.s("model").orEmpty()
+        val catalog=r.data?.optJSONObject("catalogs")?.optJSONObject("model")
+        val model=catalog?.options()?.find {m->m.id==selection || m.s("selectionId")==selection ||
+            m.efforts().any {it.s("selectionId")==selection}}?.s("displayName","id").orEmpty()
+        ChatComposer(path,a,draft,{draft=it},{files.addAll(it)},model,{tool=it},running,direct,
+            !browsing && !a.busy && draft.isNotBlank() && (!running || direct || (queue.ready && queue.synced)),
+            stop={a.run {call("$path/runtime/interrupt","POST",J());r.refresh()}}){
                 val text=draft
                 val refs=files.map { obj("fileId" to it.s("fileId")) }
                 a.run {
@@ -261,7 +267,6 @@ internal fun stateLabel(s:String)=when(s) {
                     if(text==draft) draft=""
                     files.clear();r.refresh()
                 }
-            }
         }
     }
     var dirty by remember {mutableStateOf(false)}
@@ -289,12 +294,12 @@ internal fun stateLabel(s:String)=when(s) {
             uiText("目标"),uiText("计划") -> Plan(path,tool==uiText("目标"))
             uiText("分享会话"),uiText("分享回复") -> {
                 val partial=tool==uiText("分享回复")
-                val reply=if(partial)replyId else null
-                if(partial && reply.isNullOrBlank())return@Sheet
+                val ids=if(partial)replyIds.toList() else emptyList()
+                if(partial && ids.isEmpty())return@Sheet
                 val ctx=LocalContext.current
                 Note(if(partial)uiText("仅分享这条 AI 回复和会话基本信息，请确认不含敏感信息。") else uiText("持有链接的人可查看整个会话。请确认不含敏感信息。"))
                 Act(uiText("创建分享链接"),enabled=!a.busy){a.run {
-                    val result=call("$path/shares","POST",shareBody(reply))
+                    val result=call("$path/shares","POST",shareItems(ids))
                     val send=android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
                         .putExtra(android.content.Intent.EXTRA_TEXT,result.getString("shareUrl"))
                     ctx.startActivity(android.content.Intent.createChooser(send,uiText("分享会话")))
@@ -325,7 +330,7 @@ internal fun stateLabel(s:String)=when(s) {
         }
     }
 }
-@Composable internal fun Attach(path:String,a:Actions,add:(List<J>)->Unit) {
+@Composable internal fun Attach(path:String,a:Actions,compact:Boolean=false,add:(List<J>)->Unit) {
     val resolver=LocalContext.current.contentResolver
     val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri ->
         if(uri!=null) a.run {
@@ -350,7 +355,8 @@ internal fun stateLabel(s:String)=when(s) {
             add(result.rows("attachments"))
         }
     }
-    Act("＋",enabled=!a.busy){picker.launch(arrayOf("*/*"))}
+    if(compact)ChatButton(ChatGlyph.Plus,uiText("添加附件"),outlined=true,enabled=!a.busy){picker.launch(arrayOf("*/*"))}
+    else Act("＋",enabled=!a.busy){picker.launch(arrayOf("*/*"))}
 }
 @Composable private fun Review(session:J,review:Boolean,nav:Navigation) {
     val path="/sessions/"+session.id.enc()+"/review-loop"

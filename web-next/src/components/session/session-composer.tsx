@@ -1020,7 +1020,7 @@ export function SessionComposer({
               </div>
             ) : null}
             </div>
-            <div data-slot="composer-actions" className="flex min-w-0 shrink-0 items-center gap-1.5 max-[821px]:w-full max-[821px]:basis-full max-[821px]:justify-start">
+            <div data-slot="composer-actions" className="flex min-w-0 shrink-0 items-center gap-1.5 max-[821px]:w-full max-[821px]:basis-full max-[821px]:justify-end">
             {contextPercent !== null ? (
               <Popover>
                 <PopoverTrigger asChild>

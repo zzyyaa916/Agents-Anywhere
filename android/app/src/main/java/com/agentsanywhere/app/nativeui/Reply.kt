@@ -97,6 +97,9 @@ internal fun replyText(text:String):AnnotatedString {
         catch(_:Exception){AnnotatedString(text)}
 }
 internal fun shareBody(reply:String?):J {
-    require(reply==null || reply.isNotBlank())
-    return obj("scope" to if(reply==null)"session" else "message","itemIds" to JSONArray(listOfNotNull(reply)))
+    return shareItems(listOfNotNull(reply))
+}
+internal fun shareItems(ids:List<String>):J {
+    require(ids.none {it.isBlank()})
+    return obj("scope" to if(ids.isEmpty())"session" else "message","itemIds" to JSONArray(ids.distinct()))
 }

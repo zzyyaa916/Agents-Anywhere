@@ -132,7 +132,17 @@ internal fun J.pick(effort:String=""):Selection {
             track={Spacer(Modifier.fillMaxWidth())})
     }
 }
+internal fun chooseAgent(current:List<String>,kind:String,team:Boolean):List<String> = when {
+    kind in current -> current-kind
+    !team -> listOf(kind)
+    current.size<3 -> current+kind
+    else -> current
+}
+
 @Composable internal fun Wizard(nav:Navigation) {
+    key(nav.multi) { SessionWizard(nav) }
+}
+@Composable private fun SessionWizard(nav:Navigation) {
     val a=actions()
     var step by rememberSaveable {mutableIntStateOf(0)}
     var device by rememberSaveable {mutableStateOf(nav.fixed?.cid.orEmpty())}
@@ -203,11 +213,16 @@ internal fun J.pick(effort:String=""):Selection {
                 when(step) {
                     0 -> {
                         Heading(uiText("用谁来做？"),size=20)
-                        Note(if(selected.size>1)uiText("联立组 · ")+selected.size+uiText(" 个 AI，同一任务各自干活，最后由你挑出") else uiText("选择 AI，支持多选"))
+                        Note(when {
+                            nav.multi && selected.size<2 -> bilingual("讨论至少要 2 个 AI","A discussion needs at least 2 AIs")
+                            nav.multi -> bilingual("讨论组 · ${selected.size} 个 AI，默认全选，点卡片可以去掉","Discussion group · ${selected.size} AIs, all selected by default; click a card to remove")
+                            selected.isEmpty() -> bilingual("请选择一个 AI","Choose one AI")
+                            else -> bilingual("普通会话 · ","Normal session · ")+selected.single()
+                        })
                         Row(horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                             kinds.forEach { kind ->
                                 val on=kind in selected
-                                Surface(Modifier.weight(1f).clickable {chose=true;selected=if(on)selected-kind else if(selected.size<3)selected+kind else selected;device=nav.fixed?.cid.orEmpty();project=nav.fixed},
+                                Surface(Modifier.weight(1f).clickable {chose=true;selected=chooseAgent(selected,kind,nav.multi);device=nav.fixed?.cid.orEmpty();project=nav.fixed},
                                     color=if(on)blue.copy(alpha=.09f) else paper,border=BorderStroke(1.dp,if(on)blue else line),shape=RoundedCornerShape(16.dp)) {
                                     Column(Modifier.padding(vertical=14.dp,horizontal=3.dp),horizontalAlignment=Alignment.CenterHorizontally,
                                         verticalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -233,7 +248,7 @@ internal fun J.pick(effort:String=""):Selection {
                                         ModelChoice(list,choices[kind]){choices[kind]=it}
                                     if(matches.any(::needsPreparation))
                                         Note(bilingual("部分运行实例需要选定项目后配置模型","Some runtimes configure the model after project selection."))
-                                    if(selected.size>1) Speak(modes[kind] ?: "active"){modes[kind]=it}
+                                    if(nav.multi) Speak(modes[kind] ?: "active"){modes[kind]=it}
                                 }
                             }
                         }
@@ -280,8 +295,9 @@ internal fun J.pick(effort:String=""):Selection {
                     }
                 }
                 Feedback(a)
-                val ready=when(step) {
-                    0 -> compatible.isNotEmpty() && (!nav.multi || selected.size>=2)
+                val validSelection=if(nav.multi)selected.size in 2..3 else selected.size==1
+                val ready=validSelection && when(step) {
+                    0 -> compatible.isNotEmpty()
                     1 -> picked.isNotEmpty()
                     2 -> project?.cid==device && picked.isNotEmpty()
                     else -> creating.isEmpty() && (!preparing || preparedBody!=null) && picked.isNotEmpty() && draft.isNotBlank() && project?.cid==device && (picked.size==1 || (files.isEmpty() && draft.trim().length<=8000))
@@ -289,9 +305,10 @@ internal fun J.pick(effort:String=""):Selection {
                 if(step==3 && picked.size>1 && draft.trim().length>8000) Note(uiText("讨论主题最多 8000 字"),red)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
                     Act(uiText("上一步"),enabled=step>0 && creating.isEmpty() && !a.busy){previous()}
-                    Act(if(step<3)uiText("下一步") else if(picked.size>1)uiText("新建组") else uiText("开始会话"),true,ready && !a.busy) {
+                    Act(if(step<3)uiText("下一步") else if(nav.multi)uiText("新建组") else uiText("开始会话"),true,ready && !a.busy) {
                         if(step<3) { if(nav.fixed!=null && step==0)step=3 else step++ } else a.run {
                             val p=checkNotNull(project)
+                            require(if(nav.multi)picked.size in 2..3 else picked.size==1)
                             if(preparing) {
                                 val body=J(checkNotNull(preparedBody))
                                 val createId=operation()
@@ -305,7 +322,7 @@ internal fun J.pick(effort:String=""):Selection {
                                     if(e !is ApiException || (e.statusCode ?: 0) !in 400..499)creating=createId
                                     throw e
                                 }
-                            } else if(picked.size>1) {
+                            } else if(nav.multi) {
                                 val members=picked.map { i ->
                                     val choice=checkNotNull(resolved(i))
                                     obj("connectorId" to device,"runtimeId" to i.runtime.rid,"speakMode" to (modes[i.kind] ?: "active"),

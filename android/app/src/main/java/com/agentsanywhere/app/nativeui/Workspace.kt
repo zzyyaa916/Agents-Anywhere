@@ -138,14 +138,23 @@ internal class Navigation {
             else -> nav.home(if(detail)nav.tab else 0)
         }
     }
+    val sessionsTab=nav.tab==0 && !nav.decisions && !nav.creating
     BackHandler(detail || nav.tab!=0) {back()}
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().background(paper).padding(horizontal=12.dp,vertical=3.dp),
+        Row(Modifier.fillMaxWidth().background(paper).heightIn(min=if(sessionsTab)49.dp else 0.dp).padding(horizontal=12.dp,vertical=3.dp),
             verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-            if(detail) Act(uiText("返回")){back()}
-            Heading(when {nav.creating -> if(nav.multi)uiText("新建组") else uiText("新建会话"); nav.decisions->uiText("待拍板");else->pages[nav.tab]},Modifier.weight(1f),18)
+            if(detail && (nav.session=="" || nav.decisions || nav.creating)) Act(uiText("返回")){back()}
+            Heading(when {nav.creating -> if(nav.multi)uiText("新建组") else uiText("新建会话"); nav.decisions->uiText("待拍板");else->pages[nav.tab]},Modifier.weight(1f),if(sessionsTab)15 else 18)
             val count=LocalUpdates.current?.decisions ?: 0
-            if(!nav.decisions) Act(uiText("待拍板")+if(count>0)" · "+count else ""){nav.decisions=true}
+            if(!nav.decisions && !sessionsTab) Act(uiText("待拍板")+if(count>0)" · "+count else ""){nav.decisions=true}
+            if(sessionsTab) {
+                Row(Modifier.border(1.dp,line,RoundedCornerShape(50)).clickable {nav.decisions=true}
+                    .padding(horizontal=12.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically,
+                    horizontalArrangement=Arrangement.spacedBy(7.dp)){
+                    if(count>0)Box(Modifier.size(7.dp).background(red,RoundedCornerShape(50)))
+                    Text(uiText("待拍板")+if(count>0)" · "+count else "",fontSize=13.sp,lineHeight=18.sp,color=ink)
+                }
+            }
         }
         HorizontalDivider(color=line)
         Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -163,7 +172,7 @@ internal class Navigation {
                 else -> settings()
             }
         }
-        if(!detail || nav.creating || nav.group!="") Row(Modifier.fillMaxWidth().background(ground)) {
+        if(!nav.decisions || nav.creating || nav.group!="") Row(Modifier.fillMaxWidth().background(ground)) {
             listOf(0,1,3,4,-1).forEach { i ->
                 val label=when(i){3->uiText("联立");4->uiText("用量");-1->uiText("更多");else->pages[i]}
                 val selected=if(i<0) nav.tab in listOf(2,5,6) else i==nav.tab

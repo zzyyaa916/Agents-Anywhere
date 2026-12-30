@@ -49,6 +49,7 @@ import type {
 import { useTranslations } from "next-intl"
 import { InteractionCard, NotificationCard } from "@/components/session/session-approval-card"
 import { SessionSkeleton, SessionSkeletonInline } from "@/components/session/session-skeleton"
+import { isTiming, replyTimes, type TurnTime } from "@/components/session/turn-timing"
 import { TimelineEntry } from "@/components/session/session-timeline-entry"
 import { TurnActions, type TurnAction } from "@/components/session/turn-actions"
 import {
@@ -1737,6 +1738,11 @@ export function SessionDetail({
   )
 
   const planEcho = React.useMemo(() => planEchoFilter(planning.state, planning.documents), [planning.state, planning.documents])
+  const turnTimes = React.useMemo(
+    () => replyTimes((state?.items ?? []).filter(isVisibleTimelineItem), runtimeStatus === "running"),
+    [state?.items, runtimeStatus],
+  )
+  const liveReply = runtimeStatus === "running" && Array.from(turnTimes.values()).some(time => time.end === null)
   const timelineGroups = React.useMemo(
     () => groupTimelineItems(
       (state?.items ?? []).filter(item => isVisibleTimelineItem(item) && planEcho(item, messageText(item))),
@@ -1872,6 +1878,7 @@ export function SessionDetail({
                   {renderPlanEntries(planPlacement.before.get(groupKey) ?? [])}
                   <LiveTimelineGroupEntry
                     group={group}
+                    turnTime={group.kind === "single" ? turnTimes.get(group.item.id) : undefined}
                     currentTurnRunning={runtimeStatus === "running" && group === timelineGroups.at(-1)}
                     token={token}
                     session={session}
@@ -1924,6 +1931,7 @@ export function SessionDetail({
                 <span>
                   {runtimeStatus === "waiting" || runtimeStatus === "pending"
                     ? tSession("runtimePending", { runtime: takeoverAgent })
+                    : liveReply ? tSession("runtimeWorking", { runtime: takeoverAgent })
                     : <RuntimeWorkTimer startedAt={runtimeState?.metadata.activeRunStartedAt} serverTime={state?.serverTime} label={tSession("runtimeWorking", { runtime: takeoverAgent })} />}
                 </span>
               </div>
@@ -2315,6 +2323,7 @@ export function groupTimelineItems(items: TimelineItem[], interactionTargetIds: 
   }
 
   for (const item of items) {
+    if (isTiming(item)) continue
     const agentParentId = nestedAgentParentId(item)
     if (agentParentId && !interactionTargetIds.has(item.id)) {
       flushReconnects()
@@ -2409,7 +2418,8 @@ const LiveTimelineGroupEntry = React.memo(function LiveTimelineGroupEntry({
   }
   const keys = Object.keys(previous) as Array<keyof LiveTimelineGroupProps>
   return keys.length === Object.keys(next).length
-    && keys.every((key) => key === "group" || previous[key] === next[key])
+    && keys.every((key) => key === "group" || previous[key] === next[key] ||
+      (key === "turnTime" && previous.turnTime?.start === next.turnTime?.start && previous.turnTime?.end === next.turnTime?.end))
 })
 
 function RuntimeWorkTimer({ label, startedAt, serverTime }: { label: string; startedAt: unknown; serverTime?: string }) {
@@ -2430,6 +2440,7 @@ function RuntimeWorkTimer({ label, startedAt, serverTime }: { label: string; sta
 
 export function TimelineGroupEntry({
   group,
+  turnTime,
   currentTurnRunning = false,
   token,
   session,
@@ -2445,6 +2456,7 @@ export function TimelineGroupEntry({
   onRespondInteraction,
 }: {
   group: TimelineGroup
+  turnTime?: TurnTime
   currentTurnRunning?: boolean
   token: string
   session: SessionView
@@ -2512,6 +2524,7 @@ export function TimelineGroupEntry({
       token={token}
       session={session}
       item={group.item}
+      turnTime={turnTime}
       interaction={interactionByTarget.get(group.item.id)}
       resolvingNoticeId={resolvingNoticeId}
       resolvingActionId={resolvingActionId}

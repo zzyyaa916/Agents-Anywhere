@@ -41,7 +41,14 @@ async function mount(t,fromTeam=false,options={}){
  await act(async()=>root.render(h(NextIntlClientProvider,{locale:'zh-CN',messages,timeZone:'Asia/Shanghai'},h(NewSessionPage,{fromTeam,embedded:options.embedded,projectId:options.projectId}))))
  return {host,load:async()=>act(async()=>resolve({defaultRuntime:'codex'})),selected:()=>[...host.querySelectorAll('[data-slot="new-session-ai"][aria-pressed="true"]')].map(x=>x.dataset.ai)}
 }
-test('the global AI default preselects the new multi-select page',async t=>{
+test('normal session replaces the selected AI instead of forming a group',async t=>{
+ const view=await mount(t);await view.load()
+ await act(async()=>view.host.querySelector('[data-ai="claude"]').click())
+ assert.deepEqual(view.selected(),['claude'])
+ await act(async()=>view.host.querySelector('[data-ai="codex"]').click())
+ assert.deepEqual(view.selected(),['codex'])
+})
+test('the global AI default preselects the ordinary session page',async t=>{
  const view=await mount(t);assert.deepEqual(view.selected(),[])
  await view.load();assert.deepEqual(view.selected(),['codex'])
 })
@@ -324,53 +331,81 @@ test('home lists every online model and effort, then sends only the selected dev
   assert.equal(send.mock.calls[0].arguments[1].selections.model, 'second/codex/high')
 })
 
-for (const fromTeam of [false, true]) {
-  test((fromTeam ? 'discussion' : 'linked') + ' keeps all member controls on the first step', async t => {
-    const {host, load} = await mount(t, fromTeam, {connectors, catalog})
-    Object.assign(globalThis.defaultAiWorkspace, {resolveProject: async () => project, refreshData: async () => {}, navigate: () => {}})
+for (const fixed of [false, true]) {
+  test('switching AI submits a single session ' + (fixed ? 'in an existing project' : 'after choosing a folder'), async t => {
+    const {host, load} = await mount(t, false, {
+      connectors, catalog, ...(fixed ? {projects: [project], projectId: project.id} : {}),
+    })
+    Object.assign(globalThis.defaultAiWorkspace, {
+      resolveProject: async () => project, refreshData: async () => {}, openSession: () => {},
+    })
     t.mock.method(dashboardApi, 'connectorFsList', async () => ({result: {entries: [], path: '/work'}}))
     const create = t.mock.method(committeesApi, 'create', async () => ({id:'team'}))
+    const send = t.mock.method(dashboardApi, 'createAndStartSession', async () => ({session: {id:'new'}}))
     await load()
-    if (!fromTeam) await click(host.querySelector('[data-slot=new-session-ai][data-ai=claude]'))
-    const codex = host.querySelector('[data-slot=new-session-ai-config][data-ai=codex]')
-    await change(codex.querySelector('select'), 'codex-new')
-    await raiseEffort(codex.querySelector('[role=slider]'))
-    if (fromTeam) await click(codex.querySelector('[data-mode=mention_only]'))
+    await click(host.querySelector('[data-slot=new-session-ai][data-ai=claude]'))
+    assert.deepEqual([...host.querySelectorAll('[data-slot=new-session-ai-config]')].map(e => e.dataset.ai), ['claude'])
+    await change(host.querySelector('select'), 'claude-new')
     const next = () => click(button(host, messages.pages.newSession.next))
     await next()
-    assertNoConfig(host)
-    assert.equal(host.querySelector('[data-connector=first]').disabled, true)
-    await click(host.querySelector('[data-connector=second]'))
-    assertNoConfig(host)
-    await next()
-    assertNoConfig(host)
-    await click(host.querySelector('[data-slot=folder-use-current]'))
-    await next()
-    assertNoConfig(host)
-    await submit(host)
-    const member = create.mock.calls[0].arguments[1].members.find(m => m.runtimeId === 'codex')
-    assert.deepEqual([member.model, member.effort, member.speakMode], ['codex-new','max',fromTeam ? 'mention_only' : 'active'])
-  })
-
-  test((fromTeam ? 'discussion' : 'linked') + ' project creation sends each member’s model and effort', async t => {
-    const {host, load} = await mount(t, fromTeam, {connectors, catalog, projects: [project], projectId: project.id})
-    Object.assign(globalThis.defaultAiWorkspace, {refreshData: async () => {}, navigate: () => {}})
-    const create = t.mock.method(committeesApi, 'create', async () => ({id:'team'}))
-    await load()
-    if (!fromTeam) await click(host.querySelector('[data-slot=new-session-ai][data-ai=claude]'))
-    assert.ok(dashboardApi.getConnectorRuntimeModelCatalog.mock.calls.every(c => c.arguments[1] === 'second'))
-    for (const runtime of ['codex', 'claude']) {
-      const card = host.querySelector('[data-slot=new-session-ai-config][data-ai=' + runtime + ']')
-      await change(card.querySelector('select'), runtime + '-new')
-      if (runtime === 'codex') await raiseEffort(card.querySelector('[role=slider]'))
+    if (!fixed) {
+      await click(host.querySelector('[data-connector=second]'))
+      await next()
+      await click(host.querySelector('[data-slot=folder-use-current]'))
+      await next()
     }
-    await click(button(host, messages.pages.newSession.next))
-    assertNoConfig(host)
     await submit(host)
-    assert.deepEqual(create.mock.calls[0].arguments[1].members.map(m => [m.runtimeId, m.model, m.effort]),
-      [['codex','codex-new','max'], ['claude','claude-new','medium']])
+    assert.equal(create.mock.callCount(), 0)
+    assert.equal(send.mock.callCount(), 1)
+    const request = send.mock.calls[0].arguments[1]
+    assert.equal(request.runtimeId, 'claude')
+    assert.equal(request.selections.model, 'second/claude-new/medium')
   })
 }
+
+test('discussion keeps all member controls on the first step', async t => {
+  const {host, load} = await mount(t, true, {connectors, catalog})
+  Object.assign(globalThis.defaultAiWorkspace, {resolveProject: async () => project, refreshData: async () => {}, navigate: () => {}})
+  t.mock.method(dashboardApi, 'connectorFsList', async () => ({result: {entries: [], path: '/work'}}))
+  const create = t.mock.method(committeesApi, 'create', async () => ({id:'team'}))
+  await load()
+  const codex = host.querySelector('[data-slot=new-session-ai-config][data-ai=codex]')
+  await change(codex.querySelector('select'), 'codex-new')
+  await raiseEffort(codex.querySelector('[role=slider]'))
+  await click(codex.querySelector('[data-mode=mention_only]'))
+  const next = () => click(button(host, messages.pages.newSession.next))
+  await next()
+  assertNoConfig(host)
+  assert.equal(host.querySelector('[data-connector=first]').disabled, true)
+  await click(host.querySelector('[data-connector=second]'))
+  assertNoConfig(host)
+  await next()
+  assertNoConfig(host)
+  await click(host.querySelector('[data-slot=folder-use-current]'))
+  await next()
+  assertNoConfig(host)
+  await submit(host)
+  const member = create.mock.calls[0].arguments[1].members.find(m => m.runtimeId === 'codex')
+  assert.deepEqual([member.model, member.effort, member.speakMode], ['codex-new','max','mention_only'])
+})
+
+test('discussion project creation sends each member’s model and effort', async t => {
+  const {host, load} = await mount(t, true, {connectors, catalog, projects: [project], projectId: project.id})
+  Object.assign(globalThis.defaultAiWorkspace, {refreshData: async () => {}, navigate: () => {}})
+  const create = t.mock.method(committeesApi, 'create', async () => ({id:'team'}))
+  await load()
+  assert.ok(dashboardApi.getConnectorRuntimeModelCatalog.mock.calls.every(c => c.arguments[1] === 'second'))
+  for (const runtime of ['codex', 'claude']) {
+    const card = host.querySelector('[data-slot=new-session-ai-config][data-ai=' + runtime + ']')
+    await change(card.querySelector('select'), runtime + '-new')
+    if (runtime === 'codex') await raiseEffort(card.querySelector('[role=slider]'))
+  }
+  await click(button(host, messages.pages.newSession.next))
+  assertNoConfig(host)
+  await submit(host)
+  assert.deepEqual(create.mock.calls[0].arguments[1].members.map(m => [m.runtimeId, m.model, m.effort]),
+    [['codex','codex-new','max'], ['claude','claude-new','medium']])
+})
 
 test('one member finishing does not cancel the others, reopening reloads all models', async t => {
   const members = ['codex','claude'].map(runtime => ({runtime, runtimeId: runtime, name: runtime, activity:'active'}))

@@ -21,6 +21,23 @@ import java.io.File
 import java.time.*
 
 class NativeLogicTest {
+    @Test fun timingAndMultiPartReplies() {
+        fun msg(id:String,role:String="assistant")=obj("type" to "message","role" to role,"id" to id,"content" to obj("text" to id))
+        fun timer(end:Long?)=obj("id" to "clock","type" to "system","content" to obj("kind" to "turn_timing","startedAt" to 1000,"completedAt" to end))
+        val items=listOf(timer(3662000),msg("q","user"),msg("a"),msg("b"),msg("q2","user"),msg("c"))
+        val view=chatTimeline(items,false)
+        assertEquals(setOf("b"),view.times.keys)
+        assertEquals("1:01:01",elapsed(3661000))
+        assertEquals(listOf("a","b"),view.actions["b"]?.ids)
+        assertEquals("a\n\nb",view.actions["b"]?.text)
+        assertEquals(listOf("a","b"),shareItems(listOf("a","b")).strings("itemIds"))
+        assertTrue(chatTimeline(listOf(timer(20),msg("a")),false).times.isEmpty())
+        assertTrue(chatTimeline(listOf(timer(null),msg("a")),false).times.isEmpty())
+        assertEquals(1,chatTimeline(listOf(timer(null),msg("a")),true).times.size)
+        assertTrue(chatTimeline(listOf(msg("q","user"),timer(1500),msg("q2","user"),msg("a")),false).times.isEmpty())
+        assertEquals(listOf("Claude"),chooseAgent(listOf("Codex"),"Claude",false))
+        assertEquals(listOf("Codex","Claude"),chooseAgent(listOf("Codex"),"Claude",true))
+    }
     @Test fun persistentOutsideSlider() {
         val model=J("""{"id":"m","reasoningItems":[{"id":"ultra","selectionId":"u"},{"id":"persistent","selectionId":"p"},{"id":"low","selectionId":"l"}]}""")
         assertEquals(listOf("low","ultra"),model.sliderEfforts().map {it.id})
@@ -354,21 +371,24 @@ class NativeTest {
             capture("english")
             c.onNodeWithText("示例会话").performClick()
             c.onNodeWithText("Message AI").assertExists()
-            c.onNodeWithText("Back").performClick()
+            c.onNodeWithContentDescription("Back").performClick()
             c.onNodeWithText("示例会话").assertExists()
         } finally { c.runOnIdle {englishUI=false} }
     }
     @Test fun nativeChatAndReturn() {
         show()
         c.onNodeWithText("示例会话").performClick()
-        c.onNodeWithText("检查任务进度").assertExists()
+        c.onNodeWithText("Codex · 用时 00:08").assertExists()
+        c.onNodeWithText("Codex · 用时 01:14").assertExists()
+        c.onNodeWithText("本轮用时").assertDoesNotExist()
+        c.onNodeWithText("marker").assertDoesNotExist()
         c.onNodeWithText("给 AI 发消息").assertExists()
         capture("chat")
-        c.onNodeWithText("分享回复").performClick()
+        c.onAllNodesWithContentDescription("分享回复").onFirst().performClick()
         c.onNodeWithText("创建分享链接").assertExists()
         c.onNodeWithText("关闭").performClick()
         assertFalse(calls.any {it.contains("/shares")})
-        c.onNodeWithText("返回").performClick()
+        c.onNodeWithContentDescription("返回").performClick()
         c.onNodeWithText("搜索会话").assertExists()
     }
     @Test fun smallWindowAndKeyboard() {
@@ -461,6 +481,16 @@ class NativeTest {
         c.onNodeWithText("重命名").performClick()
         c.onNodeWithText("设备名称").assertExists()
         assertTrue(calls.all {it.startsWith("GET ")})
+    }
+    @Test fun ordinarySessionReplacesAgent() {
+        nav.create();show()
+        c.onNodeWithText("Codex").performClick()
+        c.onNodeWithText("Claude").performClick()
+        c.onNodeWithText("普通会话 · Claude Code").assertExists()
+        c.onNodeWithText("新建组").assertDoesNotExist()
+        c.onNodeWithText("下一步").performScrollTo().performClick()
+        c.onNodeWithText("Mate 80 Demo").assertExists()
+        assertFalse(calls.any {it.contains("/committees")})
     }
     @Test fun newSession() {
         nav.create();show()
