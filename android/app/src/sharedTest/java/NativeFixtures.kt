@@ -12,7 +12,7 @@ internal class NativeFixtures {
             path=="/model-config/channel" -> J("""{"channel":"native","runtimes":[{"connectorId":"d","runtimeId":"Codex","state":"applied","actual":"native"}]}""")
             path=="/connectors/d/runtime-types" -> J("""{"runtimeTypes":[{"runtimeType":"codex","displayName":"新 Codex","available":true,"schema":{"type":"object","properties":{"directory":{"title":"工作目录","type":"string"}},"required":["directory"]}}]}""")
             path=="/sessions/s/inline-comments" -> J("""{"available":true,"deliveryAvailable":true,"diff":{"files":[{"path":"main.kt","rows":[{"text":"-val a = 1"},{"text":"+val a = 2","anchor":{"path":"main.kt","line":3,"side":"new","originalLine":"val a = 2"}}]}]}}""")
-            path=="/connectors/d/system" -> J("""{"cpuCount":4,"cpuPercent":19,"connectorVersion":"2.9.5","memory":{"used":1073741824,"total":4294967296,"percent":25}}""")
+            path=="/connectors/d/system" -> J("""{"cpuCount":4,"cpuPercent":19,"connectorVersion":"2.9.7","memory":{"used":1073741824,"total":4294967296,"percent":25}}""")
             path=="/connectors" -> J("""{"connectors":[{"id":"d","name":"Mate 80 Demo","status":"online","deviceOs":"Linux"}]}""")
             path.endsWith("/runtimes") -> J("""{"runtimes":[{"runtimeId":"instance","runtimeType":"codex","status":"running","displayName":"Codex"},{"runtimeId":"c","runtimeType":"claude_code","status":"running","displayName":"Claude"},{"runtimeId":"dsh","runtimeType":"dsh","status":"running","displayName":"DeepSeek Harness"}]}""")
             path.endsWith("/catalogs/model") -> J("""{"catalog":{"models":[{"id":"m","displayName":"Example Model","reasoningItems":[{"id":"low","displayName":"Low","selectionId":"L"},{"id":"high","displayName":"High","selectionId":"H"}]}]}}""")
@@ -29,7 +29,7 @@ internal class NativeFixtures {
             path.endsWith("/fs/list") -> J("""{"result":{"path":"/demo","entries":[]}}""")
             path.startsWith("/sessions?") -> J("""{"sessions":[{"id":"s","title":"示例会话","runtime":"codex","projectId":"p","status":"idle"}]}""")
             path=="/task-groups/board" -> J("""{"columns":[{"state":"idle","cards":[{"title":"示例会话","project":"测试项目","kind":"sessions","id":"s","runtimes":["instance"]}]}]}""")
-            path=="/service/status" -> J("""{"version":"2.9.5","online":1,"total":1,"health":"ok"}""")
+            path=="/service/status" -> J("""{"version":"2.9.7","online":1,"total":1,"health":"ok"}""")
             path.startsWith("/sessions/s/snapshot") -> J("""{"session":{"id":"s","title":"项目进度确认","connectorId":"d","projectId":"p","runtime":"codex","status":"idle"},"timeline":{"items":[
                 {"type":"marker","role":"system","status":"done","content":{"kind":"marker"},"id":"row0"},
                 {"type":"message","role":"user","content":{"text":"你好"},"id":"row1"},
