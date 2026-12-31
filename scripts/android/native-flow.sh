@@ -10,16 +10,16 @@ adb install -t android/app/build/outputs/apk/androidTest/debug/*-debug-androidTe
 package=com.agentsanywhere.fork
 adb shell am instrument -w -e class com.agentsanywhere.app.nativeui.NativeFlowTest \
     "$package.test/androidx.test.runner.AndroidJUnitRunner" | tee native-flow/results.txt
-for image in chat wizard board job group cost device settings; do
+screens=(chat permission wizard plus skills board job group quota cost device settings appearance mcp skills-installed admin)
+for image in "${screens[@]}"; do
     adb exec-out run-as "$package" cat "files/flow-$image.png" > "native-flow/$image.png" || true
 done
-grep -q 'OK (7 tests)' native-flow/results.txt
-python3 - <<'PY'
+grep -q 'OK (8 tests)' native-flow/results.txt
+python3 - "${screens[@]}" <<'PY'
 from pathlib import Path
-import struct
-images = list(Path("native-flow").glob("*.png"))
-assert len(images) == 8
-for file in images:
+import struct, sys
+for name in sys.argv[1:]:
+    file = Path("native-flow") / f"{name}.png"
     data = file.read_bytes()
     assert data.startswith(b"\x89PNG") and struct.unpack(">II", data[16:24]) == (1280, 2832), file
 PY
