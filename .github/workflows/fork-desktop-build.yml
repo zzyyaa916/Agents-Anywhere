@@ -35,8 +35,25 @@ jobs:
       ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
     steps:
       - uses: actions/checkout@v6
+        if: runner.os != 'Windows'
         with:
           persist-credentials: false
+      # Frozen design logs contain reserved Windows names (con.sh). Git for
+      # Windows validates those paths even with a sparse checkout.
+      - name: Extract desktop sources at the workflow commit
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'source.tgz'
+          Invoke-WebRequest -Uri "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/tarball/$env:GITHUB_SHA" -Headers @{Authorization="Bearer $env:GH_TOKEN"} -OutFile $archive -MaximumRetryCount 2
+          $entries = tar.exe -tzf $archive
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid source archive' }
+          $prefix = $entries[0].TrimEnd('/')
+          if (-not $prefix.EndsWith("-" + $env:GITHUB_SHA.Substring(0,7))) { throw 'Unexpected source commit' }
+          tar.exe -xzf $archive --strip-components 1 "$prefix/.github/actions" "$prefix/connector" "$prefix/contracts" "$prefix/desktop-workbench" "$prefix/logo" "$prefix/server" "$prefix/scripts" "$prefix/web-next" "$prefix/dsh-bridge-next"
+          if ($LASTEXITCODE -ne 0) { throw 'Source extraction failed' }
       - uses: ./.github/actions/setup-yarn
         with:
           project: desktop-workbench
