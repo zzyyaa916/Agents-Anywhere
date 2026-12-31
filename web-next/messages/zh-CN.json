@@ -351,7 +351,7 @@
       "permissionMode": "权限模式",
       "permissionUnsynced": "权限未同步",
       "modelUnsynced": "模型未同步",
-      "runtimeDefault": "Runtime 默认值",
+      "runtimeDefault": "默认模型",
       "nextTurn": "下一轮生效",
       "permissionModes": {
         "dsh": {
@@ -365,7 +365,7 @@
             "label": "完全权限"
           },
           "auto": {
-            "label": "Auto review"
+            "label": "自动审核"
           }
         },
         "requestApproval": {
@@ -373,7 +373,7 @@
           "description": "编辑外部文件和使用互联网时始终询问"
         },
         "autoReview": {
-          "label": "Auto review",
+          "label": "自动审核",
           "description": "仅对检测到的风险操作请求批准"
         },
         "fullAccess": {
@@ -1733,6 +1733,7 @@
       "mobileSidebarDescription": "控制宣传入口是否显示；隐藏后仍可在这里连接手机。",
       "mobileSidebarShow": "在侧边栏显示“手机连接”",
       "mobileSidebarShowDescription": "显示在“新会话”下方，方便用户发现手机端功能。",
+      "aboutUpdates": "关于与更新",
       "archivedSessions": "已归档会话",
       "archivedProjectFilter": "筛选项目",
       "archivedAllProjects": "所有项目",
@@ -2140,24 +2141,36 @@
         "offline": "（离线）",
         "runtime": "AI",
         "noRuntime": "没有可用的 AI",
+        "management": "技能管理",
+        "searchTab": "搜索技能",
+        "installedTab": "已安装技能",
+        "importSource": "从链接或安装指令导入",
+        "defaultHelp": "开启后，当前设备上所选 AI 的所有会话都会默认使用该技能。",
+        "onLabel": "已开启",
+        "offLabel": "已关闭",
+        "mpPlaceholder": "在 SkillsMP 中搜索技能",
         "installTitle": "安装新技能",
         "sourceLabel": "技能来源",
-        "placeholder": "粘贴以下任意一种：\n· GitHub 地址，如 github.com/owner/repo/tree/main/skills/xxx\n· owner/repo 或 owner/repo@skill\n· 从 skillmp 复制的安装说明（整段粘贴即可）",
+        "placeholder": "粘贴以下任意一种：\n· GitHub 地址，如 github.com/owner/repo/tree/main/skills/xxx\n· owner/repo 或 owner/repo@skill\n· 从 SkillsMP 复制的安装说明（整段粘贴即可）",
         "identify": "识别",
-        "unrecognized": "没识别出技能：里面没有 GitHub 地址或 owner/repo。只写一个词的搜索在下面「搜索 skillmp」。",
+        "unrecognized": "没识别出技能：里面没有 GitHub 地址或 owner/repo。只写一个词的搜索在下面「搜索 SkillsMP」。",
         "recognized": "识别到",
         "multiHint": "这个仓库里有多个技能，选一个",
         "confirmInstall": "确认安装",
         "installed": "已安装",
         "installing": "安装中…",
         "onlyFiles": "只会下载技能文件，不会执行说明里的其他命令",
-        "searchTitle": "搜索 skillmp",
-        "searchPlaceholder": "输入关键词搜索 skillmp 上的技能",
-        "pending": "后端接入中",
-        "recommendTitle": "按你的项目和使用习惯推荐",
-        "noRecommendations": "暂时没有能说清理由的推荐",
-        "recommendReason": "推荐理由：{reason}",
-        "hot": "skillmp 热门（按 stars）",
+        "searchTitle": "搜索 SkillsMP",
+        "searchPlaceholder": "输入关键词搜索技能",
+        "search": "搜索",
+        "searching": "搜索中…",
+        "searchEmpty": "没有找到匹配的技能",
+        "searchError": "搜索失败，请稍后重试",
+        "searchLimited": "搜索次数已达上限，请稍后重试",
+        "selectResult": "选择",
+        "prevPage": "上一页",
+        "nextPage": "下一页",
+        "pageLabel": "第 {page} 页",
         "installedTitle": "已安装",
         "installedCount": "已安装 · {count} 个",
         "noSkills": "还没有安装技能",

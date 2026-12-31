@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {JSDOM} from 'jsdom'
 import {registerSource} from './helpers/onboarding-source.mjs'
 const dom=new JSDOM('<html><body></body></html>',{url:'https://fixture.example/',pretendToBeVisual:true})
-for(const key of ['window','document','navigator','HTMLElement','HTMLInputElement','HTMLButtonElement','Element','Node','NodeFilter','Event','CustomEvent','MutationObserver','getComputedStyle','requestAnimationFrame','cancelAnimationFrame'])Object.defineProperty(globalThis,key,{configurable:true,value:dom.window[key]})
+for(const key of ['window','document','navigator','EventTarget','HTMLElement','HTMLInputElement','HTMLButtonElement','Element','Node','NodeFilter','Event','CustomEvent','MutationObserver','getComputedStyle','requestAnimationFrame','cancelAnimationFrame'])Object.defineProperty(globalThis,key,{configurable:true,value:dom.window[key]})
 HTMLElement.prototype.scrollIntoView=()=>{}
 globalThis.ResizeObserver=class{observe(){}unobserve(){}disconnect(){}}
 globalThis.IS_REACT_ACT_ENVIRONMENT=true

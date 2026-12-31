@@ -34,7 +34,7 @@ internal fun J.updateText(content:String):J {
     require(!optBoolean("truncated") && !optBoolean("binary") && s("sha256").isNotEmpty() && s("path").isNotBlank())
     return obj("path" to s("path"),"content" to content,"ifMatch" to s("sha256"))
 }
-@Composable internal fun Files(session:J,setDirty:(Boolean)->Unit) {
+@Composable internal fun Files(session:J,insert:((String)->Unit)?=null,setDirty:(Boolean)->Unit) {
     val path="/sessions/"+session.id.enc()+"/file-grants"
     val r=load(path)
     val a=actions()
@@ -84,10 +84,10 @@ internal fun J.updateText(content:String):J {
     }}
     if(root!="") {
         Wrap {allowed.forEach {dir->Act(dir,dir==root,!locked){selected=dir}}}
-        if(!access)key(root) { Browser(session,root){locked=it;setDirty(it)} }
+        if(!access)key(root) { Browser(session,root,if(root==cwd)insert else null){locked=it;setDirty(it)} }
     }
 }
-@Composable private fun Browser(session:J,root:String,dirty:(Boolean)->Unit) {
+@Composable private fun Browser(session:J,root:String,insert:((String)->Unit)?,dirty:(Boolean)->Unit) {
     val base="/connectors/"+session.cid.enc()+"/fs/"
     val query="?root="+root.enc()+"&sessionId="+session.id.enc()
     val stack=remember {mutableStateListOf(".")}
@@ -175,6 +175,7 @@ internal fun J.updateText(content:String):J {
                     if(dir)stack.add(row.s("path"))
                     else a.run {document=call(base+"readText"+query,"POST",obj("path" to row.s("path"),"maxBytes" to 1048576))}
                 }.padding(12.dp))
+                if(!dir && insert!=null) Act(uiText("用 @ 引用"),enabled=!a.busy){insert(row.s("path"))}
                 if(!dir)Act(uiText("下载"),enabled=!a.busy){download=row;target.launch(row.s("name"))}
             }
         }

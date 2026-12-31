@@ -50,12 +50,12 @@ internal fun J.pick(effort:String=""):Selection {
     LaunchedEffect(current,choice) { if(choice==null)change(current) }
     Row(verticalAlignment=Alignment.CenterVertically){
         Box(Modifier.width(65.dp)){Note(uiText("模型"))}
-        Act(m.s("displayName","id")+"  ▾"){expanded=!expanded}
+        Act(m.modelName()+"  ▾"){expanded=!expanded}
     }
     if(expanded) {
         models.forEach { candidate ->
             Row(Modifier.fillMaxWidth().clickable { change(candidate.pick());expanded=false }.padding(vertical=11.dp)) {
-                Text(candidate.s("displayName","id"),Modifier.weight(1f))
+                Text(candidate.modelName(),Modifier.weight(1f))
                 if(m.id==candidate.id) Note("✓",blue)
             }
         }
@@ -65,7 +65,7 @@ internal fun J.pick(effort:String=""):Selection {
     var prior by rememberSaveable(m.id) { mutableStateOf("") }
     if(m.efforts().any {it.id=="persistent"}) {
         Row(verticalAlignment=Alignment.CenterVertically) {
-            Text("∞  Persistent",Modifier.weight(1f))
+            Text(bilingual("∞  持续思考","∞  Persistent"),Modifier.weight(1f))
             Switch(checked=active,enabled=!active || efforts.isNotEmpty(),onCheckedChange={ enabled ->
                 if(enabled) {
                     prior=current.effort
@@ -102,7 +102,7 @@ internal fun J.pick(effort:String=""):Selection {
             Box(Modifier.weight(1f)){
                 if(efforts.size>1) Effort(index,efforts.size){change(m.pick(efforts[it].id))}
             }
-            Note(efforts[index].s("displayName","id"),blue)
+            Note(efforts[index].effortName(),blue)
         }
     }
 }

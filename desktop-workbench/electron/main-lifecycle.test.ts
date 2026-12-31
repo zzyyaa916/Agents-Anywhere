@@ -172,7 +172,7 @@ test("Windows tray opens the app, cancels exit, and shuts down only after confir
       requestQuit: fixture.requestQuit,
       openNativeLogin: async (runtime: string) => { fixture.calls.push(`login-${runtime}`); },
     });
-    const { createWindowsTray } = loadFunctions(["createWindowsTray", "nativeLoginMenu"], globals);
+    const { createWindowsTray } = loadFunctions(["createWindowsTray", "workspaceMenu", "nativeLoginMenu"], globals);
     createWindowsTray();
     const tray = globals.tray!;
     assert.equal(tray.icon, path.join(packaged ? resourcesPath : appPath, "build", "icon.ico"));
@@ -323,11 +323,11 @@ test("a backend that stops after ready opens the gate, and its recheck starts a 
   assert.deepEqual(plain(published.at(-1)?.recovery), { kind: "backendStopped" }, "a failed restart can be retried");
 });
 
-test("Windows launches one web workspace and keeps local tools on a separate action", () => {
+for (const platform of ["win32", "darwin"]) test(platform + " launches one web workspace and keeps local tools on a separate action", () => {
   const calls: string[] = [];
   let tools: (() => void) | undefined;
   const { showWorkspace } = loadFunctions(["showWorkspace", "webMode"], {
-    process: { platform: "win32", env: {} }, app: { isPackaged: true }, isQuitting: false,
+    process: { platform, env: {} }, app: { isPackaged: true }, isQuitting: false, showDockForWindow: () => {},
     webWindow: null, appWindowIcon: () => "icon", showMainWindow: () => calls.push("tools"),
     checkWebUpdate: (manual: boolean) => calls.push("update-" + manual),
     createWebWorkspace: (options: { local: () => void }) => {

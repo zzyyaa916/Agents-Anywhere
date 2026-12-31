@@ -194,7 +194,7 @@ def test_two_stdio_servers_receive_distinct_same_named_secrets_without_argv_expo
     import sys
     import tomllib
 
-    stub = tmp_path / "mcp.py"
+    stub = tmp_path / "local mcp.py"
     stub.write_text(
         'import os,json,sys\nprint(json.dumps({"key":os.environ["API_KEY"],"input":sys.stdin.read(),"managed":[k for k in os.environ if k.startswith("AA_MANAGED_MCP_")]}))'
     )

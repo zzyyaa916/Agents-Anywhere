@@ -96,43 +96,90 @@ internal fun keyValues(entries:List<Pair<String,String>>):J=J().apply {
         }
     }
 }
-@Composable internal fun ImportSkill(target:Instance,skills:Resource) = key(target.key) {
+@Composable internal fun ImportSkill(target:Instance,skills:Resource,visible:Boolean,scroll:ScrollState) {
     val a=actions()
     var input by remember {mutableStateOf("")}
+    var expanded by remember {mutableStateOf(false)}
+    var term by remember {mutableStateOf("")}
     var query by remember {mutableStateOf("")}
     var page by remember {mutableIntStateOf(1)}
+    var candidates by remember {mutableStateOf(emptyList<J>())}
     var pick by remember {mutableStateOf<J?>(null)}
+    var installed by remember {mutableStateOf("")}
+    val results=load(if(query.isEmpty())"" else "/skills/search?q="+query.enc()+"&page=$page&limit=10")
     fun resolve(text:String) {
+        expanded=true;input=text;candidates=emptyList();installed=""
         a.run {
+            scroll.scrollTo(0)
             val result=call("/skills/resolve","POST",obj("text" to text.trim()))
-            if(result.s("kind")=="search"){page=1;query=text.trim()}
-            else pick=requireNotNull(result.rows("candidates").singleOrNull()){uiText("请检查技能仓库地址或安装指令")}
+            if(result.s("kind")=="search"){page=1;term=text.trim();query=term}
+            else {
+                candidates=result.rows("candidates")
+                require(candidates.isNotEmpty()){uiText("请检查技能仓库地址或安装指令")}
+            }
         }
     }
-    Panel {
-        Heading(uiText("导入技能"))
-        Field(uiText("技能名称、GitHub 地址或安装指令"),input,2){input=it}
-        Act(uiText("搜索或解析"),true,!a.busy && input.isNotBlank()){resolve(input)}
-        Feedback(a)
-        if(query!="") {
-            val s=load("/skills/search?q="+query.enc()+"&page=$page&limit=10")
-            Status(s)
-            s.data?.rows("skills")?.forEach { row->
-                Heading(row.s("name"));Note(row.s("description"))
+    if(!visible)return
+    Act((if(expanded)"−  " else "＋  ")+uiText("从链接或安装指令导入")){expanded=!expanded}
+    if(expanded) Panel {
+        Field(uiText("技能名称、GitHub 地址或安装指令"),input,2){input=it;candidates=emptyList()}
+        Act(uiText("识别"),enabled=!a.busy && input.isNotBlank()){resolve(input)}
+        if(candidates.size>1)Note(uiText("这个仓库里有多个技能，选一个"))
+        candidates.forEach { candidate->
+            Heading(candidate.s("name").ifBlank {candidate.s("source")})
+            Act(uiText("确认安装"),true,!a.busy){pick=candidate}
+        }
+    }
+    Feedback(a)
+    if(installed!="")Note(uiText("已安装")+" · "+installed,green)
+    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
+        Box(Modifier.weight(1f)){
+            Field(uiText("在 SkillsMP 中搜索技能"),term){term=it.take(200);query=""}
+        }
+        Act(uiText("搜索"),true,!results.waiting && term.isNotBlank()){
+            if(page==1 && query==term.trim())results.refresh()
+            page=1;query=term.trim()
+        }
+    }
+    if(query!="") {
+        Status(results)
+        if(results.data!=null && results.data?.rows("skills").isNullOrEmpty())Note(uiText("没有匹配的技能"))
+        results.data?.rows("skills")?.forEach { row->
+            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.weight(1f)){
+                    Heading(listOf(row.s("name"),row.s("author")).filter {it!=""}.joinToString(" · "),size=14)
+                    Text(row.s("description"),color=dim,fontSize=12.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
+                }
                 Act(uiText("选择"),enabled=row.s("githubUrl")!="" && !a.busy){resolve(row.s("githubUrl"))}
             }
-            Wrap {
-                Act(uiText("上一页"),enabled=page>1){page--}
-                Act(uiText("下一页"),enabled=s.data?.optJSONObject("pagination")?.optBoolean("hasNext")==true){page++}
-            }
+            HorizontalDivider()
         }
+        val next=results.data?.optJSONObject("pagination")?.optBoolean("hasNext")==true
+        if(page>1 || next)Wrap {
+            Act(uiText("上一页"),enabled=page>1 && !results.waiting){page--}
+            Text(bilingual("第 ${page} 页","Page $page"))
+            Act(uiText("下一页"),enabled=next && !results.waiting){page++}
+        }
+        LaunchedEffect(page){scroll.scrollTo(0)}
     }
     pick?.let { found->
         Confirm(uiText("确认安装技能"),listOf(found.s("source"),found.s("directory","skill"),target.device.s("name"),target.kind).filter {it!=""}.joinToString(" · "),{pick=null}){
             a.run {
                 val body=obj("connectorId" to target.device.id,"runtimeId" to target.runtime.rid)
                 for(k in listOf("source","skill","ref","directory"))if(!found.isNull(k))body.put(k,found.get(k))
-                call("/skills/install","POST",body);skills.refresh()
+                val result=call("/skills/install","POST",body)
+                if(result.s("status")=="selection_required"){
+                    candidates=result.rows("candidates").map {child->
+                        if(child.s("source").isBlank())child.put("source",found.s("source"))
+                        if(child.isNull("ref") && !found.isNull("ref"))child.put("ref",found.get("ref"))
+                        if(child.isNull("skill"))child.put("skill",child.s("name"))
+                        child
+                    }
+                    require(candidates.isNotEmpty()){uiText("请检查技能仓库地址或安装指令")}
+                } else {
+                    installed=found.s("name").ifBlank {found.s("source")}
+                    candidates=emptyList();input="";expanded=false;skills.refresh()
+                }
             }
         }
     }

@@ -122,6 +122,8 @@ internal enum class ChatGlyph { Back, Copy, Share, Folder, Sliders, Plus, Send, 
 
 @Composable internal fun ChatComposer(path:String,actions:Actions,draft:String,update:(String)->Unit,
     add:(List<J>)->Unit,model:String,tool:(String)->Unit,running:Boolean,direct:Boolean,canSend:Boolean,
+    installed:List<J>,insertSkill:(String)->Unit,
+    permissions:List<PermissionChoice>,canChangePermission:Boolean,onPermission:(String)->Unit,
     stop:()->Unit,send:()->Unit){
     Surface(Modifier.fillMaxWidth().padding(10.dp),color=paper,shape=RoundedCornerShape(14.dp),
         border=BorderStroke(1.dp,line),shadowElevation=1.dp){
@@ -135,17 +137,17 @@ internal enum class ChatGlyph { Back, Copy, Share, Folder, Sliders, Plus, Send, 
                     }
                 })
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
-                Attach(path,actions,compact=true,add=add)
+                val pick=rememberAttachmentPicker(path,actions,add)
+                ComposerMenu(!actions.busy,installed,pick,insertSkill,tool)
                 Row(Modifier.weight(1f),verticalAlignment=Alignment.CenterVertically,
                     horizontalArrangement=Arrangement.spacedBy(6.dp)){
                     Row(Modifier.weight(1f,fill=false).clickable {tool(uiText("模型与思考强度"))}.heightIn(min=32.dp),
                         verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(3.dp)){
                         ChatIcon(ChatGlyph.Bolt)
-                        Text(model.ifBlank {bilingual("Runtime 默认值","Runtime default")}+" ▾",fontSize=12.sp,
+                        Text(model.ifBlank {bilingual("默认模型","Runtime default")}+" ▾",fontSize=12.sp,
                             lineHeight=16.sp,maxLines=1,overflow=TextOverflow.Ellipsis,color=ink)
                     }
-                    Text(uiText("权限")+" ▾",Modifier.clickable {tool(uiText("权限"))}.padding(vertical=7.dp),
-                        color=chatMuted,fontSize=12.sp,lineHeight=16.sp)
+                    PermissionMenu(permissions,canChangePermission && !actions.busy,onPermission)
                 }
                 if(running)ChatButton(ChatGlyph.Stop,uiText("停止"),filled=true,enabled=!actions.busy,onClick=stop)
                 ChatButton(ChatGlyph.Send,if(running){if(direct)uiText("引导") else uiText("排队")} else uiText("发送"),

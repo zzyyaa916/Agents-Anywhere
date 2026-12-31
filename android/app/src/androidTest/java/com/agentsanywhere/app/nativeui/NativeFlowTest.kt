@@ -24,12 +24,7 @@ class NativeFlowTest {
             AgentsAnywhereTheme {
                 CompositionLocalProvider(Server provides fixture.service) {
                     Surface(Modifier.fillMaxSize().safeDrawingPadding().imePadding(), color = ground) {
-                        Desk(nav) {
-                            Column {
-                                SettingsBar(false, "外观") {}
-                                Page { Appearance("light") {} }
-                            }
-                        }
+                        Desk(nav) { OfflineSettings("light") {} }
                     }
                 }
             }
@@ -58,21 +53,51 @@ class NativeFlowTest {
     @Test fun chat() {
         click("示例会话")
         capture("chat", "Codex · 用时 01:14")
-        val model = c.onNodeWithText("Runtime 默认值", substring = true).fetchSemanticsNode().boundsInRoot
+        val model = c.onNodeWithText("默认模型", substring = true).fetchSemanticsNode().boundsInRoot
         val send = c.onNodeWithContentDescription("发送").fetchSemanticsNode().boundsInRoot
         Assert.assertTrue(model.right <= send.left)
         Assert.assertEquals(model.center.y, send.center.y, 2f)
         c.onNodeWithText("Codex · 用时 00:08").assertIsDisplayed()
         c.onNodeWithText("本轮用时").assertDoesNotExist()
+        c.onNodeWithText("权限").assertDoesNotExist()
+        click("请求批准 ▾")
+        capture("permission","自动审核")
+        click("自动审核")
+        c.waitUntil(5000){fixture.permission=="review-id"}
+        c.onNodeWithText("自动审核 ▾").assertIsDisplayed()
         c.onNodeWithContentDescription("返回").performClick()
         c.onNodeWithText("搜索会话").assertIsDisplayed()
         click("＋ 新建")
         click("Codex")
-        capture("wizard", "Low")
+        capture("wizard", "低")
         click("Claude")
         c.onNodeWithText("普通会话 · Claude Code").assertExists()
         c.onNodeWithText("下一步").performScrollTo().performClick()
         c.onNodeWithText("Mate 80 Demo").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test fun composerMenu() {
+        click("示例会话")
+        fun plus() { c.onNodeWithContentDescription("添加与模式").performClick() }
+        plus()
+        capture("plus","文件和图片")
+        c.onNodeWithText("项目文件").assertIsDisplayed()
+        c.onNodeWithText("review").assertIsDisplayed()
+        click("目标模式")
+        c.onNodeWithText("设置目标").assertExists()
+        click("关闭")
+        plus()
+        click("计划模式")
+        c.onNodeWithText("进入计划模式").assertExists()
+        click("关闭")
+        plus()
+        click("全部技能")
+        capture("skills","搜索技能")
+        click("/review")
+        c.onNodeWithText("/review ").assertExists()
+        c.onNodeWithContentDescription("发送").performClick()
+        c.waitUntil(5000){ fixture.posted!=null }
+        Assert.assertEquals(listOf("review"),fixture.posted!!.strings("skills"))
     }
 
     @Test fun board() {
@@ -105,6 +130,9 @@ class NativeFlowTest {
 
     @Test fun cost() {
         click("用量")
+        c.onAllNodesWithText("7天").assertCountEquals(2)
+        c.onNodeWithText("weekly").assertDoesNotExist()
+        capture("quota","Codex")
         click("成本")
         click("近 7 天")
         capture("cost", "1,040,847,160")
@@ -123,7 +151,36 @@ class NativeFlowTest {
     @Test fun settings() {
         click("更多")
         click("设置")
-        capture("settings", "主题")
+        capture("settings", "MCP 服务器")
+        click("外观")
+        capture("appearance", "主题")
         c.onNodeWithText("字号").assertIsDisplayed()
+        c.onNodeWithContentDescription("返回设置").performClick()
+        click("MCP 服务器")
+        capture("mcp","docs-demo")
+        c.onNodeWithText("添加 MCP 服务").assertExists()
+        click("Mate 80 Demo")
+        c.onNodeWithText("Codex").assertExists()
+        c.onNodeWithText("Claude").assertExists()
+        c.onNodeWithText("DeepSeek Harness").assertDoesNotExist()
+        c.onNodeWithContentDescription("返回设置").performClick()
+        c.onNodeWithText("技能与扩展").performScrollTo().performClick()
+        c.onNodeWithText("在 SkillsMP 中搜索技能").performTextInput("docs")
+        click("搜索")
+        c.onNodeWithText("docs-example").assertExists()
+        click("已安装技能  2")
+        capture("skills-installed","review")
+        c.onNodeWithText("docs").assertExists()
+        click("搜索技能")
+        c.onNodeWithText("docs-example").assertExists()
+        c.onNodeWithContentDescription("返回设置").performClick()
+        c.onNodeWithText("管理员").performScrollTo().assertIsDisplayed()
+        c.onNodeWithText("Tokens Anywhere 服务").performScrollTo()
+        capture("admin","管理员")
+        for(label in settingGroups(true).flatMap { it.second }) {
+            c.onNodeWithText(label).performScrollTo().performClick()
+            c.onNodeWithContentDescription("返回设置").assertIsDisplayed().performClick()
+        }
+        Assert.assertTrue(fixture.calls.all { it.startsWith("GET ") })
     }
 }

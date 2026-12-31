@@ -21,6 +21,41 @@ import java.io.File
 import java.time.*
 
 class NativeLogicTest {
+    @Test fun settingsGroupsFollowRole() {
+        val member=settingGroups(false)
+        assertEquals(12,member.flatMap { it.second }.distinct().size)
+        assertEquals(2,member.size)
+        assertEquals(member,settingGroups(true).take(2))
+        assertEquals(11,settingGroups(true).last().second.size)
+    }
+
+    @Test fun slashSkillsAreScopedAndKeepDraft() {
+        val list=listOf(obj("name" to "abc"),obj("name" to "docs"))
+        assertEquals("/abc 继续检查",skillDraft("/docs 继续检查","abc",list))
+        assertEquals("/abc /tmp/file",skillDraft("/tmp/file","abc",list))
+        assertEquals(listOf("abc","docs"),messageSkills("/abc 帮忙",list,listOf("docs","abc")))
+        assertTrue(messageSkills("/other",list,emptyList()).isEmpty())
+    }
+
+    @Test fun localizedWindowsAndPermissionScope() {
+        val old=englishUI
+        try {
+            englishUI=false
+            for(kind in listOf("weekly","seven_day","weekly_scoped","7d"))
+                assertEquals("7天",quotaWindowName(kind,null))
+            val catalog=NativeFixtures().permissionCatalog
+            val entries=permissionChoices(catalog,obj("selections" to obj("permission" to "review-id")))
+            assertEquals("自动审核",entries.single { it.selected }.label)
+            assertFalse(entries.last().enabled)
+            assertTrue(permissionChoices(null,null).isEmpty())
+            val caps=J("""{"capabilities":[
+              {"runtime":"codex","runtimeId":"other","capabilityId":"catalog.permission","allowed":true},
+              {"runtimeId":"this","capabilityId":"catalog.permission","allowed":false}]}""")
+            assertFalse(permissionCapability(caps,obj("runtimeId" to "this","runtime" to "codex"))!!.getBoolean("allowed"))
+            assertNull(permissionCapability(caps,obj("runtimeId" to "new","runtime" to "codex")))
+        } finally { englishUI=old }
+    }
+
     @Test fun timingAndMultiPartReplies() {
         fun msg(id:String,role:String="assistant")=obj("type" to "message","role" to role,"id" to id,"content" to obj("text" to id))
         fun timer(end:Long?)=obj("id" to "clock","type" to "system","content" to obj("kind" to "turn_timing","startedAt" to 1000,"completedAt" to end))
@@ -232,10 +267,9 @@ class NativeTest {
             root=LocalView.current
             AgentsAnywhereTheme {
                 CompositionLocalProvider(Server provides service) {
-                    Surface(Modifier.requiredSize(size.first.dp,size.second.dp),color=ground) { Desk(nav) { Column {
-                        SettingsBar(false,"外观"){}
-                        Page { Appearance("light"){} }
-                    } } }
+                    Surface(Modifier.requiredSize(size.first.dp,size.second.dp),color=ground) { Desk(nav) {
+                        SettingsDirectory(settingGroups(false),androidx.compose.foundation.rememberScrollState()){}
+                    } }
                 }
             }
         }
@@ -495,7 +529,7 @@ class NativeTest {
     @Test fun newSession() {
         nav.create();show()
         c.onNodeWithText("Codex").performClick()
-        c.onNodeWithText("Low").assertExists()
+        c.onNodeWithText("低").assertExists()
         capture("models")
         c.onNodeWithText("下一步").performScrollTo().performClick()
         capture("choose-device")

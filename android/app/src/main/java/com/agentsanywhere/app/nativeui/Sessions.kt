@@ -35,7 +35,12 @@ import android.provider.OpenableColumns
 
 internal fun stateLabel(s:String)=when(s) {
     "idle"->uiText("空闲");"running"->uiText("正在工作");"pending"->uiText("等待中");"stopping"->uiText("停止中");"waiting_approval"->uiText("等待批准")
-    "error"->uiText("出错");"limited"->uiText("额度受限");"blocked"->uiText("已阻塞");"stalled"->uiText("疑似卡住");else->s
+    "error"->uiText("出错");"limited"->uiText("额度受限");"blocked"->uiText("已阻塞");"stalled"->uiText("疑似卡住");"completed","done","success","finished"->uiText("已完成")
+    "pending_review"->uiText("待审核");"failed"->uiText("失败");"cancelled","canceled"->uiText("已取消")
+    "queued"->uiText("排队中");"paused"->uiText("已暂停");"offline"->uiText("离线");"online"->uiText("在线")
+    "ready"->uiText("已就绪");"todo"->uiText("待办");"in_progress"->uiText("进行中");"review"->uiText("待审核")
+    "" -> ""
+    else->if(englishUI || s.any {it.code in 0x4e00..0x9fff})s else "状态待确认"
 }
 @Composable internal fun Sessions(nav:Navigation,archived:Boolean=false) {
     val endpoint="/sessions?archived=$archived&limit=100"
@@ -170,6 +175,19 @@ internal fun stateLabel(s:String)=when(s) {
     val context=LocalContext.current
     val a=actions()
     val session=r.data?.optJSONObject("session")
+    val runtime=session?.s("runtimeId","runtime").orEmpty()
+    val cid=session?.cid.orEmpty()
+    val skills=load(if(cid!="" && runtime!="")"/skills?connectorId="+cid.enc()+"&runtimeId="+runtime.enc() else "")
+    val skillSettings=load("$path/skill-settings")
+    val installed=skills.data?.rows("skills").orEmpty().filter {it.s("name").isNotBlank()}
+    val disabled=skillSettings.data?.strings("disabledSkills").orEmpty()
+    val defaults=if(skillSettings.data==null)emptyList() else installed.filter {
+        it.optBoolean("isDefault") && it.s("name") !in disabled
+    }.map {it.s("name")}
+    fun insertSkill(name:String) {
+        draft=skillDraft(draft,name,installed)
+        tool=""
+    }
     val history=remember(id){mutableStateListOf<J>()}
     val timeline=r.data?.optJSONObject("timeline")
     var recent by remember(id){mutableStateOf(emptyList<J>())}
@@ -246,16 +264,35 @@ internal fun stateLabel(s:String)=when(s) {
         val selection=state?.optJSONObject("selections")?.s("model").orEmpty()
         val catalog=r.data?.optJSONObject("catalogs")?.optJSONObject("model")
         val model=catalog?.options()?.find {m->m.id==selection || m.s("selectionId")==selection ||
-            m.efforts().any {it.s("selectionId")==selection}}?.s("displayName","id").orEmpty()
+            m.efforts().any {it.s("selectionId")==selection}}?.modelName().orEmpty()
+        val permissions=permissionChoices(r.data?.optJSONObject("catalogs")?.optJSONObject("permission"),state)
+        val permissionCapability=permissionCapability(r.data?.optJSONObject("effectiveCapabilities"),session)
+        val canChangePermission=!browsing && session.s("connectorStatus")!="offline" && permissionCapability.usable()
+        if(!browsing && defaults.isNotEmpty())Wrap {
+            defaults.forEach { name ->
+                Act("/$name ×",enabled=!a.busy) { a.run {
+                    call("$path/skill-settings","PATCH",obj("disabledSkills" to JSONArray(disabled+name)))
+                    skillSettings.refresh()
+                } }
+            }
+        }
         ChatComposer(path,a,draft,{draft=it},{files.addAll(it)},model,{tool=it},running,direct,
-            !browsing && !a.busy && draft.isNotBlank() && (!running || direct || (queue.ready && queue.synced)),
+            installed=installed,insertSkill=::insertSkill,
+            canSend=!browsing && !a.busy && draft.isNotBlank() && (!running || direct || (queue.ready && queue.synced)),
+            permissions=permissions,canChangePermission=canChangePermission,onPermission={key->
+                if(canChangePermission && permissions.any {it.key==key && it.enabled && !it.selected})a.run {
+                    call("$path/runtime/selections","PATCH",obj("selections" to obj("permission" to key)))
+                    r.refresh()
+                }
+            },
             stop={a.run {call("$path/runtime/interrupt","POST",J());r.refresh()}}){
                 val text=draft
+                val selectedSkills=JSONArray(messageSkills(text,installed,defaults))
                 val refs=files.map { obj("fileId" to it.s("fileId")) }
                 a.run {
                     if(running && !direct) {
                         require(text.length<=32000 && refs.size<=10){uiText("请将排队消息限制在 32000 字、10 个附件以内")}
-                        val next=obj("id" to sendId,"content" to text,"attachments" to JSONArray(refs))
+                        val next=obj("id" to sendId,"content" to text,"attachments" to JSONArray(refs),"skills" to selectedSkills)
                         try { queue.sync(this,path,queue.items+next) }
                         finally {
                             if(queue.items.any {it.id==sendId}) {
@@ -263,7 +300,7 @@ internal fun stateLabel(s:String)=when(s) {
                                 files.clear()
                             }
                         }
-                    } else call("$path/runtime/"+if(running)"steer" else "messages","POST",obj("content" to text,"clientMessageId" to sendId,"attachments" to JSONArray(refs)))
+                    } else call("$path/runtime/"+if(running)"steer" else "messages","POST",obj("content" to text,"clientMessageId" to sendId,"attachments" to JSONArray(refs),"skills" to selectedSkills))
                     if(text==draft) draft=""
                     files.clear();r.refresh()
                 }
@@ -276,7 +313,7 @@ internal fun stateLabel(s:String)=when(s) {
         Feedback(a)
         when(tool) {
             uiText("会话工具") -> {
-                Wrap { listOf(uiText("审核"),uiText("转发"),uiText("项目文件"),uiText("自动续跑"),uiText("检查点"),uiText("目标"),uiText("计划"),uiText("终端"),uiText("项目 Git"),uiText("查看 diff / 行内评论"),uiText("分享会话")).forEach { label->Act(label){tool=label} } }
+                Wrap { listOf(uiText("审核"),uiText("转发"),uiText("项目文件"),uiText("自动续跑"),uiText("检查点"),uiText("目标"),uiText("计划"),uiText("终端"),uiText("项目 Git"),uiText("查看差异 / 行内评论"),uiText("分享会话")).forEach { label->Act(label){tool=label} } }
                 Note(session.s("cwd"))
             }
             uiText("自动续跑") -> {
@@ -287,11 +324,25 @@ internal fun stateLabel(s:String)=when(s) {
                     Act(if(enabled)uiText("关闭自动续跑") else uiText("开启自动续跑")){a.run {call("$path/auto-resume","PATCH",obj("enabled" to !enabled));state.refresh()}}
                 }
             }
-            uiText("项目文件") -> Files(session){dirty=it}
+            uiText("项目文件") -> Files(session,insert={ref->
+                draft=listOf(draft.trimEnd(),"@$ref ").filter {it.isNotEmpty()}.joinToString(" ")
+                tool=""
+            }){dirty=it}
+            uiText("全部技能") -> {
+                Status(skills)
+                Status(skillSettings)
+                ChatSkills(installed,skills.data!=null,::insertSkill) { tool=uiText("技能管理") }
+                if(cid.isBlank() || runtime.isBlank())Note(uiText("暂无已安装技能"))
+            }
+            uiText("技能管理") -> {
+                val device=obj("id" to cid,"name" to session.s("connectorName").ifBlank { cid })
+                val target=Instance(device,obj("runtimeId" to runtime,"runtimeType" to session.runtime))
+                if(cid.isNotBlank() && runtime.isNotBlank()) ManageSkills(target,skills) else Note(uiText("暂无已安装技能"))
+            }
             uiText("终端") -> Terminal(session)
             uiText("项目 Git") -> Git(session.s("projectId"))
-            uiText("查看 diff / 行内评论") -> InlineComments(path){dirty=it}
-            uiText("目标"),uiText("计划") -> Plan(path,tool==uiText("目标"))
+            uiText("查看差异 / 行内评论") -> InlineComments(path){dirty=it}
+            uiText("目标"),uiText("计划"),uiText("目标模式"),uiText("计划模式") -> Plan(path,tool==uiText("目标") || tool==uiText("目标模式"))
             uiText("分享会话"),uiText("分享回复") -> {
                 val partial=tool==uiText("分享回复")
                 val ids=if(partial)replyIds.toList() else emptyList()
@@ -307,30 +358,37 @@ internal fun stateLabel(s:String)=when(s) {
             }
             uiText("检查点") -> Checkpoints(path)
             uiText("审核"),uiText("转发") -> Review(session,tool==uiText("审核"),nav)
-            else -> {
-                val model=tool!=uiText("权限")
-                val scope=if(model)"model" else "permission"
-                val catalog=load("$path/runtime/catalogs/$scope")
+            uiText("模型与思考强度") -> {
+                val catalog=load("$path/runtime/catalogs/model")
                 Status(catalog)
-                fun save(selection:String) {a.run {
-                    call("$path/runtime/selections","PATCH",obj("selections" to obj(scope to selection)))
-                    tool="";r.refresh()
-                }}
                 Act(uiText("刷新")){catalog.refresh()}
                 catalog.data?.optJSONObject("catalog")?.let { data ->
-                    if(model) {
-                        var selected by remember {mutableStateOf<Selection?>(null)}
-                        ModelChoice(data.options(),selected){selected=it}
-                        Act(uiText("保存"),true,selected?.id?.isNotBlank()==true && !a.busy){save(selected!!.id)}
-                    } else data.rows("permissions").forEach { p ->
-                        Act(p.s("displayName","id"),enabled=p.optBoolean("enabled",true)){save(p.s("selectionId"))}
+                    val active=r.data?.optJSONObject("state")?.optJSONObject("selections")?.s("model").orEmpty()
+                    var selected by remember(active){mutableStateOf<Selection?>(null)}
+                    val models=data.options()
+                    val current=models.firstNotNullOfOrNull {m->
+                        val effort=m.efforts().find {it.s("selectionId")==active}
+                        if(active.isNotBlank() && (effort!=null || m.s("selectionId")==active || m.id==active))
+                            m.pick(effort?.id.orEmpty()) else null
+                    }
+                    ModelChoice(models,selected ?: current){selected=it}
+                    Act(uiText("保存"),true,selected?.id?.isNotBlank()==true && !a.busy){
+                        val key=selected!!.id
+                        a.run {
+                            call("$path/runtime/selections","PATCH",obj("selections" to obj("model" to key)))
+                            tool="";r.refresh()
+                        }
                     }
                 }
             }
         }
     }
 }
-@Composable internal fun Attach(path:String,a:Actions,compact:Boolean=false,add:(List<J>)->Unit) {
+@Composable internal fun Attach(path:String,a:Actions,add:(List<J>)->Unit) {
+    val pick=rememberAttachmentPicker(path,a,add)
+    Act("＋",enabled=!a.busy,click=pick)
+}
+@Composable internal fun rememberAttachmentPicker(path:String,a:Actions,add:(List<J>)->Unit):()->Unit {
     val resolver=LocalContext.current.contentResolver
     val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri ->
         if(uri!=null) a.run {
@@ -355,8 +413,7 @@ internal fun stateLabel(s:String)=when(s) {
             add(result.rows("attachments"))
         }
     }
-    if(compact)ChatButton(ChatGlyph.Plus,uiText("添加附件"),outlined=true,enabled=!a.busy){picker.launch(arrayOf("*/*"))}
-    else Act("＋",enabled=!a.busy){picker.launch(arrayOf("*/*"))}
+    return {picker.launch(arrayOf("*/*"))}
 }
 @Composable private fun Review(session:J,review:Boolean,nav:Navigation) {
     val path="/sessions/"+session.id.enc()+"/review-loop"

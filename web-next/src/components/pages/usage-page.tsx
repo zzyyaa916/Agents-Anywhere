@@ -50,9 +50,9 @@ const clock = (value: string | null | undefined) => value && Number.isFinite(Dat
   : "—"
 const windowName = (window: UsageWindow) => ({
   five_hour: "5 小时",
-  weekly: "周",
-  seven_day: "7 天",
-  weekly_scoped: `周 · ${window.modelScope ?? "模型"}`,
+  weekly: "7天",
+  seven_day: "7天",
+  weekly_scoped: `7天 · ${window.modelScope ?? "模型"}`,
 }[window.kind] ?? `${window.windowDurationMins} 分钟`)
 
 const COST_SHADES = [

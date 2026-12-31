@@ -2,6 +2,7 @@
 
 import json
 import os
+import subprocess
 import sys
 
 
@@ -23,6 +24,10 @@ def main():
             k: v for k, v in os.environ.items() if not k.startswith("AA_MANAGED_MCP_")
         }
         environment.update(overrides)
+        if os.name == "nt":
+            # Windows exec does not quote argument boundaries for paths with spaces.
+            # Keep the MCP pipes attached and wait for the child process to finish.
+            return subprocess.run(command, env=environment, check=False).returncode
         os.execvpe(command[0], command, environment)
     except (OSError, ValueError, TypeError, KeyError, IndexError):
         sys.stderr.write("Managed MCP configuration is invalid or unavailable\n")

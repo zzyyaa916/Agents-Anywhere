@@ -1,4 +1,4 @@
-import { BrowserWindow, dialog, session, shell } from "electron";
+import { app, BrowserWindow, dialog, session, shell } from "electron";
 import config from "../config.json";
 
 // The hosted UI has its own browser profile. Never grant it workbench preload or desktop IPC.
@@ -21,12 +21,19 @@ export function createWebWorkspace(options: {
     title: "Agents Anywhere Fork", backgroundColor: "#f7f7f6",
     webPreferences: { session: profile, sandbox: true, contextIsolation: true, nodeIntegration: false },
   });
-  window.setMenu(null);
+  if (process.platform !== "darwin") window.setMenu(null);
   const contents = window.webContents;
+  contents.setUserAgent(contents.getUserAgent() + " AAFork/" + app.getVersion() + "/" + process.platform);
   const external = (href: string) => {
     if (/^https?:\/\//i.test(href)) void shell.openExternal(href).catch(() => undefined);
   };
   contents.on("will-navigate", (event, href) => {
+    // The page can request the built-in check, never pass a URL or installer.
+    if (href === origin + "/_aa/check-update") {
+      event.preventDefault();
+      if (contents.getURL().startsWith(origin + "/")) options.update();
+      return;
+    }
     if (new URL(href).origin === origin) return;
     event.preventDefault();
     external(href);
@@ -44,9 +51,10 @@ export function createWebWorkspace(options: {
   contents.on("before-input-event", (event, input) => {
     if (input.type !== "keyDown" || input.isAutoRepeat) return;
     const key = input.key.toLowerCase();
-    if ((input.control && key === "r") || key === "f5") contents.reload();
-    else if (input.control && input.shift && key === "u") options.update();
-    else if (input.control && input.shift && key === "l") options.local();
+    const command = process.platform === "darwin" ? input.meta : input.control;
+    if ((command && key === "r") || key === "f5") contents.reload();
+    else if (command && input.shift && key === "u") options.update();
+    else if (command && input.shift && key === "l") options.local();
     else return;
     event.preventDefault();
   });

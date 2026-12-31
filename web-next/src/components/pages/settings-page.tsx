@@ -29,6 +29,7 @@ import { Slider } from "@/components/ui/slider"
 import { Spinner } from "@/components/ui/spinner"
 import { AccountProfileCard } from "@/components/pages/account-profile-card"
 import { accountDisplayName } from "@/features/auth/account-profile"
+import { AboutUpdates } from "@/components/settings/about-updates"
 import { ArchivedSessionsTab } from "@/components/settings/archived-sessions-tab"
 import { ModelConfigsTab } from "@/components/settings/model-configs-tab"
 import { DesignDrawer } from "@/components/design-drawer"
@@ -373,10 +374,11 @@ function AppearanceTab() {
 
 export function SettingsPage() {
   const workspace = useWorkspace()
-  const { connectors, newSessionProjectId, openSession, projects, sessions, isLoading, refreshData, settingsTab, upsertSession, navigate } = workspace
+  const { connectors, openSession, projects, sessions, isLoading, refreshData, settingsTab, upsertSession, navigate } = workspace
   const { session, me, refreshMe } = useAuth()
   const t = useTranslations("pages.settings")
   const token = session?.accessToken ?? ""
+  const groupHeading = "mx-2 mb-1.5 mt-4 hidden border-t pt-3 text-base font-bold text-foreground first:mt-0 first:border-0 first:pt-0 min-[821px]:block"
   const rawTab = workspace.page === "admin" ? `admin-${workspace.adminSection}` : settingsTab
   const adminTab = rawTab.startsWith("admin-") && isAdminSection(rawTab.slice(6)) ? rawTab.slice(6) as AdminSection : null
   const tab = parseSettingsTab(rawTab)
@@ -388,12 +390,13 @@ export function SettingsPage() {
   return <div className="block5-page mx-auto w-full max-w-[980px] px-6 py-5 pb-20">
     <div className="grid min-w-0 grid-cols-1 items-start gap-5 min-[821px]:grid-cols-[190px_minmax(0,1fr)]">
       <nav aria-label="设置分组" className="flex min-w-0 max-[821px]:sticky max-[821px]:top-0 max-[821px]:z-10 max-[821px]:bg-background max-[821px]:pt-1 max-[821px]:[&>button]:min-h-11 gap-1 overflow-x-auto pb-1.5 min-[821px]:sticky min-[821px]:top-0 min-[821px]:flex-col min-[821px]:overflow-visible">
-        {(["personal", "ai"] as const).map((group) => <React.Fragment key={group}><div className="mb-1 ml-2 mt-3 hidden text-xs text-muted-foreground first:mt-0 min-[821px]:block">{group === "personal" ? "个人" : "AI"}</div>{settingsNavigation.filter((item) => item.group === group && (item.id !== "this-device" || hasDesktop)).map((item) => <button key={item.id} aria-current={!adminTab && tab === item.id ? "page" : undefined} className={`shrink-0 whitespace-nowrap rounded-[7px] px-2.5 py-1.5 text-left text-[13px] hover:bg-muted ${!adminTab && tab === item.id ? "bg-foreground font-semibold text-background min-[821px]:bg-muted min-[821px]:text-foreground" : "bg-muted text-[#46463f] min-[821px]:bg-transparent"}`} onClick={() => navigate("settings", item.id)}>{t(item.labelKey)}</button>)}</React.Fragment>)}
-        {me?.role === "admin" ? <><div className="mb-1 ml-2 mt-3 hidden text-xs text-muted-foreground min-[821px]:block">管理 · 仅管理员</div>{adminSections.map((section) => <button key={section} aria-current={adminTab === section ? "page" : undefined} className={`shrink-0 whitespace-nowrap rounded-[7px] px-2.5 py-1.5 text-left text-[13px] hover:bg-muted ${adminTab === section ? "bg-foreground font-semibold text-background min-[821px]:bg-muted min-[821px]:text-foreground" : "bg-muted text-[#46463f] min-[821px]:bg-transparent"}`} onClick={() => navigate("settings", `admin-${section}`)}>{labels[section]}</button>)}</> : null}
+        {(["personal", "ai"] as const).map((group) => <React.Fragment key={group}><h2 className={groupHeading}>{group === "personal" ? "个人" : "AI"}</h2>{settingsNavigation.filter((item) => item.group === group && (item.id !== "this-device" || hasDesktop)).map((item) => <button key={item.id} aria-current={!adminTab && tab === item.id ? "page" : undefined} className={`shrink-0 whitespace-nowrap rounded-[7px] px-2.5 py-1.5 text-left text-[13px] hover:bg-muted ${!adminTab && tab === item.id ? "bg-foreground font-semibold text-background min-[821px]:bg-muted min-[821px]:text-foreground" : "bg-muted text-[#46463f] min-[821px]:bg-transparent"}`} onClick={() => navigate("settings", item.id)}>{t(item.labelKey)}</button>)}</React.Fragment>)}
+        {me?.role === "admin" ? <><h2 className={groupHeading}>管理员</h2>{adminSections.map((section) => <button key={section} aria-current={adminTab === section ? "page" : undefined} className={`shrink-0 whitespace-nowrap rounded-[7px] px-2.5 py-1.5 text-left text-[13px] hover:bg-muted ${adminTab === section ? "bg-foreground font-semibold text-background min-[821px]:bg-muted min-[821px]:text-foreground" : "bg-muted text-[#46463f] min-[821px]:bg-transparent"}`} onClick={() => navigate("settings", `admin-${section}`)}>{labels[section]}</button>)}</> : null}
       </nav>
       <div className="min-w-0">
         {adminTab ? me?.role === "admin" ? <AdminPage section={adminTab} /> : <p role="alert" className="text-xs text-muted-foreground">仅管理员可访问</p> : <>
           {tab === "account" && me ? <AccountTab me={me} token={token} onMeChange={() => { void refreshMe() }} /> : null}
+          {tab === "about" ? <AboutUpdates /> : null}
           {tab === "appearance" ? <AppearanceTab /> : null}
           {tab === "model-configs" ? <ModelConfigsTab token={token} connectors={connectors} /> : null}
           {tab === "mcp" ? <McpTab token={token} connectors={connectors} /> : null}
@@ -406,7 +409,7 @@ export function SettingsPage() {
         </>}
       </div>
     </div>
-    <DesignDrawer open={skillsOpen} onOpenChange={setSkillsOpen} title="技能管理">{skillsOpen ? <SkillsTab token={token} connectors={connectors} projectId={newSessionProjectId} /> : null}</DesignDrawer>
+    <DesignDrawer open={skillsOpen} onOpenChange={setSkillsOpen} title="技能管理">{skillsOpen ? <SkillsTab token={token} connectors={connectors} /> : null}</DesignDrawer>
   </div>
 }
 

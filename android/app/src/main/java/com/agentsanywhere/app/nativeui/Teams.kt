@@ -245,7 +245,7 @@ import org.json.JSONObject
                 if(c.s("sessionId")!="") {
                     Act(uiText("查看会话")){nav.chat(c.s("sessionId"))}
                     val stopped=c.s("phase")=="sent" && c.s("status") in setOf("idle","error","limited")
-                    Act(uiText("看 diff"),enabled=stopped){diff=slot}
+                    Act(uiText("查看差异"),enabled=stopped){diff=slot}
                     Act(if(selected==slot)uiText("已胜出") else uiText("选为胜出"),enabled=stopped && task.s("phase")=="ready" && !a.busy && !merged && selected!=slot){
                             a.run {call("$path/select","POST",obj("slot" to slot));state.refresh()}
                         }

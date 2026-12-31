@@ -66,8 +66,8 @@ class MainActivity : ComponentActivity() {
         val preferences = getSharedPreferences(UI_PREFERENCES_NAME, MODE_PRIVATE)
         appearanceMode = preferences.getString(KEY_APPEARANCE_MODE, AAAppearanceMode.System)
             ?: AAAppearanceMode.System
-        languageMode = preferences.getString(KEY_LANGUAGE_MODE, AALanguageMode.System)
-            ?: AALanguageMode.System
+        languageMode = preferences.getString(KEY_LANGUAGE_MODE, AALanguageMode.SimplifiedChinese)
+            ?: AALanguageMode.SimplifiedChinese
         com.agentsanywhere.app.nativeui.englishUI = languageMode == AALanguageMode.English ||
             (languageMode == AALanguageMode.System && resources.configuration.locales[0].language=="en")
         oauthCallbackUri.value = intent?.data
@@ -134,8 +134,8 @@ class MainActivity : ComponentActivity() {
 
     private fun Context.withSavedLanguage(): Context {
         val languageMode = getSharedPreferences(UI_PREFERENCES_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_LANGUAGE_MODE, AALanguageMode.System)
-            ?: AALanguageMode.System
+            .getString(KEY_LANGUAGE_MODE, AALanguageMode.SimplifiedChinese)
+            ?: AALanguageMode.SimplifiedChinese
         val languageTag = when (languageMode) {
             AALanguageMode.English -> "en"
             AALanguageMode.SimplifiedChinese -> "zh-CN"

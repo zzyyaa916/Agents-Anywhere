@@ -93,7 +93,7 @@ internal class Outbox(private val file:java.io.File) {
             sent=version
             a.run {
                 call("$path/runtime/messages","POST",obj("clientMessageId" to first.id,"content" to first.s("content"),
-                    "attachments" to first.optJSONArray("attachments")))
+                    "skills" to first.optJSONArray("skills"),"attachments" to first.optJSONArray("attachments")))
                 queue.sync(this,path,queue.items.drop(1))
                 refresh()
             }

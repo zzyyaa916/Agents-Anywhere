@@ -51,7 +51,7 @@ test('local notifications report transitions, never initial inventory or duplica
 })
 test('settings personal and AI tabs follow frozen order and preserve old links', () => {
   assert.deepEqual(settingsNavigationGroups, ['personal','ai'])
-  assert.deepEqual(settingsNavigation.filter(x => x.group === 'personal').map(x => x.id), ['account','appearance','notifications','this-device','archived-sessions','logs'])
+  assert.deepEqual(settingsNavigation.filter(x => x.group === 'personal').map(x => x.id), ['account','about','appearance','notifications','this-device','archived-sessions','logs'])
   assert.deepEqual(settingsNavigation.filter(x => x.group === 'ai').map(x => x.id), ['ai','model-configs','mcp','extensions'])
   assert.equal(parseSettingsTab('skills'), 'extensions')
   assert.equal(parseSettingsTab('service-models'), 'model-configs')

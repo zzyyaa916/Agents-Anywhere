@@ -5,7 +5,7 @@ import { JSDOM } from 'jsdom'
 import { registerSource } from './helpers/onboarding-source.mjs'
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url:'https://app.example.test/', pretendToBeVisual:true })
-for (const key of ['localStorage','window','document','navigator','HTMLElement','HTMLTextAreaElement','HTMLFormElement','HTMLInputElement','DocumentFragment','CustomEvent','Element','Node','MutationObserver','getComputedStyle','requestAnimationFrame','cancelAnimationFrame']) {
+for (const key of ['localStorage','window','document','navigator','EventTarget','HTMLElement','HTMLTextAreaElement','HTMLFormElement','HTMLInputElement','DocumentFragment','CustomEvent','Element','Node','MutationObserver','getComputedStyle','requestAnimationFrame','cancelAnimationFrame']) {
   Object.defineProperty(globalThis,key,{configurable:true,value:dom.window[key]})
 }
 globalThis.ResizeObserver = class {observe(){} disconnect(){}}

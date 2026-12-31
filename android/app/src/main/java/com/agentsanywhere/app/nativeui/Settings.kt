@@ -34,24 +34,45 @@ import com.agentsanywhere.app.feature.auth.AuthController
 import com.agentsanywhere.app.feature.update.AppUpdateViewModel
 
 @Composable internal fun Settings(api:NativeApi,mode:String,setMode:(String)->Unit,updates:AppUpdateViewModel,logout:()->Unit) {
-    var current by rememberSaveable {mutableIntStateOf(0)}
-    val labels=settingLabels(api.store.readRole()=="admin")
-    val tab=labels.getOrElse(current){labels.first()}
+    val admin=api.store.readRole()=="admin"
     val ctx=LocalContext.current
-    BackHandler(tab!=uiText("账号")){current=0}
+    val groups=settingGroups(admin)
+    val labels=groups.flatMap { it.second }
+    var current by rememberSaveable(admin){mutableIntStateOf(-1)}
+    val tab=labels.getOrNull(current)
+    val scroll=rememberScrollState()
+    if(tab==null) {
+        SettingsDirectory(groups,scroll){current=labels.indexOf(it)}
+        return
+    }
+    BackHandler {current=-1}
     Column(Modifier.fillMaxSize()) {
-        SettingsBar(api.store.readRole()=="admin",tab){current=labels.indexOf(it).coerceAtLeast(0)}
+        Row(Modifier.fillMaxWidth().background(paper).padding(horizontal=10.dp,vertical=5.dp),
+            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+            ChatButton(ChatGlyph.Back,uiText("返回设置")){current=-1}
+            Heading(tab)
+        }
+        HorizontalDivider(color=line)
         if(tab==uiText("已归档会话")) {
             Sessions(remember { Navigation() },true)
         } else key(tab){Page {
             when(tab) {
                 uiText("账号") -> Account(api,logout)
                 uiText("外观") -> Appearance(mode,setMode)
-                uiText("版本与更新") -> Panel {
-                    Heading("Agents Anywhere Fork · "+BuildConfig.VERSION_NAME)
+                uiText("关于与更新") -> Panel {
+                    Heading("Agents Anywhere Fork · Android")
                     val s=updates.state
-                    Note(when {s.checking->uiText("检查中…");s.checkFailed->uiText("检查更新失败");s.release!=null->uiText("新版本 ")+s.release.versionName;s.checked->uiText("已是最新版本");else->"GitHub"})
+                    Note(when {s.checking->uiText("检查中…");s.checkFailed->uiText("检查更新失败");s.release!=null->uiText("新版本 ")+s.release.versionName;s.checked->uiText("已是最新版本");else->uiText("尚未检查")})
                     val preview=com.agentsanywhere.app.BuildConfig.BUILD_TYPE=="preview"
+                    val latest=when {
+                        s.checking -> uiText("检查中…")
+                        s.checkFailed || !s.checked -> "—"
+                        else -> s.release?.versionName ?: BuildConfig.VERSION_NAME
+                    }
+                    Row(Modifier.fillMaxWidth()){
+                        Column(Modifier.weight(1f)){Note(uiText("当前版本")); Heading(BuildConfig.VERSION_NAME)}
+                        Column(Modifier.weight(1f)){Note(uiText("最新版本")); Heading(latest)}
+                    }
                     if(preview)Note(bilingual("独立预览版，请从同一预览渠道获取更新。","Get updates from the same preview channel."))
                     Act(uiText("检查更新"),true,!preview && !s.checking){updates.checkForUpdate(true,true)}
                 }
@@ -66,36 +87,53 @@ import com.agentsanywhere.app.feature.update.AppUpdateViewModel
                     Act(uiText("通知设置")){ctx.startActivity(Intent(SystemSettings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(SystemSettings.EXTRA_APP_PACKAGE,ctx.packageName))}
                 }
                 uiText("日志") -> Logs()
-                uiText("概览"),uiText("使用量"),uiText("设备与 AI"),uiText("运行质量") -> if(api.store.readRole()=="admin")Report(tab)
+                uiText("概览"),uiText("使用量"),uiText("设备与 AI"),uiText("运行质量") -> if(admin)Report(tab)
                 uiText("AI 行为") -> Preferences()
-                uiText("模型配置") -> Profiles()
+                uiText("模型渠道") -> Profiles()
                 "Tokens Anywhere" -> TokenLink(api.host)
-                uiText("用户") -> if(api.store.readRole()=="admin")UserManagement(api.owner)
-                uiText("邮件"),"OAuth",uiText("Tokens Anywhere 服务") -> if(api.store.readRole()=="admin")AdminConfig(tab)
-                "MCP" -> Mcp()
-                uiText("技能管理") -> Skills()
-                else -> if(api.store.readRole()=="admin")Admin(tab)
+                uiText("用户") -> if(admin)UserManagement(api.owner)
+                uiText("邮件"),"OAuth",uiText("Tokens Anywhere 服务") -> if(admin)AdminConfig(tab)
+                uiText("MCP 服务器") -> Mcp()
+                uiText("技能与扩展") -> Skills()
+                else -> if(admin)Admin(tab)
             }
         }}
     }
 }
 internal val TextSizePreference=staticCompositionLocalOf { mutableStateOf(false) }
-private fun settingLabels(admin:Boolean)=listOf(uiText("账号"),uiText("外观"),uiText("启动与通知"),uiText("已归档会话"),uiText("日志"),uiText("AI 行为"),uiText("模型配置"),"Tokens Anywhere","MCP",uiText("技能管理"),uiText("此设备"),uiText("版本与更新"))+
-        if(admin)listOf(uiText("概览"),uiText("用户"),uiText("使用量"),uiText("设备与 AI"),uiText("运行质量"),uiText("公告"),uiText("服务信息"),uiText("常规"),uiText("邮件"),"OAuth",uiText("Tokens Anywhere 服务")) else emptyList()
-@Composable internal fun SettingsBar(admin:Boolean,tab:String,select:(String)->Unit) {
-    val sections=settingLabels(admin)
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(10.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-        sections.forEach { name->Act(name,tab==name){select(name)} }
+internal fun settingGroups(admin:Boolean) = buildList {
+    add(uiText("个人") to listOf("账号","关于与更新","外观","启动与通知","此设备","已归档会话","日志").map(::uiText))
+    add("AI" to listOf("AI 行为","模型渠道","Tokens Anywhere","MCP 服务器","技能与扩展").map(::uiText))
+    if(admin) add(uiText("管理员") to listOf("概览","用户","使用量","设备与 AI","运行质量","公告","服务信息","常规","邮件","OAuth","Tokens Anywhere 服务").map(::uiText))
+}
+
+@Composable internal fun SettingsDirectory(groups:List<Pair<String,List<String>>>,scroll:ScrollState,select:(String)->Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(14.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        groups.forEach { (title,items)->
+            Text(title,Modifier.padding(start=4.dp,top=4.dp),color=ink,fontSize=17.sp,fontWeight=FontWeight.Bold)
+            Surface(Modifier.fillMaxWidth(),shape=RoundedCornerShape(16.dp),color=paper,border=BorderStroke(1.dp,line)) {
+                Column {
+                    items.forEachIndexed { index,label->
+                        if(index>0) HorizontalDivider(Modifier.padding(start=16.dp),color=line)
+                        Row(Modifier.fillMaxWidth().clickable {select(label)}.heightIn(min=48.dp)
+                            .padding(horizontal=16.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
+                            Text(label,Modifier.weight(1f),fontSize=14.sp,color=ink)
+                            Text("›",color=dim,fontSize=20.sp)
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 @Composable internal fun Appearance(mode:String,setMode:(String)->Unit) {
     val ctx=LocalContext.current
-    var language by remember {mutableStateOf(ctx.getSharedPreferences("agents_anywhere_ui",0).getString("language_mode","system"))}
+    var language by remember {mutableStateOf(ctx.getSharedPreferences("agents_anywhere_ui",0).getString("language_mode","zh-CN"))}
     val large=TextSizePreference.current
     Panel {
         Heading(bilingual("语言","Language"))
         val languages=listOf("system","zh-CN","en")
-        Segments(listOf(bilingual("跟随系统","System"),"简体中文","English"),languages.indexOf(language)) {i->
+        Segments(listOf(bilingual("跟随系统","System"),"简体中文",bilingual("英语","English")),languages.indexOf(language)) {i->
             val next=languages[i]
             ctx.getSharedPreferences("agents_anywhere_ui",0).edit().putString("language_mode",next).apply()
             language=next
@@ -211,46 +249,84 @@ private fun settingLabels(admin:Boolean)=listOf(uiText("账号"),uiText("外观"
     val r=load(path)
     val a=actions()
     Status(r);Feedback(a)
+    Note(bilingual("保存后，支持 MCP 的 AI 实例下次启动时生效。","Changes take effect when a supported instance next starts."))
     McpEditor(r,a,path)
+}
+@Composable private fun SkillSelector(label:String, selected:String, items:List<Pair<String,String>>, choose:(String)->Unit) {
+    var open by remember { mutableStateOf(false) }
+    Column {
+        Note(label)
+        Box {
+            OutlinedButton(onClick={open=true},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(12.dp),contentPadding=PaddingValues(horizontal=10.dp)) {
+                Text(selected,Modifier.weight(1f),maxLines=1,overflow=TextOverflow.Ellipsis)
+                Text("⌄")
+            }
+            DropdownMenu(expanded=open,onDismissRequest={open=false}) {
+                items.forEach { (id,name) ->
+                    DropdownMenuItem(text={Text(name)},onClick={open=false;choose(id)})
+                }
+            }
+        }
+    }
 }
 @Composable private fun Skills() {
     val choices=inventory()
-    var key by remember {mutableStateOf("")}
-    val target=choices.find {it.key==key}
-    Wrap { choices.forEach { i->Act(i.device.s("name")+" · "+i.kind,key==i.key){key=i.key} } }
-    if(target==null)return
+    var selected by remember {mutableStateOf("")}
+    val target=choices.find {it.key==selected} ?: choices.firstOrNull()
+    if(target==null){Note(uiText("暂无可用设备"));return}
+    fun label(i:Instance)=i.runtime.s("displayName").ifBlank { i.kind }
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.weight(1f)) {
+            SkillSelector(uiText("设备"),target.device.s("name"),choices.distinctBy {it.device.id}.map {it.key to it.device.s("name")}) {
+                if(choices.first { i->i.key==it }.device.id!=target.device.id)selected=it
+            }
+        }
+        Box(Modifier.weight(1f)) {
+            SkillSelector("AI",label(target),choices.filter {it.device.id==target.device.id}.map {it.key to label(it)}){selected=it}
+        }
+    }
+    key(target.key){ManageSkills(target)}
+}
+@Composable internal fun ManageSkills(target:Instance,existing:Resource?=null) {
     val a=actions()
     val query="connectorId="+target.device.id.enc()+"&runtimeId="+target.runtime.rid.enc()
-    val skills=load("/skills?$query")
-    val suggested=load("/skills/recommendations?$query")
-    Status(skills);Feedback(a)
+    val skills=existing ?: load("/skills?$query")
+    var tab by remember {mutableIntStateOf(0)}
     var remove by remember {mutableStateOf<String?>(null)}
-    fun body()=obj("connectorId" to target.device.id,"runtimeId" to target.runtime.rid)
-    ImportSkill(target,skills)
-    skills.data?.rows("skills")?.forEach { item ->
-        val name=item.s("name")
-        Panel {
-            Heading(name);Note(item.s("description"))
-            val active=item.optBoolean("isDefault")
-            Wrap {
-                Act(if(active)uiText("取消默认") else uiText("默认开启")){a.run {call("/skills/"+name.enc(),"PATCH",body().put("isDefault",!active));skills.refresh()}}
-                Act(uiText("卸载"),danger=true){remove=name}
+    val items=skills.data?.rows("skills")
+    val searchScroll=rememberScrollState()
+    val installedScroll=rememberScrollState()
+    Segments(listOf(uiText("搜索技能"),uiText("已安装技能")+(items?.let {"  ${it.size}"} ?: "")),tab){tab=it}
+    val height=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * .62f
+    Column(Modifier.fillMaxWidth().heightIn(max=height).verticalScroll(if(tab==0)searchScroll else installedScroll),
+        verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        ImportSkill(target,skills,tab==0,searchScroll)
+        if(tab==1) {
+            Note(uiText("开启后，当前设备上所选 AI 的所有会话都会默认使用该技能。"))
+            Status(skills);Feedback(a)
+            if(items?.isEmpty()==true)Note(uiText("暂无已安装技能"))
+            items?.forEach { item ->
+                val name=item.s("name")
+                val active=item.optBoolean("isDefault")
+                Panel {
+                    Heading(name);Note(item.s("description"))
+                    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                        Note(if(active)uiText("已开启") else uiText("已关闭"))
+                        Switch(checked=active,enabled=!a.busy && !skills.waiting,onCheckedChange={on->
+                            a.run {
+                                val body=obj("connectorId" to target.device.id,"runtimeId" to target.runtime.rid,"isDefault" to on)
+                                call("/skills/"+name.enc(),"PATCH",body);skills.refresh()
+                            }
+                        })
+                        Spacer(Modifier.weight(1f))
+                        if(!item.optBoolean("canDelete",true))Note(uiText("自带"))
+                        else Act(uiText("卸载"),enabled=!a.busy,danger=true){remove=name}
+                    }
+                }
             }
         }
     }
     remove?.let { name -> Confirm(uiText("卸载"),name,{remove=null}){a.run {call("/skills/"+name.enc()+"?"+query,"DELETE",J());skills.refresh()}} }
-    Heading(uiText("推荐技能"))
-    Status(suggested)
-    suggested.data?.rows("recommendations")?.forEach { item ->
-        Panel {
-            Heading(item.s("name"));Note(item.s("description"))
-            Act(uiText("安装"),enabled=!a.busy){a.run {
-                val request=body()
-                for(k in listOf("source","skill","ref","directory")) if(!item.isNull(k))request.put(k,item.get(k))
-                call("/skills/install","POST",request);skills.refresh()
-            }}
-        }
-    }
 }
 @Composable private fun Admin(tab:String) {
     val path=when(tab){uiText("公告")->"announcement";uiText("常规")->"settings";else->"service"}

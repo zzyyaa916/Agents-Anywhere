@@ -1,7 +1,8 @@
-import { Archive, Bell, Boxes, FileText, Sparkles, Sun, User, SlidersHorizontal, Server } from "lucide-react"
+import { Info, Archive, Bell, Boxes, FileText, Sparkles, Sun, User, SlidersHorizontal, Server } from "lucide-react"
 
 export const settingsNavigation = [
   { id: "account", labelKey: "account", icon: User, group: "personal" },
+  { id: "about", labelKey: "aboutUpdates", icon: Info, group: "personal" },
   { id: "appearance", labelKey: "appearance", icon: Sun, group: "personal" },
   { id: "notifications", labelKey: "notificationsTitle", icon: Bell, group: "personal" },
   { id: "this-device", labelKey: "thisDeviceTitle", icon: Server, group: "personal" },

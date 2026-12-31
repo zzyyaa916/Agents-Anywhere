@@ -473,7 +473,7 @@ function showMainWindow(): void {
 let webWindow: BrowserWindow | null = null;
 let webUpdateBusy = false;
 function webMode(): boolean {
-  return process.platform === "win32" && app.isPackaged && !process.env.WORKBENCH_WEB_URL;
+  return (process.platform === "win32" || process.platform === "darwin") && app.isPackaged && !process.env.WORKBENCH_WEB_URL;
 }
 
 async function checkWebUpdate(manual = true): Promise<void> {
@@ -495,7 +495,7 @@ async function checkWebUpdate(manual = true): Promise<void> {
     if (choice.response === 2) updates.ignoreVersion();
     if (choice.response !== 0 || isQuitting) return;
     const installed = await updates.download();
-    if (installed.error && !isQuitting) await dialog.showMessageBox({ message: "更新未完成，请从托盘菜单重试。" });
+    if (installed.error && !isQuitting) await dialog.showMessageBox({ message: "更新未完成，请从「关于与更新」重试。" });
   } finally {
     webUpdateBusy = false;
     webWindow?.setProgressBar(-1);
@@ -505,6 +505,7 @@ async function checkWebUpdate(manual = true): Promise<void> {
 function showWorkspace(): void {
   if (isQuitting) return;
   if (!webMode()) return showMainWindow();
+  showDockForWindow();
   if (!webWindow || webWindow.isDestroyed()) {
     webWindow = createWebWorkspace({
       icon: appWindowIcon(), local: showMainWindow, update: () => void checkWebUpdate(), quitting: () => isQuitting,
@@ -517,16 +518,22 @@ function showWorkspace(): void {
   webWindow.focus();
 }
 
+function workspaceMenu(): Electron.MenuItemConstructorOptions[] {
+  return [
+    { label: "打开 Agents Anywhere", click: showWorkspace },
+    { label: "本机工具与 Connector", click: showMainWindow },
+    { label: "检查客户端更新", click: () => void checkWebUpdate() },
+    ...nativeLoginMenu(),
+  ];
+}
+
 function createWindowsTray(): void {
   if (process.platform !== "win32" || tray) return;
   const iconPath = path.join(app.isPackaged ? process.resourcesPath : app.getAppPath(), "build", "icon.ico");
   tray = new Tray(iconPath);
   tray.setToolTip(APP_NAME);
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: "打开 Agents Anywhere", click: showWorkspace },
-    { label: "本机工具与 Connector", click: showMainWindow },
-    { label: "检查客户端更新", click: () => void checkWebUpdate() },
-    ...nativeLoginMenu(),
+    ...workspaceMenu(),
     { type: "separator" },
     { label: "退出", click: () => { void requestQuit({ confirm: true }); } },
   ]));
@@ -1126,7 +1133,7 @@ if (hasSingleInstanceLock) {
   });
   app.whenReady().then(async () => {
     Menu.setApplicationMenu(process.platform === "darwin" ? Menu.buildFromTemplate([
-      { label: APP_NAME, submenu: [...nativeLoginMenu(), { type: "separator" }, { role: "quit" }] },
+      { label: APP_NAME, submenu: [...workspaceMenu(), { type: "separator" }, { role: "quit" }] },
       { role: "editMenu" },
     ]) : null);
     registerStaticWebProtocol();

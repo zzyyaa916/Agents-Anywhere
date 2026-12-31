@@ -117,7 +117,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
                 Note(uiText("运行时错误 ")+data.s("runtimeErrors"))
                 for((key,title) in listOf("turnOutcomes" to uiText("运行结果"),"approvalOutcomes" to uiText("审批结果")))Panel {
                     Heading(title)
-                    data.rows(key).forEach {Text(it.s("outcome")+" · "+it.s("count"))}
+                    data.rows(key).forEach {Text(stateLabel(it.s("outcome"))+" · "+it.s("count"))}
                 }
             }
         }

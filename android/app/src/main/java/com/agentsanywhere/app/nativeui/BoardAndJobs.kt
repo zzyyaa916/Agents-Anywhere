@@ -132,7 +132,7 @@ internal fun pendingCards(sessions:List<J>,board:List<J>):List<J>{
     }
     detail?.let { c ->
         Sheet(c.s("title"),{detail=null}) {
-            Note(c.s("project")+" · "+c.s("stateLabel","state")+" · "+c.s("lastActivityAt").localTime())
+            Note(c.s("project")+" · "+stateLabel(c.s("stateLabel","state"))+" · "+c.s("lastActivityAt").localTime())
             if(c.s("kind")=="groups") {
                 val groups=load("/groups")
                 Status(groups)

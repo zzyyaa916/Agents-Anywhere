@@ -137,6 +137,17 @@ internal fun costCsv(report:J):String = buildString {
         }
     }
 }
+internal fun quotaWindowName(kind:String,scope:String?):String {
+    val name=when(kind.lowercase()){
+        "five_hour","5h" -> uiText("5 小时")
+        "weekly","weekly_scoped","seven_day","seven_days","week","7d" -> bilingual("7天","7 days")
+        "daily","day","1d" -> bilingual("1天","1 day")
+        "monthly","month" -> bilingual("每月","Monthly")
+        else -> bilingual("额度周期","Quota window")
+    }
+    return if(scope.isNullOrBlank()) name else "$name · $scope"
+}
+
 @Composable private fun Quota() {
     val quota=load("/account-usage")
     val cache=quota.data?.let { UsageCache.parse(it) }
@@ -186,7 +197,7 @@ internal fun costCsv(report:J):String = buildString {
             account.windows.forEach { w ->
                 val percent=w.remaining.toInt()
                 Row {
-                    Text(when(w.kind){"five_hour","5h"->uiText("5 小时");"seven_day","week"->uiText("7 天");else->w.kind},Modifier.weight(1f))
+                    Text(quotaWindowName(w.kind,w.model),Modifier.weight(1f))
                     Note(bilingual("剩余 $percent%","$percent% left"))
                 }
                 Meter((w.remaining/100).toFloat(),when { percent<10->red;percent<30->Color(0xffda930d);else->green })
