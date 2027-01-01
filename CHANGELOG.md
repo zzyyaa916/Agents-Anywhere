@@ -4,6 +4,20 @@
 
 ## 未发布
 
+### 会话创建与消息交付
+
+- 会话用时从发送起显示在 AI 名称旁，补充消息和中间回复不会重置计时，任务结束后保留总用时。（[ef2f536f](https://github.com/zzyyaa916/Agents-Anywhere/commit/ef2f536f87435b118436ee724feb4f70b72c54bc)）
+- AI 工作时，输入框留空可中止任务，输入文字后可直接补充消息，运行端不支持插入时自动排队。（[ef2f536f](https://github.com/zzyyaa916/Agents-Anywhere/commit/ef2f536f87435b118436ee724feb4f70b72c54bc)）
+- 网页、桌面和安卓端的 Codex、Claude Code、DeepSeek 会话按阶段显示呼吸式「正在思考」、命令执行进度和看图数量，展开可查看命令结果、退出码及已授权的图片。（[ef2f536f](https://github.com/zzyyaa916/Agents-Anywhere/commit/ef2f536f87435b118436ee724feb4f70b72c54bc)）
+- 窄屏新建会话时，DeepSeek Harness 简写为 DeepSeek，与其他 AI 名称保持同排。（[ef2f536f](https://github.com/zzyyaa916/Agents-Anywhere/commit/ef2f536f87435b118436ee724feb4f70b72c54bc)）
+
+### 看板与待拍板
+
+- 看板只在需要用户回复、授权、选择联立方案或处理合并决策时显示「待审核」，正常完成的会话无需回复即可进入「已完成」。（[ef2f536f](https://github.com/zzyyaa916/Agents-Anywhere/commit/ef2f536f87435b118436ee724feb4f70b72c54bc)）
+- AI 自动审核归入「进行中」，没有安排恢复的中止或错误归入「待办」。（[ef2f536f](https://github.com/zzyyaa916/Agents-Anywhere/commit/ef2f536f87435b118436ee724feb4f70b72c54bc)）
+- 顶栏「待拍板」显示看板全部待审核事项的数量，点开列表可直接进入会话或联立组。（[ef2f536f](https://github.com/zzyyaa916/Agents-Anywhere/commit/ef2f536f87435b118436ee724feb4f70b72c54bc)）
+- 安卓「待拍板」列表和角标随工作台推送自动更新，回到前台或恢复连接后自动核对，无需手动刷新。（[ef2f536f](https://github.com/zzyyaa916/Agents-Anywhere/commit/ef2f536f87435b118436ee724feb4f70b72c54bc)）
+
 ## [2.9.8 Fork](docs/releases/2.9.8-fork.md)
 
 - Android 原生设置按个人、AI、管理员分组，会话加号菜单可选择技能、目标模式和附件，统一权限选择与额度周期文案。
