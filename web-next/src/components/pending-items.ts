@@ -1,87 +1,21 @@
-export type PendingItemKind =
-  | "session-fuse"
-  | "session-review"
-  | "session-approval"
-  | "group-fuse"
+import { flattenBoard, groupBoardCards, type BoardApiResponse, type BoardCard } from "../features/board/model.ts"
 
-export type PendingItem = {
-  id: string
-  kind: PendingItemKind
-  title: string
-  sessionId: string | null
-  groupId: string | null
+export function collectPendingItems(board: BoardApiResponse | null) {
+  return groupBoardCards(flattenBoard(board)).review.sort((a, b) =>
+    (Date.parse(b.lastActivityAt ?? "") || 0) - (Date.parse(a.lastActivityAt ?? "") || 0))
 }
 
-type PendingSession = {
-  id: string
-  title?: string | null
-  status: string
-  reviewState?: string | null
-  archived?: boolean
+export function decisionReason(card: BoardCard) {
+  if (card.state === "conflict" || card.state === "merge_blocked") return "merge"
+  if (card.state === "decision_required") return "decision"
+  if (card.kind === "groups") return "choose"
+  if (card.state === "waiting_approval") return "respond"
+  return "review"
 }
 
-type PendingBoardCard = {
-  id: string
-  kind: string
-  title: string
-}
-
-type PendingBoardColumn = {
-  state: string
-  cards: PendingBoardCard[]
-}
-
-export type PendingBoard = {
-  columns?: PendingBoardColumn[]
-}
-
-/**
- * Collect the real pending decisions the design's 待拍板 popover can show.
- *
- * Sources are the review-loop state on sessions (pending_review /
- * decision_required), sessions blocked on an approval, and ready task groups
- * whose review loop needs a decision. Nothing is synthesized when a source has
- * no rows.
- */
-export function collectPendingItems(
-  sessions: PendingSession[],
-  board: PendingBoard | null | undefined,
-): PendingItem[] {
-  const items: PendingItem[] = []
-  const seen = new Set<string>()
-
-  for (const session of sessions) {
-    if (session.archived || seen.has(session.id)) continue
-    const title = session.title?.trim() || session.id
-    if (session.reviewState === "decision_required") {
-      seen.add(session.id)
-      items.push({ id: `session-fuse:${session.id}`, kind: "session-fuse", title, sessionId: session.id, groupId: null })
-      continue
-    }
-    if (session.reviewState === "pending_review") {
-      seen.add(session.id)
-      items.push({ id: `session-review:${session.id}`, kind: "session-review", title, sessionId: session.id, groupId: null })
-      continue
-    }
-    if (session.status === "waiting_approval") {
-      seen.add(session.id)
-      items.push({ id: `session-approval:${session.id}`, kind: "session-approval", title, sessionId: session.id, groupId: null })
-    }
-  }
-
-  for (const column of board?.columns ?? []) {
-    if (column.state !== "decision_required") continue
-    for (const card of column.cards ?? []) {
-      if (card.kind !== "groups") continue
-      items.push({
-        id: `group-fuse:${card.id}`,
-        kind: "group-fuse",
-        title: card.title?.trim() || card.id,
-        sessionId: null,
-        groupId: card.id,
-      })
-    }
-  }
-
-  return items
+export function decisionTarget(card: BoardCard) {
+  // A group's sessionId may be only its first candidate.
+  return card.kind === "groups"
+    ? { page: "team" as const, id: "t:" + card.id }
+    : { page: "session" as const, id: card.sessionId || card.id }
 }

@@ -32,7 +32,9 @@ export function AiChoiceCard({ runtime, id, label, detail, selected, disabled, s
       <span className="flex size-14 items-center justify-center [&>svg]:size-11">
         <SessionAgentIcon runtime={runtime} runtimeType={runtime} colored />
       </span>
-      <span className="max-w-full break-words text-sm font-medium">{label}</span>
+      <span className="max-w-full truncate text-sm font-medium" title={label}>
+        {label === "DeepSeek Harness" ? <>DeepSeek<span className="max-sm:sr-only"> Harness</span></> : label}
+      </span>
       {detail && <span className="text-xs text-muted-foreground">{detail}</span>}
     </button>
   )

@@ -1319,9 +1319,14 @@
     "globalBar": {
       "pending": "待拍板",
       "empty": "暂无待拍板事项",
-      "fuse": "熔断待拍板：{title}",
-      "review": "待审核：{title}",
-      "groupFuse": "联立组熔断：{title}"
+      "heading": "待审核",
+      "group": "联立组",
+      "merge": "待处理合并",
+      "decision": "待决定",
+      "choose": "待选方案",
+      "respond": "待回复或授权",
+      "review": "待审核",
+      "unavailable": "待审核列表刷新失败"
     },
     "signOut": {
       "confirm": "退出登录",

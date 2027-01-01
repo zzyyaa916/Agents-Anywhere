@@ -227,7 +227,8 @@ internal fun chooseAgent(current:List<String>,kind:String,team:Boolean):List<Str
                                     Column(Modifier.padding(vertical=14.dp,horizontal=3.dp),horizontalAlignment=Alignment.CenterHorizontally,
                                         verticalArrangement=Arrangement.spacedBy(8.dp)) {
                                         Mark(kind,34)
-                                        Text(if(kind=="Claude Code")"Claude" else kind,fontSize=12.sp,fontWeight=FontWeight.Bold)
+                                        Text(when(kind){"Claude Code"->"Claude";"DeepSeek Harness"->"DeepSeek";else->kind},
+                                            fontSize=12.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
                                         Note((if(on)"✓ " else "")+instances.filter { it.kind==kind }.distinctBy {it.device.id}.size+uiText(" 台设备"),if(on)blue else dim)
                                     }
                                 }

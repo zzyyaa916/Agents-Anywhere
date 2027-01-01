@@ -266,7 +266,8 @@ class ConnectorRuntimeHost(RuntimeHostClient):
         timing = self._turn_timings.get(timing_key)
         native_turn = instance_metadata.get("turnId") or instance_metadata.get("turn_id")
         if status == "running" and (timing is None or timing.get("completedAt") is not None
-            or (timing.get("externalSessionId") is not None and timing["externalSessionId"] != external_session_id)
+            or (external_session_id is not None and timing.get("externalSessionId") is not None
+                and timing["externalSessionId"] != external_session_id)
             or (native_turn is not None and timing.get("turnId") is not None and timing["turnId"] != native_turn)):
             timing = {"id": "timing_" + uuid4().hex, "startedAt": int(time.time() * 1000),
                 "completedAt": None, "externalSessionId": external_session_id,

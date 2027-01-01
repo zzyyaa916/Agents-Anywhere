@@ -34,8 +34,8 @@ def _board_card(s):
 
 @pytest.mark.parametrize("status,expected", [
     ("idle", "todo"), ("pending", "todo"), ("waiting", "todo"),
-    ("running", "doing"), ("stopping", "doing"), ("waiting_approval", "doing"),
-    ("blocked", "doing"), ("error", "review"), ("limited", "doing"),
+    ("running", "doing"), ("stopping", "doing"), ("waiting_approval", "review"),
+    ("blocked", "todo"), ("error", "todo"), ("limited", "todo"),
 ])
 def test_real_session_status_projects_after_refresh(session_setup, status, expected):
     s = session_setup
@@ -92,8 +92,8 @@ def test_v2_72_manual_phase_migration_round_trip(fresh_database_url):
 
 @pytest.mark.parametrize("recovery_state,expected", [
     ("waiting", "doing"), ("claimed", "doing"), ("sending", "doing"),
-    ("sent", "review"), ("cancelled", "review"), ("expired", "review"),
-    ("capped", "review"), ("unknown", "review"), ("unsupported", "review"),
+    ("sent", "todo"), ("cancelled", "todo"), ("expired", "todo"),
+    ("capped", "todo"), ("unknown", "todo"), ("unsupported", "todo"),
 ])
 def test_error_recovery_uses_durable_schedule(session_setup, recovery_state, expected):
     import json
@@ -113,7 +113,7 @@ def test_error_recovery_uses_durable_schedule(session_setup, recovery_state, exp
         assert _board_card(s)["automaticColumn"] == expected
     assert asyncio.run(s.store.get_session(s.session.id)).status == "error"
     asyncio.run(s.store.cancel_auto_resume(s.session.id, stopped=True))
-    assert _board_card(s)["automaticColumn"] == "review"
+    assert _board_card(s)["automaticColumn"] == "todo"
     asyncio.run(s.store.set_session_status(s.session.id, "running"))
     assert _board_card(s)["automaticColumn"] == "doing"
 
@@ -137,4 +137,25 @@ def test_stale_recovery_never_keeps_error_in_progress(session_setup, mismatch):
                 await conn.execute(update(sessions).where(sessions.c.id == s.session.id)
                                    .values(auto_resume_json=json.dumps({"enabled": False})))
     asyncio.run(seed())
-    assert _board_card(s)["automaticColumn"] == "review"
+    assert _board_card(s)["automaticColumn"] == "todo"
+
+
+def test_idle_replies_do_not_require_an_acknowledgement(session_setup):
+    from agent_server.core.models import TimelineItemIn
+    s = session_setup
+
+    def append(key, role):
+        asyncio.run(s.store.upsert_timeline_item(session_id=s.session.id, item=TimelineItemIn(
+            id=key, sessionId=s.session.id, type="message", role=role, status="done",
+            content={"text": key}, source={"runtime": "codex"}, orderSeq=0, contentHash=key), append=True))
+
+    for turn in range(2):
+        append(f"user-{turn}", "user")
+        assert _board_card(s)["automaticColumn"] == "todo"
+        asyncio.run(s.store.set_session_status(s.session.id, "waiting_approval"))
+        assert _board_card(s)["automaticColumn"] == "review"
+        asyncio.run(s.store.set_session_status(s.session.id, "running"))
+        assert _board_card(s)["automaticColumn"] == "doing"
+        append(f"answer-{turn}", "assistant")
+        asyncio.run(s.store.set_session_status(s.session.id, "idle"))
+        assert _board_card(s)["automaticColumn"] == "done"

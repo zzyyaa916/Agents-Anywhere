@@ -254,8 +254,8 @@ function MessageCard({
         isAssistant && "min-w-0 flex-1",
       )}>
         {isAssistant ? (
-          <div data-slot="assistant-name" className="flex min-w-0 flex-wrap items-baseline gap-x-1 text-xs leading-[1.3] text-muted-foreground">
-            <span className="min-w-0 [overflow-wrap:anywhere]">{assistantName}</span>
+          <div data-slot="assistant-name" className="flex min-w-0 items-baseline gap-x-1 text-xs leading-[1.3] text-muted-foreground">
+            <span className="min-w-0 truncate">{assistantName}</span>
             {turnTime && <ReplyTime time={turnTime} />}
           </div>
         ) : null}

@@ -34,20 +34,17 @@ function card(id, state, runtimes, extra = {}) {
 
 test("every board state maps onto exactly one frozen column", () => {
   const cases = {
-    todo: ["idle", "ready", "pending", "waiting", "preparing", "some-future-state", "", null, undefined],
+    todo: ["error", "blocked", "limited", "idle", "ready", "pending", "waiting", "preparing", "some-future-state", "", null, undefined],
     doing: [
       "running",
       "stopping",
-      "waiting_approval",
-      "error",
-      "limited",
-      "blocked",
       "merging",
-    ],
-    review: [
       "pending_review",
       "reviewing",
       "needs_changes",
+    ],
+    review: [
+      "waiting_approval",
       "decision_required",
       "conflict",
       "merge_blocked",

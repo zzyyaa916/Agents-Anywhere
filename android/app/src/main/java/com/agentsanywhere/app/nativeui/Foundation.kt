@@ -68,6 +68,7 @@ internal fun interface Service {
     suspend fun call(path: String, method: String, data: J): J
 }
 internal class NativeApi(val client: ApiClient, val store: AuthSessionStore): Service {
+    val updates=LiveUpdates()
     val host = store.readServerUrl()
     val owner = store.readUserId()
     fun token(): String {
@@ -87,6 +88,9 @@ internal class NativeApi(val client: ApiClient, val store: AuthSessionStore): Se
             "PUT" -> client.putJson(host,path,data,auth)
             "DELETE" -> client.deleteJson(host,path,auth)
             else -> error("Invalid method")
+        }.also {
+            if(method!="GET" && (path.startsWith("/task-groups/") || path.startsWith("/groups/") ||
+                    path.startsWith("/sessions/"))) updates.board.trySend(Unit)
         }
     }
 }

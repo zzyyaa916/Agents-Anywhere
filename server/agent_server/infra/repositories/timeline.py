@@ -382,10 +382,13 @@ class TimelineRepositoryMixin:
         async with self._timeline_transaction(session_id) as conn:
             current_items = await self.timeline.read(session_id, conn=conn)
             current_by_id = {item.id: item for item in current_items}
-            # Platform quota annotations are durable Server facts, outside the native snapshot.
+            # Runtime snapshots omit connector timing and platform quota annotations.
+            # Neither is a native transcript item. Do not drop them on reconnect.
             for current in current_items:
                 if current.source.runtime == "platform" and current.source.itemType == "usage_limit":
                     incoming_by_id[current.id] = current
+                elif current.source.itemType == "turn_timing" and current.type == "system":
+                    incoming_by_id.setdefault(current.id, current)
 
             await update_source_observed_at(
                 conn,
@@ -525,6 +528,27 @@ class TimelineRepositoryMixin:
         limit: int,
     ) -> tuple[list[TimelineItem], bool]:
         return await self.timeline.list_latest(session_id, limit=limit)
+
+    async def timing_before_page(self, session_id: str, first_order: int) -> dict[str, Any] | None:
+        """Return the preceding connector timer without moving the history cursor."""
+        t = timeline_items_t.c
+        async with read_connection(self._engine) as conn:
+            payload = await conn.scalar(
+                select(t.payload_json)
+                .where(t.session_id == session_id, t.order_seq < first_order,
+                       t.type == "system", t.id.startswith("timing_", autoescape=True))
+                .order_by(t.order_seq.desc()).limit(1)
+            )
+        if payload is None:
+            return None
+        marker = TimelineItem.model_validate_json(payload)
+        if marker.source.itemType != "turn_timing" or not isinstance(marker.content, dict):
+            return None
+        start = marker.content.get("startedAt")
+        end = marker.content.get("completedAt")
+        if type(start) is not int or start < 0 or (end is not None and (type(end) is not int or end < start)):
+            return None
+        return {"id": marker.id, "orderSeq": marker.orderSeq, "startedAt": start, "completedAt": end}
 
     async def list_timeline_before_order_seq(
         self,

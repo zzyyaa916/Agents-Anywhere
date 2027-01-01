@@ -20,7 +20,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-internal enum class ChatGlyph { Back, Copy, Share, Folder, Sliders, Plus, Send, Check, Forward, Stop, Bolt, Search }
+internal enum class ChatGlyph { Back, Copy, Share, Folder, Sliders, Plus, Send, Check, Forward, Stop, Bolt, Search, Terminal, Images }
 
 @Composable internal fun ChatIcon(glyph:ChatGlyph,tint:Color=chatMuted) {
     Canvas(Modifier.size(16.dp)) {
@@ -48,6 +48,15 @@ internal enum class ChatGlyph { Back, Copy, Share, Folder, Sliders, Plus, Send, 
             ChatGlyph.Forward->{path(9,4,4,9,9,14);path(4,9,14,9,18,10,20,13,20,19)}
             ChatGlyph.Stop->drawRoundRect(tint,Offset(5*u,5*u),Size(14*u,14*u),CornerRadius(2*u))
             ChatGlyph.Bolt->path(14,2,4,14,11,14,10,22,20,10,13,10,14,2)
+            ChatGlyph.Images->{
+                drawRoundRect(tint,Offset(6*u,3*u),Size(15*u,15*u),CornerRadius(3*u),style=stroke)
+                path(2,7,2,19,4,22,16,22);path(7,15,11,11,15,15,17,13,20,16)
+                drawCircle(tint,1.3f*u,Offset(16*u,8*u))
+            }
+            ChatGlyph.Terminal->{
+                drawRoundRect(tint,Offset(2*u,3*u),Size(20*u,18*u),CornerRadius(4*u),style=stroke)
+                path(6,9,9,12,6,15);path(12,15,17,15)
+            }
             ChatGlyph.Search->{drawCircle(tint,7*u,Offset(10*u,10*u),style=stroke);path(15,15,21,21)}
         }
     }
@@ -94,7 +103,7 @@ internal enum class ChatGlyph { Back, Copy, Share, Folder, Sliders, Plus, Send, 
                 Row(Modifier.background(chatSecondary,CircleShape).padding(horizontal=8.dp,vertical=2.dp),
                     verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)){
                     Box(Modifier.size(6.dp).background(when(status){"running"->blue;"error"->red;else->chatMuted.copy(.44f)},CircleShape))
-                    Text(stateLabel(status),fontSize=12.sp,lineHeight=16.sp,color=chatMuted)
+                    Text(if(status=="running")bilingual("运行中","Running") else stateLabel(status),fontSize=12.sp,lineHeight=16.sp,color=chatMuted)
                 }
                 Box(Modifier.size(32.dp,18.dp).clip(CircleShape).background(if(active)blue else chatSecondary)
                     .clickable(enabled=!a.busy,role=Role.Switch){
@@ -121,7 +130,7 @@ internal enum class ChatGlyph { Back, Copy, Share, Folder, Sliders, Plus, Send, 
 }
 
 @Composable internal fun ChatComposer(path:String,actions:Actions,draft:String,update:(String)->Unit,
-    add:(List<J>)->Unit,model:String,tool:(String)->Unit,running:Boolean,direct:Boolean,canSend:Boolean,
+    add:(List<J>)->Unit,model:String,tool:(String)->Unit,showStop:Boolean,canSend:Boolean,
     installed:List<J>,insertSkill:(String)->Unit,
     permissions:List<PermissionChoice>,canChangePermission:Boolean,onPermission:(String)->Unit,
     stop:()->Unit,send:()->Unit){
@@ -149,9 +158,8 @@ internal enum class ChatGlyph { Back, Copy, Share, Folder, Sliders, Plus, Send, 
                     }
                     PermissionMenu(permissions,canChangePermission && !actions.busy,onPermission)
                 }
-                if(running)ChatButton(ChatGlyph.Stop,uiText("停止"),filled=true,enabled=!actions.busy,onClick=stop)
-                ChatButton(ChatGlyph.Send,if(running){if(direct)uiText("引导") else uiText("排队")} else uiText("发送"),
-                    filled=true,enabled=canSend,onClick=send)
+                if(showStop)ChatButton(ChatGlyph.Stop,uiText("停止"),filled=true,enabled=!actions.busy,onClick=stop)
+                else ChatButton(ChatGlyph.Send,uiText("发送"),filled=true,enabled=canSend,onClick=send)
             }
         }
     }

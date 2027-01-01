@@ -448,7 +448,7 @@ test('without planning capability the menu does not offer /plan',async t=>{
 })
 
 
-test('running tasks queue messages by Enter and supplement only on explicit click', async t => {
+test('running tasks insert new messages immediately and empty input offers only interrupt', async t => {
   const sent=[]; let stopped=0
   const runningCapabilities={...capability,capabilities:[...capability.capabilities.map(c=>c.capabilityId==='session.send_message'?{...c,available:false}:c),{...capability.capabilities[0],capabilityId:'session.steer'}]}
   function Host(){
@@ -464,11 +464,7 @@ test('running tasks queue messages by Enter and supplement only on explicit clic
     await act(async()=>input.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Enter',bubbles:true})))
     assert.equal(input.value,'')
   }
-  assert.deepEqual(sent,[])
-  assert.match(host.textContent,/Pending messages on this client/)
-  for(let index=0;index<2;index++){
-    await act(async()=>buttons().find(b=>b.textContent==='Supplement now').click())
-  }
+  assert.doesNotMatch(host.textContent,/Pending messages on this client/)
   assert.deepEqual(sent,['补充限制：仅修改测试目录','补充验收：保留原会话'])
   assert.equal(stopped,0)
   await type(input,'draft stays')
@@ -555,9 +551,9 @@ test('deleting a skill clears a mounted composer draft, defaults and slash menu'
   assert.doesNotMatch(host.textContent,/pdf/)
 })
 
-test('saved Enter=steer dispatches a real supplement while Ctrl+Enter queues', async t => {
+test('running Enter, Ctrl+Enter and click all auto-steer regardless of old preferences', async t => {
   window.localStorage.clear()
-  t.mock.method(apiClient,'get',async path=>path==='/preferences/ai'?{enterMode:'steer'}:{})
+  t.mock.method(apiClient,'get',async path=>path==='/preferences/ai'?{enterMode:'queue'}:{})
   const sent=[]
   const caps={...capability,capabilities:[...capability.capabilities.map(c=>c.capabilityId==='session.send_message'?{...c,available:false}:c),{...capability.capabilities[0],capabilityId:'session.steer'}]}
   function Host(){
@@ -572,9 +568,12 @@ test('saved Enter=steer dispatches a real supplement while Ctrl+Enter queues', a
   assert.ok(sent[0].options.clientMessageId)
   await type(input,'queued change')
   await act(async()=>input.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Enter',ctrlKey:true,bubbles:true})))
-  assert.equal(sent.length,1)
+  assert.equal(sent.length,2)
   assert.equal(input.value,'')
-  assert.match(host.textContent,/queued change/)
+  await type(input,'clicked supplement')
+  await act(async()=>host.querySelector('button[aria-label="Send"]').click())
+  assert.equal(sent.length,3)
+  assert.ok(sent.every(row=>row.options.steer===true))
 })
 
 test('confirmed Sol selection survives catalog reload and never borrows the first effort', async t => {

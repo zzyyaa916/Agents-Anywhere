@@ -29,9 +29,9 @@ import org.json.JSONObject
 import java.time.*
 
 internal fun column(state:String)=when(state){
-    "pending_review","reviewing","needs_changes","decision_required","conflict","merge_blocked"->2
+    "waiting_approval","decision_required","conflict","merge_blocked"->2
     "merged"->3
-    "running","stopping","waiting_approval","error","limited","blocked","merging"->1
+    "running","stopping","pending_review","reviewing","needs_changes","merging"->1
     else->0
 }
 internal fun J.boardColumn()=when(s("automaticColumn")){
@@ -57,26 +57,15 @@ internal fun J.strings(name:String):List<String> {
     val items=optJSONArray(name) ?: return emptyList()
     return (0 until items.length()).map { items.optString(it) }
 }
-internal fun forDecision(s:J):String? {
-    if(s.optBoolean("archived"))return null
-    return when{
-        s.s("reviewState") in setOf("decision_required","pending_review")->s.s("reviewState")
-        s.s("status")=="waiting_approval"->"waiting_approval"
-        s.optJSONObject("quotaLimit")?.s("state")=="limited"->"limited"
-        else->null
-    }
-}
-internal fun pendingCards(sessions:List<J>,board:List<J>):List<J>{
-    val pending=sessions.mapNotNull {s->forDecision(s)?.let {reason->
-        obj("kind" to "sessions","id" to s.id,"title" to s.s("title","id"),"state" to reason,"runtimes" to JSONArray(listOf(s.runtime)))
-    }}
-    return (pending+board.filter {c->c.s("state") in fuse || c.s("state") in setOf("waiting_approval","pending_review")})
-        .distinctBy {it.s("kind") to it.s("sessionId","id")}
+internal fun pendingCards(board:List<J>)=board.filter {it.boardColumn()==2}
+    .sortedByDescending {it.s("lastActivityAt")}
+
+internal fun Navigation.openDecision(card:J) {
+    if(card.s("kind")=="groups")team("t:"+card.id)
+    else chat(card.s("sessionId","id"))
 }
 
-@Composable internal fun Board(nav:Navigation,decisions:Boolean) {
-    val r=load("/task-groups/board",15000)
-    WatchList(r)
+@Composable internal fun Board(nav:Navigation,decisions:Boolean,r:Resource,latest:List<J>) {
     var filter by rememberSaveable { mutableIntStateOf(0) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var detail by remember { mutableStateOf<J?>(null) }
@@ -90,42 +79,36 @@ internal fun pendingCards(sessions:List<J>,board:List<J>):List<J>{
             Note(uiText("状态随真实业务进度自动更新 · 点卡片看详情"))
             Segments(labels,filter){filter=it}
         }
-        Wrap {
-            Act(uiText("＋ 新建"),true){nav.create()}
-            Act(uiText("刷新")){r.refresh()}
-        }
-        Status(r)
-        var latest by remember(r){mutableStateOf(emptyList<J>())}
-        LaunchedEffect(r.data){r.data?.let {latest=boardCards(latest,it)}}
-        val cards=if(decisions) {
-            val sessions=load("/sessions?archived=false&limit=100",15000)
-            Status(sessions)
-            val a=actions()
-            Feedback(a)
-            var older by remember(sessions) {mutableStateOf(listOf<J>())}
-            var nextCursor by remember(sessions){mutableStateOf<String?>(null)}
-            val cursor=nextCursor ?: sessions.data?.s("nextCursor").orEmpty()
-            if(cursor!="")Act(uiText("加载更多"),enabled=!a.busy){
-                a.run {
-                    val page=call("/sessions?archived=false&limit=100&cursor="+cursor.enc(),"GET",J())
-                    older=(older+page.rows("sessions")).distinctBy {it.id};nextCursor=page.s("nextCursor")
-                }
+        if(decisions) {
+            if(r.data!=null) Heading(uiText("待审核")+" · "+latest.size,size=15)
+            if(r.error.isNotEmpty()) {
+                Note(bilingual("同步暂时中断，正在自动重试","Sync interrupted. Retrying automatically."),dim)
+            } else if(r.data==null) LinearProgressIndicator(Modifier.fillMaxWidth())
+        } else {
+            Wrap {
+                Act(uiText("＋ 新建"),true){nav.create()}
+                Act(uiText("刷新")){r.refresh()}
             }
-            pendingCards((sessions.data?.rows("sessions").orEmpty()+older).distinctBy {it.id},latest)
-        } else latest.filter { c ->
+            Status(r)
+        }
+        val cards=if(decisions)latest else latest.filter { c ->
             filter==0 || c.strings("runtimes").any { (types[it] ?: aiName(it)).startsWith(labels[filter]) }
         }
         if(!decisions) Segments(columns.mapIndexed { i,label -> label+" "+cards.count { it.boardColumn()==i } },tab){tab=it}
         val show=cards.filter { decisions || it.boardColumn()==tab }
-        if(show.isEmpty() && r.data!=null) Panel { Note(if(decisions)uiText("暂无待拍板事项") else uiText("暂无任务")) }
+        if(show.isEmpty() && r.data!=null && r.error.isEmpty()) Panel { Note(if(decisions)uiText("暂无待拍板事项") else uiText("暂无任务")) }
         show.forEach { c ->
-            Panel(Modifier.clickable { detail=c }) {
+            Panel(Modifier.clickable { if(decisions)nav.openDecision(c) else detail=c }) {
                 Heading(c.s("title"),size=15)
                 Wrap {
                     c.strings("runtimes").forEach { Mark(types[it] ?: it,19) }
                     Note(c.s("project"))
                     if(c.s("state") in fuse) Note(uiText("熔断待拍板"),red)
-                    else if(decisions)Note(if(c.s("state")=="pending_review")uiText("待审核") else stateLabel(c.s("state")),red)
+                    else if(decisions) Note(when {
+                        c.s("kind")=="groups" -> bilingual("待选方案","Choose a result")
+                        c.s("state")=="waiting_approval" -> bilingual("待回复或授权","Reply or approve")
+                        else -> uiText("待审核")
+                    },red)
                 }
             }
         }

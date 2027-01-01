@@ -447,11 +447,12 @@ export class DashboardApi {
     connectorId: string,
     root: string,
     path: string,
+    sessionId?: string,
   ): Promise<RpcResponse<FsReadFileResult>> {
     return this.client.post<RpcResponse<FsReadFileResult>>(
       `/connectors/${encodeURIComponent(connectorId)}/fs/read`,
       { path },
-      { token, query: { root } },
+      { token, query: { root, ...(sessionId ? { sessionId } : {}) } },
     );
   }
 

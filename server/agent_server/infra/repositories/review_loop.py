@@ -99,21 +99,41 @@ class ReviewLoopRepositoryMixin:
                     pending.add(sid)
                 elif state == "queued":
                     queued.add(sid)
-            work = dict((await conn.execute(
-                select(timeline_items.c.session_id, func.max(timeline_items.c.updated_seq))
+            # Legacy/imported sessions may lack lifecycle receipts. Only accept a
+            # finished assistant reply if it is the latest work (never a user echo,
+            # intermediate tool or stale answer). Reuse the existing aggregate.
+            work_rows = (await conn.execute(
+                select(timeline_items.c.session_id, func.max(timeline_items.c.updated_seq),
+                       func.max(timeline_items.c.order_seq),
+                       func.max(timeline_items.c.order_seq).filter(
+                           timeline_items.c.type == "message",
+                           timeline_items.c.role == "assistant", timeline_items.c.status == "done"))
                 .join(sessions, sessions.c.id == timeline_items.c.session_id)
                 .join(connectors, connectors.c.id == sessions.c.connector_id)
                 .where(connectors.c.user_id == user_id,
                        timeline_items.c.type.in_(["message", "tool"]))
                 .group_by(timeline_items.c.session_id)
-            )).all())
+            )).all()
+            work = {sid: seq for sid, seq, _, _ in work_rows}
+            completed_replies = {sid for sid, _, last, reply in work_rows
+                                 if sid not in lifecycles and reply is not None and last == reply}
             loops = (await conn.execute(
                 select(review_loops.c.payload).where(review_loops.c.user_id == user_id)
             )).scalars().all()
-            passed, reviewed_work = {}, {}
+            passed, reviewed_work, review_phases = {}, {}, {}
             for payload in loops:
                 loop = json.loads(payload)
-                if (not loop.get("supersededBy") and not loop.get("enabled")
+                if loop.get("supersededBy"):
+                    continue
+                # A passing or paused loop retains its old pending_review label.
+                phase = None
+                if loop.get("enabled"):
+                    phase = "decision_required" if loop.get("stage") == "awaiting_tests" else loop.get("state")
+                elif (loop.get("state") == "decision_required"
+                      and loop.get("pauseReason") not in {"user_stop", "interruption_cancelled"}):
+                    phase = "decision_required"
+                review_phases[loop["authorSessionId"]] = phase
+                if (not loop.get("enabled")
                         and loop.get("outcome") == "pass" and loop.get("history")):
                     passed[loop["authorSessionId"]] = (
                         f"review-consensus-{loop['id']}-{loop['history'][-1]['round']}"
@@ -139,6 +159,8 @@ class ReviewLoopRepositoryMixin:
             }
         return {
             sid: {"hasWork": sid in work,
+                  "completedReply": sid in completed_replies,
+                  **({"reviewPhase": review_phases[sid]} if sid in review_phases else {}),
                   "recovering": sid in recovering,
                   "pendingWork": sid in pending,
                   "reviewPassed": sid in passed and sid in markers
@@ -147,7 +169,7 @@ class ReviewLoopRepositoryMixin:
                   "goalOpen": sid in open_goals,
                   "queuedWork": sid in queued,
                   **lifecycle_facts(sid)}
-            for sid in (work.keys() | passed.keys() | recovering | pending | queued | lifecycles.keys()
+            for sid in (work.keys() | review_phases.keys() | recovering | pending | queued | lifecycles.keys()
                         | open_goals | goal_outcomes.keys())
         }
 

@@ -196,15 +196,34 @@ internal fun stateLabel(s:String)=when(s) {
     val raw=(history+currentItems).distinctBy {it.id}
     var older by remember {mutableStateOf(true)}
     val queue=outbox(path,a)
-    val prefs=load("/preferences/ai")
-    var steer by rememberSaveable {mutableStateOf<Boolean?>(null)}
-    val direct=steer ?: (prefs.data?.s("enterMode")=="steer")
     val list=rememberLazyListState()
     val files=remember {mutableStateListOf<J>()}
     val sendId=rememberSaveable(id,draft,files.map {it.s("fileId")}){operation()}
-    val running=session?.s("status")=="running"
-    val view=remember(raw,running){chatTimeline(raw,running)}
+    val state=r.data?.optJSONObject("state")
+    val status=state?.s("status").orEmpty().ifBlank {session?.s("status").orEmpty()}
+    val running=status in listOf("running","waiting","pending","waiting_approval","stopping","blocked")
+    val capabilities=r.data?.optJSONObject("effectiveCapabilities")
+    val direct=status=="running" && session!=null && sessionCapability(capabilities,session,"session.steer").usable()
+    var submitted by rememberSaveable(id){mutableStateOf<Long?>(null)}
+    val snapshot=r.data
+    LaunchedEffect(running,snapshot,a.busy){
+        if(!running && !a.busy && !r.waiting && snapshot!=null)submitted=null
+    }
+    val priorTiming=state?.optJSONObject("metadata")?.optJSONObject("precedingTurnTiming")
+    val view=remember(raw,running,priorTiming){chatTimeline(timingRows(raw,priorTiming),running)}
     val msgs=view.rows
+    val active=running || submitted!=null
+    // Anchor the clock to the turn, not a message that may be replaced as the AI replies.
+    val mounted=remember(id,active){System.currentTimeMillis()}
+    val offset=remember(id,active){snapshot?.time("serverTime")?.let {mounted-it} ?: 0L}
+    val meta=state?.optJSONObject("metadata")
+    val start=meta?.time("activeRunStartedAt") ?: view.liveStart
+        ?: meta?.takeIf {it.isNull("turnCompletedAt")}?.time("turnStartedAt")
+    val clock=ReplyClock(submitted ?: start?.plus(offset) ?: mounted,null)
+    val awaiting=active && view.liveReplyId==null
+    val lastUser=if(awaiting)msgs.lastOrNull {it.s("role")=="user"}?.id else null
+    val thinking=status in listOf("running","waiting","pending") || (submitted!=null && !running)
+    val tail=msgs.lastOrNull()?.id
     Column(Modifier.fillMaxSize().background(ground)) {
         Status(r)
         if(session==null){
@@ -227,9 +246,16 @@ internal fun stateLabel(s:String)=when(s) {
                     }
                 }
             }
+            if(awaiting && lastUser==null)item {PendingReply(session,clock)}
             items(msgs,key={it.id}) { item ->
                 Column(Modifier.fillMaxWidth()) {
-                    MessageRow(item,session,path,view.times[item.id])
+                    val activity=view.activity[item.id]
+                    if(activity!=null) ChatActivity(activity,thinking && item.id==tail,session)
+                    else MessageRow(item,session,path,if(item.id==view.liveReplyId)clock else view.times[item.id])
+                    if(awaiting && item.id==lastUser){
+                        Spacer(Modifier.height(12.dp))
+                        PendingReply(session,clock)
+                    }
                     view.actions[item.id]?.let { reply ->
                         Row(Modifier.padding(top=16.dp)){
                             ChatButton(ChatGlyph.Copy,uiText("复制"),enabled=reply.text.isNotEmpty()){
@@ -244,6 +270,7 @@ internal fun stateLabel(s:String)=when(s) {
                     }
                 }
             }
+            if(thinking && tail !in view.activity)item {ThinkingIndicator()}
             r.data?.rows("notices")?.filter {it.s("status")=="open"}?.forEach { n ->
                 item {
                     Panel {
@@ -253,14 +280,13 @@ internal fun stateLabel(s:String)=when(s) {
                 }
             }
         }
-        LaunchedEffect(msgs.lastOrNull()?.id) {
-            if(msgs.isNotEmpty() && (list.firstVisibleItemIndex==0 && list.firstVisibleItemScrollOffset==0 || !list.canScrollForward))list.scrollToItem(msgs.lastIndex)
+        LaunchedEffect(tail,thinking) {
+            if(msgs.isNotEmpty() && (list.firstVisibleItemIndex==0 && list.firstVisibleItemScrollOffset==0 || !list.canScrollForward))
+                list.scrollToItem((list.layoutInfo.totalItemsCount-1).coerceAtLeast(0))
         }
         Feedback(a)
         Wrap { files.toList().forEach { file ->Act(file.s("name")+" ×"){files.remove(file)} } }
-        if(!browsing) QueueBar(queue,path,a,session.s("status")=="idle",r.data?.s("serverTime").orEmpty()){r.refresh()}
-        if(running) Segments(listOf(uiText("排队"),uiText("引导")),if(direct)1 else 0){steer=it==1}
-        val state=r.data?.optJSONObject("state")
+        if(!browsing) QueueBar(queue,path,a,status=="idle",r.data?.s("serverTime").orEmpty()){r.refresh()}
         val selection=state?.optJSONObject("selections")?.s("model").orEmpty()
         val catalog=r.data?.optJSONObject("catalogs")?.optJSONObject("model")
         val model=catalog?.options()?.find {m->m.id==selection || m.s("selectionId")==selection ||
@@ -276,9 +302,9 @@ internal fun stateLabel(s:String)=when(s) {
                 } }
             }
         }
-        ChatComposer(path,a,draft,{draft=it},{files.addAll(it)},model,{tool=it},running,direct,
+        ChatComposer(path,a,draft,{draft=it},{files.addAll(it)},model,{tool=it},running && draft.isBlank() && files.isEmpty(),
             installed=installed,insertSkill=::insertSkill,
-            canSend=!browsing && !a.busy && draft.isNotBlank() && (!running || direct || (queue.ready && queue.synced)),
+            canSend=!browsing && !a.busy && session.s("connectorStatus")!="offline" && (draft.isNotBlank() || files.isNotEmpty()) && (!running || direct || (queue.ready && queue.synced)),
             permissions=permissions,canChangePermission=canChangePermission,onPermission={key->
                 if(canChangePermission && permissions.any {it.key==key && it.enabled && !it.selected})a.run {
                     call("$path/runtime/selections","PATCH",obj("selections" to obj("permission" to key)))
@@ -286,7 +312,8 @@ internal fun stateLabel(s:String)=when(s) {
                 }
             },
             stop={a.run {call("$path/runtime/interrupt","POST",J());r.refresh()}}){
-                val text=draft
+                val original=draft
+                val text=draft.ifBlank { bilingual("请查看附件","Please review the attachments") }
                 val selectedSkills=JSONArray(messageSkills(text,installed,defaults))
                 val refs=files.map { obj("fileId" to it.s("fileId")) }
                 a.run {
@@ -296,12 +323,19 @@ internal fun stateLabel(s:String)=when(s) {
                         try { queue.sync(this,path,queue.items+next) }
                         finally {
                             if(queue.items.any {it.id==sendId}) {
-                                if(draft==text)draft=""
+                                if(draft==original)draft=""
                                 files.clear()
                             }
                         }
-                    } else call("$path/runtime/"+if(running)"steer" else "messages","POST",obj("content" to text,"clientMessageId" to sendId,"attachments" to JSONArray(refs),"skills" to selectedSkills))
-                    if(text==draft) draft=""
+                    } else {
+                        if(!running)submitted=System.currentTimeMillis()
+                        val result=call("$path/runtime/"+if(direct)"steer" else "messages","POST",
+                            obj("content" to text,"clientMessageId" to sendId,"attachments" to JSONArray(refs),"skills" to selectedSkills))
+                        require(result.optBoolean("ok",true) && result.optJSONObject("result")?.optBoolean("ok",true)!=false){
+                            bilingual("消息未被接受，已保留草稿","Message rejected. Draft retained.")
+                        }
+                    }
+                    if(original==draft) draft=""
                     files.clear();r.refresh()
                 }
         }

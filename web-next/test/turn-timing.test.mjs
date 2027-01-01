@@ -38,3 +38,53 @@ test("empty transport markers are suppressed while scheduled tasks and failures 
   assert.equal(isVisibleTimelineItem({...marker,content:{label:"计划任务"}}),true)
   assert.equal(isVisibleTimelineItem({...marker,status:"failed"}),true)
 })
+
+test("interim replies and in-turn supplements keep the same timer until the final reply", () => {
+  const echo = { ...msg("more","user"), createdAt: "1970-01-01T00:00:06Z" }
+  for (const end of [null, 9000]) {
+    const rows=[msg("q","user"),clock(end),msg("a"),echo,msg("b"),msg("c")]
+    const times=replyTimes(rows,end===null)
+    assert.deepEqual([...times], [["c",{start:1000,end}]])
+  }
+})
+
+test("command and reasoning rows share a disclosure without counting summaries as calls",async()=>{
+  const {isReasoning, toolRunEntries, reasoningSummary}=await import("../src/components/session/tool-run-summary.ts")
+  const summary={type:"system",content:{kind:"reasoning",summaries:[{text:"准备检查文件"}]}}
+  assert.equal(isReasoning(summary),true)
+  assert.equal(reasoningSummary(summary),"准备检查文件")
+  assert.equal(toolRunEntries([summary,{type:"tool",content:{kind:"command"}}, {type:"marker",content:{kind:"command"}}]).length,2)
+})
+
+test("a turn starting before the last 100 rows restores its final duration without shifting the cursor",async()=>{
+  const {timingRows}=await import("../src/components/session/turn-timing.ts")
+  const prior={id:"timing_1",orderSeq:3,startedAt:1000,completedAt:75000}
+  const rows=Array.from({length:100},(_,i)=>({...msg(String(i)),orderSeq:100+i}))
+  assert.deepEqual([...replyTimes(timingRows(rows,prior))],[["99",{start:1000,end:75000}]])
+  assert.equal(rows[0].orderSeq,100)
+  const cached=[clock(null,"timing_1"),...rows]
+  assert.equal(replyTimes(timingRows(cached,prior)).get("99").end,75000)
+  rows[0].createdAt=82000
+  assert.equal(replyTimes(timingRows(rows,prior)).size,0)
+})
+
+test("one live heading migrates after each paragraph and ignores prior completed turns", () => {
+  const prior = [msg("q","user"),msg("a"),clock(9000),msg("next","user")]
+  const items = [...prior,msg("b"),msg("c")]
+  assert.deepEqual([...replyTimes(prior,true,12000)], [["a",{start:1000,end:9000}]])
+  assert.deepEqual([...replyTimes(items,true,12000)], [["a",{start:1000,end:9000}],["c",{start:12000,end:null}]])
+  assert.equal(replyTimes(items,false,12000).has("c"),false)
+})
+
+test("commands replace breathing, expose reported results and never count as generic tools", async () => {
+  const {activityLabel, commandDetails, activityFailed}=await import("../src/components/session/tool-run-summary.ts")
+  const summary={type:"system",content:{kind:"reasoning"}}
+  const cmd={type:"tool",status:"done",content:{kind:"command",command:["git","status"],exitCode:0,output:"ok"}}
+  const bash={type:"tool",status:"failed",content:{tool:"Bash",arguments:'{"command":"pwd","other":"hidden"}',exitCode:1,stderr:"failed"}}
+  assert.equal(activityLabel([summary],true),"正在思考")
+  assert.equal(activityLabel([summary,cmd,bash],true),"已运行 2 条命令")
+  assert.equal(activityLabel([summary,cmd,bash],false),"已运行 2 条命令")
+  assert.equal(commandDetails(cmd),"git status\n已完成 · 退出码 0\nok")
+  assert.equal(commandDetails(bash),"pwd\n执行失败 · 退出码 1\nfailed")
+  assert.equal(activityFailed(bash),true)
+})

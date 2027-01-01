@@ -87,13 +87,13 @@ def test_native_normal_end_and_drain_complete_then_new_work_reopens(r1):
 
 
 @pytest.mark.parametrize("outcome", ["failed", "cancelled", "interrupted", "unknown"])
-def test_stopping_outcomes_go_to_review(r1, outcome):
+def test_stopping_outcomes_go_to_todo(r1, outcome):
     client, headers, store, device, sid = r1
     binding = accept(store, sid)
     notify(store, device, sid, "started", binding, seq=1)
     notify(store, device, sid, "terminal", binding, seq=2, outcome=outcome)
     notify(store, device, sid, "drained", binding, seq=3)
-    assert column(client, headers, sid)[0] == "review"
+    assert column(client, headers, sid)[0] == "todo"
 
 
 def test_running_status_beats_completion_and_native_autonomous_start_reopens(r1):
@@ -399,18 +399,18 @@ def test_ta02_goal_completes_only_after_goal_complete_and_drained_turn(r1):
 
 
 @pytest.mark.parametrize("status", ["failed", "cleared"])
-def test_ta02_failed_or_cancelled_goal_goes_to_review(r1, status):
+def test_ta02_failed_or_cancelled_goal_goes_to_todo(r1, status):
     client, headers, store, device, sid = r1
     _goal_turn(store, device, sid, "goal-turn-1", 1)
     _goal(store, sid, status, current=False, ended_at="2999-01-01T00:00:00Z")
-    assert column(client, headers, sid)[0] == "review"
+    assert column(client, headers, sid)[0] == "todo"
 
 
 def test_ta02_non_normal_goal_turn_never_completes(r1):
     client, headers, store, device, sid = r1
     _goal(store, sid, "complete", current=True, ended_at="2999-01-01T00:00:00Z")
     _goal_turn(store, device, sid, "goal-turn-1", 1, outcome="interrupted")
-    assert column(client, headers, sid)[0] == "review"
+    assert column(client, headers, sid)[0] == "todo"
 
 
 def test_ta02_unbound_terminal_rejected_for_dispatched_work_and_untrusted_host(r1):

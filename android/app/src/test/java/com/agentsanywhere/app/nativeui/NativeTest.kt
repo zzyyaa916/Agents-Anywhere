@@ -56,6 +56,68 @@ class NativeLogicTest {
         } finally { englishUI=old }
     }
 
+    @Test fun supplementsAndActivityKeepTurnClock(){
+        fun msg(id:String,role:String="assistant")=obj("type" to "message","role" to role,"id" to id,"createdAt" to 2500,"content" to obj("text" to id))
+        val command=obj("id" to "cmd","type" to "tool","content" to obj("kind" to "command","command" to "pwd"))
+        val reason=obj("id" to "why","type" to "system","content" to obj("kind" to "reasoning","text" to "公开摘要"))
+        for(end in listOf(null,9000L)){
+            val timer=obj("id" to "clock","type" to "system","content" to obj("kind" to "turn_timing","startedAt" to 1000,"completedAt" to end))
+            val view=chatTimeline(listOf(msg("q","user"),timer,msg("a"),command,reason,msg("more","user"),msg("b"),msg("c")),end==null)
+            assertEquals(listOf("q","a","cmd","more","b","c"),view.rows.map {it.id})
+            assertEquals("已运行 1 条命令",activityLabel(view.activity.getValue("cmd")))
+            assertEquals(if(end==null)"c" else null,view.liveReplyId)
+            assertEquals("公开摘要",activityText(reason))
+            assertTrue(activityText(command).startsWith("pwd"))
+            assertEquals(mapOf("c" to ReplyClock(1000L,end)),view.times)
+            assertEquals(if(end==null)1000L else null,view.liveStart)
+        }
+    }
+    @Test fun activityRunsAreOrderedAndScoped(){
+        fun item(id:String,kind:String)=obj("type" to "tool","id" to id,"status" to "running","content" to obj("kind" to kind))
+        val view=chatTimeline(listOf(item("a","command"),item("b","command"),item("c","image"),item("d","image"),
+            item("e","mcp"),item("f","command")),true)
+        assertEquals(listOf("a","c","e","f"),view.rows.map {it.id})
+        assertEquals("正在执行 2 条命令",activityLabel(view.activity.getValue("a"),true))
+        assertEquals("已查看 2 张图像",activityLabel(view.activity.getValue("c")))
+        assertEquals("正在执行 1 条命令",activityLabel(view.activity.getValue("f"),true))
+        assertEquals("out.png",viewedImagePath("C:\\Repo","c:\\repo\\out.png"))
+        assertNull(viewedImagePath("/repo","/repo2/out.png"))
+        assertNull(viewedImagePath("/repo","../out.png"))
+        assertNull(viewedImagePath("/repo","https://example.org/a.png"))
+    }
+    @Test fun providersUseTheSameActivityStages(){
+        for((runtime,tool) in listOf("codex" to "exec_command","claude" to "Bash","dsh" to "pwsh")){
+            val command=obj("type" to "tool","source" to obj("runtime" to runtime),"status" to "running",
+                "content" to obj("toolName" to tool,"input" to obj("command" to "pwd")))
+            assertEquals("正在执行 1 条命令",activityLabel(listOf(command),true))
+            command.put("status","done")
+            assertEquals("已运行 1 条命令",activityLabel(listOf(command),true))
+            val read=obj("type" to "tool","content" to obj("toolName" to "Read","input" to obj("file_path" to "ui.png")))
+            assertTrue(read.isImageView())
+        }
+    }
+    @Test fun commandDetailsAndLiveParagraph(){
+        val tool=obj("type" to "tool","content" to obj("kind" to "file_change"))
+        val cmd=obj("type" to "tool","status" to "done","content" to obj("tool" to "Bash",
+            "arguments" to obj("command" to "pwd","other" to "hidden"),"exitCode" to 0,"output" to "/demo"))
+        assertEquals("调用了 1 次工具 · 已运行 1 条命令",activityLabel(listOf(tool,cmd)))
+        assertEquals("pwd\n已完成 · 退出码 0\n/demo",activityText(cmd))
+        fun msg(id:String,role:String)=obj("id" to id,"type" to "message","role" to role,"content" to obj("text" to id))
+        val first=listOf(msg("q","user"),msg("a","assistant"),cmd)
+        assertEquals("a",chatTimeline(first,true).liveReplyId)
+        assertEquals("b",chatTimeline(first+msg("b","assistant"),true).liveReplyId)
+        assertNull(chatTimeline(first+msg("q2","user"),true).liveReplyId)
+        assertNull(chatTimeline(first,false).liveReplyId)
+    }
+    @Test fun timingBeforeSnapshotIsNotPartOfPaging(){
+        val marker=obj("id" to "timing_1","orderSeq" to 3,"startedAt" to 1000,"completedAt" to 75000)
+        val rows=(100..199).map {obj("type" to "message","role" to "assistant","id" to it.toString(),
+            "orderSeq" to it,"content" to obj("text" to "reply"))}
+        val view=chatTimeline(timingRows(rows,marker),false)
+        assertEquals(mapOf("199" to ReplyClock(1000,75000)),view.times)
+        assertEquals(100,view.rows.size)
+        assertEquals(100,rows.first().optInt("orderSeq"))
+    }
     @Test fun timingAndMultiPartReplies() {
         fun msg(id:String,role:String="assistant")=obj("type" to "message","role" to role,"id" to id,"content" to obj("text" to id))
         fun timer(end:Long?)=obj("id" to "clock","type" to "system","content" to obj("kind" to "turn_timing","startedAt" to 1000,"completedAt" to end))
@@ -162,12 +224,22 @@ class NativeLogicTest {
         kotlinx.coroutines.runBlocking {server.deliverComments("/sessions/test",batch)}
         assertEquals(listOf("/sessions/test/inline-comments/prepare","/sessions/test/review-feedback"),paths)
     }
-    @Test fun reviewAndQuotaItems() {
-        val review=obj("id" to "a","reviewState" to "pending_review")
-        val quota=obj("id" to "b","quotaLimit" to obj("state" to "limited"))
-        val hidden=obj("id" to "c","archived" to true,"status" to "waiting_approval")
-        val pending=pendingCards(listOf(review,quota,hidden),listOf(obj("kind" to "sessions","id" to "a","state" to "pending_review")))
-        assertEquals(listOf("a","b"),pending.map {it.id})
+    @Test fun decisionRowsFollowBoardAndOpenTheTargetDirectly() {
+        val rows=pendingCards(listOf(
+            obj("id" to "auto","state" to "pending_review","automaticColumn" to "doing"),
+            obj("id" to "stale","state" to "decision_required","automaticColumn" to "done"),
+            obj("id" to "quota","state" to "limited"),
+            obj("id" to "a","kind" to "sessions","sessionId" to "s","state" to "waiting_approval"),
+            obj("id" to "b","kind" to "groups","sessionId" to "s","automaticColumn" to "review")))
+        assertEquals(listOf("a","b"),rows.map {it.id})
+        val nav=Navigation()
+        nav.decisions=true
+        nav.openDecision(rows.first())
+        assertEquals("s",nav.session)
+        assertFalse(nav.decisions)
+        nav.openDecision(rows.last())
+        assertEquals("t:b",nav.group)
+        assertEquals("",nav.session)
     }
     @Test fun nativeTablesAndFormula() {
         val chunks=parts("| 项目 | 数量 |\n|---|---|\n| A | 5 |\n\n\$\$x^2\$\$")
@@ -238,7 +310,9 @@ class NativeLogicTest {
     }
     @Test fun reviewColumn() {
         assertEquals(2,column("decision_required"))
-        assertEquals(1,column("waiting_approval"))
+        assertEquals(2,column("waiting_approval"))
+        assertEquals(1,column("reviewing"))
+        assertEquals(0,column("error"))
         assertEquals(3,column("merged"))
         assertEquals(0,column("idle"))
     }

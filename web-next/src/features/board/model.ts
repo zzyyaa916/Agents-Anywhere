@@ -66,27 +66,18 @@ export const BOARD_FILTERS: readonly { value: BoardFilter; labelKey: string }[] 
 /** Map every server state onto exactly one of the four frozen columns. */
 export function boardColumnForState(state: string): BoardColumnKey {
   switch (state) {
-    case "pending_review":
-    case "reviewing":
-    case "needs_changes":
+    case "waiting_approval":
     case "decision_required":
     case "conflict":
     case "merge_blocked":
       return "review"
     case "merged":
       return "done"
-    case "idle":
-    case "ready":
-    case "pending":
-    case "waiting":
-    case "preparing":
-      return "todo"
+    case "pending_review":
+    case "reviewing":
+    case "needs_changes":
     case "running":
     case "stopping":
-    case "waiting_approval":
-    case "error":
-    case "limited":
-    case "blocked":
     case "merging":
       return "doing"
     default:

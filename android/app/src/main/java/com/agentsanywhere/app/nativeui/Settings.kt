@@ -199,8 +199,6 @@ internal fun settingGroups(admin:Boolean) = buildList {
             Heading(uiText("默认 AI"))
             val choices=inventory().distinctBy {it.kind}
             Wrap { choices.forEach { d -> Act(d.kind,p.s("defaultRuntime")==d.runtime.runtime){save("defaultRuntime",d.runtime.runtime)} } }
-            Heading(uiText("发送方式"))
-            Segments(listOf(uiText("排队"),uiText("引导")),if(p.s("enterMode")=="steer")1 else 0){save("enterMode",if(it==0)"queue" else "steer")}
             Heading(uiText("讨论轮数"))
             val rounds=listOf(5,10,20)
             Segments(rounds.map { it.toString() },rounds.indexOf(p.optInt("committeeMaxRounds"))){save("committeeMaxRounds",rounds[it])}

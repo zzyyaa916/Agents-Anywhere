@@ -46,18 +46,15 @@ def timeline_item_content(raw: dict[str, Any]) -> Mapping[str, Any]:
     if raw_type in {"fileChange", "file_change"}:
         return file_change_content(raw)
     aggregated_output = raw.get("aggregatedOutput")
-    if isinstance(aggregated_output, str):
+    if isinstance(aggregated_output, str) or raw_type == "commandExecution":
         return {
             "kind": "command",
             "command": raw.get("command") or raw.get("cmd") or "",
-            "output": aggregated_output,
-            "format": "text",
-        }
-    if raw_type == "commandExecution":
-        return {
-            "kind": "command",
-            "command": raw.get("command") or raw.get("cmd") or "",
-            "output": raw.get("output") or raw.get("outputText") or "",
+            "output": (
+                aggregated_output
+                if isinstance(aggregated_output, str)
+                else raw.get("output") or raw.get("outputText") or ""
+            ),
             "format": "text",
             **(
                 {"exitCode": raw.get("exitCode")}

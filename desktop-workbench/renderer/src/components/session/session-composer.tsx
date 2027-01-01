@@ -230,7 +230,7 @@ export function SessionComposer({
     onDrop,
   } = useAttachments({ sessionId: creatingSession ? undefined : session.id, token, enabled: canUseAttachments, allowedMimeTypes, imagesAllowed })
   const canSend =
-    (canUseSendMessage || canQueue) &&
+    (canSteer || canUseSendMessage || canQueue) &&
     !creatingSession &&
     !sending &&
     !commandPending &&
@@ -422,7 +422,7 @@ export function SessionComposer({
     ? commandSuggestions[Math.min(activeCommandIndex, commandSuggestions.length - 1)]
     : null
   React.useEffect(() => { setActiveCommandIndex(0) }, [commandQuery])
-  const showInterruptAction = showInterrupt && !canQueue && (mode.kind === "message" || goalIntent || goalMode) && !showCommandMenu
+  const showInterruptAction = showInterrupt && !hasInput
   React.useEffect(() => {
     onCommandQueryChange(commandQuery)
   }, [commandQuery, onCommandQueryChange])
@@ -564,6 +564,15 @@ export function SessionComposer({
       }
       return
     }
+    if (canSteer) {
+      const sent = await onSend(text, files, {
+        ...(selectedModelSelection ? { model: selectedModelSelection } : {}),
+        ...(selectedPermissionSelection ? { permission: selectedPermissionSelection } : {}),
+        clientMessageId: crypto.randomUUID(), steer: true,
+      })
+      if (sent && valueRef.current === text) { updateValue(""); files.forEach((file) => remove(file.id)) }
+      return
+    }
     if (canQueue || messageQueue.items.length) {
       if (messageQueue.enqueue(text, files)) {
         updateValue("")
@@ -674,7 +683,7 @@ export function SessionComposer({
             {item.attachments.length > 0 && <p className="text-xs text-muted-foreground">{item.attachments.map(file => file.name).join(", ")}</p>}
             <div className="flex items-center gap-2 text-xs">
               <span className="flex-1 text-muted-foreground">{tSession(item.status === "failed" ? "queueFailed" : item.status === "sending" ? "queueSending" : "queueWaiting")}</span>
-              {canSteer && <Button size="sm" variant="outline" disabled={sending || interrupting || item.status === "sending"} onClick={() => void messageQueue.deliver(item.id, true)}>{tSession("sendSupplement")}</Button>}
+
               {!canQueue && canSend && item.status !== "sending" && <Button size="sm" variant="outline" disabled={pendingInteractionCount > 0 || !allowQueueDelivery} onClick={() => void messageQueue.deliver(item.id, false)}>{tSession(item.status === "failed" ? "retryQueued" : "send")}</Button>}
               <Button size="icon-sm" variant="ghost" aria-label={tSession("removeQueued")} disabled={item.status === "sending"} onClick={() => messageQueue.remove(item.id)}><X className="size-3" /></Button>
             </div>
@@ -806,7 +815,7 @@ export function SessionComposer({
                 }
                 if (event.key === "Enter" && !event.shiftKey) {
                   event.preventDefault()
-                  if (!showInterruptAction) void submit()
+                  if (hasInput) void submit()
                 }
               }}
               placeholder={placeholder}
@@ -967,14 +976,6 @@ export function SessionComposer({
               {tSession("takeover")}
             </div>
             <span className="mx-1 h-5 w-px shrink-0 bg-border" />
-            {canQueue && showInterrupt && <Button
-              type="button"
-              size="icon"
-              aria-label={tSession("interrupt")}
-              className="size-8 rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              disabled={interrupting}
-              onClick={() => { messageQueue.pause(); onInterrupt() }}
-            ><Square className="size-4" /></Button>}
             <Button
               type="button"
               size="icon"

@@ -374,8 +374,19 @@ def test_codex_projection_maps_command_content_to_specific_platform_content() ->
         "kind": "command",
         "command": "pytest",
         "output": "ok",
+        "exitCode": 0,
         "format": "text",
     }
+
+
+def test_codex_raw_command_preserves_exit_code_with_aggregated_output() -> None:
+    from connector.runtimes.codex.timeline.raw_content import timeline_item_content
+
+    raw = {"type": "commandExecution", "command": "pwd", "aggregatedOutput": "error"}
+    assert "exitCode" not in timeline_item_content(raw)
+    result = timeline_item_content({**raw, "exitCode": 1})
+    assert result["exitCode"] == 1
+    assert result["output"] == "error"
 
 
 def test_codex_projection_maps_context_compaction_to_compact_content() -> None:

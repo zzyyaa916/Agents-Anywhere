@@ -1319,9 +1319,14 @@
     "globalBar": {
       "pending": "Needs decision",
       "empty": "Nothing is waiting for a decision",
-      "fuse": "Needs decision: {title}",
-      "review": "Needs review: {title}",
-      "groupFuse": "Group needs decision: {title}"
+      "heading": "Needs review",
+      "group": "Group",
+      "merge": "Resolve merge",
+      "decision": "Decision needed",
+      "choose": "Choose a result",
+      "respond": "Reply or approve",
+      "review": "Needs review",
+      "unavailable": "Unable to refresh review list"
     },
     "signOut": {
       "confirm": "Sign out",

@@ -278,18 +278,15 @@ class CodexTimelineProjection:
             return self.tool_output_content()
         if self.raw_type in {"fileChange", "file_change"}:
             return self.file_change_content()
-        if self.aggregated_output is not None:
+        if self.aggregated_output is not None or self.raw_type == "commandExecution":
             return {
                 "kind": "command",
                 "command": self.command or "",
-                "output": self.aggregated_output,
-                "format": "text",
-            }
-        if self.raw_type == "commandExecution":
-            return {
-                "kind": "command",
-                "command": self.command or "",
-                "output": self.output or "",
+                "output": (
+                    self.aggregated_output
+                    if self.aggregated_output is not None
+                    else self.output or ""
+                ),
                 "format": "text",
                 **({"exitCode": self.exit_code} if self.exit_code is not None else {}),
             }

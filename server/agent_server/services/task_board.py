@@ -41,40 +41,33 @@ LABELS = {
 }
 
 
-# Unknown and empty states stay in todo; only durable completion evidence yields done.
-ACTIVE = {"running", "stopping", "waiting_approval", "error", "limited", "blocked", "merging"}
+# "Review" means a person is needed. AI review loops are still running work.
+ACTIVE = {"running", "stopping", "merging"}
+HUMAN = {"waiting_approval", "decision_required", "conflict", "merge_blocked"}
+AI_REVIEW = set(REVIEW) - HUMAN
 
 
 def automatic_column(state, *, has_work=False, review_passed=False, recovering=False, pending_work=False,
                      execution_finished=False, execution_stopped=False, review_required=False,
-                     goal_open=False, queued_work=False):
-    if pending_work and state not in {"error", *REVIEW}:
-        return "doing"
-    if state == "error":
-        return "doing" if recovering else "review"
-    if state in ACTIVE:
-        return "doing"
-    if recovering:
-        return "doing"
-    if queued_work and state not in REVIEW:
-        # A-9: undispatched queued work blocks completion but is not "doing".
-        return "review" if has_work or execution_stopped or execution_finished else "todo"
-    if goal_open:
-        # An unfinished Goal is an outstanding execution obligation.
-        return "review" if state in REVIEW or execution_stopped or has_work else "todo"
-    if execution_stopped and state in {"idle", *REVIEW}:
-        return "review"
-    if review_passed and not pending_work and state in {"idle", *REVIEW}:
-        return "done"
-    # R1: native normal end + host drain + no obligation; review only if required.
-    if execution_finished and state == "idle" and not review_required:
-        return "done"
-    if state in {*REVIEW, "conflict", "merge_blocked"}:
+                     goal_open=False, queued_work=False, completed_reply=False):
+    if state in HUMAN:
         return "review"
     if state == "merged":
         return "done"
-    if state == "idle" and has_work:
-        return "review"
+    if recovering or state in ACTIVE:
+        return "doing"
+    if state in {"error", "limited", "blocked"}:
+        return "todo"
+    if pending_work:
+        return "doing"
+    if state in AI_REVIEW and not review_passed:
+        return "doing"
+    if queued_work or goal_open or execution_stopped:
+        return "todo"
+    if review_passed and state in {"idle", *AI_REVIEW}:
+        return "done"
+    if state == "idle" and not review_required and (execution_finished or (has_work and completed_reply)):
+        return "done"
     return "todo"
 
 
@@ -92,30 +85,34 @@ def group_column(group, sessions_by_id, progress=None):
         return automatic_column(phase)
     candidates = [c for c in group.get("candidates", []) if c.get("phase") != "discarded"]
     statuses = [getattr(sessions_by_id.get(c.get("sessionId")), "status", c.get("status")) for c in candidates]
-    if any(automatic_column(status, recovering=progress.get(c.get("sessionId"), {}).get("recovering", False)) == "doing"
-           for c, status in zip(candidates, statuses)):
+    facts = [progress.get(c.get("sessionId"), {}) for c in candidates]
+    reviews = [
+        p.get("reviewPhase", getattr(sessions_by_id.get(c.get("sessionId")), "reviewState", c.get("reviewState")))
+        for c, p in zip(candidates, facts)
+    ]
+    # The group mirrors its last review. Prefer current loop facts over that cached state.
+    if not any("reviewPhase" in p for p in facts):
+        reviews.append(group.get("reviewState"))
+    if "decision_required" in reviews or "waiting_approval" in statuses:
+        return "review"
+    if any(r in AI_REVIEW for r in reviews):
         return "doing"
-    # Only durable runnable work beats a different candidate's review obligation.
-    if any(progress.get(c.get("sessionId"), {}).get("pendingWork", False)
-           and status != "error"
-           and getattr(sessions_by_id.get(c.get("sessionId")), "reviewState", None) not in REVIEW
-           for c, status in zip(candidates, statuses)):
-        return "doing"
-    # A historical group review cannot hide newly claimed dispatch. A candidate
-    # still waiting for its own review is not evidence of executable work.
-    if any(c.get("phase") == "dispatching" and status != "error"
-           and getattr(sessions_by_id.get(c.get("sessionId")), "reviewState", None) not in REVIEW
-           for c, status in zip(candidates, statuses)):
-        return "doing"
-    if (group.get("reviewState") in REVIEW or "error" in statuses
-            or any(getattr(sessions_by_id.get(c.get("sessionId")), "reviewState", None) in REVIEW
-                   for c in candidates)
-            or any(c.get("phase") == "unknown" for c in candidates)):
+    for c, status, p in zip(candidates, statuses, facts):
+        if automatic_column(status, recovering=p.get("recovering")) == "doing":
+            return "doing"
+        if status != "error" and (c.get("phase") == "dispatching" or p.get("pendingWork")):
+            return "doing"
+    # A passed candidate can be selected even if some alternatives were never started.
+    if (any(p.get("reviewPassed") and c.get("phase") == "sent" for c, p in zip(candidates, facts))
+            and all(c.get("phase") == "pending" or (
+                c.get("phase") == "sent" and status == "idle" and not p.get("queuedWork")
+                and not p.get("goalOpen") and not p.get("executionStopped")
+            ) for c, status, p in zip(candidates, statuses, facts))):
         return "review"
     if not candidates or any(c.get("phase") != "sent" or status in {"pending", "waiting"}
                              for c, status in zip(candidates, statuses)):
         return "todo"
-    # A stopped candidate is awaiting selection/review/merge, never automatically done.
+    # A ready group with all candidates delivered needs a human selection or merge.
     return "review" if all(status == "idle" for status in statuses) else "todo"
 
 
@@ -172,6 +169,10 @@ def task_board(sessions, groups, projects, project_id=None, runtime_id=None, pro
     for session in sessions:
         if session.id in visible:
             review = getattr(session, "reviewState", None)
+            current_review = progress.get(session.id, {}).get("reviewPhase", review)
+            state = session.status
+            if current_review == "decision_required" or (state == "idle" and current_review in AI_REVIEW):
+                state = current_review
             add(
                 review if review in REVIEW else session.status,
                 "sessions",
@@ -182,7 +183,8 @@ def task_board(sessions, groups, projects, project_id=None, runtime_id=None, pro
                 session.lastActivityAt,
                 session.id,
                 automatic=automatic_column(
-                    session.status if session.status in ACTIVE else (review if review in REVIEW else session.status),
+                    state,
+                    completed_reply=progress.get(session.id, {}).get("completedReply", False),
                     recovering=progress.get(session.id, {}).get("recovering", False),
                     has_work=progress.get(session.id, {}).get("hasWork", False),
                     pending_work=progress.get(session.id, {}).get("pendingWork", False),

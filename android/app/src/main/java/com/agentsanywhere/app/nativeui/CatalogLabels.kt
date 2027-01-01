@@ -63,8 +63,10 @@ private fun J.permissionText(runtime:String):Pair<String,String> {
 }
 
 // Resolve in the same order as the web workspace, never inherit another instance’s grants.
-internal fun permissionCapability(capabilities:J?, session:J):J? {
-    val matches=capabilities?.rows("capabilities").orEmpty().filter { it.s("capabilityId")=="catalog.permission" }
+internal fun permissionCapability(capabilities:J?, session:J)=sessionCapability(capabilities,session,"catalog.permission")
+
+internal fun sessionCapability(capabilities:J?, session:J, name:String):J? {
+    val matches=capabilities?.rows("capabilities").orEmpty().filter { it.s("capabilityId")==name }
     val instance=session.s("runtimeId","runtime")
     val runtime=session.s("runtimeType","runtime")
     return matches.find { instance.isNotBlank() && it.s("runtimeId")==instance }

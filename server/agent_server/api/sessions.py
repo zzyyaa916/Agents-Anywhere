@@ -998,6 +998,15 @@ async def session_snapshot(
                 session_id=session_id,
                 limit=limit,
             )
+            # A tool-heavy turn can outgrow the initial page. Keep the actual
+            # timer available without inserting extra timeline rows or changing cursors.
+            if (runtime_state is not None and has_more and items
+                    and not any(it.source.itemType == "turn_timing" for it in items)):
+                timer = await db.timing_before_page(session_id, items[0].orderSeq)
+                if timer is not None:
+                    runtime_state = runtime_state.model_copy(update={
+                        "metadata": {**runtime_state.metadata, "precedingTurnTiming": timer},
+                    })
             next_seq = await db.get_session_seq(session_id)
         session = session_with_runtime_state(session, runtime_state)
         session = await with_effective_session_connector_status(manager, session)

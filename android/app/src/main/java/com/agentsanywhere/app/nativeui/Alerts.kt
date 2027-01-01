@@ -58,7 +58,7 @@ private fun Context.permitted()=Build.VERSION.SDK_INT<33 || ContextCompat.checkS
     Note(uiText("应用连接中枢时接收提醒。后台运行受系统电池策略限制。"))
 }
 internal fun alertKind(before:RemoteSession,after:RemoteSession):String? {
-    val decisions=setOf("waiting_approval","limited","decision_required","pending_review","merge_blocked","conflict")
+    val decisions=setOf("waiting_approval","decision_required","merge_blocked","conflict")
     fun need(s:RemoteSession)=s.reviewState in decisions || s.status in decisions
     return when {
         need(after) && !need(before) -> "decision"
@@ -71,15 +71,18 @@ internal fun alertKind(before:RemoteSession,after:RemoteSession):String? {
     val changes=LocalUpdates.current
     LaunchedEffect(api) {
         val prefs=ctx.preferences()
-        val manager=ctx.getSystemService(NotificationManager::class.java) ?: return@LaunchedEffect
+        val manager=ctx.getSystemService(NotificationManager::class.java)
         val controller=DashboardRealtimeController(RealtimeApi(api.client),api.store,RealtimeClientIdStore(ctx).readOrCreate())
         var previous=emptyMap<String,RemoteSession>()
         controller.start(this,onSnapshot={snapshot->
             if(api.owner==api.store.readUserId() && api.host==api.store.readServerUrl()) {
+                // A reconnect or group decision may leave the session rows unchanged.
+                // Board updates must not depend on OS notification preferences.
+                changes?.board?.trySend(Unit)
                 for(row in snapshot.sessions) {
                     val before=previous[row.id] ?: continue
                     val kind=alertKind(before,row) ?: continue
-                    if(!prefs.getBoolean(api.pref(kind),false) || !ctx.permitted())continue
+                    if(manager==null || !prefs.getBoolean(api.pref(kind),false) || !ctx.permitted())continue
                     val sound=prefs.getBoolean(api.pref("sound"),false)
                     val channel=if(sound)"events" else "quiet"
                     manager.createNotificationChannel(NotificationChannel(channel,if(sound)uiText("会话通知") else uiText("静默提醒"),
@@ -94,8 +97,6 @@ internal fun alertKind(before:RemoteSession,after:RemoteSession):String? {
                 }
                 val current=snapshot.sessions.associateBy {it.id}
                 if(current!=previous)changes?.events?.tryEmit(Unit)
-                if(changes!=null)changes.decisions=current.values.count {!it.archived &&
-                    (it.reviewState=="decision_required" || it.reviewState=="pending_review" || it.status=="waiting_approval" || it.status=="limited")}
                 previous=current
             }
         }).join()

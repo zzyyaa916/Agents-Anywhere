@@ -27,15 +27,56 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 import com.agentsanywhere.app.feature.realtime.*
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.channels.Channel
 import java.util.concurrent.atomic.AtomicReference
 
 internal class LiveUpdates {
+    // The board has one consumer. Coalesce bursts, including changes during a slow GET.
+    val board=Channel<Unit>(Channel.CONFLATED)
     val events=kotlinx.coroutines.flow.MutableSharedFlow<Unit>(
         extraBufferCapacity=1,onBufferOverflow=kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST)
-    var decisions by mutableIntStateOf(0)
 }
 internal val LocalUpdates=staticCompositionLocalOf<LiveUpdates?>{null}
+
+@Composable internal fun liveBoard(decisionsOpen:Boolean):Resource {
+    val api=Server.current
+    val lifecycle=LocalLifecycleOwner.current.lifecycle
+    val signals=LocalUpdates.current?.board ?: remember(api){Channel<Unit>(Channel.CONFLATED)}
+    val resource=remember(api){Resource()}
+    val open by rememberUpdatedState(decisionsOpen)
+    LaunchedEffect(resource,signals,lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            // Initial emission also catches a return from the background.
+            launch { snapshotFlow {resource.version}.collect {signals.trySend(Unit)} }
+            signals.receive()
+            while(isActive){
+                resource.waiting=true
+                try {
+                    val result=api.call("/task-groups/board","GET",J())
+                    ensureActive()
+                    resource.data=result
+                    resource.error=""
+                } catch(e:CancellationException){
+                    throw e
+                } catch(e:Exception){
+                    resource.error=e.hint()
+                } finally {
+                    resource.waiting=false
+                }
+                // Some group-only decisions have no session event. Recover those
+                // and missed pushes silently without restarting an in-flight read.
+                delay(400)
+                withTimeoutOrNull(if(open || resource.error.isNotEmpty()) 4600L else 14600L) {
+                    signals.receive()
+                }
+            }
+        }
+    }
+    return resource
+}
 
 @Composable internal fun WatchList(resource:Resource){
     val updates=LocalUpdates.current ?: return

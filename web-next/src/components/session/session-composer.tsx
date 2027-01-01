@@ -4,7 +4,6 @@ import { currentCatalogId } from "./catalog-selection"
 import * as React from "react"
 import { EffortSparks } from "@/components/team/effort-sparks"
 import { PersistentModeButton, PersistentTrack, sliderEfforts } from "./persistent-mode"
-import { useAiPreferences, shouldSteer } from "@/features/ai-preferences"
 import { matchesSkillTarget, stripDeletedSkill, subscribeSkillChanges } from "@/features/skills/changes"
 import { useSessionMessageQueue } from "./use-session-message-queue"
 import { parsePlanningCommand } from "@/features/planning/commands"
@@ -144,7 +143,6 @@ export function SessionComposer({
   onInterrupt: () => void
   onCommand: (command: string, options: { args: string[]; raw: string }) => Promise<CommandOutcome>
 }) {
-  const { preferences: aiPreferences } = useAiPreferences(token)
   const tSession = useTranslations("dashboard.session")
   const tNew = useTranslations("dashboard.new")
   const tPlanning = useTranslations("planning")
@@ -261,7 +259,7 @@ export function SessionComposer({
     onDrop,
   } = useAttachments({ sessionId: creatingSession ? undefined : session.id, token, enabled: canUseAttachments, allowedMimeTypes, imagesAllowed })
   const canSend =
-    (canUseSendMessage || canQueue) &&
+    (canSteer || canUseSendMessage || canQueue) &&
     !creatingSession &&
     !sending &&
     !commandPending &&
@@ -483,7 +481,6 @@ export function SessionComposer({
     ? commandSuggestions[Math.min(activeCommandIndex, commandSuggestions.length - 1)]
     : null
   React.useEffect(() => { setActiveCommandIndex(0) }, [commandQuery])
-  const showInterruptAction = showInterrupt && !canQueue && (mode.kind === "message" || goalIntent || goalMode) && !showCommandMenu
   React.useEffect(() => {
     onCommandQueryChange(commandQuery)
   }, [commandQuery, onCommandQueryChange])
@@ -612,7 +609,7 @@ export function SessionComposer({
     }
   }
 
-  const submit = async (steer = false) => {
+  const submit = async () => {
     if(goalIntent && !value.trimStart().slice(5).trim() && goalUsable){setGoalMode(true);updateValue("");return}
     if((goalMode || goalIntent) && goalUsable && !sending && !interrupting && attachmentsReady && session.takeover){
       const text=value,files=attachments,currentVisit=sessionVisitRef.current
@@ -647,7 +644,7 @@ export function SessionComposer({
       }
       return
     }
-    if (steer && canSteer) {
+    if (canSteer) {
       const sent = await onSend(text, files, {
         ...(selectedModelSelection ? { model: selectedModelSelection } : {}),
         ...(selectedPermissionSelection ? { permission: selectedPermissionSelection } : {}),
@@ -674,7 +671,7 @@ export function SessionComposer({
     }
   }
 
-  const displayStop = showInterruptAction || (showInterrupt && !value.trim() && attachments.length === 0)
+  const displayStop = showInterrupt && !hasInput
 
   const primaryAction = () => {
     if (displayStop) {
@@ -694,7 +691,7 @@ export function SessionComposer({
       onDrop={onDrop}
     >
       <DragOverlay isDragging={isDragging} />
-      {isRunning ? <div className="mx-auto mb-1 w-full max-w-3xl text-[11px] text-muted-foreground">{canSteer ? `● AI 正在工作 · Enter ${aiPreferences.enterMode === "steer" ? "插队" : "排队"} · Ctrl+Enter ${aiPreferences.enterMode === "steer" ? "排队" : "插队"}` : "AI 正在工作 · 新消息会排队，这一轮结束后自动发出"}</div> : null}
+
       <div className="mx-auto flex w-full max-w-[760px] flex-col gap-2">
         {messageQueue.syncing && messageQueue.items.length>0 && <p role="status" className="text-sm">本地队列正在同步，确认前不参与自动投递。</p>}
         {messageQueue.error && <p role="alert" className="text-sm text-destructive">{messageQueue.error==="sync"?"队列未同步，自动投递暂停；等待同步恢复。":tSession("queueStorageError")}</p>}
@@ -706,7 +703,7 @@ export function SessionComposer({
             <span className="min-w-0 flex-1 truncate text-[13px]" title={item.text}>{item.text}</span>
             {item.attachments.length > 0 ? <span className="shrink-0 text-[11px] text-muted-foreground">📎{item.attachments.length}</span> : null}
             {item.status === "failed" ? <span className="shrink-0 text-[11px] text-destructive">{tSession("queueFailed")}</span> : null}
-            {canSteer && <Button size="sm" variant="outline" className="h-7 px-2 text-xs" disabled={sending || interrupting || item.status === "sending"} onClick={() => void messageQueue.deliver(item.id, true)}>{tSession("sendSupplement")}</Button>}
+
             {!canQueue && canSend && item.status !== "sending" && <Button size="sm" variant="outline" className="h-7 px-2 text-xs" disabled={pendingInteractionCount > 0 || !allowQueueDelivery} onClick={() => void messageQueue.deliver(item.id, false)}>{tSession(item.status === "failed" ? "retryQueued" : "send")}</Button>}
             <Button size="icon-sm" variant="ghost" className="size-7" aria-label={tSession("removeQueued")} disabled={item.status === "sending"} onClick={() => messageQueue.remove(item.id)}><X className="size-3" /></Button>
           </div>)}
@@ -837,7 +834,7 @@ export function SessionComposer({
                 }
                 if (event.key === "Enter" && !event.shiftKey) {
                   event.preventDefault()
-                  if (!showInterruptAction) void submit(shouldSteer(aiPreferences.enterMode, event.ctrlKey || event.metaKey, canSteer))
+                  if (hasInput) void submit()
                 }
               }}
               placeholder={tSession("inputPlaceholder")}

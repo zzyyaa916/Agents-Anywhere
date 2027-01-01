@@ -35,6 +35,8 @@ def test_observed_turn_timing_is_persisted_as_one_updated_timeline_item():
         await host.session_state_update(
             "session", "codex", status="running", external_session_id="native"
         )
+        # Some interim status notifications omit the external session id.
+        await host.session_state_update("session", "codex", status="running")
         await host.session_turn_ended(
             "session", "codex", external_session_id="native", turn_id="turn-1"
         )

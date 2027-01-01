@@ -15,19 +15,13 @@ import {
   flattenBoard,
   groupBoardCards,
   isBoardFuse,
-  mergeBoardSnapshot,
   runtimeDisplayLabel,
   runtimeTypeFor,
-  type BoardApiResponse,
   type BoardCard,
   type BoardFilter,
 } from "@/features/board/model"
 import { taskGroupsApi, type CandidateDiff } from "@/features/task-groups/api"
-import { readBoardSnapshot } from "@/features/board/snapshot"
-
-function errorText(cause: unknown): string {
-  return cause instanceof Error ? cause.message : String(cause)
-}
+import { useLiveBoard } from "@/features/board/live-board"
 
 function formatMoment(iso: string | null, locale: string): string {
   if (!iso) return ""
@@ -332,41 +326,9 @@ export function BoardPage() {
   const { session } = useAuth()
   const { navigate, openSession, runtimes } = useWorkspace()
   const token = session?.accessToken ?? ""
-  const [board, setBoard] = React.useState<BoardApiResponse | null>(null)
-  const [loading, setLoading] = React.useState(true)
-  const [error, setError] = React.useState("")
+  const { board, loading, error } = useLiveBoard()
   const [filter, setFilter] = React.useState<BoardFilter>("all")
   const [selected, setSelected] = React.useState<BoardCard | null>(null)
-
-  React.useEffect(() => {
-    if (!token) {
-      setLoading(false)
-      return
-    }
-    let cancelled = false
-    let timer: ReturnType<typeof setTimeout> | undefined
-    setLoading(true)
-    const read = async () => {
-      try {
-        const result = await readBoardSnapshot(token)
-        if (cancelled) return
-        setBoard((previous) => mergeBoardSnapshot(previous, result))
-        setError("")
-      } catch (cause) {
-        if (!cancelled) setError(errorText(cause))
-      } finally {
-        if (!cancelled) {
-          setLoading(false)
-          timer = setTimeout(read, 10_000)
-        }
-      }
-    }
-    void read()
-    return () => {
-      cancelled = true
-      if (timer) clearTimeout(timer)
-    }
-  }, [token])
 
   const runtimeTypes = React.useMemo(
     () => new Map(runtimes.map((runtime) => [runtime.runtimeId, runtime.runtimeType])),

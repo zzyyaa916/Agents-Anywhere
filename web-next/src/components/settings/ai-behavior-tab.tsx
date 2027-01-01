@@ -85,30 +85,6 @@ export function AiBehaviorTab({
         </div>
         <div className="flex items-center gap-3 px-3.5 py-3">
           <div className="min-w-0 flex-1 text-[13px]">
-            AI 工作时按 Enter
-            <p className="text-[11px] text-muted-foreground">另一种用 Ctrl+Enter</p>
-          </div>
-          <div className="inline-flex rounded-[9px] bg-muted p-[3px]">
-            {(
-              [
-                ["queue", "排队"],
-                ["steer", "插队"],
-              ] as const
-            ).map(([value, label]) => (
-              <button
-                key={value}
-                disabled={disabled}
-                aria-pressed={preferences.enterMode === value}
-                className={`rounded-[7px] px-2.5 py-1 text-[13px] ${preferences.enterMode === value ? "bg-card font-semibold shadow-sm" : ""}`}
-                onClick={() => change({ enterMode: value })}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="flex items-center gap-3 px-3.5 py-3">
-          <div className="min-w-0 flex-1 text-[13px]">
             自动续跑（默认）
             <p className="text-[11px] text-muted-foreground">新会话默认开启；每个会话可以单独关</p>
           </div>

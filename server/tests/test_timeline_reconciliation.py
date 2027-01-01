@@ -369,3 +369,28 @@ async def test_concurrent_buffer_and_sync_claims_remain_unique():
     finally:
         await buffer.close()
         await store.close()
+
+
+@pytest.mark.anyio
+async def test_native_snapshot_keeps_connector_clock_outside_latest_page() -> None:
+    store = Store()
+    try:
+        connector, _, _ = await store.create_connector(name="clock", user_id="user_1")
+        session = await create_session_with_project(store, connector_id=connector.id)
+        timer = TimelineItemIn.model_validate({
+            "id": "timing_before", "type": "system", "role": "system", "status": "done",
+            "sessionId": session.id, "orderSeq": 1, "contentHash": "sha256:clock",
+            "source": {"runtime": "codex", "itemType": "turn_timing"},
+            "content": {"kind": "turn_timing", "startedAt": 1000, "completedAt": 75000},
+        })
+        reply = timeline_input("final", order_seq=2).model_copy(update={"sessionId": session.id})
+        await store.sync_timeline_items(session_id=session.id, items=[timer, reply])
+        await store.replace_timeline_snapshot(session_id=session.id, items=[reply])
+        rows, more = await store.list_timeline_latest(session_id=session.id, limit=1)
+        assert more and [row.id for row in rows] == ["final"]
+        assert await store.timing_before_page(session.id, rows[0].orderSeq) == {
+            "id": timer.id, "orderSeq": 1, "startedAt": 1000, "completedAt": 75000,
+        }
+        assert await store.timing_before_page(session.id, 1) is None
+    finally:
+        await store.close()

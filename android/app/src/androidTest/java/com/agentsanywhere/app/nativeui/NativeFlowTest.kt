@@ -16,13 +16,14 @@ import java.io.File
 class NativeFlowTest {
     @get:Rule val c = createComposeRule()
     private val fixture = NativeFixtures()
+    private val updates = LiveUpdates()
 
     @Before fun open() {
         englishUI = false
         val nav = Navigation()
         c.setContent {
             AgentsAnywhereTheme {
-                CompositionLocalProvider(Server provides fixture.service) {
+                CompositionLocalProvider(Server provides fixture.service, LocalUpdates provides updates) {
                     Surface(Modifier.fillMaxSize().safeDrawingPadding().imePadding(), color = ground) {
                         Desk(nav) { OfflineSettings("light") {} }
                     }
@@ -76,6 +77,58 @@ class NativeFlowTest {
         c.onNodeWithText("Mate 80 Demo").performScrollTo().assertIsDisplayed()
     }
 
+    @Test fun runningComposer() {
+        fixture.liveChat=true
+        click("示例会话")
+        fun supplement(stage:Int,text:String,expected:String){
+            fixture.activityStage=stage
+            c.onNodeWithContentDescription("停止").assertIsDisplayed()
+            c.onNodeWithContentDescription("发送").assertDoesNotExist()
+            c.onNode(hasSetTextAction()).performTextInput(text)
+            c.onNodeWithContentDescription("停止").assertDoesNotExist()
+            c.onNodeWithContentDescription("发送").assertIsDisplayed().performClick()
+            c.waitUntil(5000){c.onAllNodesWithText(expected).fetchSemanticsNodes().isNotEmpty()}
+            c.onNodeWithContentDescription("停止").assertIsDisplayed()
+            Assert.assertEquals(text,fixture.posted?.s("content"))
+        }
+        capture("thinking-first","正在思考")
+        supplement(1,"检查目录","正在执行 2 条命令")
+        capture("running","正在执行 2 条命令")
+        val dir=InstrumentationRegistry.getInstrumentation().targetContext.filesDir
+        listOf("thinking-first","running").forEachIndexed {i,name->
+            fixture.activityImages["file_test"+(i+1)]=android.util.Base64.encodeToString(
+                File(dir,"flow-$name.png").readBytes(),android.util.Base64.NO_WRAP)
+        }
+        supplement(2,"检查图像","已查看 2 张图像")
+        c.onNodeWithText("Codex · 用时 ",substring=true).assertIsDisplayed()
+        c.onNodeWithText("正在思考").assertDoesNotExist()
+        c.onNodeWithText("正在工作",substring=true).assertDoesNotExist()
+        c.onNodeWithText("pwd",substring=true).assertDoesNotExist()
+        click("已运行 2 条命令")
+        c.onNodeWithText("先查看目录",substring=true).assertIsDisplayed()
+        c.onNodeWithText("pwd",substring=true).assertIsDisplayed()
+        c.onNodeWithText("/workspace/demo",substring=true).assertIsDisplayed()
+        capture("running-details","已运行 2 条命令")
+        click("已运行 2 条命令")
+        Assert.assertFalse(fixture.calls.any {it.contains("/attachments/file_test")})
+        click("已查看 2 张图像")
+        c.waitUntil(5000){fixture.calls.count {it.contains("/attachments/file_test")}>=2}
+        capture("activity-images","已查看 2 张图像")
+        c.onNodeWithContentDescription("preview2.png").assertIsDisplayed()
+        c.onNodeWithContentDescription("preview1.png").assertIsDisplayed().performClick()
+        c.onNode(isDialog()).assertExists()
+        c.onNode(hasAnyAncestor(isDialog()) and hasContentDescription("preview1.png")).performClick()
+        supplement(3,"补充说明","已找到一处修改，我会继续检查。")
+        capture("thinking","正在思考")
+        c.onNodeWithText("Codex · 用时 ",substring=true).assertIsDisplayed()
+        c.onNodeWithText("Codex · 用时 00:00").assertDoesNotExist()
+        supplement(4,"继续","正在执行 1 条命令")
+        c.onNodeWithText("已运行 2 条命令").assertIsDisplayed()
+        capture("activity-stages","正在执行 1 条命令")
+        Assert.assertEquals(4,fixture.calls.count { it=="POST /sessions/s/runtime/steer" })
+        Assert.assertFalse(fixture.calls.any { it.contains("interrupt") || it.contains("auto-resume/queue") })
+    }
+
     @Test fun composerMenu() {
         click("示例会话")
         fun plus() { c.onNodeWithContentDescription("添加与模式").performClick() }
@@ -104,7 +157,29 @@ class NativeFlowTest {
         click("看板")
         click("Codex")
         capture("board", "示例会话")
-        click("会话")
+        click("待拍板")
+        capture("pending", "待审核 · 2")
+        c.onNodeWithText("刷新").assertDoesNotExist()
+        fun update(count:Int,label:String) {
+            fixture.pendingCount=count
+            updates.board.trySend(Unit)
+            c.waitUntil(3000){c.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty()}
+        }
+        update(1,"待审核 · 1")
+        c.onNodeWithText("确认客户端升级方案").assertDoesNotExist()
+        update(-1,"同步暂时中断，正在自动重试")
+        c.onNodeWithText("部署前确认备份范围").assertIsDisplayed()
+        c.onNodeWithText("重试").assertDoesNotExist()
+        update(0,"暂无待拍板事项")
+        c.onNodeWithText("部署前确认备份范围").assertDoesNotExist()
+        capture("pending-empty", "暂无待拍板事项")
+        // A group-only change may arrive without a session notification.
+        fixture.pendingCount=1
+        c.waitUntil(8000){ c.onAllNodesWithText("待审核 · 1").fetchSemanticsNodes().isNotEmpty() }
+        update(2,"待审核 · 2")
+        click("部署前确认备份范围")
+        c.onNodeWithText("Codex · 用时 01:14").assertIsDisplayed()
+        c.onNodeWithContentDescription("返回").performClick()
         c.onNodeWithText("搜索会话").assertIsDisplayed()
     }
 

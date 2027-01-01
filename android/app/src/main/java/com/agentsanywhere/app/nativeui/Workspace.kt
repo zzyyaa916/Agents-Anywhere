@@ -100,8 +100,7 @@ internal class Navigation {
                 val api=remember { NativeApi(client,store) }
                 val density=androidx.compose.ui.platform.LocalDensity.current
                 val large=remember {mutableStateOf(context.getSharedPreferences("agents_anywhere_ui",0).getBoolean("large_type",false))}
-                val updatesBus=remember(api){LiveUpdates()}
-                CompositionLocalProvider(LocalUpdates provides updatesBus,Server provides api,TextSizePreference provides large,
+                CompositionLocalProvider(LocalUpdates provides api.updates,Server provides api,TextSizePreference provides large,
                     androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density,density.fontScale*if(large.value)1.15f else 1f)) {
                     DashboardAlerts(api)
                     Desk {
@@ -130,6 +129,10 @@ internal class Navigation {
 }
 @Composable internal fun Desk(nav:Navigation=remember { Navigation() }, settings:@Composable ()->Unit) {
     var menu by remember { mutableStateOf(false) }
+    val board=liveBoard(nav.decisions)
+    var cards by remember(board){mutableStateOf(emptyList<J>())}
+    LaunchedEffect(board.data){board.data?.let {cards=boardCards(cards,it)}}
+    val pending=remember(cards){pendingCards(cards)}
     val detail=nav.creating || nav.session!="" || nav.group!="" || nav.decisions
     fun back() {
         when {
@@ -145,26 +148,31 @@ internal class Navigation {
             verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
             if(detail && (nav.session=="" || nav.decisions || nav.creating)) Act(uiText("返回")){back()}
             Heading(when {nav.creating -> if(nav.multi)uiText("新建组") else uiText("新建会话"); nav.decisions->uiText("待拍板");else->pages[nav.tab]},Modifier.weight(1f),if(sessionsTab)15 else 18)
-            val count=LocalUpdates.current?.decisions ?: 0
-            if(!nav.decisions && !sessionsTab) Act(uiText("待拍板")+if(count>0)" · "+count else ""){nav.decisions=true}
-            if(sessionsTab) {
-                Row(Modifier.border(1.dp,line,RoundedCornerShape(50)).clickable {nav.decisions=true}
-                    .padding(horizontal=12.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically,
+            if(!nav.decisions) {
+                Row(Modifier.border(1.dp,line,RoundedCornerShape(50)).clickable {
+                    nav.decisions=true
+                    board.refresh()
+                }.padding(horizontal=12.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically,
                     horizontalArrangement=Arrangement.spacedBy(7.dp)){
-                    if(count>0)Box(Modifier.size(7.dp).background(red,RoundedCornerShape(50)))
-                    Text(uiText("待拍板")+if(count>0)" · "+count else "",fontSize=13.sp,lineHeight=18.sp,color=ink)
+                    Text(uiText("待拍板"),fontSize=13.sp,lineHeight=18.sp,color=ink)
+                    if(pending.isNotEmpty()) Box(Modifier.defaultMinSize(minWidth=19.dp,minHeight=19.dp)
+                        .background(red,RoundedCornerShape(50)).padding(horizontal=5.dp),
+                        contentAlignment=Alignment.Center){
+                        Text(pending.size.toString(),fontSize=12.sp,lineHeight=16.sp,
+                            color=Color.White,fontWeight=FontWeight.SemiBold)
+                    }
                 }
             }
         }
         HorizontalDivider(color=line)
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
-                nav.decisions -> Board(nav,true)
+                nav.decisions -> Board(nav,true,board,pending)
                 nav.creating -> Wizard(nav)
                 nav.session!="" -> Chat(nav.session,nav)
                 nav.group!="" -> Group(nav.group,nav)
                 nav.tab==0 -> Sessions(nav)
-                nav.tab==1 -> Board(nav,false)
+                nav.tab==1 -> Board(nav,false,board,cards)
                 nav.tab==2 -> Jobs(nav)
                 nav.tab==3 -> Teams(nav)
                 nav.tab==4 -> Usage()

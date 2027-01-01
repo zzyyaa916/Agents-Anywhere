@@ -6,12 +6,11 @@ import {
   sessionHeaderStatusKey,
   sessionRowMarkerKey,
 } from "../src/components/session/session-status.ts"
-import { collectPendingItems } from "../src/components/pending-items.ts"
+import { collectPendingItems, decisionReason, decisionTarget } from "../src/components/pending-items.ts"
 import {
-  collapsedToolRunLabel,
   formatToolDuration,
   isToolRunEntry,
-  liveToolRunLabel,
+  activityLabel,
   toolRunDurationMs,
   toolRunEntries,
   toolRunIsLive,
@@ -46,40 +45,32 @@ test("a decision-required review overrides the header capsule but pending review
   assert.equal(sessionRowMarkerKey(null), null)
 })
 
-test("pending items collect only real review, approval and group fuse rows", () => {
-  const sessions = [
-    { id: "s-fuse", title: "Merge worktree", status: "idle", reviewState: "decision_required" },
-    { id: "s-review", title: "Type scale", status: "idle", reviewState: "pending_review" },
-    { id: "s-approval", title: "Run command", status: "waiting_approval" },
-    { id: "s-plain", title: "Idle work", status: "idle" },
-    { id: "s-archived", title: "Old", status: "waiting_approval", archived: true },
-  ]
-  const board = {
-    columns: [
-      { state: "ready", cards: [{ id: "g-ready", kind: "groups", title: "Ready" }] },
-      { state: "decision_required", cards: [{ id: "g-fuse", kind: "groups", title: "Group fuse" }] },
-    ],
-  }
-
-  const items = collectPendingItems(sessions, board)
-  assert.deepEqual(items.map((item) => item.kind), [
-    "session-fuse",
-    "session-review",
-    "session-approval",
-    "group-fuse",
-  ])
-  assert.deepEqual(items.map((item) => item.sessionId), ["s-fuse", "s-review", "s-approval", null])
-  assert.equal(items.at(-1).groupId, "g-fuse")
-  assert.equal(collectPendingItems([], null).length, 0)
+test("the decision badge follows the unfiltered review column, not stale session labels", () => {
+  const board = { columns: [
+    { state: "pending_review", cards: [
+      { id: "auto", kind: "sessions", automaticColumn: "doing" },
+      { id: "passed", kind: "sessions", automaticColumn: "done" },
+      { id: "ask", kind: "sessions", sessionId: "target", automaticColumn: "review" },
+    ] },
+    { state: "decision_required", cards: [{ id: "resolved", kind: "sessions", automaticColumn: "done" }] },
+    { state: "waiting_approval", cards: [{ id: "approve", kind: "sessions", lastActivityAt: "2026-01-01" }] },
+    { state: "ready", cards: [{ id: "group", kind: "groups", sessionId: "candidate", automaticColumn: "review" }] },
+  ] }
+  const items = collectPendingItems(board)
+  assert.deepEqual(items.map(c => c.id), ["approve", "ask", "group"])
+  assert.deepEqual(items.map(decisionReason), ["respond", "review", "choose"])
+  assert.deepEqual(decisionTarget(items[0]), { page: "session", id: "approve" })
+  assert.deepEqual(decisionTarget(items[1]), { page: "session", id: "target" })
+  assert.deepEqual(decisionTarget(items[2]), { page: "team", id: "t:group" })
+  assert.equal(collectPendingItems(null).length, 0)
 })
 
-test("a session with both pending review and waiting approval is counted once", () => {
-  const items = collectPendingItems(
-    [{ id: "s1", title: "Both", status: "waiting_approval", reviewState: "pending_review" }],
-    null,
-  )
-  assert.equal(items.length, 1)
-  assert.equal(items[0].kind, "session-review")
+test("resolving a decision removes it, while real conflicts stay actionable", () => {
+  const card = { id: "g", kind: "groups", automaticColumn: "review" }
+  const board = { columns: [{ state: "conflict", cards: [card] }] }
+  assert.equal(decisionReason(collectPendingItems(board)[0]), "merge")
+  card.automaticColumn = "done"
+  assert.deepEqual(collectPendingItems(board), [])
 })
 
 test("tool runs follow the frozen design copy and duration rules", () => {
@@ -107,18 +98,9 @@ test("tool runs follow the frozen design copy and duration rules", () => {
   assert.equal(toolRunDurationMs(done), 443_000)
   assert.equal(toolRunEntries(done).length, 2)
 
-  assert.equal(
-    collapsedToolRunLabel({ count: 2, firstTitle: "git status", duration: "07:23" }),
-    "⚒ 2 次工具调用 · git status 等 · 用时 07:23",
-  )
-  assert.equal(
-    collapsedToolRunLabel({ count: 1, firstTitle: "git status", duration: "00:05" }),
-    "⚒ 1 次工具调用 · git status · 用时 00:05",
-  )
-  assert.equal(
-    liveToolRunLabel({ duration: "00:12", currentTitle: "pnpm test" }),
-    "思考中 · 已用 00:12 · 正在 pnpm test",
-  )
+  assert.equal(activityLabel(done,true),"调用了 1 次工具 · 已运行 1 条命令")
+  assert.equal(activityLabel(done.slice(0,1),false),"已运行 1 条命令")
+  assert.equal(activityLabel([],true),"正在思考")
 })
 
 test("a live tool run counts from its first entry until now, and diffs are never tool entries", () => {

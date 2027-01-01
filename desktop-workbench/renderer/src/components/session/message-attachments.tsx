@@ -37,7 +37,8 @@ import {
   type ReconcileAttachment,
 } from "@/features/dashboard/attachments"
 import { dashboardApi } from "@/features/dashboard/api"
-import type { SessionView } from "@/features/dashboard/types"
+import type { SessionView, TimelineItem } from "@/features/dashboard/types"
+import { imageViewInfo, viewedImagePath } from "./tool-run-summary"
 import { apiUrl } from "@/lib/api"
 import { openNativeFilePreviewWindow } from "@/lib/file-preview-window"
 import { cn } from "@/lib/utils"
@@ -260,6 +261,44 @@ function MessageAttachmentItem({
   )
 }
 
+type ActivityImageProps = Pick<MessageAttachmentsProps, "session" | "token" | "attachmentUrl"> & {readOnly: boolean}
+
+export function ActivityImages({items, ...props}: ActivityImageProps & {items: TimelineItem[]}) {
+  return <div className="flex max-w-full flex-wrap gap-2 border-l border-border pl-3">
+    {items.map(item => <ActivityImage key={item.id} item={item} {...props} />)}
+  </div>
+}
+
+function ActivityImage({session, token, readOnly, attachmentUrl, item}: ActivityImageProps & {item: TimelineItem}) {
+  const {id, path, name} = imageViewInfo(item)
+  const [open,setOpen] = useState(false)
+  const [retry,setRetry] = useState(0)
+  const [broken,setBroken] = useState(false)
+  const cwd = session.cwd || ""
+  const allowed = !["failed","interrupted","cancelled"].includes(item.status)
+  const relative = allowed && !id && !readOnly && !attachmentUrl && session.id && session.connectorId
+    ? viewedImagePath(cwd,path) : undefined
+  const file = useDeviceAttachmentFile({token,connectorId:session.connectorId,root:cwd,path:relative,
+    fallbackName:name,activitySessionId:session.id,retry})
+  const src = allowed && id ? (attachmentUrl ? attachmentUrl(id) : !readOnly ? attachmentOpenUrl(session.id,id,token) : null)
+    : file.objectUrl
+  if (relative && (file.status === "idle" || file.status === "loading")) {
+    return <span className="h-24 w-16 rounded-lg bg-muted motion-safe:animate-pulse" aria-label="加载图像" />
+  }
+  if (!src || broken) {
+    return <button type="button" disabled={!relative && !src} className="max-w-44 break-all text-left text-xs text-muted-foreground"
+      onClick={() => {setBroken(false); setRetry(r => r+1)}}>{name} · 无法预览{(relative || src) && " · 重试"}</button>
+  }
+  return <>
+    <button type="button" aria-label={"查看 " + name} onClick={() => setOpen(true)}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt={name} loading="lazy" onError={() => setBroken(true)}
+        className="h-24 max-w-36 rounded-lg border border-border object-contain" />
+    </button>
+    {open && <ImageLightbox images={[{id:item.id, name, src}]} activeId={item.id} onActiveIdChange={() => setOpen(false)} />}
+  </>
+}
+
 type DeviceAttachmentFileState =
   | { status: "idle"; objectUrl: null; name?: undefined; size?: undefined; mediaType?: undefined; error?: undefined }
   | { status: "loading"; objectUrl: null; name?: undefined; size?: undefined; mediaType?: undefined; error?: undefined }
@@ -272,7 +311,11 @@ function useDeviceAttachmentFile({
   root,
   path,
   fallbackName,
+  activitySessionId,
+  retry,
 }: {
+  retry?: number
+  activitySessionId?: string
   token: string
   connectorId: string
   root: string
@@ -297,8 +340,10 @@ function useDeviceAttachmentFile({
 
     async function load() {
       try {
-        const response = await dashboardApi.connectorFsRead(token, connectorId, root, devicePath)
+        const response = await dashboardApi.connectorFsRead(token, connectorId, root, devicePath, activitySessionId)
         const file = response.result
+        if (cancelled) return
+        if (activitySessionId && file.size > 25 * 1024 * 1024) throw new Error("图像过大")
         const blob = await dashboardApi.downloadBlob(token, file.downloadUrl)
         if (cancelled) return
         const mediaType = concreteMediaType(file.mediaType || blob.type, file.name || fallbackName)
@@ -329,7 +374,7 @@ function useDeviceAttachmentFile({
         objectUrlRef.current = null
       }
     }
-  }, [connectorId, fallbackName, root, path, token])
+  }, [retry, activitySessionId, connectorId, fallbackName, root, path, token])
 
   return state
 }

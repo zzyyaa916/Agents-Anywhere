@@ -76,9 +76,9 @@ def test_group_business_progress_and_merge_automatically_change_columns(setup):
     (None, None, None, "todo"), ("", None, None, "todo"),
     ("future-state", None, None, "todo"),
     ("merging", None, None, "doing"),
-    ("ready", "pending_review", None, "review"),
-    ("ready", "reviewing", None, "review"),
-    ("ready", "needs_changes", None, "review"),
+    ("ready", "pending_review", None, "doing"),
+    ("ready", "reviewing", None, "doing"),
+    ("ready", "needs_changes", None, "doing"),
     ("ready", "decision_required", None, "review"),
     ("ready", None, "conflict", "review"),
     ("ready", None, "blocked", "review"),
@@ -95,11 +95,11 @@ def test_real_group_state_and_review_projection(setup, phase, review, merge, exp
 
 
 @pytest.mark.parametrize('statuses,recovery,expected', [
-    (['error'],None,'review'), (['error','error'],None,'review'),
+    (['error'],None,'todo'), (['error','error'],None,'todo'),
     (['error','running'],None,'doing'), (['error','error'],'waiting','doing'),
     (['error','error'],'claimed','doing'), (['error','error'],'sending','doing'),
-    (['error','error'],'cancelled','review'), (['error','error'],'capped','review'),
-    (['error','error'],'unknown','review'), (['error','idle'],None,'review'),
+    (['error','error'],'cancelled','todo'), (['error','error'],'capped','todo'),
+    (['error','error'],'unknown','todo'), (['error','idle'],None,'todo'),
     (['idle','idle'],None,'review'),
 ])
 def test_group_stopped_errors_and_real_recovery_preserve_aggregation(setup,statuses,recovery,expected):
@@ -131,3 +131,43 @@ def test_group_stopped_errors_and_real_recovery_preserve_aggregation(setup,statu
     assert asyncio.run(s.store.get_session(sid)).status==statuses[0]
     asyncio.run(s.store.set_session_status(sid,'running'))
     assert card(s,row['id'])['automaticColumn']=='doing'
+
+
+def test_passed_loop_leaves_only_the_group_selection_for_a_human(setup):
+    from agent_server.core.models import TimelineItemIn
+
+    s = setup
+    gid = create(s)["id"]
+    row = asyncio.run(s.svc.start(gid, 0, user_id=s.user_id))
+    sid = row["candidates"][0]["sessionId"]
+
+    def append(key, role):
+        asyncio.run(s.store.upsert_timeline_item(
+            session_id=sid, append=True, item=TimelineItemIn(
+                id=key, sessionId=sid, type="system" if role == "system" else "message",
+                role=role, status="done", content={"text": key}, source={"runtime": "platform"},
+                orderSeq=0, contentHash=key)))
+
+    def columns():
+        return tuple(card(s, key)["automaticColumn"] for key in (sid, gid))
+
+    append("reply", "assistant")
+    loop = dict(id="board-projection", userId=s.user_id, authorSessionId=sid,
+                projectId=row["projectId"], state="pending_review", enabled=True, history=[])
+    asyncio.run(s.store.create_review_loop(loop))
+    assert columns() == ("doing", "doing")
+    loop.update(stage="awaiting_tests")
+    asyncio.run(s.store.save_review_loop(loop))
+    assert columns() == ("review", "review")
+    loop.update(stage="pending", state="decision_required", enabled=False)
+    asyncio.run(s.store.save_review_loop(loop))
+    assert columns() == ("review", "review")
+    loop.update(pauseReason="user_stop")
+    asyncio.run(s.store.save_review_loop(loop))
+    assert "review" not in columns()
+    append("review-consensus-board-projection-1", "system")
+    loop.update(state="pending_review", enabled=False, outcome="pass", history=[{"round": 1}])
+    asyncio.run(s.store.save_review_loop(loop))
+    assert columns() == ("done", "review")
+    append("next-request", "user")
+    assert columns() == ("todo", "todo")

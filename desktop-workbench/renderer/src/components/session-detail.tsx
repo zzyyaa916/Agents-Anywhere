@@ -17,7 +17,9 @@ import { PlanningPanel, PlanningReviewPanel, PlanningReader, PlanTimelineEntry, 
 import { latestPlanRevisions, placePlanDocuments, planEchoFilter } from "@/features/planning/timeline"
 
 import * as React from "react"
-import { ArrowDown, ChevronDown, CircleAlert, Loader2, WifiOff } from "lucide-react"
+import { SessionAgentIcon } from "@/components/sidebar/session-agent-icon"
+import { ActivityImages } from "@/components/session/message-attachments"
+import { Images, SquareTerminal, Wrench, ArrowDown, ChevronDown, CircleAlert, Loader2, WifiOff } from "lucide-react"
 import { toast } from "sonner"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -61,7 +63,8 @@ import {
   timelineItemStatusIsActive,
   ToolMarkerRowContent,
 } from "@/components/session/session-tool-cards"
-import { timelineRunCounts } from "@/components/session/timeline-summary"
+import { isTiming, replyTimes, timestamp, timingRows, type TurnTime } from "@/components/session/turn-timing"
+import { activityLabel, formatToolDuration, isReasoning, isToolRunEntry, activityFailed, activityKind, commandDetails, isCommand, isImageView, reasoningSummary } from "@/components/session/tool-run-summary"
 import { needsOlderTimelinePage } from "@/components/session/timeline-autofill"
 import { createTimelineScrollFollow } from "@/components/session/timeline-scroll-follow"
 import { createSessionEventBuffer } from "@/components/session/session-event-buffer"
@@ -1236,6 +1239,10 @@ export function SessionDetail({
     token,
   ])
 
+  const [submitted, setSubmitted] = React.useState<{sessionId:string; start:number} | null>(null)
+  React.useEffect(() => {
+    if (!turnInProgress || submitted?.sessionId !== sessionId) setSubmitted(null)
+  }, [sessionId, turnInProgress, submitted?.sessionId])
   const handleSend = async (
     content: string,
     attachments: AttachedFile[],
@@ -1290,6 +1297,7 @@ export function SessionDetail({
       sessionId: session.id,
       item: optimisticMessage,
     })
+    if (!steering) setSubmitted({sessionId, start:Date.now()})
     const previousRuntimeState = state?.state ?? null
     setState((current) => {
       if (!current) return current
@@ -1651,6 +1659,20 @@ export function SessionDetail({
   )
 
   const planEcho = React.useMemo(() => planEchoFilter(planning.state, planning.documents), [planning.state, planning.documents])
+  const priorTiming = runtimeState?.metadata.precedingTurnTiming
+  const turnItems = React.useMemo(() => timingRows((state?.items ?? []).filter(isVisibleTimelineItem), priorTiming), [state?.items, priorTiming])
+  const latestClock = turnItems.filter(isTiming).at(-1)?.content
+  const startedAt = timestamp(runtimeState?.metadata.activeRunStartedAt)
+    ?? (latestClock?.completedAt == null ? timestamp(latestClock?.startedAt) : null)
+    ?? (runtimeState?.metadata.turnCompletedAt == null ? timestamp(runtimeState?.metadata.turnStartedAt) : null)
+  // Keep the same time origin as the timer moves between assistant paragraphs.
+  const anchor = React.useMemo(() => {
+    const now = Date.now()
+    return { now, offset: now - (timestamp(state?.serverTime) ?? now) }
+  }, [sessionId, turnInProgress])
+  const liveStart = submitted?.sessionId === sessionId ? submitted.start
+    : startedAt === null ? anchor.now : startedAt + anchor.offset
+  const turnTimes = React.useMemo(() => replyTimes(turnItems, turnInProgress, liveStart), [turnItems, turnInProgress, liveStart])
   const timelineGroups = React.useMemo(
     () => groupTimelineItems(
       (state?.items ?? []).filter(item => isVisibleTimelineItem(item) && planEcho(item, messageText(item))),
@@ -1658,6 +1680,11 @@ export function SessionDetail({
     ),
     [interactionTargetIds, planEcho, state?.items],
   )
+  const pendingHeading = !creationFailed && turnInProgress && !timelineGroups.some(group =>
+    group.kind === "single" && turnTimes.get(group.item.id)?.end === null)
+  const headingIndex = pendingHeading ? timelineGroups.map(group =>
+    group.kind === "single" && group.item.role === "user").lastIndexOf(true) + 1 : -1
+  const thinking = !creationFailed && (runtimeStatus === "running" || runtimeStatus === "waiting" || runtimeStatus === "pending")
   const planPlacement = React.useMemo(
     () => placePlanDocuments(planning.documents, timelineGroups.map(group => ({ key: timelineGroupKey(group), items: timelineGroupItems(group) }))),
     [planning.documents, timelineGroups],
@@ -1763,7 +1790,7 @@ export function SessionDetail({
             blockingInteractionList.length === 0 ? (
               <p className="py-12 text-center text-sm text-muted-foreground">{tSession("noActivity")}</p>
             ) : null}
-            {timelineGroups.map((group) => {
+            {timelineGroups.map((group, index) => {
               const groupKey = timelineGroupKey(group)
               const turnAction = turnActionsByGroupKey.get(groupKey)
               const completedTurnReview = timelineGroupItems(group)
@@ -1772,8 +1799,11 @@ export function SessionDetail({
               return (
                 <React.Fragment key={groupKey}>
                   {renderPlanEntries(planPlacement.before.get(groupKey) ?? [])}
+                  {index === headingIndex && <AssistantClockHeading session={session} time={{start:liveStart,end:null}} />}
                   <LiveTimelineGroupEntry
                     group={group}
+                    turnTime={group.kind === "single" ? turnTimes.get(group.item.id) : undefined}
+                    currentTurnRunning={thinking && group === timelineGroups.at(-1)}
                     token={token}
                     session={session}
                     interactionByTarget={interactionByTarget}
@@ -1805,6 +1835,10 @@ export function SessionDetail({
                 </React.Fragment>
               )
             })}
+            {headingIndex === timelineGroups.length && <AssistantClockHeading session={session} time={{start:liveStart,end:null}} />}
+            {thinking && timelineGroups.at(-1)?.kind !== "tool-run" && (
+              <div className="pl-[38px] text-sm text-muted-foreground motion-safe:animate-pulse" data-slot="thinking">正在思考</div>
+            )}
             {renderPlanEntries(planPlacement.end)}
             <PlanningPanel key={session.id} planning={planning} canReview={capabilityIsUsable(effectiveCapabilities, CAPABILITY.planReview, sessionRuntimeScope)} />
             {detachedInteractions.map((notice) => (
@@ -1819,16 +1853,6 @@ export function SessionDetail({
             {detachedNotifications.map((notice) => (
               <NotificationCard key={notice.noticeId} notice={notice} />
             ))}
-            {!creationFailed && (runtimeStatus === "waiting" || runtimeStatus === "pending" || runtimeStatus === "running") ? (
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Loader2 className="size-4 animate-spin" />
-                <span>
-                  {runtimeStatus === "waiting" || runtimeStatus === "pending"
-                    ? tSession("runtimePending", { runtime: takeoverAgent })
-                    : tSession("runtimeWorking", { runtime: takeoverAgent })}
-                </span>
-              </div>
-            ) : null}
           </div>
         </ScrollArea>
         {showScrollBottom ? (
@@ -2168,21 +2192,21 @@ function buildTurnActionsByGroupKey(
 export function groupTimelineItems(items: TimelineItem[], interactionTargetIds: Set<string>): TimelineGroup[] {
   const groups: TimelineGroup[] = []
   let pendingTools: TimelineItem[] = []
+  let pendingKind: ReturnType<typeof activityKind> = null
   let pendingReconnects: TimelineItem[] = []
   let pendingAgentCalls: TimelineItem[] = []
   let pendingAgentParentId: string | null = null
 
   const flushTools = () => {
-    if (pendingTools.length >= 2) {
+    if (pendingTools.length > 0) {
       groups.push({
         kind: "tool-run",
         key: `tool-run:${pendingTools[0]?.id ?? "unknown"}`,
         items: pendingTools,
       })
-    } else {
-      for (const item of pendingTools) groups.push({ kind: "single", item })
     }
     pendingTools = []
+    pendingKind = null
   }
 
   const flushReconnects = () => {
@@ -2214,6 +2238,7 @@ export function groupTimelineItems(items: TimelineItem[], interactionTargetIds: 
   }
 
   for (const item of items) {
+    if (isTiming(item)) { flushTools(); continue }
     const agentParentId = nestedAgentParentId(item)
     if (agentParentId && !interactionTargetIds.has(item.id)) {
       flushReconnects()
@@ -2233,6 +2258,9 @@ export function groupTimelineItems(items: TimelineItem[], interactionTargetIds: 
     }
     flushReconnects()
     if (isToolRunBarItem(item) && !interactionTargetIds.has(item.id)) {
+      const kind = activityKind(item)
+      if (kind && pendingKind && kind !== pendingKind) flushTools()
+      if (kind) pendingKind = kind
       pendingTools.push(item)
       continue
     }
@@ -2275,10 +2303,7 @@ function recordOf(value: unknown): Record<string, unknown> | null {
 }
 
 function isToolRunBarItem(item: TimelineItem): boolean {
-  if (item.type === "system" && textOf(item.content.kind) === "reasoning") return true
-  if (item.type === "tool") return true
-  if (item.type !== "artifact") return false
-  return (item.content.kind ?? "artifact") !== "diff"
+  return isReasoning(item) || isToolRunEntry(item)
 }
 
 type LiveTimelineGroupProps = Omit<React.ComponentProps<typeof TimelineGroupEntry>, "onGroupOpenChange"> & {
@@ -2311,8 +2336,27 @@ const LiveTimelineGroupEntry = React.memo(function LiveTimelineGroupEntry({
     && keys.every((key) => key === "group" || previous[key] === next[key])
 })
 
+function AssistantClockHeading({session, time}: {session: SessionView; time: TurnTime}) {
+  const [now,setNow] = React.useState(Date.now)
+  React.useEffect(() => {
+    if (time.end !== null) return
+    setNow(Date.now())
+    const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [time.start,time.end])
+  return <div className="flex min-w-0 items-center gap-2.5 text-xs text-muted-foreground">
+    <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-border bg-card [&_svg]:size-[17px]">
+      <SessionAgentIcon runtime={session.runtime} runtimeType={sessionRuntimeType(session)} />
+    </span>
+    <span className="flex min-w-0 items-baseline gap-1">
+      <span className="truncate">{session.runtimeName || runtimeLabel(sessionRuntimeType(session))}</span>
+      <span className="shrink-0 whitespace-nowrap tabular-nums">· 用时 {formatToolDuration((time.end ?? now) - time.start)}</span>
+    </span>
+  </div>
+}
+
 export function TimelineGroupEntry({
-  group,
+  group, turnTime, currentTurnRunning = false,
   token,
   session,
   interactionByTarget,
@@ -2327,6 +2371,8 @@ export function TimelineGroupEntry({
   onRespondInteraction,
 }: {
   group: TimelineGroup
+  turnTime?: TurnTime
+  currentTurnRunning?: boolean
   token: string
   session: SessionView
   interactionByTarget: ReadonlyMap<string | null, Notice>
@@ -2352,6 +2398,7 @@ export function TimelineGroupEntry({
   if (group.kind === "tool-run") {
     return (
       <ToolRunGroup
+        currentTurnRunning={currentTurnRunning}
         group={group}
         token={token}
         session={session}
@@ -2388,6 +2435,8 @@ export function TimelineGroupEntry({
     )
   }
   return (
+    <>
+    {turnTime && group.item.role === "assistant" && <AssistantClockHeading session={session} time={turnTime} />}
     <TimelineEntry
       token={token}
       session={session}
@@ -2401,6 +2450,7 @@ export function TimelineGroupEntry({
       onToolOpenChange={(open) => onItemOpenChange(group.item.id, open)}
       onRespondInteraction={onRespondInteraction}
     />
+    </>
   )
 }
 
@@ -2454,6 +2504,7 @@ function ReconnectGroup({
 
 function ToolRunGroup({
   group,
+  currentTurnRunning,
   token,
   session,
   interactionByTarget,
@@ -2468,6 +2519,7 @@ function ToolRunGroup({
   onRespondInteraction,
 }: {
   group: TimelineToolRunGroup
+  currentTurnRunning: boolean
   token: string
   session: SessionView
   interactionByTarget: ReadonlyMap<string | null, Notice>
@@ -2481,44 +2533,57 @@ function ToolRunGroup({
   onItemOpenChange: (itemId: string, open: boolean) => void
   onRespondInteraction: (noticeId: string, actionId: string, input?: Record<string, unknown>) => void
 }) {
-  const tSession = useTranslations("dashboard.session")
-  const summary = toolRunSummary(group.items, tSession)
-  const status = toolRunStatus(group.items)
+  const displayItems = group.items
+  if (!displayItems.length) return null
+  const breathing = currentTurnRunning && displayItems.every(isReasoning)
+  const failed = displayItems.some(activityFailed)
+  const images = displayItems.filter(isImageView)
+  const Icon = images.length ? Images : displayItems.some(isCommand) ? SquareTerminal : Wrench
+  const label = activityLabel(displayItems, currentTurnRunning) + (failed ? " · 有失败" : "")
 
   return (
-    <Collapsible open={open} onOpenChange={onOpenChange} className="min-w-0 max-w-full overflow-hidden">
-      <div className="flex min-w-0 max-w-full flex-col gap-2 overflow-hidden">
+    <Collapsible open={open} onOpenChange={onOpenChange} className="min-w-0 max-w-full overflow-hidden pl-[38px]">
+      <div className="flex min-w-0 max-w-full flex-col gap-1.5 overflow-hidden">
         <CollapsibleTrigger asChild>
-          <Marker asChild className="w-full">
-            <button type="button" className="text-left">
-              <ToolMarkerRowContent
-                collapsible
-                kind="tool"
-                status={status}
-                title={summary}
-              />
-            </button>
-          </Marker>
+          <button type="button" data-slot="tool-run-summary"
+            className={cn(
+              "inline-flex max-w-full items-center gap-2 self-start py-1 text-left text-sm text-muted-foreground hover:text-foreground",
+              breathing && "motion-safe:animate-pulse",
+              failed && "text-destructive",
+            )}>
+            {!breathing && <Icon className="size-4 shrink-0" aria-hidden="true" />}
+            <span>{label}</span>
+              {images.length > 0 && <ChevronDown aria-hidden="true" className={cn("size-3", open && "rotate-180")} />}
+          </button>
         </CollapsibleTrigger>
         <CollapsibleContent className="min-w-0 max-w-full overflow-hidden">
-          <div className="flex flex-col gap-2">
-            {group.items.map((item) => (
-              <TimelineEntry
-                key={item.id}
-                token={token}
-                session={session}
-                item={item}
-                interaction={interactionByTarget.get(item.id)}
-                resolvingNoticeId={resolvingNoticeId}
-                resolvingActionId={resolvingActionId}
-                toolOpen={itemOpenById[item.id] ?? false}
-                readOnly={readOnly}
-                attachmentUrl={attachmentUrl}
-                onToolOpenChange={(open) => onItemOpenChange(item.id, open)}
-                onRespondInteraction={onRespondInteraction}
-              />
-            ))}
-          </div>
+            {images.length ? <>
+              <ActivityImages items={images} token={token} session={session} readOnly={readOnly} attachmentUrl={attachmentUrl} />
+              {displayItems.filter(isReasoning).map(item => <div key={item.id} className="text-xs text-muted-foreground">{reasoningSummary(item)}</div>)}
+            </> : (
+            <div className="flex flex-col gap-2">
+              {group.items.map((item) => isCommand(item) || isReasoning(item) ? (
+                <pre key={item.id} className="max-h-64 overflow-auto whitespace-pre-wrap break-all text-xs text-muted-foreground">
+                  {isCommand(item) ? commandDetails(item) : reasoningSummary(item) || "未提供思考摘要"}
+                </pre>
+              ) : (
+                <TimelineEntry
+                  key={item.id}
+                  token={token}
+                  session={session}
+                  item={item}
+                  interaction={interactionByTarget.get(item.id)}
+                  resolvingNoticeId={resolvingNoticeId}
+                  resolvingActionId={resolvingActionId}
+                  toolOpen={itemOpenById[item.id] ?? false}
+                  readOnly={readOnly}
+                  attachmentUrl={attachmentUrl}
+                  onToolOpenChange={(open) => onItemOpenChange(item.id, open)}
+                  onRespondInteraction={onRespondInteraction}
+                />
+              ))}
+            </div>
+            )}
         </CollapsibleContent>
       </div>
     </Collapsible>
@@ -2601,18 +2666,6 @@ function AgentCallGroup({
 function toolRunStatus(items: TimelineItem[]): TimelineItem["status"] {
   if (items.some((item) => timelineItemStatusIsActive(item.status))) return "running"
   return "done"
-}
-
-function toolRunSummary(
-  items: TimelineItem[],
-  tSession: (key: string, values?: Record<string, string | number>) => string,
-): string {
-  const counts = timelineRunCounts(items)
-
-  const parts: string[] = []
-  if (counts.reasoning > 0) parts.push(tSession("toolSummaryReasoning", { count: counts.reasoning }))
-  if (counts.tools > 0) parts.push(tSession("toolSummaryTools", { count: counts.tools }))
-  return parts.length > 0 ? parts.join(", ") : tSession("toolSummaryItems", { count: items.length })
 }
 
 function mergeSessionEvent(

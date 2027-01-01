@@ -384,7 +384,7 @@ test('legacy runtime commands still execute without metadata.ui',async t=>{
 test.after(()=>dom.window.close())
 
 
-test('running tasks queue messages by Enter and supplement only on explicit click', async t => {
+test('running tasks insert new messages immediately and empty input offers only interrupt', async t => {
   const sent=[]; let stopped=0
   const runningCapabilities={...capability,capabilities:[...capability.capabilities.map(c=>c.capabilityId==='session.send_message'?{...c,available:false}:c),{...capability.capabilities[0],capabilityId:'session.steer'}]}
   function Host(){
@@ -400,17 +400,15 @@ test('running tasks queue messages by Enter and supplement only on explicit clic
     await act(async()=>input.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Enter',bubbles:true})))
     assert.equal(input.value,'')
   }
-  assert.deepEqual(sent,[])
-  assert.match(host.textContent,/Pending messages on this client/)
-  for(let index=0;index<2;index++){
-    await act(async()=>buttons().find(b=>b.textContent==='Supplement now').click())
-  }
+  assert.doesNotMatch(host.textContent,/Pending messages on this client/)
   assert.deepEqual(sent,['补充限制：仅修改测试目录','补充验收：保留原会话'])
   assert.equal(stopped,0)
   await type(input,'draft stays')
+  assert.ok(buttons().find(b=>b.getAttribute('aria-label')==='Send'))
+  await type(input,'')
   await act(async()=>buttons().find(b=>b.getAttribute('aria-label')==='Interrupt').click())
   assert.equal(stopped,1)
-  assert.equal(input.value,'draft stays')
+  assert.equal(input.value,'')
 })
 
 test('without steer capability Enter queues the draft but offers no immediate supplement', async t => {

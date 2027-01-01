@@ -29,6 +29,7 @@ import { MobileConnectionsPage } from "@/components/pages/mobile-connections-pag
 import { WorkspaceProvider, useWorkspace } from "@/components/workspace-context"
 import { LoadingState } from "@/components/loading-state"
 import { AppNav } from "@/components/app-nav"
+import { LiveBoardProvider } from "@/features/board/live-board"
 import { GlobalTopBar } from "@/components/global-top-bar"
 import { MobileNav } from "@/components/mobile-nav"
 import { PairDeviceDialog } from "@/components/pair-device-dialog"
@@ -71,10 +72,12 @@ export function Demo() {
             <div className="flex h-svh w-full overflow-hidden">
               <AppNav />
               <div className="flex min-w-0 flex-1 flex-col">
-                <GlobalTopBar />
-                <div className="min-h-0 flex-1">
-                  <DashboardShell />
-                </div>
+                <LiveBoardProvider>
+                  <GlobalTopBar />
+                  <div className="min-h-0 flex-1">
+                    <DashboardShell />
+                  </div>
+                </LiveBoardProvider>
               </div>
             </div>
             <MobileNav />

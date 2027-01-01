@@ -3,6 +3,11 @@ package com.agentsanywhere.app.nativeui
 internal class NativeFixtures {
     val calls=java.util.concurrent.CopyOnWriteArrayList<String>()
     var posted:J?=null
+    @Volatile var pendingCount=2
+    var liveChat=false
+    var activityStage=0
+    val activityImages=mutableMapOf<String,String>()
+    private val turnStart=System.currentTimeMillis()-12000
     var permission="ask-id"
     val permissionCatalog=J("""{"runtime":"codex","permissions":[
         {"id":"request_approval","displayName":"Request approval","selectionId":"ask-id","default":true},
@@ -14,6 +19,8 @@ internal class NativeFixtures {
         calls.add(method+" "+path)
         if(path.startsWith("/sessions?")) require(path.contains("limit=100"))
         when {
+            path.startsWith("/sessions/s/attachments/file_test") -> obj("mediaType" to "image/png",
+                "contentBase64" to activityImages.getValue(path.substringAfterLast('/')))
             path.startsWith("/connectors/d/logs") -> J("""{"level":"INFO","items":[{"level":"INFO","message":"示例设备已连接"}]}""")
             path=="/auth/me" -> obj("userId" to "demo","displayName" to "离线体验","email" to "demo@example.invalid","role" to "admin")
             path=="/extensions/mcp" && method=="GET" -> obj("servers" to org.json.JSONArray(servers.values.toList()))
@@ -38,7 +45,7 @@ internal class NativeFixtures {
             path=="/sessions/s/skill-settings" -> J("""{"disabledSkills":[]}""")
             path=="/sessions/s/goal" -> J("""{"freshness":"fresh","revision":1,"capabilities":{"actions":["set"]}}""")
             path=="/sessions/s/planning" -> J("""{"freshness":"fresh","revision":1,"capabilities":{"actions":["enter_plan"]}}""")
-            path=="/sessions/s/runtime/messages" -> {posted=body;obj("ok" to true)}
+            path=="/sessions/s/runtime/messages" || path=="/sessions/s/runtime/steer" -> {posted=body;obj("ok" to true)}
             path.startsWith("/cost-stats") -> J("""{"currency":"CNY","priceCurrency":"USD","exchangeRate":"6.67","totals":{"tokens":1040847160,"cost":"2246.03"},"byAI":[{"key":"claude_code","cost":"2245.64","tokens":1038085744},{"key":"dsh","cost":"0.39","tokens":2761416}],"byProject":[{"label":"测试项目","cost":"2246.03","tokens":1040847160}]}""")
             path=="/admin/settings" -> J("""{"registrationOpen":false,"passwordResetEnabled":true,"email":{"enabled":false,"fromAddress":"demo@example.org","apiKeyConfigured":true}}""")
             path=="/model-config/channel" -> J("""{"channel":"native","runtimes":[{"connectorId":"d","runtimeId":"Codex","state":"applied","actual":"native"}]}""")
@@ -67,7 +74,11 @@ internal class NativeFixtures {
             path.endsWith("/fs/list") -> J("""{"result":{"path":"/demo","entries":[]}}""")
             path.startsWith("/sessions?") && path.contains("archived=true") -> J("""{"sessions":[]}""")
             path.startsWith("/sessions?") -> J("""{"sessions":[{"id":"s","title":"示例会话","runtime":"codex","projectId":"p","status":"idle"}]}""")
-            path=="/task-groups/board" -> J("""{"columns":[{"state":"idle","cards":[{"title":"示例会话","project":"测试项目","kind":"sessions","id":"s","runtimes":["instance"]}]}]}""")
+            path=="/task-groups/board" -> J("""{"columns":[{"state":"idle","cards":[{"title":"示例会话","project":"测试项目","kind":"sessions","id":"s","runtimes":["instance"]}]},{"state":"waiting_approval","cards":[{"title":"部署前确认备份范围","project":"服务器探查","kind":"sessions","id":"approval","sessionId":"s","runtimes":["codex"],"automaticColumn":"review"}]},{"state":"decision_required","cards":[{"title":"确认客户端升级方案","project":"桌面客户端","kind":"sessions","id":"decision","runtimes":["claude"],"automaticColumn":"review"}]}]}""").also {snapshot->
+                val count=pendingCount
+                check(count>=0){"offline"}
+                snapshot.rows("columns").drop(count+1).forEach {it.put("cards",org.json.JSONArray())}
+            }
             path=="/service/status" -> J("""{"version":"2.9.8","online":1,"total":1,"health":"ok"}""")
             path.startsWith("/sessions/s/snapshot") -> J("""{"session":{"id":"s","title":"项目进度确认","connectorId":"d","projectId":"p","runtime":"codex","status":"idle"},"timeline":{"items":[
                 {"type":"marker","role":"system","status":"done","content":{"kind":"marker"},"id":"row0"},
@@ -78,9 +89,39 @@ internal class NativeFixtures {
                 {"type":"message","role":"assistant","content":{"text":"你好，总指挥。我在，随时可以继续项目工作。"},"id":"row5"},
                 {"type":"system","role":"system","content":{"kind":"turn_timing","text":"本轮用时","startedAt":1000,"completedAt":75000},"id":"row6"}
             ]}}""").apply {
+                if(liveChat){
+                    getJSONObject("session").put("status","running")
+                    put("timeline", J("""{"items":[
+                        {"type":"message","role":"user","content":{"text":"检查项目"},"id":"u"},
+                        {"type":"message","role":"assistant","content":{"text":"正在检查"},"id":"a"},
+                        {"type":"system","content":{"kind":"reasoning","summaries":[{"text":"先查看目录"}]},"id":"r"},
+                        {"type":"tool","status":"done","content":{"kind":"command","command":"pwd","exitCode":0,"output":"/workspace/demo"},"id":"c"},
+                        {"type":"tool","status":"done","content":{"kind":"command","command":"git status --short","exitCode":0,"output":" M README.md"},"id":"c2"}
+                    ]}"""))
+                    if(activityStage==0)getJSONObject("timeline").getJSONArray("items").apply {
+                        remove(4);remove(3)
+                    }
+                    val rows=getJSONObject("timeline").getJSONArray("items")
+                    if(activityStage==1){
+                        val active=rows.getJSONObject(4).put("status","running").getJSONObject("content")
+                        active.remove("exitCode");active.remove("output")
+                    }
+                    if(activityStage>=2)for(n in 1..2)rows.put(obj("id" to "pic$n","type" to "artifact",
+                        "status" to "done","content" to obj("kind" to "image","path" to "preview$n.png","fileId" to "file_test$n")))
+                    if(activityStage>=3)rows.put(
+                        obj("type" to "message","role" to "assistant","id" to "b","content" to obj("text" to "已找到一处修改，我会继续检查。")))
+                    if(activityStage>=4)rows.put(obj("id" to "c3","type" to "tool","status" to "running",
+                        "content" to obj("kind" to "command","command" to "git diff")))
+                }
                 put("catalogs",obj("permission" to permissionCatalog))
                 put("state",obj("selections" to obj("permission" to permission)))
                 put("effectiveCapabilities",J("""{"capabilities":[{"capabilityId":"catalog.permission","supported":true,"available":true,"allowed":true}]}"""))
+                if(liveChat){
+                    put("serverTime",System.currentTimeMillis())
+                    getJSONObject("state").put("metadata",obj("activeRunStartedAt" to turnStart))
+                }
+                if(liveChat)getJSONObject("effectiveCapabilities").getJSONArray("capabilities").put(
+                    obj("capabilityId" to "session.steer","supported" to true,"available" to true,"allowed" to true))
             }
             path=="/scheduled-jobs" -> J("""{"jobs":[{"id":"j","name":"例行检查","content":"检查项目进度","runtime":"codex","enabled":true,"schedule":{"kind":"daily","timezone":"Asia/Shanghai"}}]}""")
             else -> J()

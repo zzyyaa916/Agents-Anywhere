@@ -7,28 +7,67 @@ export function isTiming(item: TimelineItem): boolean {
     (item.content.kind === "turn_timing" || item.source?.itemType === "turn_timing")
 }
 
-function timestamp(value: unknown): number | null {
+export function timestamp(value: unknown): number | null {
   const ms = typeof value === "number" ? value : typeof value === "string" && value.trim()
     ? (/^\d+$/.test(value) ? Number(value) : Date.parse(value)) : NaN
   return Number.isSafeInteger(ms) && ms >= 0 ? ms : null
 }
 
+// Snapshot metadata carries just the timer before a truncated page. Never add
+// it to the stored list: history requests must still use the real first row.
+export function timingRows(items: TimelineItem[], prior: unknown): TimelineItem[] {
+  if (!items.length || !prior || typeof prior !== "object") return items
+  const row = prior as Record<string, unknown>
+  const startedAt = timestamp(row.startedAt)
+  const completedAt = timestamp(row.completedAt)
+  if (typeof row.id !== "string" || typeof row.orderSeq !== "number" || startedAt === null ||
+      (row.completedAt != null && (completedAt === null || completedAt < startedAt))) return items
+  const index = items.findIndex(item => item.id === row.id)
+  const content = {kind:"turn_timing", startedAt, completedAt}
+  if (index >= 0) {
+    const old = items[index]!
+    if (!isTiming(old) || old.content.completedAt != null || completedAt === null) return items
+    const copy = [...items]
+    copy[index] = {...old, content}
+    return copy
+  }
+  const first = items[0]!
+  const at = timestamp(first.createdAt)
+  if (row.orderSeq >= first.orderSeq || (completedAt !== null && at !== null && at > completedAt)) return items
+  return [{...first, type:"system", role:"system", source:{}, id:row.id, orderSeq:row.orderSeq, content}, ...items]
+}
+
 // Connector updates the same timing row in place. It can precede the user echo,
 // and native turn IDs are not always forwarded. Keep original rows for paging.
-export function replyTimes(items: TimelineItem[], running = false) {
+export function replyTimes(items: TimelineItem[], running = false, liveStart?: number) {
   const times = new Map<string, TurnTime>()
   let reply: TimelineItem | undefined
   let timing: TimelineItem | undefined
   let awaitingUserEcho = true
+  // A supplement can arrive after any number of interim assistant messages.
+  // Its echo belongs to the same measured interval, unlike a new idle send.
+  function supplement(user: TimelineItem) {
+    if (!timing) return false
+    const start = timestamp(timing.content.startedAt)
+    const end = timestamp(timing.content.completedAt)
+    const at = timestamp(user.createdAt)
+    if (start === null) return false
+    if (end === null) return timing.content.completedAt == null && running
+    return at !== null && at >= start && at <= end
+  }
   function finish(live: boolean) {
-    if (!reply || !timing) return
+    if (!reply) return
+    if (!timing) {
+      if (live && liveStart !== undefined) times.set(reply.id, {start: liveStart, end: null})
+      return
+    }
     const start = timestamp(timing.content.startedAt)
     const end = timestamp(timing.content.completedAt)
     const turn = timing.content.turnId ?? timing.source?.turnId
     const replyTurn = reply.source?.turnId ?? reply.content.turnId
     if (turn && replyTurn && turn !== replyTurn) return
     if (start === null || (end === null ? !live || timing.content.completedAt != null : end < start)) return
-    times.set(reply.id, { start, end })
+    times.set(reply.id, { start: end === null ? liveStart ?? start : start, end })
   }
   for (const item of items) {
     if (isTiming(item)) {
@@ -41,6 +80,7 @@ export function replyTimes(items: TimelineItem[], running = false) {
       }
       timing = item
     } else if (item.type === "message" && item.role === "user") {
+      if (!awaitingUserEcho && supplement(item)) continue
       const carry = timing && !reply && awaitingUserEcho
       finish(false)
       reply = undefined

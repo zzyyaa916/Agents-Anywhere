@@ -177,11 +177,14 @@ def test_unknown_and_empty_states_never_complete_or_crash():
 def test_idle_requires_work_and_review_completion_evidence():
     from agent_server.services.task_board import automatic_column
     assert automatic_column("idle") == "todo"
-    assert automatic_column("idle", has_work=True) == "review"
+    assert automatic_column("idle", has_work=True) == "todo"
+    assert automatic_column("idle", has_work=True, completed_reply=True) == "done"
+    assert automatic_column("idle", has_work=True, completed_reply=True, execution_stopped=True) == "todo"
+    assert automatic_column("idle", has_work=True, completed_reply=True, goal_open=True) == "todo"
     assert automatic_column("pending_review", has_work=True, review_passed=True) == "done"
     assert automatic_column("running", review_passed=True) == "doing"
     for state in REVIEW:
-        assert automatic_column(state) == "review"
+        assert automatic_column(state) == ("review" if state == "decision_required" else "doing")
 
 
 def test_candidate_review_is_not_hidden_by_historical_dispatch_marker():
@@ -191,7 +194,7 @@ def test_candidate_review_is_not_hidden_by_historical_dispatch_marker():
     author.reviewState = "pending_review"
     task = group("ready")
     task["candidates"] = [{"sessionId": "author", "phase": "dispatching"}]
-    assert group_column(task, {"author": author}) == "review"
+    assert group_column(task, {"author": author}) == "doing"
     for status, recovering in [("running", False), ("error", True)]:
         sibling = session("sibling", status)
         task["candidates"].append({"sessionId": "sibling", "phase": "sent"})
@@ -207,7 +210,7 @@ def test_durable_queue_prevents_completion_without_bypassing_review_or_stopped_e
     from agent_server.services.task_board import automatic_column
 
     assert automatic_column("idle", review_passed=True, pending_work=True) == "doing"
-    assert automatic_column("pending_review", review_passed=True, pending_work=True) == "review"
-    assert automatic_column("error", pending_work=True) == "review"
+    assert automatic_column("pending_review", review_passed=True, pending_work=True) == "doing"
+    assert automatic_column("error", pending_work=True) == "todo"
     assert automatic_column("error", pending_work=True, recovering=True) == "doing"
-    assert automatic_column("waiting_approval", pending_work=True) == "doing"
+    assert automatic_column("waiting_approval", pending_work=True) == "review"
