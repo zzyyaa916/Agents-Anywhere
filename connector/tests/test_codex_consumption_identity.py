@@ -308,3 +308,31 @@ def test_old_helper_rejects_new_automatic_action_without_debit(local):
     with pytest.raises(ValueError, match="invalid_request"):
         legacy["run"](command(), home=home, fetch=supplier.fetch)
     assert not supplier.requests
+
+
+@pytest.mark.parametrize("case", ["normal", "refilled", "moved", "wrong_type", "wrong_stamp", "no_card", "too_soon"])
+def test_guard_rechecks_provider_window_credit_and_credential_file(local, case):
+    import time
+    home, supplier = local
+    reset = int(time.time()) + 4 * 86400
+    window = {"limit_window_seconds": 604800, "used_percent": 99, "reset_at": reset}
+    card = {"id": "card-1", "status": "available", "reset_type": "codex_rate_limits"}
+    supplier.usage.update(rate_limit={"secondary_window": window},
+                          rate_limit_reset_credits={"available_count": 1, "credits": [card]})
+    observed = run({"action": "read", "observe": True}, home=home, fetch=supplier.fetch)
+    guard = {"resetsAt": reset * 1000, "remainingPercent": 1, "minHours": 48}
+    request = dict(command(), expectedStamp=observed["_loginStamp"], weeklyGuard=guard)
+    if case == "refilled":
+        window["used_percent"] = 10
+    if case == "moved":
+        window["reset_at"] -= 1
+    if case == "wrong_type":
+        card["reset_type"] = "other"
+    if case == "wrong_stamp":
+        request["expectedStamp"] = [0, 1, 2, 3]
+    if case == "no_card":
+        card["status"] = "redeemed"
+    if case == "too_soon":
+        guard["minHours"] = 120
+    assert run(request, home=home, fetch=supplier.fetch)["outcome"] == ("reset" if case == "normal" else "unavailable")
+    assert len(supplier.debits) == int(case == "normal")

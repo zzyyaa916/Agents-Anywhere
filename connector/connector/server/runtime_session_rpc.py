@@ -129,6 +129,8 @@ async def read_session_state(
     )
     if state is None:
         return {"state": None}
+    if params.get("cleanupProbe") is True or params.get("resumeProbe") is True:
+        return {"state": session_state_payload(state)}
     await host.session_state_update(
         session_id=state.session_id,
         runtime=state.runtime,

@@ -132,23 +132,26 @@ import androidx.compose.foundation.text.selection.SelectionContainer
         val weekly="autoResetWeeklyRemainingPercent"
         val hours="autoResetMinHoursUntilWeeklyReset"
         val enabled=data.optBoolean(toggle)
+        val supported=data.s("autoConsumeMode")=="linux-file-turn-v1"
+        val restricted=!supported && data.s("autoConsumeRestriction").isNotBlank()
         fun save(key:String,value:Any) { a.run {
             state.data=call("/preferences/ai","PATCH",obj(key to value))
         }}
         Panel {
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Heading(uiText("自动使用 Codex 重置卡"),Modifier.weight(1f))
-                Switch(enabled,{ save(toggle,it) },enabled=!a.busy)
+                Switch(enabled,{ save(toggle,it) },enabled=!a.busy && (!restricted || enabled))
             }
             Feedback(a)
-            if(data.s("autoConsumeRestriction")!="") Note(uiText("当前无法确认实际执行账号，自动使用已受限"),red)
+            if(supported) Note(bilingual("仅在受支持的 Linux 设备核实当前任务已经使用该账号额度后，才会按下方条件自动使用一张免费重置卡。切号后重新核实，只使用实际执行账号的卡。","Only verified Codex tasks on supported Linux devices can use a free reset. After a switch, only the newly verified execution account can use its own resets."))
+            if(restricted) Note(bilingual("当前 Codex 连接无法验证每次执行所用的账号。自动使用已暂停。下方条件用于上方的重置提醒，请核对账号后手动使用。","Automatic use paused. Verify the account above before manually using a reset credit."))
             for(field in listOf(weekly,hours)) {
                 val isPercent=field==weekly
                 val max=if(isPercent)10 else 120
                 val initial=data.optInt(field,-1).takeIf {it in 0..max} ?: if(isPercent)1 else 48
                 var current by remember(field,data,a.error){mutableIntStateOf(initial)}
                 Note(if(isPercent)bilingual("周剩余额度不超过 $current%","Weekly balance at or below $current%") else bilingual("距离周重置至少 $current 小时","At least $current hours until weekly reset"))
-                Slider(value=current.toFloat(),onValueChange={current=it.toInt()},enabled=enabled && !a.busy,
+                Slider(value=current.toFloat(),onValueChange={current=it.toInt()},enabled=(enabled || restricted) && !a.busy,
                     valueRange=0f..max.toFloat(),steps=max-1,onValueChangeFinished={if(current!=initial)save(field,current)})
             }
         }

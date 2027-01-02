@@ -464,14 +464,26 @@ class AccountUsageRpc:
             from connector.runtimes.codex.account_activity import running_executions
 
             if method == "codexUsage.consume" and params.get("automatic") is True:
-                live = await running_executions(entry.runtime, info["account_key"])
+                cache = self.codex_broker_read_cache
+                if (not broker_executable("codex") or not cache or not isinstance(params.get("weeklyGuard"), dict)
+                        or not 0 <= time.monotonic() - cache["at"] <= 120
+                        or cache["accountKey"] != info["account_key"]
+                        or not cache["reading"].get("consumptionIdentity")
+                        or cache["reading"]["consumptionIdentity"] != params.get("expectedConsumptionIdentity")):
+                    return {"outcome": "unavailable"}
+                stamp = cache["reading"].get("_loginStamp")
+                live = await running_executions(entry.runtime, info["account_key"], stamp)
                 expected = params.get("executions")
                 if not isinstance(expected, list) or not any(item in live for item in expected):
                     return {"outcome": "unavailable"}
+                params = {**params, "_loginStamp": stamp}
+
             async def with_activity(reading):
+                public = dict(reading)
+                stamp = public.pop("_loginStamp", None)
                 if method == "codexUsage.read" and params.get("includeRunning") is True:
-                    return {**reading, "runningExecutions": await running_executions(entry.runtime, info["account_key"])}
-                return reading
+                    public["runningExecutions"] = await running_executions(entry.runtime, info["account_key"], stamp)
+                return public
             if broker_executable("codex"):
                 cached = self.codex_broker_read_cache
                 if method == "codexUsage.read" and cached and cached["accountKey"] == info["account_key"] and 0 <= time.monotonic() - cached["at"] < 60:
@@ -486,6 +498,13 @@ class AccountUsageRpc:
                 started = time.monotonic()
                 result = await broker_request(method, params)
                 if method == "codexUsage.read":
+                    # A login can change between identify and the provider response.
+                    observed = result.get("consumptionIdentity")
+                    if observed is not None and (
+                        not isinstance(observed, dict) or observed.get("accountKey") != info["account_key"]
+                    ):
+                        self.codex_broker_read_cache = None
+                        return unavailable
                     self.codex_broker_read_cache = {"accountKey": info["account_key"], "at": started, "reading": result}
                 elif result.get("outcome") in {"reset", "already_used", "no_credit"}:
                     self.collector.kv.delete("account-usage/codex/" + info["account_key"])
@@ -506,7 +525,36 @@ class AccountUsageRpc:
             if runtime != "claude_code":
                 return {"runtime": runtime, "errorCode": "unsupported_auth"}
             return await self._manual_probe()
-        if method == "accountUsage.identify":
+        if method == "accountUsage.resume":
+            from connector.runtimes.codex.account_activity import resume_login_matches
+            from connector.runtimes.codex.sdk.client import CodexSdkClient
+
+            unavailable = {"runtime": "codex", "errorCode": "unavailable", "stale": True}
+            native = getattr(entry.runtime, "native_runtime", entry.runtime)
+            client = getattr(native, "client", None)
+            active = getattr(native, "_active_turn_ids", None)
+            sid, thread = params.get("sessionId"), params.get("externalSessionId")
+            if (runtime != "codex" or not isinstance(client, CodexSdkClient)
+                    or not sid or not thread or active is None or sid in active):
+                return unavailable
+            state = native._session_states.get(sid)
+            if state and state.external_session_id and state.external_session_id != thread:
+                return unavailable
+            # Read only the current login on this device. Do not select a
+            # different profile or use the reset-credit endpoint to test it.
+            key = (await self.collector.identify(runtime, executable)).get("account_key")
+            if not key:
+                return unavailable
+            value = await self.collector.collect(runtime, key, executable)
+            windows = value.get("windows")
+            # Don't replace an idle login just to confirm another exhausted account.
+            if (value.get("account_key") != key or value.get("stale") or value.get("error_code")
+                    or not windows or not all(w.get("remaining_percent", 0) > 0 for w in windows)):
+                return unavailable
+            async with client.dispatch_login(active, for_resume=True):
+                if sid in active or not await resume_login_matches(client, key):
+                    return unavailable
+        elif method == "accountUsage.identify":
             value = await self.collector.identify(runtime, executable)
         else:
             value = await self.collector.collect(

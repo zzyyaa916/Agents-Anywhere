@@ -28,7 +28,12 @@ api = api_fixture
 
 @pytest.fixture(autouse=True)
 def disable_worker(monkeypatch):
-    monkeypatch.setenv("AGENT_SERVER_AUTO_RESUME_POLLING", "0")
+    # Start the lifespan task but gate its sweeps. Each test owns its clock.
+    async def paused_worker(factory):
+        await asyncio.Event().wait()
+
+    monkeypatch.setenv("AGENT_SERVER_AUTO_RESUME_POLLING", "1")
+    monkeypatch.setattr("agent_server.services.auto_resume.service.run_auto_resumes", paused_worker)
 
 
 @pytest.fixture
@@ -39,7 +44,8 @@ def setup(api, monkeypatch):
     store = client.app.state.store
     now = [time.time()]
     usage = SimpleNamespace(
-        refresh=AsyncMock(), manual_refresh=AsyncMock(), snapshot=AsyncMock()
+        refresh=AsyncMock(), manual_refresh=AsyncMock(), snapshot=AsyncMock(),
+        codex_resume_usage=AsyncMock(return_value=None),
     )
     rpc = SimpleNamespace(
         is_online=AsyncMock(return_value=True),
@@ -224,6 +230,13 @@ def positive(s, remaining=100):
             )
         ]
     )
+
+
+    if s.runtime == "codex":
+        sample = s.usage.snapshot.return_value.snapshots[0]
+        sample.error_code = None
+        sample.windows[0].model_scope = None
+        s.usage.codex_resume_usage.return_value = sample
 
 
 def advance(s, event, seconds=301):
@@ -521,6 +534,12 @@ def test_ready_server_deadline_still_requires_recovery_ack(setup):
     s.ack = True
     s.clock[0] += 301
     asyncio.run(s.svc.step(event["id"]))
+    assert not any(c.args[1] == "session.send_message" for c in s.rpc.request.call_args_list)
+    s.ack = False
+    advance(s, event)
+    assert not any(c.args[1] == "session.send_message" for c in s.rpc.request.call_args_list)
+    s.ack = True
+    advance(s, event)
     assert (
         len(
             [
@@ -553,7 +572,7 @@ def test_wait_is_bounded_and_poll_interval_is_enforced(setup):
     positive(s, 0)
     asyncio.run(s.svc.step(event["id"]))
     assert asyncio.run(s.store.due_auto_resumes(s.clock[0] + 299)) == []
-    s.clock[0] = event["createdAt"] + 24 * 3600 + 1
+    s.clock[0] = event["createdAt"] + 8 * 86400 + 1
     asyncio.run(s.svc.step(event["id"]))
     assert asyncio.run(s.store.auto_resume_view(s.sid))["pending"]["state"] == "expired"
     s.rpc.request.assert_not_awaited()
@@ -746,3 +765,119 @@ def test_reenable_rearms_disabled_interruption_but_not_explicit_stop(setup):
     asyncio.run(s.store.cancel_auto_resume(s.sid, stopped=True))
     asyncio.run(s.store.cancel_auto_resume(s.sid, enabled=True))
     assert asyncio.run(s.store.auto_resume_view(s.sid))["pending"]["state"] == "cancelled"
+
+
+@pytest.mark.parametrize("switch", [False, True])
+def test_codex_resume_same_thread_after_weekly_wait_or_account_change(setup, switch):
+    from agent_server.services.account_usage import AccountUsageService
+
+    s = setup
+    prepare(s)
+    event = interrupt(s)
+    s.svc.usage = AccountUsageService(s.store, s.rpc, clock=lambda: s.clock[0])
+    previous = s.rpc.request.side_effect
+    account = KEY
+    remaining = 0
+
+    async def request(connector, method, params, **kwargs):
+        if method == "accountUsage.resume":
+            assert connector == s.device and params["sessionId"] == s.sid
+            assert params["runtimeId"] == "codex" and params["externalSessionId"] == "native-original"
+            return {
+                "runtime": "codex", "accountKey": account, "stale": False,
+                "fetchedAt": datetime.fromtimestamp(s.clock[0], UTC).isoformat(),
+                "windows": [{
+                    "kind": kind, "remainingPercent": left, "usedPercent": 100 - left,
+                    "resetsAt": datetime.fromtimestamp(s.clock[0] + minutes * 60, UTC).isoformat(),
+                    "windowDurationMins": minutes,
+                } for kind, minutes, left in (("five_hour", 300, 80), ("weekly", 10080, remaining))],
+            }
+        return await previous(connector, method, params, **kwargs)
+
+    s.rpc.request.side_effect = request
+    assert advance(s, event, 121)["pending"]["state"] == "waiting"
+    if switch:
+        account = "b" * 64
+        assert advance(s, event, 61)["pending"]["state"] == "waiting"
+    remaining = 90
+    result = advance(s, event, 61 if switch else 6 * 86400)
+    assert result["pending"]["state"] == "sent"
+    advance(s, event)
+    sends = [c.args[2] for c in s.rpc.request.call_args_list if c.args[1] == "session.send_message"]
+    assert len(sends) == 1
+    assert sends[0]["resumeAccountKey"] == account
+    assert sends[0]["externalSessionId"] == "native-original"
+    assert sends[0]["autoResetAccountBinding"] is False
+    assert not any(c.args[1] in {"session.create", "codexUsage.consume"} for c in s.rpc.request.call_args_list)
+
+
+@pytest.mark.parametrize("cause", ["stale", "old", "future", "before", "expired", "unknown", "busy", "missing"])
+def test_codex_resume_does_not_guess_after_switch(setup, cause):
+    s = setup
+    prepare(s)
+    event = interrupt(s)
+    s.clock[0] += 301
+    positive(s)
+    sample = s.usage.codex_resume_usage.return_value
+    sample.account_key = "b" * 64
+    if cause == "stale":
+        sample.stale = True
+    elif cause in {"old", "future", "before"}:
+        sample.fetched_at = datetime.fromtimestamp(s.clock[0] + {"old": -121, "future": 60, "before": -301}[cause], UTC)
+    elif cause == "expired":
+        sample.windows[0].resets_at = datetime.fromtimestamp(s.clock[0] - 1, UTC)
+    elif cause == "unknown":
+        sample.error_code = "unsupported_auth"
+    elif cause == "busy":
+        s.runs._read_runtime_status.return_value = "running"
+    elif cause == "missing":
+        sample.account_key = None
+    asyncio.run(s.svc.step(event["id"]))
+    s.confirm.assert_not_awaited()
+    assert not any(c.args[1] == "session.send_message" for c in s.rpc.request.call_args_list)
+
+
+def test_late_confirmation_cannot_undo_explicit_stop(setup):
+    s = setup
+    prepare(s)
+    event = interrupt(s)
+    confirm = s.svc.confirm
+
+    async def stop_then_confirm(session, quota):
+        await s.runs.interrupt_session(session.id, user_id=s.user)
+        return await confirm(session, quota)
+
+    s.svc.confirm = stop_then_confirm
+    assert advance(s, event)["pending"]["state"] == "cancelled"
+    assert asyncio.run(s.store.get_session(s.sid)).quotaLimit["state"] == "stopped"
+    assert not any(c.args[1] == "session.send_message" for c in s.rpc.request.call_args_list)
+
+def test_claude_weekly_recovery_waits_for_limited_window_and_idle_device(setup):
+    s = setup
+    prepare(s, "claude")
+    event = interrupt(s)
+
+    async def weekly():
+        session = await s.store.get_session(s.sid)
+        quota = {**session.quotaLimit, "windows": ["seven_day"], "resetsAt": None}
+        async with s.store._engine.begin() as conn:
+            await conn.execute(update(db.sessions).where(db.sessions.c.id == s.sid)
+                               .values(quota_json=json.dumps(quota)))
+
+    asyncio.run(weekly())
+    # Five-hour quota alone cannot clear a blocked seven-day window.
+    assert advance(s, event, 6 * 86400)["pending"]["state"] == "waiting"
+    for status, key, expected in [
+        ("idle", "b" * 64, "waiting"),
+        ("running", KEY, "waiting"),
+        ("idle", KEY, "sent"),
+    ]:
+        s.clock[0] += 301
+        positive(s)
+        sample = s.usage.snapshot.return_value.snapshots[0]
+        sample.account_key = key
+        sample.windows[0].kind = "seven_day"
+        s.runs._read_runtime_status.return_value = status
+        asyncio.run(s.svc.step(event["id"]))
+        assert asyncio.run(s.store.auto_resume_view(s.sid))["pending"]["state"] == expected
+    assert sum(c.args[1] == "session.send_message" for c in s.rpc.request.call_args_list) == 1

@@ -29,3 +29,11 @@ Server 在记录删除的同一事务内将 `{request,receipt}` 保存到 histor
 项目父目录的稳定符号链接可被解析为真实目录；最终待删目录本身的符号链接或 junction 仍拒绝。后续清理使用预检记录的真实路径，并在删除前再次核对目录身份。Windows 大小写、短路径和文件占用仍需实机验收。
 
 项目目录内的 `.agents-anywhere/sessions/<sessionId>`（如存在）属于该会话专属数据；清理只删除匹配会话目录，保留共用代码及其他会话缓存，各级符号链接和 junction 会被拒绝。项目创建与收据协议见[项目目录 1.0](../../contracts/project-directory/1.0/README.md)。
+
+### 卡住的单个会话
+
+用户二次确认后先请求原有的 POST /sessions/{id}/runtime/interrupt，再调用
+DELETE /sessions/{id}/contents?forceStop=true。仅已接管且具备原生标识的会话可以使用。
+设备在线并实时确认会话已停止、设备清理预检成功且会话版本与运行绑定未变化，才能忽略残留的运行标记。
+设备状态不明、仍在工作、审批中、目标或审核流程仍活跃时拒绝。普通删除和项目删除不变。
+内部 session.state 的 cleanupProbe=true 只读取原生状态，避免这次核查本身产生状态更新，导致版本检查误判。

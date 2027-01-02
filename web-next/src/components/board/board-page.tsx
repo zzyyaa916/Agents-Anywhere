@@ -10,6 +10,7 @@ import { useWorkspace } from "@/components/workspace-context"
 import {
   BOARD_COLUMNS,
   BOARD_FILTERS,
+  boardActivity,
   boardCardKey,
   filterBoardCards,
   flattenBoard,
@@ -54,6 +55,7 @@ function BoardCardView({
   const visible = runtimes.slice(0, 3)
   const label = boardCardLabel(card, runtimeTypes)
   const fuse = isBoardFuse(card.state)
+  const activity = boardActivity(card)
   return (
     <button
       type="button"
@@ -66,6 +68,12 @@ function BoardCardView({
       title={card.title}
     >
       <div className="mb-1.5 line-clamp-2 text-[13px] font-medium leading-[1.45] text-[#1c1c1a]">{card.title}</div>
+      {activity && (
+        <div className="mb-1 flex items-center gap-1.5 text-[12px] text-[#18765a]">
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+          {t(`states.${activity}`)}
+        </div>
+      )}
       <div className="flex items-center gap-1.5 text-[12px] text-[#85857e]">
         <span className="inline-flex shrink-0 items-center">
           {visible.map((runtimeId, index) => (

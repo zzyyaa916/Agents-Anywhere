@@ -123,6 +123,7 @@ class HistoryDeletionRepositoryMixin:
         expected_count: int | None = None,
         cached_busy: set[str] | None = None,
         device_cleanup: dict | None = None,
+        confirmed_stopped: tuple | None = None,
     ) -> list[str]:
         connector_id, _ = await self.history_deletion_target(
             object_id, user_id=user_id, project=project
@@ -178,15 +179,17 @@ class HistoryDeletionRepositoryMixin:
                 set(ids) & (cached_busy or set())
             )
             if ids:
-                busy.update(
-                    (
-                        await conn.execute(
-                            select(db.session_active_runs.c.session_id).where(
-                                db.session_active_runs.c.session_id.in_(ids)
-                            )
-                        )
-                    ).scalars()
-                )
+                runs = (await conn.execute(
+                    select(db.session_active_runs).where(db.session_active_runs.c.session_id.in_(ids))
+                    .with_for_update()
+                )).mappings().all()
+                busy.update(run["session_id"] for run in runs)
+                if confirmed_stopped is not None:
+                    current = (runs[0]["started_at"], runs[0]["updated_at"]) if runs else None
+                    if (project or ids != [object_id] or not device_cleanup or not rows[0]["takeover"]
+                            or (rows[0]["updated_seq"], current) != confirmed_stopped):
+                        raise HistoryDeletionConflict(ids)
+                    busy.clear()
                 busy.update(
                     (
                         await conn.execute(

@@ -130,6 +130,8 @@ class NativeCleanupUpgradeTests(unittest.TestCase):
                 bundle.mkdir(); installed.mkdir()
                 broker, helper = installed/'broker', installed/'native-history-cleanup.py'
                 codex = installed/'codex-usage.py'
+                observer = installed/'codex-execution.py'
+                (bundle/'codex-execution.py').write_bytes(b'new observer')
                 for name, target in [('runtime-broker.py', broker), ('native-history-cleanup.py', helper), ('codex-usage.py', codex)]:
                     (bundle/name).write_bytes(b'new codex' if target == codex else b'unchanged')
                     target.write_bytes(b'old codex' if target == codex else b'unchanged')
@@ -146,12 +148,13 @@ class NativeCleanupUpgradeTests(unittest.TestCase):
                     return result
                 with patch.object(Path, 'stat', root_owned), patch('os.chown'):
                     action = lambda: module['install_native_cleanup'](bundle,
-                        {'files': {n: 'verified' for n in ['runtime-broker.py', 'native-history-cleanup.py', 'codex-usage.py']}},
+                        {'files': {n: 'verified' for n in ['runtime-broker.py', 'native-history-cleanup.py', 'codex-usage.py', 'codex-execution.py']}},
                         'AA_FORK_RUNTIME_BROKER=1', command, broker=broker, helper=helper)
                     if fail:
                         with self.assertRaisesRegex(RuntimeError, 'service failure'): action()
                     else: action()
                 self.assertEqual(codex.read_bytes(), b'old codex' if fail else b'new codex')
+                self.assertEqual(observer.exists(), not fail)
 
     def test_identical_root_owned_helpers_do_not_restart_runtime(self):
         import os

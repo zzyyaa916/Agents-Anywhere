@@ -96,6 +96,21 @@ class NativeLogicTest {
             assertTrue(read.isImageView())
         }
     }
+    @Test fun automaticContinuationDoesNotReuseAnOldReplyOrClock(){
+        fun reply(id:String)=obj("type" to "message","id" to id,"role" to "assistant","content" to obj("text" to id))
+        fun notice(state:String)=obj("type" to "system","id" to state,
+            "content" to obj("kind" to "notice","code" to "auto_resume","state" to state))
+        val prior=listOf(obj("type" to "system","id" to "oldTime","content" to
+            obj("kind" to "turn_timing","startedAt" to 1000,"completedAt" to 5000)),reply("old"))
+        val resumed=prior+notice("sending")
+        val pending=chatTimeline(resumed,true)
+        assertNull(pending.liveReplyId)
+        assertEquals(ReplyClock(1000,5000),pending.times["old"])
+        val active=chatTimeline(resumed+reply("new")+notice("sent"),true)
+        assertEquals("new",active.liveReplyId)
+        assertEquals(listOf("old"),active.actions["old"]?.ids)
+        assertNull(active.times["new"])
+    }
     @Test fun commandDetailsAndLiveParagraph(){
         val tool=obj("type" to "tool","content" to obj("kind" to "file_change"))
         val cmd=obj("type" to "tool","status" to "done","content" to obj("tool" to "Bash",
@@ -121,6 +136,14 @@ class NativeLogicTest {
     @Test fun timingAndMultiPartReplies() {
         fun msg(id:String,role:String="assistant")=obj("type" to "message","role" to role,"id" to id,"content" to obj("text" to id))
         fun timer(end:Long?)=obj("id" to "clock","type" to "system","content" to obj("kind" to "turn_timing","startedAt" to 1000,"completedAt" to end))
+        val stopped=timer(9000).apply { getJSONObject("content").put("interrupted",true) }
+        val sending=obj("type" to "system","id" to "resume","content" to obj("code" to "auto_resume","state" to "sending"))
+        val resumed=timer(null).put("id","new").apply {getJSONObject("content").put("startedAt",610000)}
+        val split=chatTimeline(listOf(stopped,msg("q","user"),sending,resumed,msg("next")),true)
+        assertEquals(ReplyClock(1000,9000),split.times["clock"])
+        assertEquals(610000L,split.liveStart)
+        assertEquals("next",split.liveReplyId)
+        assertEquals(setOf("first"),chatTimeline(listOf(stopped,msg("q","user"),msg("first")),false).times.keys)
         val items=listOf(timer(3662000),msg("q","user"),msg("a"),msg("b"),msg("q2","user"),msg("c"))
         val view=chatTimeline(items,false)
         assertEquals(setOf("b"),view.times.keys)

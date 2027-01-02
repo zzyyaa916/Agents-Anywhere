@@ -28,12 +28,19 @@ Server 自动消费把本次用量采集的 `consumptionIdentity` 原样作为 `
 
 这项绑定证明实际消费凭据的账号，不证明历史 turn 执行账号。原生 Goal/官方桌面 IPC 的执行证明仍须独立建立。供应商消费接口未被假设具有 expected-account 原子校验能力；账号检查与消费之间的本地文件切换由固定、只读凭据快照隔离。
 
-## A-7/A-8 方案一：无可信执行身份时禁止自动消费（2026-12-08 用户裁定）
+## 执行宿主证明 v1
 
-自动消费必须有可信的逐次执行账号证明。当前登录账号、执行前后账号一致、50ms 身份读取、传输/认证代次一致都不是这种证明（无通知的 A→B→A 切换可以全部通过）。现有所有执行路径（直连、IPC owner/follower、原生 Goal、owner 本地队列、旧 Connector/旧 helper）都不产生该证明，因此：
+延续 A-7/A-8 的逐次执行身份要求。登录前后相同、短时查询成功、仅有运行状态、通知代次和额度变化都不能触发自动消费。仅在用户开启开关后，对受支持的 Linux 固定身份 Codex 进程使用以下证明。
 
-- Server：`trusted_execution_proof()` 恒为假，自动消费判定（定时 `automatic()` 与 `consume(automatic=True)`）在读取偏好和其他证据之前即拒绝，不发出 `codexUsage.consume`。旧 Connector 上报的 `runningExecutions` 同样无效。
-- Connector：`running_executions()` 恒返回空；`codexUsage.consume` 的 `automatic=true` 请求在到达 helper/供应商之前返回 `unavailable`。原有绑定/撤销逻辑保留为 `bound_running_executions()`，只用于撤销，不作为证明。
-- `GET/PATCH /api/v2/preferences/ai` 与 `GET /api/v2/quota/codex/reset-credits` 增加只读字段 `autoConsumeRestriction`：当前为 `"execution_identity_unverified"`，为 `null` 表示不受限（旧 Server 无此字段）。该字段不可写（PATCH 携带返回 422）。开关和阈值仍按原契约保存。
-- 手动 `POST /quota/codex/reset-credits/consume` 不受影响。
-- 未来若要恢复，需批准并实现由执行宿主提供的逐次执行身份证明；不新增其他入口。
+- 同一账号绑定多台设备时优先选择有活动任务的在线设备。读取卡片失败后可改读同账号的其他在线来源，不会将消费请求重发到其他设备。
+- 受信启动器在原生进程启动前监视文件登录凭据，限制为直接使用官方 OpenAI 提供方的 ChatGPT 进程。检测到写入、替换、切换、认证事件、监视异常或不支持的配置时不提供证明。切换回来也不恢复旧进程的授权。普通对话仍可继续。
+- 同一 AA 用户切换 Codex 账号后，开关和两项阈值保留。新任务触发本设备、本运行时在下一轮重新识别账号，旧识别结果不得覆盖新映射。每个账号分别核对周额度、卡和消费记录。
+- 本机观察器的只读请求 `aa/codexLoginState` 仅返回 `restartRequired`。开启自动用卡后，在本地新建会话或开始新轮次前，若登录文件已变且没有执行、审批或派发在途，则先启动新的 Codex 进程。新进程必须重新取得登录和本轮实际用量证明。旧轮次永远不能借新进程取得授权，旧任务仍在执行时不打断它。切号本身不扣卡。
+- 本地只读观察器要求原生线程、直接启动的轮次、该轮非零用量通知、仍未结束和本次供应商用量认证使用的同一份登录文件。文件标识只在设备本地比对。旧版、IPC 转发、无用量、账号不匹配一律跳过。
+- 内部 codexUsage.read 在 runningExecutions 的每项增加 proof 字段，取值 linux-file-turn-v1。Server 核对本人的设备、运行时及活动会话。自动消费回传原证明和 weeklyGuard（resetsAt 毫秒、remainingPercent 门槛、minHours 门槛）。设备复核活跃执行，固定身份 helper 重新读取供应商周窗口和卡片，凭据、时刻、卡片或阈值不符时拒绝。无需改变手动消费协议。
+- preferences/ai 与 quota/codex/reset-credits 增加只读 autoConsumeMode=linux-file-turn-v1，autoConsumeRestriction 仍为只读，通用设置不代表具体账号已核实。未取得证明时可预先启用开关，只有满足条件的轮次才会使用。quota/codex/reset-credits 的账号增加 executionConfirmed 布尔值，不公开内部证明或供应商身份。默认关闭。
+- Claude Code 的免费重置目前只能由用户在官方界面确认，DeepSeek API 余额不参与本协议。
+
+重置卡列表中的账号新增只读字段 usageIdentityConfirmed 和 resetThresholdReached。
+前者只表示供应商用量身份与该账号匹配，后者在匹配、额度新鲜且达到用户设定阈值时为真。
+这两个字段本身不授权自动扣卡。账号原始标识和逐次执行信息不下发客户端。

@@ -134,6 +134,12 @@ class DshRuntime(AgentRuntime):
             connector_id=self.host.connector_id,
         )
 
+    async def discuss(self, model, effort, prompt):
+        await self._ensure_client()
+        if not getattr(self, "committee_text", False) or self._client is None:
+            raise RuntimeUnavailableError("DSH Bridge 不支持无工具讨论，请升级")
+        return await self._client.request("committeeText", {"model": model, "effort": effort, "prompt": prompt}, timeout=115)
+
     async def list_model_catalog(self, query: str | None = None, limit: int = 100) -> RuntimeModelCatalog:
         return models.model_catalog(await self._request("listModels", {"query": query, "limit": limit}))
 
@@ -520,6 +526,7 @@ class DshRuntime(AgentRuntime):
             if self._stopping or not client.connected:
                 raise RuntimeUnavailableError("DSH bridge is stopping")
             self._client = client
+            self.committee_text = result.get("features", {}).get("committeeText") is True
             self._sync_mode = "events" if result.get("features", {}).get("syncMode") == "events" else "polling"
             if self._sync_mode == "events":
                 await self.host.runtime_health_update("starting", phase={

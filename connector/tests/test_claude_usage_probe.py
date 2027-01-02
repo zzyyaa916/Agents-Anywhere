@@ -27,7 +27,9 @@ class Response:
 def test_local_request_uses_installed_version_and_never_returns_credentials(tmp_path, monkeypatch):
     config = tmp_path / ".claude"; config.mkdir()
     (config / ".credentials.json").write_text(json.dumps({"claudeAiOauth": {"accessToken": "synthetic-local-only", "refreshToken": "synthetic-refresh", "expiresAt": 9999999999999}}))
-    monkeypatch.setenv("HOME", str(tmp_path)); monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))  # Path.home() on Windows
+    monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
     calls = []
     def version(args, **kwargs):
         assert args == ["/installed/claude", "--version"]

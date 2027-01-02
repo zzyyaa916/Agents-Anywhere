@@ -186,7 +186,11 @@ export class DashboardApi {
     )
   }
 
-  deleteSession(token: string, sessionId: string): Promise<void> {
+  async deleteSession(token: string, sessionId: string, forceStop = false): Promise<void> {
+    if (forceStop) {
+      await this.client.post(`/sessions/${encodeURIComponent(sessionId)}/runtime/interrupt`, {}, { token });
+      return this.client.delete(`/sessions/${encodeURIComponent(sessionId)}/contents?forceStop=true`, { token, signal: AbortSignal.timeout(165000) });
+    }
     return this.client.delete(`/sessions/${encodeURIComponent(sessionId)}/contents`, { token, signal: AbortSignal.timeout(165000) });
   }
 

@@ -109,6 +109,19 @@ async def cleanup_deleted_history(
             raise
 
 
+async def _confirm_stopped(manager, session):
+    # Never fall back to cached state or default a missing status to idle.
+    target = {"sessionId": session.id, "runtime": session.runtime,
+              "runtimeId": session.runtimeId or session.runtime,
+              "externalSessionId": session.externalSessionId}
+    reply = await manager.request(session.connectorId, "session.state", {**target, "cleanupProbe": True}, timeout=5)
+    state = reply.get("state") if isinstance(reply, dict) else None
+    if (not isinstance(state, dict) or state.get("status") not in {"idle", "completed", "interrupted"}
+            or any(state.get(k, reply.get(k)) != v for k, v in target.items())
+            or any(k in reply and reply[k] != target[k] for k in ("runtime", "runtimeId"))):
+        raise HistoryDeletionConflict([session.id])
+
+
 async def delete_history_data(
     object_id: str,
     *,
@@ -121,6 +134,7 @@ async def delete_history_data(
     terminals: TerminalBroker | None = None,
     manager: Any = None,
     delete_contents: bool = False,
+    force_stop: bool = False,
 ) -> list[str]:
     try:
         connector_id, ids = await store.history_deletion_target(
@@ -166,6 +180,17 @@ async def delete_history_data(
             for sid, state in states.items()
             if state.status in BUSY_SESSION_STATUSES
         }
+        stopped = None
+        if force_stop:
+            if project or not delete_contents or ids != [object_id] or manager is None:
+                raise HistoryDeletionConflict(ids)
+            session = await store.get_session(object_id, user_id=user_id)
+            if not session.takeover or not session.externalSessionId or session.connectorId != connector_id:
+                raise HistoryDeletionConflict(ids)
+            previous = await store.get_active_run(object_id)
+            stopped = (session.updatedSeq, previous and (previous["startedAt"], previous["updatedAt"]))
+            await _confirm_stopped(manager, session)
+            busy.clear()
         if busy:
             raise HistoryDeletionConflict(sorted(busy))
         if expected_count is not None and len(ids) != expected_count:
@@ -199,6 +224,11 @@ async def delete_history_data(
             if device_cleanup:
                 latest = await runtime_state_cache.get_many(ids)
                 busy.update(sid for sid, state in latest.items() if state.status in BUSY_SESSION_STATUSES)
+                if force_stop:
+                    if latest != states:
+                        raise HistoryDeletionConflict(ids)
+                    await _confirm_stopped(manager, session)
+                    busy.clear()
                 if busy:
                     raise HistoryDeletionConflict(sorted(busy))
             ids = await store.delete_history(
@@ -207,6 +237,7 @@ async def delete_history_data(
                 project=project,
                 expected_count=expected_count,
                 cached_busy=busy,
+                **({"confirmed_stopped": stopped} if stopped is not None else {}),
                 **({"device_cleanup": device_cleanup} if device_cleanup is not None else {}),
             )
             committed = True

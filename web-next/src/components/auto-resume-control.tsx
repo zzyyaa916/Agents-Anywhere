@@ -1,13 +1,18 @@
 "use client";
 import * as React from "react";
 import { autoResumeApi, type ResumeView } from "@/features/auto-resume/api";
-export function AutoResumeControl({
-  token,
-  sessionId,
-}: {
+type ControlProps = {
   token: string;
   sessionId: string;
-}) {
+  runtime?: string;
+  runtimeStatus?: string;
+};
+
+export function AutoResumeControl(props: ControlProps) {
+  return useAutoResumeControl(props).control;
+}
+
+export function useAutoResumeControl({ token, sessionId, runtime, runtimeStatus }: ControlProps) {
   const key = JSON.stringify([token, sessionId]),
     active = React.useRef(key);
   active.current = key;
@@ -21,14 +26,15 @@ export function AutoResumeControl({
     [error, setError] = React.useState("");
   const data = saved?.key === key ? saved.view : null;
   React.useEffect(() => {
+    if (!token || !sessionId) return;
     let current = true;
-    setBusy(false);
+    setBusy(saving.current === key);
     setError("");
     const read = () => {
       if (saving.current === key) return;
       const request = ++revision.current;
       void autoResumeApi.get(token, sessionId).then((view) => {
-        if (current && revision.current === request) setSaved({ key, view });
+        if (current && revision.current === request) { setSaved({ key, view }); setError(""); }
       }).catch(() => {
         if (current && revision.current === request) setError("自动续跑状态读取失败");
       });
@@ -39,7 +45,7 @@ export function AutoResumeControl({
       current = false;
       clearInterval(timer);
     };
-  }, [token, sessionId, key]);
+  }, [token, sessionId, key, runtimeStatus]);
   const enabled = !!data?.available && data.enabled;
   const stateText = !data
     ? error || "正在检查可用性"
@@ -48,17 +54,29 @@ export function AutoResumeControl({
         ? "已开启，恢复后仍须服务端确认"
         : "已关闭"
       : data.reason ?? "";
+  const hint = runtime === "codex"
+    ? "额度耗尽后暂停。原账号恢复或你在同一设备切换到有额度的 Codex 账号后，核实通过会在原会话继续。"
+    : runtime === "claude"
+      ? "Claude Code 会在原账号额度恢复并通过核实后继续本会话。"
+      : runtime === "dsh"
+        ? "DeepSeek Harness 会在原账号余额恢复并通过核实后继续本会话。"
+        : "额度或余额恢复并通过核实后继续原会话。";
+  const states: Record<string, string> = {
+    waiting: data?.pending?.type === "balance" ? "余额不足" : "等待额度恢复", claimed: "正在核实", sending: "正在投递", sent: "续跑消息已投递",
+    unknown: "投递结果待核查", expired: "等待已过期", capped: "已达续跑上限",
+    cancelled: "已取消", unsupported: "暂不支持",
+  };
   const pendingText = data?.pending
-    ? ` · ${data.pending.state} · 连续续跑 ${data.pending.attempt}/3`
+    ? ` · ${states[data.pending.state] ?? "待核实"} · 连续续跑 ${data.pending.attempt}/3`
     : "";
-  return (
+  const control = (
     <div
       className="flex items-center text-xs text-muted-foreground"
       data-slot="session-auto-resume"
-      title={`连接断开恢复后，自动把排队的指令发出去 · ${stateText}${pendingText}`}
+      title={`${hint} · ${stateText}${pendingText}`}
     >
       <label className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap">
-        <span className="max-[820px]:hidden">自动续跑</span>
+        <span>自动续跑</span>
         <span className="relative inline-flex h-[18px] w-8 items-center">
           <input
             type="checkbox"
@@ -98,6 +116,7 @@ export function AutoResumeControl({
         </span>
       </label>
       <span className="sr-only" role="status">
+        {hint}
         {stateText}
         {pendingText}
       </span>
@@ -108,4 +127,5 @@ export function AutoResumeControl({
       )}
     </div>
   );
+  return { control, view: error ? null : data };
 }

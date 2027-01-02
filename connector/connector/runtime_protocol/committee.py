@@ -12,7 +12,19 @@ def member_target(entry, provider):
     if entry is None or entry.status != "running" or entry.config is None:
         return None
     target = probe_target(entry.config.values, provider.model_connection)
-    return None if isinstance(target, ModelProbeResult) else target
+    if not isinstance(target, ModelProbeResult):
+        return target
+    if target.code not in {"not_configured", "model_connection_unsupported"}:
+        return None
+    instance = getattr(entry, "runtime", None)
+    native = getattr(instance, "native_runtime", instance)
+    if entry.runtime_type in {"codex", "claude", "claude_code"} or (
+        entry.runtime_type == "dsh" and getattr(native, "committee_text", False)
+    ):
+        from connector.runtime_protocol.native_discussion import NativeMember
+
+        return NativeMember(entry.runtime_type)
+    return None
 
 
 def selected_target(target, catalog, model=None, effort=None):
@@ -25,7 +37,7 @@ def selected_target(target, catalog, model=None, effort=None):
     if model is None and effort is None:
         return target
     selected = next(
-        (m for m in catalog.models if m.id == (model or target.model)), None
+        (m for m in catalog.models if (m.id == (model or target.model) if model or target.model else m.default)), None
     )
     if selected is None or not selected.enabled:
         raise ValueError("committee_model_unavailable")

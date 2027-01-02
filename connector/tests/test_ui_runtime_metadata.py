@@ -156,3 +156,45 @@ def test_enrollment_config_is_private_and_cannot_overwrite(tmp_path):
     assert path.stat().st_mode & 0o077 == 0
     with pytest.raises(FileExistsError):
         save_enrollment_config(path, config)
+
+
+def test_limit_stops_clock_once_and_only_new_execution_can_restart_it(monkeypatch):
+    async def run():
+        events = []
+        now = 100
+        monkeypatch.setattr("connector.server.runtime_host.time", SimpleNamespace(time=lambda: now))
+
+        async def notify(method, params):
+            if method == "timeline.itemUpsert":
+                events.append(params["item"])
+
+        host = ConnectorRuntimeHost("device", notify, None)
+
+        async def state(status, turn, error=None):
+            await host.session_state_update(
+                "session", "codex", status=status, external_session_id="native",
+                metadata={"turnId": turn}, error=error,
+            )
+
+        await state("running", "a")
+        now += 8
+        limit = {"code": "usage_limit_reached"}
+        await state("error", "a", limit)
+        now += 3600
+        await state("error", "a", limit)
+        await host.session_turn_ended("session", "codex", turn_id="a", outcome="failed")
+        assert len(events) == 2 and events[0]["id"] == events[1]["id"]
+        assert events[1]["content"]["completedAt"] == 108000
+        await state("running", "b")
+        await state("error", "a", limit)
+        await host.session_turn_ended("session", "codex", turn_id="a", outcome="failed")
+        await host.session_turn_ended("session", "codex", external_session_id="other")
+        assert len(events) == 3 and events[-1]["id"] != events[0]["id"]
+        now += 6
+        await host.session_turn_ended("session", "codex", turn_id="b", outcome="failed")
+        await state("error", "b", limit)
+        final = events[-1]["content"]
+        assert len(events) == 4 and final["interrupted"]
+        assert final["completedAt"] - final["startedAt"] == 6000
+
+    asyncio.run(run())

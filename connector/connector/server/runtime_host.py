@@ -265,6 +265,18 @@ class ConnectorRuntimeHost(RuntimeHostClient):
         timing_key = (_runtime_id_from_metadata(instance_metadata) or runtime, session_id)
         timing = self._turn_timings.get(timing_key)
         native_turn = instance_metadata.get("turnId") or instance_metadata.get("turn_id")
+        if status == "error" and is_usage_limit(runtime, error):
+            instance_metadata["quotaLimited"] = True
+            status_reason = "usage_limit"
+
+        if status == "error" and runtime == "dsh" and error and error.get("code") == "ACCOUNT_QUOTA":
+            instance_metadata["balanceLimited"] = True
+            status_reason = "balance_insufficient"
+        interrupted = status == "error" and (
+            instance_metadata.get("quotaLimited") is True or instance_metadata.get("balanceLimited") is True
+        )
+        if timing and status != "running" and not self._matches_timing(timing, external_session_id, native_turn):
+            timing = None
         if status == "running" and (timing is None or timing.get("completedAt") is not None
             or (external_session_id is not None and timing.get("externalSessionId") is not None
                 and timing["externalSessionId"] != external_session_id)
@@ -281,14 +293,9 @@ class ConnectorRuntimeHost(RuntimeHostClient):
                 timing["externalSessionId"] = external_session_id
             if timing.get("turnId") is None and native_turn is not None:
                 timing["turnId"] = native_turn
+            if interrupted and timing["completedAt"] is None:
+                await self._finish_timing(session_id, runtime, timing_key[0], timing, interrupted=True)
             instance_metadata.update(turnStartedAt=timing["startedAt"], turnCompletedAt=timing["completedAt"])
-        if status == "error" and is_usage_limit(runtime, error):
-            instance_metadata["quotaLimited"] = True
-            status_reason = "usage_limit"
-
-        if status == "error" and runtime == "dsh" and error and error.get("code") == "ACCOUNT_QUOTA":
-            instance_metadata["balanceLimited"] = True
-            status_reason = "balance_insufficient"
         payload: dict[str, Any] = {
             "sessionId": session_id,
             "runtime": runtime,
@@ -323,14 +330,11 @@ class ConnectorRuntimeHost(RuntimeHostClient):
         instance_metadata = dict(metadata or {})
         runtime_id = _runtime_id_from_metadata(instance_metadata) or runtime
         timing = self._turn_timings.get((runtime_id, session_id))
-        if timing and timing.get("completedAt") is None and (
-            timing.get("turnId") is None or turn_id is None or timing["turnId"] == turn_id
-        ):
-            timing["completedAt"] = int(time.time() * 1000)
+        if timing and timing["completedAt"] is None and self._matches_timing(timing, external_session_id, turn_id):
             timing["turnId"] = turn_id or timing.get("turnId")
+            await self._finish_timing(session_id, runtime, runtime_id, timing, interrupted=outcome == "failed")
             instance_metadata.update(startedAt=timing["startedAt"], completedAt=timing["completedAt"],
                 timestampSource="connector_observed")
-            await self._publish_turn_timing(session_id, runtime, runtime_id, timing)
         payload: dict[str, Any] = {
             "sessionId": session_id,
             "runtime": runtime,
@@ -342,10 +346,23 @@ class ConnectorRuntimeHost(RuntimeHostClient):
         }
         await self._notify_server("session.turnEnded", _drop_none(payload))
 
+    @staticmethod
+    def _matches_timing(timing, external_session_id, turn_id):
+        return all(value is None or timing.get(key) in (None, value)
+                   for key, value in (("externalSessionId", external_session_id), ("turnId", turn_id)))
+
+    async def _finish_timing(self, session_id, runtime, runtime_id, timing, *, interrupted):
+        # Some providers send only the quota error, others also send turnEnded.
+        timing["completedAt"] = max(timing["startedAt"], int(time.time() * 1000))
+        timing["interrupted"] = interrupted
+        await self._publish_turn_timing(session_id, runtime, runtime_id, timing)
+
     async def _publish_turn_timing(self, session_id, runtime, runtime_id, timing):
         content = {"kind": "turn_timing", "text": "本轮用时", "turnId": timing.get("turnId"),
             "startedAt": timing["startedAt"], "completedAt": timing["completedAt"],
             "timestampSource": "connector_observed"}
+        if timing.get("interrupted"):
+            content["interrupted"] = True
         await self.timeline_item_upsert(RuntimeTimelineItem(
             id=timing["id"], session_id=session_id, type="system", role="system", status="done",
             order_seq=0, content=content, content_hash=hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest(),

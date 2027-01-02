@@ -222,6 +222,9 @@ def test_timeout_is_durable_unknown_and_never_retried(local):
 
 
 def test_standalone_fixed_identity_helper_keeps_auth_local_and_replays_receipt(local):
+    import os
+    from unittest.mock import patch
+
     from connector.runtimes.codex.usage_protocol import run
 
     home, _ = local
@@ -238,10 +241,15 @@ def test_standalone_fixed_identity_helper_keeps_auth_local_and_replays_receipt(l
     assert reading["resetCredits"]["available"] == 1
     assert "fake-native-token" not in json.dumps(reading)
     command = {"action": "consume", "creditId": "fake-card", "idempotencyKey": "request-broker-1"}
-    assert run(command, home=home, fetch=fetch) == {"outcome": "already_used"}
+    receipt = home / ".aa-reset-receipts.sqlite3"
+    with patch.object(os, "open", wraps=os.open) as opened:
+        assert run(command, home=home, fetch=fetch) == {"outcome": "already_used"}
+    opened.assert_any_call(receipt, os.O_CREAT | os.O_RDWR, 0o600)
     assert run(command, home=home, fetch=fetch) == {"outcome": "already_used"}
     assert len(calls) == 2
-    assert (home / ".aa-reset-receipts.sqlite3").stat().st_mode & 0o077 == 0
+    assert receipt.is_file()
+    if os.name == "posix":
+        assert receipt.stat().st_mode & 0o077 == 0
 
 
 def test_fixed_identity_helper_runs_without_connector_imports_or_real_credentials(local):

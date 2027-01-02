@@ -22,6 +22,7 @@ export type JobOccurrence = {
 }
 
 export type ScheduledJob = {
+  selections?: Record<string, string | null>
   id: string
   name?: string | null
   content: string

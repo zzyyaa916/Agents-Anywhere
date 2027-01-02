@@ -51,7 +51,7 @@ import type {
 import { useTranslations } from "next-intl"
 import { InteractionCard, NotificationCard } from "@/components/session/session-approval-card"
 import { SessionSkeleton, SessionSkeletonInline } from "@/components/session/session-skeleton"
-import { isTiming, replyTimes, timestamp, timingRows, type TurnTime } from "@/components/session/turn-timing"
+import { isResumeStart, isTiming, replyTimes, timestamp, timingRows, type TurnTime } from "@/components/session/turn-timing"
 import { TimelineEntry } from "@/components/session/session-timeline-entry"
 import { TurnActions, type TurnAction } from "@/components/session/turn-actions"
 import {
@@ -1746,9 +1746,10 @@ export function SessionDetail({
   const planEcho = React.useMemo(() => planEchoFilter(planning.state, planning.documents), [planning.state, planning.documents])
   const priorTiming = runtimeState?.metadata.precedingTurnTiming
   const turnItems = React.useMemo(() => timingRows((state?.items ?? []).filter(isVisibleTimelineItem), priorTiming), [state?.items, priorTiming])
-  const latestClock = turnItems.filter(isTiming).at(-1)?.content
-  const startedAt = timestamp(runtimeState?.metadata.activeRunStartedAt)
-    ?? (latestClock?.completedAt == null ? timestamp(latestClock?.startedAt) : null)
+  const lastBoundary = turnItems.filter(item => isTiming(item) || isResumeStart(item)).at(-1)
+  const latestClock = lastBoundary && isTiming(lastBoundary) ? lastBoundary.content : undefined
+  const startedAt = (latestClock?.completedAt == null ? timestamp(latestClock?.startedAt) : null)
+    ?? timestamp(runtimeState?.metadata.activeRunStartedAt)
     ?? (runtimeState?.metadata.turnCompletedAt == null ? timestamp(runtimeState?.metadata.turnStartedAt) : null)
   // Keep the same time origin as the timer moves between assistant paragraphs.
   const anchor = React.useMemo(() => {
@@ -1761,14 +1762,14 @@ export function SessionDetail({
   const timelineGroups = React.useMemo(
     () => groupTimelineItems(
       (state?.items ?? []).filter(item => isVisibleTimelineItem(item) && planEcho(item, messageText(item))),
-      interactionTargetIds,
+      interactionTargetIds, turnTimes,
     ),
-    [interactionTargetIds, planEcho, state?.items],
+    [interactionTargetIds, planEcho, state?.items, turnTimes],
   )
   const pendingHeading = !creationFailed && turnInProgress && !timelineGroups.some(group =>
     group.kind === "single" && turnTimes.get(group.item.id)?.end === null)
   const headingIndex = pendingHeading ? timelineGroups.map(group =>
-    group.kind === "single" && group.item.role === "user").lastIndexOf(true) + 1 : -1
+    group.kind === "single" && (group.item.role === "user" || isResumeStart(group.item))).lastIndexOf(true) + 1 : -1
   const thinking = !creationFailed && (runtimeStatus === "running" || runtimeStatus === "waiting" || runtimeStatus === "pending")
   const planPlacement = React.useMemo(
     () => placePlanDocuments(planning.documents, timelineGroups.map(group => ({ key: timelineGroupKey(group), items: timelineGroupItems(group) }))),
@@ -1880,7 +1881,7 @@ export function SessionDetail({
             ) : null}
             {loading && !state ? <SessionSkeletonInline /> : null}
             {state &&
-            timelineGroups.length === 0 &&
+            !turnInProgress && timelineGroups.length === 0 &&
             !planning.state?.draft && planning.documents.length === 0 && planning.state?.effectiveMode !== "plan" &&
             detachedInteractions.length === 0 &&
             detachedNotifications.length === 0 &&
@@ -2286,7 +2287,7 @@ function buildTurnActionsByGroupKey(
   return actions
 }
 
-export function groupTimelineItems(items: TimelineItem[], interactionTargetIds: Set<string>): TimelineGroup[] {
+export function groupTimelineItems(items: TimelineItem[], interactionTargetIds: Set<string>, times?: ReadonlyMap<string, TurnTime>): TimelineGroup[] {
   const groups: TimelineGroup[] = []
   let pendingTools: TimelineItem[] = []
   let pendingKind: ReturnType<typeof activityKind> = null
@@ -2335,7 +2336,7 @@ export function groupTimelineItems(items: TimelineItem[], interactionTargetIds: 
   }
 
   for (const item of items) {
-    if (isTiming(item)) { flushTools(); continue }
+    if (isTiming(item) && !times?.has(item.id)) { flushTools(); continue }
     const agentParentId = nestedAgentParentId(item)
     if (agentParentId && !interactionTargetIds.has(item.id)) {
       flushReconnects()
@@ -2534,6 +2535,7 @@ export function TimelineGroupEntry({
       />
     )
   }
+  if (isTiming(group.item) && turnTime) return <AssistantClockHeading session={session} time={turnTime} />
   return (
     <TimelineEntry
       token={token}

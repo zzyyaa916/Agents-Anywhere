@@ -227,5 +227,5 @@ def test_unavailable_member_has_explicit_chinese_reason(setup):
         return {"members": []}
 
     s.committee.rpc.request = unavailable
-    with pytest.raises(ValueError, match="仅原生 OAuth 成员暂不可参加"):
+    with pytest.raises(ValueError, match="不支持无工具讨论"):
         create(s)

@@ -199,6 +199,7 @@ def create_app(
             if os.environ.get("AGENT_SERVER_AUTO_RESUME_POLLING", "1") != "0":
                 from agent_server.services.auto_resume.service import run_auto_resumes
                 auto_resume_task = asyncio.create_task(run_auto_resumes(lambda: auto_resume.service(SimpleNamespace(app=app))))
+            app.state.auto_resume_task = auto_resume_task
             from agent_server.api.scheduled_jobs import service as scheduled_service
             from agent_server.services.scheduled_jobs import run_scheduled_jobs
             if os.environ.get("AGENT_SERVER_SCHEDULED_JOBS", "1") != "0":
@@ -281,7 +282,7 @@ def create_app(
                                 finally:
                                     await app.state.store.close()
 
-    app = FastAPI(title="Agent Server", version="2.9.8", lifespan=lifespan)
+    app = FastAPI(title="Agent Server", version="2.9.9", lifespan=lifespan)
     app.add_exception_handler(
         ConnectorServiceError,
         error_handlers.connector_service_error_handler,

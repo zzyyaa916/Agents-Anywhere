@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, SlidersHorizontal } from "lucide-react"
 import { useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
@@ -21,6 +21,7 @@ type SessionViewHeaderProps = {
   /** Review-loop state; `decision_required` shows 熔断待拍板 instead of the runtime label. */
   reviewState?: string | null
   autoResume?: React.ReactNode
+  resumeView?: import("@/features/auto-resume/api").ResumeView | null
   review?: React.ReactNode
   forwardControl?: React.ReactNode
   checkpoints?: React.ReactNode
@@ -29,7 +30,7 @@ type SessionViewHeaderProps = {
   onBack?: () => void
 }
 
-type StatusTone = "neutral" | "green" | "amber" | "red"
+type StatusTone = "neutral" | "green" | "amber" | "red" | "blue"
 
 const STATUS_TONE: Record<SessionStatusLabelKey, StatusTone> = {
   idle: "neutral",
@@ -40,12 +41,16 @@ const STATUS_TONE: Record<SessionStatusLabelKey, StatusTone> = {
   error: "red",
   limited: "red",
   suspectedStuck: "amber",
+  quotaRecovery: "blue",
+  balanceRecovery: "blue",
+  resuming: "blue",
   pendingReview: "amber",
   fuse: "red",
 }
 
 const TONE_CLASS: Record<StatusTone, string> = {
   neutral: "bg-secondary text-muted-foreground",
+  blue: "bg-[#e9f3fd] text-[#23689e]",
   green: "bg-[#e9f6ef] text-[#17794a]",
   amber: "bg-[#fdf5e4] text-[#9a6a08]",
   red: "bg-[#fdeeee] text-[#b42b2b]",
@@ -53,6 +58,7 @@ const TONE_CLASS: Record<StatusTone, string> = {
 
 const DOT_CLASS: Record<StatusTone, string> = {
   neutral: "bg-[#c8c8c0]",
+  blue: "bg-[#23689e]",
   green: "bg-[#1f9d55]",
   amber: "bg-[#d9930d]",
   red: "bg-[#d93b3b]",
@@ -74,6 +80,7 @@ export function SessionViewHeader({
   status,
   reviewState,
   autoResume,
+  resumeView,
   review,
   forwardControl,
   checkpoints,
@@ -84,7 +91,10 @@ export function SessionViewHeader({
   const tStatus = useTranslations("dashboard.sessionStatus")
   const tSession = useTranslations("dashboard.session")
 
-  const statusKey = sessionHeaderStatusKey(status, { reviewState })
+  const [expanded, setExpanded] = React.useState(false)
+  const [tools, setTools] = React.useState(false)
+  React.useEffect(() => { setExpanded(false); setTools(false) }, [session.id])
+  const statusKey = sessionHeaderStatusKey(status, { reviewState, resume: resumeView })
   const statusLabel = tStatus(statusKey)
   const tone = STATUS_TONE[statusKey]
   const runtimeName = session.runtimeName?.trim() || runtimeLabel(sessionRuntimeType(session))
@@ -93,7 +103,7 @@ export function SessionViewHeader({
   return (
     <header
       data-slot="session-header"
-      className="flex shrink-0 flex-wrap items-center gap-2.5 border-b border-border bg-card px-[18px] py-[9px] max-[821px]:flex-wrap max-[821px]:gap-x-1 max-[821px]:gap-y-0.5 max-[821px]:px-2"
+      className="@container flex shrink-0 flex-wrap items-center gap-2 border-b border-border bg-card px-[18px] py-[9px] max-[821px]:px-2"
     >
       {onBack ? (
         <button
@@ -108,23 +118,25 @@ export function SessionViewHeader({
         </button>
       ) : null}
 
-      <div className="min-w-0 flex-1 max-[821px]:min-w-[44px]">
-        <div
+      <div className="min-w-0 flex-1 @min-[700px]:min-w-56">
+        <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}
           data-slot="session-title"
-          className="truncate text-[15px] font-semibold leading-[1.3]"
+          className={cn("w-full text-left text-[15px] font-semibold leading-[1.35] [overflow-wrap:anywhere]",
+            expanded ? "max-h-32 overflow-y-auto" : "line-clamp-2")}
           title={session.title ?? ""}
         >
           {session.title}
-        </div>
-        <div
-          data-slot="session-meta"
-          className="truncate text-xs leading-[1.3] text-muted-foreground max-[821px]:hidden"
-        >
+        </button>
+        <div data-slot="session-meta" className="truncate text-xs leading-[1.4] text-muted-foreground" title={meta}>
           {meta}
         </div>
       </div>
-
-      <div className="flex shrink-0 items-center gap-1.5 max-[821px]:gap-1">
+      <button type="button" title="会话工具" aria-label="会话工具" aria-expanded={tools}
+        onClick={() => setTools(!tools)}
+        className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary @min-[700px]:order-2">
+        <SlidersHorizontal className="size-4" />
+      </button>
+      <div className="flex basis-full flex-wrap items-center gap-1.5 @min-[700px]:basis-auto">
         <span
           data-slot="session-status"
           className={cn(
@@ -142,7 +154,8 @@ export function SessionViewHeader({
         {autoResume}
         {review}
         {forwardControl}
-        <span aria-hidden="true" className="mx-0.5 h-5 w-px shrink-0 bg-border max-[821px]:hidden" />
+      </div>
+      <div className={cn("order-3 w-full items-center justify-end gap-3 border-t pt-2", tools ? "flex" : "hidden")}>
         {checkpoints}
         <button
           type="button"
@@ -162,12 +175,6 @@ export function SessionViewHeader({
         </button>
       </div>
 
-      <div
-        data-slot="session-meta-mobile"
-        className="hidden w-full min-w-0 whitespace-nowrap text-xs leading-[1.3] text-muted-foreground max-[821px]:block"
-      >
-        {meta}
-      </div>
     </header>
   )
 }

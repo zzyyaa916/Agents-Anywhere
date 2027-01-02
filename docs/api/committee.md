@@ -2,6 +2,8 @@
 
 沿用 `/api/v2/committees`，成员仍以 `runtimeId` 标识。
 
+讨论使用模型和思考强度各自的 `id`。从任务组创建讨论时，服务端按成员设备的当前模型目录将 `selections.model` 还原为这两个字段。从讨论创建任务时，有思考强度就使用对应的 `reasoningItems[].selectionId`，否则使用模型的 `selectionId`。找不到唯一匹配时停止转换，保留原组。
+
 - 创建成员支持 `model: string|null`、`effort: string|null`、
   `speakMode: silent|mention_only|active`（新客户端默认 `active`）。
 - 兼容旧字段 `activity: silent|mentioned|active`；两个字段同时传入必须一致。
@@ -28,3 +30,8 @@
 [Claude effort](https://platform.claude.com/docs/en/build-with-claude/effort)。
 
 全局熔断阈值见 [界面偏好](ui-backend.md)：创建时未传 `maxRounds` 会继承用户阈值，每轮边界重新读取阈值；达到阈值且仍有点名目标时状态为 `decision_required`，等待用户新消息授权下一组轮次。
+
+原有 committee.members / committee.turn 支持原生无工具推理。显式模型网关优先，网关失败不自动切换账号。
+没有显式网关时仅使用可验证的无工具后端。Codex 需要 isolatedDynamicTools，Claude 需要禁用工具、插件和 MCP。
+讨论内容只通过标准输入传递，不使用项目目录和原有会话。旧 Connector 仍可能返回不可用。
+DSH Bridge 在初始化时报告 features.committeeText。仅支持该能力时启用 committeeText(model, effort, prompt)，用所选 provider 的原生 LLM 文本流回答，不打开既有会话或分配工具。

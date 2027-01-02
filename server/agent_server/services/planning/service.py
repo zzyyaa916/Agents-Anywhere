@@ -100,7 +100,8 @@ class PlanningService:
         return PlanningResponse.model_validate(saved)
 
     async def execute(
-        self, session: SessionView, payload: PlanningRequest, *, user_id: str
+        self, session: SessionView, payload: PlanningRequest, *, user_id: str,
+        resume_account: str | None = None, auto_reset_binding: bool = False,
     ) -> PlanningResponse:
         request = payload.model_dump(mode="json", exclude_none=True)
         if not payload.skills:
@@ -124,11 +125,16 @@ class PlanningService:
         )
         if previous is not None:
             return PlanningResponse.model_validate(previous)
+        # Keep internal delivery guards out of the plan, its digest and persisted result.
+        params = {**self.scope(session), "request": request}
+        if resume_account:
+            params["resumeAccountKey"] = resume_account
+            params["autoResetAccountBinding"] = auto_reset_binding
         try:
             raw = await self.gateway.request(
                 session.connectorId,
                 "session.planning.execute",
-                {**self.scope(session), "request": request},
+                params,
                 timeout=30,
             )
             result = PlanningResponse.model_validate(raw)

@@ -198,7 +198,9 @@ internal fun settingGroups(admin:Boolean) = buildList {
         Panel {
             Heading(uiText("默认 AI"))
             val choices=inventory().distinctBy {it.kind}
-            Wrap { choices.forEach { d -> Act(d.kind,p.s("defaultRuntime")==d.runtime.runtime){save("defaultRuntime",d.runtime.runtime)} } }
+            AgentCards(choices,choices.find {it.runtime.runtime==p.s("defaultRuntime")}?.key.orEmpty()){
+                save("defaultRuntime",it.runtime.runtime)
+            }
             Heading(uiText("讨论轮数"))
             val rounds=listOf(5,10,20)
             Segments(rounds.map { it.toString() },rounds.indexOf(p.optInt("committeeMaxRounds"))){save("committeeMaxRounds",rounds[it])}
@@ -272,17 +274,10 @@ internal fun settingGroups(admin:Boolean) = buildList {
     var selected by remember {mutableStateOf("")}
     val target=choices.find {it.key==selected} ?: choices.firstOrNull()
     if(target==null){Note(uiText("暂无可用设备"));return}
-    fun label(i:Instance)=i.runtime.s("displayName").ifBlank { i.kind }
-    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-        Box(Modifier.weight(1f)) {
-            SkillSelector(uiText("设备"),target.device.s("name"),choices.distinctBy {it.device.id}.map {it.key to it.device.s("name")}) {
-                if(choices.first { i->i.key==it }.device.id!=target.device.id)selected=it
-            }
-        }
-        Box(Modifier.weight(1f)) {
-            SkillSelector("AI",label(target),choices.filter {it.device.id==target.device.id}.map {it.key to label(it)}){selected=it}
-        }
+    SkillSelector(uiText("设备"),target.device.s("name"),choices.distinctBy {it.device.id}.map {it.key to it.device.s("name")}) {
+        if(choices.first { i->i.key==it }.device.id!=target.device.id)selected=it
     }
+    AgentCards(choices.filter {it.device.id==target.device.id},target.key){selected=it.key}
     key(target.key){ManageSkills(target)}
 }
 @Composable internal fun ManageSkills(target:Instance,existing:Resource?=null) {

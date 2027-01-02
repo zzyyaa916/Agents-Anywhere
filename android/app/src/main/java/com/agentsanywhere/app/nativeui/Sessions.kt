@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.sp
 import com.agentsanywhere.app.R
 import com.agentsanywhere.app.api.*
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.drop
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -35,7 +36,7 @@ import android.provider.OpenableColumns
 
 internal fun stateLabel(s:String)=when(s) {
     "idle"->uiText("空闲");"running"->uiText("正在工作");"pending"->uiText("等待中");"stopping"->uiText("停止中");"waiting_approval"->uiText("等待批准")
-    "error"->uiText("出错");"limited"->uiText("额度受限");"blocked"->uiText("已阻塞");"stalled"->uiText("疑似卡住");"completed","done","success","finished"->uiText("已完成")
+    "error"->uiText("出错");"limited"->uiText("额度受限");"blocked"->uiText("已阻塞");"stalled","suspected_stuck"->uiText("疑似卡住");"completed","done","success","finished"->uiText("已完成")
     "pending_review"->uiText("待审核");"failed"->uiText("失败");"cancelled","canceled"->uiText("已取消")
     "queued"->uiText("排队中");"paused"->uiText("已暂停");"offline"->uiText("离线");"online"->uiText("在线")
     "ready"->uiText("已就绪");"todo"->uiText("待办");"in_progress"->uiText("进行中");"review"->uiText("待审核")
@@ -159,6 +160,18 @@ internal fun stateLabel(s:String)=when(s) {
                 Act(if(s.optBoolean("pinned"))uiText("取消置顶") else uiText("置顶")){change(obj("pinned" to !s.optBoolean("pinned")))}
                 Act(if(archived)uiText("取消归档") else uiText("归档")){change(obj("archived" to !archived))}
                 Act(uiText("删除会话"),enabled=!a.busy,danger=true){confirm=true}
+                var force by remember(s.id){mutableStateOf(false)}
+                if(archived || s.s("status") in listOf("running","stopping","pending","waiting","waiting_approval")){
+                    Act(uiText("强制终止并删除"),enabled=!a.busy,danger=true){force=true}
+                }
+                if(force) Confirm(uiText("强制终止并删除"),uiText("将中止「")+s.s("title").take(60)+uiText("」并永久删除其历史、附件及专属文件。共享项目保留。设备无法确认已停止时不会删除。"),{force=false}){
+                    force=false
+                    a.run {
+                        call("$path/runtime/interrupt","POST",J())
+                        call("$path/contents?forceStop=true","DELETE",J())
+                        edit=null;reload()
+                    }
+                }
             }
         }
         if(confirm) Confirm(uiText("删除会话"),uiText("将永久删除「")+s.s("title").take(80)+uiText("」在服务端和设备上的会话数据、原生聊天历史、上传附件及专属文件。共享项目文件夹保留，此操作无法撤销。"),{confirm=false}) {
@@ -169,6 +182,16 @@ internal fun stateLabel(s:String)=when(s) {
 @Composable internal fun Chat(id:String,nav:Navigation) {
     val path="/sessions/"+id.enc()
     val r=load("$path/snapshot?limit=100",5000)
+    val resume=load("$path/auto-resume",15000)
+    val resumeActions=actions()
+    fun toggleResume(){
+        if(resume.data?.optBoolean("available")!=true)return
+        val enabled=resume.data?.opt("enabled") as? Boolean ?: return
+        resumeActions.run {
+            resume.data=call("$path/auto-resume","PATCH",obj("enabled" to !enabled))
+            resume.refresh()
+        }
+    }
     var draft by rememberSaveable(id){mutableStateOf("")}
     var tool by rememberSaveable(id) {mutableStateOf("")}
     var replyIds by rememberSaveable(id) {mutableStateOf(arrayListOf<String>())}
@@ -201,6 +224,9 @@ internal fun stateLabel(s:String)=when(s) {
     val sendId=rememberSaveable(id,draft,files.map {it.s("fileId")}){operation()}
     val state=r.data?.optJSONObject("state")
     val status=state?.s("status").orEmpty().ifBlank {session?.s("status").orEmpty()}
+    LaunchedEffect(id,status) {
+        if(status.isNotBlank() && !resume.waiting && !resumeActions.busy)resume.refresh()
+    }
     val running=status in listOf("running","waiting","pending","waiting_approval","stopping","blocked")
     val capabilities=r.data?.optJSONObject("effectiveCapabilities")
     val direct=status=="running" && session!=null && sessionCapability(capabilities,session,"session.steer").usable()
@@ -217,11 +243,11 @@ internal fun stateLabel(s:String)=when(s) {
     val mounted=remember(id,active){System.currentTimeMillis()}
     val offset=remember(id,active){snapshot?.time("serverTime")?.let {mounted-it} ?: 0L}
     val meta=state?.optJSONObject("metadata")
-    val start=meta?.time("activeRunStartedAt") ?: view.liveStart
+    val start=view.liveStart ?: meta?.time("activeRunStartedAt")
         ?: meta?.takeIf {it.isNull("turnCompletedAt")}?.time("turnStartedAt")
     val clock=ReplyClock(submitted ?: start?.plus(offset) ?: mounted,null)
     val awaiting=active && view.liveReplyId==null
-    val lastUser=if(awaiting)msgs.lastOrNull {it.s("role")=="user"}?.id else null
+    val headingAfter=if(awaiting)msgs.lastOrNull {it.s("role")=="user" || it.isResumeStart()}?.id else null
     val thinking=status in listOf("running","waiting","pending") || (submitted!=null && !running)
     val tail=msgs.lastOrNull()?.id
     Column(Modifier.fillMaxSize().background(ground)) {
@@ -230,7 +256,7 @@ internal fun stateLabel(s:String)=when(s) {
             ChatButton(ChatGlyph.Back,uiText("返回")){nav.home()}
             return@Column
         }
-        ChatHeader(session,path,{nav.home()}){tool=it}
+        ChatHeader(session,status,resume,resumeActions,::toggleResume,{nav.home()}){tool=it}
         WatchChat(id,r)
         val browsing=HistoryHandoff(session,r.data,r::refresh)
         LazyColumn(Modifier.weight(1f).fillMaxWidth(),state=list,verticalArrangement=Arrangement.spacedBy(12.dp),
@@ -246,13 +272,13 @@ internal fun stateLabel(s:String)=when(s) {
                     }
                 }
             }
-            if(awaiting && lastUser==null)item {PendingReply(session,clock)}
+            if(awaiting && headingAfter==null)item {PendingReply(session,clock)}
             items(msgs,key={it.id}) { item ->
                 Column(Modifier.fillMaxWidth()) {
                     val activity=view.activity[item.id]
                     if(activity!=null) ChatActivity(activity,thinking && item.id==tail,session)
                     else MessageRow(item,session,path,if(item.id==view.liveReplyId)clock else view.times[item.id])
-                    if(awaiting && item.id==lastUser){
+                    if(awaiting && item.id==headingAfter){
                         Spacer(Modifier.height(12.dp))
                         PendingReply(session,clock)
                     }
@@ -280,8 +306,16 @@ internal fun stateLabel(s:String)=when(s) {
                 }
             }
         }
-        LaunchedEffect(tail,thinking) {
-            if(msgs.isNotEmpty() && (list.firstVisibleItemIndex==0 && list.firstVisibleItemScrollOffset==0 || !list.canScrollForward))
+        // A new reply can make canScrollForward true before this effect runs.
+        // Remember whether the reader chose to scroll away from the live end.
+        var follow by remember(id){mutableStateOf(true)}
+        LaunchedEffect(id,list){
+            snapshotFlow { list.isScrollInProgress }.drop(1).collect { moving ->
+                if(!moving)follow=!list.canScrollForward
+            }
+        }
+        LaunchedEffect(id,tail,thinking,view.liveReplyId,headingAfter,view.activity[tail]?.size){
+            if(follow && !list.isScrollInProgress && (msgs.isNotEmpty() || thinking))
                 list.scrollToItem((list.layoutInfo.totalItemsCount-1).coerceAtLeast(0))
         }
         Feedback(a)
@@ -351,11 +385,40 @@ internal fun stateLabel(s:String)=when(s) {
                 Note(session.s("cwd"))
             }
             uiText("自动续跑") -> {
-                val state=load("$path/auto-resume")
-                Status(state)
-                state.data?.let { data ->
-                    val enabled=data.optBoolean("enabled")
-                    Act(if(enabled)uiText("关闭自动续跑") else uiText("开启自动续跑")){a.run {call("$path/auto-resume","PATCH",obj("enabled" to !enabled));state.refresh()}}
+                Status(resume)
+                Feedback(resumeActions)
+                if(session?.s("runtime")=="codex") Note(bilingual(
+                    "额度耗尽后暂停。原账号恢复或你在同一设备切换到有额度的 Codex 账号后，核实通过会在原会话继续。",
+                    "After a limit, resume this conversation when the account recovers or you sign in to another verified Codex account with quota on this device."
+                ),dim)
+                if(session?.s("runtime")=="claude") Note(bilingual(
+                    "检测到原账号额度恢复后，Claude Code 会在原会话继续。",
+                    "Claude Code resumes this conversation when the original account's quota recovers."
+                ),dim)
+                if(session?.s("runtime")=="dsh") Note(bilingual(
+                    "确认原账号余额恢复后，DeepSeek Harness 会在原会话继续。",
+                    "DeepSeek Harness resumes this conversation when the original account's balance recovers."
+                ),dim)
+                resume.data?.let { data ->
+                    if(!data.optBoolean("available")){
+                        Note(data.s("reason").ifBlank {bilingual("当前会话暂不可续跑","Auto resume unavailable")},dim)
+                    }else{
+                        val enabled=data.optBoolean("enabled")
+                        if(enabled)when(data.optJSONObject("pending")?.s("state")){
+                            "waiting" -> Note(if(session?.s("runtime")=="dsh")bilingual("余额不足","Insufficient balance")
+                                else bilingual("等待可用额度","Waiting for quota"),dim)
+                            "claimed" -> Note(bilingual("正在核实","Checking quota"),dim)
+                            "sending" -> Note(bilingual("正在投递","Sending"),dim)
+                            "sent" -> Note(bilingual("续跑消息已投递","Continuation sent"),dim)
+                            "unknown" -> Note(bilingual("投递结果待核查，已停止自动重发","Delivery unconfirmed. Automatic retries stopped."),dim)
+                            "expired" -> Note(bilingual("等待已过期","Wait expired"),dim)
+                            "capped" -> Note(bilingual("已达续跑上限","Resume limit reached"),dim)
+                            "cancelled" -> Note(bilingual("已取消","Cancelled"),dim)
+                            "unsupported" -> Note(bilingual("暂不支持","Unsupported"),dim)
+                        }
+                        Act(if(enabled)uiText("关闭自动续跑") else uiText("开启自动续跑"),
+                            enabled=!resumeActions.busy && data.has("enabled"),click=::toggleResume)
+                    }
                 }
             }
             uiText("项目文件") -> Files(session,insert={ref->
@@ -451,7 +514,7 @@ internal fun stateLabel(s:String)=when(s) {
 }
 @Composable private fun Review(session:J,review:Boolean,nav:Navigation) {
     val path="/sessions/"+session.id.enc()+"/review-loop"
-    val state=load(if(review)path else "")
+    val state=load(if(review)path else "",10000)
     val a=actions()
     val eligible=state.data?.rows("reviewers").orEmpty().map {it.rid}.toSet()
     val instances=inventory().filter {it.device.id==session.cid && it.runtime.rid!=session.rid && (!review || it.runtime.rid in eligible)}
@@ -462,9 +525,8 @@ internal fun stateLabel(s:String)=when(s) {
     var model by remember(selected){mutableStateOf<Selection?>(null)}
     val reviewer=target?.let {obj("runtime" to it.runtime.runtime,"runtimeId" to it.runtime.rid,"selections" to obj("model" to model?.id))}
     Status(state);Feedback(a)
-    instances.forEach {i->Panel(Modifier.clickable {selected=i.key},i.key==selected){
-        Wrap {Mark(i.kind);Heading(i.runtime.s("displayName","runtimeType"))}
-    }}
+    if(instances.isEmpty() && (!review || state.data!=null)) Note(uiText("当前设备没有其他可用的 AI，请先检查设备与模型连接。"))
+    AgentCards(instances,selected){selected=it.key}
     target?.let {i->
         val catalog=load(i.path+"/catalogs/model")
         Status(catalog)
@@ -539,10 +601,12 @@ internal fun stateLabel(s:String)=when(s) {
         Field(uiText("转发说明"),instruction,3){instruction=it}
         Attach("/sessions/"+session.id.enc(),a){files.addAll(it)}
         files.toList().forEach {file->Act(file.s("name")+" ×"){files.remove(file)}}
-        Act(uiText("转发"),true,reviewer!=null && !a.busy && files.size<=10 && instruction.length<=8000){
+        val waiting=session.s("status") in setOf("pending","running","waiting","waiting_approval","stopping","blocked")
+        Note(if(waiting)uiText("请等待当前 AI 完成后再转发。") else uiText("转发将创建独立工作区，需在目标任务中点击启动。"))
+        Act(uiText("转发"),true,!waiting && reviewer!=null && !a.busy && files.size<=10 && instruction.length<=8000){
             a.run {
-                call("/task-groups/from-session/"+session.id.enc()+"/handoffs","POST",obj("operationId" to transferId,"slot" to 0,"mode" to if(transfer==0)"continue" else "review","target" to reviewer,"instructions" to instruction,"attachments" to JSONArray(files.map {obj("fileId" to it.s("fileId"))})))
-                nav.home(3)
+                val sent=call("/task-groups/from-session/"+session.id.enc()+"/handoffs","POST",obj("operationId" to transferId,"slot" to 0,"mode" to if(transfer==0)"continue" else "review","target" to reviewer,"instructions" to instruction,"attachments" to JSONArray(files.map {obj("fileId" to it.s("fileId"))})))
+                nav.team("t:"+sent.getString("id"))
             }
         }
     }

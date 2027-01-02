@@ -389,7 +389,7 @@ export type WorkspaceState = ReturnType<typeof useSessionCreation> & {
   updateProject: (projectId: string, patch: ProjectPatchRequest) => Promise<ProjectView | null>
   deleteProject: (projectId: string, expectedSessionCount?: number) => Promise<boolean>
   abandonHistoryCleanup: (id: string, project: boolean) => Promise<void>
-  deleteSession: (sessionId: string) => Promise<void>
+  deleteSession: (sessionId: string, forceStop?: boolean) => Promise<void>
   projectDeletionCount: (projectId: string) => Promise<number>
   archiveProjectSessions: (projectId: string) => Promise<boolean>
   markSessionRead: (id: string) => void
@@ -1175,13 +1175,13 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   }, [authSession?.accessToken, refreshProjects, removeDeletedSessions])
 
   const deleting = React.useRef(new Map<string, Promise<void>>())
-  const deleteSession = React.useCallback(async (sessionId: string): Promise<void> => {
+  const deleteSession = React.useCallback(async (sessionId: string, forceStop = false): Promise<void> => {
     const token = authSession?.accessToken
     if (!token) throw new Error("Authentication required")
     const key = JSON.stringify([token, sessionId])
     const existing = deleting.current.get(key)
     if (existing) return existing
-    const operation = dashboardApi.deleteSession(token, sessionId)
+    const operation = forceStop ? dashboardApi.deleteSession(token, sessionId, true) : dashboardApi.deleteSession(token, sessionId)
     deleting.current.set(key, operation)
     try { await operation } finally { deleting.current.delete(key) }
     if (currentAccessTokenRef.current !== token) return

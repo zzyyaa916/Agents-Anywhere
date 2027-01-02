@@ -109,6 +109,7 @@ def build(destination):
     files['upgrade-legacy-connector.py'] = ROOT / 'scripts/fork/upgrade-legacy-connector.py'
     files['runtime-broker.py'] = ROOT / 'scripts/fork/runtime-broker.py'
     files['claude-usage-probe.py'] = ROOT / 'connector/connector/runtimes/claude/usage_probe.py'
+    files['codex-execution.py'] = ROOT / 'scripts/fork/codex-execution.py'
     files['codex-usage.py'] = ROOT / 'connector/connector/runtimes/codex/usage_protocol.py'
     files['antumi-LICENSE'] = ROOT / 'connector/licenses/antumi-LICENSE'
     files['antumi-NOTICE'] = ROOT / 'connector/licenses/antumi-NOTICE'

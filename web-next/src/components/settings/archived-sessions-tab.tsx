@@ -5,6 +5,7 @@ import { Archive, ArchiveRestore, Folder } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { toast } from "sonner"
 
+import { HistoryDeleteDialog } from "@/components/sidebar/history-delete-dialog"
 import { LoadingState } from "@/components/loading-state"
 import { Button } from "@/components/ui/button"
 import { SettingsSection } from "@/components/settings/settings-section"
@@ -80,6 +81,7 @@ export function ArchivedSessionsTab({
   const t = useTranslations("pages.settings")
   const tActions = useTranslations("dashboard.actions")
   const locale = useLocale()
+  const [deleting, setDeleting] = React.useState<WorkspaceSessionView | null>(null)
   const [projectFilter, setProjectFilter] = React.useState(ALL_PROJECTS)
   const [unarchivingIds, setUnarchivingIds] = React.useState<string[]>([])
   const [unarchivingProjectId, setUnarchivingProjectId] = React.useState<string | null>(null)
@@ -280,7 +282,7 @@ export function ArchivedSessionsTab({
                   <React.Fragment key={session.id}>
                     {index > 0 ? <Separator /> : null}
                     <div className="flex items-center justify-between gap-4 px-4 py-3">
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium">
                           {session.title?.trim() || t("archivedUntitled")}
                         </p>
@@ -300,6 +302,9 @@ export function ArchivedSessionsTab({
                           : <ArchiveRestore data-icon="inline-start" />}
                         {t("archivedUnarchive")}
                       </Button>
+                      <Button type="button" variant="outline" size="sm" className="text-destructive"
+                        disabled={unarchiving || unarchivingProjectId !== null}
+                        onClick={() => setDeleting(session)}>删除</Button>
                     </div>
                   </React.Fragment>
                 )
@@ -308,7 +313,8 @@ export function ArchivedSessionsTab({
           ))}
         </div>
       )}
-
+      {deleting && <HistoryDeleteDialog open id={deleting.id} name={deleting.title || t("archivedUntitled")}
+        onOpenChange={open => {if (!open) setDeleting(null)}} />}
     </div>
   )
 }

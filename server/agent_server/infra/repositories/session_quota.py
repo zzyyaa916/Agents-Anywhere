@@ -101,7 +101,8 @@ class SessionQuotaRepositoryMixin:
         if expected and (quota.get("interruptedAt") != expected.get("interruptedAt") or quota.get("episode") != expected.get("episode")):
             return effective_quota(quota), False
         target = "stopped" if stopped else "resumed" if resumed else "ready"
-        if quota.get("state") == target:
+        if (quota.get("state") == target
+                or (target == "ready" and quota.get("state") in {"stopped", "resumed"})):
             return effective_quota(quota), False
         quota["state"] = target
         async with self._engine.begin() as conn:

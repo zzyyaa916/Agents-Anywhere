@@ -260,6 +260,10 @@ class CodexTurnActions:
                 **({"turn_id": turn_id} if turn_id else {}),
             },
         )
+        if turn_id is not None and account_scope is not None and execution_scope(self.client) == account_scope:
+            # The native observer will independently verify the actual turn. A slow
+            # preflight login read is neither proof nor a reason to lose the turn.
+            self.turn_account_scopes[session_id] = (turn_id, account_scope)
         if turn_id is not None and account_before is not None:
             task = asyncio.create_task(self._bind_account(session_id, turn_id, account_before, account_scope))
             self.account_binding_tasks.add(task)

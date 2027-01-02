@@ -34,6 +34,8 @@ internal fun column(state:String)=when(state){
     "running","stopping","pending_review","reviewing","needs_changes","merging"->1
     else->0
 }
+internal fun J.boardActivity():String? =
+    if(s("kind")=="sessions" && s("state")=="running") bilingual("运行中","Running") else null
 internal fun J.boardColumn()=when(s("automaticColumn")){
     "todo"->0
     "doing"->1
@@ -100,6 +102,7 @@ internal fun Navigation.openDecision(card:J) {
         show.forEach { c ->
             Panel(Modifier.clickable { if(decisions)nav.openDecision(c) else detail=c }) {
                 Heading(c.s("title"),size=15)
+                c.boardActivity()?.let { Note(it,green) }
                 Wrap {
                     c.strings("runtimes").forEach { Mark(types[it] ?: it,19) }
                     Note(c.s("project"))
@@ -113,9 +116,10 @@ internal fun Navigation.openDecision(card:J) {
             }
         }
     }
-    detail?.let { c ->
+    detail?.let { selected ->
+        val c=latest.firstOrNull {it.id==selected.id && it.s("kind")==selected.s("kind")} ?: selected
         Sheet(c.s("title"),{detail=null}) {
-            Note(c.s("project")+" · "+stateLabel(c.s("stateLabel","state"))+" · "+c.s("lastActivityAt").localTime())
+            Note(c.s("project")+" · "+(c.boardActivity() ?: stateLabel(c.s("stateLabel","state")))+" · "+c.s("lastActivityAt").localTime())
             if(c.s("kind")=="groups") {
                 val groups=load("/groups")
                 Status(groups)
@@ -285,18 +289,34 @@ internal fun customPlan(kind:String,day:String,time:String,zone:String,interval:
     val list=projects.data?.rows("projects").orEmpty()
     val matches=devices.filter { d->d.device.id==list.find { it.id==project }?.cid }
     Segments(listOf(uiText("项目与 AI"),uiText("已有会话")),if(bound)1 else 0){bound=it==1}
+    var adding by rememberSaveable {mutableStateOf(false)}
     if(!bound) {
+        var device by rememberSaveable {mutableStateOf("")}
         Heading(uiText("项目"))
-        Wrap { list.forEach { p -> Act(p.s("name"),project==p.id){project=p.id; runtime=""} } }
+        Wrap {
+            list.forEach { p -> Act(p.s("name"),project==p.id){project=p.id; runtime="";adding=false} }
+            Act(if(adding)uiText("取消") else uiText("新建项目")){adding=!adding}
+        }
+        if(adding){
+            val hosts=devices.map {it.device}.distinctBy {it.id}
+            Heading(uiText("选设备"))
+            Wrap { hosts.forEach { d->Act(d.s("name","displayName"),d.id==device){device=d.id} } }
+            if(hosts.none {it.id==device}) Note(uiText("请先选择在线设备"))
+            else key(device){ Folder(device,null){p->
+                if(p!=null){project=p.id;runtime="";adding=false;projects.refresh()}
+            }}
+        }
         Heading(uiText("选择 AI"))
-        Wrap { matches.forEach { r -> Act(r.runtime.s("displayName","runtimeType"),r.runtime.rid==runtime){runtime=r.runtime.rid} } }
+        if(project.isBlank()) Note(uiText("请先选择或新建项目"))
+        else if(matches.isEmpty()) Note(uiText("未找到可用 AI，请检查项目所在设备"))
+        AgentCards(matches,matches.find {it.runtime.rid==runtime}?.key.orEmpty()){runtime=it.runtime.rid}
         matches.find {it.runtime.rid==runtime}?.let { selected ->
             Act(uiText("选择模型"),customize){customize=!customize}
             if(customize) {
                 val r=load(selected.path+"/catalogs/model")
                 Status(r)
                 r.data?.optJSONObject("catalog")?.let {ModelChoice(it.options(),model){choice->model=choice}}
-            } else if(job.s("runtimeId")==runtime && job.optJSONObject("selections")?.has("model")==true) Note(uiText("保留原模型"))
+            } else if(job.s("runtimeId")==runtime && job.s("projectId")==project && job.optJSONObject("selections")?.has("model")==true) Note(uiText("保留原模型"))
         }
     } else SessionTarget(target){target=it}
     val zone=old?.s("timezone")?.let { runCatching {ZoneId.of(it)}.getOrNull() } ?: ZoneId.systemDefault()
@@ -334,11 +354,11 @@ internal fun customPlan(kind:String,day:String,time:String,zone:String,interval:
         if(kind=="interval")Field(uiText("间隔秒数"),interval){interval=it}
         if(custom==null) Note(uiText("请检查时区、开始时间和间隔"),red)
     }
-    val valid=if(bound)target!="" else matches.any {it.runtime.rid==runtime} && (!customize || !model?.id.isNullOrBlank())
+    val valid=if(bound)target!="" else !adding && matches.any {it.runtime.rid==runtime} && (!customize || !model?.id.isNullOrBlank())
     Act(uiText("保存"),true,!a.busy && name.length<=120 && content.isNotBlank() && content.length<=32000 && valid && (preset!=-2 || custom!=null)) {
         a.run {
             val body=if(bound)obj("sessionId" to target) else obj("projectId" to project,"runtimeId" to runtime,
-                "selections" to if(customize)obj("model" to model?.id) else if(runtime==job.s("runtimeId"))job.optJSONObject("selections") ?: J() else J())
+                "selections" to if(customize)obj("model" to model?.id) else if(runtime==job.s("runtimeId") && project==job.s("projectId"))job.optJSONObject("selections") ?: J() else J())
             body.put("content",content.trim()).put("name",name.trim()).put("schedule",when(preset){-2->custom;-1->old;else->schedule(preset,zone)})
             if(job.id.isEmpty()) call("/scheduled-jobs","POST",body) else call("/scheduled-jobs/"+job.id.enc(),"PUT",body)
             done()

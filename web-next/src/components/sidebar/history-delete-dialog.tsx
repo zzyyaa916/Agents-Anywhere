@@ -28,6 +28,7 @@ export function HistoryDeleteDialog({ open, onOpenChange, id, name, project = fa
   const [confirmation, setConfirmation] = React.useState("")
   const [pending, setPending] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
+  const [forceStop, setForceStop] = React.useState(false)
   const [cleanupFailed, setCleanupFailed] = React.useState(false)
   const [abandonConfirmed, setAbandonConfirmed] = React.useState(false)
   const [revision, setRevision] = React.useState(0)
@@ -36,6 +37,7 @@ export function HistoryDeleteDialog({ open, onOpenChange, id, name, project = fa
 
   React.useEffect(() => {
     if (!open) return
+    setForceStop(false)
     let cancelled = false
     setError(null)
     setCleanupFailed(false)
@@ -74,7 +76,7 @@ export function HistoryDeleteDialog({ open, onOpenChange, id, name, project = fa
           onOpenChange(false)
           toast.info("设备清理仍在进行，结果将在后台通知", { id: `deleting-${id}` })
         }, 5000)
-        try { await deleteSession(id) } finally { window.clearTimeout(timer) }
+        try { await (forceStop ? deleteSession(id, true) : deleteSession(id)) } finally { window.clearTimeout(timer) }
         if (background.current) toast.success("会话已删除", { id: `deleting-${id}` })
       }
       if (!background.current) onOpenChange(false)
@@ -135,6 +137,10 @@ export function HistoryDeleteDialog({ open, onOpenChange, id, name, project = fa
           disabled={pending || count === null}
           autoComplete="off"
         />}
+        {!project && <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" disabled={pending} checked={forceStop} onChange={event => setForceStop(event.target.checked)} />
+          强制终止并删除卡住的会话（设备未确认停止时保留数据）
+        </label>}
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         {abandonConfirmed && <p role="alert" className="text-sm text-destructive">{t("abandonWarning")}</p>}
         <AlertDialogFooter className="shrink-0 flex-wrap">
@@ -144,7 +150,7 @@ export function HistoryDeleteDialog({ open, onOpenChange, id, name, project = fa
           ) : <AlertDialogCancel disabled={pending}>{common("cancel")}</AlertDialogCancel>}
           {project && count === null && error && <Button variant="outline" onClick={() => setRevision((value) => value + 1)}>{t("reload")}</Button>}
           <Button variant="destructive" onClick={() => void submit()} disabled={pending || (project && (count === null || confirmation !== name))}>
-            {pending ? t("deleting") : t("confirm")}
+            {pending ? t("deleting") : forceStop && !project ? "确认终止并删除" : t("confirm")}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

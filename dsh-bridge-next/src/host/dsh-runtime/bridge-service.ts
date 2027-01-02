@@ -109,11 +109,14 @@ export class BridgeService {
     return {
       identity: { runtime: 'dsh', runtimeVersion: RUNTIME_VERSION, bridgeVersion: BRIDGE_VERSION, protocolVersion: PROTOCOL_VERSION, displayName: 'DeepSeek Harness' },
       storage: { mode: 'dsh-native', sameSessionWriterLimit: 1, crossProcessWriterExclusion: false },
-      features: { attachments: Boolean(reader.native?.ctx.get('sessionController') && reader.native.ctx.get('attachments')),
+      features: { committeeText: Boolean(reader.native?.ctx.get('llm')), attachments: Boolean(reader.native?.ctx.get('sessionController') && reader.native.ctx.get('attachments')),
         sessionDiscovery: true, timelineSuffixRead: false, approval: reader.native?.approvals.available ?? false, userQuestions: reader.native?.questions.available ?? false,
         readOnly: !reader.native?.ctx.get('sessionController'), snapshotPagination: true, syncMode: reader.native ? 'events' : 'polling', projectionVersion: PROJECTION_VERSION },
     }
   }
+
+  @query({ description: 'One tool-free discussion reply.', request: payload, response: payload, inject: [callScope] })
+  async committeeText(request: Payload, call: CallScope, context: RpcContext): Promise<Payload> { return this.forward('committeeText', request, call, context) }
 
   @query({ description: 'Official DeepSeek balance through Host credentials.', request: payload, response: payload, inject: [callScope] })
   async getAccountBalance(request: Payload, call: CallScope, context: RpcContext): Promise<Payload> { return this.forward('getAccountBalance', request, call, context) }

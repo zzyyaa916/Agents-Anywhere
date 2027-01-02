@@ -6,6 +6,8 @@ import { registerSource } from "./helpers/onboarding-source.mjs"
 const source = registerSource()
 const {
   BOARD_COLUMNS,
+  boardActivity,
+  boardCardColumn,
   boardColumnForState,
   filterBoardCards,
   flattenBoard,
@@ -152,4 +154,14 @@ test("R1: an older snapshot cannot regress a card to stale completion", () => {
   assert.equal(flat[0].automaticColumn, "doing")
   assert.equal(mergeBoardSnapshot(newer, snap("idle", 6)).columns[0].cards[0].automaticColumn, "done")
   assert.equal(mergeBoardSnapshot(null, snap("idle", 1)).columns[0].cards[0].workRevision, 1)
+})
+
+test("a recovery waits in todo with its original chat link and no extra badge", () => {
+  const card = { kind: "sessions", sessionId: "original", state: "error", automaticColumn: "todo" }
+  assert.equal(boardCardColumn(card), "todo")
+  assert.equal(boardActivity(card), null)
+  const active = { ...card, state: "running", automaticColumn: "doing" }
+  assert.equal(boardCardColumn(active), "doing")
+  assert.equal(boardActivity(active), "running")
+  assert.equal(boardActivity({ ...active, state: "idle" }), null)
 })

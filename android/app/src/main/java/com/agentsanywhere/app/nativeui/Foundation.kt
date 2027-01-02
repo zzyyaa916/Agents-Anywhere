@@ -52,7 +52,15 @@ internal fun Throwable.hint(): String {
         401 -> uiText("登录已过期，请重新登录")
         403 -> uiText("没有操作权限")
         404 -> uiText("记录不存在或已被移除")
-        409 -> uiText("状态已变化，请刷新后重试")
+        409 -> when {
+            message?.contains("请等待来源 AI")==true -> uiText("请等待当前 AI 完成后再转发。")
+            message?.contains("review requires a writable")==true -> uiText("审核需要有工作目录、已接管且未归档的会话。")
+            message?.contains("无工具模型")==true || message?.contains("所选成员")==true -> uiText("成员无法参加无工具讨论。请检查设备、Connector 及 DSH Bridge 版本和模型连接。")
+            message?.contains("所选模型")==true -> uiText("模型已不可用，请重新选择模型")
+            message?.contains("思考强度")==true -> uiText("当前模型不支持所选思考强度")
+            message?.contains("会话正在运行")==true -> uiText("设备尚未确认会话停止，已保留会话，请稍后重试。")
+            else -> uiText("状态已变化，请刷新后重试")
+        }
         429 -> uiText("稍后重试")
         else -> when {
             message?.contains("committee.members") == true -> uiText("该设备的连接器不支持讨论，请升级连接器。已有任务可在「干活」查看。")
@@ -80,7 +88,7 @@ internal class NativeApi(val client: ApiClient, val store: AuthSessionStore): Se
         when(method) {
             "GET" -> client.getJson(host,path,auth)
             "POST" -> client.postJson(host,path,data,auth,readTimeoutSeconds=when {
-                path.endsWith("/merge") || path.contains("/checkpoints") || path.contains("/review-loop") -> 190L
+                path.endsWith("/merge") || path.endsWith("/handoffs") || path=="/committees" || path.contains("/checkpoints") || path.contains("/review-loop") -> 190L
                 path=="/account-usage/refresh" || path=="/sessions/create-and-start" -> 90L
                 else -> null
             })

@@ -17,19 +17,19 @@ import {
   parseAutoReset, autoConsumeRestriction,
   tickLeft,
   type AutoResetConfig,
-  type AutoResetPatch,
+  type AutoResetPatch, type WeeklyPreview, matchesWeeklyThresholds,
 } from "@/features/codex-credits/auto-reset"
 
 /**
  * 自动使用 Codex 重置卡：开关 + 两个阈值滑块 + 当前规则说明。
  * 只负责展示与保存配置（GET/PATCH /preferences/ai）；自动消费由 Server 判断执行。
  */
-export function CodexAutoResetSettings({ token, identity }: { token: string; identity?: string }) {
+export function CodexAutoResetSettings({ token, identity, preview = [] }: { token: string; identity?: string; preview?: WeeklyPreview[] }) {
   // A new mounted lifecycle, including A→B→A and same-account token refresh.
-  return <AutoResetLifecycle key={JSON.stringify([identity ?? null, token])} token={token} />
+  return <AutoResetLifecycle key={JSON.stringify([identity ?? null, token])} token={token} preview={preview} />
 }
 
-function AutoResetLifecycle({ token }: { token: string }) {
+function AutoResetLifecycle({ token, preview }: { token: string; preview: WeeklyPreview[] }) {
   const t = useTranslations("dashboard.accountUsage.resetCredits.autoRules")
   const [loaded, setLoaded] = React.useState(false)
   const [loadFailed, setLoadFailed] = React.useState(false)
@@ -182,6 +182,17 @@ function AutoResetLifecycle({ token }: { token: string }) {
         className={cn("mt-4 rounded-lg bg-muted/60 px-3 py-2.5", !enabled && "opacity-60")}
       >
         <div className="text-xs font-semibold">{t("rulesTitle")}</div>
+        {preview.map(sample => {
+          const match = matchesWeeklyThresholds(sample, draft)
+          return <p key={sample.label} data-slot="auto-reset-preview" className="mt-1.5 text-xs">
+            Codex · {sample.label} · {match === null ? t("staleQuota") : <>
+              {t("preview", { remaining: sample.remaining, hours: Math.floor(sample.untilReset / 3600000) })}
+              {" · "}<span className={match && enabled ? "text-emerald-600" : "text-muted-foreground"}>
+                {t(match ? "thresholdsMet" : "thresholdsNotMet")}
+              </span>
+            </>}
+          </p>
+        })}
         <ul className="mt-1.5 space-y-0.5 text-xs text-muted-foreground">
           <li>· {t("ruleCard")}</li>
           <li>· {t("ruleRunning")}</li>

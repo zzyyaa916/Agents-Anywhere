@@ -41,6 +41,14 @@ def child(job):
  try:os.chdir(cwd)
  except OSError:os.chdir(account.pw_dir)
  args=value['args']
+ observe=env.pop('CODEX_AA_OBSERVE_EXECUTION',None)=='1'
+ if (observe and role=='codex' and not settings.get('prefix_args')
+     and args==['app-server','--listen','stdio://']):
+  helper=Path('/opt/agents-anywhere-fork-connector/bin/codex-execution.py')
+  if helper.is_file() and not helper.is_symlink():
+   meta=helper.stat()
+   if meta.st_uid==0 and not meta.st_mode & 0o022:
+    os.execve('/usr/bin/python3',['python3','-I',str(helper),settings['binary'],*args],env)
  if args[:1]==['--aa-codex-usage']:
   if role!='codex' or len(args)!=1:raise ValueError('Invalid Codex usage operation')
   helper=Path('/opt/agents-anywhere-fork-connector/bin/codex-usage.py')

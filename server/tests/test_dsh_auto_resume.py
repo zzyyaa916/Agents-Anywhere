@@ -29,6 +29,9 @@ def connect(s):
         if method == "accountUsage.balance":
             assert params.get("externalSessionId") in {None, "native-original"}
             return s.balance
+        if method == "session.state":
+            return {"state": {"sessionId": s.sid, "runtime": "dsh", "runtimeId": "dsh",
+                              "externalSessionId": "native-original", "status": "error"}}
         if method == "session.notices":
             return {"notices": []}
         if method == "session.send_message":

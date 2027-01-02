@@ -1089,12 +1089,19 @@ def test_connector_config_saves_and_loads_local_json(tmp_path) -> None:
         sync_interval_seconds=9,
     )
 
-    saved_path = config.save(path)
+    from unittest.mock import patch
+
+    # On Windows stat exposes only the read-only attribute. Check the actual
+    # permission request on every platform and the resulting mode on POSIX.
+    with patch.object(Path, "chmod", autospec=True, side_effect=Path.chmod) as chmod:
+        saved_path = config.save(path)
+    chmod.assert_any_call(path, 0o600)
     loaded = ConnectorConfig.load(saved_path)
 
     assert saved_path == path
     assert loaded == config
-    assert oct(path.stat().st_mode & 0o777) == "0o600"
+    if sys.platform != "win32":
+        assert oct(path.stat().st_mode & 0o777) == "0o600"
 
 
 def test_connector_coalesces_duplicate_timeline_upserts_within_batch() -> None:
@@ -3005,7 +3012,7 @@ async def _exercise_ingest_rejection_is_explicit() -> None:
 async def _exercise_local_ops(tmp_path) -> None:
     workspace = tmp_path / "workspace"
     workspace.mkdir()
-    (workspace / "hello.txt").write_text("hello\n", encoding="utf-8")
+    (workspace / "hello.txt").write_bytes(b"hello\n")
     outside = tmp_path / "outside.txt"
     outside.write_text("outside\n", encoding="utf-8")
 
@@ -3059,7 +3066,7 @@ async def _exercise_local_ops(tmp_path) -> None:
         {
             "root": str(workspace),
             "cwd": str(workspace),
-            "command": "pwd",
+            "command": "cd" if sys.platform == "win32" else "pwd",
             "timeoutMs": 5000,
         },
     )
@@ -3080,7 +3087,7 @@ async def _exercise_local_ops(tmp_path) -> None:
             "sessionId": "sess_1",
             "root": str(workspace),
             "cwd": str(workspace),
-            "command": "pwd",
+            "command": "cd" if sys.platform == "win32" else "pwd",
             "timeoutMs": 5000,
         },
     )

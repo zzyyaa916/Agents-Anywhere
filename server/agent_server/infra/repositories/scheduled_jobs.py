@@ -7,6 +7,7 @@ from sqlalchemy.dialects.postgresql import JSONB, insert
 
 from agent_server.core.scheduled_jobs import Schedule, missed_action
 from agent_server.infra.db.schema import (
+    client_message_receipts,
     runtime_heartbeats,
 )
 from agent_server.infra.db.schema import (
@@ -282,7 +283,7 @@ class ScheduledJobsRepositoryMixin:
                     .with_for_update()
                 )
             ).one()
-            if not row.enabled or row.deleted:
+            if row.deleted or (not row.enabled and not item.get("manual")):
                 return False
             result = await conn.execute(
                 update(occurrences)
@@ -319,6 +320,43 @@ class ScheduledJobsRepositoryMixin:
             if not result.rowcount:
                 raise ValueError("Execution lease was superseded")
 
+    @staticmethod
+    async def _dispatch_receipt(conn, item):
+        sid = item.get("sessionId")
+        if not sid:
+            return None
+        mid = f"scheduled-{item['id']}-{item.get('attempt', 0)}"
+        table = client_message_receipts
+        return (await conn.execute(select(table.c.phase).where(
+            table.c.session_id == sid, table.c.client_message_id == mid
+        ))).scalar_one_or_none()
+
+    async def reconcile_scheduled_dispatch(self, now):
+        # Lock the same row as manual retry. Never send a message during reconciliation.
+        async with self._engine.begin() as conn:
+            row = (await conn.execute(
+                select(occurrences).join(jobs, jobs.c.id == occurrences.c.job_id)
+                .where(occurrences.c.state == "outcome_unknown", jobs.c.deleted.is_(False),
+                       occurrences.c.lease_until < now.timestamp())
+                .order_by(occurrences.c.lease_until)
+                .with_for_update(skip_locked=True).limit(1)
+            )).mappings().first()
+            if row is None:
+                return None
+            item = json.loads(row["payload"])
+            phase = await self._dispatch_receipt(conn, item)
+            if phase == "dispatched":
+                item.update(state="succeeded", error=None)
+            elif phase == "not_dispatched":
+                item.update(state="failed", error="设备确认未派发")
+            else:
+                await conn.execute(update(occurrences).where(occurrences.c.id == row["id"])
+                                   .values(lease_until=now.timestamp() + 120))
+                return None
+            await conn.execute(update(occurrences).where(occurrences.c.id == row["id"])
+                               .values(payload=json.dumps(item), state=item["state"]))
+            return item
+
     async def retry_scheduled_occurrence(self, job_id, identifier, user_id, now):
         async with self._engine.begin() as conn:
             row = (
@@ -344,6 +382,8 @@ class ScheduledJobsRepositoryMixin:
             if row["state"] != "outcome_unknown":
                 raise ValueError("Only an unknown execution can be manually retried")
             payload = json.loads(row["payload"])
+            if await self._dispatch_receipt(conn, payload) == "dispatched":
+                raise ValueError("设备已确认派发，不可重复执行")
             payload.update(
                 attempt=payload.get("attempt", 0) + 1, retryAuthorizedAt=now.isoformat()
             )

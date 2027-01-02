@@ -56,6 +56,7 @@ from connector.server.runtime_turn_rpc import (
     dispatch_session_selections_update,
     dispatch_session_send_message,
     dispatch_session_steer,
+    turn_account_scope,
 )
 
 WORKFLOW_RPC = {
@@ -200,7 +201,7 @@ class RuntimeRpcHandler:
                         "runtime": entry.runtime_type,
                         "name": entry.name,
                         "available": target is not None,
-                        "reason": None if target else "成员未运行或未配置无工具模型连接；仅原生 OAuth 成员暂不可参加",
+                        "reason": None if target else "成员未运行或没有可用的无工具模型连接",
                     })
                 return {"members": rows}
             runtime = self._resolve_agent_runtime(params)
@@ -208,7 +209,7 @@ class RuntimeRpcHandler:
             entry = supervisor.entry(identifier)
             target = member_target(entry, supervisor.provider(entry.runtime_type))
             if target is None:
-                raise RuntimeInvalidRequestError("仅原生 OAuth 成员暂不可参加：请启动运行时并配置可用的无工具模型连接")
+                raise RuntimeInvalidRequestError("请启动运行时并检查无工具模型连接")
             prompt = params.get("prompt")
             if not isinstance(prompt, str) or not 1 <= len(prompt) <= 128000:
                 raise RuntimeInvalidRequestError("invalid_committee_prompt")
@@ -223,6 +224,16 @@ class RuntimeRpcHandler:
                     target, await runtime.list_model_catalog(),
                     params.get("model"), params.get("effort"),
                 )
+            from connector.runtime_protocol.native_discussion import NativeMember, native_discuss
+
+            if isinstance(target, NativeMember):
+                try:
+                    if target.runtime == "dsh":
+                        native = getattr(runtime, "native_runtime", runtime)
+                        return await native.discuss(target.model, params.get("effort"), prompt)
+                    return await native_discuss(target, entry.config.values, prompt, params.get("effort"))
+                except Exception:
+                    raise RuntimeInvalidRequestError("原生无工具讨论失败，请核对 CLI 版本及登录状态") from None
             return await discuss(target, prompt, effort=params.get("effort"))
         if method.startswith("project.directory."):
             return await self.history_cleanup.project_directory(method.rsplit(".", 1)[1], params)
@@ -325,7 +336,8 @@ class RuntimeRpcHandler:
                 for field in ("content", "feedback"):
                     if request.get(field):
                         request[field] = message_content(runtime, request[field], skills)
-            return await planning.execute(parsed.session_id, parsed.external_session_id, request)
+            with turn_account_scope(runtime, params, parsed.external_session_id):
+                return await planning.execute(parsed.session_id, parsed.external_session_id, request)
         if method in {"session.configuration.get", "session.configuration.update"}:
             runtime = self._resolve_agent_runtime(params)
             session_id = params.get("sessionId")

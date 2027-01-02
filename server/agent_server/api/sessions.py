@@ -2078,6 +2078,7 @@ async def delete_session_history(
 @router.delete("/{session_id}/contents", status_code=204)
 async def delete_session_contents(
     session_id: str,
+    forceStop: bool = False,
     user_id: str = Depends(current_user_id),
     store: Store = Depends(get_store),
     manager: ConnectorRpcManager = Depends(get_rpc),
@@ -2090,7 +2091,7 @@ async def delete_session_contents(
         async with asyncio.timeout(40):
             await delete_history_data(session_id, user_id=user_id, project=False, store=store,
                 runtime_state_cache=runtime_state_cache, timeline_buffer=timeline_buffer, terminals=terminals,
-                manager=manager, delete_contents=True)
+                manager=manager, delete_contents=True, force_stop=forceStop)
     except PermissionError:
         raise HTTPException(status_code=403, detail="forbidden") from None
     except KeyError:

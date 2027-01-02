@@ -4,7 +4,7 @@ import { FileAccessSessionProvider } from "@/features/files/file-access-session"
 import * as React from "react"
 import { useSessionForward } from "@/components/session/session-forward"
 import { SessionUsageNotice } from "@/components/account-usage"
-import { AutoResumeControl } from "@/components/auto-resume-control"
+import { useAutoResumeControl } from "@/components/auto-resume-control"
 import { ReviewLoopControls } from "@/components/review-loop-controls"
 import { SessionCheckpoints } from "@/components/session-checkpoints"
 
@@ -74,7 +74,6 @@ export function SessionView() {
   const viewRef = React.useRef<HTMLDivElement | null>(null)
   const viewBounds = useElementBounds(viewRef, Boolean(session))
   const toolSidebarStore = useSessionToolSidebarStore()
-  const stuck = useSessionStuck(token ?? "", detailSessionId ?? "")
   const toolSidebar = useSessionToolSidebar({
     sessionId: session?.id ?? activeSessionId,
     userId: authSession?.userId ?? null,
@@ -156,8 +155,14 @@ export function SessionView() {
     if (activeSessionId) markSessionRead(activeSessionId)
   }, [activeSessionId, markSessionRead])
 
-  const runtimeStatus = memorySnapshot?.state?.status ?? session?.status
-  const headerStatus: SessionHeaderStatus = stuck
+  const runtimeStatus = (staleSession ? memorySnapshot?.state?.status : null) ?? session?.status
+  // Health warnings refer only to a live turn, never to a paused quota wait.
+  const stuck = useSessionStuck(token ?? "", runtimeStatus === "running" ? detailSessionId ?? "" : "")
+  const resume = useAutoResumeControl({
+    token: token ?? "", sessionId: detailSessionId ?? session?.id ?? "",
+    runtime: session?.runtime, runtimeStatus,
+  })
+  const headerStatus: SessionHeaderStatus = stuck && runtimeStatus === "running"
     ? "suspected_stuck"
     : connector?.status === "offline"
       ? "disconnected"
@@ -227,8 +232,9 @@ export function SessionView() {
             connectorName={connector?.name}
             projectName={project?.name}
             status={headerStatus}
-            reviewState={memorySnapshot?.session.reviewState ?? session.reviewState}
-            autoResume={token ? <AutoResumeControl token={token} sessionId={detailSessionId ?? session.id} /> : null}
+            reviewState={staleSession?.reviewState ?? session.reviewState}
+            autoResume={token ? resume.control : null}
+            resumeView={runtimeStatus === "running" ? null : resume.view}
             review={token ? <ReviewLoopControls token={token} sessionId={detailSessionId ?? session.id} /> : null}
             forwardControl={sessionForward.control}
             checkpoints={token ? (

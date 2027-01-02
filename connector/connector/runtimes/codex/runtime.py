@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import time
 from collections.abc import Mapping
+from contextlib import nullcontext
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
@@ -1016,6 +1017,13 @@ class CodexRuntime(AgentRuntime):
             external_session_id,
         )
 
+    def _dispatch_login(self):
+        from connector.runtimes.codex.sdk.client import CodexSdkClient
+
+        if isinstance(self.client, CodexSdkClient):
+            return self.client.dispatch_login(self._active_turn_ids)
+        return nullcontext()
+
     async def create_and_start_session(
         self,
         session_id: str,
@@ -1030,15 +1038,16 @@ class CodexRuntime(AgentRuntime):
     ) -> RuntimeOperationResult:
         if runtime_options:
             raise RuntimeUnsupportedError("runtimeOptions")
-        return await self._turns.create_and_start_session(
-            session_id=session_id,
-            content=content,
-            title=title,
-            cwd=cwd,
-            selections=selections,
-            attachments=attachments,
-            client_message_id=client_message_id,
-        )
+        async with self._dispatch_login():
+            return await self._turns.create_and_start_session(
+                session_id=session_id,
+                content=content,
+                title=title,
+                cwd=cwd,
+                selections=selections,
+                attachments=attachments,
+                client_message_id=client_message_id,
+            )
 
     async def start_turn(
         self,
@@ -1055,6 +1064,10 @@ class CodexRuntime(AgentRuntime):
         route = await self._ipc_route_for_write(session_id, external_session_id)
         if route.kind == "blocked":
             return self._ipc_blocked_operation(route, external_session_id)
+        from connector.runtimes.codex.account_activity import resume_account
+
+        if resume_account() is not None and (route.thread is not None or session_id in self._active_turn_ids):
+            return RuntimeOperationResult(ok=False, code="resume_busy", message="原会话正在其他执行端运行。")
         if route.thread is not None:
             controller = self._ipc_controller()
             assert controller is not None
@@ -1076,14 +1089,15 @@ class CodexRuntime(AgentRuntime):
                     session_id=session_id, thread=route.thread, content=content,
                     attachments=attachments, client_message_id=client_message_id,
                 )
-        return await self._turns.start_turn(
-            session_id=session_id,
-            external_session_id=external_session_id,
-            content=content,
-            selections=selections,
-            attachments=attachments,
-            client_message_id=client_message_id,
-        )
+        async with self._dispatch_login():
+            return await self._turns.start_turn(
+                session_id=session_id,
+                external_session_id=external_session_id,
+                content=content,
+                selections=selections,
+                attachments=attachments,
+                client_message_id=client_message_id,
+            )
 
     async def steer_turn(
         self,

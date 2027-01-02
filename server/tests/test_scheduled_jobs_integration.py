@@ -318,7 +318,7 @@ def test_template_allocates_one_session_and_preserves_model(setup, monkeypatch):
 
     async def start(payload, *, user_id, reserved_session_id):
         calls.append((payload, reserved_session_id))
-        return {"session": await s.store.get_session(reserved_session_id)}
+        return {"session": await s.store.get_session(reserved_session_id), "connectorResult": {"ok": True}}
 
     s.runs.create_and_start_session = start
     row = asyncio.run(
@@ -719,4 +719,77 @@ def test_older_unclaimed_pending_point_is_skipped_before_latest_dispatch(setup):
     tick(s, 5)
     history = jobs(s)[0]["occurrences"]
     assert {r["state"] for r in history} == {"skipped", "succeeded"}
+    assert s.runs.send_message.await_count == 1
+
+
+@pytest.mark.parametrize("manual", [True, False])
+def test_real_scheduled_template_dispatch(setup, manual):
+    from agent_server.services.session_run import SessionRunService
+
+    s = setup
+    s.jobs.sessions = SessionRunService(s.store, s.rpc, SimpleNamespace(ensure_session_routable=AsyncMock()))
+    calls = []
+
+    async def dispatch(connector, method, params, **kwargs):
+        calls.append(method)
+        assert method == "session.create"
+        return {"ok": True, "sessionId": params["sessionId"], "runtimeId": "codex",
+                "runtime": "codex", "externalSessionId": "scheduled-native", "messageAccepted": True}
+
+    s.rpc.request.side_effect = dispatch
+    start = s.now + timedelta(hours=int(manual))
+    job = asyncio.run(s.jobs.create(JobCreate(projectId=s.request["projectId"], runtimeId="codex",
+        content="new task", schedule={"kind": "once", "startsAt": start.isoformat()}), s.user_id))
+    if manual:
+        asyncio.run(s.jobs.run_now(job["id"], s.user_id))
+    tick(s, 3)
+    occurrence = jobs(s)[0]["occurrences"][0]
+    assert calls == ["session.create"]
+    assert occurrence["state"] == "succeeded"
+    assert asyncio.run(s.store.get_session(occurrence["sessionId"])).externalSessionId == "scheduled-native"
+
+
+def test_scheduled_refusal_does_not_report_unknown_or_retry(setup):
+    from agent_server.services.session_run import SessionRunConflictError
+    s = setup
+    create(s)
+    s.runs.send_message.side_effect = SessionRunConflictError({"code":"not_dispatched", "resultUnknown":False})
+    tick(s, 2)
+    assert jobs(s)[0]["occurrences"][0]["state"] == "failed"
+    assert s.runs.send_message.await_count == 1
+
+
+def test_paused_job_can_run_once_without_enabling(setup):
+    s = setup
+    job = create(s)
+    asyncio.run(s.store.update_scheduled_job(job["id"], s.user_id, enabled=False))
+    asyncio.run(s.jobs.run_now(job["id"], s.user_id))
+    tick(s, 3)
+    assert s.runs.send_message.await_count == 1
+    assert jobs(s)[0]["enabled"] is False
+
+
+def test_late_receipt_blocks_manual_duplicate_and_reconciles(setup):
+    from sqlalchemy import insert
+    from agent_server.infra.db.schema import client_message_receipts
+
+    s = setup
+    job = create(s)
+    s.runs.send_message.side_effect = TimeoutError()
+    tick(s)
+    occurrence = jobs(s)[0]["occurrences"][0]
+    assert occurrence["state"] == "outcome_unknown"
+
+    async def acknowledge():
+        async with s.store.engine.begin() as conn:
+            await conn.execute(insert(client_message_receipts).values(
+                session_id=s.sid, client_message_id="scheduled-"+occurrence["id"]+"-0",
+                content_digest="test", state="dispatched", phase="dispatched", attempt_id="test",
+                created_at=s.now.isoformat(), updated_at=s.now.isoformat()))
+    asyncio.run(acknowledge())
+    with pytest.raises(ValueError, match="已确认派发"):
+        asyncio.run(s.store.retry_scheduled_occurrence(job["id"], occurrence["id"], s.user_id, s.now))
+    s.now += timedelta(seconds=31)
+    tick(s, 2)
+    assert jobs(s)[0]["occurrences"][0]["state"] == "succeeded"
     assert s.runs.send_message.await_count == 1

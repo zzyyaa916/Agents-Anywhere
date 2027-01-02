@@ -38,6 +38,17 @@ class AccountUsageService:
         self._probe_task = None
         self._probe_token = None
 
+    async def codex_resume_usage(self, session):
+        # An aggregate for an account on another computer cannot tell us which
+        # login will receive this particular thread. Ask its own runtime.
+        raw = await self.rpc.request(
+            session.connectorId, "accountUsage.resume",
+            {"runtimeId": session.runtimeId, "sessionId": session.id,
+             "externalSessionId": session.externalSessionId},
+            timeout=35,
+        )
+        return UsageCollection.model_validate(raw)
+
     async def refresh(self, user_id=None):
         # Discovery is read-only identity lookup, never a quota request.
         sources = await self.store.account_usage_sources(user_id)
@@ -46,7 +57,8 @@ class AccountUsageService:
                 continue  # Claude observations are pushed by events; never poll its usage.
             if not await self.rpc.is_online(source["connector_id"]):
                 continue
-            if not await self.store.claim_usage_discovery(source, self.clock()):
+            claim = await self.store.claim_usage_discovery(source, self.clock())
+            if not claim:
                 continue
             try:
                 payload = await self.rpc.request(
@@ -61,7 +73,7 @@ class AccountUsageService:
                 )
                 if info.runtime != expected:
                     continue
-                await self.store.save_usage_identity(source, info)
+                await self.store.save_usage_identity(source, info, claim=claim)
             except Exception as exc:  # noqa: BLE001 -- optional collection must not break sessions
                 logger.debug("Account identity unavailable: {}", type(exc).__name__)
         sources = await self.store.account_usage_sources(user_id)

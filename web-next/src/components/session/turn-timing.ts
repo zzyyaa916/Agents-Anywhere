@@ -7,6 +7,12 @@ export function isTiming(item: TimelineItem): boolean {
     (item.content.kind === "turn_timing" || item.source?.itemType === "turn_timing")
 }
 
+// A resumed turn need not have a user echo. Only the dispatch marker is a
+// boundary: its delivery receipt can race the first native reply.
+export function isResumeStart(item: TimelineItem): boolean {
+  return item.type === "system" && item.content.code === "auto_resume" && item.content.state === "sending"
+}
+
 export function timestamp(value: unknown): number | null {
   const ms = typeof value === "number" ? value : typeof value === "string" && value.trim()
     ? (/^\d+$/.test(value) ? Number(value) : Date.parse(value)) : NaN
@@ -56,7 +62,15 @@ export function replyTimes(items: TimelineItem[], running = false, liveStart?: n
     return at !== null && at >= start && at <= end
   }
   function finish(live: boolean) {
-    if (!reply) return
+    if (!reply) {
+      // When a limit interrupts before the first text, retain just the AI heading.
+      if (timing?.content.interrupted === true) {
+        const start = timestamp(timing.content.startedAt)
+        const end = timestamp(timing.content.completedAt)
+        if (start !== null && end !== null && end >= start) times.set(timing.id, { start, end })
+      }
+      return
+    }
     if (!timing) {
       if (live && liveStart !== undefined) times.set(reply.id, {start: liveStart, end: null})
       return
@@ -70,10 +84,15 @@ export function replyTimes(items: TimelineItem[], running = false, liveStart?: n
     times.set(reply.id, { start: end === null ? liveStart ?? start : start, end })
   }
   for (const item of items) {
-    if (isTiming(item)) {
+    if (isResumeStart(item)) {
+      finish(false)
+      reply = undefined
+      timing = undefined
+      awaitingUserEcho = true
+    } else if (isTiming(item)) {
       const start = timestamp(item.content.startedAt)
       const priorEnd = reply ? timestamp(reply.completedAt) : null
-      if (reply && ((timing && timing.id !== item.id) || (priorEnd !== null && start !== null && start > priorEnd))) {
+      if ((timing && timing.id !== item.id) || (priorEnd !== null && start !== null && start > priorEnd)) {
         finish(false)
         reply = undefined
         awaitingUserEcho = true
@@ -82,7 +101,7 @@ export function replyTimes(items: TimelineItem[], running = false, liveStart?: n
     } else if (item.type === "message" && item.role === "user") {
       if (!awaitingUserEcho && supplement(item)) continue
       const carry = timing && !reply && awaitingUserEcho
-      finish(false)
+      if (!carry) finish(false)
       reply = undefined
       if (!carry) timing = undefined
       awaitingUserEcho = false

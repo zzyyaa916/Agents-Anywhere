@@ -37,9 +37,13 @@ from connector.runtimes.codex.usage_protocol import (
 async def broker_request(method, params):
     command, environment = await asyncio.to_thread(codex_command, ["--aa-codex-usage"])
     payload = {"action": "read" if method == "codexUsage.read" else "consume"}
+    if payload["action"] == "read" and params.get("includeRunning") is True:
+        payload["observe"] = True
     if payload["action"] == "consume":
         payload.update(creditId=params.get("creditId"), idempotencyKey=params.get("idempotencyKey"))
         if params.get("automatic") is True:
+            if "weeklyGuard" in params:
+                payload.update(weeklyGuard=params["weeklyGuard"], expectedStamp=params["_loginStamp"])
             payload.update(action="consumeAutomatic", expectedAccountKey=params.get("accountKey"),
                            expectedConsumptionIdentity=params.get("expectedConsumptionIdentity"))
     process = await asyncio.create_subprocess_exec(*command, env=environment,
@@ -50,7 +54,7 @@ async def broker_request(method, params):
             raise CodexUsageUnavailable("broker_update_required")
         return json.loads(output)
     except (ValueError, TimeoutError):
-        return {"status": "unavailable", "outcome": "result_unknown" if payload["action"] == "consume" else "unavailable"}
+        return {"status": "unavailable", "outcome": "result_unknown" if payload["action"] != "read" else "unavailable"}
     finally:
         if process.returncode is None:
             process.kill()

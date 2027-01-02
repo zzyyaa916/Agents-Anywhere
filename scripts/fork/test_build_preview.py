@@ -21,6 +21,7 @@ class PreviewBuildTests(unittest.TestCase):
                      'scripts/fork/update-preview.py': '# deploy',
                      'scripts/fork/upgrade-legacy-connector.py': '# upgrade',
                      'scripts/fork/runtime-broker.py': '# broker',
+                     'scripts/fork/codex-execution.py': '# observer',
                      'connector/connector/runtimes/claude/history/deletion.py': '# scoped helper',
                      'connector/connector/runtimes/claude/usage_probe.py': '# local usage helper',
                      'connector/connector/runtimes/codex/usage_protocol.py': '# fixed identity Codex helper',
@@ -63,6 +64,7 @@ class PreviewBuildTests(unittest.TestCase):
                     self.assertIn('runtime-broker.py', manifest['files'])
                     self.assertIn('native-history-cleanup.py', manifest['files'])
                     self.assertIn('codex-usage.py', manifest['files'])
+                    self.assertIn('codex-execution.py', manifest['files'])
                     self.assertIn('antumi-LICENSE', manifest['files'])
                     self.assertIn('antumi-NOTICE', manifest['files'])
                     self.assertIn('web-static/index.html', manifest['files'])

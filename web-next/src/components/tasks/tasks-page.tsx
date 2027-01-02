@@ -1,5 +1,7 @@
 "use client"
 
+import { AiChoiceCard } from "@/components/ai-choice-card"
+import { ProjectEditorDialog } from "@/components/sidebar/project-editor-dialog"
 import * as React from "react"
 import { Pencil, Trash2 } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -71,7 +73,7 @@ export function TasksPage() {
     [t],
   )
   const { session } = useAuth()
-  const { projects, runtimes, connectors } = useWorkspace()
+  const { projects, runtimes, connectors, openSession } = useWorkspace()
   const token = session?.accessToken ?? ""
   const [jobs, setJobs] = React.useState<ScheduledJob[]>([])
   const [loading, setLoading] = React.useState(true)
@@ -188,7 +190,7 @@ export function TasksPage() {
             <p className="px-4 py-10 text-center text-[12px] text-[#85857e]">{t("empty")}</p>
           ) : (
             jobs.map((job) => {
-              const runtime = runtimes.find((item) => item.runtimeId === job.runtimeId)
+              const runtime = runtimes.find((item) => item.runtimeId === job.runtimeId && item.connectorId === job.connectorId)
               const when = scheduleLabel(job.schedule, tr)
               const next = nextRunParts(job.nextRunAt, job.schedule.timezone)
               const nextText = job.enabled
@@ -230,6 +232,8 @@ export function TasksPage() {
                         </span>
                       ) : null}
                     </div>
+                    {attention?.error && <p className="break-words text-xs text-destructive">{attention.error}</p>}
+                    {latest?.sessionId && <button type="button" className="text-xs text-primary" onClick={() => openSession(latest.sessionId!)}>打开执行会话</button>}
                   </div>
 
                   <button
@@ -357,6 +361,8 @@ function TaskDialog({
   const timezone = React.useMemo(() => browserTimezone(), [])
   const editing = mode.kind === "edit" ? mode.job : null
   const sessionBound = jobSessionTarget(editing)
+  const { createProject, updateProject } = useWorkspace()
+  const [adding, setAdding] = React.useState(false)
 
   const deviceOptions = React.useMemo<DeviceOption[]>(() => {
     return projects
@@ -390,14 +396,14 @@ function TaskDialog({
 
   React.useEffect(() => {
     const handler = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !saving) onClose()
+      if (event.key === "Escape" && !saving && !adding) onClose()
     }
     window.addEventListener("keydown", handler)
     return () => window.removeEventListener("keydown", handler)
-  }, [onClose, saving])
+  }, [onClose, saving, adding])
 
   const selectedProject = deviceOptions.find((option) => option.project.id === projectId)
-  const runtimeOptions = selectedProject?.runtimes ?? runtimes
+  const runtimeOptions = selectedProject?.runtimes ?? []
   const currentSchedule = editing?.schedule
   const currentLabel = currentSchedule ? scheduleLabel(currentSchedule, tr) : ""
 
@@ -406,15 +412,6 @@ function TaskDialog({
     const option = deviceOptions.find((item) => item.project.id === nextId)
     if (option && !option.runtimes.some((item) => item.runtimeId === runtimeId)) {
       setRuntimeId(option.runtimes[0]?.runtimeId ?? "")
-    }
-  }
-
-  const changeRuntime = (nextId: string) => {
-    setRuntimeId(nextId)
-    const runtime = runtimes.find((item) => item.runtimeId === nextId)
-    if (runtime && selectedProject && runtime.connectorId !== selectedProject.project.connectorId) {
-      const option = deviceOptions.find((item) => item.project.connectorId === runtime.connectorId)
-      if (option) setProjectId(option.project.id)
     }
   }
 
@@ -429,7 +426,7 @@ function TaskDialog({
       setError(t("dialog.requiredInstruction"))
       return
     }
-    if (!sessionBound && (!projectId || !runtimeId)) {
+    if (!sessionBound && (!projectId || !runtimeOptions.some(r => r.runtimeId === runtimeId))) {
       setError(t("dialog.requiredTarget"))
       return
     }
@@ -448,7 +445,7 @@ function TaskDialog({
         schedule,
         ...(sessionBound
           ? { sessionId: editing?.sessionId }
-          : { projectId, runtimeId, selections: {} }),
+          : { projectId, runtimeId, selections: projectId === editing?.projectId && runtimeId === editing?.runtimeId ? editing.selections ?? {} : {} }),
       }
       if (editing) {
         await apiClient.put(`/scheduled-jobs/${encodeURIComponent(editing.id)}`, body, { token })
@@ -467,7 +464,7 @@ function TaskDialog({
   return (
     <div
       data-slot="task-dialog-mask"
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-[rgba(20,20,18,0.32)] p-4"
+      className="fixed inset-0 z-[45] flex items-center justify-center bg-[rgba(20,20,18,0.32)] p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !saving) onClose()
       }}
@@ -477,7 +474,7 @@ function TaskDialog({
         aria-modal="true"
         aria-labelledby="task-dialog-title"
         data-slot="task-dialog"
-        className="w-[420px] max-w-full rounded-[14px] bg-white p-[20px] shadow-[0_20px_50px_rgba(0,0,0,0.2)] max-[820px]:w-full"
+        className="w-[420px] max-h-[92dvh] overflow-y-auto max-w-full rounded-[14px] bg-white p-[20px] shadow-[0_20px_50px_rgba(0,0,0,0.2)] max-[820px]:w-full"
       >
         <h2 id="task-dialog-title" className="text-[15px] font-semibold text-[#1c1c1a]">
           {editing ? t("dialog.editTitle") : t("dialog.newTitle")}
@@ -503,23 +500,25 @@ function TaskDialog({
             </div>
           ) : (
             <>
-              <label className="mb-3 block">
+              <div className="mb-3">
                 <span className="mb-1 block text-[12px] text-[#85857e]">{t("dialog.ai")}</span>
-                <select
-                  data-slot="task-ai-select"
-                  value={runtimeId}
-                  onChange={(event) => changeRuntime(event.target.value)}
-                  className="h-[34px] w-full rounded-lg border border-[#d6d6cf] bg-white px-2 text-[13px] outline-none focus:border-[#3b5bdb]"
-                >
-                  {runtimeOptions.length === 0 ? <option value="">{t("dialog.noTargets")}</option> : null}
-                  {runtimeOptions.map((runtime) => (
-                    <option key={runtime.runtimeId} value={runtime.runtimeId}>
-                      {runtimeLabel(runtime)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
+                <div className="grid grid-cols-3 gap-2" data-slot="task-ai-select">
+                  {runtimeOptions.map(r => <AiChoiceCard key={r.runtimeId} runtime={r.runtimeType}
+                    id={r.runtimeId} label={runtimeLabel(r)} selected={runtimeId===r.runtimeId}
+                    onSelect={() => setRuntimeId(r.runtimeId)} />)}
+                </div>
+              </div>
+              <button type="button" className="float-right text-xs text-primary" onClick={() => setAdding(true)}>＋ 新建项目</button>
+              {adding && <ProjectEditorDialog editor={{mode:"create"}} connectors={connectors} projects={projects}
+                preferredConnectorId={selectedProject?.connector?.id} onOpenChange={setAdding} onUpdate={updateProject}
+                onCreate={async payload => {
+                  const p = await createProject(payload)
+                  if (p) {
+                    setProjectId(p.id)
+                    setRuntimeId(runtimes.find(r => r.connectorId === p.connectorId)?.runtimeId ?? "")
+                  }
+                  return p
+                }} />}
               <label className="mb-3 block">
                 <span className="mb-1 block text-[12px] text-[#85857e]">{t("dialog.device")}</span>
                 <select
@@ -624,7 +623,7 @@ function ConfirmDelete({
   return (
     <div
       data-slot="task-delete-mask"
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-[rgba(20,20,18,0.32)] p-4"
+      className="fixed inset-0 z-[45] flex items-center justify-center bg-[rgba(20,20,18,0.32)] p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !busy) onCancel()
       }}
@@ -634,7 +633,7 @@ function ConfirmDelete({
         aria-modal="true"
         aria-labelledby="task-delete-title"
         data-slot="task-delete-dialog"
-        className="w-[420px] max-w-full rounded-[14px] bg-white p-[20px] shadow-[0_20px_50px_rgba(0,0,0,0.2)] max-[820px]:w-full"
+        className="w-[420px] max-h-[92dvh] overflow-y-auto max-w-full rounded-[14px] bg-white p-[20px] shadow-[0_20px_50px_rgba(0,0,0,0.2)] max-[820px]:w-full"
       >
         <h2 id="task-delete-title" className="text-[15px] font-semibold text-[#1c1c1a]">
           {t("delete.title", { name: jobDisplayName(job) })}

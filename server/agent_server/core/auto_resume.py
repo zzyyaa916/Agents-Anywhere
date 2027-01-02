@@ -2,15 +2,43 @@ from __future__ import annotations
 
 import hashlib
 import json
-from typing import Literal
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from agent_server.core.skills import SkillName
 
 MAX_WAIT_SECONDS = 24 * 3600
-POLL_SECONDS = {"codex": 60, "claude": 300, "dsh": 300}
 ACTIVE = {"waiting", "claimed"}
+
+# Registered by server code, never selected by a client or inferred from error text.
+# An additional provider verifies current quota on the original native thread.
+QuotaVerifier = Callable[[Any, Any, dict], Awaitable[bool]]
+
+
+@dataclass(frozen=True)
+class ResumePolicy:
+    proof: Literal["codex_login", "claude_usage", "dsh_balance"] | QuotaVerifier
+    poll_seconds: int = 300
+    max_wait: int = 8 * MAX_WAIT_SECONDS
+
+    @property
+    def kind(self) -> Literal["quota", "balance"]:
+        return "balance" if self.proof == "dsh_balance" else "quota"
+
+
+RESUME_POLICIES = {
+    "codex": ResumePolicy("codex_login", poll_seconds=60),
+    "claude": ResumePolicy("claude_usage"),
+    "dsh": ResumePolicy("dsh_balance", max_wait=MAX_WAIT_SECONDS),
+}
+
+
+def wait_seconds(runtime):
+    policy = RESUME_POLICIES.get(runtime)
+    return policy.max_wait if policy else 0
 
 
 class Settings(BaseModel):
@@ -56,10 +84,13 @@ def fingerprint(value):
 def interruption(
     runtime: str, metadata: dict, error: dict | None
 ) -> Literal["quota", "balance"] | None:
-    if runtime in {"codex", "claude"} and metadata.get("quotaLimited") is True:
+    policy = RESUME_POLICIES.get(runtime)
+    if not policy:
+        return None
+    if policy.kind == "quota" and metadata.get("quotaLimited") is True:
         return "quota"
     if (
-        runtime == "dsh"
+        policy.kind == "balance"
         and isinstance(error, dict)
         and error.get("code") == "ACCOUNT_QUOTA"
     ):

@@ -8,12 +8,13 @@ export type ResetCreditAccount = {
   connectorId: string
   runtimeId: string
   status: "available" | "unavailable"
+  executionConfirmed?: boolean
   available?: number
   credits: ResetCredit[]
   fetchedAt?: string | number | null
 }
 
-export type ResetCreditsResponse = { accounts: ResetCreditAccount[]; autoConsumeResetCredit: boolean }
+export type ResetCreditsResponse = { autoConsumeMode?: string; accounts: ResetCreditAccount[]; autoConsumeResetCredit: boolean }
 
 export type ConsumeOutcome = "reset" | "nothing_to_reset" | "already_used" | "no_credit" | "unavailable" | "result_unknown"
 

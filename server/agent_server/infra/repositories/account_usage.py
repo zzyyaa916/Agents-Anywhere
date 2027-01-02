@@ -51,9 +51,34 @@ class AccountUsageRepositoryMixin:
             )
         )
         if user_id is not None:
-            query = query.where(db.connectors.c.user_id == user_id)
+            active = select(db.sessions.c.id).join(
+                db.session_active_runs, db.session_active_runs.c.session_id == db.sessions.c.id
+            ).where(
+                db.sessions.c.connector_id == db.device_runtimes.c.connector_id,
+                db.sessions.c.runtime_id == db.device_runtimes.c.runtime_id,
+                db.sessions.c.runtime == "codex", db.sessions.c.status == "running",
+                db.session_active_runs.c.status == "running",
+            ).exists()
+            # One subscription may be on several devices. Prefer its executing source.
+            query = query.where(db.connectors.c.user_id == user_id).order_by(
+                active.desc(), db.device_runtimes.c.connector_id, db.device_runtimes.c.runtime_id
+            )
         async with read_connection(self._engine) as conn:
             return [dict(row) for row in (await conn.execute(query)).mappings()]
+
+    async def request_codex_rediscovery(self, user_id, connector_id, runtime_id):
+        # Coalesce dispatches until the next scheduler tick. Do not reset any
+        # account quota cooldown or treat the login change as authorization.
+        table = db.account_usage_sources
+        async with self._engine.begin() as conn:
+            await conn.execute(update(table).where(
+                table.c.connector_id == connector_id, table.c.runtime_id == runtime_id,
+                table.c.discovery_after > 0,
+                select(db.connectors.c.id).where(
+                    db.connectors.c.id == connector_id, db.connectors.c.user_id == user_id,
+                    db.connectors.c.revoked == 0,
+                ).exists(),
+            ).values(discovery_after=0))
 
     async def claim_usage_discovery(self, source, now):
         key = {name: source[name] for name in ("connector_id", "runtime_id")}
@@ -69,26 +94,28 @@ class AccountUsageRepositoryMixin:
                     db.account_usage_sources.c.discovery_after <= now,
                 )
                 .values(discovery_after=now + 300)
-                .returning(db.account_usage_sources.c.runtime_id)
+                .returning(db.account_usage_sources.c.discovery_after)
             )
-            return claimed.first() is not None
+            return claimed.scalar_one_or_none()
 
-    async def save_usage_identity(self, source, info):
+    async def save_usage_identity(self, source, info, *, claim=None):
         async with self._engine.begin() as conn:
             # Unavailable discovery preserves the last known account; explicit logout/auth change clears it.
             if info.account_key is not None or info.error_code in {
                 "unsupported_auth",
                 "account_unavailable",
             }:
-                await conn.execute(
-                    update(db.account_usage_sources)
-                    .where(
-                        db.account_usage_sources.c.connector_id
-                        == source["connector_id"],
-                        db.account_usage_sources.c.runtime_id == source["runtime_id"],
-                    )
-                    .values(account_key=info.account_key)
+                table = db.account_usage_sources
+                pending = update(table).where(
+                    table.c.connector_id == source["connector_id"],
+                    table.c.runtime_id == source["runtime_id"],
                 )
+                if claim is not None:
+                    # A switch may have invalidated us while the RPC was in flight.
+                    pending = pending.where(table.c.discovery_after == claim)
+                saved = await conn.execute(pending.values(account_key=info.account_key).returning(table.c.runtime_id))
+                if saved.first() is None:
+                    return
             if info.account_key:
                 await conn.execute(
                     insert(db.account_usage_snapshots)

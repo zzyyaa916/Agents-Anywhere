@@ -206,6 +206,15 @@ internal fun quotaWindowName(kind:String,scope:String?):String {
             }
             if(account.windows.isEmpty()) Note(uiText("暂无额度数据"))
         }
+        if(cache?.accounts?.any { it.runtime=="claude_code" || it.runtime=="claude" } == true) {
+            val context=LocalContext.current
+            val browser=androidx.compose.ui.platform.LocalUriHandler.current
+            Note(uiText("Claude 免费重置需在官方用量页核对账号并确认，重置后 Claude Code 同步生效。"))
+            Act(uiText("打开 Claude 用量页")) {
+                runCatching { browser.openUri("https://claude.ai/settings/usage") }
+                    .onFailure { android.widget.Toast.makeText(context,"claude.ai/settings/usage",android.widget.Toast.LENGTH_LONG).show() }
+            }
+        }
         cache?.unavailable?.forEach { Note(aiName(it)+uiText(" · 读不到（未登录或设备离线）")) }
     }
     val amounts=load("/dsh-balances")
@@ -244,6 +253,13 @@ internal fun quotaWindowName(kind:String,scope:String?):String {
         }.groupBy { it.first to it.second.s("expiresAt").localTime().take(5) }
         if(groups.isEmpty() && cards.data!=null) Note(uiText("暂无可用重置卡"))
         groups.forEach { (group,list) ->
+            val source=cards.data?.rows("accounts")?.find {it.s("accountKey")==group.first}
+            Note("Codex · "+group.first.take(8)+when {
+                source?.optBoolean("executionConfirmed")==true -> uiText(" · 已核实当前任务的执行账号")
+                source?.optBoolean("resetThresholdReached")==true -> uiText(" · 已达到重置条件，请核对账号")
+                source?.optBoolean("usageIdentityConfirmed")==true -> uiText(" · 已核对用量账号")
+                else -> uiText(" · 请核对用量账号")
+            })
             Act(group.second+uiText(" 到期 · ")+list.size+uiText(" 张 · 使用"),enabled=!a.busy){
                 chosen=obj("accountKey" to group.first,"creditId" to list.first().second.s("id"),"idempotencyKey" to UUID.randomUUID().toString())
             }
@@ -251,7 +267,7 @@ internal fun quotaWindowName(kind:String,scope:String?):String {
         if(result.isNotBlank()) Note(result)
         Feedback(a)
     }
-    chosen?.let { body -> Confirm(uiText("使用重置卡"),uiText("将消耗一张 Codex 重置卡，是否继续？"),{chosen=null}){
+    chosen?.let { body -> Confirm(uiText("使用重置卡"),"Codex · "+body.s("accountKey").take(8)+"\n"+uiText("将消耗一张 Codex 重置卡，是否继续？"),{chosen=null}){
         a.run {
             val response=call("$path/consume","POST",body)
             result=when(response.s("outcome")){

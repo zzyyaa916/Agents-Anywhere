@@ -7,6 +7,7 @@ import importlib
 import inspect
 import time
 from collections.abc import Awaitable, Callable, Mapping
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, replace
 from typing import Any, Literal, TypeVar
 
@@ -177,6 +178,8 @@ class CodexSdkClient:
         self._model_gateway = model_gateway
         self._client_factory = client_factory
         self._recovery_lock = asyncio.Lock()
+        self._dispatch_lock = asyncio.Lock()
+        self._dispatches = 0
         self._started = False
         self._handler: NotificationHandler | None = None
         self._loop: asyncio.AbstractEventLoop | None = None
@@ -209,12 +212,13 @@ class CodexSdkClient:
         self.start_global_notification_task()
 
     async def start_native_client(self, client: Any) -> None:
+        self._command_notifications, self._entered_client = await self._open_native_client(client)
+
+    async def _open_native_client(self, client: Any) -> tuple[CommandNotifications | None, Any]:
         # Command notifications are routed through the SDK router of this
         # exact client, so a recovered transport needs a fresh router binding.
-        self._command_notifications = CommandNotifications.for_client(client)
-        observer = (
-            self._command_notifications.route if self._command_notifications else None
-        )
+        notifications = CommandNotifications.for_client(client)
+        observer = notifications.route if notifications else None
         if install_deferred_server_request_reader(client, observer):
             logger.debug("codex sdk deferred server request reader installed")
         install_codex_approval_handler(client, self.handle_sdk_approval_request)
@@ -222,7 +226,63 @@ class CodexSdkClient:
         if callable(start):
             await maybe_await(call_with_optional_handler(start, self._handler))
         elif hasattr(client, "__aenter__"):
-            self._entered_client = await client.__aenter__()
+            return notifications, await client.__aenter__()
+        return notifications, None
+
+    def _idle_for_login_change(self) -> bool:
+        return self._started and not any((
+            self._stopping, self._dispatches, self._turns, self._announced_turns,
+            self._stream_tasks, self._stream_states, self._pending_approval_responses,
+        ))
+
+    @asynccontextmanager
+    async def dispatch_login(self, active_turns, *, for_resume=False):
+        """Pin the transport while dispatching. Never stop a live turn for a login change."""
+        from connector.runtimes.codex.account_activity import account_binding_enabled, login_changed, resume_account
+
+        async with self._dispatch_lock:
+            check_login = for_resume or account_binding_enabled() or resume_account() is not None
+            if (self._client_factory and not self._model_gateway and check_login
+                    and not active_turns and self._idle_for_login_change()):
+                previous = self._client
+                if await login_changed(previous):
+                    async with self._recovery_lock:
+                        if previous is self._client and not active_turns and self._idle_for_login_change():
+                            try:
+                                await self._replace_idle_login(active_turns)
+                            except Exception as exc:  # A missing proof must not disable ordinary chat.
+                                logger.debug("codex login renewal unavailable: {}", type(exc).__name__)
+            self._dispatches += 1
+        try:
+            yield
+        finally:
+            self._dispatches -= 1
+
+    async def _replace_idle_login(self, active_turns):
+        # Initialize first. A failed replacement must leave the live router untouched.
+        replacement = self._client_factory()
+        if replacement is self._client:
+            return
+        entered = None
+        try:
+            notifications, entered = await self._open_native_client(replacement)
+            if active_turns or not self._idle_for_login_change():
+                return
+            previous, old_entered = self._client, self._entered_client
+            task = self._global_notification_task
+            self._global_notification_task = None
+            if task:
+                task.cancel()
+            self._clear_native_ownership()
+            self._client, self._entered_client = replacement, entered
+            self._command_notifications = notifications
+            self.start_global_notification_task()
+            await self._close_native_client(previous, old_entered)
+            if task:
+                await asyncio.gather(task, return_exceptions=True)
+        finally:
+            if self._client is not replacement:
+                await self._close_native_client(replacement, entered)
 
     async def stop(self) -> None:
         self._started = False
@@ -298,12 +358,16 @@ class CodexSdkClient:
         self._clear_native_ownership()
 
     async def stop_native_client(self, client: Any) -> None:
+        entered, self._entered_client = self._entered_client, None
+        await self._close_native_client(client, entered)
+
+    @staticmethod
+    async def _close_native_client(client: Any, entered: Any) -> None:
         stop = getattr(client, "stop", None)
         if callable(stop):
             await maybe_await(stop())
-        elif self._entered_client is not None and hasattr(client, "__aexit__"):
+        elif entered is not None and hasattr(client, "__aexit__"):
             await client.__aexit__(None, None, None)
-            self._entered_client = None
         elif hasattr(client, "close"):
             await maybe_await(client.close())
 
@@ -394,8 +458,11 @@ class CodexSdkClient:
         )
 
     def handle_global_notification_task_done(self, task: asyncio.Task[None]) -> None:
-        if self._global_notification_task is task:
-            self._global_notification_task = None
+        if self._global_notification_task is not task:
+            if not task.cancelled():
+                task.exception()
+            return
+        self._global_notification_task = None
         try:
             task.result()
         except asyncio.CancelledError:
@@ -634,6 +701,11 @@ class CodexSdkClient:
             request = replace(request, collaboration_mode={**collaboration, "settings": settings})
         await ensure_codex_initialized(self._client)
         low_level_client = codex_low_level_client(self._client)
+        if low_level_client is None:
+            from connector.runtimes.codex.account_activity import resume_account
+
+            if resume_account() is not None:
+                raise RuntimeInvalidRequestError("无法核实 Codex 续跑账号。")
         if low_level_client is not None:
             await self.ensure_thread_resumed_for_turn(low_level_client, request)
             # Recovery may swap the router mid-call; finish on the one we began.
@@ -953,6 +1025,13 @@ class CodexSdkClient:
             ),
         )
 
+    async def _check_resume_login(self, low):
+        from connector.runtimes.codex.account_activity import resume_account, resume_login_matches
+
+        expected = resume_account()
+        if expected is not None and not await resume_login_matches(self, expected, transport=low):
+            raise RuntimeInvalidRequestError("Codex 登录状态已变化，未发送续跑消息。")
+
     async def start_low_level_turn_with_resume_retry(
         self,
         low_level_client: Any,
@@ -966,6 +1045,7 @@ class CodexSdkClient:
         """
 
         try:
+            await self._check_resume_login(low_level_client)
             return await low_level_client.turn_start(
                 request.thread_id,
                 codex_turn_user_input_wire(request),
@@ -976,6 +1056,7 @@ class CodexSdkClient:
                 raise
             self._loaded_thread_ids.discard(request.thread_id)
             await self.force_thread_resume_for_turn(low_level_client, request)
+            await self._check_resume_login(low_level_client)
             return await low_level_client.turn_start(
                 request.thread_id,
                 codex_turn_user_input_wire(request),
@@ -1476,6 +1557,10 @@ def _sdk_config(sdk: Any, config: RuntimeConfig) -> Any:
         )
     else:
         runtime_environment, shell_path = codex_runtime_environment(environment)
+    from connector.core.fork_profile import broker_executable
+
+    if broker_executable("codex") and not values.get("modelGateway") and not values.get("mcpServers"):
+        runtime_environment = {**runtime_environment, "CODEX_AA_OBSERVE_EXECUTION": "1"}
     binary_selection = select_codex_runtime_binary(
         mode,
         runtime_environment,

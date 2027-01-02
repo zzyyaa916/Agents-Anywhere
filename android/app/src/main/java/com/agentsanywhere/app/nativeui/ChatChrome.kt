@@ -2,6 +2,7 @@ package com.agentsanywhere.app.nativeui
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -84,47 +85,67 @@ internal enum class ChatGlyph { Back, Copy, Share, Folder, Sliders, Plus, Send, 
     }
 }
 
-@Composable internal fun ChatHeader(session:J,path:String,back:()->Unit,tool:(String)->Unit){
+internal fun resumeStatusLabel(status:String, data:J?):String? {
+    if(status !in setOf("idle","limited","error","stalled","suspected_stuck"))return null
+    if(data?.optBoolean("enabled")!=true || !data.optBoolean("available"))return null
+    val pending=data.optJSONObject("pending") ?: return null
+    return when(pending.s("state")){
+        "waiting","claimed" -> if(pending.s("type")=="balance") bilingual("余额不足","Insufficient balance")
+            else bilingual("等待额度恢复","Waiting for quota")
+        "sending" -> bilingual("正在续跑","Resuming")
+        else -> null
+    }
+}
+
+@Composable internal fun ChatHeader(
+    session:J, status:String, resume:Resource, resumeActions:Actions, toggleResume:()->Unit,
+    back:()->Unit, tool:(String)->Unit,
+){
     val projects=load("/projects")
     val devices=load("/connectors")
     val project=projects.data?.rows("projects")?.find {it.id==session.s("projectId")}
     val device=devices.data?.rows("connectors")?.find {it.id==session.cid}
-    val resume=load("$path/auto-resume")
-    val a=actions()
-    val active=resume.data?.optBoolean("enabled")==true
-    val status=session.s("status")
+    val available=resume.data?.optBoolean("available")==true
+    val active=available && resume.data?.optBoolean("enabled")==true
+    val recovery=resumeStatusLabel(status,resume.data.takeIf {resume.error.isEmpty()})
     Column(Modifier.fillMaxWidth().background(paper).padding(horizontal=8.dp,vertical=9.dp)){
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)){
             ChatButton(ChatGlyph.Back,uiText("返回"),onClick=back)
-            Text(session.s("title").ifBlank {uiText("新会话")},Modifier.weight(1f).clickable {tool(uiText("会话工具"))},
-                color=ink,fontWeight=FontWeight.SemiBold,fontSize=15.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-            Row(Modifier.widthIn(max=296.dp).horizontalScroll(rememberScrollState()),
-                verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)){
-                Row(Modifier.background(chatSecondary,CircleShape).padding(horizontal=8.dp,vertical=2.dp),
-                    verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)){
-                    Box(Modifier.size(6.dp).background(when(status){"running"->blue;"error"->red;else->chatMuted.copy(.44f)},CircleShape))
-                    Text(if(status=="running")bilingual("运行中","Running") else stateLabel(status),fontSize=12.sp,lineHeight=16.sp,color=chatMuted)
-                }
+            var expanded by remember(session.id){mutableStateOf(false)}
+            Text(session.s("title").ifBlank {uiText("新会话")},Modifier.weight(1f).clickable {expanded=!expanded},
+                color=ink,fontWeight=FontWeight.SemiBold,fontSize=16.sp,lineHeight=21.sp,maxLines=if(expanded)6 else 2,overflow=TextOverflow.Ellipsis)
+            ChatButton(ChatGlyph.Sliders,uiText("会话工具")){tool(uiText("会话工具"))}
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal=6.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically,
+            horizontalArrangement=Arrangement.spacedBy(6.dp)){
+            Text(recovery ?: if(status=="running")bilingual("运行中","Running") else stateLabel(status),fontSize=12.sp, color=when {
+                recovery!=null -> Color(0xff23689e)
+                status=="running" -> green
+                status in setOf("stalled","suspected_stuck") -> Color(0xff9a6a08)
+                else -> chatMuted
+            })
+            Text(listOf(session.s("runtimeName").ifBlank {aiName(session.runtime)},
+                project?.s("name").orEmpty().ifBlank {session.s("projectName")},
+                device?.s("name","displayName").orEmpty().ifBlank {session.s("connectorName")})
+                .filter {it.isNotBlank()}.joinToString(" · "),fontSize=12.sp,lineHeight=16.sp,color=chatMuted,
+                maxLines=1,overflow=TextOverflow.Ellipsis)
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal=4.dp),verticalAlignment=Alignment.CenterVertically,
+            horizontalArrangement=Arrangement.spacedBy(6.dp)){
+            Row(Modifier.weight(1f),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                Text(uiText("自动续跑"),Modifier.weight(1f,fill=false).clickable {tool(uiText("自动续跑"))},fontSize=13.sp,color=ink)
                 Box(Modifier.size(32.dp,18.dp).clip(CircleShape).background(if(active)blue else chatSecondary)
-                    .clickable(enabled=!a.busy,role=Role.Switch){
-                        if(resume.data?.has("enabled")!=true)tool(uiText("自动续跑"))
-                        else a.run {call("$path/auto-resume","PATCH",obj("enabled" to !active));resume.refresh()}
+                    .toggleable(value=active,enabled=available && !resumeActions.busy,role=Role.Switch){
+                        toggleResume()
                     }.semantics {contentDescription=uiText("自动续跑")}.padding(2.dp),
                     contentAlignment=if(active)Alignment.CenterEnd else Alignment.CenterStart) {
                     Box(Modifier.size(14.dp).background(Color.White,CircleShape))
                 }
-                ChatChip(uiText("审核"),ChatGlyph.Check){tool(uiText("审核"))}
-                ChatChip(uiText("转发"),ChatGlyph.Forward){tool(uiText("转发"))}
-                ChatButton(ChatGlyph.Sliders,uiText("会话工具")){tool(uiText("会话工具"))}
-                ChatButton(ChatGlyph.Folder,uiText("项目文件")){tool(uiText("项目文件"))}
             }
+            ChatChip(uiText("审核"),ChatGlyph.Check){tool(uiText("审核"))}
+            ChatChip(uiText("转发"),ChatGlyph.Forward){tool(uiText("转发"))}
         }
-        Text(listOf(session.s("runtimeName").ifBlank {aiName(session.runtime)},
-            project?.s("name").orEmpty().ifBlank {session.s("projectName")},
-            device?.s("name","displayName").orEmpty().ifBlank {session.s("connectorName")})
-            .filter {it.isNotBlank()}.joinToString(" · "),fontSize=12.sp,lineHeight=16.sp,color=chatMuted,
-            maxLines=1,overflow=TextOverflow.Ellipsis)
-        Feedback(a)
+        Feedback(resumeActions)
     }
     HorizontalDivider(color=line)
 }

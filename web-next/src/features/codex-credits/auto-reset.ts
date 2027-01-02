@@ -19,6 +19,15 @@ export const WEEKLY = { min: 0, max: 10, step: 1, defaultValue: 1, ticks: [0, 2,
 export const HOURS = { min: 0, max: 120, step: 1, defaultValue: 48, ticks: [0, 24, 48, 72, 96, 120] } as const
 
 export type AutoResetConfig = { enabled: boolean; weekly: number; hours: number }
+export type WeeklyPreview = { label: string; remaining: number; untilReset: number; stale: boolean }
+
+/** Preview only. Consumption requires a fresh native credential check on the server and host. */
+export function matchesWeeklyThresholds(sample: WeeklyPreview, draft: AutoResetConfig) {
+  if (sample.stale || !Number.isFinite(sample.remaining) || sample.remaining < 0 || sample.remaining > 100
+    || !Number.isFinite(sample.untilReset) || sample.untilReset <= 0) return null
+  return sample.remaining <= draft.weekly && sample.untilReset >= draft.hours * 3600000
+}
+
 export type AutoResetPatch = Partial<AutoResetConfig>
 export const DEFAULT_CONFIG: AutoResetConfig = { enabled: false, weekly: WEEKLY.defaultValue, hours: HOURS.defaultValue }
 
@@ -51,11 +60,9 @@ export function parseAutoReset(raw: unknown): { config: AutoResetConfig; invalid
   }
 }
 
-/**
- * Server 只读字段 autoConsumeRestriction：非空表示当前无法证明实际执行账号，
- * Server 一律拒绝自动使用重置卡（开关与阈值照常保存）。旧 Server 无此字段时按不受限处理。
- */
+/** The policy can be configured before the first eligible turn. Legacy servers stay restricted. */
 export function autoConsumeRestriction(raw: unknown): string | null {
+  if (raw && typeof raw === "object" && (raw as Record<string, unknown>).autoConsumeMode === "linux-file-turn-v1") return null
   const value = raw && typeof raw === "object" ? (raw as Record<string, unknown>).autoConsumeRestriction : null
   return typeof value === "string" && value ? value : null
 }

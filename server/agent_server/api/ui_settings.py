@@ -12,9 +12,10 @@ from agent_server.core.ui_settings import (
     AiPreferencesPatch,
     ConsumeCredit,
     CreditOutcome,
+    auto_reset_due,
 )
 from agent_server.deps import current_user_id
-from agent_server.services.codex_credits import auto_consume_restriction
+from agent_server.services.codex_credits import EXECUTION_MODE, auto_consume_restriction, trusted_execution_proof
 
 
 class SettingsRoute(APIRoute):
@@ -60,9 +61,20 @@ def _iso_timestamp(value):
         return value
 
 
-def _reset_credit_account(account):
+def _reset_credit_account(account, preferences=None):
+    identity = account.get("consumptionIdentity")
+    confirmed = (account.get("status") == "available" and isinstance(identity, dict)
+                 and identity.get("accountKey") == account.get("accountKey")
+                 and all(isinstance(identity.get(key), str) and bool(identity[key].strip())
+                         for key in ("accountKey", "accountId", "userId")))
+    prefs = preferences or {}
     return {
         **{key: value for key, value in account.items() if key not in {"freshness", "runningExecutions", "consumptionIdentity"}},
+        "usageIdentityConfirmed": confirmed,
+        "executionConfirmed": confirmed and trusted_execution_proof(account),
+        "resetThresholdReached": confirmed and bool(account.get("freshness")) and auto_reset_due(
+            account, datetime.now(UTC).timestamp(), prefs.get("autoResetWeeklyRemainingPercent", 1),
+            prefs.get("autoResetMinHoursUntilWeeklyReset", 48)),
         "windows": [{key: value for key, value in w.items() if key != "resetTimeSource"} for w in account.get("windows", [])],
         "credits": [
             {**credit, "expiresAt": _iso_timestamp(credit.get("expiresAt"))}
@@ -73,9 +85,8 @@ def _reset_credit_account(account):
 
 
 def _with_restriction(preferences):
-    # Read-only: the saved switch and thresholds are kept, but automatic
-    # consumption stays refused while this is set (A-7/A-8 plan 1).
-    return {**preferences, "autoConsumeRestriction": auto_consume_restriction()}
+    # A preference describes the policy. Per-account evidence is reported by the quota endpoint.
+    return {**preferences, "autoConsumeMode": EXECUTION_MODE, "autoConsumeRestriction": auto_consume_restriction()}
 
 
 @router.get("/preferences/ai")
@@ -107,12 +118,13 @@ async def reset_credits(conn: HTTPConnection, user: User):
     preferences = await conn.app.state.store.ai_preferences(user)
     accounts = await conn.app.state.codex_credits.readings(user)
     return {
-        "accounts": [_reset_credit_account(account) for account in accounts],
+        "accounts": [_reset_credit_account(account, preferences) for account in accounts],
         "status": "available"
         if any(a["status"] == "available" for a in accounts)
         else "unavailable",
         "autoConsumeResetCredit": preferences["autoConsumeResetCredit"],
-        "autoConsumeRestriction": auto_consume_restriction(),
+        "autoConsumeMode": EXECUTION_MODE,
+        "autoConsumeRestriction": None if any(trusted_execution_proof(a) for a in accounts) else auto_consume_restriction(),
     }
 
 

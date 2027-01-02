@@ -77,6 +77,35 @@ class NativeFlowTest {
         c.onNodeWithText("Mate 80 Demo").performScrollTo().assertIsDisplayed()
     }
 
+    @Test fun autoResumeSwitchAndDetailsStayInSync() {
+        click("示例会话")
+        val switch=c.onNodeWithContentDescription("自动续跑")
+        switch.assertIsOff()
+        click("自动续跑")
+        c.onNodeWithText("额度耗尽后暂停。",substring=true).assertIsDisplayed()
+        click("开启自动续跑")
+        capture("resume","等待可用额度")
+        click("关闭")
+        switch.assertIsOn().performClick()
+        c.waitUntil(5000){!fixture.autoResume}
+        switch.assertIsOff()
+        click("自动续跑")
+        c.onNodeWithText("开启自动续跑").assertIsDisplayed()
+        c.onNodeWithText("等待可用额度").assertDoesNotExist()
+        Assert.assertEquals(2,fixture.calls.count {it=="PATCH /sessions/s/auto-resume"})
+    }
+
+    @Test fun unavailableAutoResumeDoesNotShowAsActive() {
+        fixture.autoResume=true
+        fixture.resumeAvailable=false
+        click("示例会话")
+        c.onNodeWithContentDescription("自动续跑").assertIsOff().assertIsNotEnabled()
+        click("自动续跑")
+        c.onNodeWithText("会话尚不可续跑").assertIsDisplayed()
+        c.onNodeWithText("等待可用额度").assertDoesNotExist()
+        Assert.assertFalse(fixture.calls.contains("PATCH /sessions/s/auto-resume"))
+    }
+
     @Test fun runningComposer() {
         fixture.liveChat=true
         click("示例会话")
@@ -153,6 +182,67 @@ class NativeFlowTest {
         Assert.assertEquals(listOf("review"),fixture.posted!!.strings("skills"))
     }
 
+    @Test fun boardDistinguishesWaitingFromRunning() {
+        fixture.autoResume=true
+        fixture.resumeStage="waiting_quota"
+        updates.board.trySend(Unit)
+        click("看板")
+        capture("board-wait","待办 1")
+        c.onNodeWithText("等待额度恢复").assertDoesNotExist()
+        fixture.resumeStage="running"
+        updates.board.trySend(Unit)
+        c.waitUntil(5000){c.onAllNodesWithText("进行中 1").fetchSemanticsNodes().isNotEmpty()}
+        click("进行中 1")
+        capture("board-run","运行中")
+        click("示例会话")
+        click("打开会话")
+        c.onNodeWithText("运行中").assertIsDisplayed()
+    }
+
+    @Test fun waitingCardOpensOriginalChatAndFollowsAutomaticStart() {
+        fixture.autoResume=true
+        fixture.resumeStage="waiting_quota"
+        updates.board.trySend(Unit)
+        click("看板")
+        click("示例会话")
+        click("打开会话")
+        capture("chat-wait","等待额度恢复")
+        c.onNodeWithText("疑似卡住").assertDoesNotExist()
+        fixture.resumeStage="running"
+        c.waitUntil(9000){c.onAllNodesWithText("运行中").fetchSemanticsNodes().isNotEmpty()}
+        capture("chat-run","正在思考")
+        c.onNodeWithText("等待额度恢复").assertDoesNotExist()
+        c.onNodeWithText("限额恢复后自动续跑").assertIsDisplayed()
+        fixture.resumeStage="command"
+        c.waitUntil(10000){c.onAllNodesWithText("正在执行 1 条命令").fetchSemanticsNodes().isNotEmpty()}
+        capture("chat-command","正在执行 1 条命令")
+        c.onNodeWithText("正在思考").assertDoesNotExist()
+        fixture.resumeStage="reply"
+        c.waitUntil(10000){c.onAllNodesWithText("已继续处理原任务").fetchSemanticsNodes().isNotEmpty()}
+        capture("chat-reply","已继续处理原任务")
+        c.onNodeWithText("正在思考").assertIsDisplayed()
+        c.onNodeWithText("已运行 1 条命令").assertIsDisplayed()
+        fixture.resumeStage="finished"
+        c.waitUntil(10000){c.onAllNodesWithText("空闲").fetchSemanticsNodes().isNotEmpty()}
+        c.onNodeWithText("正在思考").assertDoesNotExist()
+        capture("chat-finished","已继续处理原任务")
+        Assert.assertNull(fixture.posted)
+    }
+
+    @Test fun balanceWaitAndStuckAreDistinct() {
+        fixture.autoResume=true
+        fixture.resumeStage="waiting_balance"
+        click("示例会话")
+        capture("chat-balance","余额不足")
+        c.onNodeWithText("疑似卡住").assertDoesNotExist()
+        val data=obj("enabled" to true,"available" to true,"pending" to obj("state" to "claimed","type" to "quota"))
+        Assert.assertEquals("等待额度恢复",resumeStatusLabel("stalled",data))
+        for(state in listOf("running","waiting_approval","stopping"))Assert.assertNull(resumeStatusLabel(state,data))
+        data.put("enabled",false)
+        Assert.assertNull(resumeStatusLabel("stalled",data))
+        Assert.assertEquals("疑似卡住",stateLabel("stalled"))
+    }
+
     @Test fun board() {
         click("看板")
         click("Codex")
@@ -187,7 +277,12 @@ class NativeFlowTest {
         click("更多")
         click("定时任务")
         click("编辑")
-        capture("job", "每天 09:00")
+        click("测试项目")
+        click("Codex")
+        capture("job", "✓ Codex")
+        click("新建项目")
+        c.onNodeWithText("选设备").assertExists()
+        click("取消")
         c.onNodeWithText("自定义").performScrollTo().performClick()
         c.onNodeWithText("时区").assertExists()
     }

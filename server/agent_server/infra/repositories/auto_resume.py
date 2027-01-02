@@ -6,7 +6,7 @@ import time
 from sqlalchemy import select, update
 from sqlalchemy.dialects.postgresql import insert
 
-from agent_server.core.auto_resume import ACTIVE, MAX_WAIT_SECONDS, fingerprint
+from agent_server.core.auto_resume import ACTIVE, RESUME_POLICIES, fingerprint, wait_seconds
 from agent_server.infra.db import schema as db
 
 
@@ -125,7 +125,7 @@ class AutoResumeRepositoryMixin:
                 payload.pop("disabledBySetting", None)
                 if enabled is False:
                     payload["disabledBySetting"] = True
-                elif enabled is True and time.time() - payload["createdAt"] <= MAX_WAIT_SECONDS:
+                elif enabled is True and time.time() - payload["createdAt"] < wait_seconds(payload["runtime"]):
                     state = "waiting"
                     payload["generation"] = config["generation"]
                 await conn.execute(update(events).where(events.c.id == row["id"]).values(
@@ -173,6 +173,7 @@ class AutoResumeRepositoryMixin:
                 "type": kind,
                 "runtime": session.runtime,
                 "runtimeId": session.runtimeId,
+                "connectorId": session.connectorId,
                 "projectId": session.projectId,
                 "cwd": session.cwd,
                 "externalSessionId": session.externalSessionId,
@@ -320,6 +321,28 @@ class AutoResumeRepositoryMixin:
                 )
             ).first():
                 return None
+            policy = RESUME_POLICIES.get(payload.get("runtime"))
+            if not policy or policy.kind != payload.get("type"):
+                return None
+            # The session row is locked by _resume_settings. Recheck after slow probes.
+            current = (await conn.execute(select(db.sessions).where(
+                db.sessions.c.id == row["session_id"]
+            ))).mappings().one()
+            original = payload.get("quota") or {}
+            quota = json.loads(current["quota_json"] or "{}")
+            if (current["archived"] or not current["takeover"]
+                    or current["connector_id"] != payload.get("connectorId", current["connector_id"])
+                    or current["runtime"] != payload["runtime"]
+                    or current["runtime_id"] != payload["runtimeId"]
+                    or current["external_session_id"] != payload["externalSessionId"]
+                    or current["project_id"] != payload.get("projectId")
+                    or current["cwd"] != payload.get("cwd")):
+                return None
+            if payload["type"] == "quota" and (
+                    quota.get("state") not in {"limited", "ready"}
+                    or quota.get("interruptedAt") != original.get("interruptedAt")
+                    or quota.get("episode") != original.get("episode")):
+                return None
             queued = (
                 (
                     await conn.execute(
@@ -427,6 +450,17 @@ class AutoResumeRepositoryMixin:
             await conn.execute(query.values(state="cancelled"))
             revisions[request.origin] = {"revision": request.revision, "digest": digest}
             await self._save_resume_settings(conn, session_id, config)
+
+    async def resume_queue_sent(self, session_id, message):
+        # A saved message receipt can short-circuit the normal queue claim.
+        # Report completed delivery without claiming or modifying any item.
+        table = db.session_resume_queue
+        async with self._engine.connect() as conn:
+            return (await conn.execute(select(table.c.id).where(
+                table.c.session_id == session_id, table.c.id == message.clientMessageId,
+                table.c.digest == fingerprint(message.model_dump(mode="json")),
+                table.c.state == "sent",
+            ))).first() is not None
 
     async def claim_manual_resume_queue(self, session_id, message):
         if not message.clientMessageId:

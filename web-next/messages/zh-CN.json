@@ -1312,6 +1312,9 @@
       "blocked": "出错",
       "limited": "额度用完",
       "disconnected": "停止中",
+      "quotaRecovery": "等待额度恢复",
+      "balanceRecovery": "余额不足",
+      "resuming": "正在续跑",
       "suspectedStuck": "疑似卡住",
       "pendingReview": "待审核",
       "fuse": "熔断待拍板"
@@ -1480,7 +1483,10 @@
       "resetCredits": {
         "title": "额度卡",
         "unavailableTitle": "Codex 重置卡",
-        "unavailableHint": "读不到（当前不是 ChatGPT 账号登录，或设备离线）",
+        "checking": "正在读取重置卡…",
+        "quotaOnly": "已读取 Codex 额度，暂未取得重置卡信息。请检查运行 Codex 的设备是否已更新连接器。",
+        "unavailableHint": "暂未取得重置卡信息。请检查运行 Codex 的设备连接和账号状态。",
+        "missingDetails": "有重置卡，但暂未取得可用卡片详情。",
         "noCards": "暂无重置卡",
         "card": "Codex 重置卡 ×{count} · 有效",
         "expires": "有效期至 {date}",
@@ -1499,7 +1505,13 @@
           "unavailable": "暂时读不到 Codex 账号，请稍后再试",
           "resultUnknown": "结果未知，请稍后刷新查看，不要重复点击"
         },
+        "verifiedTurn": "已核实当前任务的执行账号",
+        "waitingTurn": "暂无已核实的执行任务",
         "autoRules": {
+          "preview": "周额度剩余 {remaining}% · 距重置约 {hours} 小时",
+          "thresholdsMet": "已满足两个阈值",
+          "thresholdsNotMet": "未同时满足两个阈值",
+          "staleQuota": "等待最新周额度",
           "title": "自动使用 Codex 重置卡",
           "hint": "满足设定条件时，自动使用可用的重置卡。",
           "weeklyLabel": "周额度剩余阈值",
@@ -1509,7 +1521,7 @@
           "hoursDescription": "距离周额度重置至少 {value} 小时时，满足时间条件。",
           "rulesTitle": "当前自动使用规则",
           "ruleCard": "账号拥有可用重置卡。",
-          "ruleRunning": "Codex 正在运行。",
+          "ruleRunning": "受支持的 Linux 设备已核实当前 Codex 任务使用该账号的额度。切号后重新核实，只使用实际执行账号的卡。",
           "ruleWeekly": "周额度剩余 ≤ {value}%。",
           "ruleHours": "距离周额度重置 ≥ {value} 小时。",
           "rulesFooterOn": "以上条件全部满足时，自动使用一张重置卡。",
@@ -2565,6 +2577,7 @@
       }
     },
     "usage": {
+      "claudeReset": "前往 Claude 官方用量页核对账号并确认免费重置 ↗",
       "title": "用量统计",
       "subtitleQuota": "各 AI 当前剩余额度",
       "subtitleCost": "按价目表估算，非官方账单",

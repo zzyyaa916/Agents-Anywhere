@@ -124,11 +124,8 @@ internal fun fits(field:J,value:Any):Boolean {
     Panel {
         Heading(uiText("添加 AI"))
         Act(uiText("重新检测"),enabled=!a.busy){a.run {call("$path/runtime-types/discover","POST",J());types.refresh();instances.refresh()}}
-        Wrap {
-            types.data?.rows("runtimeTypes")?.forEach { t->
-                Act(t.s("displayName","runtimeType"),enabled=t.optBoolean("available") && !a.busy){choice=t to true}
-            }
-        }
+        val options=types.data?.rows("runtimeTypes").orEmpty().map {Instance(obj("id" to path),it)}
+        AgentCards(options,"",{it.runtime.optBoolean("available") && !a.busy}){choice=it.runtime to true}
     }
     for(runtime in instances.data?.rows("runtimes").orEmpty()){
         val url="$path/runtimes/"+runtime.rid.enc()

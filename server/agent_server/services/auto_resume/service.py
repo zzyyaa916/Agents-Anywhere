@@ -6,7 +6,7 @@ import json
 import time
 from datetime import UTC, datetime
 
-from agent_server.core.auto_resume import ACTIVE, MAX_WAIT_SECONDS, POLL_SECONDS
+from agent_server.core.auto_resume import ACTIVE, RESUME_POLICIES, wait_seconds
 from agent_server.core.models import MessageCreateRequest, TimelineItemIn
 
 
@@ -20,6 +20,7 @@ class AutoResumeService:
         confirm,
         *,
         available,
+        worker_running=True,
         publish=None,
         clock=time.time,
         balance=None,
@@ -34,14 +35,20 @@ class AutoResumeService:
         )
         self.available, self.publish, self.clock = available, publish, clock
         self.balance, self.confirm_balance = balance, confirm_balance
+        self.worker_running = worker_running
 
     async def view(self, session_id, *, user_id):
         session = await self.store.get_session(session_id, user_id=user_id)
         data = await self.store.auto_resume_view(session_id)
         reason = None
-        if session.runtime == "dsh" and self.balance is None:
+        policy = RESUME_POLICIES.get(session.runtime)
+        if not self.worker_running:
+            reason = "服务端自动续跑任务未运行"
+        elif not policy:
+            reason = "此 AI 尚未接入可靠的额度恢复检测"
+        elif policy.kind == "balance" and (self.balance is None or self.confirm_balance is None):
             reason = "DSH 余额恢复未接通"
-        elif session.runtime != "dsh" and not self.available:
+        elif policy.kind == "quota" and not self.available:
             reason = "服务端恢复确认尚未就绪，自动续跑不可用"
         elif session.archived or not session.takeover or not session.externalSessionId:
             reason = "会话尚不可续跑：需接管且保留原生会话标识"
@@ -54,13 +61,22 @@ class AutoResumeService:
             "sent": "限额恢复后自动续跑：已投递。",
             "unknown": "自动续跑投递结果未知，已停手，不会自动重发，请核查原会话。",
             "capped": "连续自动续跑已达 3 次，再次限额；已停止，请用户处理。",
-            "expired": "等待恢复超过 24 小时，自动续跑已停止。",
-            "unsupported": "DSH 余额不足已记录；余额恢复检测未接通，不会自动续跑。",
+            "expired": "已超过等待时限，自动续跑已停止。",
+            "unsupported": "当前 AI 的恢复检测未接通，不会自动续跑。",
             "cancelled": "自动续跑已取消。",
         }
+        if payload.get("runtime") == "codex":
+            labels["waiting"] = "已因额度耗尽暂停。原账号恢复或在本设备切换到有额度的 Codex 账号后，将在原会话继续。"
+            labels["expired"] = "等待额度恢复超过 8 天，自动续跑已停止。"
+        if payload.get("runtime") == "claude":
+            labels["waiting"] = "Claude Code 额度耗尽，等待原账号额度恢复后继续本会话。"
+            labels["expired"] = "等待额度恢复超过 8 天，自动续跑已停止。"
         if payload.get("type") == "balance":
+            labels["unsupported"] = "DSH 余额不足已记录；余额恢复检测未接通，不会自动续跑。"
+            labels["expired"] = "等待恢复超过 24 小时，自动续跑已停止。"
             labels["waiting"] = "工作因余额不足中断，等待官方余额恢复确认。"
             labels["sending"] = "余额恢复后自动续跑"
+            labels["sent"] = "余额恢复后自动续跑：已投递。"
         if state == "waiting" and not self.available and payload["runtime"] != "dsh":
             labels["waiting"] = "已记录限额中断；恢复确认依赖未集成，自动续跑不可用。"
         content = {
@@ -101,7 +117,30 @@ class AutoResumeService:
                 },
             )
 
-    async def fresh_usage(self, session, quota, user_id):
+    async def codex_resume_account(self, session, quota):
+        try:
+            cutoff = datetime.fromisoformat(quota["interruptedAt"])
+            if cutoff.tzinfo is None:
+                return None
+            sample = await self.usage.codex_resume_usage(session)
+            now = datetime.fromtimestamp(self.clock(), UTC)
+            if (sample.runtime != "codex" or not sample.account_key or sample.stale
+                    or sample.error_code or not sample.fetched_at
+                    or sample.fetched_at <= cutoff
+                    or not -30 <= (now - sample.fetched_at).total_seconds() <= 120):
+                return None
+            windows = sample.windows
+            present = {w.kind for w in windows if not w.model_scope}
+            required = set(quota.get("windows") or ()) if quota.get("accountKey") == sample.account_key else set()
+            if not present.intersection({"five_hour", "weekly"}) or not required.issubset(present):
+                return None
+            if not all(w.remaining_percent > 0 and w.resets_at and w.resets_at > now for w in windows):
+                return None
+            return sample.account_key
+        except Exception:  # Offline, legacy or malformed probes must not authorize a paid request.
+            return None
+
+    async def claude_recovery(self, session, quota, user_id):
         if not quota or not quota.get("accountKey"):
             return None
         try:
@@ -111,9 +150,7 @@ class AutoResumeService:
         if cutoff.tzinfo is None:
             return None
         try:
-            await self.usage.refresh(user_id)
-            if session.runtime == "claude":
-                await self.usage.manual_refresh(user_id)
+            await self.usage.manual_refresh(user_id)
             result = await self.usage.snapshot(user_id)
         except Exception:  # noqa: BLE001 - optional usage reads cannot become guessed positive quota
             return None
@@ -124,38 +161,22 @@ class AutoResumeService:
                 and b.runtime_id == session.runtimeId
                 for b in snapshot.bindings
             )
-            if bound and snapshot.account_key != quota["accountKey"]:
+            if not bound or snapshot.runtime != "claude_code":
+                continue
+            if snapshot.account_key != quota["accountKey"]:
                 return False
-            if (
-                snapshot.runtime
-                != ("claude_code" if session.runtime == "claude" else "codex")
-                or snapshot.account_key != quota["accountKey"]
-                or snapshot.stale
-                or not snapshot.fetched_at
-                or snapshot.fetched_at <= cutoff
-            ):
+            if snapshot.stale or not snapshot.fetched_at or snapshot.fetched_at <= cutoff:
                 continue
-            if not any(
-                b.connector_id == session.connectorId
-                and b.runtime_id == session.runtimeId
-                for b in snapshot.bindings
-            ):
-                continue
-            if not snapshot.windows or not any(
-                w.kind == "five_hour" for w in snapshot.windows
-            ):
-                continue
-            if not all(
-                w.remaining_percent > 0
-                and w.resets_at is not None
-                and w.resets_at.tzinfo is not None
-                and w.resets_at > now
-                for w in snapshot.windows
-            ):
+            # A newer live zero overrides an earlier reset deadline. Expired
+            # cached windows are neither proof of recovery nor a new veto.
+            fresh = [w for w in snapshot.windows if w.received_at and w.received_at > cutoff
+                     and w.resets_at and w.resets_at.tzinfo and w.resets_at > now]
+            if any(w.remaining_percent <= 0 and w.received_at and w.received_at > cutoff
+                   and (not w.resets_at or w.resets_at > now) for w in snapshot.windows):
                 return False
-            if session.runtime == "claude" and not all(
-                w.received_at and w.received_at > cutoff for w in snapshot.windows
-            ):
+            present = {w.kind for w in fresh}
+            required = {"seven_day" if kind == "weekly" else kind for kind in quota.get("windows") or []}
+            if not (required or {"five_hour"}).issubset(present):
                 continue
             return True
         return None
@@ -206,6 +227,7 @@ class AutoResumeService:
             if (
                 session.archived
                 or not session.takeover
+                or session.connectorId != payload.get("connectorId", session.connectorId)
                 or session.runtime != payload["runtime"]
                 or session.runtimeId != payload["runtimeId"]
                 or session.projectId != payload.get("projectId")
@@ -218,7 +240,12 @@ class AutoResumeService:
             if await self.user_intervened(event, session):
                 await self.store.cancel_auto_resume(session.id)
                 return
-            if self.clock() - payload["createdAt"] >= MAX_WAIT_SECONDS:
+            policy = RESUME_POLICIES.get(session.runtime)
+            if not policy or payload.get("type") != policy.kind:
+                await self.marker(event, "unsupported", payload)
+                await self.store.finish_auto_resume(identifier, "unsupported")
+                return
+            if self.clock() - payload["createdAt"] >= wait_seconds(session.runtime):
                 await self.marker(event, "expired", payload)
                 await self.store.finish_auto_resume(identifier, "expired")
                 return
@@ -227,7 +254,7 @@ class AutoResumeService:
                 await self.store.finish_auto_resume(
                     identifier, release=False, notified=True
                 )
-            if session.runtime == "dsh":
+            if policy.kind == "balance":
                 if self.balance is None or self.confirm_balance is None:
                     await self.marker(event, "unsupported", payload)
                     await self.store.finish_auto_resume(identifier, "unsupported")
@@ -263,7 +290,7 @@ class AutoResumeService:
                     return
                 await self.dispatch(event, session, user_id)
                 return
-            if not self.available or session.runtime not in POLL_SECONDS:
+            if not self.available:
                 return
             if not await self.rpc.is_online(session.connectorId):
                 return
@@ -282,24 +309,35 @@ class AutoResumeService:
                 return
             if await self.store.get_active_run(session.id):
                 return
-            credit = await self.fresh_usage(session, quota, user_id)
-            if credit is False or (
-                credit is not True and quota.get("state") != "ready"
-            ):
+            account = None
+            if quota.get("externalSessionId") != session.externalSessionId:
+                return
+            if policy.proof == "codex_login":
+                account = await self.codex_resume_account(session, quota)
+                if not account:
+                    return
+            elif policy.proof == "claude_usage":
+                credit = await self.claude_recovery(session, quota, user_id)
+                if credit is False or (credit is not True and quota.get("state") != "ready"):
+                    return
+            elif not callable(policy.proof) or await policy.proof(self.rpc, session, quota) is not True:
+                return
+            if await self.runs._read_runtime_status(session, resume_probe=True) not in {"idle", "error"}:
                 return
             if not await self.confirm(session, quota):
                 return
-            await self.dispatch(event, session, user_id)
+            await self.dispatch(event, session, user_id, resume_account=account)
         except KeyError:
             return  # Session deletion cascades its pending work.
         except Exception as error:  # noqa: BLE001 - persist optional recovery errors and keep bounded retries
             await self.store.finish_auto_resume(identifier, error=type(error).__name__)
         finally:
+            registered = RESUME_POLICIES.get(payload["runtime"])
             await self.store.release_auto_resume(
-                identifier, POLL_SECONDS.get(payload["runtime"], 300), self.clock()
+                identifier, registered.poll_seconds if registered else 300, self.clock()
             )
 
-    async def dispatch(self, event, session, user_id):
+    async def dispatch(self, event, session, user_id, *, resume_account=None):
         identifier = event["id"]
         # Ownership and a fresh user generation are checked under the session row lock.
         selected = await self.store.authorize_auto_resume(
@@ -315,6 +353,7 @@ class AutoResumeService:
                 user_id=user_id,
                 automation=True,
                 lifecycle_source="autoResume",
+                **({"resume_account": resume_account} if resume_account else {}),
             )
             if not result.ok:
                 raise RuntimeError("runtime did not confirm continuation")

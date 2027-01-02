@@ -164,7 +164,7 @@ def test_real_pg_settings_merge_zero_close_and_reopen(device):
     "scenario,expected",
     [
         ("running", 1),
-        ("external_running", 1),
+        ("external_running", 0),  # No AA active run to authorize a debit.
         ("idle", 0),
         ("stopped", 0),
         ("waiting_approval", 0),

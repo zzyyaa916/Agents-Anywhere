@@ -44,6 +44,9 @@ def test_same_balance_for_usage_display_and_resume_gate(setup, amount, state, se
                 "accountKey": "b" * 64,
                 "balances": [{"currency": "CNY", "total": amount}],
             }
+        if method == "session.state":
+            return {"state": {"sessionId": s.sid, "runtime": "dsh", "runtimeId": "dsh",
+                              "externalSessionId": "native-original", "status": "error"}}
         if method == "session.notices":
             return {"notices": []}
         return {"ok": True}

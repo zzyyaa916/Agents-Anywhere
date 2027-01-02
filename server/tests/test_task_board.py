@@ -212,5 +212,18 @@ def test_durable_queue_prevents_completion_without_bypassing_review_or_stopped_e
     assert automatic_column("idle", review_passed=True, pending_work=True) == "doing"
     assert automatic_column("pending_review", review_passed=True, pending_work=True) == "doing"
     assert automatic_column("error", pending_work=True) == "todo"
-    assert automatic_column("error", pending_work=True, recovering=True) == "doing"
+    assert automatic_column("error", pending_work=True, recovering=True) == "todo"
+    assert automatic_column("idle", recovering=True, completed_reply=True, has_work=True) == "todo"
+    assert automatic_column("running", recovering=True) == "doing"
     assert automatic_column("waiting_approval", pending_work=True) == "review"
+
+
+def test_waiting_for_credit_does_not_hide_a_running_sibling_or_human_approval():
+    from agent_server.services.task_board import group_column
+
+    task = group("ready")
+    task["candidates"] = [{"sessionId": key, "phase": "sent"} for key in ("a", "b")]
+    progress = {"a": {"recovering": True}}
+    for status, column in [("idle", "todo"), ("running", "doing"), ("waiting_approval", "review")]:
+        sessions = {"a": session("a", "limited"), "b": session("b", status)}
+        assert group_column(task, sessions, progress) == column

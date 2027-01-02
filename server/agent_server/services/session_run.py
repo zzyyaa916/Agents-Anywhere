@@ -14,6 +14,8 @@ from datetime import datetime, timezone
 from typing import Any
 from uuid import uuid4
 
+from loguru import logger
+
 from agent_server.core import execution_lifecycle as lc
 from agent_server.core.api_namespace import api_v2_path
 from agent_server.core.capabilities import (
@@ -350,11 +352,21 @@ class SessionRunService:
         return await self._dispatch_initial_message(
             session, payload, user_id=user_id, runtime_id=runtime_id,
             initial_content=initial_content,
+            lifecycle_source="scheduled" if reserved_session_id and reserved_session_id.startswith("sess_scheduled_") else "user",
         )
+
+    async def _codex_account_binding(self, user_id, connector_id, runtime_id, *, resuming=False):
+        enabled = (await self._store.ai_preferences(user_id)).get("autoConsumeResetCredit") is True
+        if enabled or resuming:
+            try:
+                await self._store.request_codex_rediscovery(user_id, connector_id, runtime_id)
+            except Exception as exc:  # Optional discovery must not block conversation delivery.
+                logger.debug("Codex login rediscovery unavailable: {}", type(exc).__name__)
+        return enabled
 
     async def _dispatch_initial_message(
         self, session, payload, *, user_id, runtime_id, receipt=None, initial_content=None,
-        initial_attachments=None,
+        initial_attachments=None, lifecycle_source="user",
     ):
         """First native message, including a proven pre-dispatch recovery.
 
@@ -369,9 +381,9 @@ class SessionRunService:
             "content": payload.content,
         }
         if payload.runtime == "codex":
-            params["autoResetAccountBinding"] = (
-                await self._store.ai_preferences(user_id)
-            ).get("autoConsumeResetCredit") is True
+            params["autoResetAccountBinding"] = await self._codex_account_binding(
+                user_id, session.connectorId, runtime_id
+            )
         if payload.skills:
             params["skills"] = payload.skills
         if payload.goalIntent is not None:
@@ -439,7 +451,7 @@ class SessionRunService:
         binding = None
         try:
             binding = await self._accept_execution_work(
-                session.id, source="user", receipt=receipt,
+                session.id, source=lifecycle_source, receipt=receipt,
                 client_message_id=payload.clientMessageId,
             )
             if binding:
@@ -867,7 +879,11 @@ class SessionRunService:
         if existing is None:
             return None
         if existing["status"] == "duplicate":
-            return RpcResponsePayload(ok=True, result=existing["result"])
+            result = existing["result"]
+            if (hasattr(self._store, "resume_queue_sent")
+                    and await self._store.resume_queue_sent(session_id, payload)):
+                result = {**result, "queueConsumed": True}
+            return RpcResponsePayload(ok=True, result=result)
         if existing["status"] == "conflict":
             raise SessionRunConflictError({
                 "code": "client_message_conflict",
@@ -1294,6 +1310,7 @@ class SessionRunService:
         user_id: str,
         automation: bool = False,
         lifecycle_source: str = "user",
+        resume_account: str | None = None,
     ) -> RpcResponsePayload:
         try:
             session = await self._store.get_session(session_id, user_id=user_id)
@@ -1326,7 +1343,7 @@ class SessionRunService:
             source = "queue" if claimed == "claimed" else lifecycle_source
             try:
                 result = await self._send_message_admitted(session, payload, user_id=user_id,
-                                                           lifecycle_source=source)
+                                                           lifecycle_source=source, resume_account=resume_account)
             except Exception:
                 if claimed == "claimed": await self._store.finish_manual_resume_queue(session_id,payload.clientMessageId,"unknown")
                 raise
@@ -1340,6 +1357,7 @@ class SessionRunService:
         *,
         user_id: str,
         lifecycle_source: str = "user",
+        resume_account: str | None = None,
     ) -> RpcResponsePayload:
         session_id = session.id
         if payload.skills and not payload.clientMessageId:
@@ -1351,6 +1369,11 @@ class SessionRunService:
             raise SessionRunConflictError({"code": "session_usage_limited", "message": "仍在用量限额中，请等待恢复或重新检查。", "resetsAt": quota.get("resetsAt")})
         if quota and quota.get("state") == "ready" and (not quota.get("externalSessionId") or session.externalSessionId != quota["externalSessionId"]):
             raise SessionRunConflictError({"code": "session_resume_identity_missing", "message": "原 Runtime 会话标识不可用，不能创建新会话替代。"})
+        if resume_account and (
+            session.runtime != "codex" or lifecycle_source != "autoResume"
+            or not session.externalSessionId or not quota or quota.get("state") != "ready"
+        ):
+            raise SessionRunConflictError("invalid resume binding")
         if payload.clientMessageId and session.externalSessionId is None:
             checkpoint = await self._initial_message_checkpoint(session_id, payload)
             if checkpoint is not None:
@@ -1393,6 +1416,10 @@ class SessionRunService:
         await self._ensure_session_runtime_running(session, user_id=user_id)
         from agent_server.core.planning.commands import parse_plan_command
         intent = parse_plan_command(payload.content)
+        if not intent or lifecycle_source == "autoResume":
+            runtime_status = await self._read_runtime_status(session, resume_probe=lifecycle_source == "autoResume")
+            if runtime_status not in {"idle", "error"}:
+                raise SessionRunConflictError(f"session is {runtime_status}")
         if intent:
             from agent_server.core.models import RpcError
             from agent_server.core.planning.models import PlanningRequest
@@ -1403,16 +1430,19 @@ class SessionRunService:
             try:
                 request = PlanningRequest(**intent, operationId=payload.clientMessageId or str(uuid4()), skills=payload.skills,
                     attachments=[attachment.model_dump() for attachment in payload.attachments])
-                result = await PlanningService(self._store, self._manager).execute(session, request, user_id=user_id)
+                auto_reset = await self._codex_account_binding(
+                    user_id, session.connectorId, _session_runtime_id(session), resuming=True
+                ) if resume_account else False
+                result = await PlanningService(self._store, self._manager).execute(
+                    session, request, user_id=user_id,
+                    resume_account=resume_account, auto_reset_binding=auto_reset,
+                )
             except ValueError as exc:
                 raise SessionRunInvalidConfigError(str(exc)) from exc
             if result.ok and payload.skills:
                 await self._store.record_skill_usage(session, payload.clientMessageId, payload.skills, user_id)
             return RpcResponsePayload(ok=result.ok, result={"planning": result.model_dump(mode="json")},
                 error=None if result.ok else RpcError(code=result.code or "planning_rejected", message=result.message or "规划操作未完成。"))
-        runtime_status = await self._read_runtime_status(session)
-        if runtime_status not in {"idle", "error"}:
-            raise SessionRunConflictError(f"session is {runtime_status}")
         await self._require_session_capability(
             session,
             SESSION_SEND_MESSAGE,
@@ -1424,10 +1454,12 @@ class SessionRunService:
             "runtimeId": _session_runtime_id(session),
             "content": payload.content,
         }
+        if resume_account:
+            params["resumeAccountKey"] = resume_account
         if session.runtime == "codex":
-            params["autoResetAccountBinding"] = (
-                await self._store.ai_preferences(user_id)
-            ).get("autoConsumeResetCredit") is True
+            params["autoResetAccountBinding"] = await self._codex_account_binding(
+                user_id, session.connectorId, params["runtimeId"], resuming=bool(resume_account)
+            )
         if payload.skills:
             params["skills"] = payload.skills
         if session.cwd:
@@ -1681,7 +1713,7 @@ class SessionRunService:
             observation_origin=observation_origin,
         )
 
-    async def _read_runtime_status(self, session: SessionView) -> SessionStatus:
+    async def _read_runtime_status(self, session: SessionView, *, resume_probe: bool = False) -> SessionStatus:
         params: dict[str, Any] = {
             "sessionId": session.id,
             "runtime": session.runtime,
@@ -1689,6 +1721,8 @@ class SessionRunService:
         }
         if session.externalSessionId:
             params["externalSessionId"] = session.externalSessionId
+        if resume_probe:
+            params["resumeProbe"] = True
         try:
             result = await self._manager.request(
                 session.connectorId,
@@ -1700,9 +1734,13 @@ class SessionRunService:
             raise SessionRunConflictError(str(exc)) from exc
         except ConnectorRpcError as exc:
             raise SessionRunUpstreamError(exc.message or exc.code) from exc
-        if not isinstance(result, dict):
-            return "idle"
-        state = result.get("state")
+        state = result.get("state") if isinstance(result, dict) else None
+        if resume_probe and (
+            not isinstance(state, dict)
+            or not session.externalSessionId
+            or state.get("externalSessionId") != session.externalSessionId
+        ):
+            raise SessionRunUpstreamError("Unconfirmed native session for automatic continuation")
         if not isinstance(state, dict):
             return "idle"
         try:
@@ -1726,6 +1764,8 @@ class SessionRunService:
             "blocked",
         }:
             return status
+        if resume_probe:
+            raise SessionRunUpstreamError("Unconfirmed native status for automatic continuation")
         return "idle"
 
     async def update_session_selections(

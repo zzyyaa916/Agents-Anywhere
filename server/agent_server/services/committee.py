@@ -33,9 +33,12 @@ class CommitteeService:
         if "maxRounds" not in payload.model_fields_set and hasattr(self.store, "ai_preferences"):
             payload.maxRounds = (await self.store.ai_preferences(user_id))["committeeMaxRounds"]
         members = []
+        by_device = {}
         for selected in payload.members:
             connector = selected.connectorId or payload.connectorId
-            available = await self.members(connector, user_id)
+            if connector not in by_device:
+                by_device[connector] = await self.members(connector, user_id)
+            available = by_device[connector]
             row = next(
                 (
                     r
@@ -46,7 +49,7 @@ class CommitteeService:
             )
             if row is None:
                 raise ValueError(
-                    "所选成员不存在、未运行或未配置可用的无工具模型连接；仅原生 OAuth 成员暂不可参加委员会，请配置模型连接后重试。"
+                    "所选成员未运行或不支持无工具讨论，请更新设备连接器并检查模型连接。"
                 )
             members.append({**row, **selected.model_dump(), "connectorId": connector})
             await self.validate_selection(members[-1])
@@ -72,8 +75,9 @@ class CommitteeService:
         return await self.store.create_committee(state)
 
     async def validate_selection(self, member):
+        """Normalize task selection IDs to discussion IDs and return the launch selection."""
         if member.get("model") is None and member.get("effort") is None:
-            return
+            return {}
         result = await self.rpc.request(
             member["connectorId"],
             "runtime.modelCatalog",
@@ -81,26 +85,35 @@ class CommitteeService:
             timeout=30,
         )
         models = result["catalog"]["models"]
-        model = next(
-            (
-                m
-                for m in models
-                if (
-                    m["id"] == member["model"]
-                    if member.get("model")
-                    else m.get("default")
-                )
-            ),
-            None,
-        )
-        if model is None or model.get("metadata", {}).get("enabled") is False:
+        requested, effort = member.get("model"), member.get("effort")
+        # A reasoning selection identifies both its parent model and its effort.
+        matches = []
+        for model in models:
+            levels = model.get("reasoningItems", [])
+            if requested and requested not in (model["id"], model.get("selectionId")):
+                for level in levels:
+                    if requested == level.get("selectionId"):
+                        matches.append((model, level))
+            elif requested or model.get("default"):
+                matches.append((model, None))
+        if len(matches) != 1:
             raise ValueError("所选模型不在成员当前可用列表中")
-        if member.get("effort") and not any(
-            e["id"] == member["effort"]
-            and e.get("metadata", {}).get("enabled") is not False
-            for e in model.get("reasoningItems", [])
+        model, level = matches[0]
+        if model.get("metadata", {}).get("enabled") is False:
+            raise ValueError("所选模型不在成员当前可用列表中")
+        if effort and level is None:
+            level = next((item for item in model.get("reasoningItems", [])
+                          if item["id"] == effort), None)
+        if (effort and (not level or level["id"] != effort)) or (
+            level and level.get("metadata", {}).get("enabled") is False
         ):
             raise ValueError("所选思考强度不适用于当前模型")
+        if requested:
+            member["model"] = model["id"]
+        if level:
+            member["effort"] = level["id"]
+        selection = (level or model).get("selectionId")
+        return {"model": selection} if selection else {}
 
     async def configure_member(self, identifier, runtime_id, payload, user_id):
         state = await self.store.get_committee(identifier, user_id)

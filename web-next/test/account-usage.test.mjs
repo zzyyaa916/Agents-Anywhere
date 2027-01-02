@@ -5,7 +5,9 @@ import { registerHooks } from 'node:module'
 import { JSDOM } from 'jsdom'
 import { registerSource } from './helpers/onboarding-source.mjs'
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https://test.example/', pretendToBeVisual: true })
-for (const name of ['window', 'document', 'navigator', 'HTMLElement', 'Element', 'Node', 'NodeFilter', 'MutationObserver', 'CustomEvent', 'Event', 'KeyboardEvent', 'getComputedStyle']) Object.defineProperty(globalThis, name, { configurable: true, value: dom.window[name] })
+for (const name of ['window', 'document', 'navigator', 'HTMLElement', 'Element', 'Node', 'NodeFilter', 'MutationObserver', 'CustomEvent', 'Event', 'KeyboardEvent', 'PointerEvent', 'MouseEvent', 'HTMLFormElement', 'HTMLInputElement', 'HTMLButtonElement', 'DocumentFragment', 'getComputedStyle']) Object.defineProperty(globalThis, name, { configurable: true, value: dom.window[name] })
+globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} }
+dom.window.ResizeObserver ??= globalThis.ResizeObserver
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 const { createElement: h, act } = await import('react')
 const { createRoot } = await import('react-dom/client')
@@ -18,7 +20,7 @@ function initial() {
       { kind: 'seven_day', remainingPercent: 72, resetsAt: '2033-05-25T14:30:00Z', windowDurationMins: 10080, source: 'probe', receivedAt: '2033-05-18T02:43:20Z', ageSeconds: 3000 }
     ] }], unavailable: [] }
 }
-globalThis.usageTestRequest = async (method, path) => { requests.push([method, path]); if (fail) throw Error('offline'); if (path === '/quota/codex/reset-credits') return {accounts:[],autoConsumeResetCredit:false}; if (path === '/dsh-balances') return {balances:[]}; if (path === '/cost-stats') return {totals:{tokens:0,cost:'0'},byAI:[],byProject:[],byDay:[],categories:[]}; return structuredClone(body) }
+globalThis.usageTestRequest = async (method, path) => { requests.push([method, path]); if (fail) throw Error('offline'); if (path === '/quota/codex/reset-credits') return body.cards ?? {accounts:[],autoConsumeResetCredit:false}; if(path==='/preferences/ai')return {autoConsumeResetCredit:true,autoConsumeMode:'linux-file-turn-v1'}; if (path === '/dsh-balances') return {balances:[]}; if (path === '/cost-stats') return {totals:{tokens:0,cost:'0'},byAI:[],byProject:[],byDay:[],categories:[]}; return structuredClone(body) }
 const hook = registerHooks({ load(url, context, next) {
   if (url.endsWith('/components/auth/auth-context.tsx')) return { format: 'module', shortCircuit: true, source: 'export const useAuth = () => ({session:{accessToken:"synthetic-app-session"}})' }
   if (url.endsWith('/lib/api/index.ts')) return { format: 'module', shortCircuit: true, source: 'export const apiClient={get:p=>globalThis.usageTestRequest("GET",p),post:p=>globalThis.usageTestRequest("POST",p)}' }
@@ -211,3 +213,22 @@ for (const variant of ['one-window', 'empty', 'missing-metadata', 'cross-date', 
     assert.doesNotMatch(panel.textContent, /Invalid Date|1970/)
   })
 }
+
+test('online remote Codex quota keeps auto controls even with no reset information', async t => {
+  const panel = await render(t, () => {
+    body.snapshots = [{ runtime: 'codex', accountLabel:'remote', accountKey:'c'.repeat(64), stale:false,
+      bindings:[{connectorId:'tokyo',runtimeId:'codex'}], windows:[{
+        kind:'weekly', remainingPercent:1, windowDurationMins:10080, modelScope:null, resetsAt:'2033-05-21T03:33:20Z'
+      }] }]
+  })
+  assert.ok(panel.querySelector('[data-slot="auto-reset-switch"]'))
+  has(panel,'已读取 Codex 额度')
+  has(panel,'周额度剩余 1%')
+  has(panel,'已满足两个阈值')
+  assert.doesNotMatch(panel.textContent,/不是 ChatGPT|设备离线/)
+  body.cards={accounts:[{accountKey:'c'.repeat(64),status:'available',available:0,credits:[]}]}
+  await act(async()=>refresh().click())
+  has(panel,'暂无重置卡')
+  assert.ok(panel.querySelector('[data-slot="auto-reset-hours"]'))
+  assert.equal(requests.filter(([,p])=>p==='/quota/codex/reset-credits').length,2)
+})

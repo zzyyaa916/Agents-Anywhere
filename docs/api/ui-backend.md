@@ -11,14 +11,14 @@ Connector 执行；密钥、原始响应和异常正文不离开设备。API key
 
 - `GET /quota/codex/reset-credits`：`{accounts:[{accountKey, connectorId, runtimeId,
   status:available|unavailable, available, credits:[{id?,expiresAt?,label?,status}],
-  windows, fetchedAt}], autoConsumeResetCredit}`。同账号只列一次；按最近可信 binding 读取。
+  windows, fetchedAt, executionConfirmed, usageIdentityConfirmed, resetThresholdReached}], autoConsumeResetCredit, autoConsumeMode, autoConsumeRestriction}`。同账号只列一次，优先读取有正在执行任务的设备。
 - `POST /quota/codex/reset-credits/consume`：`{accountKey,creditId,idempotencyKey}`；
   返回 `{outcome:reset|nothing_to_reset|already_used|no_credit|unavailable|result_unknown}`。
   同用户同 idempotencyKey 必须绑定同账号同卡，重放返回已保存的结果；冲突 409。
   先持久化派发收据再调用 Connector，响应丢失返回 result_unknown，不换 key 自动重试。
-  对上游请求映射为 `redeem_request_id/credit_id/credit_type=usage_limit`。
+  自动兑换按供应商接口提交 `redeem_request_id` 和 `credit_id`，手动路径兼容旧版 `credit_type=usage_limit`。
 - `GET/PATCH /preferences/ai`：`{autoConsumeResetCredit:false, autoResume:true}`。
-  自动核销只依据新鲜周窗口：remaining=0 且重置距今 >=259200 秒。
+  自动核销要求当前任务有[执行宿主证明](codex-auto-reset-settings.md)，新鲜周窗口满足用户阈值（默认周剩余不超过 1%，距离重置至少 48 小时）。
   每个账号每个周重置时间最多自动尝试一次，先取最早到期、未过期且有 id 的卡。
   自动成功存储用户通知，并刷新额度；不使用五小时窗口判断自动核销。
 - `GET /notifications`：返回用户持久化通知，含自动核销结果。
@@ -83,6 +83,12 @@ Connector 执行；密钥、原始响应和异常正文不离开设备。API key
   runtimeId?,runtime?,operationId}`。所有目标验证所有权，禁止已归档/已删除项目和会话；
   targetSessionId 缺省时在该项目创建会话。新建和已有会话均走现有运行准入/附件约束。
 - 新会话 auto-resume 首次读取继承用户 autoResume 偏好；已有会话覆盖保留。
+- 普通会话的自动续跑由服务端调度。Codex 与 Claude Code 的额度等待上限为 8 天，DeepSeek Harness 在 ACCOUNT_QUOTA 后最多等 24 小时，按原会话账户的实际余额确认。Claude Code 使用相同设备、运行时和账号的新额度记录或原有服务端确认的重置时刻，新限额仍会阻止续跑。每次投递前需要核实原线程状态。
+- 自动续跑等待额度或余额恢复期间，看板卡片归入“待办”，卡片保留原会话入口，不展示额外的等待标签。会话状态栏通过当前会话 `auto-resume` 的有效等待记录区分“等待额度恢复”、“余额不足”和“疑似卡住”。收到原生运行事件后会话才显示“运行中”，看板归入“进行中”。快照使用 `state.status`，实时推送使用 `runtimeState.status`。
+- Codex 限额中断后的自动续跑只在原设备、运行时和原生线程上进行。用户自行切换该运行时的登录后，允许用已核实且有额度的新账号继续。等待最多 8 天，覆盖一周重置窗口与一天离线余量，连续自动投递上限仍为三次。手动关闭或结束等待后不投递。
+- 内部 RPC `accountUsage.resume` 仅用于 Codex。请求包含 runtimeId、sessionId 和 externalSessionId。设备校验正在登录的账号与执行进程的账号一致，返回现有 UsageCollection 结构。新账号和原账号都要有中断之后、120 秒内、未过期且有剩余额度的实际窗口。没有剩余额度时不为续跑切换执行进程。旧 Connector 缺少核验能力时继续等待，不凭重置时刻投递。
+- 续跑前两次 `session.state` 查询附带内部标记 `resumeProbe: true`，只读状态，不重新发布中断事件。仅接受原生线程明确返回空闲或错误状态，缺失或不匹配不投递。
+- 自动续跑的 `session.send_message` 和队列中 `/plan` 对应的 `session.planning.execute` 在 RPC 外层携带内部字段 `resumeAccountKey`。Connector 在原生执行前复核登录一致性，无法确认时不发送。此字段不授权用卡，不修改登录凭据，不下发给客户端。自动用卡仍独立检查开关、活动轮次、消费身份、卡片及两个阈值。
 - 上下文与 turn 时间只投影 Runtime 提供的真实值，缺失返回 null，不写示例上限。
 
 ## 设备与中枢服务（块 5）

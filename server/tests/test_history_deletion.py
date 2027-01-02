@@ -791,3 +791,32 @@ def test_concurrent_same_device_delete_calls_native_once(api, tmp_path, monkeypa
         responses = list(pool.map(lambda _: delete(), range(2)))
     assert responses == [204, 204]
     native.delete_session_history.assert_awaited_once()
+
+
+@pytest.mark.parametrize("proof", ["idle", "busy", "missing", "changed"])
+def test_force_stop_requires_live_unchanged_device_binding(api, tmp_path, monkeypatch, proof):
+    client, headers, _, sid, directory, native, request, rpc = device_cleanup(api, tmp_path, monkeypatch)
+    store = client.app.state.store
+    async def seed():
+        async with store.engine.begin() as conn:
+            await conn.execute(update(db.sessions).where(db.sessions.c.id == sid).values(takeover=1, status="running"))
+        session = await store.get_session(sid)
+        await store.start_active_run(session_id=sid, runtime=session.runtime)
+    asyncio.run(seed())
+
+    async def check(connector, method, params, **kw):
+        if method == "session.state":
+            if proof == "missing":
+                return {"state": params}
+            return {"state": {**params, "status": "running" if proof == "busy" else "idle"}}
+        if method == "history.cleanup.prepare" and proof == "changed":
+            async with store.engine.begin() as conn:
+                await conn.execute(update(db.sessions).where(db.sessions.c.id == sid).values(updated_seq=db.sessions.c.updated_seq+1))
+        return await rpc(connector, method, params, **kw)
+    request.side_effect = check
+    url = f"/sessions/{sid}/contents"
+    assert client.delete(url, headers=headers).status_code == 409
+    response = client.delete(url+"?forceStop=true", headers=headers)
+    assert response.status_code == (204 if proof == "idle" else 409)
+    assert native.delete_session_history.await_count == int(proof == "idle")
+    assert (directory / "source.txt").read_text() == "project data"

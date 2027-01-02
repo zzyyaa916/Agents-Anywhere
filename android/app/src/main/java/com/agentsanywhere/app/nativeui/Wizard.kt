@@ -349,7 +349,29 @@ internal fun chooseAgent(current:List<String>,kind:String,team:Boolean):List<Str
         }
     }
 }
-@Composable private fun Folder(device:String,selected:J?,select:(J?)->Unit) {
+@Composable internal fun AgentCards(options:List<Instance>,selected:String,enabled:(Instance)->Boolean={true},choose:(Instance)->Unit){
+    options.chunked(3).forEach { row ->
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)){
+            row.forEach { i ->
+                val on=i.key==selected
+                Surface(Modifier.weight(1f).clickable(enabled=enabled(i)) {choose(i)},shape=RoundedCornerShape(16.dp),
+                    color=if(on)blue.copy(alpha=.09f) else paper,border=BorderStroke(1.dp,if(on)blue else line)){
+                    Column(Modifier.padding(vertical=12.dp,horizontal=3.dp),horizontalAlignment=Alignment.CenterHorizontally,
+                        verticalArrangement=Arrangement.spacedBy(6.dp)){
+                        Mark(i.kind,34)
+                        val label=if(i.runtime.rid.isBlank())i.runtime.s("displayName","runtimeType") else when(i.kind){"Claude Code"->"Claude";"DeepSeek Harness"->"DeepSeek";else->i.kind}
+                        Text((if(on)"✓ " else "")+label,fontSize=12.sp,color=if(on)blue else ink,fontWeight=FontWeight.Bold)
+                        if(!enabled(i)) Note(uiText("不可用"))
+                        if(options.count {it.kind==i.kind}>1) Note(i.runtime.s("displayName").ifBlank {i.runtime.rid})
+                    }
+                }
+            }
+            repeat(3-row.size){Spacer(Modifier.weight(1f))}
+        }
+    }
+}
+
+@Composable internal fun Folder(device:String,selected:J?,select:(J?)->Unit) {
     val projects=load("/projects")
     val a=actions()
     var path by rememberSaveable(device) { mutableStateOf("~") }

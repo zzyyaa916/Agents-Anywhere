@@ -52,7 +52,7 @@ def test_queued_without_dispatcher_is_not_doing(r1):  # noqa: F811
     queue(store, sid, "queued")
     assert column(client, headers, sid)[0] == "todo"  # paused / browser closed, nothing started
     add_work(store, sid)
-    assert column(client, headers, sid)[0] == "review"
+    assert column(client, headers, sid)[0] == "todo"  # paused queue, no human decision
 
 
 def test_queued_blocks_r1_completion(r1):  # noqa: F811
@@ -60,14 +60,14 @@ def test_queued_blocks_r1_completion(r1):  # noqa: F811
     finish(store, device, sid, accept(store, sid))
     assert column(client, headers, sid)[0] == "done"
     queue(store, sid, "queued")
-    assert column(client, headers, sid)[0] == "review"
+    assert column(client, headers, sid)[0] == "todo"  # paused queue, no human decision
 
 
-def test_queued_with_valid_recovery_is_doing(r1):  # noqa: F811
+def test_queued_with_valid_recovery_waits_in_todo(r1):  # noqa: F811
     client, headers, store, _device, sid = r1
     queue(store, sid, "queued")
     recovery(store, sid)
-    assert column(client, headers, sid)[0] == "doing"
+    assert column(client, headers, sid)[0] == "todo"
 
 
 def test_queued_with_stale_generation_recovery_is_not_doing(r1):  # noqa: F811

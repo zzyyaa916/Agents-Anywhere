@@ -11,12 +11,21 @@ from connector.runtimes.codex.sdk.client import codex_low_level_client
 _account_binding_enabled = ContextVar("auto_reset_account_binding", default=False)
 
 
+_resume_account = ContextVar("codex_resume_account", default=None)
+
+
+def resume_account():
+    return _resume_account.get()
+
+
 @contextmanager
-def account_binding_scope(enabled):
+def account_binding_scope(enabled, *, resume=None):
     token = _account_binding_enabled.set(enabled is True)
+    expected = _resume_account.set(resume)
     try:
         yield
     finally:
+        _resume_account.reset(expected)
         _account_binding_enabled.reset(token)
 
 
@@ -57,22 +66,92 @@ def execution_scope(client):
     return (low, getattr(client, "_generation", 0), getattr(client, "_account_generation", 0))
 
 
-def trusted_execution_proof_available() -> bool:
-    """User ruling 2026-12-08 (A-7/A-8 plan 1).
-
-    Automatic credit consumption needs a trusted per-execution account proof.
-    The bindings below (login before/after a turn, 50 ms read, transport/auth
-    generation) only revoke eligibility; an un-notified A->B->A switch passes
-    all of them. No native producer of real proof exists, so every path reports
-    no eligible execution. Manual consumption does not use this function.
-    """
-    return False
+PROOF = "linux-file-turn-v1"
 
 
-async def running_executions(runtime, account_key):
-    if not trusted_execution_proof_available():
+class LoginState(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    restartRequired: bool
+    loginIntact: bool = False
+
+
+async def login_changed(native):
+    from connector.core.fork_profile import broker_executable
+    from connector.runtimes.codex.sdk.account_query import bounded_query
+
+    try:
+        low = codex_low_level_client(native)
+        if low is None or not broker_executable("codex"):
+            return False
+        state = await bounded_query(low, LoginState, 0.25, "aa/codexLoginState", {})
+        return state is not None and state.restartRequired
+    except Exception:  # Older brokers do not support this local-only query.
+        return False
+
+
+async def resume_login_matches(client, expected, *, transport=None):
+    """Use the executing SDK, not the separate CLI collector, for the final check."""
+    from connector.core.fork_profile import broker_executable
+    from connector.runtimes.codex.sdk.account_query import bounded_query
+
+    scope = execution_scope(client)
+    if (not scope or not expected or getattr(client, "_model_gateway", None)
+            or (transport is not None and transport is not scope[0])):
+        return False
+    try:
+        if await execution_account_key(client) != expected:
+            return False
+        if broker_executable("codex"):
+            state = await bounded_query(scope[0], LoginState, 1, "aa/codexLoginState", {})
+            if not state or not state.loginIntact or state.restartRequired:
+                return False
+        return execution_scope(client) == scope
+    except Exception:
+        return False
+
+
+class ObservedTurn(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    confirmed: bool
+
+
+def trusted_execution_proof_available(stamp=None) -> bool:
+    return isinstance(stamp, list) and len(stamp) == 4 and all(type(i) is int and i >= 0 for i in stamp)
+
+
+async def running_executions(runtime, account_key, stamp=None):
+    """Require the execution host to attest a direct, metered and still-active turn."""
+    from connector.runtimes.codex.sdk.account_query import bounded_query
+
+    if not trusted_execution_proof_available(stamp):
         return []
-    return await bound_running_executions(runtime, account_key)
+    native = getattr(runtime, "native_runtime", runtime)
+    actions = getattr(getattr(native, "_turns", None), "actions", None)
+    client = getattr(native, "client", None)
+    scope = execution_scope(client)
+    if actions is None or scope is None or getattr(client, "_model_gateway", None):
+        return []
+    eligible = []
+    for sid, (turn, original) in actions.turn_account_scopes.copy().items():
+        if original != scope or actions.active_turn_ids.get(sid) != turn:
+            continue
+        state = actions.session_states.get(sid)
+        thread = getattr(state, "external_session_id", None)
+        if not thread or state.status != "running":
+            continue
+        try:
+            if await execution_account_key(client) != account_key or execution_scope(client) != scope:
+                return []
+            proof = await bounded_query(scope[0], ObservedTurn, 1, "aa/observedCodexTurn",
+                                        {"threadId": thread, "turnId": turn, "stamp": stamp})
+        except Exception:  # An old, closed or incompatible transport cannot attest a turn.
+            continue
+        if (proof and proof.confirmed and execution_scope(client) == scope
+                and actions.turn_account_scopes.get(sid) == (turn, scope)
+                and actions.active_turn_ids.get(sid) == turn
+                and actions.session_states.get(sid) is state and state.status == "running"):
+            eligible.append({"sessionId": sid, "turnId": turn, "proof": PROOF})
+    return eligible
 
 
 async def bound_running_executions(runtime, account_key):

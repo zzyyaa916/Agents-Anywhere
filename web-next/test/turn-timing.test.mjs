@@ -88,3 +88,32 @@ test("commands replace breathing, expose reported results and never count as gen
   assert.equal(commandDetails(bash),"pwd\n执行失败 · 退出码 1\nfailed")
   assert.equal(activityFailed(bash),true)
 })
+
+test("automatic continuation without a user echo starts a new clock and ignores late delivery receipts", () => {
+  const marker = state => ({id:state,type:"system",role:"system",source:{runtime:"platform"},content:{code:"auto_resume",state}})
+  const old = [msg("q","user"),msg("prior"),clock(9000)]
+  const waiting = [...old,marker("waiting"),marker("sending")]
+  const live = replyTimes(waiting,true,15000)
+  assert.deepEqual(live.get("prior"),{start:1000,end:9000})
+  assert.equal(live.size,1)
+  const output = [...waiting,msg("continuation"),marker("sent")]
+  assert.deepEqual(replyTimes(output,true,15000).get("continuation"),{start:15000,end:null})
+  const finished = {...clock(18000,"new"),content:{kind:"turn_timing",startedAt:15000,completedAt:18000}}
+  const result = replyTimes([...output,finished],false)
+  assert.deepEqual(result.get("prior"),{start:1000,end:9000})
+  assert.deepEqual(result.get("continuation"),{start:15000,end:18000})
+})
+
+test("quota before the first reply keeps one frozen heading through a silent resume", () => {
+  const paused = clock(9000)
+  paused.content.interrupted = true
+  const prior = [paused, msg("q","user")]
+  const sending = {type:"system",content:{code:"auto_resume",state:"sending"}}
+  const next = clock(null,"next")
+  next.content.startedAt = 610000
+  assert.deepEqual([...replyTimes(prior)], [["clock",{start:1000,end:9000}]])
+  assert.deepEqual([...replyTimes([...prior,msg("a")])], [["a",{start:1000,end:9000}]])
+  assert.deepEqual([...replyTimes([...prior,sending,next,msg("b")],true)], [
+    ["clock",{start:1000,end:9000}], ["b",{start:610000,end:null}],
+  ])
+})

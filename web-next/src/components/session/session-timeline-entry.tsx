@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import { Braces, ChevronDown, CircleAlert, Clock, Copy, FilePenLine, Sparkles } from "lucide-react"
-import dynamic from "next/dynamic"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 
@@ -22,7 +21,7 @@ import { SessionAgentIcon } from "@/components/sidebar/session-agent-icon"
 import { runtimeLabel } from "@/components/session/session-utils"
 import { sessionRuntimeType } from "@/features/dashboard/runtime-instances"
 import { useSessionFilePreviewOpener } from "@/components/session/session-file-preview-context"
-import { openSessionFilePreview } from "@/components/markdown-text"
+import { MarkdownText, openSessionFilePreview } from "@/components/markdown-text"
 import { cn } from "@/lib/utils"
 import { copyText } from "@/lib/clipboard"
 import type { Notice, SessionView, TimelineItem } from "@/features/dashboard/types"
@@ -31,7 +30,6 @@ import { extractAttachments, stripInjectedAttachmentMentions } from "@/features/
 import { MessageAttachments } from "@/components/session/message-attachments"
 import { CollapsibleUserMessage } from "@/components/session/collapsible-user-message"
 
-const MarkdownText = dynamic(() => import("../markdown-text").then((mod) => ({ default: mod.MarkdownText })), { ssr: false })
 const INLINE_REASONING_SUMMARY_MAX_CHARS = 80
 
 export function TimelineEntry({

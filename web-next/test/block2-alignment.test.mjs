@@ -120,3 +120,26 @@ test("a live tool run counts from its first entry until now, and diffs are never
   assert.equal(isToolRunEntry({ type: "artifact", content: { kind: "file_change" } }), true)
   assert.equal(isToolRunEntry({ type: "system", content: { kind: "reasoning" } }), false)
 })
+
+test("only an active recovery gets its own chat status, with real work and approvals taking precedence", () => {
+  for (const [type, label] of [["quota", "quotaRecovery"], ["balance", "balanceRecovery"]]) {
+    const resume = { enabled: true, available: true, pending: { state: "waiting", type } }
+    for (const status of ["limited", "error", "idle", "suspected_stuck"]) {
+      assert.equal(sessionHeaderStatusKey(status, { resume }), label)
+    }
+    assert.equal(sessionHeaderStatusKey("limited", { resume, reviewState: "decision_required" }), "fuse")
+    assert.equal(sessionHeaderStatusKey("running", { resume }), "running")
+    assert.equal(sessionHeaderStatusKey("waiting_approval", { resume }), "waitingApproval")
+    assert.equal(sessionHeaderStatusKey("stopping", { resume }), "stopping")
+    assert.equal(sessionHeaderStatusKey("limited", { resume: { ...resume, enabled: false } }), "limited")
+    assert.equal(sessionHeaderStatusKey("error", { resume: { ...resume, available: false } }), "error")
+    resume.pending.state = "claimed"
+    assert.equal(sessionHeaderStatusKey("error", { resume }), label)
+    resume.pending.state = "sending"
+    assert.equal(sessionHeaderStatusKey("idle", { resume }), "resuming")
+    for (const end of ["cancelled", "unknown", "sent", "expired", "capped"]) {
+      resume.pending.state = end
+      assert.equal(sessionHeaderStatusKey("suspected_stuck", { resume }), "suspectedStuck")
+    }
+  }
+})

@@ -79,12 +79,25 @@ async def dispatch_session_selections_update(
     return operation_result_payload(result)
 
 
+def turn_account_scope(runtime: AgentRuntime, params: dict[str, Any], external_id: str | None):
+    expected = params.get("resumeAccountKey")
+    if "resumeAccountKey" in params:
+        from connector.runtimes.codex.sdk.client import CodexSdkClient
+
+        native = getattr(runtime, "native_runtime", runtime)
+        if (not isinstance(expected, str) or len(expected) != 64
+                or any(c not in "0123456789abcdef" for c in expected)
+                or not external_id or not isinstance(getattr(native, "client", None), CodexSdkClient)):
+            raise ValueError("invalid Codex continuation binding")
+    return account_binding_scope(params.get("autoResetAccountBinding"), resume=expected)
+
+
 async def dispatch_session_send_message(
     runtime: AgentRuntime,
     params: dict[str, Any],
 ) -> dict[str, Any]:
     parsed = TurnStartParams.parse(params)
-    with account_binding_scope(params.get("autoResetAccountBinding")):
+    with turn_account_scope(runtime, params, parsed.external_session_id):
         result = await runtime.start_turn(
             parsed.session_id,
             parsed.external_session_id,

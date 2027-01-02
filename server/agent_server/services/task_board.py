@@ -54,9 +54,9 @@ def automatic_column(state, *, has_work=False, review_passed=False, recovering=F
         return "review"
     if state == "merged":
         return "done"
-    if recovering or state in ACTIVE:
+    if state in ACTIVE:
         return "doing"
-    if state in {"error", "limited", "blocked"}:
+    if recovering or state in {"error", "limited", "blocked"}:
         return "todo"
     if pending_work:
         return "doing"
@@ -91,17 +91,21 @@ def group_column(group, sessions_by_id, progress=None):
         for c, p in zip(candidates, facts)
     ]
     # The group mirrors its last review. Prefer current loop facts over that cached state.
-    if not any("reviewPhase" in p for p in facts):
-        reviews.append(group.get("reviewState"))
-    if "decision_required" in reviews or "waiting_approval" in statuses:
+    cached_review = None if any("reviewPhase" in p for p in facts) else group.get("reviewState")
+    if cached_review == "decision_required" or "decision_required" in reviews or "waiting_approval" in statuses:
         return "review"
-    if any(r in AI_REVIEW for r in reviews):
+    recovering = any(p.get("recovering") for p in facts)
+    if cached_review in AI_REVIEW and not recovering:
+        return "doing"
+    if any(review in AI_REVIEW and not p.get("recovering") for review, p in zip(reviews, facts)):
         return "doing"
     for c, status, p in zip(candidates, statuses, facts):
         if automatic_column(status, recovering=p.get("recovering")) == "doing":
             return "doing"
-        if status != "error" and (c.get("phase") == "dispatching" or p.get("pendingWork")):
+        if not p.get("recovering") and status not in {"error", "limited"} and (c.get("phase") == "dispatching" or p.get("pendingWork")):
             return "doing"
+    if recovering:
+        return "todo"
     # A passed candidate can be selected even if some alternatives were never started.
     if (any(p.get("reviewPassed") and c.get("phase") == "sent" for c, p in zip(candidates, facts))
             and all(c.get("phase") == "pending" or (
@@ -174,7 +178,7 @@ def task_board(sessions, groups, projects, project_id=None, runtime_id=None, pro
             if current_review == "decision_required" or (state == "idle" and current_review in AI_REVIEW):
                 state = current_review
             add(
-                review if review in REVIEW else session.status,
+                state,
                 "sessions",
                 session.id,
                 session.title or session.id,

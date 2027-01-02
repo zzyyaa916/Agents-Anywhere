@@ -53,6 +53,10 @@ export function boardCardColumn(card: Pick<BoardCard, "state" | "automaticColumn
   return card.automaticColumn ?? boardColumnForState(card.state)
 }
 
+export function boardActivity(card: Pick<BoardCard, "state" | "kind">) {
+  return card.kind === "sessions" && card.state === "running" ? "running" : null
+}
+
 export type RuntimeFamily = "claude" | "codex" | "dsh"
 export type BoardFilter = "all" | RuntimeFamily
 

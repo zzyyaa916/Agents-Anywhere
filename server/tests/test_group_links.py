@@ -282,3 +282,38 @@ def test_delete_work_only_group_needs_no_committee(setup):
         for column in board.json()["columns"] for card in column["cards"]
     )
     assert asyncio.run(s.store.get_task_group(task["id"], user_id=s.user_id))
+
+
+def test_group_faces_translate_reasoning_selection_both_ways(setup, monkeypatch):
+    s = setup
+    request = s.committee_rpc.request
+
+    async def catalog(connector, method, params, **kwargs):
+        if method == "runtime.modelCatalog":
+            return {"catalog": {"models": [{
+                "id": "example", "selectionId": "select-default",
+                "reasoningItems": [{"id": "high", "selectionId": "select-high"}],
+            }]}}
+        return await request(connector, method, params, **kwargs)
+
+    monkeypatch.setattr(s.committee_rpc, "request", catalog)
+    s.request["candidates"] = [
+        {"runtime": "codex", "runtimeId": "codex", "selections": {"model": "select-high"}},
+        {"runtime": "claude", "runtimeId": "claude"},
+    ]
+    task = create_task_group(s)
+    discussion = asyncio.run(s.groups.ensure_committee(task["id"], user_id=s.user_id))
+    first = discussion["members"][0]
+    assert (first["model"], first["effort"]) == ("example", "high")
+
+    discussion = asyncio.run(s.committees.create(Create(
+        connectorId=s.connector, projectId=s.request["projectId"], topic="Plan",
+        members=[
+            {"runtimeId": "codex", "model": "example", "effort": "high"},
+            {"runtimeId": "claude", "model": "example"},
+        ],
+    ), s.user_id))
+    task = asyncio.run(s.groups.ensure_task_group(discussion["id"], user_id=s.user_id))
+    assert [t["selections"] for t in task["request"]["candidates"]] == [
+        {"model": "select-high"}, {"model": "select-default"},
+    ]

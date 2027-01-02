@@ -1,4 +1,6 @@
 "use client";
+import { AiChoiceCard } from "@/components/ai-choice-card";
+import { ProjectEditorDialog } from "@/components/sidebar/project-editor-dialog";
 import * as React from "react";
 import {
   Dialog,
@@ -63,7 +65,8 @@ export function ScheduledJobs({
   token: string;
   close: () => void;
 }) {
-  const { sessions, projects, runtimes, openSession } = useWorkspace();
+  const { sessions, projects, runtimes, openSession, connectors, createProject, updateProject } = useWorkspace();
+  const [adding, setAdding] = React.useState(false);
   const [jobs, setJobs] = React.useState<Job[]>([]),
     [health, setHealth] = React.useState<Health>();
   const [target, setTarget] = React.useState("session"),
@@ -269,27 +272,19 @@ export function ScheduledJobs({
                 ))}
               </select>
             </label>
-            <label>
-              运行时
-              <select
-                required
-                value={runtime}
-                onChange={(e) => setRuntime(e.target.value)}
-              >
-                <option value="">请选择</option>
-                {runtimes
-                  .filter(
-                    (r) =>
-                      r.connectorId ===
-                      projects.find((p) => p.id === project)?.connectorId,
-                  )
-                  .map((r) => (
-                    <option key={r.runtimeId} value={r.runtimeId}>
-                      {r.name ?? r.runtimeId}
-                    </option>
-                  ))}
-              </select>
-            </label>
+            <button type="button" onClick={() => setAdding(true)}>＋ 新建项目</button>
+            {adding && <ProjectEditorDialog editor={{mode:"create"}} connectors={connectors} projects={projects}
+              preferredConnectorId={connectorId} onOpenChange={setAdding} onUpdate={updateProject}
+              onCreate={async payload => {
+                const p = await createProject(payload)
+                if (p) {setProject(p.id);setRuntime("")}
+                return p
+              }} />}
+            <div className="grid grid-cols-3 gap-2">
+              {runtimes.filter(r => r.connectorId === connectorId).map(r =>
+                <AiChoiceCard key={r.runtimeId} id={r.runtimeId} label={r.name || r.runtimeType} runtime={r.runtimeType}
+                  selected={runtime === r.runtimeId} onSelect={() => setRuntime(r.runtimeId)} />)}
+            </div>
             <label>
               模型
               <select
@@ -369,7 +364,7 @@ export function ScheduledJobs({
         )}
         <button
           disabled={
-            busy ||
+            busy || (target === "template" && !runtime) ||
             (target === "template" &&
               models.length > 0 &&
               !JSON.parse(selections).model)

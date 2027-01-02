@@ -332,6 +332,40 @@ def fetch_usage_json(url, tokens, payload=None):
     return json.loads(raw)
 
 
+def login_stamp(home):
+    try:
+        s = (home / "auth.json").lstat()
+        return [s.st_dev, s.st_ino, s.st_ctime_ns, s.st_size]
+    except OSError:
+        return None
+
+
+def weekly_guard(raw, guard, credit_id, now, tokens, fetch):
+    if not isinstance(guard, dict):
+        return False
+    threshold, hours = guard.get("remainingPercent"), guard.get("minHours")
+    reset = guard.get("resetsAt")
+    if (type(threshold) is not int or not 0 <= threshold <= 10 or type(hours) is not int
+            or not 0 <= hours <= 120 or type(reset) not in (int, float)
+            or not math.isfinite(reset) or reset <= now or reset < now + hours * 3600000):
+        return False
+    windows = raw.get("rate_limit") or {}
+    if not any(isinstance(w, dict) and w.get("limit_window_seconds") == 604800
+               and type(w.get("reset_at")) in (int, float) and w["reset_at"] * 1000 == reset
+               and type(w.get("used_percent")) in (int, float) and 100 - threshold <= w["used_percent"] <= 100
+               for w in (windows.get("primary_window"), windows.get("secondary_window"))):
+        return False
+    credits = raw.get("rate_limit_reset_credits")
+    if not isinstance(credits, dict) or not credits.get("credits"):
+        credits = fetch(CREDITS_URL, tokens)
+    parsed = parse_reset_credits(credits)
+    return bool(parsed and parsed["available"] > 0
+                and any(c.get("id") == credit_id and c.get("reset_type") in {"codex_rate_limits", "codexRateLimits"}
+                        for c in credits.get("credits") or [])
+                and any(c.get("id") == credit_id and (c["expiresAt"] is None or c["expiresAt"] > now)
+                        for c in parsed["credits"]))
+
+
 def run(payload, *, home=None, fetch=fetch_usage_json):
     """Standalone fixed-identity helper; no Connector/third-party imports."""
     if not isinstance(payload, dict) or payload.get("action") not in {"read", "consume", "consumeAutomatic"}:
@@ -339,6 +373,7 @@ def run(payload, *, home=None, fetch=fetch_usage_json):
     if payload["action"] == "consume" and payload.get("automatic") is True:
         return {"outcome": "unavailable"}
     home = Path(home) if home is not None else Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
+    stamp = login_stamp(home)
     auth = read_auth(home)
     if not auth or auth["type"] != "chatgpt":
         return {"status": "unavailable", "outcome": "unavailable", "windows": [], "resetCredits": None}
@@ -360,14 +395,26 @@ def run(payload, *, home=None, fetch=fetch_usage_json):
                 pass
         return {**usage, "resetCredits": credits, "status": "available" if credits is not None else "unavailable",
             "fetchedAt": int(time.time() * 1000), "ageSeconds": time.monotonic() - started,
-            **({"consumptionIdentity": identity} if identity is not None else {})}
+            **({"consumptionIdentity": identity} if identity is not None else {}),
+            **({"_loginStamp": stamp} if payload.get("observe") is True and identity and stamp
+               and login_stamp(home) == stamp else {})}
     if automatic:
         try:
-            if consumption_identity(tokens, fetch(USAGE_URL, tokens)) != expected:
+            raw = fetch(USAGE_URL, tokens)
+            if consumption_identity(tokens, raw) != expected:
+                return {"outcome": "unavailable"}
+            if "weeklyGuard" in payload and (
+                not stamp or stamp != payload.get("expectedStamp")
+                or not weekly_guard(raw, payload["weeklyGuard"], payload.get("creditId"), time.time() * 1000, tokens, fetch)
+                or login_stamp(home) != stamp
+            ):
                 return {"outcome": "unavailable"}
         except Exception:  # noqa: BLE001 -- unverified credentials never authorize an automatic debit.
             return {"outcome": "unavailable"}
     request = consume_request(payload.get("idempotencyKey"), payload.get("creditId"))
+    if automatic and "weeklyGuard" in payload:
+        # The native redemption API accepts a request identifier and an explicit credit ID.
+        request.pop("credit_type", None)
     path = home / ".aa-reset-receipts.sqlite3"
     if path.is_symlink():
         raise CodexUsageUnavailable("unsafe_receipt_file")

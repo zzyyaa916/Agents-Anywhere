@@ -1,12 +1,6 @@
-/**
- * The frozen design's status vocabulary.
- *
- * The runtime status column has exactly eight user-visible labels:
- * 运行中 / 等待中 / 等待批准 / 空闲 / 额度用完 / 出错 / 疑似卡住 / 停止中.
- * Review-loop states are not runtime statuses: `pending_review` is only a
- * session-row marker, while `decision_required` ("熔断待拍板") replaces the
- * header capsule for groups and their member sessions.
- */
+import type { ResumeView } from "@/features/auto-resume/api"
+
+// Recovery is a presentation state. Never use it as a runtime permission or dispatch signal.
 export type SessionStatusLabelKey =
   | "running"
   | "waiting"
@@ -15,6 +9,9 @@ export type SessionStatusLabelKey =
   | "limited"
   | "error"
   | "suspectedStuck"
+  | "quotaRecovery"
+  | "balanceRecovery"
+  | "resuming"
   | "stopping"
   | "pendingReview"
   | "fuse"
@@ -40,9 +37,16 @@ export function runtimeStatusLabelKey(status: string | null | undefined): Sessio
 
 export function sessionHeaderStatusKey(
   status: string | null | undefined,
-  options: { reviewState?: string | null; suspectedStuck?: boolean } = {},
+  options: { reviewState?: string | null; suspectedStuck?: boolean; resume?: ResumeView | null } = {},
 ): SessionStatusLabelKey {
   if (options.reviewState === "decision_required") return "fuse"
+  const resume = options.resume
+  if (resume?.available && resume.enabled && ["idle", "error", "limited", "suspected_stuck"].includes(status ?? "")) {
+    if (resume.pending?.state === "sending") return "resuming"
+    if (resume.pending?.state === "waiting" || resume.pending?.state === "claimed") {
+      return resume.pending.type === "balance" ? "balanceRecovery" : "quotaRecovery"
+    }
+  }
   if (options.suspectedStuck) return "suspectedStuck"
   return runtimeStatusLabelKey(status)
 }

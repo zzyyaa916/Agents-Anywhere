@@ -37,12 +37,12 @@ const { NextIntlClientProvider } = await import('next-intl')
 hook.deregister(); source.deregister()
 const messages = JSON.parse(readFileSync(new URL('../messages/zh-CN.json', import.meta.url), 'utf8'))
 
-async function render(t, initial) {
+async function render(t, initial, preview = []) {
   server = structuredClone(initial); requests = []; failNext = false; holdNext = null
   const container = document.createElement('div'); document.body.append(container)
   const root = createRoot(container)
   t.after(async () => { await act(async () => root.unmount()); container.remove() })
-  await act(async () => root.render(h(NextIntlClientProvider, { locale: 'zh-CN', messages }, h(CodexAutoResetSettings, { token: 'synthetic' }))))
+  await act(async () => root.render(h(NextIntlClientProvider, { locale: 'zh-CN', messages }, h(CodexAutoResetSettings, { token: 'synthetic', preview }))))
   return container
 }
 const q = (c, slot) => c.querySelector(`[data-slot="${slot}"]`)
@@ -263,4 +263,36 @@ test('unrestricted server shows no notice and the original footer', async (t) =>
   const c = await render(t, { autoConsumeResetCredit: true, autoResetWeeklyRemainingPercent: 1, autoResetMinHoursUntilWeeklyReset: 48 })
   assert.equal(q(c, 'auto-reset-restriction'), null)
   assert.equal(text(c, 'auto-reset-rules-footer'), messages.dashboard.accountUsage.resetCredits.autoRules.rulesFooterOn)
+})
+
+test('verified execution policy can be armed before a task starts', async (t) => {
+  const c = await render(t, { autoConsumeResetCredit: true, autoResetWeeklyRemainingPercent: 1,
+    autoResetMinHoursUntilWeeklyReset: 48, autoConsumeMode: 'linux-file-turn-v1',
+    autoConsumeRestriction: 'execution_identity_unverified' })
+  assert.equal(q(c, 'auto-reset-restriction'), null)
+  assert.equal(text(c, 'auto-reset-rules-footer'), messages.dashboard.accountUsage.resetCredits.autoRules.rulesFooterOn)
+})
+
+test('weekly preview uses exact remaining and reset time, rejecting stale and expired observations', () => {
+  const cfg = { enabled:true, weekly:5, hours:48 }
+  const sample = { remaining:5, untilReset:48*3600000, stale:false }
+  assert.equal(model.matchesWeeklyThresholds(sample, cfg), true)
+  assert.equal(model.matchesWeeklyThresholds(sample, {...cfg,weekly:4}), false)
+  assert.equal(model.matchesWeeklyThresholds(sample, {...cfg,hours:49}), false)
+  assert.equal(model.matchesWeeklyThresholds({...sample,remaining:5.01}, cfg), false)
+  assert.equal(model.matchesWeeklyThresholds({...sample,untilReset:sample.untilReset-1}, cfg), false)
+  assert.equal(model.matchesWeeklyThresholds({...sample,untilReset:0}, {...cfg,hours:0}), null)
+  assert.equal(model.matchesWeeklyThresholds({...sample,stale:true}, cfg), null)
+})
+
+test('changing each real slider changes the preview and saved thresholds', async t => {
+  const c = await render(t, { autoConsumeResetCredit:true, autoResetWeeklyRemainingPercent:4,
+    autoResetMinHoursUntilWeeklyReset:49 }, [{label:"remote", remaining:5, untilReset:48*3600000, stale:false}])
+  assert.match(text(c, 'auto-reset-preview'), /未同时满足两个阈值/)
+  await key(c, 'auto-reset-weekly', 'ArrowRight')
+  assert.equal(server.autoResetWeeklyRemainingPercent,5)
+  assert.match(text(c, 'auto-reset-preview'), /未同时满足两个阈值/)
+  await key(c, 'auto-reset-hours', 'ArrowLeft')
+  assert.equal(server.autoResetMinHoursUntilWeeklyReset,48)
+  assert.match(text(c, 'auto-reset-preview'), /已满足两个阈值/)
 })

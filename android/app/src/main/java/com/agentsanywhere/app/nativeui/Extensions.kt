@@ -63,12 +63,11 @@ internal fun keyValues(entries:List<Pair<String,String>>):J=J().apply {
         if(cid!="") {
             val instances=load("/connectors/"+cid.enc()+"/runtimes")
             Status(instances)
-            Wrap {
-                Act(uiText("全部实例"),rid==""){rid=""}
-                instances.data?.rows("runtimes")?.filter {it.optJSONObject("capabilities")?.optBoolean("mcpManagement")==true}?.forEach {run->
-                    Act(run.s("name","displayName","runtimeType"),rid==run.rid){rid=run.rid}
-                }
-            }
+            Act(uiText("全部实例"),rid==""){rid=""}
+            val options=instances.data?.rows("runtimes").orEmpty()
+                .filter {it.optJSONObject("capabilities")?.optBoolean("mcpManagement")==true}
+                .map {Instance(obj("id" to cid),it)}
+            AgentCards(options,options.find {it.runtime.rid==rid}?.key.orEmpty()){rid=it.runtime.rid}
         }
         Field(uiText("名称"),name){name=it}
         Segments(listOf("stdio","HTTP"),kind){if(kind!=it){kind=it;value="";rows.clear()}}

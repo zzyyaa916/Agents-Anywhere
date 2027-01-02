@@ -701,13 +701,15 @@ class SessionStateNotificationHandler:
             active = await self._store.get_active_run(session_id)
             if active and active.get("externalSessionId") == external_session_id and active.get("runtimeId") == runtime_id:
                 runtime_state["metadata"]["activeRunStartedAt"] = active["startedAt"]
-        interrupted_run = await self._store.get_active_run(session_id) if runtime_state["status"] == "error" else None
-        if runtime_state["status"] in {"idle", "error"}:
+        from agent_server.core.auto_resume import interruption
+        terminal = runtime_state["status"] in {"error", "limited"}
+        kind = interruption(runtime, runtime_state["metadata"], runtime_state.get("error")) if terminal else None
+        interrupted_run = await self._store.get_active_run(session_id) if terminal else None
+        if terminal or runtime_state["status"] == "idle":
             await self._store.clear_active_run(session_id)
         notices = None
         quota_item = None
-        if (runtime_state["status"] == "error" and runtime in {"codex", "claude"}
-                and runtime_state["metadata"].get("quotaLimited") is True):
+        if kind == "quota":
             quota = await self._store.record_session_quota(session.model_copy(update={"externalSessionId": external_session_id or session.externalSessionId}), notice_id=runtime_state["metadata"].get("notice_id"), episode=runtime_state["metadata"].get("quota_episode"))
             runtime_state["status"] = "limited"
             runtime_state["metadata"]["quotaLimit"] = quota
@@ -733,8 +735,6 @@ class SessionStateNotificationHandler:
             quota_hit = runtime_state["metadata"].get("quotaLimited") is True
             if (balance or quota_hit) and hasattr(self._store, "interrupt_review_participant"):
                 await self._store.interrupt_review_participant(session, "balance" if balance else "quota")
-        from agent_server.core.auto_resume import interruption
-        kind = interruption(runtime, runtime_state["metadata"], runtime_state.get("error")) if runtime_state["status"] in {"error", "limited"} else None
         if kind and hasattr(self._store, "register_auto_interruption"):
             bound = session.model_copy(update={"externalSessionId": external_session_id or session.externalSessionId})
             await self._store.register_auto_interruption(bound, kind, runtime_state["metadata"], runtime_state.get("error"), quota if kind == "quota" else None, interrupted_run)

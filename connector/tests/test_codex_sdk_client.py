@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import queue
+import sys
 import threading
 from collections.abc import Mapping
 from pathlib import Path
@@ -434,20 +436,32 @@ def test_create_sdk_client_prefers_async_codex_sdk_entrypoint() -> None:
     assert client.config.env["EXAMPLE"] == "1"
 
 
+def _write_codex_stub(directory: Path, name: str) -> Path:
+    if sys.platform == "win32":
+        path = directory / (name + ".ps1")
+        path.write_text("Write-Output 'codex-cli 0.144.4'\n", encoding="utf-8")
+    else:
+        path = directory / name
+        path.write_text("#!/bin/sh\necho codex-cli 0.144.4\n", encoding="utf-8")
+        path.chmod(0o755)
+    return path
+
+
 def test_create_sdk_client_prefers_login_shell_codex_binary(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    codex_bin = tmp_path / "codex"
-    codex_bin.write_text("#!/bin/sh\necho codex-cli 0.144.4\n", encoding="utf-8")
-    codex_bin.chmod(0o755)
+    codex_bin = _write_codex_stub(tmp_path, "codex")
+    expected_env = {"PATH": str(tmp_path), "EXAMPLE": "1"}
+    if sys.platform == "win32":
+        expected_env["SystemRoot"] = os.environ["SystemRoot"]
 
     def runtime_environment(
         environment_overrides: Mapping[str, object] | None,
     ) -> tuple[dict[str, str], LoginShellPathResult]:
         assert environment_overrides == {"EXAMPLE": "1"}
         return (
-            {"PATH": str(tmp_path), "EXAMPLE": "1"},
+            dict(expected_env),
             LoginShellPathResult(shell="/bin/zsh", path=str(tmp_path)),
         )
 
@@ -471,13 +485,11 @@ def test_create_sdk_client_prefers_login_shell_codex_binary(
     assert isinstance(client, _FakeAsyncCodex)
     assert isinstance(client.config, _FakeCodexConfig)
     assert client.config.codex_bin == str(codex_bin)
-    assert client.config.env == {"PATH": str(tmp_path), "EXAMPLE": "1"}
+    assert client.config.env == expected_env
 
 
 def test_create_sdk_client_prefers_configured_codex_binary(tmp_path: Path) -> None:
-    codex_bin = tmp_path / "codex-custom"
-    codex_bin.write_text("#!/bin/sh\necho codex-cli 0.144.4\n", encoding="utf-8")
-    codex_bin.chmod(0o755)
+    codex_bin = _write_codex_stub(tmp_path, "codex-custom")
     config = RuntimeConfig(
         runtime="codex",
         revision=1,
@@ -1033,7 +1045,9 @@ class _FakeCodexConfig:
         env: dict[str, str] | None = None,
         client_name: str = "",
         client_title: str = "",
+        launch_args_override: tuple[str, ...] | None = None,
     ) -> None:
+        self.launch_args_override = launch_args_override
         self.codex_bin = codex_bin
         self.env = env
         self.client_name = client_name

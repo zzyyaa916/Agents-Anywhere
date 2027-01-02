@@ -421,15 +421,22 @@ def test_expired_quota_poll_closes_notice_without_repeated_revision_bumps(api, m
     asyncio.run(persist())
     assert client.get(f"/sessions/{sid}/quota", headers=headers).json()["quotaLimit"]["state"] == "ready"
     first = asyncio.run(store.get_session_seq(sid))
+    from contextvars import ContextVar
     from sqlalchemy import event
+    # Background workers share this engine and may take unrelated outbox locks.
+    polling = ContextVar("quota_poll_test", default=False)
     statements = []
     def capture(conn, cursor, statement, parameters, context, executemany):
-        statements.append(statement.upper())
+        if polling.get():
+            statements.append(statement.upper())
     event.listen(store._engine.sync_engine, "before_cursor_execute", capture)
+    token = polling.set(True)
     try:
         assert client.get(f"/sessions/{sid}/quota", headers=headers).status_code == 200
     finally:
+        polling.reset(token)
         event.remove(store._engine.sync_engine, "before_cursor_execute", capture)
+    assert any("SESSIONS" in query for query in statements), statements
     assert not any("FOR UPDATE" in query or "UPDATE SESSIONS" in query for query in statements), [query for query in statements if "FOR UPDATE" in query or "UPDATE SESSIONS" in query]
     assert asyncio.run(store.get_session_seq(sid)) == first
     assert published.await_count == 1

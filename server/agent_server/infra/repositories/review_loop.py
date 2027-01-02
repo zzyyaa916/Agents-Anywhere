@@ -62,7 +62,7 @@ class ReviewLoopRepositoryMixin:
             # A configured switch is not evidence of scheduled recovery.
             recoveries = (await conn.execute(
                 select(session_auto_resumes.c.session_id, session_auto_resumes.c.payload,
-                       sessions.c.auto_resume_json, sessions.c.external_session_id,
+                       session_auto_resumes.c.state, sessions.c.auto_resume_json, sessions.c.external_session_id,
                        sessions.c.runtime_id)
                 .join(sessions, sessions.c.id == session_auto_resumes.c.session_id)
                 .join(connectors, connectors.c.id == sessions.c.connector_id)
@@ -70,16 +70,14 @@ class ReviewLoopRepositoryMixin:
                        session_auto_resumes.c.state.in_(["waiting", "claimed", "sending"]))
             )).all()
             recovering = set()
-            for sid, payload, config, external_id, runtime_id in recoveries:
+            for sid, payload, state, config, external_id, runtime_id in recoveries:
                 event, settings = json.loads(payload), json.loads(config or "{}")
                 if (settings.get("enabled", True)
                         and event.get("generation") == settings.get("generation", 0)
                         and event.get("externalSessionId") == external_id
                         and event.get("runtimeId") == runtime_id):
                     recovering.add(sid)
-            # A-9: a queued mirror row is not executable by itself. It is real
-            # pending work only with a Server-side dispatcher: a running
-            # activeRun claiming it, or a valid-generation recovery event.
+            # A waiting recovery has not started work. Only a live dispatch counts.
             queue_rows = (await conn.execute(
                 select(session_resume_queue.c.session_id, session_resume_queue.c.state,
                        session_active_runs.c.status, session_active_runs.c.runtime,
@@ -95,7 +93,7 @@ class ReviewLoopRepositoryMixin:
             pending, queued = set(), set()
             for sid, state, run_status, run_rt, run_rid, run_ext, rt, rid, ext in queue_rows:
                 dispatching = state == "sending" and run_status == "running" and (run_rt, run_rid, run_ext) == (rt, rid, ext)
-                if dispatching or (state == "queued" and sid in recovering):
+                if dispatching:
                     pending.add(sid)
                 elif state == "queued":
                     queued.add(sid)

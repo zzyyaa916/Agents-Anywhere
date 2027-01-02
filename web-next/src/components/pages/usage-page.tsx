@@ -125,6 +125,7 @@ export function UsagePage() {
   const refreshLabel = refreshPending ? t("refreshing") : refreshBlocked && refreshStatus === "circuit"
     ? t("circuitBlocked") : refreshState.retry ? t("retryLater") : t("refresh")
 
+  const [creditRefresh, setCreditRefresh] = React.useState(0)
   const [balanceBusy, setBalanceBusy] = React.useState(false)
   const loadBalances = React.useCallback(async (force = false) => {
     if (!token) return
@@ -234,7 +235,7 @@ export function UsagePage() {
                 aria-label="刷新额度"
                 className="rounded-lg border px-2.5 py-1 text-xs disabled:opacity-40"
                 disabled={refreshState.disabled}
-                onClick={() => { void refresh(); void loadBalances(true) }}
+                onClick={() => { void refresh(); void loadBalances(true); setCreditRefresh(value => value + 1) }}
               >
                 {refreshLabel}
               </button>
@@ -242,6 +243,11 @@ export function UsagePage() {
             {failed ? <p role="status" className="mb-2 text-xs text-[#b42b2b]">{t("refreshFailed")}</p> : null}
             {refreshBlocked ? <p role="status" className="mb-2 text-xs text-muted-foreground">{t("blockedUntil", { time: clock(data?.refresh?.nextAllowedAt) })}</p> : null}
             {claudeAccounts.length !== 1 && probeNotice}
+            {claudeAccounts.length > 0 && (
+              <a className="mb-3 block text-xs text-primary hover:underline" href="https://claude.ai/settings/usage" target="_blank" rel="noopener noreferrer">
+                {t("claudeReset")}
+              </a>
+            )}
             {snapshots.length === 0 ? <p className="mt-2 text-xs text-muted-foreground">{t("noData")}</p> : (
               <div className="divide-y">
                 {snapshots.map((snapshot) => {
@@ -319,7 +325,7 @@ export function UsagePage() {
             </div>
           </section>
 
-          <CodexResetCredits onReset={() => void refresh()} />
+          <CodexResetCredits refreshVersion={creditRefresh} onReset={() => void refresh()} />
         </div>
       ) : (
         <div className="space-y-3">

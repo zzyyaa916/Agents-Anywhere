@@ -30,3 +30,21 @@ def test_reset_credit_account_normalizes_credits_and_fetched_at():
     assert account["credits"][1]["expiresAt"] is None
     assert account["fetchedAt"] == "2026-10-06T07:44:00Z"
     assert account["accountKey"] == "a" * 64
+
+
+
+def test_manual_reset_hint_requires_fresh_matching_usage_identity():
+    import time
+    now = time.time()
+    row = {"accountKey": "a" * 64, "status": "available",
+           "consumptionIdentity": {"accountKey": "a"*64, "accountId": "workspace", "userId": "account"},
+           "freshness": {"receivedAt": now, "sampleAgeSeconds": 0},
+           "windows": [{"kind": "weekly", "remainingPercent": 1, "resetTimeSource": "provider",
+                        "resetsAt": (now + 72*3600)*1000}]}
+    value = _reset_credit_account(row)
+    assert value["usageIdentityConfirmed"] and value["resetThresholdReached"]
+    assert "consumptionIdentity" not in value and "freshness" not in value
+    assert not _reset_credit_account(row, {"autoResetWeeklyRemainingPercent": 0})["resetThresholdReached"]
+    row["accountKey"] = "b"*64
+    assert not _reset_credit_account(row)["usageIdentityConfirmed"]
+    assert not _reset_credit_account(row)["resetThresholdReached"]

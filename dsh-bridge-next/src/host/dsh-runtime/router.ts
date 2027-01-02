@@ -120,6 +120,32 @@ export class RuntimeRouter {
   async request(method: string, params: Record<string, unknown>, signal: AbortSignal): Promise<unknown> {
     signal.throwIfAborted()
     switch (method) {
+      case 'committeeText': {
+        const native = this.reader.native
+        const llm = native?.ctx.get('llm')
+        if (!native || !llm || typeof params.prompt !== 'string' || !params.prompt.trim() || params.prompt.length > 128000)
+          throw new Error('committee_unavailable')
+        const catalog = await native.catalogs.models()
+        const model = catalog.models.find(m => m.enabled && m.id === params.model)
+        const effort = model?.reasoningItems.find(e => e.enabled && e.id === params.effort)
+        if (!model || (params.effort != null && !effort)) throw new Error('committee_invalid_selection')
+        let content = ''
+        for await (const chunk of llm.stream({
+          provider: model.metadata.provider, model: model.metadata.model,
+          ...(effort ? { reasoningEffort: effort.id as NonNullable<Parameters<typeof llm.stream>[0]['reasoningEffort']> } : {}),
+          messages: [{role:'user',content:[{type:'text',text: params.prompt}]}], tools: [], signal,
+        })) {
+          if (chunk.type === 'tool-call-delta' || (chunk.type === 'block-start' && chunk.blockType.startsWith('tool')))
+            throw new Error('committee_tool_call_refused')
+          if (chunk.type === 'block-end' && chunk.block.type === 'text') content += chunk.block.text
+          if (content.length > 32000) throw new Error('committee_invalid_text')
+          if (chunk.type === 'finish') {
+            if (chunk.reason.kind === 'stop' && content.trim()) return {content,usage:{}}
+            break
+          }
+        }
+        throw new Error('committee_native_incomplete')
+      }
       case 'getAccountBalance': {
         const native=this.reader.native
         if(!native)return {status:'unknown',accountKey:null,balances:[]}

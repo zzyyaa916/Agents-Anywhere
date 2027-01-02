@@ -10,9 +10,53 @@ import uuid
 _workers = threading.BoundedSemaphore(8)
 _callers = threading.BoundedSemaphore(64)
 _state_lock = threading.Lock()
+_waiting = set()
+
+
+def _wake(loop, event):
+    try:
+        loop.call_soon_threadsafe(event.set)
+    except RuntimeError:
+        pass  # The caller already shut down its event loop.
+
+
+def _release_worker(transport_worker):
+    with _state_lock:
+        transport_worker.release()
+        _workers.release()
+        waiting = tuple(_waiting)
+    for loop, event in waiting:
+        _wake(loop, event)
+
+
+async def _acquire_worker(transport_worker, deadline):
+    # Polling every millisecond can cost a full scheduler tick per waiter on
+    # Windows. Register atomically with the claim and wake on actual release.
+    event = asyncio.Event()
+    signal = (asyncio.get_running_loop(), event)
+    try:
+        while time.monotonic() < deadline:
+            with _state_lock:
+                if transport_worker.acquire(blocking=False):
+                    if _workers.acquire(blocking=False):
+                        return True
+                    transport_worker.release()
+                event.clear()
+                _waiting.add(signal)
+            await asyncio.wait_for(event.wait(), max(0, deadline - time.monotonic()))
+    except TimeoutError:
+        return False
+    finally:
+        with _state_lock:
+            _waiting.discard(signal)
+    return False
 
 
 async def read_account(low, response_model, timeout):
+    return await bounded_query(low, response_model, timeout, "account/read", {"refreshToken": False})
+
+
+async def bounded_query(low, response_model, timeout, method, params):
     sync = getattr(low, "_sync", None)
     router = getattr(sync, "_router", None)
     if not all(callable(fn) for fn in (
@@ -37,6 +81,8 @@ async def read_account(low, response_model, timeout):
 
     request_id = str(uuid.uuid4())
     cancelled = threading.Event()
+    loop = asyncio.get_running_loop()
+    ready = asyncio.Event()
     output = queue.Queue(maxsize=1)
 
     def query():
@@ -45,8 +91,7 @@ async def read_account(low, response_model, timeout):
             if cancelled.is_set():
                 return
             sync._write_message({
-                "id": request_id, "method": "account/read",
-                "params": {"refreshToken": False},
+                "id": request_id, "method": method, "params": params,
             })
             while not cancelled.is_set():
                 remaining = deadline - time.monotonic()
@@ -63,36 +108,31 @@ async def read_account(low, response_model, timeout):
             try:
                 router.discard_response_waiter(request_id)
             finally:
-                transport_worker.release()
-                _workers.release()
+                _release_worker(transport_worker)
+                _wake(loop, ready)
 
     try:
         # Each admitted caller gets a fresh RPC; never share a sample taken before it arrived.
-        while time.monotonic() < deadline:
-            if transport_worker.acquire(blocking=False):
-                if _workers.acquire(blocking=False):
-                    break
-                transport_worker.release()
-            await asyncio.sleep(min(0.001, max(0, deadline - time.monotonic())))
-        else:
+        if not await _acquire_worker(transport_worker, deadline):
             return None
         try:
             worker = threading.Thread(target=query, name="codex-account-query", daemon=True)
             worker.start()
         except BaseException:
-            transport_worker.release()
-            _workers.release()
+            _release_worker(transport_worker)
             raise
-        while time.monotonic() < deadline:
-            try:
-                result = output.get_nowait()
-            except queue.Empty:
-                await asyncio.sleep(min(0.001, max(0, deadline - time.monotonic())))
-                continue
-            if isinstance(result, BaseException) or not isinstance(result, dict):
-                return None
-            return response_model.model_validate(result)
-        return None
+        try:
+            await asyncio.wait_for(ready.wait(), max(0, deadline - time.monotonic()))
+            # A thread-safe wake can reach the loop before the worker has
+            # returned from it. Yield through that final handoff only.
+            while worker.is_alive() and time.monotonic() < deadline:
+                await asyncio.sleep(0)
+            result = output.get_nowait()
+        except (TimeoutError, queue.Empty):
+            return None
+        if time.monotonic() > deadline or not isinstance(result, dict):
+            return None
+        return response_model.model_validate(result)
     finally:
         cancelled.set()
         try:

@@ -1312,6 +1312,9 @@
       "blocked": "Error",
       "limited": "Out of credit",
       "disconnected": "Stopping",
+      "quotaRecovery": "Waiting for quota",
+      "balanceRecovery": "Insufficient balance",
+      "resuming": "Resuming",
       "suspectedStuck": "Suspected stuck",
       "pendingReview": "Needs review",
       "fuse": "Needs decision"
@@ -1480,7 +1483,10 @@
       "resetCredits": {
         "title": "Credit cards",
         "unavailableTitle": "Codex reset cards",
-        "unavailableHint": "Unavailable (not signed in with a ChatGPT account, or the device is offline)",
+        "checking": "Checking reset credits…",
+        "quotaOnly": "Quota is available. Check the connector version on the device running Codex for reset credits.",
+        "unavailableHint": "Reset credits unavailable. Check the connection and account on the device running Codex.",
+        "missingDetails": "Reset credits reported, details unavailable.",
         "noCards": "No reset cards",
         "card": "Codex reset card ×{count} · valid",
         "expires": "Valid until {date}",
@@ -1499,7 +1505,13 @@
           "unavailable": "Codex account is unavailable, please try again later",
           "resultUnknown": "Unknown result. Refresh later and do not click again."
         },
+        "verifiedTurn": "Current task account verified",
+        "waitingTurn": "No verified task running",
         "autoRules": {
+          "preview": "{remaining}% left this week · About {hours} h to reset",
+          "thresholdsMet": "Both thresholds met",
+          "thresholdsNotMet": "Thresholds not both met",
+          "staleQuota": "Waiting for current weekly usage",
           "title": "Use Codex reset cards automatically",
           "hint": "Use an available reset card when the conditions below are met.",
           "weeklyLabel": "Weekly remaining threshold",
@@ -1509,7 +1521,7 @@
           "hoursDescription": "The time condition is met when at least {value} hours remain before the weekly reset.",
           "rulesTitle": "Current automatic rule",
           "ruleCard": "The account has an available reset card.",
-          "ruleRunning": "Codex is running.",
+          "ruleRunning": "A supported Linux device has verified usage by a running task on this account. After a switch, only the newly verified execution account can use its own resets.",
           "ruleWeekly": "Weekly remaining ≤ {value}%.",
           "ruleHours": "Time until weekly reset ≥ {value} h.",
           "rulesFooterOn": "When all conditions are met, one reset card is used automatically.",
@@ -2565,6 +2577,7 @@
       }
     },
     "usage": {
+      "claudeReset": "Check the account and confirm a free reset on Claude’s usage page ↗",
       "title": "Usage",
       "subtitleQuota": "Remaining quota for each AI",
       "subtitleCost": "Estimated from the price table, not an official bill",

@@ -55,8 +55,8 @@ def service(conn: HTTPConnection):
             or current.externalSessionId != session.externalSessionId
         ):
             return False
-        status = await runs._read_runtime_status(current)
-        if status not in {"idle", "error", "limited"}:
+        status = await runs._read_runtime_status(current, resume_probe=True)
+        if status not in {"idle", "error"}:
             return False
         try:
             notices = await read_session_notices_from_connector(state.rpc, current)
@@ -69,6 +69,7 @@ def service(conn: HTTPConnection):
             for n in notices
         )
 
+    worker = getattr(state, "auto_resume_task", None)
     return AutoResumeService(
         state.store,
         state.rpc,
@@ -76,6 +77,7 @@ def service(conn: HTTPConnection):
         state.account_usage_service,
         confirm,
         available=available,
+        worker_running=worker is not None and not worker.done(),
         balance=getattr(state, "dsh_balance_service", None),
         confirm_balance=confirm_balance,
         publish=state.timeline_broker.publish,

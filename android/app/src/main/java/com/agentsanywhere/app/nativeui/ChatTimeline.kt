@@ -58,6 +58,13 @@ internal fun timingRows(items:List<J>,prior:J?):List<J>{
     return listOf(marker)+items
 }
 
+// The platform can resume without a user echo. A later delivery receipt may
+// arrive after the first native reply and must not split that turn again.
+internal fun J.isResumeStart():Boolean {
+    val body=optJSONObject("content") ?: return false
+    return s("type")=="system" && body.s("code")=="auto_resume" && body.s("state")=="sending"
+}
+
 // Keep timeline offsets in the original list. Only the presentation layer consumes metadata.
 internal fun chatTimeline(items:List<J>,running:Boolean):ChatTimeline {
     val rows=mutableListOf<J>()
@@ -70,7 +77,18 @@ internal fun chatTimeline(items:List<J>,running:Boolean):ChatTimeline {
     var clock:J?=null
     var awaitingEcho=true
     fun finish(live:Boolean){
-        val reply=replies.lastOrNull() ?: return
+        val reply=replies.lastOrNull()
+        if(reply==null){
+            val record=clock ?: return
+            val body=record.optJSONObject("content") ?: return
+            val start=body.time("startedAt") ?: return
+            val end=body.time("completedAt") ?: return
+            if(body.optBoolean("interrupted") && end>=start){
+                rows.add(record)
+                times[record.id]=ReplyClock(start,end)
+            }
+            return
+        }
         if(!live) buttons[rows.last().id]=ReplyActions(replies.map {it.id},replies.map {
             it.optJSONObject("content")?.bodyText().orEmpty().trim()
         }.filter {it.isNotEmpty()}.joinToString("\n\n"))
@@ -87,11 +105,19 @@ internal fun chatTimeline(items:List<J>,running:Boolean):ChatTimeline {
         val source=item.optJSONObject("source")
         val type=item.s("type")
         val text=body.bodyText().trim()
+        if(item.isResumeStart()){
+            finish(false)
+            replies.clear()
+            clock=null
+            awaitingEcho=true
+            group=null
+            groupKind=null
+        }
         if(type in listOf("marker","system") && (body.s("kind")=="turn_timing" || source?.s("itemType")=="turn_timing")){
             group=null
             val priorEnd=replies.lastOrNull()?.time("completedAt")
             val start=body.time("startedAt")
-            if(replies.isNotEmpty() && (clock!=null && clock.id!=item.id || priorEnd!=null && start!=null && start>priorEnd)){
+            if(clock!=null && clock.id!=item.id || priorEnd!=null && start!=null && start>priorEnd){
                 finish(false)
                 replies.clear()
                 awaitingEcho=true
@@ -128,8 +154,10 @@ internal fun chatTimeline(items:List<J>,running:Boolean):ChatTimeline {
                     end==null && running && marker.isNull("completedAt") ||
                     end!=null && at!=null && at in start..end)
                 if(supplement){ rows.add(item);continue }
-                finish(false)
-                if(!awaitingEcho || replies.isNotEmpty())clock=null
+                if(!awaitingEcho || replies.isNotEmpty()){
+                    finish(false)
+                    clock=null
+                }
                 replies.clear()
                 awaitingEcho=false
             }else if(role=="assistant"){
@@ -317,6 +345,10 @@ internal fun activityText(item:J):String {
 @Composable internal fun MessageRow(item:J,session:J,path:String,clock:ReplyClock?) {
     val body=item.optJSONObject("content") ?: J()
     val text=body.bodyText()
+    if(clock!=null && body.s("kind")=="turn_timing"){
+        PendingReply(session,clock)
+        return
+    }
     val user=item.s("role")=="user"
     val assistant=item.s("role")=="assistant"
     val files=body.rows("attachments")

@@ -6,20 +6,19 @@ from loguru import logger
 
 from agent_server.core.ui_settings import CreditOutcome, auto_reset_due
 
-# User ruling 2026-12-08 (A-7/A-8 plan 1): automatic reset-credit consumption
-# requires a trusted per-execution account proof. The current login, an
-# identical account before and after a turn, a 50 ms identity read and an
-# unchanged transport/auth generation are each NOT such proof (an un-notified
-# A->B->A switch defeats all of them). No execution path (direct, IPC, Goal,
-# owner queue, legacy Connector/helper) produces one today, so automatic
-# consumption is refused everywhere; manual consumption is unaffected.
+EXECUTION_MODE = "linux-file-turn-v1"
 AUTO_CONSUME_RESTRICTION = "execution_identity_unverified"
 
 
 def trusted_execution_proof(reading) -> bool:
-    """True only for a trusted per-execution account proof. None exists yet."""
-    _ = reading
-    return False
+    """Only the execution host can attest usage. Legacy login snapshots never qualify."""
+    rows = reading.get("runningExecutions") if isinstance(reading, dict) else None
+    return isinstance(rows, list) and bool(rows) and all(
+        isinstance(row, dict) and row.get("proof") == EXECUTION_MODE
+        and all(isinstance(row.get(k), str) and 0 < len(row[k].strip()) <= 256
+                for k in ("sessionId", "turnId"))
+        for row in rows
+    )
 
 
 def auto_consume_restriction() -> str | None:
@@ -37,18 +36,17 @@ class CodexCreditsService:
         selected = {}
         for source in sources:
             key = source.get("account_key")
-            if (
-                source["runtime_type"] == "codex"
-                and key
-                and key not in selected
-                and await self.rpc.is_online(source["connector_id"])
-            ):
-                selected[key] = source
+            if source["runtime_type"] != "codex" or not key or not await self.rpc.is_online(source["connector_id"]):
+                continue
+            if key not in selected:
+                selected[key] = {**source, "alternatives": []}
+            else:
+                selected[key]["alternatives"].append(source)
         return selected
 
-    async def readings(self, user_id):
-        rows = []
-        for key, source in (await self.sources(user_id)).items():
+    async def _read_source(self, key, primary):
+        # Fallback is read-only. No quota or credential evidence is combined across devices.
+        for source in (primary, *primary.get("alternatives", ())):
             started = self.monotonic()
             try:
                 reading = await self.rpc.request(
@@ -57,8 +55,16 @@ class CodexCreditsService:
                     {"runtimeId": source["runtime_id"], "accountKey": key, "includeRunning": True},
                     timeout=70,
                 )
-            except Exception:  # noqa: BLE001 -- credentials/upstream errors stay on the device.
-                reading = {"status": "unavailable"}
+            except Exception:  # credentials/upstream errors stay on the device
+                continue
+            if isinstance(reading, dict) and reading.get("status") == "available":
+                return source, started, reading
+        return primary, self.monotonic(), {"status": "unavailable"}
+
+    async def readings(self, user_id):
+        rows = []
+        for key, primary in (await self.sources(user_id)).items():
+            source, started, reading = await self._read_source(key, primary)
             # Only this service stamps receipt time; never trust a remote receipt.
             freshness = {}
             if "ageSeconds" in reading:
@@ -96,8 +102,18 @@ class CodexCreditsService:
         if source is None:
             raise KeyError(account_key)
         expected = None
+        if not automatic and source.get("alternatives"):
+            # A manual request identifies the card, never a device to try debiting in turn.
+            source, _, reading = await self._read_source(account_key, source)
+            if not any(c.get("id") == credit_id for c in (reading.get("resetCredits") or {}).get("credits", [])):
+                return {"outcome": "unavailable"}
         if automatic:
-            if context is None or (source["connector_id"], source["runtime_id"]) != (context["connectorId"], context["runtimeId"]):
+            if not context or context.get("accountKey") != account_key:
+                return {"outcome": "unavailable"}
+            source = next((s for s in (source, *source.get("alternatives", ()))
+                           if (s["connector_id"], s["runtime_id"]) ==
+                           (context.get("connectorId"), context.get("runtimeId"))), None)
+            if source is None:
                 return {"outcome": "unavailable"}
             identity = context.get("consumptionIdentity")
             if not isinstance(identity, dict) or identity.get("accountKey") != account_key:
@@ -107,6 +123,13 @@ class CodexCreditsService:
                 return {"outcome": "unavailable"}
             if not any(c.get("id") == credit_id for c in self._usable_credits(context, self.clock())):
                 return {"outcome": "unavailable"}
+            weekly = next((w for w in context["windows"] if auto_reset_due(
+                {**context, "windows": [w]}, self.clock(), expected["autoResetWeeklyRemainingPercent"],
+                expected["autoResetMinHoursUntilWeeklyReset"])), None)
+            if weekly is None:
+                return {"outcome": "unavailable"}
+            guard = {"resetsAt": weekly["resetsAt"], "remainingPercent": expected["autoResetWeeklyRemainingPercent"],
+                     "minHours": expected["autoResetMinHoursUntilWeeklyReset"]}
         existing = await self.store.begin_codex_reset(
             user_id, account_key, credit_id, key, automatic=automatic, expected_preferences=expected
         )
@@ -124,7 +147,7 @@ class CodexCreditsService:
                     "accountKey": account_key,
                     "creditId": credit_id,
                     "idempotencyKey": upstream_key,
-                    **({"automatic": True, "executions": context["runningExecutions"],
+                    **({"automatic": True, "executions": context["runningExecutions"], "weeklyGuard": guard,
                        "expectedConsumptionIdentity": context["consumptionIdentity"]} if automatic else {}),
                 },
                 timeout=60,

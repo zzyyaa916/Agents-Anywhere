@@ -213,11 +213,11 @@ class GroupLinkService:
             raise ValueError("这个讨论没有成员，无法创建任务组。")
         candidates = []
         for member in members[:3]:
-            selections = {}
-            if member.get("model"):
-                selections["model"] = member["model"]
-            if member.get("effort"):
-                selections["effort"] = member["effort"]
+            selections = await self.committees.validate_selection(
+                {"connectorId": project.connectorId, **member}
+            )
+            if (member.get("model") or member.get("effort")) and not selections:
+                raise ValueError("设备没有返回可用于启动任务的模型标识，请刷新模型后重试。")
             candidates.append(
                 CandidateTarget(
                     runtime=member["runtime"],

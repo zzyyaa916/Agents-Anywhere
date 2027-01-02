@@ -152,6 +152,10 @@ class UiSettingsRepositoryMixin:
         # Native live/account proof is required independently of who dispatched the task.
         async with self._engine.connect() as conn:
             found = await conn.execute(select(db.sessions.c.id)
+                .join(db.session_active_runs, (db.session_active_runs.c.session_id == db.sessions.c.id)
+                      & (db.session_active_runs.c.runtime_id == db.sessions.c.runtime_id)
+                      & (db.session_active_runs.c.runtime == "codex")
+                      & (db.session_active_runs.c.status == "running"))
                 .join(db.connectors, db.connectors.c.id == db.sessions.c.connector_id)
                 .join(db.account_usage_sources, (db.account_usage_sources.c.connector_id == db.sessions.c.connector_id)
                       & (db.account_usage_sources.c.runtime_id == db.sessions.c.runtime_id))

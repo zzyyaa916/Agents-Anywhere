@@ -121,3 +121,17 @@ test("Codex, Claude Code and DSH use provider status, never a timer, for command
     assert.equal(activityKind({...event,content:{toolName:"read",input:{file_path:"a.txt"}}}),"tool")
   }
 })
+
+test("resumed agents show live work and their reply without another user bubble", () => {
+  const start = {type:"system",id:"start",role:"system",source:{runtime:"platform"},content:{kind:"notice",code:"auto_resume",state:"sending",text:"限额恢复后自动续跑"}}
+  for (const runtime of ["codex","claude","dsh"]) {
+    const extra={session:{id:"original",runtime,runtimeName:runtime}}
+    const steps=[start,{type:"system",id:"r",source:{runtime},content:{kind:"reasoning"}}]
+    assert.match(render(steps,false,extra).textContent,/正在思考/)
+    steps.push({type:"tool",id:"t",status:"running",source:{runtime},content:{kind:"command",command:"pwd"}})
+    assert.match(render(steps,false,extra).textContent,/正在执行 1 条命令/)
+    steps[2].status="done"
+    steps.push({type:"message",role:"assistant",id:"a",source:{runtime},content:{text:"已继续处理原任务"}})
+    assert.match(render(steps,false,extra).textContent,/已继续处理原任务/)
+  }
+})
